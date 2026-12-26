@@ -15,6 +15,7 @@ Result disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "cvtc_exhaust/block"
 access = "explicit"
 unit = "signed raw addition"
 scale = "x-32768"

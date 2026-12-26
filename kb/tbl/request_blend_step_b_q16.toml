@@ -22,6 +22,7 @@ implicit axis with no separate array; r5 = min(abs((int16)RAM[ffff18e6] - \
 ]
 level = "code"
 role = "table"
+block = "torque_request/block"
 access = "explicit"
 unit = "dimensionless fraction"
 scale = "x/65536"

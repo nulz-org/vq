@@ -4,6 +4,7 @@ vvel_load_window_a_lookup_validation. Its stock bytes equal those of the \
 primary curve vvel_load_window_a_lower_curve."""
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 cols = 16
 rows = 1

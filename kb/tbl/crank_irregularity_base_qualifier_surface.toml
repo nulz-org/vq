@@ -14,6 +14,7 @@ Machine trace: 000832a0[0000b81a] -> 000832b6[00026320] -> 00026944/00026c78 \
 ]
 level = "code"
 role = "dead"
+block = "misfire/block"
 access = "explicit"
 
 [[ledger]]

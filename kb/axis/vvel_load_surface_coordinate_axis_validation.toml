@@ -2,6 +2,7 @@ summary = """
 Validation VVEL load coordinate axis of vvel_load_surface_validation, \
 8192..65535 in units of 1/655.36 percent."""
 level = "code"
+block = "airflow_load/block"
 former = ["vvel_load_surface_coordinate_axis_ch2"]
 quantity = "raw"
 points = 16

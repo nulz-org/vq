@@ -6,6 +6,7 @@ the fourth breakpoint and 16384 above."""
 note = ["Its stock bytes equal those of the primary curve 1505c."]
 level = "code"
 role = "table"
+block = "airflow_load/block"
 former = ["vvel_load_ratio_running_curve_ch2"]
 access = "explicit"
 cols = 16

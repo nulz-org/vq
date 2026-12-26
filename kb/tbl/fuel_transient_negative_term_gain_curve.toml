@@ -22,6 +22,7 @@ the artifact. Result disposition: writes (ffff150a).""",
 ]
 level = "code"
 role = "table"
+block = "fuel_quantity/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

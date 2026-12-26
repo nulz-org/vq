@@ -24,6 +24,7 @@ ffff15c8, byte store site 00076434.""",
 ]
 level = "code"
 role = "table"
+block = "torque_request/block"
 access = "explicit"
 unit = "signed_raw_offset"
 scale = "x-128"

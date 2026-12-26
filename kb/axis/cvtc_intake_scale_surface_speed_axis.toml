@@ -2,6 +2,7 @@ summary = """
 Byte ffff119d axis of the four intake CVTC scale surfaces, stock 20..112. \
 Its physical quantity remains unresolved."""
 level = "code"
+block = "cvtc_intake/block"
 quantity = "raw"
 points = 8
 storage = "uint8"

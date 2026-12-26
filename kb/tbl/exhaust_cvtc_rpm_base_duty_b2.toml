@@ -19,6 +19,7 @@ Schedule Table through code.""",
 ]
 level = "code"
 role = "table"
+block = "cvtc_exhaust/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

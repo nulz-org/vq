@@ -3,6 +3,7 @@ summary = """
 idle_conditional_signed_lower_bound_curve (00014e92) in \
 idle_gate_curve_and_signed_corridor_update (00041750)."""
 level = "code"
+block = "idle_air/block"
 
 [[symbol]]
 layout = "1ek7a"

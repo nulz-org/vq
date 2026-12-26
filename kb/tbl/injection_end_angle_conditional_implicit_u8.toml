@@ -25,6 +25,7 @@ boundary.""",
 ]
 level = "code"
 role = "table"
+block = "injection_timing/block"
 access = "explicit"
 unit = "deg after intake TDC"
 scale = "x*4-590"

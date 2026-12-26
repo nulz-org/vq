@@ -1,6 +1,7 @@
 summary = """
 Validation upper-segment A/N axis (shared with 00018e46, x*16) indexing \
 throttle_piecewise_coordinate_upper_validation (00018f96)."""
+block = "throttle_target/block"
 unit = "opening-area-per-speed counts (A/N)"
 scale = "x*16"
 to_raw = "x/16"

@@ -4,6 +4,7 @@ is saturated before byte encoding; physical coefficient units remain \
 unresolved."""
 level = "code"
 home = "jk78c"
+block = "fuel_quantity/block"
 quantity = "raw"
 points = 8
 storage = "uint8"

@@ -11,6 +11,7 @@ context. Result disposition: inline_comparison.""",
 ]
 level = "code"
 role = "threshold"
+block = "o2_catalyst/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

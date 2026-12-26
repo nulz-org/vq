@@ -2,6 +2,7 @@ summary = """
 16-point uint16 breakpoint axis [0..0, 170..1500] indexing \
 p0128_state_weight_speed_numerator_curve (00014e42) in \
 p0128_state_selected_inverse_weight_term (000b7a3c)."""
+block = "thermostat_coldstart/block"
 
 [[symbol]]
 layout = "7mfk"

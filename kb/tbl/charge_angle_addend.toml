@@ -3,6 +3,7 @@ Word added to charge_angle_reference and charge_angle_reference_offset by \
 charge_angle_reference_producer (stock 0x5000)."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

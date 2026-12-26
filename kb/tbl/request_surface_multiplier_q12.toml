@@ -9,6 +9,7 @@ across the entire domain. Result disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "torque_request/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/4096"

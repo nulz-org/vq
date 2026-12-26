@@ -5,6 +5,7 @@ ffff1024>>8; the x/8 ms conversion is homologous-profile evidence pending \
 hardware validation.""",
 ]
 level = "code"
+block = "fuel_quantity/block"
 quantity = "load"
 unit = "Base Fuel Schedule (ms)"
 scale = "x/8"

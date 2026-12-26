@@ -14,6 +14,7 @@ semantics.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_closed_loop/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

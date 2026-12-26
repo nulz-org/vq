@@ -6,6 +6,7 @@ The interpolation census gives this datum as the Y axis of \
 an axis link joins a table to an axis meaning only, so no axis link reaches \
 it.""",
 ]
+block = "fuel_quantity/block"
 
 [[symbol]]
 layout = "1ek7a"

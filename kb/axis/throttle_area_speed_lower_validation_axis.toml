@@ -1,6 +1,7 @@
 summary = """
 Validation lower-segment A/N axis (shared with 00018e86, 0..45187) indexing \
 throttle_piecewise_coordinate_lower_validation (00018fd6)."""
+block = "throttle_target/block"
 unit = "opening-area-per-speed counts (A/N)"
 scale = "x"
 to_raw = "x"

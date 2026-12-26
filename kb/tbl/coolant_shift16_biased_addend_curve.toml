@@ -24,6 +24,7 @@ RAM ffff1aa0 (uint32, result in range 0..0x00ffffff).""",
 ]
 level = "code"
 role = "table"
+block = "cvtc_intake/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

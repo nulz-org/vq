@@ -3,6 +3,7 @@ summary = """
 Sixteen-point uint16 axis of 00013880, which MOV.L 000b59fa loads into r5 \
 for sly-tuna."""
 level = "code"
+block = "sensor_monitors/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

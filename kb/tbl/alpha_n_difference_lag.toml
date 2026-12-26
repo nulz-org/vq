@@ -3,6 +3,7 @@ Number of history steps, at most 10, between alpha_n_flow and the sample it \
 is compared with in alpha_n_flow_difference (stock 1)."""
 level = "code"
 role = "table"
+block = "fuel_quantity/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

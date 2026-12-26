@@ -13,6 +13,7 @@ disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "transmission/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

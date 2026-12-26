@@ -24,6 +24,7 @@ consumer.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_quantity/block"
 access = "explicit"
 unit = "relative gain (bypass=64)"
 scale = "x/64"

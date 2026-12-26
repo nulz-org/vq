@@ -9,6 +9,7 @@ The coordinate is represented in its raw code domain; its engineering \
 conversion is unresolved.""",
 ]
 level = "code"
+block = "fuel_closed_loop/block"
 quantity = "raw"
 points = 8
 storage = "uint16"

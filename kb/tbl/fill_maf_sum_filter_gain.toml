@@ -1,6 +1,7 @@
 summary = "Gain byte of fill_maf_sum_filter in 1/256 (stock 30)."
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

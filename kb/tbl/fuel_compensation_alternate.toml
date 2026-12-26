@@ -5,6 +5,7 @@ current-state weight. The physical unit, engineering conversion and neutral \
 value are unestablished."""
 level = "code"
 home = "jk78c"
+block = "fuel_quantity/block"
 former = ["fuel_compensation_main_alternate"]
 cols = 16
 rows = 16

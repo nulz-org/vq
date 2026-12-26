@@ -10,6 +10,7 @@ control flow. The physical subsystem is unknown.""",
 ]
 level = "code"
 role = "table"
+block = "ignition_timing/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

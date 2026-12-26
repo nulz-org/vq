@@ -27,6 +27,7 @@ consumed in place.""",
 ]
 level = "code"
 role = "threshold"
+block = "misfire/block"
 access = "explicit"
 unit = "ms"
 scale = "x/8"

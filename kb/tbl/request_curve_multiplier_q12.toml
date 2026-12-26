@@ -11,6 +11,7 @@ quantity of the result is unknown.""",
 ]
 level = "code"
 role = "table"
+block = "torque_request/block"
 access = "explicit"
 unit = "dimensionless coefficient"
 scale = "x/4096"

@@ -4,6 +4,7 @@ summary = """
 timing_addend_word_multiplier (000147ca) in signed_timing_state_accumulator \
 0004afdc."""
 level = "code"
+block = "ignition_timing/block"
 unit = "RPM"
 scale = "x*12.5"
 to_raw = "x/12.5"

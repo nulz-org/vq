@@ -12,6 +12,7 @@ Identity x is not a physical-scale claim.""",
 ]
 level = "code"
 role = "table"
+block = "ignition_timing/block"
 former = ["timing_auxiliary_coolant_curve"]
 access = "explicit"
 unit = "raw"

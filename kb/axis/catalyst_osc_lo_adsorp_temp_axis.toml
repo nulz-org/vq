@@ -3,6 +3,7 @@ summary = """
 255] of signed_input_pair_nonnegative_q7_gain_curve (00012a1a) in low-speed \
 OSC updater 000602f2."""
 level = "code"
+block = "fuel_closed_loop/block"
 unit = "counts"
 scale = "x"
 to_raw = "x"

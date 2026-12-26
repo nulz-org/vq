@@ -11,6 +11,7 @@ FUN_00074478. Result disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "torque_request/block"
 access = "explicit"
 unit = "Torque Ratio"
 scale = "x*0.000976563"

@@ -3,6 +3,7 @@ Validation copy of timing_float_ratio_response_axis_x, read by \
 charge_ratio_temperature_lookup_validation. Its stock bytes equal those of \
 the primary axis."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

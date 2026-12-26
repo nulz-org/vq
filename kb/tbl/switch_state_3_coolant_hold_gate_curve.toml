@@ -22,6 +22,7 @@ target: ffff254c -> 00038618@00038b66.""",
 ]
 level = "code"
 role = "threshold"
+block = "discrete_inputs/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

@@ -11,6 +11,7 @@ content; the physical quantity is unknown.""",
 ]
 level = "code"
 role = "threshold"
+block = "fuel_quantity/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

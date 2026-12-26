@@ -2,6 +2,7 @@ summary = """
 Validation upper-segment Q0.16 airflow fraction axis (shared with 00018f96, \
 64512..65535) indexing throttle_piecewise_output_upper_validation \
 (00018e46)."""
+block = "throttle_target/block"
 unit = "Q0.16 normalized airflow fraction (0..1 of BFS_ref)"
 scale = "x/65536"
 to_raw = "x*65536"

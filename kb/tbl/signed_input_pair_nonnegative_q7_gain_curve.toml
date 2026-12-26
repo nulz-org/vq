@@ -11,6 +11,7 @@ scale x/128. The physical quantity is unknown.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_closed_loop/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/128"

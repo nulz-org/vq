@@ -9,6 +9,7 @@ charge_volume_slope_b_builder_validation. Its stock bytes equal those of the \
 primary table."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 cols = 32
 rows = 1

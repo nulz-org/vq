@@ -3,6 +3,7 @@ Angle of charge_target_clearance_builder, read times 1/64 less 360 degrees: \
 the stock word 23360 is 365.0, 5 degrees."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

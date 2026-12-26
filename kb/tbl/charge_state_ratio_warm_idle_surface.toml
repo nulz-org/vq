@@ -6,6 +6,7 @@ ffff9cb4, and charge_model blends it while the state code is 2. 16384 is \
 1.0. Stock values are 9390..20942, 57..128 percent."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 cols = 16
 rows = 16

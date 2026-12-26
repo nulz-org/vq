@@ -18,6 +18,7 @@ signed-byte comparison [ffff314b] != -128 (raw 0x80). Machine trace: \
 ]
 level = "code"
 role = "threshold"
+block = "misfire/block"
 access = "explicit"
 unit = "raw qualifier (0x80=inhibit)"
 scale = "x"

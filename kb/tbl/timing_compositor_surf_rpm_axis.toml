@@ -4,6 +4,7 @@ indexed by crank-tooth speed word ffff10ca for \
 timing_compositor_surface_multiplier (0000c50e) in timing_state_compositor \
 0004bdc2."""
 level = "code"
+block = "ignition_timing/block"
 unit = "RPM"
 scale = "x*12.5"
 to_raw = "x/12.5"

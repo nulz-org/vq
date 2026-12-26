@@ -7,6 +7,7 @@ bank before the test that reports internal codes 0xe5 and 0xe7. 7mfk \
 table."""
 level = "code"
 role = "table"
+block = "sensor_monitors/block"
 access = "explicit"
 cols = 16
 rows = 1

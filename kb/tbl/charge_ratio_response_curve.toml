@@ -5,6 +5,7 @@ charge_target_ratio_inverse reads charge_ratio_response_axis as data over \
 it. Stock values rise from 0 to 50000, 0..1.0."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 cols = 32
 rows = 1

@@ -6,6 +6,7 @@ explicit-axis wrapper. Stored points are 64, 128, 192, 256, 320, 416, 512, \
 and 608, which give 800, 1600, 2400, 3200, 4000, 5200, 6400, and 7600 RPM.""",
 ]
 level = "code"
+block = "torque_model/block"
 quantity = "rpm"
 unit = "RPM"
 scale = "x*12.5"

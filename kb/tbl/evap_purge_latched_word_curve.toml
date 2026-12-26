@@ -17,6 +17,7 @@ semantics cannot be established.""",
 ]
 level = "code"
 role = "table"
+block = "evap/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

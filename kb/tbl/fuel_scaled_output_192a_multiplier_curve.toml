@@ -9,6 +9,7 @@ writes.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_quantity/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

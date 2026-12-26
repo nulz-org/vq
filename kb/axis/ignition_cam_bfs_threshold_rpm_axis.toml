@@ -5,6 +5,7 @@ ffff11bc by four and limits it to uint8 before interpolation, so one stored \
 axis count represents 50 RPM.""",
 ]
 level = "code"
+block = "ignition_timing/block"
 quantity = "rpm"
 unit = "RPM"
 scale = "x*50"

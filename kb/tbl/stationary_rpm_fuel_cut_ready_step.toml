@@ -15,6 +15,7 @@ seconds.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_cut/block"
 access = "explicit"
 unit = "accumulator counts"
 scale = "x-128"

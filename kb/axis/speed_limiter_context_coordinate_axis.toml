@@ -12,6 +12,7 @@ inputs ffff10f1 and ffff1069 have no established physical identity.""",
 ]
 level = "code"
 home = "jk78c"
+block = "limiters/block"
 quantity = "raw"
 points = 8
 storage = "uint8"

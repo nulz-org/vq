@@ -14,6 +14,7 @@ target sites 0008368e and 0008369a; code 4 is written at 000836a4.""",
 ]
 level = "code"
 role = "threshold"
+block = "misfire/block"
 access = "explicit"
 unit = "BFS ms"
 scale = "x/8"

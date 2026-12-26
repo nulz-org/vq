@@ -9,6 +9,7 @@ by 16, and inverse lookup 00073628 applies the same multiplication, so one \
 stored count is 50 RPM.""",
 ]
 level = "code"
+block = "throttle_target/block"
 quantity = "rpm"
 unit = "RPM"
 scale = "x*50"

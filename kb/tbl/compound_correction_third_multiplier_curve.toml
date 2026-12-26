@@ -13,6 +13,7 @@ ffff106f; no catalog name is claimed. Result disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "idle_air/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/128"

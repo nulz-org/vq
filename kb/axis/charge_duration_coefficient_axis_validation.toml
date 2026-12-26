@@ -3,6 +3,7 @@ Validation copy of charge_duration_coefficient_axis, read by \
 charge_duration_coefficient_lookup_validation. Its stock bytes equal those \
 of the primary axis."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

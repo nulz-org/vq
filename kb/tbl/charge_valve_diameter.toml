@@ -4,6 +4,7 @@ charge_target_valve_area_builder, read times 9.765625e-7: the stock word \
 37478 is 0.0366, 36.6 mm under the meter reading of the lift."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

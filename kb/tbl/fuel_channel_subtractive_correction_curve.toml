@@ -16,6 +16,7 @@ element 7 is returned. Result disposition: consumer (RAM ffff14fc; consumer \
 ]
 level = "code"
 role = "table"
+block = "fuel_quantity/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

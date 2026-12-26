@@ -2,6 +2,7 @@ summary = """
 8-point uint16 primary (X) breakpoint axis [0, 328, 655, 1966, 4588, 9831, \
 26216, 65535] indexing scaled_word_before_shift12_surface (0000fc0e) in \
 evap_purge_control_periodic_update (00069374)."""
+block = "evap/block"
 
 [[symbol]]
 layout = "7mfk"

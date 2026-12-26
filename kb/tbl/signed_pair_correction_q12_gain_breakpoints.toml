@@ -3,6 +3,7 @@ summary = """
 shared as X-axis by signed_pair_first_correction_q12_gain_curve (00015580) \
 and signed_pair_second_correction_q12_gain_curve (00015590) in 000617ea."""
 level = "code"
+block = "fuel_closed_loop/block"
 unit = "counts"
 scale = "x"
 to_raw = "x"

@@ -2,6 +2,7 @@ summary = """
 Validation copy of throttle_flow_pressure_ratio_axis. Its stock bytes equal \
 those of the primary axis."""
 level = "code"
+block = "throttle_target/block"
 quantity = "raw"
 points = 32
 storage = "uint16"

@@ -2,6 +2,7 @@ summary = """
 Byte ffff119d axis of cvtc_intake_alternate_curve_ch0 and _ch1, stock \
 20..112."""
 level = "code"
+block = "cvtc_intake/block"
 quantity = "raw"
 points = 8
 storage = "uint8"

@@ -15,6 +15,7 @@ unnamed.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_cut/block"
 access = "compare"
 cols = 2
 storage = "uint8"

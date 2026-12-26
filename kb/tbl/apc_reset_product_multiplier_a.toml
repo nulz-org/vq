@@ -17,6 +17,7 @@ linear interpolation with a Q0.16 fraction. Result disposition: consumer \
 ]
 level = "code"
 role = "table"
+block = "ignition_output/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

@@ -1,3 +1,5 @@
+block = "evap/block"
+
 [[symbol]]
 layout = "1ek7a"
 address = "00013814"

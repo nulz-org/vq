@@ -6,6 +6,7 @@ ratio pressure / max(ROM word 00009082 * 0.005, 0.005), and \
 request_difference_limit_builder also reads it."""
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 cols = 32
 rows = 1

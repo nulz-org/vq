@@ -22,6 +22,7 @@ disposition: inline_comparison; Result target: site 000b5f4c.""",
 ]
 level = "code"
 role = "threshold"
+block = "thermostat_coldstart/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

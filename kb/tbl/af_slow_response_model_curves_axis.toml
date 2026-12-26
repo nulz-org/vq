@@ -1,6 +1,7 @@
 summary = """
 16-point uint16 breakpoint axis [200..750] shared by curves 000150f2 and \
 00015112 in af_sensor_slow_response_model_step (0009de58)."""
+block = "o2_catalyst/block"
 
 [[symbol]]
 layout = "7mfk"

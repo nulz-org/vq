@@ -19,6 +19,7 @@ not the map's physical meaning.""",
 ]
 level = "code"
 role = "table"
+block = "thermostat_coldstart/block"
 access = "explicit"
 unit = "BFS"
 scale = "x*0.000488"

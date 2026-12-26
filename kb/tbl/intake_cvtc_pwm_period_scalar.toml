@@ -4,6 +4,7 @@ Intake CVTC ATU-II Channel 7 PWM period scalar byte (stock 33 -> 33*125 = \
 atu2_timer_channel_initializer 0002718a, exhaust_vtc_duty_and_checksum_reset \
 000cd75c, and intake_cvtc_atu_pwm_output_driver 000beace."""
 level = "code"
+block = "cvtc_intake/block"
 unit = "ATU ticks"
 scale = "x*125"
 to_raw = "x/125"

@@ -23,6 +23,7 @@ quantity.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_quantity/block"
 access = "explicit"
 unit = "ticks"
 scale = "x"

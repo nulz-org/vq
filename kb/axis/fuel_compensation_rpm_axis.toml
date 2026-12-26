@@ -8,6 +8,7 @@ represents 50 RPM. A2L and homologous EV18A map 0xA2F6 carry the same x*50 \
 scale.""",
 ]
 level = "code"
+block = "fuel_quantity/block"
 quantity = "rpm"
 unit = "RPM"
 scale = "x*50"

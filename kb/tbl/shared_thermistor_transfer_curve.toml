@@ -25,6 +25,7 @@ different RAM sources, so axes remain empty. Result disposition: consumer.""",
 ]
 level = "code"
 role = "threshold"
+block = "temperatures/block"
 access = "explicit"
 unit = "degC"
 scale = "x-50"

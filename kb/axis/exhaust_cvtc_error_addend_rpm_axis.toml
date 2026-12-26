@@ -7,6 +7,7 @@ the raw coordinate and axis role; the physical quantity and engineering \
 scale are unresolved.""",
 ]
 level = "code"
+block = "cvtc_exhaust/block"
 quantity = "raw"
 unit = "raw"
 scale = "x"

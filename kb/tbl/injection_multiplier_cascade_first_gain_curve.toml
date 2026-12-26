@@ -15,6 +15,7 @@ quantity is unknown.""",
 ]
 level = "code"
 role = "table"
+block = "injection_timing/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

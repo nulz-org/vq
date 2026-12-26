@@ -20,6 +20,7 @@ byte[map+7] -> 00026aac..00026ab2: load and zero-extend adjacent uint8 cells \
 ]
 level = "code"
 role = "threshold"
+block = "knock/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

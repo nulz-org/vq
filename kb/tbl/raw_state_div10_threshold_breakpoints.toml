@@ -3,6 +3,7 @@ summary = """
 raw_state_div10_upper_threshold_curve (00012362) in \
 closed_loop_nominal_target_coordinator (00060fb4)."""
 level = "code"
+block = "fuel_closed_loop/block"
 unit = "counts"
 scale = "x"
 to_raw = "x"

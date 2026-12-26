@@ -11,6 +11,7 @@ shift the shared byte without a named physical quantity.""",
 ]
 level = "code"
 role = "table"
+block = "ignition_timing/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/256"

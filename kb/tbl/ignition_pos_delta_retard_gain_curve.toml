@@ -15,6 +15,7 @@ semantics and confidence remain candidate; zero content is not evidence.""",
 ]
 level = "code"
 role = "table"
+block = "ignition_timing/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

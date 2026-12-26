@@ -15,6 +15,7 @@ image, is clear.""",
 ]
 level = "code"
 home = "jk78c"
+block = "evap/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

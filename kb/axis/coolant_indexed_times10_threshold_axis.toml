@@ -3,6 +3,7 @@ Explicit 16-point uniform uint8 coolant breakpoint axis (0x00..0xF0 step \
 0x10) for coolant_indexed_times10_threshold_curve/tbl on 1ME3B and 1EK7A."""
 level = "code"
 home = "1me3b"
+block = "idle_air/block"
 quantity = "raw"
 unit = "raw"
 scale = "x"

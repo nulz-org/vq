@@ -7,6 +7,7 @@ output. Monitor 000bad54, which reports internal codes 0xcd and 0xce for a \
 byte below 3 or above 0xf1, calls it; 7mfk has no counterpart monitor."""
 level = "code"
 role = "table"
+block = "sensor_monitors/block"
 access = "explicit"
 cols = 16
 rows = 1

@@ -17,6 +17,7 @@ code path. Result disposition: hysteresis threshold.""",
 ]
 level = "code"
 role = "table"
+block = "alternator_charging/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

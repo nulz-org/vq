@@ -9,6 +9,7 @@ bank remain catalog candidates. Result disposition: writes.""",
 ]
 level = "code"
 role = "table"
+block = "cvtc_intake/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/100"

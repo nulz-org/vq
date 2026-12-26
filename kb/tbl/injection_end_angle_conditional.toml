@@ -9,6 +9,7 @@ as a cell of JK08A 0001230a does."""
 level = "code"
 home = "jk78c"
 role = "table"
+block = "fuel_quantity/block"
 access = "explicit"
 cols = 8
 rows = 1

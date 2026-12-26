@@ -6,6 +6,7 @@ link joins a table to an axis meaning only, so no axis link reaches it. \
 [[request_state_unsigned_divisor/tbl]] records it through an indexed_by \
 dependency.""",
 ]
+block = "torque_request/block"
 
 [[symbol]]
 layout = "1ek7a"

@@ -2,6 +2,7 @@ summary = """
 8-point uint16 breakpoint axis [0, 5128, 5641, 15385, 15897, 25641, 51282, \
 65535] indexing evap_purge_latched_word_curve (00013468) in \
 evap_purge_control_periodic_update (00069374)."""
+block = "evap/block"
 
 [[symbol]]
 layout = "1ek7a"

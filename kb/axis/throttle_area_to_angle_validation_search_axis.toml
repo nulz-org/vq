@@ -5,6 +5,7 @@ for the inverse conversion through 000190d0. Its contents are byte-identical \
 to primary table 00013202. The unit and scale remain catalog candidates.""",
 ]
 level = "code"
+block = "throttle_target/block"
 quantity = "raw"
 unit = "Throttle Opening Area [cm^2]"
 scale = "x*0.0008"

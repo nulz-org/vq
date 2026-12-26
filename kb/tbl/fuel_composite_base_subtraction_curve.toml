@@ -18,6 +18,7 @@ at 000551c0; the result is written to RAM ffff2ff0 at 000551c8.""",
 ]
 level = "code"
 role = "threshold"
+block = "fuel_quantity/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

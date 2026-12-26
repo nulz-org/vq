@@ -2,6 +2,7 @@ summary = """
 Four-byte ROM support bitmap for SID 0x22 Freeze Frame DIDs 0x1401..0x141F. \
 Stock JK08A = 0xf7fb8018."""
 level = "code"
+block = "diag_services/block"
 unit = "bitfield"
 
 [[symbol]]

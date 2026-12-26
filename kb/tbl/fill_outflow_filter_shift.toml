@@ -3,6 +3,7 @@ Shift byte n of fill_outflow_maf_scale_filter (stock 1): 0 copies, 1..15 \
 filters with weight 2^-n, and larger values freeze the output."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

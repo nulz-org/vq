@@ -15,6 +15,7 @@ indexed_by dependency.""",
 ]
 level = "code"
 role = "table"
+block = "evap/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

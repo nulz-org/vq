@@ -4,6 +4,7 @@ throttle_model_charge_floor_validation. Its stock bytes equal those of the \
 primary curve throttle_model_floor_pressure_curve."""
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 cols = 16
 rows = 1

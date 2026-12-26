@@ -24,6 +24,7 @@ Result disposition: consumer; Result target: site 00052338 (FUN_000522c4).""",
 ]
 level = "code"
 role = "table"
+block = "injection_timing/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/64"

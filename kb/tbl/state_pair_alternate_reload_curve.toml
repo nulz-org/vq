@@ -11,6 +11,7 @@ time remain unresolved.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_closed_loop/block"
 access = "explicit"
 cols = 16
 rows = 1

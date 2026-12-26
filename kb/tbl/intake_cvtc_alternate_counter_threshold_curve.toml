@@ -13,6 +13,7 @@ external readers; the counter period and physical unit are unknown.""",
 ]
 level = "code"
 role = "threshold"
+block = "cvtc_intake/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

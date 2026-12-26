@@ -1,6 +1,7 @@
 summary = "Gain byte of fill_level_filter in 1/128, capped at 128 (stock 8)."
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

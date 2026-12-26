@@ -16,6 +16,7 @@ through a saturating curve. The raw range 16..255 corresponds to \
 confidence based on A2L.""",
 ]
 level = "code"
+block = "fuel_quantity/block"
 quantity = "load"
 unit = "QH0 Flow Quantity [%]"
 scale = "x*0.390625"

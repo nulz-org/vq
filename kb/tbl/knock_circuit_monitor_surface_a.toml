@@ -11,6 +11,7 @@ increasing a cell affects the final DTC verdict are unknown.""",
 ]
 level = "code"
 role = "table"
+block = "knock/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

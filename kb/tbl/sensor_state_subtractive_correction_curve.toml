@@ -15,6 +15,7 @@ the same state calculation and has an independent operational finding.""",
 ]
 level = "code"
 role = "table"
+block = "sensor_monitors/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

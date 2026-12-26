@@ -19,6 +19,7 @@ branch with bit 0x20 clear in u8[ffff2458], FUN 0004d2a6 tests u8[ffff102c] \
 ]
 level = "code"
 role = "threshold"
+block = "ignition_timing/block"
 access = "explicit"
 unit = "Normalized BFS [%]"
 scale = "x*0.78125"

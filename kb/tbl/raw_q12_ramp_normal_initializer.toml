@@ -26,6 +26,7 @@ accumulator ffff33a8 at 00062796.""",
 ]
 level = "code"
 role = "threshold"
+block = "fuel_closed_loop/block"
 access = "explicit"
 unit = "centered ffff8d6c channel counts"
 scale = "x*10-73500"

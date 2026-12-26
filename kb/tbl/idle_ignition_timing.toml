@@ -22,6 +22,7 @@ saturation at element 7. Result disposition: writes (RAM ffff1511, site \
 ]
 level = "code"
 role = "table"
+block = "ignition_timing/block"
 former = ["idle_ignition_timing_default"]
 access = "explicit"
 unit = "deg"

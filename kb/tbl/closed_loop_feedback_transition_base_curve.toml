@@ -21,6 +21,7 @@ through its indexed_by dependency.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_closed_loop/block"
 access = "explicit"
 unit = "counts"
 scale = "x"

@@ -17,6 +17,7 @@ disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "thermostat_coldstart/block"
 access = "explicit"
 unit = "1"
 scale = "x/128"

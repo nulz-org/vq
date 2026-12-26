@@ -12,6 +12,7 @@ a three-factor product and saturating 16-bit blend. On the bypass path, raw \
 ]
 level = "code"
 role = "table"
+block = "knock/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

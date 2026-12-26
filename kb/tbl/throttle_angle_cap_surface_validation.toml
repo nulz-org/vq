@@ -5,6 +5,7 @@ primary table throttle_angle_cap_surface."""
 level = "code"
 home = "jk78c"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 cols = 8
 rows = 8

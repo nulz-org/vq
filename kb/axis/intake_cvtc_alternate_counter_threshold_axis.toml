@@ -4,6 +4,7 @@ degC, x-50) indexed by engine_oil_temperature_scheduler_snapshot (ffff2772) \
 for intake_cvtc_alternate_counter_threshold_curve (00012a8a) in \
 intake_cvtc_start_delay_and_enable_update 000bd20a."""
 level = "code"
+block = "cvtc_intake/block"
 unit = "degC"
 scale = "x-50"
 to_raw = "x+50"

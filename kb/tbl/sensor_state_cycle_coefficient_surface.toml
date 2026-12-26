@@ -18,6 +18,7 @@ The coefficient's physical quantity and fixed-point scale are unresolved.""",
 ]
 level = "code"
 role = "table"
+block = "sensor_monitors/block"
 access = "explicit"
 unit = "counts"
 scale = "x"

@@ -10,6 +10,7 @@ reads it without a disabling stock calibration.""",
 ]
 level = "code"
 home = "jk78c"
+block = "ignition_timing/block"
 quantity = "raw"
 points = 4
 storage = "uint8"

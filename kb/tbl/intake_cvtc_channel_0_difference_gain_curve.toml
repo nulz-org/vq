@@ -11,6 +11,7 @@ cells are zero. The physical meanings of r11 and r14 are unknown.""",
 ]
 level = "code"
 role = "table"
+block = "cvtc_intake/block"
 access = "explicit"
 unit = "1"
 scale = "x/100"

@@ -6,6 +6,7 @@ uses max(uint16[ffff10d2],uint16[ffff10e2]). Stored points span 0..2000. The \
 physical quantity and engineering scale are unresolved.""",
 ]
 level = "code"
+block = "torque_request/block"
 former = ["request_conditional_context_axis"]
 quantity = "raw"
 unit = "raw"

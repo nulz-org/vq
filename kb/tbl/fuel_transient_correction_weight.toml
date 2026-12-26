@@ -22,6 +22,7 @@ byte ffff359c.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_quantity/block"
 access = "explicit"
 unit = "new-sample fraction (0..255/65536)"
 scale = "x/65536"

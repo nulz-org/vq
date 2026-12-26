@@ -23,6 +23,7 @@ target: ffff1716 -> 000420b8.""",
 ]
 level = "code"
 role = "threshold"
+block = "idle_air/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

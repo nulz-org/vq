@@ -6,6 +6,7 @@ charge_closing_limit_duration, and charge_target_closing_correction_lookup \
 repeats the lookup. Stock values are 0..37376, 0..73 degrees."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 cols = 16
 rows = 16

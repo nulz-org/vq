@@ -35,6 +35,7 @@ form an intra-call downstream trace.""",
 ]
 level = "code"
 role = "table"
+block = "cvtc_intake/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

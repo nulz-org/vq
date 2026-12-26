@@ -11,6 +11,7 @@ monitor context; voltage, percentage, and tank-volume conversions remain \
 unresolved.""",
 ]
 level = "code"
+block = "evap/block"
 quantity = "raw"
 unit = "fuel-level monitor coordinate"
 scale = "x"

@@ -12,6 +12,7 @@ specifically has scale x/65536. Result disposition: writes.""",
 ]
 level = "code"
 role = "threshold"
+block = "throttle_target/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

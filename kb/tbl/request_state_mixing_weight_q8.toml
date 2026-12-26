@@ -18,6 +18,7 @@ mixed result, not the coefficient.""",
 ]
 level = "candidate"
 role = "table"
+block = "torque_request/block"
 access = "explicit"
 unit = "fraction (0..1), 256=1.0"
 scale = "x/256"

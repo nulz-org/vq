@@ -4,6 +4,7 @@ times 1/4096: the stock word 4096 is 1.0, so the time is 1 / (9.375 * engine \
 speed ffff11a0) seconds. 00051bb8 also reads it."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

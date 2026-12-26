@@ -22,6 +22,7 @@ not qualify the gain for publication.""",
 level = "code"
 home = "jk78c"
 role = "table"
+block = "fuel_quantity/block"
 access = "explicit"
 cols = 16
 rows = 1

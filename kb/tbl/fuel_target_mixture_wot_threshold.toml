@@ -16,6 +16,7 @@ disposition: inline_comparison.""",
 ]
 level = "code"
 role = "threshold"
+block = "fuel_quantity/block"
 access = "explicit"
 unit = "raw throttle opening"
 scale = "x"

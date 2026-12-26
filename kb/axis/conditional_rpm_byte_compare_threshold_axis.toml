@@ -1,3 +1,5 @@
+block = "idle_air/block"
+
 [[symbol]]
 layout = "1ek7a"
 address = "00014aca"

@@ -16,6 +16,7 @@ fffe8746, compared with fffe80a6, sets or clears bit 5 of 1ND fffe948c / \
 ]
 level = "code"
 home = "jk78c"
+block = "idle_air/block"
 quantity = "raw"
 points = 8
 storage = "uint8"

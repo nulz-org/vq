@@ -1,3 +1,5 @@
+block = "pedal/block"
+
 [[symbol]]
 layout = "1ek7a"
 address = "000169ac"

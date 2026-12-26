@@ -23,6 +23,7 @@ measurement.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_cut/block"
 access = "direct-row-major"
 cols = 2
 rows = 2

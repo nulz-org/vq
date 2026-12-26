@@ -10,6 +10,7 @@ ROM byte 0000896c bit 5 replaces ffff365c by ffff5a80 or the ROM word \
 ]
 level = "code"
 role = "table"
+block = "airflow_load/block"
 former = ["vvel_load_surface_ch1"]
 access = "explicit"
 cols = 16

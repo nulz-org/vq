@@ -18,6 +18,7 @@ physical quantity.""",
 ]
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

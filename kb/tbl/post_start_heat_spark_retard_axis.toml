@@ -4,6 +4,7 @@ deg CA for post-start exhaust-heat Q6 gain curves in \
 scaled_quotient_and_zero_state_update (0006062c) and \
 coldstart_quotient_gain_and_reserve_update (0009b8aa)."""
 level = "code"
+block = "thermostat_coldstart/block"
 unit = "deg CA"
 scale = "x"
 to_raw = "x"

@@ -5,6 +5,7 @@ vvel_fill_ratio_hot_knock_surface and vvel_fill_ratio_unreachable_surface, \
 engine_speed_fine_snapshot. charge_fill_ratio_lookup also passes it to its \
 lookups."""
 level = "code"
+block = "airflow_load/block"
 former = ["vvel_fill_hot_word_axis"]
 quantity = "raw"
 points = 8

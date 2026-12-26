@@ -5,6 +5,7 @@ unit. charge_angle_reference_producer adds it twice to the base of \
 charge_angle_reference."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

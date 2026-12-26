@@ -8,6 +8,7 @@ associates the surface with high detonation; those physical labels remain \
 candidates.""",
 ]
 level = "code"
+block = "cvtc_intake/block"
 quantity = "load"
 unit = "Normalized BFS [%]"
 scale = "x*0.78125"

@@ -12,6 +12,7 @@ reads it without a disabling stock calibration.""",
 level = "code"
 home = "jk78c"
 role = "table"
+block = "torque_request/block"
 former = ["request_state_hold_speed_gain"]
 access = "explicit"
 cols = 8

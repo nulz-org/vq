@@ -9,6 +9,7 @@ family does not distinguish the purposes of the three adjacent maps.""",
 ]
 level = "code"
 role = "table"
+block = "thermostat_coldstart/block"
 access = "explicit"
 unit = "counts"
 scale = "x"

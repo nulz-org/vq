@@ -19,6 +19,7 @@ other nonzero value; exact stopping address: ffff248d.""",
 ]
 level = "code"
 role = "table"
+block = "cvtc_intake/block"
 access = "explicit"
 unit = "ticks"
 scale = "x"

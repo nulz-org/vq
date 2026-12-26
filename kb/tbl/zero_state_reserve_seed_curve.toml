@@ -14,6 +14,7 @@ asserted beyond narrow operational semantics.""",
 ]
 level = "code"
 role = "table"
+block = "thermostat_coldstart/block"
 access = "explicit"
 unit = "raw_accumulator"
 scale = "x*255"

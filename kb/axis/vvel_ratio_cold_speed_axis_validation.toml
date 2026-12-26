@@ -6,6 +6,7 @@ The coordinate ffff11bc latches the second period measurement in the \
 hypothesis.""",
 ]
 level = "code"
+block = "airflow_load/block"
 former = ["vvel_load_ratio_cold_speed_axis_ch2"]
 quantity = "raw"
 points = 8

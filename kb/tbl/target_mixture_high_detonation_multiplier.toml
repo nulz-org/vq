@@ -11,6 +11,7 @@ follows the consumer chain 0005594a -> ffff15eb -> ffff22e8.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_quantity/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/128"

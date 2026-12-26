@@ -27,6 +27,7 @@ learned rest edge remains open. Result disposition: writes.""",
 ]
 level = "code"
 role = "table"
+block = "cvtc_exhaust/block"
 access = "explicit"
 unit = "degCA"
 scale = "(x-128)*0.5"

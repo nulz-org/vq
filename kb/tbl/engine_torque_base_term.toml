@@ -13,6 +13,7 @@ requires hardware validation. Result disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "torque_model/block"
 access = "explicit"
 unit = "Torque Count"
 scale = "x"

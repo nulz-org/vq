@@ -21,6 +21,7 @@ engineering meaning of P remain unresolved. Result disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "thermostat_coldstart/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

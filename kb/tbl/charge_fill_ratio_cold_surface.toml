@@ -6,6 +6,7 @@ fill charge ffff43de while the state code is 3. 16384 is 1.0. Stock values \
 are 19423..23221, 119..142 percent."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 cols = 8
 rows = 8

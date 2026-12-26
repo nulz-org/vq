@@ -10,6 +10,7 @@ scheduler task table and read it without a disabling stock calibration.""",
 ]
 level = "code"
 home = "jk78c"
+block = "torque_request/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

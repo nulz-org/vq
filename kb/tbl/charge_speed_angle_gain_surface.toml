@@ -5,6 +5,7 @@ by -16 + the word / 2048. Stock values are 32192..34023, gains \
 -0.281..0.613."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 cols = 16
 rows = 16

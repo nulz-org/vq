@@ -5,6 +5,7 @@ charge_valve_diameter by the word times 2^-15. Stock values rise from 0 at \
 zero lift to 22288, 0.68, at 13.2 mm."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 cols = 16
 rows = 1

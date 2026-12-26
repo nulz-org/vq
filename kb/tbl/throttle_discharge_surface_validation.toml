@@ -4,6 +4,7 @@ throttle_flow_from_angle_validation. Its stock bytes equal those of the \
 primary table throttle_discharge_surface."""
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 cols = 16
 rows = 16

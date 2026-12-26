@@ -2,6 +2,7 @@ summary = """
 8-point uint8 breakpoint axis [0, 64, 80, 112, 160, 192, 208, 240] indexing \
 shared_compensation_first_gain_curve (0001233a) in \
 fault_gated_paired_compensation_update (000473ac)."""
+block = "idle_air/block"
 
 [[symbol]]
 layout = "1me3b"

@@ -10,6 +10,7 @@ request_mode_selected_gain_curve_a at the high byte of ffff33ae. Physical \
 units remain unresolved."""
 home = "jk78c"
 role = "table"
+block = "torque_request/block"
 access = "explicit"
 cols = 8
 rows = 1

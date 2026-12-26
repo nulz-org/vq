@@ -8,6 +8,7 @@ it. [[request_conditioning_channel_1_surface_a/tbl]] and \
 [[request_conditioning_channel_1_surface_b/tbl]] record it through \
 indexed_by dependencies.""",
 ]
+block = "torque_request/block"
 
 [[symbol]]
 layout = "1ek7a"

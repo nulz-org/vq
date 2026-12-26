@@ -10,6 +10,7 @@ input of override predicate ffff246c bit 1.""",
 ]
 level = "code"
 role = "table"
+block = "cvtc_exhaust/block"
 access = "direct-scalar"
 cols = 1
 storage = "uint8"

@@ -16,6 +16,7 @@ remain unresolved.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_closed_loop/block"
 access = "explicit"
 cols = 8
 rows = 1

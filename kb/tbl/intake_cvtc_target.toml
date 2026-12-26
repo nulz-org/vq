@@ -29,6 +29,7 @@ consumer.""",
 ]
 level = "code"
 role = "table"
+block = "cvtc_intake/block"
 access = "explicit"
 unit = "degCA"
 scale = "(x-128)*0.5"

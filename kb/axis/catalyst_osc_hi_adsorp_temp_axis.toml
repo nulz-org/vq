@@ -3,6 +3,7 @@ summary = """
 of bounded_signed_pair_nonnegative_q7_gain_curve (0001221e) in high-speed \
 OSC updater 0005fdb0."""
 level = "code"
+block = "fuel_closed_loop/block"
 unit = "counts"
 scale = "x"
 to_raw = "x"

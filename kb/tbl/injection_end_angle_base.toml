@@ -9,6 +9,7 @@ scheduled channel to the end of the pulse. A cell of x counts ends the pulse \
 level = "code"
 home = "jk78c"
 role = "table"
+block = "fuel_quantity/block"
 access = "explicit"
 cols = 8
 rows = 1

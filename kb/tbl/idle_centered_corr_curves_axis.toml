@@ -3,6 +3,7 @@ summary = """
 idle_centered_correction_subtract_curve (00012d0a) and \
 idle_correction_reset_gate_curve (00012c1a) in \
 idle_centered_curve_weighted_correction (00046c70)."""
+block = "idle_air/block"
 
 [[symbol]]
 layout = "1ek7a"

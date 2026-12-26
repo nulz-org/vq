@@ -5,6 +5,7 @@ throttle_fill_time_lookup reads it times 1e-4 while ffff99dc is negative. \
 Stock values are 600..5127."""
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 cols = 8
 rows = 8

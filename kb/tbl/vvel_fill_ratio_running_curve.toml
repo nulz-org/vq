@@ -5,6 +5,7 @@ idle) over engine speed ffff11a0: vvel_fill_ratio_lookup reads it times \
 percent."""
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 cols = 16
 rows = 1

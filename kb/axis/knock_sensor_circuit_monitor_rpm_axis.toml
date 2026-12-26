@@ -5,6 +5,7 @@ to 0x26140 together with current engine speed ffff11ae; the physical x*50 \
 scale matches the native RPM representation.""",
 ]
 level = "code"
+block = "knock/block"
 quantity = "rpm"
 unit = "RPM"
 scale = "x*50"

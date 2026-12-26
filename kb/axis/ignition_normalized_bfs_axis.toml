@@ -10,6 +10,7 @@ interpolating the axis. The HR catalog calls this ratio Cylinder Filling; \
 that physical name remains a candidate.""",
 ]
 level = "code"
+block = "ignition_timing/block"
 quantity = "load"
 unit = "Normalized BFS [%]"
 scale = "x*0.78125"

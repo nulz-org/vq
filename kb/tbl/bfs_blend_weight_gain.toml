@@ -4,6 +4,7 @@ min(255, floor(ffff11d7 * gain / 32))) with bit 4 of bfs_mode_flags set \
 (stock 162)."""
 level = "code"
 role = "table"
+block = "fuel_quantity/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

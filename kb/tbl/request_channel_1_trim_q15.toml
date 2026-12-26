@@ -31,6 +31,7 @@ applying the map.""",
 ]
 level = "code"
 role = "table"
+block = "torque_request/block"
 access = "explicit"
 unit = "Q15 fraction"
 scale = "x/32768"

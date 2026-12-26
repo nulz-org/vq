@@ -24,6 +24,7 @@ adjustment. The physical spark angle remains a hardware item.""",
 ]
 level = "code"
 role = "table"
+block = "ignition_timing/block"
 former = ["ignition_gated_surface_2"]
 access = "explicit"
 unit = "deg"

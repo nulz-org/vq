@@ -26,6 +26,7 @@ path 000839c0/000839c2 clears 0x40 and 000839c8 sets 0x20, while lower path \
 ]
 level = "code"
 role = "threshold"
+block = "misfire/block"
 access = "explicit"
 unit = "ms"
 scale = "x/8"

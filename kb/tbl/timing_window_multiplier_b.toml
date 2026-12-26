@@ -18,6 +18,7 @@ cells[i+1]; for u>=224, cells[7] is returned. Result disposition: consumer \
 ]
 level = "code"
 role = "table"
+block = "ignition_timing/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/256"

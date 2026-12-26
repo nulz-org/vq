@@ -4,6 +4,7 @@ summary = """
 (ffff106f) for timing_addend_byte_multiplier (00011efa) in 0004afdc and \
 timing_compositor_byte_multiplier (00011f02) in 0004bdc2."""
 level = "code"
+block = "ignition_timing/block"
 unit = "degC"
 scale = "x*0.625-40"
 to_raw = "(x+40)/0.625"

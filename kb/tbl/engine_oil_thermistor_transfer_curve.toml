@@ -19,6 +19,7 @@ inline_comparison.""",
 ]
 level = "code"
 role = "threshold"
+block = "temperatures/block"
 access = "explicit"
 unit = "degC"
 scale = "x-50"

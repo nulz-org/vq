@@ -2,6 +2,7 @@ summary = """
 8-point uint8 breakpoint axis (all-zero in stock) indexing \
 diag_debounce_lower_limit_curve (00012870) in evap_vent_control_monitor \
 (000aacc0)."""
+block = "evap/block"
 
 [[symbol]]
 layout = "7mfk"

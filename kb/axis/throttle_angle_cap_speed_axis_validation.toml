@@ -3,6 +3,7 @@ Validation copy of throttle_angle_cap_speed_axis. Its stock bytes equal \
 those of the primary axis."""
 level = "code"
 home = "jk78c"
+block = "throttle_target/block"
 quantity = "raw"
 points = 8
 storage = "uint16"

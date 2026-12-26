@@ -1,6 +1,7 @@
 summary = """
 Validation lower-segment Q0.16 airflow fraction axis (shared with 00018fd6) \
 indexing throttle_piecewise_output_lower_validation (00018e86)."""
+block = "throttle_target/block"
 unit = "Q0.16 normalized airflow fraction (0..1 of BFS_ref)"
 scale = "x/65536"
 to_raw = "x*65536"

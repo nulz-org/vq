@@ -27,6 +27,7 @@ reached. 00056f54-00056f58 requires bit 0x40 in ffff4184, after which \
 ]
 level = "code"
 role = "threshold"
+block = "fuel_quantity/block"
 access = "explicit"
 unit = "counts"
 scale = "x"

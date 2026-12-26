@@ -12,6 +12,7 @@ independently qualified by the reviewed code.""",
 ]
 level = "code"
 role = "table"
+block = "evap/block"
 access = "explicit"
 cols = 8
 rows = 1

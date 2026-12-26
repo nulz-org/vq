@@ -4,6 +4,7 @@ charge_state_ratio_hot_knock_surface and \
 charge_state_ratio_unreachable_surface, 384..1536 counts, 600..2400 RPM at \
 1.5625 RPM per count, the scale of engine_speed_fine_snapshot."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 8
 storage = "uint16"

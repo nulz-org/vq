@@ -12,6 +12,7 @@ and comparison remain live.""",
 ]
 level = "code"
 role = "threshold"
+block = "fuel_closed_loop/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

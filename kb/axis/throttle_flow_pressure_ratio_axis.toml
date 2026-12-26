@@ -2,6 +2,7 @@ summary = """
 Pressure ratio axis of throttle_flow_function_curve, 0..65535 for 0..1.0 \
 with the second breakpoint at 34612, the critical ratio 0.528 of air."""
 level = "code"
+block = "throttle_target/block"
 quantity = "raw"
 points = 32
 storage = "uint16"

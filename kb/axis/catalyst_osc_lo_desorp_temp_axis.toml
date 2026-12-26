@@ -3,6 +3,7 @@ summary = """
 of the negative-branch Q7 gain lookup at 00060324 in low-speed OSC updater \
 000602f2."""
 level = "code"
+block = "fuel_closed_loop/block"
 unit = "counts"
 scale = "x"
 to_raw = "x"

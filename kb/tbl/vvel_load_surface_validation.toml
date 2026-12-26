@@ -6,6 +6,7 @@ which 0004a134 reads. Stock values are 1699..24895."""
 note = ["Its stock bytes equal vvel_load_surface (f74e)."]
 level = "code"
 role = "table"
+block = "airflow_load/block"
 former = ["vvel_load_surface_ch2"]
 access = "explicit"
 cols = 16

@@ -23,6 +23,7 @@ Map:00012e3a exists in unmodified JK08A.""",
 ]
 level = "code"
 role = "dead"
+block = "cvtc_intake/block"
 access = "explicit"
 unit = "ticks"
 scale = "x"

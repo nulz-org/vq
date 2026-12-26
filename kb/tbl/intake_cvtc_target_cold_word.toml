@@ -5,6 +5,7 @@ ROM8[0x8a4d] bit 3 set and knock flag ffff2474 bit 6 clear) and mode-3 \
 selector FUN_000d3de0 over 16x16 word axes (Normalized BFS x RPM/50) at 0.5 \
 degCA per count."""
 home = "1nh0c"
+block = "cvtc_intake/block"
 access = "explicit"
 cols = 16
 rows = 16

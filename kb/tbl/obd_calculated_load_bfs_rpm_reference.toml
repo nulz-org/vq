@@ -22,6 +22,7 @@ source-derived candidate.""",
 ]
 level = "code"
 role = "table"
+block = "diag_services/block"
 access = "explicit"
 unit = "BFS ms"
 scale = "x/2048"

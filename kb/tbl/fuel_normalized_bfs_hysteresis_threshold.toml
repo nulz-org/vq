@@ -29,6 +29,7 @@ threshold for adjusted sample ffff102c.""",
 ]
 level = "code"
 role = "threshold"
+block = "fuel_quantity/block"
 access = "explicit"
 unit = "Normalized BFS [%]"
 scale = "x*0.78125"

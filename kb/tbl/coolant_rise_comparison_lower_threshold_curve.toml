@@ -15,6 +15,7 @@ representation are claimed.""",
 ]
 level = "code"
 role = "threshold"
+block = "fuel_quantity/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

@@ -4,6 +4,7 @@ the stock word 22938 is 1.4000, and the lookup forms (k - 1) / k = 0.2857, \
 the isentropic exponent of air."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

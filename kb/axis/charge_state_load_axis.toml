@@ -4,6 +4,7 @@ charge_state_ratio_warm_idle_surface and charge_target_ratio_surface, \
 11469..65535 in units of 1/655.36 percent. Its stock bytes equal those of \
 vvel_fill_load_axis."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

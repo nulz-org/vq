@@ -5,6 +5,7 @@ vvel_load_coordinate. Stock values are 0 at the first breakpoint and \
 52429..60948 above, 80..93 percent."""
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 cols = 16
 rows = 1

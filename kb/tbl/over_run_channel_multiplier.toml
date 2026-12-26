@@ -13,6 +13,7 @@ numbers.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_quantity/block"
 access = "direct-indexed"
 cols = 6
 storage = "uint8"

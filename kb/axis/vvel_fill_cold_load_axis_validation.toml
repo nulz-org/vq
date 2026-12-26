@@ -2,6 +2,7 @@ summary = """
 Validation copy of vvel_fill_cold_load_axis. Its stock bytes equal those of \
 the primary axis."""
 level = "code"
+block = "throttle_target/block"
 quantity = "raw"
 points = 8
 storage = "uint16"

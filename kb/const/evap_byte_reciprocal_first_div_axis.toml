@@ -9,6 +9,7 @@ The interpolation census gives this datum as the X axis of \
 axis link joins a table to an axis meaning only, so the table records this \
 axis through its indexed_by dependency.""",
 ]
+block = "evap/block"
 
 [[symbol]]
 layout = "7mfk"

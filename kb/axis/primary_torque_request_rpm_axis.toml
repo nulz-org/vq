@@ -11,6 +11,7 @@ to 800 through 6400 RPM in 400 RPM steps and 7200 RPM. Throttle-rev limiter \
 100 RPM. The A2L carries the same x*50 scale.""",
 ]
 level = "code"
+block = "torque_request/block"
 quantity = "rpm"
 unit = "RPM"
 scale = "x*50"

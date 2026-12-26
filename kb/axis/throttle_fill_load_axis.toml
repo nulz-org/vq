@@ -2,6 +2,7 @@ summary = """
 vvel_load_coordinate ffff238a axis of throttle_fill_rise_surface and \
 throttle_fill_fall_surface, 8192..65535 in units of 1/655.36 percent."""
 level = "code"
+block = "throttle_target/block"
 quantity = "raw"
 points = 8
 storage = "uint16"

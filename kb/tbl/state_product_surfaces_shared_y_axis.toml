@@ -11,6 +11,7 @@ axis link joins a table to an axis meaning only, so no axis link reaches it. \
 dependency.""",
 ]
 level = "code"
+block = "fuel_quantity/block"
 unit = "percent"
 scale = "x*100/128"
 to_raw = "x*128/100"

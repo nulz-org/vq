@@ -8,6 +8,7 @@ ROM equals 76. Result disposition: writes.""",
 ]
 level = "code"
 role = "table"
+block = "temperatures/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

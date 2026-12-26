@@ -4,6 +4,7 @@ counts, 800..6800 RPM at 1.5625 RPM per count, the scale of \
 engine_speed_fine_snapshot. charge_fill_ratio_lookup also passes it to its \
 lookups."""
 level = "code"
+block = "airflow_load/block"
 former = ["vvel_fill_running_word_axis"]
 quantity = "raw"
 points = 16

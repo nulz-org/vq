@@ -2,6 +2,7 @@ summary = """
 BCM, AC climate, alternator, and cooling-fan CAN option bitmask (stock 0x0f, \
 22 readers); e.g. can_358_bcm_switch_decoder (000c4420) tests bit 1 before \
 decoding BCM switch state."""
+block = "can_network/block"
 width = 1
 count = 1
 storage = "uint8"

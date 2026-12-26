@@ -11,6 +11,7 @@ registers is unknown.""",
 ]
 level = "code"
 role = "threshold"
+block = "torque_request/block"
 access = "explicit"
 unit = "raw uint16"
 scale = "x"

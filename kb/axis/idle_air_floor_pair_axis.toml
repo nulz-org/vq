@@ -14,6 +14,7 @@ lookup.""",
 ]
 level = "code"
 home = "jk78c"
+block = "idle_air/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

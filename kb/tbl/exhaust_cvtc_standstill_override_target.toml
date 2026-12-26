@@ -24,6 +24,7 @@ excursions to raw 168 starting as the engine passed 1800 RPM at rest.""",
 ]
 level = "code"
 role = "table"
+block = "cvtc_exhaust/block"
 access = "direct-scalar"
 cols = 1
 storage = "uint8"

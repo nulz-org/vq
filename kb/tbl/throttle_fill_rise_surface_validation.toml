@@ -4,6 +4,7 @@ throttle_fill_time_lookup_validation. Its stock bytes equal those of the \
 primary table throttle_fill_rise_surface."""
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 cols = 8
 rows = 8

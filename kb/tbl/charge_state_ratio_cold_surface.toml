@@ -6,6 +6,7 @@ and charge_model blends it while the state code is 3. 16384 is 1.0. Every \
 stock cell is 16384, 100 percent."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 cols = 8
 rows = 8

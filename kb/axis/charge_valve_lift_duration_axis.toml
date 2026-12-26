@@ -3,6 +3,7 @@ Measured duration axis of charge_valve_lift_surface, indexed by the duration \
 times 512: 12800..51200, 25..100. Its stock bytes equal those of \
 charge_closing_duration_axis."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

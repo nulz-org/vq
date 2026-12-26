@@ -5,6 +5,7 @@ engine_oil_temperature_scheduler_snapshot (ffff2772) for \
 exhaust_cvtc_controller_state_gain (0001205a) in \
 exhaust_vtc_bank_control_mode_update 000c1dec."""
 level = "code"
+block = "cvtc_exhaust/block"
 unit = "degC"
 scale = "x-50"
 to_raw = "x+50"

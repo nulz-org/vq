@@ -3,6 +3,7 @@ summary = """
 (-40..+110 deg C at x-50) of closed_loop_after_start_enable_timer (0005d6ae) \
 and closed_loop_function_monitor_enable_test (00088bba)."""
 level = "code"
+block = "fuel_closed_loop/block"
 unit = "deg C"
 scale = "x-50"
 to_raw = "x+50"

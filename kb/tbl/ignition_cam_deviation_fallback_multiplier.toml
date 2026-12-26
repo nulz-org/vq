@@ -17,6 +17,7 @@ engineering degree scale is unresolved. Result disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "ignition_timing/block"
 access = "explicit"
 unit = "dimensionless coefficient"
 scale = "x/256"

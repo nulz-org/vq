@@ -7,6 +7,7 @@ percent."""
 note = ["Its stock bytes equal those of the primary table 0000dbce."]
 level = "code"
 role = "table"
+block = "airflow_load/block"
 former = ["vvel_load_ratio_warm_idle_surface_ch2"]
 access = "explicit"
 cols = 16

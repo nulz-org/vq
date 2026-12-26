@@ -11,6 +11,7 @@ consumed directly by mul.l at 000767d2. Result disposition: writes.""",
 ]
 level = "code"
 role = "table"
+block = "torque_request/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/65536"

@@ -7,6 +7,7 @@ the coordinate to Base Fuel Schedule. The x/2048 ms conversion follows the \
 homologous structured diagnostic profile and requires hardware validation.""",
 ]
 level = "code"
+block = "sensor_monitors/block"
 quantity = "load"
 unit = "Base Fuel Schedule (ms)"
 scale = "x/2048"

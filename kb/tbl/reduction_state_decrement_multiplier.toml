@@ -11,6 +11,7 @@ used. Result disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "ignition_timing/block"
 former = ["parameter_mode_selected_gain_surface"]
 access = "explicit"
 cols = 4

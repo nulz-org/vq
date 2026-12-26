@@ -2,6 +2,7 @@ summary = """
 Four-byte ROM support bitmap for SID 0x22 DIDs 0x1301..0x1314. Stock JK08A = \
 0x7b6ca000."""
 level = "code"
+block = "diag_services/block"
 unit = "bitfield"
 
 [[symbol]]

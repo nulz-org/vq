@@ -33,6 +33,7 @@ conversion and does not contradict the scale of consumer 0005d6ae.""",
 ]
 level = "code"
 role = "threshold"
+block = "o2_catalyst/block"
 access = "explicit"
 unit = "uint16 RAM ffff34e2 counts"
 scale = "x*100"

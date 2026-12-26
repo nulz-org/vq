@@ -10,6 +10,7 @@ role. The physical contract of 000b7a3c is absent from the artifact.""",
 ]
 level = "code"
 role = "table"
+block = "thermostat_coldstart/block"
 access = "explicit"
 unit = "counts"
 scale = "x"

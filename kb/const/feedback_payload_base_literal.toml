@@ -1,3 +1,5 @@
+block = "can_network/block"
+
 [[symbol]]
 layout = "1ek7a"
 address = "00143b08"

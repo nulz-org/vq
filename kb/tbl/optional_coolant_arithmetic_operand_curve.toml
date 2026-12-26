@@ -30,6 +30,7 @@ current ROM because lookup 00051724 and the potential output of its branch \
 ]
 level = "code"
 role = "dead"
+block = "injection_timing/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

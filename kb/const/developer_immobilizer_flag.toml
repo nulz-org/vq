@@ -2,6 +2,7 @@ summary = """
 Factory Developer Immobilizer configuration byte (bit 0 enables NATS \
 immobilizer verification; 11 bit-0 readers on SH7058, 13 on SH7059, zero \
 non-bit-0 reads across all 34 layouts; stock 0x01 on all 187 active ROMs)."""
+block = "immobilizer/block"
 width = 1
 count = 1
 storage = "uint8"

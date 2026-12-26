@@ -10,6 +10,7 @@ identity.""",
 ]
 level = "code"
 role = "table"
+block = "thermostat_coldstart/block"
 access = "explicit"
 unit = "counts"
 scale = "x"

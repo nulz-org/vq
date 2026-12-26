@@ -11,6 +11,7 @@ calibration.""",
 ]
 level = "code"
 home = "jk78c"
+block = "torque_request/block"
 former = ["request_difference_cap_speed_axis"]
 quantity = "raw"
 points = 8

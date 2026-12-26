@@ -4,6 +4,7 @@ indexed by engine_speed_rpm_div_50_snapshot (ffff11ae) for \
 exhaust_cvtc_b1/b2_error_difference_gain_curve (000123f2/000123fa) in \
 exhaust_cvtc_coefficient_and_state_update 000c0d90."""
 level = "code"
+block = "cvtc_exhaust/block"
 unit = "RPM"
 scale = "x*50"
 to_raw = "x/50"

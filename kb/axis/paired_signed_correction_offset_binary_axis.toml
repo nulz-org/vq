@@ -6,6 +6,7 @@ and the x-32768/x+32768 pair. The physical quantity of param_4 is \
 unresolved.""",
 ]
 level = "code"
+block = "fuel_closed_loop/block"
 quantity = "raw"
 unit = "raw"
 scale = "x-32768"

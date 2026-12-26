@@ -6,6 +6,7 @@ explicit-axis wrapper. Stored points 8..128 in steps of 8 represent exactly \
 400..6400 RPM.""",
 ]
 level = "code"
+block = "maf_monitors/block"
 quantity = "rpm"
 unit = "RPM"
 scale = "x*50"

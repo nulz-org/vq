@@ -10,6 +10,7 @@ disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_quantity/block"
 access = "explicit"
 unit = "internal_u16"
 scale = "x*256"

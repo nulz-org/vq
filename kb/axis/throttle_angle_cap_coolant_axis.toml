@@ -3,6 +3,7 @@ Coolant byte ffff1069 axis of throttle_angle_cap_surface, raw breakpoints \
 10..150."""
 level = "code"
 home = "jk78c"
+block = "throttle_target/block"
 quantity = "raw"
 points = 8
 storage = "uint16"

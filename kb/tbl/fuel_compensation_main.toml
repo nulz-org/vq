@@ -10,6 +10,7 @@ offset of +0x5c. This is neither a lambda target nor an AFR reciprocal.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_quantity/block"
 former = ["fuel_compensation_main_default"]
 access = "explicit"
 unit = "%"

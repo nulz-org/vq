@@ -15,6 +15,7 @@ of the coolant-selected map byte while ffff24a7 bit 1 is set \
 ]
 level = "code"
 role = "table"
+block = "cvtc_intake/block"
 access = "explicit"
 unit = "centered counts"
 scale = "x-128"

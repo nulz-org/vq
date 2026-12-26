@@ -4,6 +4,7 @@ charge_target_flow_builder on the flow-function word times the flux: stock \
 42480, applied with 2^-32."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

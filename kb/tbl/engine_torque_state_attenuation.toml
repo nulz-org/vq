@@ -13,6 +13,7 @@ consumer.""",
 ]
 level = "code"
 role = "table"
+block = "torque_model/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

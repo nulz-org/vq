@@ -10,6 +10,7 @@ composite value ffff230c. The physical purpose of ffff230c is unknown: \
 ]
 level = "code"
 role = "table"
+block = "fuel_quantity/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/64"

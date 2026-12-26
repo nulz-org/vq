@@ -4,6 +4,7 @@ charge_valve_duration_builder_validation. Its stock word 25600 equals that \
 of the primary constant."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

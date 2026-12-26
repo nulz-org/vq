@@ -3,6 +3,7 @@ summary = """
 (-30..+40 deg C at x-50) of coolant_rise_comparison_lower_threshold_curve \
 (00012c12) in 00056bd0."""
 level = "code"
+block = "fuel_quantity/block"
 unit = "deg C"
 scale = "x-50"
 to_raw = "x+50"

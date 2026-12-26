@@ -25,6 +25,7 @@ validation is asserted.""",
 ]
 level = "code"
 role = "threshold"
+block = "idle_air/block"
 access = "explicit"
 unit = "raw"
 scale = "x*2"

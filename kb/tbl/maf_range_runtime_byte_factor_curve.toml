@@ -12,6 +12,7 @@ context. Result disposition: diagnostic_snapshot.""",
 ]
 level = "code"
 role = "table"
+block = "maf_monitors/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

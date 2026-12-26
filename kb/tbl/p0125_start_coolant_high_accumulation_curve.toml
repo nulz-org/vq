@@ -21,6 +21,7 @@ Result target: RAM8[ffff351a] -> FUN_000a65ca.""",
 ]
 level = "code"
 role = "threshold"
+block = "sensor_monitors/block"
 access = "explicit"
 unit = "raw_u32@ffff2b80"
 scale = "x*2560"

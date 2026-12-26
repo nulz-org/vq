@@ -2,6 +2,7 @@ summary = """
 EEPROM, CPU timer, and parity selftest (P0605) enable bitmask at offset \
 +0x25 of table 000186c8 (stock 0xcf, 12 readers); e.g. \
 ecm_parity_p0605_7b_monitor (00091c7c) gates on bit 6."""
+block = "memory_integrity/block"
 width = 1
 count = 1
 storage = "uint8"

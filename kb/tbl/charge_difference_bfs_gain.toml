@@ -1,6 +1,7 @@
 summary = "Factor of charge_difference_bfs_correction (stock 0x81)."
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

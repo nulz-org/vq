@@ -1,4 +1,5 @@
 home = "jk00c"
+block = "can_network/block"
 
 [[symbol]]
 layout = "jk00c"

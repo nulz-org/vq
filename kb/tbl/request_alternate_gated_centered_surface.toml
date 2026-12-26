@@ -26,6 +26,7 @@ hardware validation is asserted.""",
 ]
 level = "candidate"
 role = "dead"
+block = "torque_request/block"
 access = "explicit"
 unit = "raw with offset 32768"
 scale = "x-32768"

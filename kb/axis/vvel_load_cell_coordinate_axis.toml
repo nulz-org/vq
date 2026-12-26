@@ -7,6 +7,7 @@ vvel_load_cell_coordinate_lower_index_axis to form the coordinate bounds \
 ffff3536 and ffff3538, and takes their minimum and maximum; 000533f4 loads \
 it at 00053622."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

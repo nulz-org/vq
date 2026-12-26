@@ -2,6 +2,7 @@ summary = """
 8-point uint16 primary (X) breakpoint axis [0, 2991, 5981, 11961, 17941, \
 29901, 39868, 43855] indexing shift20_byte_product_multiplier_surface \
 (0000fc8e) in evap_purge_control_periodic_update (00069374)."""
+block = "evap/block"
 
 [[symbol]]
 layout = "7mfk"

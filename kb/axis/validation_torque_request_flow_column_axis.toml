@@ -11,6 +11,7 @@ column, and 00074728 and 0007acb4 columns they form through the lower \
 segment. The physical name and scale are catalog candidates.""",
 ]
 level = "code"
+block = "throttle_target/block"
 quantity = "load"
 unit = "QH0 Flow Potential [%]"
 scale = "x*100/65536"

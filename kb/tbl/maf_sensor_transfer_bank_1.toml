@@ -27,6 +27,7 @@ voltage axis or g/s conversion.""",
 ]
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 unit = "g/s"
 scale = "x*0.0041015625"

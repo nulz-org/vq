@@ -14,6 +14,7 @@ neutral exhaust timing wherever selected. Result disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "cvtc_exhaust/block"
 access = "explicit"
 unit = "degCA"
 scale = "(x-128)*0.5"

@@ -3,6 +3,7 @@ Validation copy of charge_state_idle_learning_load_axis, read by \
 charge_state_ratio_lookup_validation. Its stock bytes equal those of the \
 primary axis."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 8
 storage = "uint16"

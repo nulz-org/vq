@@ -10,6 +10,7 @@ Flow Potential\" and x*0.001525879 are not confirmed.""",
 ]
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 unit = "opening-area-per-speed counts (A/N)"
 scale = "x"

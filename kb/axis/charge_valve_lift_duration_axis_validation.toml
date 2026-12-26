@@ -3,6 +3,7 @@ Validation copy of charge_valve_lift_duration_axis, read by \
 charge_valve_area_builder_validation. Its stock bytes equal those of the \
 primary axis."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

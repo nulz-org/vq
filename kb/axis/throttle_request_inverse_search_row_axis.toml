@@ -3,6 +3,7 @@ Offset-binary 16-point row axis view of throttle_request_conversion_primary \
 (7mfk:0000e98e) searched inversely by primary_request_inverse_lookup \
 (00073432) and pedal_request_inverse_lookup (00075540) to recover the QH0 \
 coordinate from requested torque."""
+block = "torque_request/block"
 
 [[symbol]]
 layout = "1ba0a"

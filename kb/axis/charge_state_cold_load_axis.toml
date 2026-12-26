@@ -2,6 +2,7 @@ summary = """
 Load coordinate axis of charge_state_ratio_cold_surface, 12780..57344 in \
 units of 1/655.36 percent."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 8
 storage = "uint16"

@@ -3,6 +3,7 @@ Axis of cvtc_intake_model_fraction_curve over the float inputs of its reader \
 clamped to 0..0.2 and times 312500: stock 3125..25000, 0.01 to 0.08 input \
 units. The physical quantity of the inputs remains unresolved."""
 level = "code"
+block = "cvtc_intake/block"
 quantity = "raw"
 points = 8
 storage = "uint16"

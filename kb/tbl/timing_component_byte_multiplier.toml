@@ -9,6 +9,7 @@ quantity is unknown. Result disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "ignition_timing/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/256"

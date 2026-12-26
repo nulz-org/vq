@@ -2,6 +2,7 @@ summary = """
 ETC fault-fallback throttle opening scalar byte (stock 0x27 = 39, 11 \
 readers); throttle_target_fault_selector (000cb242) computes min(0xffff, u8 \
 * 0x40 + 0x2000) when fault fallback is active."""
+block = "throttle_servo/block"
 width = 1
 count = 1
 storage = "uint8"

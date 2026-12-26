@@ -19,6 +19,7 @@ shares; stock k is 8000.""",
 ]
 level = "candidate"
 role = "table"
+block = "torque_model/block"
 access = "explicit"
 unit = "Q16 fraction (0..1)"
 scale = "x/65536"

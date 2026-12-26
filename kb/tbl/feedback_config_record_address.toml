@@ -1,3 +1,4 @@
+block = "can_network/block"
 storage = "uint32"
 
 [[symbol]]

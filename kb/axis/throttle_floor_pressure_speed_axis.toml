@@ -3,6 +3,7 @@ Engine speed ffff11a6 axis of throttle_model_floor_pressure_curve, 32..2560 \
 counts, 100..8000 RPM at 3.125 RPM per count, the scale that 0004868a \
 applies to ffff11a6."""
 level = "code"
+block = "throttle_target/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

@@ -13,6 +13,7 @@ calibration.""",
 level = "code"
 home = "jk78c"
 role = "table"
+block = "torque_request/block"
 access = "explicit"
 cols = 8
 rows = 8

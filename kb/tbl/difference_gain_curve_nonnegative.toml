@@ -22,6 +22,7 @@ addend of FUN_000401D4, so its architecture block is not established.""",
 level = "code"
 home = "jk78c"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 cols = 16
 rows = 1

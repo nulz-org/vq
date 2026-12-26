@@ -42,6 +42,7 @@ executable target-map trace and does not support scale_conf=code for it.""",
 ]
 level = "code"
 role = "dead"
+block = "evap/block"
 access = "explicit"
 
 [[ledger]]

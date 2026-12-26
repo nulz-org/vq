@@ -15,6 +15,7 @@ validation. Result disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "torque_model/block"
 access = "explicit"
 unit = "Torque Count / degC"
 scale = "x/256"

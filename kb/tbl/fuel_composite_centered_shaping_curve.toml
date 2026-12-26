@@ -15,6 +15,7 @@ implicit RAM axis is not emitted separately.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_quantity/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

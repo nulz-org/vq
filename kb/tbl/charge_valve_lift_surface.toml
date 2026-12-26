@@ -12,6 +12,7 @@ mm. No hardware reference binds the unit.""",
 ]
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 cols = 16
 rows = 16

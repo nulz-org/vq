@@ -19,6 +19,7 @@ adjacent elements] -> 00026740 [unsigned Q0.16 interpolation, r0 in range \
 ]
 level = "code"
 role = "threshold"
+block = "sensor_monitors/block"
 access = "explicit"
 unit = "counts"
 scale = "x*2560"

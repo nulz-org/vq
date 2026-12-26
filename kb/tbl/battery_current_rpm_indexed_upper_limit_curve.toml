@@ -24,6 +24,7 @@ function. The target-map output is not mixed with bytes 00008329 and \
 ]
 level = "code"
 role = "threshold"
+block = "sensor_monitors/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

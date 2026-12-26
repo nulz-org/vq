@@ -14,6 +14,7 @@ Result target: Q12 accumulator ffff33a8 at 00062740, 00062752, and \
 ]
 level = "code"
 role = "threshold"
+block = "fuel_closed_loop/block"
 access = "explicit"
 unit = "AFR"
 scale = "x*0.002"

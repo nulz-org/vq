@@ -5,6 +5,7 @@ with an implicit axis over byte ffff1067, selected while bit 0 of ROM byte \
 stock image does not run the reader."""
 level = "code"
 role = "table"
+block = "cvtc_intake/block"
 access = "implicit-2d"
 cols = 8
 rows = 1

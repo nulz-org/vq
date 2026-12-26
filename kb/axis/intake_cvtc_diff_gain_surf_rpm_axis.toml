@@ -5,6 +5,7 @@ summary = """
 its bank/alternate variants (0000a01a, 0000a05a, 0000a0da) in \
 intake_cvtc_indexed_difference_correction 000be32a."""
 level = "code"
+block = "cvtc_intake/block"
 unit = "RPM"
 scale = "x*50"
 to_raw = "x/50"

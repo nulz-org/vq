@@ -1,3 +1,5 @@
+block = "diag_services/block"
+
 [[symbol]]
 layout = "7mfk"
 address = "00011a36"

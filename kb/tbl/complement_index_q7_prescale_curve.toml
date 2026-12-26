@@ -17,6 +17,7 @@ is not part of the scale conversion. Result disposition: writes.""",
 ]
 level = "code"
 role = "table"
+block = "torque_request/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/128"

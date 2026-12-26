@@ -19,6 +19,7 @@ disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 unit = "BFS ms"
 scale = "x/2048"

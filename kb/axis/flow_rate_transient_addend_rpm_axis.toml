@@ -12,6 +12,7 @@ physical RPM. Scale confidence remains candidate; the measuring producer of \
 U and hardware correspondence are outside this placement/conversion proof.""",
 ]
 level = "code"
+block = "fuel_quantity/block"
 quantity = "rpm"
 unit = "RPM"
 scale = "x*50"

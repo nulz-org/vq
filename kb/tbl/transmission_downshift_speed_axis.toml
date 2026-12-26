@@ -3,6 +3,7 @@ summary = """
 100] km/h at 0.8 km/h/count from ffff10d2 >> 3) shared by the three 4x4 5AT \
 downshift rev-match gain surfaces 0000b5ca, 0000b5da, and 0000b5ea."""
 level = "code"
+block = "transmission/block"
 unit = "km/h"
 scale = "x*0.8"
 to_raw = "x/0.8"

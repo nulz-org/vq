@@ -14,6 +14,7 @@ engineering unit remain unresolved.""",
 ]
 level = "code"
 role = "dead"
+block = "torque_request/block"
 access = "explicit"
 unit = "signed raw"
 scale = "x-32768"

@@ -12,6 +12,7 @@ derived value. The physical domain is unknown.""",
 ]
 level = "code"
 role = "table"
+block = "cvtc_exhaust/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/100"

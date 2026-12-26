@@ -6,6 +6,7 @@ word ffff11bc. Its product with the validation load fraction, capped at \
 note = ["Its stock bytes equal vvel_load_speed_curve (1620a)."]
 level = "code"
 role = "table"
+block = "airflow_load/block"
 former = ["vvel_load_speed_curve_ch2"]
 access = "explicit"
 cols = 16

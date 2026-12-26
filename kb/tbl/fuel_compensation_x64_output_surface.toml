@@ -17,6 +17,7 @@ that establishes the quantity's physical semantics.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_quantity/block"
 access = "explicit"
 unit = "Q15 counts"
 scale = "x*64"

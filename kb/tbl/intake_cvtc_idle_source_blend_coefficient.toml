@@ -16,6 +16,7 @@ disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "cvtc_intake/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/128"

@@ -1,3 +1,5 @@
+block = "ignition_timing/block"
+
 [[symbol]]
 layout = "1me3b"
 address = "000791a4"

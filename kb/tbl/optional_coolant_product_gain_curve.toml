@@ -34,6 +34,7 @@ branch; no actual 000121f6 output exists in the current ROM.""",
 ]
 level = "code"
 role = "dead"
+block = "injection_timing/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

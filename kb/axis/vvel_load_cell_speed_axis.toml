@@ -13,6 +13,7 @@ stock breakpoints span the stated RPM range. This axis states no scale of \
 its own.""",
 ]
 level = "code"
+block = "airflow_load/block"
 quantity = "rpm"
 points = 16
 storage = "uint16"

@@ -19,6 +19,7 @@ Boolean gate before ffff1072 and scheduled snapshot ffff106a.""",
 ]
 level = "code"
 role = "table"
+block = "engine_speed/block"
 access = "explicit"
 unit = "raw Boolean"
 scale = "x"

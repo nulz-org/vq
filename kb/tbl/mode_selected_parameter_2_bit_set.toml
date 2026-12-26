@@ -11,6 +11,7 @@ prove disablement, a physical role, or branch unreachability.""",
 ]
 level = "code"
 role = "table"
+block = "ignition_timing/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/256"

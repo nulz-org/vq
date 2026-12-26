@@ -13,6 +13,7 @@ sibling cold-start model 0009b8aa (0x14F32).""",
 ]
 level = "code"
 role = "table"
+block = "fuel_closed_loop/block"
 access = "explicit"
 unit = "counts"
 scale = "x"

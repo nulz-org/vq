@@ -5,6 +5,7 @@ the centered result enters a sequence of signed limits. Physical state and \
 request units remain unresolved."""
 level = "code"
 role = "table"
+block = "torque_request/block"
 access = "explicit"
 cols = 8
 rows = 1

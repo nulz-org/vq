@@ -1,6 +1,7 @@
 summary = """
 Primary upper-segment A/N axis (shared with 00015540, x*16) indexing \
 throttle_piecewise_coordinate_upper_primary (000156d0)."""
+block = "throttle_target/block"
 unit = "opening-area-per-speed counts (A/N)"
 scale = "x*16"
 to_raw = "x/16"

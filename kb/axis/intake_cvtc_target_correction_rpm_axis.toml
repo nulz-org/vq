@@ -5,6 +5,7 @@ passes current RPM/50 byte ffff11ae directly to the 4x4 interpolator. Stored \
 points represent 900, 1000, 1600, and 2400 RPM.""",
 ]
 level = "code"
+block = "cvtc_intake/block"
 quantity = "rpm"
 unit = "RPM"
 scale = "x*50"

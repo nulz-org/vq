@@ -16,6 +16,7 @@ inline_comparison.""",
 ]
 level = "code"
 role = "threshold"
+block = "ignition_timing/block"
 access = "explicit"
 unit = "Normalized BFS [%]"
 scale = "x*0.78125"

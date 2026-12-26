@@ -30,6 +30,7 @@ threshold) -> 000731ee (comparison).""",
 ]
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/65536"

@@ -6,6 +6,7 @@ byte-identical to axis 00011b47. The physical quantity and engineering scale \
 of ffff4524 are unresolved.""",
 ]
 level = "code"
+block = "diag_services/block"
 quantity = "raw"
 unit = "raw"
 scale = "x"

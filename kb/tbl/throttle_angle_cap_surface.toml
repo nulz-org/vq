@@ -6,6 +6,7 @@ first three rows falling to 848 in the last."""
 level = "code"
 home = "jk78c"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 cols = 8
 rows = 8

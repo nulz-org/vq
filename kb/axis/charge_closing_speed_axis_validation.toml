@@ -5,6 +5,7 @@ charge_closing_limit_check_validation, indexed by \
 second_period_speed_snapshot ffff11ba. Its stock bytes equal those of the \
 primary axis."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

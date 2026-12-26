@@ -4,6 +4,7 @@ summary = """
 timing_centered_mean_surface (00009dba) in signed_timing_state_accumulator \
 0004afdc."""
 level = "code"
+block = "ignition_timing/block"
 unit = "degCA"
 scale = "(x-128)*0.5"
 to_raw = "x*2+128"

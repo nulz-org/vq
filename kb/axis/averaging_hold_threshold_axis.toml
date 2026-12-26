@@ -12,6 +12,7 @@ reads it without a disabling stock calibration.""",
 ]
 level = "code"
 home = "jk78c"
+block = "airflow_load/block"
 quantity = "raw"
 points = 8
 storage = "uint8"

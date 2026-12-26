@@ -7,6 +7,7 @@ stock breakpoints span the stated RPM range. This axis states no scale of \
 its own.""",
 ]
 level = "code"
+block = "airflow_load/block"
 former = ["vvel_load_ratio_warm_idle_speed_axis_ch1"]
 quantity = "rpm"
 points = 16

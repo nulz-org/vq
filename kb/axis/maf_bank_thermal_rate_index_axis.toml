@@ -4,6 +4,7 @@ maf_bank_thermal_rate_lookup_curve (00012d82) in \
 maf_bank_correction_factor_builder (0003aa12), indexed by per-bank \
 time-averaged 5*(Vbat-Vref)^2 accumulator."""
 level = "code"
+block = "airflow_load/block"
 unit = "counts"
 scale = "x"
 to_raw = "x"

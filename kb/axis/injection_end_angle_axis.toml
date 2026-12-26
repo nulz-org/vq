@@ -1,5 +1,6 @@
 level = "code"
 home = "jk78c"
+block = "fuel_quantity/block"
 quantity = "rpm"
 points = 8
 storage = "uint16"

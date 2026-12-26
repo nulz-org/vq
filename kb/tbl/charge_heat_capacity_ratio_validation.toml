@@ -4,6 +4,7 @@ charge_ratio_temperature_lookup_validation. Its stock word 22938 equals that \
 of the primary constant."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

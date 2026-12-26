@@ -5,6 +5,7 @@ charge_target_clearance_builder, read times 2^-28: the stock word 16536 is \
 0004d626 also reads it."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

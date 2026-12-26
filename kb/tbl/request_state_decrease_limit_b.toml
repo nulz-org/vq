@@ -23,6 +23,7 @@ disposition: inline_comparison; Result target: site 00074f70.""",
 ]
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

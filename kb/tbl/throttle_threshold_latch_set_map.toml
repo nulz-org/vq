@@ -12,6 +12,7 @@ inline_comparison.""",
 ]
 level = "code"
 role = "threshold"
+block = "throttle_target/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

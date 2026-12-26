@@ -4,6 +4,7 @@ summary = """
 (ffff11ae) for intake_cvtc_channel_0/1_difference_gain_curve \
 (000123ea/00012412) in intake_cvtc_indexed_difference_correction 000be32a."""
 level = "code"
+block = "cvtc_intake/block"
 unit = "RPM"
 scale = "x*50"
 to_raw = "x/50"

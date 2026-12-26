@@ -2,6 +2,7 @@ summary = """
 Byte ffff10f1 axis of cvtc_intake_scale_surface_ch0 and _ch1, stock 50..190. \
 Its physical quantity remains unresolved."""
 level = "code"
+block = "cvtc_intake/block"
 quantity = "raw"
 points = 8
 storage = "uint8"

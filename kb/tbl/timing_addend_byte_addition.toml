@@ -16,6 +16,7 @@ returned. Result disposition: writes (ffff12db).""",
 ]
 level = "code"
 role = "table"
+block = "ignition_timing/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

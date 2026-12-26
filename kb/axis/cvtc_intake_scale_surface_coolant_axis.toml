@@ -2,6 +2,7 @@ summary = """
 Coolant byte ffff1069 axis of cvtc_intake_scale_coolant_surface_ch0 and \
 _ch1, stock 50..155."""
 level = "code"
+block = "cvtc_intake/block"
 quantity = "raw"
 points = 8
 storage = "uint8"

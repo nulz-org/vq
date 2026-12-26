@@ -16,6 +16,7 @@ complementary tests uVar12 <= uVar1 and uVar1 < uVar12.""",
 ]
 level = "code"
 role = "threshold"
+block = "misfire/block"
 access = "explicit"
 unit = "counts"
 scale = "x"

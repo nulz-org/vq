@@ -15,6 +15,7 @@ fraction; for x>=224: y=t[7]. Result disposition: writes (ffff1831).""",
 ]
 level = "code"
 role = "table"
+block = "ignition_timing/block"
 access = "explicit"
 unit = "raw"
 scale = "x"
