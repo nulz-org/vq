@@ -238,7 +238,7 @@ VQ_SERVICE_ACTION_DEFS: tuple[VqActionDef, ...] = (
             PrecondDef(
                 precondition_id="ect_warm",
                 label="Coolant Temp 60-120 C",
-                channel_key="ect_c",
+                channel_key="coolant",
                 min_value=60.0,
                 max_value=120.0,
                 blocking=False,
@@ -246,7 +246,7 @@ VQ_SERVICE_ACTION_DEFS: tuple[VqActionDef, ...] = (
             PrecondDef(
                 precondition_id="vss_stationary",
                 label="Vehicle speed <= 4 km/h",
-                channel_key="vss_kph",
+                channel_key="vehicle_speed_kmh",
                 max_value=4.0,
                 blocking=False,
             ),
@@ -372,7 +372,7 @@ VQ_SERVICE_ACTION_DEFS: tuple[VqActionDef, ...] = (
             PrecondDef(
                 precondition_id="ect_iavl",
                 label="Coolant Temp 70-100 C",
-                channel_key="ect_c",
+                channel_key="coolant",
                 min_value=70.0,
                 max_value=100.0,
                 blocking=False,
@@ -380,7 +380,7 @@ VQ_SERVICE_ACTION_DEFS: tuple[VqActionDef, ...] = (
             PrecondDef(
                 precondition_id="vss_zero",
                 label="Vehicle stationary (VSS = 0)",
-                channel_key="vss_kph",
+                channel_key="vehicle_speed_kmh",
                 max_value=0.5,
                 blocking=False,
             ),

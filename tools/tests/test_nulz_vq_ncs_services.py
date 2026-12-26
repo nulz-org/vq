@@ -542,3 +542,53 @@ def test_vq_service_actions_active_tests_routines_work_support_and_vin() -> None
     with pytest.raises(ProtocolError, match="does not support"):
         service_actions.execute_vq_service_action(sess, "nissan.vq.rt.iavl", "update")
     sess.close()
+
+
+def test_vq_service_actions_fail_closed_gen1_bitmaps_and_valid_channel_keys() -> None:
+    import json
+
+    # Every non-empty PrecondDef.channel_key must exist in vq-telemetry-def.json or NCS DIDs.
+    tdef = json.loads((ROOT / "defs/telemetry/vq-telemetry-def.json").read_text(encoding="utf-8"))
+    tdef_keys: set[str] = {
+        str(sig["key"])
+        for frame in tdef.get("frames", [])
+        if isinstance(frame, dict)
+        for sig in frame.get("signals", [])
+        if isinstance(sig, dict) and "key" in sig
+    } | {str(d["key"]) for d in tdef.get("derived", []) if isinstance(d, dict) and "key" in d}
+    did_keys = {sp.key for sp in protocols.NISSAN_NCS_STANDARD_DIDS}
+    known_keys = tdef_keys | did_keys
+    for action in service_actions.VQ_SERVICE_ACTION_DEFS:
+        for pre in action.preconditions:
+            if pre.channel_key:
+                assert pre.channel_key in known_keys, (
+                    f"{action.action_id} precondition {pre.precondition_id!r} references unknown "
+                    f"channel_key {pre.channel_key!r}"
+                )
+
+    # Gen1 ECU simulator (bm31=ae100000 without RID 0x04; bm30 without 0x1D / 0x36).
+    sim_g1, sess_g1 = _make_sim_session(rom_size=0x100000, gen2=False)
+    sess_g1.start_diagnostic_session(0xC0)
+
+    # RID 0x04 (CTPL on Gen2, 50-step EEPROM test on Gen1) MUST fail closed on Gen1.
+    with pytest.raises(ProtocolError, match="0x31 0x00"):
+        service_actions.execute_vq_service_action(sess_g1, "nissan.vq.rt.ctpl", "start")
+    assert sim_g1.diag_active_routine is None
+
+    # Unadvertised Active Tests (0x1D Exhaust VTC, 0x36 EVAP Vent) MUST fail closed.
+    with pytest.raises(ProtocolError, match="0x30 0x00"):
+        service_actions.execute_vq_service_action(
+            sess_g1, "nissan.vq.at.exhaust_vtc", "start", {"angle_deg": 0}
+        )
+    with pytest.raises(ProtocolError, match="0x30 0x20"):
+        service_actions.execute_vq_service_action(
+            sess_g1, "nissan.vq.at.evap_vent_valve", "start", {"closed": True}
+        )
+    assert sim_g1.diag_active_io == {}
+
+    # Unadvertised VIN registration (3B 81) must NOT be blocked by 0x3B bitmaps.
+    v_res = service_actions.execute_vq_service_action(
+        sess_g1, "nissan.vq.ws.vin_registration", "start", {"vin": "JN1BV7AR7EM680111"}
+    )
+    assert v_res["status"] == "completed"
+    sess_g1.close()
