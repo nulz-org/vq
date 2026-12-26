@@ -211,6 +211,8 @@ class _NissanNcsServicesMixin:
         _active_session: int
         _active_io_lids: set[int]
         _active_rids: set[int]
+        _active_ws_lids: set[int]
+        _tx_attempted_actions: set[str]
         _keepalives: list[NissanKeepaliveLoop]
         _keepalives_lock: threading.Lock
         _sleep: Callable[[float], None]
@@ -230,6 +232,75 @@ class _NissanNcsServicesMixin:
     def _require_writable(self, label: str) -> None:
         if self._is_listen_only():
             raise ProtocolError(f"cannot run {label} in listen-only mode")
+
+    @contextlib.contextmanager
+    def nissan_service_transaction(self) -> Generator[None]:
+        """Serialize multi-step diagnostic service calls under the session lock."""
+        with self._lock:
+            yield
+
+    def nissan_pause(self, delay_s: float) -> None:
+        """Sleep for ``delay_s`` using the session's configured sleep hook."""
+        if delay_s > 0.0:
+            self._sleep(delay_s)
+
+    def nissan_check_io_conflict(self, lid: int) -> frozenset[int]:
+        """Return currently tracked ``0x30`` IOLIDs conflicting with ``lid``."""
+        with self._lock:
+            return check_io_control_conflict(self._active_io_lids, int(lid) & 0xFF)
+
+    def nissan_mark_action_tx_attempted(self, action_id: str) -> None:
+        """Record that ``action_id`` passed pre-TX guards and is about to transmit."""
+        with self._lock:
+            self._tx_attempted_actions.add(action_id)
+
+    def nissan_clear_action_tx_attempted(self, action_id: str) -> None:
+        """Clear pending wire-TX attempt marker for ``action_id``."""
+        with self._lock:
+            self._tx_attempted_actions.discard(action_id)
+
+    def nissan_action_needs_wire_stop(self, action_id: str, wire_kind: str, item_id: int) -> bool:
+        """Return True iff ``action_id`` is active or attempted wire TX on this session."""
+        with self._lock:
+            if action_id in self._tx_attempted_actions:
+                return True
+            ident = int(item_id) & 0xFF
+            if wire_kind == "io_control":
+                return ident in self._active_io_lids
+            if wire_kind == "routine":
+                return ident in self._active_rids
+            if wire_kind == "work_support":
+                return ident in self._active_ws_lids
+            return False
+
+    def nissan_verify_service_supported(
+        self,
+        sid: int,
+        item_id: int,
+        *,
+        label: str,
+        banked: bool = True,
+        timeout_s: float = 1.5,
+    ) -> None:
+        """Enter extended session ``0xC0`` and verify ``item_id`` in live ECU bitmaps."""
+        with self._lock:
+            ident = int(item_id) & 0xFF
+            self._require_writable(f"{label} 0x{ident:02X}")
+            self._enter_after_sales_session_best_effort(timeout_s=min(timeout_s, 1.5))
+            bank_base = (((ident - 1) // 0x20) * 0x20) if (banked and ident > 0) else 0x00
+            supported, banks_read, nats_locked = self._query_local_bitmap_banks(
+                int(sid) & 0xFF, (bank_base,), timeout_s=min(timeout_s, 1.5)
+            )
+            if nats_locked:
+                raise ProtocolError(
+                    f"Cannot start {label} 0x{ident:02X}: ECU denied 0x{sid:02X} bitmap query "
+                    "(NATS-locked or NRC 0x22)"
+                )
+            if banks_read == 0 or ident not in supported:
+                raise ProtocolError(
+                    f"{label} 0x{ident:02X} is not advertised by this "
+                    f"ECU's live 0x{sid:02X} 0x{bank_base:02X} support bitmap"
+                )
 
     def nissan_io_control(
         self,
@@ -304,6 +375,10 @@ class _NissanNcsServicesMixin:
             body = self.uds_request(0x3B, payload, timeout_s=timeout_s)
             if not body or body[0] != lid_byte:
                 raise ProtocolError(f"unexpected 0x3B response for LID 0x{lid_byte:02X}")
+            if ctrl_byte == NISSAN_WORK_SUPPORT_APPLY:
+                self._active_ws_lids.add(lid_byte)
+            elif ctrl_byte in (NISSAN_WORK_SUPPORT_STORE, NISSAN_WORK_SUPPORT_FINISH):
+                self._active_ws_lids.discard(lid_byte)
             return bytes(body[1:])
 
     def nissan_start_routine(
@@ -560,6 +635,12 @@ class _NissanNcsServicesMixin:
                     stop_retries=stop_retries,
                     stop_retry_delay_s=stop_retry_delay_s,
                 )
+            for lid in sorted(self._active_ws_lids):
+                with contextlib.suppress(Exception):
+                    self.nissan_work_support(
+                        lid, 0x00, NISSAN_WORK_SUPPORT_FINISH, timeout_s=timeout_s
+                    )
+            self._tx_attempted_actions.clear()
             if return_default_session:
                 with contextlib.suppress(Exception):
                     self.uds_request(0x10, b"\x81", timeout_s=timeout_s)

@@ -41,6 +41,7 @@ class _SimTransportConnection(TransportConnection):
         super().__init__(TransportConfig(listen_only=listen_only))
         self.sim = sim
         self._open = True
+        self.tx_frames: list[tuple[int, bytes]] = []
 
     def open(self) -> None:
         self._open = True
@@ -58,7 +59,9 @@ class _SimTransportConnection(TransportConnection):
         timeout_s: float = 0.1,
     ) -> None:
         _ = (is_extended_id, is_remote_frame, timeout_s)
-        self.sim.send(HfCanFrame(arbitration_id=can_id, data=bytes(data)))
+        raw = bytes(data)
+        self.tx_frames.append((can_id, raw))
+        self.sim.send(HfCanFrame(arbitration_id=can_id, data=raw))
 
     def recv_frame(self, timeout_s: float = 0.1) -> FrameRecord | None:
         frame = self.sim.recv(timeout_s)
@@ -500,9 +503,9 @@ def test_vq_service_actions_active_tests_routines_work_support_and_vin() -> None
     assert 0x0C not in sim.diag_active_io
 
     # 2. Work Support Routine (0x31/0x32): IAVL start -> poll -> complete, CTPL stop.
-    sim.diag_routine_polls_remaining = 1
     r_start = service_actions.execute_vq_service_action(sess, "nissan.vq.rt.iavl", "start")
     assert r_start["status"] == "running" and r_start["completed"] is False
+    sim.diag_routine_polls_left = 1
     r_poll1 = service_actions.execute_vq_service_action(sess, "nissan.vq.rt.iavl", "poll")
     assert r_poll1["status"] == "running" and r_poll1["completed"] is False
     r_poll2 = service_actions.execute_vq_service_action(sess, "nissan.vq.rt.iavl", "poll")
@@ -513,15 +516,63 @@ def test_vq_service_actions_active_tests_routines_work_support_and_vin() -> None
     assert r_stop["status"] == "stopped" and r_stop["completed"] is True
     assert sim.diag_active_routine is None
 
-    # 3. Write Work Support (0x3B): target idle RPM apply/store/clear (12.5 RPM/LSB).
-    w_res = service_actions.execute_vq_service_action(
+    # 3. Write Work Support (0x3B): apply keeps action running -> update -> store/clear/stop.
+    sleeps: list[float] = []
+    sess._sleep = sleeps.append
+
+    w_apply = service_actions.execute_vq_service_action(
         sess,
         "nissan.vq.ws.target_idle_rpm",
         "start",
+        {"offset_rpm": 50, "mode": "apply"},
+    )
+    assert w_apply["status"] == "running" and w_apply["completed"] is False
+    assert sim.diag_ws_ram[0x02] == 4  # 50 / 12.5
+    assert 0x02 not in sim.diag_ws_eeprom
+
+    w_upd_apply = service_actions.execute_vq_service_action(
+        sess,
+        "nissan.vq.ws.target_idle_rpm",
+        "update",
+        {"offset_rpm": 100, "mode": "apply"},
+    )
+    assert w_upd_apply["status"] == "running" and w_upd_apply["completed"] is False
+    assert sim.diag_ws_ram[0x02] == 8
+
+    w_store = service_actions.execute_vq_service_action(
+        sess,
+        "nissan.vq.ws.target_idle_rpm",
+        "update",
         {"offset_rpm": 100, "mode": "store"},
     )
-    assert w_res["status"] == "completed" and w_res["completed"] is True
+    assert w_store["status"] == "completed" and w_store["completed"] is True
     assert sim.diag_ws_eeprom[0x02] == 8  # 100 / 12.5
+    assert sleeps == [0.15]
+
+    # Stopping an already-stored work support sends zero bus frames.
+    conn = sess.connection
+    assert isinstance(conn, _SimTransportConnection)
+    tx_before = len(conn.tx_frames)
+    w_idle_stop = service_actions.execute_vq_service_action(
+        sess, "nissan.vq.ws.target_idle_rpm", "stop"
+    )
+    assert w_idle_stop["status"] == "stopped" and w_idle_stop["completed"] is True
+    assert len(conn.tx_frames) == tx_before
+
+    # Starting apply then stopping sends exact 3B 01 00 FF to clear RAM.
+    w_ign = service_actions.execute_vq_service_action(
+        sess,
+        "nissan.vq.ws.target_ign_timing",
+        "start",
+        {"offset_deg": -2, "mode": "apply"},
+    )
+    assert w_ign["status"] == "running" and w_ign["completed"] is False
+    assert sim.diag_ws_ram[0x01] == 0xFE
+    w_ign_stop = service_actions.execute_vq_service_action(
+        sess, "nissan.vq.ws.target_ign_timing", "stop"
+    )
+    assert w_ign_stop["status"] == "stopped" and w_ign_stop["completed"] is True
+    assert 0x01 not in sim.diag_ws_ram
 
     # 4. VIN registration (3B 81 + CRC-16/X-25 LE + 21 81 readback).
     v_res = service_actions.execute_vq_service_action(
@@ -566,25 +617,65 @@ def test_vq_service_actions_fail_closed_gen1_bitmaps_and_valid_channel_keys() ->
                     f"channel_key {pre.channel_key!r}"
                 )
 
+    # Keepalive and update capability invariants across the service action catalog.
+    for action in service_actions.VQ_SERVICE_ACTION_DEFS:
+        if action.wire_kind in ("routine", "io_control", "work_support"):
+            assert action.requires_keepalive is True, (
+                f"{action.action_id} ({action.wire_kind}) must set requires_keepalive=True"
+            )
+        if action.wire_kind == "work_support":
+            assert action.supports_update is True, (
+                f"{action.action_id} (work_support) must set supports_update=True"
+            )
+
     # Gen1 ECU simulator (bm31=ae100000 without RID 0x04; bm30 without 0x1D / 0x36).
     sim_g1, sess_g1 = _make_sim_session(rom_size=0x100000, gen2=False)
+    conn_g1 = sess_g1.connection
+    assert isinstance(conn_g1, _SimTransportConnection)
     sess_g1.start_diagnostic_session(0xC0)
 
-    # RID 0x04 (CTPL on Gen2, 50-step EEPROM test on Gen1) MUST fail closed on Gen1.
+    # RID 0x04 (CTPL on Gen2, 50-step EEPROM test on Gen1) MUST fail closed on Gen1,
+    # and a runner fallback stop_action MUST transmit ZERO 32 04 00 frames.
     with pytest.raises(ProtocolError, match="0x31 0x00"):
         service_actions.execute_vq_service_action(sess_g1, "nissan.vq.rt.ctpl", "start")
     assert sim_g1.diag_active_routine is None
+    tx_after_ctpl_fail = len(conn_g1.tx_frames)
+    stop_ctpl = service_actions.execute_vq_service_action(sess_g1, "nissan.vq.rt.ctpl", "stop")
+    assert stop_ctpl["status"] == "stopped" and stop_ctpl["completed"] is True
+    assert len(conn_g1.tx_frames) == tx_after_ctpl_fail
 
-    # Unadvertised Active Tests (0x1D Exhaust VTC, 0x36 EVAP Vent) MUST fail closed.
+    # Unadvertised Active Tests (0x1D Exhaust VTC, 0x36 EVAP Vent) MUST fail closed,
+    # and runner fallback stop_action MUST transmit ZERO 30 <LID> 11 frames.
     with pytest.raises(ProtocolError, match="0x30 0x00"):
         service_actions.execute_vq_service_action(
             sess_g1, "nissan.vq.at.exhaust_vtc", "start", {"angle_deg": 0}
         )
+    tx_after_1d_fail = len(conn_g1.tx_frames)
+    service_actions.execute_vq_service_action(sess_g1, "nissan.vq.at.exhaust_vtc", "stop")
+    assert len(conn_g1.tx_frames) == tx_after_1d_fail
+
     with pytest.raises(ProtocolError, match="0x30 0x20"):
         service_actions.execute_vq_service_action(
             sess_g1, "nissan.vq.at.evap_vent_valve", "start", {"closed": True}
         )
+    tx_after_36_fail = len(conn_g1.tx_frames)
+    service_actions.execute_vq_service_action(sess_g1, "nissan.vq.at.evap_vent_valve", "stop")
+    assert len(conn_g1.tx_frames) == tx_after_36_fail
     assert sim_g1.diag_active_io == {}
+
+    # Local Group-0 IOLID conflict rejection also emits ZERO spurious 30 <LID> 11 on fallback stop.
+    service_actions.execute_vq_service_action(
+        sess_g1, "nissan.vq.at.cooling_fan", "start", {"duty_pct": 40}
+    )
+    with pytest.raises(ProtocolError, match="conflicts with active IOLIDs"):
+        service_actions.execute_vq_service_action(
+            sess_g1, "nissan.vq.at.fuel_injection", "start", {"trim_pct": 5}
+        )
+    tx_after_conflict = len(conn_g1.tx_frames)
+    service_actions.execute_vq_service_action(sess_g1, "nissan.vq.at.fuel_injection", "stop")
+    assert len(conn_g1.tx_frames) == tx_after_conflict
+    assert 0x4E in sim_g1.diag_active_io
+    service_actions.execute_vq_service_action(sess_g1, "nissan.vq.at.cooling_fan", "stop")
 
     # Unadvertised VIN registration (3B 81) must NOT be blocked by 0x3B bitmaps.
     v_res = service_actions.execute_vq_service_action(

@@ -171,10 +171,11 @@ class VqPlatformPlugin:
             ctx.register_axis_binding(rule)
 
         ctx.register_diagnostics(self.diagnostics_provider)
-        if hasattr(ctx, "register_service_action"):
+        register_svc = getattr(ctx, "register_service_action", None)
+        if callable(register_svc):
             svc_provider = build_vq_service_action_provider()
             if svc_provider is not None:
-                ctx.register_service_action(svc_provider)
+                register_svc(svc_provider)
         ctx.register_mcp_extension(self.mcp_extension)
 
     def _protocol_info_rows(self) -> tuple[list[tuple[str, str]], str]:

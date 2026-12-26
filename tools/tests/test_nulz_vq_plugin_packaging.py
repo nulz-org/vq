@@ -220,6 +220,53 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
     assert std_pack.rom_defs_source_path() == std_zip.resolve()
 
 
+def test_data_pack_resolves_pack_assets_section_without_top_level_keys(tmp_path: Path) -> None:
+    """[pack.assets] declarations work in both ZIP and directory modes without top-level keys."""
+    manifest_toml = (
+        "[pack]\n"
+        'id = "nulz.vq.assets-only"\n'
+        'version = "1.7.0"\n'
+        "[pack.assets]\n"
+        'telemetry_schema = "custom-schema.json"\n'
+        'telemetry_def = "custom-tdef.json"\n'
+        'watch_catalog = "custom-watch.json"\n'
+        'dtc_catalog = "custom-dtc.json"\n'
+    )
+    payloads = {
+        "custom-schema.json": json.dumps({"schema_version": 1, "frames": []}),
+        "custom-tdef.json": json.dumps({"frames": [], "derived": []}),
+        "custom-watch.json": json.dumps({"signals": []}),
+        "custom-dtc.json": json.dumps({"schema_version": 1, "targets": {"ecm": {"P0605": "ROM"}}}),
+    }
+
+    assets_dir = tmp_path / "assets-dir"
+    assets_dir.mkdir()
+    (assets_dir / "pack.toml").write_text(manifest_toml, encoding="utf-8")
+    for fname, content in payloads.items():
+        (assets_dir / fname).write_text(content, encoding="utf-8")
+
+    expected_dtc = {"schema_version": 1, "targets": {"ecm": {"P0605": "ROM"}}}
+    dir_pack = data_pack.load_data_pack(assets_dir)
+    assert dir_pack.has_telemetry_schema is True
+    assert dir_pack.has_telemetry_def is True
+    assert dir_pack.has_watch_catalog is True
+    assert dir_pack.has_dtc_catalog is True
+    assert dir_pack.load_dtc_catalog() == expected_dtc
+
+    assets_zip = tmp_path / "assets-only.zip"
+    with zipfile.ZipFile(assets_zip, "w") as zf:
+        zf.writestr("data/pack.toml", manifest_toml)
+        for fname, content in payloads.items():
+            zf.writestr(f"data/{fname}", content)
+
+    zpack = data_pack.load_data_pack_from_zip(assets_zip)
+    assert zpack.has_telemetry_schema is True
+    assert zpack.has_telemetry_def is True
+    assert zpack.has_watch_catalog is True
+    assert zpack.has_dtc_catalog is True
+    assert zpack.load_dtc_catalog() == expected_dtc
+
+
 def test_data_pack_zip_handles_directory_entries_appledouble_and_path_traversal(tmp_path):
     # Directory entry "data/rom-defs/" and AppleDouble "._*" must not break or shadow split loading.
     zpath = tmp_path / "split_with_dir_entry.zip"

@@ -429,6 +429,13 @@ def _resolve_zip_romdef_members(prefix: str, raw: object, names: set[str]) -> tu
     return ()
 
 
+def _pack_asset_value(pack_tbl: dict[str, Any], key: str) -> Any:  # noqa: ANN401
+    assets_tbl = pack_tbl.get("assets")
+    if isinstance(assets_tbl, dict) and key in assets_tbl:
+        return assets_tbl.get(key)
+    return pack_tbl.get(key)
+
+
 def load_data_pack_from_zip(zip_path: Path | str, *, subdir: str = "data") -> VqDataPack:
     """Load a ``VqDataPack`` bundled inside a plugin ``.zip`` archive."""
     resolved = Path(zip_path).resolve()
@@ -445,29 +452,32 @@ def load_data_pack_from_zip(zip_path: Path | str, *, subdir: str = "data") -> Vq
         pack_id = str(pack_tbl.get("id") or VQ_DATA_PACK_ID).strip()
         version = str(pack_tbl.get("version") or VQ_DATA_PACK_SCHEMA_VERSION).strip()
         schema_member = _resolve_zip_member(
-            prefix, pack_tbl.get("telemetry_schema"), names, _DEFAULT_SCHEMA_NAME
+            prefix, _pack_asset_value(pack_tbl, "telemetry_schema"), names, _DEFAULT_SCHEMA_NAME
         )
         telemetry_def_member = _resolve_zip_member(
-            prefix, pack_tbl.get("telemetry_def"), names, _DEFAULT_TELEMETRY_DEF_NAME
+            prefix,
+            _pack_asset_value(pack_tbl, "telemetry_def"),
+            names,
+            _DEFAULT_TELEMETRY_DEF_NAME,
         )
         watch_member = _resolve_zip_member(
-            prefix, pack_tbl.get("watch_catalog"), names, _DEFAULT_WATCH_CATALOG_NAME
+            prefix,
+            _pack_asset_value(pack_tbl, "watch_catalog"),
+            names,
+            _DEFAULT_WATCH_CATALOG_NAME,
         )
         dtc_catalog_member = _resolve_zip_member(
-            prefix, pack_tbl.get("dtc_catalog"), names, _DEFAULT_DTC_CATALOG_NAME
+            prefix, _pack_asset_value(pack_tbl, "dtc_catalog"), names, _DEFAULT_DTC_CATALOG_NAME
         )
-        rom_defs_member = _resolve_zip_member(
-            prefix, pack_tbl.get("rom_defs"), names, _DEFAULT_ROM_DEFS_NAME
-        )
+        rom_defs_raw = _pack_asset_value(pack_tbl, "rom_defs")
+        rom_defs_member = _resolve_zip_member(prefix, rom_defs_raw, names, _DEFAULT_ROM_DEFS_NAME)
         rom_defs_index_member = (
             ""
             if rom_defs_member
-            else _resolve_zip_romdef_index_member(archive, prefix, pack_tbl.get("rom_defs"), names)
+            else _resolve_zip_romdef_index_member(archive, prefix, rom_defs_raw, names)
         )
         rom_defs_members: tuple[str, ...] = (
-            ()
-            if rom_defs_member
-            else _resolve_zip_romdef_members(prefix, pack_tbl.get("rom_defs"), names)
+            () if rom_defs_member else _resolve_zip_romdef_members(prefix, rom_defs_raw, names)
         )
     return VqDataPack(
         pack_id=pack_id,
@@ -492,27 +502,27 @@ def _load_data_pack_from_manifest(manifest_file: Path, base_dir: Path) -> VqData
     pack_id = str(pack_tbl.get("id") or base_dir.name).strip()
     version = str(pack_tbl.get("version") or VQ_DATA_PACK_SCHEMA_VERSION).strip()
     schema_path = _resolve_optional_path(
-        base_dir, pack_tbl.get("telemetry_schema"), field_name="telemetry_schema"
+        base_dir, _pack_asset_value(pack_tbl, "telemetry_schema"), field_name="telemetry_schema"
     )
     telemetry_def_path = _resolve_optional_path(
-        base_dir, pack_tbl.get("telemetry_def"), field_name="telemetry_def"
+        base_dir, _pack_asset_value(pack_tbl, "telemetry_def"), field_name="telemetry_def"
     )
     if telemetry_def_path is None:
         cand_td = base_dir / _DEFAULT_TELEMETRY_DEF_NAME
         if cand_td.is_file():
             telemetry_def_path = cand_td.resolve()
     watch_path = _resolve_optional_path(
-        base_dir, pack_tbl.get("watch_catalog"), field_name="watch_catalog"
+        base_dir, _pack_asset_value(pack_tbl, "watch_catalog"), field_name="watch_catalog"
     )
     dtc_catalog_path = _resolve_optional_path(
-        base_dir, pack_tbl.get("dtc_catalog"), field_name="dtc_catalog"
+        base_dir, _pack_asset_value(pack_tbl, "dtc_catalog"), field_name="dtc_catalog"
     )
     if dtc_catalog_path is None:
         cand_dtc = base_dir / _DEFAULT_DTC_CATALOG_NAME
         if cand_dtc.is_file():
             dtc_catalog_path = cand_dtc.resolve()
     rom_defs_path = _resolve_optional_path(
-        base_dir, pack_tbl.get("rom_defs"), field_name="rom_defs"
+        base_dir, _pack_asset_value(pack_tbl, "rom_defs"), field_name="rom_defs"
     )
     return VqDataPack(
         pack_id=pack_id,

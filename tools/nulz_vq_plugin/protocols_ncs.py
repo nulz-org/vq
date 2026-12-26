@@ -127,6 +127,8 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
         self._nissan_active_lid: int | None = None
         self._active_io_lids: set[int] = set()
         self._active_rids: set[int] = set()
+        self._active_ws_lids: set[int] = set()
+        self._tx_attempted_actions: set[str] = set()
         self._keepalives: list[NissanKeepaliveLoop] = []
         self._keepalives_lock = threading.Lock()
         self._ram_window: tuple[int, int] = validate_ram_window(ram_window)
@@ -141,12 +143,17 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
         """Allowed on-chip RAM window ``(lo, hi)`` for CAN ``0x2C`` mode ``0x03``."""
         return self._ram_window
 
+    def _clear_active_procedure_tracking(self) -> None:
+        self._active_io_lids = set()
+        self._active_rids = set()
+        self._active_ws_lids = set()
+        self._tx_attempted_actions = set()
+
     def _invalidate_session_cache(self) -> None:
         super()._invalidate_session_cache()
         self._active_session = NISSAN_NCS_SESSION_DEFAULT
         self._nissan_active_lid = None
-        self._active_io_lids = set()
-        self._active_rids = set()
+        self._clear_active_procedure_tracking()
 
     def close(self) -> None:
         self._stop_attached_keepalives()
@@ -173,8 +180,7 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
             body = super().start_diagnostic_session(sess, timeout_s=timeout_s)
             self._nissan_active_lid = None
             if sess in (0x01, NISSAN_NCS_SESSION_DEFAULT, 0x85, 0xFA):
-                self._active_io_lids = set()
-                self._active_rids = set()
+                self._clear_active_procedure_tracking()
             return bytes(body)
 
     def tester_present(
