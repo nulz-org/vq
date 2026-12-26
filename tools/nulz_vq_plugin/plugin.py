@@ -14,7 +14,6 @@ if __package__ is None or not __package__:
     __package__ = __name__
 
 from nulz_studio_sdk import (
-    PLUGIN_API_VERSION,
     PluginContext,
     PluginManifest,
     UiPluginContext,
@@ -40,11 +39,12 @@ from .protocols import (
     VqCanFrameDecoder,
     VqTelemetryV3Protocol,
 )
+from .service_actions import build_vq_service_action_provider
 from .watch import NissanNcsDynamicWatchProvider, VqDynamicWatchProvider
 
 VQ_PLUGIN_ID = "nulz.vq"
 VQ_PLUGIN_NAME = "Nissan VQ HR / Hitachi Platform"
-VQ_PLUGIN_VERSION = "1.6.0"
+VQ_PLUGIN_VERSION = "1.7.0"
 
 VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
     "protocol",
@@ -64,13 +64,13 @@ VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
 
 
 class VqPlatformPlugin:
-    """Self-contained Nissan VQ HR / Hitachi platform plugin for ``nulz`` Plugin API v1.0."""
+    """Self-contained Nissan VQ HR / Hitachi platform plugin for ``nulz`` Plugin API v1.0+."""
 
     manifest = PluginManifest(
         plugin_id=VQ_PLUGIN_ID,
         name=VQ_PLUGIN_NAME,
         version=VQ_PLUGIN_VERSION,
-        api_version=PLUGIN_API_VERSION,
+        api_version="1.0",
         description=(
             "Hitachi SH7058/SH7059 ECU support for Nissan/Infiniti VQ25HR, VQ35HR, "
             "and VQ37VHR engines: CAN Telemetry v3 (0x6F0..0x6F9 + stock CAN), "
@@ -171,6 +171,10 @@ class VqPlatformPlugin:
             ctx.register_axis_binding(rule)
 
         ctx.register_diagnostics(self.diagnostics_provider)
+        if hasattr(ctx, "register_service_action"):
+            svc_provider = build_vq_service_action_provider()
+            if svc_provider is not None:
+                ctx.register_service_action(svc_provider)
         ctx.register_mcp_extension(self.mcp_extension)
 
     def _protocol_info_rows(self) -> tuple[list[tuple[str, str]], str]:
