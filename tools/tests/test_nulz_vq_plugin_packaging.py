@@ -81,6 +81,12 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
         assert pack_toml["pack"]["version"] == summary.version
         assert pack_toml["pack"]["dtc_catalog"] == "vq-dtc-catalog.json"
         assert pack_toml["pack"]["rom_defs"] == "rom-defs"
+        assert pack_toml["pack"]["assets"] == {
+            "telemetry_schema": "can-telemetry-schema.json",
+            "telemetry_def": "vq-telemetry-def.json",
+            "watch_catalog": "can-telemetry-watch-catalog.json",
+            "dtc_catalog": "vq-dtc-catalog.json",
+        }
 
     # 1. Load directly from the sharded .zip archive via VqDataPack.
     zip_pack = data_pack.load_data_pack_from_zip(summary.zip_path)

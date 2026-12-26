@@ -25,6 +25,7 @@ from tools.nulz_vq_plugin import (
     protocols,
     protocols_ncs_dids,
     protocols_ncs_services,
+    service_actions,
     watch,
     watch_catalog,
 )
@@ -421,9 +422,9 @@ def test_session_transitions_ram_window_retry_keepalive_and_cache_invalidation()
     assert sim.session == 0x81
 
 
-def test_plugin_zip_v160_bundles_new_modules_self_contained(tmp_path: Path) -> None:
+def test_plugin_zip_v170_bundles_new_modules_self_contained(tmp_path: Path) -> None:
     summary = build_plugin_zip.build_plugin_archive(output_dir=tmp_path / "dist", repo_root=ROOT)
-    assert summary.version == "1.6.0"
+    assert summary.version == "1.7.0"
     assert summary.file_count <= build_plugin_zip.MAX_ZIP_MEMBERS
     assert summary.uncompressed_bytes <= build_plugin_zip.MAX_ZIP_UNCOMPRESSED_BYTES
 
@@ -432,6 +433,8 @@ def test_plugin_zip_v160_bundles_new_modules_self_contained(tmp_path: Path) -> N
         for required in (
             "protocols_ncs_dids.py",
             "protocols_ncs_services.py",
+            "service_actions_catalog.py",
+            "service_actions.py",
             "watch_catalog.py",
             "hitachi_flasher/simulator_app_diag.py",
             "vq_protocols/crc16.py",
@@ -459,3 +462,83 @@ def test_plugin_zip_v160_bundles_new_modules_self_contained(tmp_path: Path) -> N
     )
     assert proc.returncode == 0, proc.stderr
     assert protocols_ncs_services.check_io_control_conflict({0x0C}, 0x2B) == frozenset()
+
+
+def test_vq_service_actions_active_tests_routines_work_support_and_vin() -> None:
+    assert len(service_actions.VQ_SERVICE_ACTION_DEFS) == 18
+    ids = [d.action_id for d in service_actions.VQ_SERVICE_ACTION_DEFS]
+    assert len(set(ids)) == 18
+
+    sim, sess = _make_sim_session(rom_size=0x180000, gen2=True)
+    sess.start_diagnostic_session(0xC0)
+
+    # 1. Active Test (0x30): Cooling Fan start -> update -> stop.
+    res_start = service_actions.execute_vq_service_action(
+        sess, "nissan.vq.at.cooling_fan", "start", {"duty_pct": 55}
+    )
+    assert res_start["status"] == "running"
+    assert res_start["completed"] is False
+    assert sim.diag_active_io[0x4E] == bytes((55,))
+
+    res_upd = service_actions.execute_vq_service_action(
+        sess, "nissan.vq.at.cooling_fan", "update", {"duty_pct": 85}
+    )
+    assert res_upd["status"] == "running"
+    assert sim.diag_active_io[0x4E] == bytes((85,))
+
+    res_stop = service_actions.execute_vq_service_action(sess, "nissan.vq.at.cooling_fan", "stop")
+    assert res_stop["status"] == "stopped"
+    assert res_stop["completed"] is True
+    assert 0x4E not in sim.diag_active_io
+
+    # Power Balance cylinder bitmask encoding (cylinder 3 -> 0x04).
+    service_actions.execute_vq_service_action(
+        sess, "nissan.vq.at.power_balance", "start", {"cylinder": 3}
+    )
+    assert sim.diag_active_io[0x0C] == bytes((0x04,))
+    service_actions.execute_vq_service_action(sess, "nissan.vq.at.power_balance", "stop")
+    assert 0x0C not in sim.diag_active_io
+
+    # 2. Work Support Routine (0x31/0x32): IAVL start -> poll -> complete, CTPL stop.
+    sim.diag_routine_polls_remaining = 1
+    r_start = service_actions.execute_vq_service_action(sess, "nissan.vq.rt.iavl", "start")
+    assert r_start["status"] == "running" and r_start["completed"] is False
+    r_poll1 = service_actions.execute_vq_service_action(sess, "nissan.vq.rt.iavl", "poll")
+    assert r_poll1["status"] == "running" and r_poll1["completed"] is False
+    r_poll2 = service_actions.execute_vq_service_action(sess, "nissan.vq.rt.iavl", "poll")
+    assert r_poll2["status"] == "completed" and r_poll2["completed"] is True
+
+    service_actions.execute_vq_service_action(sess, "nissan.vq.rt.ctpl", "start")
+    r_stop = service_actions.execute_vq_service_action(sess, "nissan.vq.rt.ctpl", "stop")
+    assert r_stop["status"] == "stopped" and r_stop["completed"] is True
+    assert sim.diag_active_routine is None
+
+    # 3. Write Work Support (0x3B): target idle RPM apply/store/clear (12.5 RPM/LSB).
+    w_res = service_actions.execute_vq_service_action(
+        sess,
+        "nissan.vq.ws.target_idle_rpm",
+        "start",
+        {"offset_rpm": 100, "mode": "store"},
+    )
+    assert w_res["status"] == "completed" and w_res["completed"] is True
+    assert sim.diag_ws_eeprom[0x02] == 8  # 100 / 12.5
+
+    # 4. VIN registration (3B 81 + CRC-16/X-25 LE + 21 81 readback).
+    v_res = service_actions.execute_vq_service_action(
+        sess,
+        "nissan.vq.ws.vin_registration",
+        "start",
+        {"vin": "jn1bv7ar7em680999"},
+    )
+    assert v_res["status"] == "completed"
+    assert v_res["values"]["vin"] == "JN1BV7AR7EM680999"
+    assert v_res["values"]["crc16_x25_verified"] is True
+
+    # 5. Error paths: unknown action, non-NCS session, unsupported op on routine.
+    with pytest.raises(ProtocolError, match="unknown VQ service action"):
+        service_actions.execute_vq_service_action(sess, "nissan.vq.unknown", "start")
+    with pytest.raises(ProtocolError, match="NissanNcsSession"):
+        service_actions.execute_vq_service_action(object(), "nissan.vq.at.cooling_fan", "start")
+    with pytest.raises(ProtocolError, match="does not support"):
+        service_actions.execute_vq_service_action(sess, "nissan.vq.rt.iavl", "update")
+    sess.close()

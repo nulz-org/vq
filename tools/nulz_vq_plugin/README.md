@@ -60,14 +60,19 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
   phase transition detectors.
 - **Axis Bindings (`axis_binding`)**:
   - Declarative QH0 Flow Quantity / Flow Potential live map-tracker rules.
-- **Diagnostics (`diagnostics`)**:
+- **Diagnostics & Service Functions (`diagnostics`, `service_action` on API v1.1+)**:
   - VQ HR / VHR diagnostic module targets (`diagnostic_targets()`) for the
     generic `nulz` DTC Manager: ECM (`0x7E0/0x7E8`), 7AT/CAN TCM
     (`0x7E1/0x7E9`), ABS/VDC/TCS (`0x740/0x760`), Combination Meter
     (`0x743/0x763`), BCM (`0x745/0x765`), IPDM E/R (`0x74D/0x76D`), and
     RE5R05A 5AT TCM K-Line (`0x18`).
-  - Nissan VQ HR / Hitachi / RE5R05A / chassis / body / CAN manufacturer DTC
-    description catalog (`P1xxx`/`P2xxx`, `C11xx`, `B2xxx`, `U1000`+).
+  - Target-scoped Nissan VQ HR / Hitachi / RE5R05A / chassis / body / CAN
+    manufacturer DTC description catalog (`dtc_descriptions_for_target()`,
+    306/306 ECM + 6 adjacent modules).
+  - Declarative `ServiceActionProvider` (`service_actions.py`, activated
+    automatically on Plugin API v1.1+ hosts) exposing 18 silicon-verified
+    Active Tests (`0x30`), Work Support Routines (`0x31`/`0x32`), and Write
+    Work Support (`0x3B`, including `3B 81` VIN with CRC-16/X-25 LE).
 - **Bundled Data Pack & ROM Definitions (`rom_definition_source`)**:
   - `data/pack.toml` declares the bundled data-pack metadata (`id`, `name`,
     `rom_defs_name`, `version`) and asset paths alongside the sharded
