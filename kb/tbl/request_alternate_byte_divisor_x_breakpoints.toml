@@ -8,6 +8,9 @@ indexed_by dependency.""",
 ]
 block = "torque_request/block"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1ek7a"
 address = "00014f22"

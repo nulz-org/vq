@@ -22,6 +22,9 @@ cols = 16
 rows = 1
 storage = "uint16"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1nd"
 address = "00016af2"

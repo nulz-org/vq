@@ -4,6 +4,9 @@ idle_saturating_decrement_step_curve (0001200e) in \
 idle_target_floor_and_work_support_adjustment (000420b8)."""
 block = "idle_air/block"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1ek7a"
 address = "00013ece"

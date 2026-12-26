@@ -17,6 +17,9 @@ unit = "RPM"
 scale = "x*12.5"
 to_raw = "x/12.5"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1ek7a"
 address = "00015c06"

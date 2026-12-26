@@ -21,6 +21,9 @@ scale = "x/128"
 to_raw = "x*128"
 scale_level = "candidate"
 
+[editor]
+emit = false
+
 [[ledger]]
 registry = "findings"
 order = 130

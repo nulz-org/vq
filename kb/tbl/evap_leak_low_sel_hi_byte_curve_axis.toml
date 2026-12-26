@@ -4,6 +4,9 @@ low_selector_high_byte_input_curve (0001259a) in \
 evap_leak_baseline_pressure_transform (000b2096)."""
 block = "evap/block"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "7mfk"
 address = "00012a5a"

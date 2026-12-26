@@ -33,6 +33,9 @@ scale = "x/8"
 to_raw = "x*8"
 scale_level = "code"
 
+[editor]
+emit = false
+
 [[ledger]]
 registry = "findings"
 order = 157

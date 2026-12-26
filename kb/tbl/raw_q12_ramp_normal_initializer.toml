@@ -33,6 +33,9 @@ scale = "x*10-73500"
 to_raw = "(x+73500)/10"
 scale_level = "candidate"
 
+[editor]
+emit = false
+
 [[ledger]]
 registry = "findings"
 order = 235

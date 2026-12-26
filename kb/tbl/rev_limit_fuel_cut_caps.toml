@@ -4,6 +4,9 @@ cols = 2
 rows = 1
 storage = "uint16"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1bu4a"
 address = "0000923a"

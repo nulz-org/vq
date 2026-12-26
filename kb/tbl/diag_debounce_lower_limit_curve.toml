@@ -23,6 +23,9 @@ role = "threshold"
 block = "evap/block"
 access = "explicit"
 
+[editor]
+emit = false
+
 [[ledger]]
 registry = "findings"
 order = 173

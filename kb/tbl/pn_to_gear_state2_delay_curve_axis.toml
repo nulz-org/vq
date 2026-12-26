@@ -4,6 +4,9 @@ switch_state_2_aux_lookup_voltage_gate_curve (00012ae2) in \
 discrete_switch_input_state_builder (00038618)."""
 block = "discrete_inputs/block"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1ek7a"
 address = "0001474a"

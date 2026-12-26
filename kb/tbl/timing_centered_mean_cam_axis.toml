@@ -10,6 +10,9 @@ scale = "(x-128)*0.5"
 to_raw = "x*2+128"
 scale_level = "code"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1ek7a"
 address = "00017eae"

@@ -8,6 +8,9 @@ unit = "gear"
 scale = "x+1"
 to_raw = "x-1"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "7mfk"
 address = "00011e11"

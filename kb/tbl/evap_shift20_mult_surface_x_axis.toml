@@ -4,6 +4,9 @@ summary = """
 (0000fc8e) in evap_purge_control_periodic_update (00069374)."""
 block = "evap/block"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "7mfk"
 address = "000137f8"

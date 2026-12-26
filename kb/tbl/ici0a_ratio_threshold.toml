@@ -9,6 +9,9 @@ block = "crank_cam/block"
 access = "direct-scalar"
 unit = "raw_u8"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "7mfk"
 address = "00008c89"

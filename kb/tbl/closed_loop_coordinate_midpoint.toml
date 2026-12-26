@@ -13,6 +13,9 @@ unit = "V"
 scale = "x*0.0025"
 to_raw = "x*400"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1ek7a"
 address = "00008ee4"

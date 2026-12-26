@@ -6,6 +6,9 @@ p0128_state_weight_divisor_rpm_curve (00015c80) in \
 p0128_rpm_curve_coordinator (000b784e)."""
 block = "thermostat_coldstart/block"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "7mfk"
 address = "00013ca8"

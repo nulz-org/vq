@@ -1,5 +1,8 @@
 block = "maf_monitors/block"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "7mfk"
 address = "00009590"

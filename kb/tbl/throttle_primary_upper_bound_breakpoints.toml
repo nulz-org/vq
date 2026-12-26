@@ -8,6 +8,9 @@ dependency.""",
 ]
 block = "throttle_target/block"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1me3b"
 address = "000144e2"

@@ -2139,6 +2139,819 @@ format = "0"
 fine = 1
 coarse = 256
 
+[table.00008c89]
+emit = false
+
+[table.0000974e]
+emit = false
+
+[table.00009c5a]
+emit = false
+
+[table.00009caa]
+emit = false
+
+[table.00009cea]
+emit = false
+
+[table.00009d2a]
+emit = false
+
+[table.00009d3a]
+emit = false
+
+[table.00009dba]
+emit = false
+
+[table.00009e3a]
+emit = false
+
+[table.00009e4a]
+emit = false
+
+[table.00009e8a]
+emit = false
+
+[table.00009eca]
+emit = false
+
+[table.00009eda]
+emit = false
+
+[table.00009f1a]
+emit = false
+
+[table.0000a01a]
+emit = false
+
+[table.0000a05a]
+emit = false
+
+[table.0000a09a]
+emit = false
+
+[table.0000a0da]
+emit = false
+
+[table.0000a49a]
+emit = false
+
+[table.0000a4aa]
+emit = false
+
+[table.0000a8ea]
+emit = false
+
+[table.0000aaea]
+emit = false
+
+[table.0000aafa]
+emit = false
+
+[table.0000ab6a]
+emit = false
+
+[table.0000b5ca]
+emit = false
+
+[table.0000b5da]
+emit = false
+
+[table.0000b5ea]
+emit = false
+
+[table.0000b5fa]
+emit = false
+
+[table.0000b61a]
+emit = false
+
+[table.0000b71a]
+emit = false
+
+[table.0000b81a]
+emit = false
+
+[table.0000bb5a]
+emit = false
+
+[table.0000c10e]
+emit = false
+
+[table.0000c18e]
+emit = false
+
+[table.0000c50e]
+emit = false
+
+[table.0000c98e]
+emit = false
+
+[table.0000d68e]
+emit = false
+
+[table.0000d78e]
+emit = false
+
+[table.0000d80e]
+emit = false
+
+[table.0000de8e]
+emit = false
+
+[table.0000e08e]
+emit = false
+
+[table.0000f38e]
+emit = false
+
+[table.0000f40e]
+emit = false
+
+[table.0000fc0e]
+emit = false
+
+[table.0000fc8e]
+emit = false
+
+[table.0001050e]
+emit = false
+
+[table.0001070e]
+emit = false
+
+[table.00010b0e]
+emit = false
+
+[table.0001199e]
+emit = false
+
+[table.00011c6d]
+emit = false
+
+[table.00011d24]
+emit = false
+
+[table.00011e8e]
+emit = false
+
+[table.00011ede]
+emit = false
+
+[table.00011efa]
+emit = false
+
+[table.00011f02]
+emit = false
+
+[table.00011f0a]
+emit = false
+
+[table.00011f3a]
+emit = false
+
+[table.00011f4a]
+emit = false
+
+[table.00011fb6]
+emit = false
+
+[table.00011fd6]
+emit = false
+
+[table.00011ff6]
+emit = false
+
+[table.0001200e]
+emit = false
+
+[table.00012016]
+emit = false
+
+[table.00012032]
+emit = false
+
+[table.0001205a]
+emit = false
+
+[table.00012086]
+emit = false
+
+[table.00012116]
+emit = false
+
+[table.00012136]
+emit = false
+
+[table.0001214e]
+emit = false
+
+[table.000121f6]
+emit = false
+
+[table.00012206]
+emit = false
+
+[table.0001221e]
+emit = false
+
+[table.00012262]
+emit = false
+
+[table.000122aa]
+emit = false
+
+[table.000122b2]
+emit = false
+
+[table.000122ea]
+emit = false
+
+[table.00012312]
+emit = false
+
+[table.00012332]
+emit = false
+
+[table.0001233a]
+emit = false
+
+[table.00012362]
+emit = false
+
+[table.000123aa]
+emit = false
+
+[table.000123b2]
+emit = false
+
+[table.000123ea]
+emit = false
+
+[table.000123f2]
+emit = false
+
+[table.000123fa]
+emit = false
+
+[table.00012412]
+emit = false
+
+[table.0001243a]
+emit = false
+
+[table.0001244a]
+emit = false
+
+[table.00012472]
+emit = false
+
+[table.000124b2]
+emit = false
+
+[table.0001252a]
+emit = false
+
+[table.00012532]
+emit = false
+
+[table.00012572]
+emit = false
+
+[table.00012582]
+emit = false
+
+[table.0001259a]
+emit = false
+
+[table.000125a2]
+emit = false
+
+[table.000125aa]
+emit = false
+
+[table.000125b2]
+emit = false
+
+[table.000125ca]
+emit = false
+
+[table.0001261a]
+emit = false
+
+[table.0001263a]
+emit = false
+
+[table.0001265a]
+emit = false
+
+[table.0001266a]
+emit = false
+
+[table.0001267a]
+emit = false
+
+[table.0001268a]
+emit = false
+
+[table.000126b0]
+emit = false
+
+[table.000126b8]
+emit = false
+
+[table.00012738]
+emit = false
+
+[table.00012748]
+emit = false
+
+[table.00012758]
+emit = false
+
+[table.00012870]
+emit = false
+
+[table.000128b0]
+emit = false
+
+[table.000128d8]
+emit = false
+
+[table.000128e0]
+emit = false
+
+[table.00012908]
+emit = false
+
+[table.00012918]
+emit = false
+
+[table.00012944]
+emit = false
+
+[table.00012954]
+emit = false
+
+[table.0001295c]
+emit = false
+
+[table.00012964]
+emit = false
+
+[table.00012984]
+emit = false
+
+[table.00012a1a]
+emit = false
+
+[table.00012a32]
+emit = false
+
+[table.00012a42]
+emit = false
+
+[table.00012a62]
+emit = false
+
+[table.00012a7a]
+emit = false
+
+[table.00012a8a]
+emit = false
+
+[table.00012a92]
+emit = false
+
+[table.00012ae2]
+emit = false
+
+[table.00012aea]
+emit = false
+
+[table.00012af2]
+emit = false
+
+[table.00012b2a]
+emit = false
+
+[table.00012b32]
+emit = false
+
+[table.00012b3a]
+emit = false
+
+[table.00012b4a]
+emit = false
+
+[table.00012b52]
+emit = false
+
+[table.00012b5a]
+emit = false
+
+[table.00012b66]
+emit = false
+
+[table.00012b6e]
+emit = false
+
+[table.00012b76]
+emit = false
+
+[table.00012b7e]
+emit = false
+
+[table.00012b86]
+emit = false
+
+[table.00012b8e]
+emit = false
+
+[table.00012b96]
+emit = false
+
+[table.00012ba6]
+emit = false
+
+[table.00012bda]
+emit = false
+
+[table.00012c12]
+emit = false
+
+[table.00012c1a]
+emit = false
+
+[table.00012c4a]
+emit = false
+
+[table.00012c66]
+emit = false
+
+[table.00012c6e]
+emit = false
+
+[table.00012c9e]
+emit = false
+
+[table.00012cbe]
+emit = false
+
+[table.00012d0a]
+emit = false
+
+[table.00012d82]
+emit = false
+
+[table.00012daa]
+emit = false
+
+[table.00012db2]
+emit = false
+
+[table.00012de2]
+emit = false
+
+[table.00012dea]
+emit = false
+
+[table.00012e32]
+emit = false
+
+[table.00012e3a]
+emit = false
+
+[table.00012e52]
+emit = false
+
+[table.00012e62]
+emit = false
+
+[table.00012e82]
+emit = false
+
+[table.00012e8a]
+emit = false
+
+[table.00012f7e]
+emit = false
+
+[table.00012fb6]
+emit = false
+
+[table.00012fc6]
+emit = false
+
+[table.00013182]
+emit = false
+
+[table.000131a2]
+emit = false
+
+[table.000131c2]
+emit = false
+
+[table.000133d2]
+emit = false
+
+[table.00013468]
+emit = false
+
+[table.00013528]
+emit = false
+
+[table.0001452a]
+emit = false
+
+[table.0001453a]
+emit = false
+
+[table.0001454a]
+emit = false
+
+[table.0001459a]
+emit = false
+
+[table.000145ca]
+emit = false
+
+[table.0001462a]
+emit = false
+
+[table.0001463a]
+emit = false
+
+[table.0001469a]
+emit = false
+
+[table.0001473a]
+emit = false
+
+[table.000147ca]
+emit = false
+
+[table.000147da]
+emit = false
+
+[table.0001480a]
+emit = false
+
+[table.0001482a]
+emit = false
+
+[table.0001484a]
+emit = false
+
+[table.0001488a]
+emit = false
+
+[table.000148ea]
+emit = false
+
+[table.0001495a]
+emit = false
+
+[table.0001497a]
+emit = false
+
+[table.00014982]
+emit = false
+
+[table.00014a2a]
+emit = false
+
+[table.00014a3a]
+emit = false
+
+[table.00014a4a]
+emit = false
+
+[table.00014a7a]
+emit = false
+
+[table.00014afa]
+emit = false
+
+[table.00014bea]
+emit = false
+
+[table.00014c2a]
+emit = false
+
+[table.00014caa]
+emit = false
+
+[table.00014de2]
+emit = false
+
+[table.00014e02]
+emit = false
+
+[table.00014e42]
+emit = false
+
+[table.00014e92]
+emit = false
+
+[table.00014ea2]
+emit = false
+
+[table.00014f32]
+emit = false
+
+[table.00014f42]
+emit = false
+
+[table.00014f52]
+emit = false
+
+[table.00014fa2]
+emit = false
+
+[table.00014fc2]
+emit = false
+
+[table.00014fd2]
+emit = false
+
+[table.00014fe2]
+emit = false
+
+[table.00014ff2]
+emit = false
+
+[table.00015002]
+emit = false
+
+[table.00015012]
+emit = false
+
+[table.00015062]
+emit = false
+
+[table.000150f2]
+emit = false
+
+[table.00015112]
+emit = false
+
+[table.00015172]
+emit = false
+
+[table.00015182]
+emit = false
+
+[table.000151d2]
+emit = false
+
+[table.00015276]
+emit = false
+
+[table.000152d6]
+emit = false
+
+[table.00015360]
+emit = false
+
+[table.00015380]
+emit = false
+
+[table.000153e0]
+emit = false
+
+[table.000153f0]
+emit = false
+
+[table.000154b0]
+emit = false
+
+[table.000154c0]
+emit = false
+
+[table.000154e0]
+emit = false
+
+[table.00015500]
+emit = false
+
+[table.00015540]
+emit = false
+
+[table.00015580]
+emit = false
+
+[table.00015590]
+emit = false
+
+[table.00015640]
+emit = false
+
+[table.00015690]
+emit = false
+
+[table.000156d0]
+emit = false
+
+[table.00015750]
+emit = false
+
+[table.000157d0]
+emit = false
+
+[table.00015ad0]
+emit = false
+
+[table.00015b10]
+emit = false
+
+[table.00015bf0]
+emit = false
+
+[table.00015c40]
+emit = false
+
+[table.00015c80]
+emit = false
+
+[table.00016948]
+emit = false
+
+[table.00016f48]
+emit = false
+
+[table.00016fc8]
+emit = false
+
+[table.000171c8]
+emit = false
+
+[table.00017cc8]
+emit = false
+
+[table.00017ec8]
+emit = false
+
+[table.00018c76]
+emit = false
+
+[table.00018cf6]
+emit = false
+
+[table.00018d16]
+emit = false
+
+[table.00018d36]
+emit = false
+
+[table.00018dd6]
+emit = false
+
+[table.00018de6]
+emit = false
+
+[table.00018e06]
+emit = false
+
+[table.00018e46]
+emit = false
+
+[table.00018e86]
+emit = false
+
+[table.00018f96]
+emit = false
+
+[table.00018fd6]
+emit = false
+
+[table.00019090]
+emit = false
+
+[table.000190b0]
+emit = false
+
+[table.00023752]
+emit = false
+
+[table.000237ac]
+emit = false
+
+[table.000237c4]
+emit = false
+
+[table.000237e4]
+emit = false
+
+[table.00023804]
+emit = false
+
+[table.00023dd4]
+emit = false
+
+[table.00023ddc]
+emit = false
+
 [axis.00011bfb]
 name = "Minimum Two-Bank Intake Cam Timing"
 format = "0.0"

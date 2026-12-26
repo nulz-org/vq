@@ -1,6 +1,9 @@
 home = "jk00c"
 block = "can_network/block"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "jk00c"
 address = "00009852"

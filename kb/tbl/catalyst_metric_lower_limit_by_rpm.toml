@@ -17,6 +17,9 @@ role = "dead"
 block = "o2_catalyst/block"
 access = "explicit"
 
+[editor]
+emit = false
+
 [[diagnostic]]
 id = "catalyst-limit-table-p0420"
 kind = "monitor_calibration"

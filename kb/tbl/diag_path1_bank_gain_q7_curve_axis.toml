@@ -4,6 +4,9 @@ diagnostic_path_1_bank_gain_q7 (00012262) in \
 dual_bank_q7_scaled_threshold_monitor (00094f26)."""
 block = "sensor_monitors/block"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "7mfk"
 address = "00013ae8"

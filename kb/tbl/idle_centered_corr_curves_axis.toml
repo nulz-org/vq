@@ -5,6 +5,9 @@ idle_correction_reset_gate_curve (00012c1a) in \
 idle_centered_curve_weighted_correction (00046c70)."""
 block = "idle_air/block"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1ek7a"
 address = "00013a19"

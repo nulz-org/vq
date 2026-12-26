@@ -19,6 +19,9 @@ cols = 8
 rows = 8
 storage = "uint8"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1ek7a"
 address = "000187a0"

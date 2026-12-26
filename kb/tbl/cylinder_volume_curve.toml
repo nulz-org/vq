@@ -52,6 +52,9 @@ scale = "x*0.02"
 to_raw = "x*50"
 scale_level = "candidate"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1ek7a"
 address = "00017bfe"

@@ -4,6 +4,9 @@ signed_delta_percentage_gain_curve (00012964) in \
 idle_scaled_map_correction_update (00044500)."""
 block = "idle_air/block"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1ek7a"
 address = "00014ada"

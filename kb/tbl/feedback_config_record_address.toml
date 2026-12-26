@@ -1,6 +1,9 @@
 block = "can_network/block"
 storage = "uint32"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1ek7a"
 address = "000099c4"

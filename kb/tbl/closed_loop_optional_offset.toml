@@ -13,6 +13,9 @@ unit = "AFR"
 scale = "x*0.002"
 to_raw = "x*500"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1me3b"
 address = "00008d1e"

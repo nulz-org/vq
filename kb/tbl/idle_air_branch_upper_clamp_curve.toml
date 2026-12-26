@@ -32,6 +32,9 @@ scale = "x*2"
 to_raw = "x/2"
 scale_level = "candidate"
 
+[editor]
+emit = false
+
 [[ledger]]
 registry = "findings"
 order = 179

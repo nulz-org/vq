@@ -24,6 +24,9 @@ unit = "raw"
 scale = "x"
 to_raw = "x"
 
+[editor]
+emit = false
+
 [[ledger]]
 registry = "findings"
 order = 425

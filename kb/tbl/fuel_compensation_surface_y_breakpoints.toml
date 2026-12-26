@@ -15,6 +15,9 @@ unit = "QH0 counts"
 scale = "x"
 to_raw = "x"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1ek7a"
 address = "0001371b"

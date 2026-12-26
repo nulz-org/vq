@@ -11,6 +11,9 @@ level = "code"
 block = "fuel_closed_loop/block"
 unit = "bitfield"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1ek7a"
 address = "0000891c"

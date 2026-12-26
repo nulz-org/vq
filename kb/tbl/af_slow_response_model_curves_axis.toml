@@ -3,6 +3,9 @@ summary = """
 00015112 in af_sensor_slow_response_model_step (0009de58)."""
 block = "o2_catalyst/block"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "7mfk"
 address = "00013c68"

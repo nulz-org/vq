@@ -4,6 +4,9 @@ diag_debounce_lower_limit_curve (00012870) in evap_vent_control_monitor \
 (000aacc0)."""
 block = "evap/block"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "7mfk"
 address = "00012880"

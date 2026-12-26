@@ -17,6 +17,9 @@ unit = "ms"
 scale = "x/2048"
 to_raw = "x*2048"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1ek7a"
 address = "00015c26"

@@ -10,6 +10,9 @@ scale = "x/2048"
 to_raw = "x*2048"
 scale_level = "code"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1ek7a"
 address = "000165ec"

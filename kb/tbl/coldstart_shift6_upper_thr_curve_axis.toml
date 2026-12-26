@@ -4,6 +4,9 @@ coldstart_shift6_upper_threshold_curve (000157d0) in \
 coldstart_scaled_threshold_flag_select (0009b816)."""
 block = "thermostat_coldstart/block"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "7mfk"
 address = "00013c98"
