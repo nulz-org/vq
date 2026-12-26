@@ -244,10 +244,17 @@ class _NissanNcsServicesMixin:
         if delay_s > 0.0:
             self._sleep(delay_s)
 
+    def _effective_active_io_lids(self) -> frozenset[int]:
+        """Return confirmed active ``0x30`` IOLIDs plus unresolved TX-attempted IOLIDs."""
+        return frozenset(
+            self._active_io_lids
+            | {iid for kind, iid in self._tx_attempted_actions.values() if kind == "io_control"}
+        )
+
     def nissan_check_io_conflict(self, lid: int) -> frozenset[int]:
-        """Return currently tracked ``0x30`` IOLIDs conflicting with ``lid``."""
+        """Return currently tracked or TX-attempted ``0x30`` IOLIDs conflicting with ``lid``."""
         with self._lock:
-            return check_io_control_conflict(self._active_io_lids, int(lid) & 0xFF)
+            return check_io_control_conflict(self._effective_active_io_lids(), int(lid) & 0xFF)
 
     def nissan_mark_action_tx_attempted(self, action_id: str, wire_kind: str, item_id: int) -> None:
         """Record that ``action_id`` passed pre-TX guards and is about to transmit."""
@@ -317,7 +324,7 @@ class _NissanNcsServicesMixin:
             self._enter_after_sales_session_best_effort(timeout_s=timeout_s)
             lid_b, opt_b = int(lid) & 0xFF, int(control_option) & 0xFF
             conflicts = (
-                check_io_control_conflict(self._active_io_lids, lid_b)
+                check_io_control_conflict(self._effective_active_io_lids(), lid_b)
                 if opt_b == NISSAN_IO_CONTROL_SHORT_TERM
                 else frozenset()
             )
@@ -333,6 +340,13 @@ class _NissanNcsServicesMixin:
             except NegativeResponseError as exc:
                 if exc.nrc == 0x22 and conflicts:
                     self._active_io_lids.clear()
+                    io_keys = [
+                        aid
+                        for aid, (kind, _iid) in self._tx_attempted_actions.items()
+                        if kind == "io_control"
+                    ]
+                    for aid in io_keys:
+                        self._tx_attempted_actions.pop(aid, None)
                 raise
             if opt_b == NISSAN_IO_CONTROL_SHORT_TERM:
                 self._active_io_lids.add(lid_b)

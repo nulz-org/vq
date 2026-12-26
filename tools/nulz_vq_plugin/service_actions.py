@@ -185,6 +185,19 @@ def _exec_io_control(
     }
 
 
+def _stop_routine_retrying_nrc23(
+    ncs: NissanNcsSession, rid: int, *, timeout_s: float, max_attempts: int = 5
+) -> bytes:
+    for attempt in range(max_attempts):
+        try:
+            return ncs.nissan_stop_routine(rid, timeout_s=timeout_s)
+        except NegativeResponseError as exc:
+            if exc.nrc != 0x23 or attempt + 1 >= max_attempts:
+                raise
+            ncs.nissan_pause(0.02)
+    raise ProtocolError(f"Routine 0x{rid:02X} stop exhausted retry budget")
+
+
 def _exec_routine(
     ncs: NissanNcsSession,
     action: VqActionDef,
@@ -214,7 +227,7 @@ def _exec_routine(
                 "message": "Routine not active (no stop sent)",
                 "completed": True,
             }
-        resp = ncs.nissan_stop_routine(action.lid, timeout_s=timeout_s)
+        resp = _stop_routine_retrying_nrc23(ncs, action.lid, timeout_s=timeout_s)
         ncs.nissan_clear_action_tx_attempted(action.action_id)
         return {
             "action_id": action.action_id,

@@ -717,9 +717,86 @@ def test_vq_service_actions_fail_closed_gen1_bitmaps_and_valid_channel_keys() ->
     assert sess_t._active_io_lids == set()
     assert "nissan.vq.at.cooling_fan" in sess_t._tx_attempted_actions
 
+    # Conflict check MUST consider unresolved TX-attempted IOLIDs (0x4E conflicts with 0x02),
+    # while retrying the same IOLID (0x4E) stays allowed and NRC 0x22 clears IO attempts only.
     sess_t.nissan_io_control = monkeypatch_orig  # type: ignore[method-assign]
+    assert sess_t.nissan_check_io_conflict(0x02) == frozenset({0x4E})
+    assert sess_t.nissan_check_io_conflict(0x4E) == frozenset()
+    with pytest.raises(ProtocolError, match="conflicts with active IOLIDs"):
+        service_actions.execute_vq_service_action(
+            sess_t, "nissan.vq.at.fuel_injection", "start", {"trim_pct": 5}
+        )
+    assert 0x4E in sim_t.diag_active_io  # ECU active output was NOT reset by conflicting 30 02 20
+
+    # Forced conflicting 0x30 (check_conflict=False) hitting NRC 0x22 clears IO attempts only.
+    sess_t._tx_attempted_actions["nissan.vq.rt.iavl"] = ("routine", 0x03)
+    with pytest.raises(NegativeResponseError) as nrc_exc:
+        sess_t.nissan_io_control(0x02, 0x20, b"\x69", check_conflict=False)
+    assert nrc_exc.value.nrc == 0x22
+    assert sess_t._active_io_lids == set()
+    assert "nissan.vq.at.cooling_fan" not in sess_t._tx_attempted_actions
+    assert sess_t._tx_attempted_actions == {"nissan.vq.rt.iavl": ("routine", 0x03)}
+    sess_t._tx_attempted_actions.clear()
+
+    # Retrying same IOLID after timeout succeeds and release_active_procedures cleans up cleanly.
+    sess_t.nissan_mark_action_tx_attempted("nissan.vq.at.cooling_fan", "io_control", 0x4E)
+    service_actions.execute_vq_service_action(
+        sess_t, "nissan.vq.at.cooling_fan", "start", {"duty_pct": 50}
+    )
+    assert 0x4E in sim_t.diag_active_io
     sess_t.release_active_procedures(return_default_session=False)
     assert 0x4E not in sim_t.diag_active_io
     assert sess_t._tx_attempted_actions == {}
+
+    # Routine stop (0x32) in service_actions MUST retry NRC 0x23 up to 5 times with 0.02s pause.
+    service_actions.execute_vq_service_action(sess_t, "nissan.vq.rt.iavl", "start")
+    orig_stop_rt = sess_t.nissan_stop_routine
+    stop_attempts = 0
+    stop_sleeps: list[float] = []
+    sess_t._sleep = stop_sleeps.append
+
+    def _flaky_stop_23(rid: int, option: int = 0x00, *, timeout_s: float = 1.0) -> bytes:
+        nonlocal stop_attempts
+        stop_attempts += 1
+        if stop_attempts < 3:
+            raise NegativeResponseError(0x32, 0x23)
+        return orig_stop_rt(rid, option=option, timeout_s=timeout_s)
+
+    sess_t.nissan_stop_routine = _flaky_stop_23  # type: ignore[method-assign]
+    r_stopped = service_actions.execute_vq_service_action(sess_t, "nissan.vq.rt.iavl", "stop")
+    assert r_stopped["status"] == "stopped" and r_stopped["completed"] is True
+    assert stop_attempts == 3
+    assert stop_sleeps == [0.02, 0.02]
+    assert "nissan.vq.rt.iavl" not in sess_t._tx_attempted_actions
+
+    # Exhausting all 5 NRC 0x23 attempts re-raises without swallowing; non-0x23 fails on attempt 1.
+    service_actions.execute_vq_service_action(sess_t, "nissan.vq.rt.iavl", "start")
+    always23_calls = 0
+
+    def _always_23(rid: int, option: int = 0x00, *, timeout_s: float = 1.0) -> bytes:
+        nonlocal always23_calls
+        del rid, option, timeout_s
+        always23_calls += 1
+        raise NegativeResponseError(0x32, 0x23)
+
+    sess_t.nissan_stop_routine = _always_23  # type: ignore[method-assign]
+    with pytest.raises(NegativeResponseError) as ex23:
+        service_actions.execute_vq_service_action(sess_t, "nissan.vq.rt.iavl", "stop")
+    assert ex23.value.nrc == 0x23 and always23_calls == 5
+
+    other_nrc_calls = 0
+
+    def _always_22(rid: int, option: int = 0x00, *, timeout_s: float = 1.0) -> bytes:
+        nonlocal other_nrc_calls
+        del rid, option, timeout_s
+        other_nrc_calls += 1
+        raise NegativeResponseError(0x32, 0x22)
+
+    sess_t.nissan_stop_routine = _always_22  # type: ignore[method-assign]
+    with pytest.raises(NegativeResponseError) as ex22:
+        service_actions.execute_vq_service_action(sess_t, "nissan.vq.rt.iavl", "stop")
+    assert ex22.value.nrc == 0x22 and other_nrc_calls == 1
+    sess_t.nissan_stop_routine = orig_stop_rt  # type: ignore[method-assign]
+
     sess_t.close()
     sess_g1.close()
