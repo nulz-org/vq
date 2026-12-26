@@ -6,6 +6,7 @@ axis link joins a table to an axis meaning only, so no axis link reaches it. \
 [[throttle_target_upper_bound_primary/tbl]] records it through an indexed_by \
 dependency.""",
 ]
+block = "throttle_target/block"
 
 [[symbol]]
 layout = "1me3b"

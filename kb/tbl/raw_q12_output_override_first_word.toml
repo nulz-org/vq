@@ -14,6 +14,7 @@ target: ffff2ffa and output pair word 0.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_closed_loop/block"
 access = "explicit"
 unit = "AFR"
 scale = "x*0.002"

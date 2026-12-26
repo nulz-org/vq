@@ -3,6 +3,7 @@ Multiplier word of fill_reference_event_quantity (stock 485), read by \
 fill_event_quantity_producer."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

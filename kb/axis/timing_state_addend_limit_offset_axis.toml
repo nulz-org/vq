@@ -11,6 +11,7 @@ bytes.""",
 ]
 level = "code"
 home = "jk78c"
+block = "ignition_timing/block"
 former = ["timing_state_addend_load_trim_axis"]
 quantity = "raw"
 points = 8

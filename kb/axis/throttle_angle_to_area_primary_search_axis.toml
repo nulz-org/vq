@@ -19,6 +19,7 @@ degree scale x*0.0275 stays a candidate: no ECM diagnostic item publishes \
 this coordinate in degrees.""",
 ]
 level = "code"
+block = "throttle_target/block"
 quantity = "raw"
 unit = "Throttle Valve Opening [%]"
 scale = "x*34285/1114112"

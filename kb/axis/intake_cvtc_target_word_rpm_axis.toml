@@ -2,6 +2,7 @@ summary = """
 Shared 16-point uint16 engine-speed row axis for the facelift SH705828N \
 16-bit intake CVTC target surfaces."""
 home = "1nh0c"
+block = "cvtc_intake/block"
 quantity = "rpm"
 points = 16
 storage = "uint16"

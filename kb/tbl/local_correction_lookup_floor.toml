@@ -14,6 +14,7 @@ the map scale; the implicit RAM axis is not emitted separately.""",
 ]
 level = "code"
 role = "threshold"
+block = "fuel_quantity/block"
 former = ["local_correction_floor_curve"]
 access = "explicit"
 unit = "raw"

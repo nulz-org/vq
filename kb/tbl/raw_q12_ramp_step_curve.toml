@@ -13,6 +13,7 @@ target: arithmetic sites 0006273e and 00062750.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_closed_loop/block"
 access = "explicit"
 unit = "AFR/tick"
 scale = "x*0.002"

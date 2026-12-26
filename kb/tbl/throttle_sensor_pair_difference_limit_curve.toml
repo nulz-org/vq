@@ -28,6 +28,7 @@ the final action.""",
 ]
 level = "code"
 role = "threshold"
+block = "sensor_monitors/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

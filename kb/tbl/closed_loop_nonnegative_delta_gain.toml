@@ -17,6 +17,7 @@ disposition: consumer (site 0005ad5c).""",
 ]
 level = "code"
 role = "table"
+block = "fuel_closed_loop/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/100"

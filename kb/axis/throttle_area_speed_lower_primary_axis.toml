@@ -1,6 +1,7 @@
 summary = """
 Primary lower-segment A/N axis (shared with 00015500, 0..45187) indexing \
 throttle_piecewise_coordinate_lower_primary (00015690)."""
+block = "throttle_target/block"
 unit = "opening-area-per-speed counts (A/N)"
 scale = "x"
 to_raw = "x"

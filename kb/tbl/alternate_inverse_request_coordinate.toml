@@ -22,6 +22,7 @@ disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "torque_request/block"
 access = "explicit"
 unit = "first-channel raw coordinate"
 scale = "x*800/727"

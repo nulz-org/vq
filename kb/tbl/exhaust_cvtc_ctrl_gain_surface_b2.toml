@@ -12,6 +12,7 @@ remain candidate. Result disposition: writes.""",
 ]
 level = "code"
 role = "table"
+block = "cvtc_exhaust/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

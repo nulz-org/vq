@@ -23,6 +23,7 @@ ffff32b8. Result disposition: writes; Result target: RAM ffff32b8 at site \
 ]
 level = "code"
 role = "table"
+block = "torque_model/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

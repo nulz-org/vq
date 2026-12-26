@@ -3,6 +3,7 @@ Adjustable Speed Limiter (ASL) primary option flag present on 21/34 layouts \
 (17 SH7059 + 4 facelift SH705828N); coupled with companion byte at +1 \
 (multi-byte preset)."""
 home = "1ek7a"
+block = "cruise/block"
 width = 1
 count = 1
 storage = "uint8"

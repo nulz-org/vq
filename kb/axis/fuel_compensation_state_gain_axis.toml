@@ -5,6 +5,7 @@ byte ffff11a3 for the difference-gain curves 0x13790 and 0x137A0. The \
 physical input quantities remain unresolved."""
 level = "code"
 home = "jk78c"
+block = "airflow_load/block"
 quantity = "raw"
 points = 16
 storage = "uint8"

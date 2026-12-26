@@ -5,6 +5,7 @@ temperature to scale the target charge into the charge floor. Stock values \
 are 4266 up to 896 counts, 4000 at 1024 and 3198 from 1152."""
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 cols = 16
 rows = 1

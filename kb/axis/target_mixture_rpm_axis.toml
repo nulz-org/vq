@@ -6,6 +6,7 @@ multiplication by four against RPM/12.5 word ffff11bc, so one stored count \
 represents 50 RPM. The points span 2400..6800 RPM.""",
 ]
 level = "code"
+block = "fuel_quantity/block"
 quantity = "rpm"
 unit = "RPM"
 scale = "x*50"

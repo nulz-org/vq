@@ -5,6 +5,7 @@ reads it times 2^-14 into ffff9a80 and blends it while the state code is 2. \
 16384 is 1.0. Stock values are 6554..17657, 40..108 percent."""
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 cols = 16
 rows = 16

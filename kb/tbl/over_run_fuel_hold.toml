@@ -16,6 +16,7 @@ disposition: inline_comparison.""",
 ]
 level = "code"
 role = "table"
+block = "dfco/block"
 access = "explicit"
 unit = "RPM"
 scale = "x*25"

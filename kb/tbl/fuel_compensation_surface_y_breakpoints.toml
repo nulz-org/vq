@@ -10,6 +10,7 @@ axis link joins a table to an axis meaning only, so no axis link reaches it. \
 indexed_by dependency.""",
 ]
 level = "code"
+block = "fuel_quantity/block"
 unit = "QH0 counts"
 scale = "x"
 to_raw = "x"

@@ -10,6 +10,7 @@ unknown.""",
 ]
 level = "code"
 role = "threshold"
+block = "temperatures/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

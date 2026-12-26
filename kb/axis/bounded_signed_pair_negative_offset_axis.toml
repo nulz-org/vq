@@ -5,6 +5,7 @@ Offset-binary uint16 axis for map 00014cba in the negative branches of \
 physical input quantity is unresolved.""",
 ]
 level = "code"
+block = "fuel_closed_loop/block"
 quantity = "raw"
 unit = "raw"
 scale = "x-32768"

@@ -5,6 +5,7 @@ passes current RPM/50 byte ffff11ae directly to the 16x16 interpolator. \
 Stored points 16..128 represent 800..6400 RPM.""",
 ]
 level = "code"
+block = "cvtc_exhaust/block"
 quantity = "rpm"
 unit = "RPM"
 scale = "x*50"

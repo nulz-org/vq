@@ -5,6 +5,7 @@ coolant_index_scheduler_snapshot (ffff106f) for \
 timing_component_byte_multiplier (00009d3a) in \
 timing_gated_multiplier_and_product_update 0004b790."""
 level = "code"
+block = "ignition_timing/block"
 unit = "degC"
 scale = "x*0.625-40"
 to_raw = "(x+40)/0.625"

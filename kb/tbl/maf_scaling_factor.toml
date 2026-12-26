@@ -17,6 +17,7 @@ the A2L unit of F does not match the ECU's declared airflow.""",
 ]
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 storage = "uint8"

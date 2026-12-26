@@ -2,6 +2,7 @@ summary = """
 Pressure ratio axis of charge_flow_function_curve, 0..65535 for 0..1.0 with \
 the second breakpoint at 35483, 0.541."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 32
 storage = "uint16"

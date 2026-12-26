@@ -1,5 +1,6 @@
 level = "code"
 home = "1nd"
+block = "ignition_timing/block"
 quantity = "load"
 points = 8
 storage = "uint8"

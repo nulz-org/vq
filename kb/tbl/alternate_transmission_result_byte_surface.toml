@@ -8,6 +8,7 @@ quantity is unknown. Result disposition: inline_comparison.""",
 ]
 level = "code"
 role = "table"
+block = "transmission/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

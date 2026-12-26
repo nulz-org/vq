@@ -10,6 +10,7 @@ consumer and physical time semantics of ffff413c remain unresolved.""",
 ]
 level = "code"
 role = "table"
+block = "limiters/block"
 access = "compare"
 cols = 1
 storage = "uint16"

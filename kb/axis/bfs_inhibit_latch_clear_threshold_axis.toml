@@ -3,6 +3,7 @@ summary = """
 bfs_inhibit_latch_clear_threshold (00012984) in \
 stock_inert_bfs_hysteresis_inhibit (0004f662); stock bytes are zero."""
 level = "code"
+block = "fuel_cut/block"
 unit = "RPM"
 scale = "x*25"
 to_raw = "x/25"

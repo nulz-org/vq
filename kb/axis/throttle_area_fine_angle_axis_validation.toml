@@ -8,6 +8,7 @@ over throttle_angle_to_area_validation to recover the angle of an area. Its \
 stock bytes equal those of the primary axis."""
 level = "code"
 home = "jk78c"
+block = "throttle_target/block"
 quantity = "raw"
 points = 32
 storage = "uint16"

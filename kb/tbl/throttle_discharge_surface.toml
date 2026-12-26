@@ -5,6 +5,7 @@ twice the geometric area by it, times 1/65535. Stock values are \
 33570..65535."""
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 cols = 16
 rows = 16

@@ -4,6 +4,7 @@ charge_state_ratio_warm_idle_surface and charge_target_ratio_surface, \
 512..4352 counts, 800..6800 RPM at 1.5625 RPM per count, the scale of \
 engine_speed_fine_snapshot."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

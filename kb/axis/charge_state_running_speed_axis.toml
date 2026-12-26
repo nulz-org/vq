@@ -4,6 +4,7 @@ counts, 800..6800 RPM at 1.5625 RPM per count, the scale of \
 engine_speed_fine_snapshot. Its stock bytes equal those of \
 charge_state_speed_axis."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

@@ -8,6 +8,7 @@ wide-open latch ffff2468 bit 3 substitutes 0xFF and selects the last \
 column.""",
 ]
 level = "code"
+block = "fuel_quantity/block"
 quantity = "load"
 unit = "Normalized BFS [%]"
 scale = "x*0.78125"

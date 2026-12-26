@@ -16,6 +16,7 @@ scale therefore cannot be established. Result disposition: writes.""",
 ]
 level = "candidate"
 role = "table"
+block = "torque_request/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

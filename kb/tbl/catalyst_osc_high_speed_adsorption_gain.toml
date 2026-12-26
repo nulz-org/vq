@@ -12,6 +12,7 @@ product.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_closed_loop/block"
 access = "explicit"
 unit = "Q15 gain counts"
 scale = "x"

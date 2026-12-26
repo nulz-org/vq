@@ -4,6 +4,7 @@ charge_flow_a_builder_validation, charge_flow_b_builder_validation and \
 charge_flow_c_builder_validation. Its stock bytes equal those of the primary \
 axis."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 32
 storage = "uint16"

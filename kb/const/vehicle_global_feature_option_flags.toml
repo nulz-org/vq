@@ -4,6 +4,7 @@ readers); e.g. TCM mode limiters (0007194a, 00071a82, 00071bf0) test bit 4 \
 to select TC-ratio-scaled vs fixed torque limits, and \
 ascd_operating_and_display_state_update (000ceafe) and \
 transmission_request_dispatch (00077442) test bit 7."""
+block = "torque_request/block"
 width = 1
 count = 1
 storage = "uint8"

@@ -18,6 +18,7 @@ target: site 0004c0f4.""",
 ]
 level = "code"
 role = "threshold"
+block = "ignition_timing/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

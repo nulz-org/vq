@@ -2,6 +2,7 @@ summary = """
 Flow-function word axis of throttle_target_discharge_surface and \
 throttle_discharge_surface, 13107..65535 in units of 1/65535."""
 level = "code"
+block = "throttle_target/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

@@ -4,6 +4,7 @@ read by vvel_load_window_b_lookup. Its stock bytes equal those of \
 vvel_load_window_a_upper_curve."""
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 cols = 16
 rows = 1

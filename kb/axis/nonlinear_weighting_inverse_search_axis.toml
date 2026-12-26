@@ -6,6 +6,7 @@ coordinate role. The physical quantity and engineering scale are \
 unresolved.""",
 ]
 level = "code"
+block = "torque_model/block"
 quantity = "raw"
 unit = "raw"
 scale = "x"

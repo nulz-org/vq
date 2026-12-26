@@ -36,6 +36,7 @@ disposition: consumer.""",
 ]
 level = "candidate"
 role = "table"
+block = "limiters/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

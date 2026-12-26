@@ -1,6 +1,7 @@
 summary = """
 Drivetrain, VDC/TCS torque, and ETC safety option bitmask (stock 0x63, 21 \
 readers); e.g. vdc_tcs_torque_request_bounds_ramp (00078d18) tests bit 5."""
+block = "torque_request/block"
 width = 1
 count = 1
 storage = "uint8"

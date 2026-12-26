@@ -27,6 +27,7 @@ the ROM selector.""",
 ]
 level = "code"
 role = "dead"
+block = "pedal/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

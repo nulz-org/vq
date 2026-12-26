@@ -3,6 +3,7 @@ Gain of charge_valve_duration_builder: the term min(word * p4 / 128, 400) \
 multiplies the open time. The stock word 25600 is 200."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

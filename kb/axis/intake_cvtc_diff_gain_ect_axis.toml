@@ -4,6 +4,7 @@ summary = """
 (ffff1071) for intake_cvtc_diff_gain_surface_alt_ch0/ch1 (0000a01a/0000a05a) \
 in 000be32a when ROM8[0x8616].bit0 == 0."""
 level = "code"
+block = "cvtc_intake/block"
 unit = "degC"
 scale = "x-50"
 to_raw = "x+50"

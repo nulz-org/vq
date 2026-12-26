@@ -3,6 +3,7 @@ Engine speed ffff11a0 axis of charge_speed_angle_gain_surface and \
 charge_speed_angle_offset_surface, 0..5760 counts, 0..9000 RPM at 1.5625 RPM \
 per count, the scale of engine_speed_fine_snapshot."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

@@ -31,6 +31,7 @@ byte value passes it; consumption does not imply a physical scale.""",
 ]
 level = "code"
 role = "threshold"
+block = "misfire/block"
 access = "explicit"
 unit = "raw qualifier (0x80=inhibit)"
 scale = "x"

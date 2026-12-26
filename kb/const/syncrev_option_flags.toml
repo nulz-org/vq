@@ -2,6 +2,7 @@ summary = """
 SynchroRev Match (SyncRev) primary option flag present on all 17 SH7059 \
 layouts (0xC9 SyncRev ON vs 0xC0 OFF; multi-byte preset)."""
 home = "1ek7a"
+block = "transmission/block"
 width = 1
 count = 1
 storage = "uint8"

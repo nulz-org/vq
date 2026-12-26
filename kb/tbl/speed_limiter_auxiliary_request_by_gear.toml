@@ -11,6 +11,7 @@ remains unresolved.""",
 ]
 level = "code"
 role = "table"
+block = "limiters/block"
 access = "direct-row-major"
 cols = 5
 rows = 1

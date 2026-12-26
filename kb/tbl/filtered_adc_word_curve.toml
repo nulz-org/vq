@@ -14,6 +14,7 @@ reachability is not established.""",
 level = "code"
 home = "jk78c"
 role = "table"
+block = "analog_inputs/block"
 cols = 64
 rows = 1
 storage = "uint16"

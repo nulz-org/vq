@@ -5,6 +5,7 @@ coordinate clamped to 0..255. Monitor 000bad54 calls the helper when a \
 calibration bit is set; 7mfk has no counterpart monitor."""
 level = "code"
 role = "table"
+block = "sensor_monitors/block"
 access = "explicit"
 cols = 16
 rows = 1

@@ -6,6 +6,7 @@ uses max(uint16[ffff10d2],uint16[ffff10e2]). It is byte-identical to axis \
 00013d34. The physical quantity and engineering scale are unresolved.""",
 ]
 level = "code"
+block = "torque_request/block"
 quantity = "raw"
 unit = "raw"
 scale = "x"

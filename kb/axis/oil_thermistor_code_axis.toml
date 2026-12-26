@@ -7,6 +7,7 @@ codes convert to oil temperature through the stock oil-thermistor curve; a \
 lower code is a higher temperature."""
 level = "code"
 home = "1me3b"
+block = "temperatures/block"
 quantity = "raw"
 points = 8
 storage = "uint16"

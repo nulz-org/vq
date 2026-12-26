@@ -3,6 +3,7 @@ summary = """
 engine speed ffff11a6. Stock values are 7086..37077."""
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 cols = 16
 rows = 1

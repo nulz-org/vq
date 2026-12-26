@@ -2,6 +2,7 @@ summary = """
 Measured duration axis of charge_closing_correction_surface, indexed by the \
 duration times 512: 12800..51200, 25..100."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

@@ -5,6 +5,7 @@ cylinder_volume_crank_angle_axis, 1/128 degree per count. The stock word \
 5120 places the slope between 9 and 10 degrees."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

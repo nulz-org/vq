@@ -11,6 +11,7 @@ the physical subsystem is unknown.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_quantity/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

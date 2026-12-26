@@ -8,6 +8,7 @@ comes from a homologous structured diagnostic profile and requires hardware \
 validation.""",
 ]
 level = "code"
+block = "thermostat_coldstart/block"
 quantity = "load"
 unit = "Base Fuel Schedule (ms)"
 scale = "x/2048"

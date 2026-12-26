@@ -38,6 +38,7 @@ identity, and ECM terminals remain outside that measurement.""",
 ]
 level = "code"
 role = "table"
+block = "limiters/block"
 access = "compare"
 cols = 1
 storage = "uint16"

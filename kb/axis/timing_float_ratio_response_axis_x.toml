@@ -11,6 +11,7 @@ timing_float_ratio_response_builder coordinate is unresolved.""",
 ]
 level = "code"
 home = "jk78c"
+block = "ignition_timing/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

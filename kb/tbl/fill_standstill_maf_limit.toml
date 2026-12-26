@@ -3,6 +3,7 @@ Limit word of fill_maf_sum in condition A of fill_standstill_gate (stock \
 300)."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

@@ -17,6 +17,7 @@ and >>8 -> 00082c8a:uVar1<(uVar12&0xff).""",
 ]
 level = "code"
 role = "threshold"
+block = "misfire/block"
 access = "explicit"
 unit = "ms"
 scale = "x/8"

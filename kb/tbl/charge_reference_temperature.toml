@@ -5,6 +5,7 @@ charge_gas_constant. charge_ratio_temperature_lookup scales the isentropic \
 ratio by it."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

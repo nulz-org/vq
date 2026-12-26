@@ -1,5 +1,6 @@
 summary = "ROM support bitmask paired with status DID 0x1309 (stock JK08A = 0x00)."
 level = "code"
+block = "diag_services/block"
 unit = "bitfield"
 
 [[symbol]]

@@ -23,6 +23,7 @@ function 000bdc66.""",
 ]
 level = "code"
 role = "table"
+block = "cvtc_intake/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

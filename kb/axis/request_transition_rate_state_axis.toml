@@ -15,6 +15,7 @@ unresolved, so the editor definitions show stored counts.""",
 ]
 level = "code"
 home = "jk78c"
+block = "torque_request/block"
 quantity = "raw"
 points = 4
 storage = "uint8"

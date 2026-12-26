@@ -4,6 +4,7 @@ charge_duration_coefficient_lookup indexes it by d * 1024 - 10240 for the \
 mean measured duration d, so the breakpoints 10240..65535 are d = 20..74; \
 the last two breakpoints are both 65535."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

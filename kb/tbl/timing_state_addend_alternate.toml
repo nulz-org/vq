@@ -4,6 +4,7 @@ the index byte and the interpolator of the projected default table and is \
 selected when the transition-completion latch is set."""
 level = "code"
 home = "jk78c"
+block = "ignition_timing/block"
 former = ["idle_ignition_timing_alternate"]
 cols = 8
 rows = 1

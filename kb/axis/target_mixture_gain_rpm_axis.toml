@@ -6,6 +6,7 @@ searches the byte core with current engine-speed byte ffff11ae, which FUN \
 represents 50 RPM. The points span 0..5600 RPM.""",
 ]
 level = "code"
+block = "fuel_quantity/block"
 quantity = "rpm"
 unit = "RPM"
 scale = "x*50"

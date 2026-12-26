@@ -3,6 +3,7 @@ Ratio axis of charge_ratio_response_curve, indexed by the ratio times 2500: \
 0..45000, 0..18. charge_target_ratio_inverse reads it as data to recover the \
 ratio of a response."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 32
 storage = "uint16"

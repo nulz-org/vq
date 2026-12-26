@@ -7,6 +7,7 @@ raw coordinate and axis role; the physical quantity and engineering scale \
 are unresolved.""",
 ]
 level = "code"
+block = "idle_air/block"
 quantity = "raw"
 unit = "raw"
 scale = "x"

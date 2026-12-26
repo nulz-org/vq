@@ -11,6 +11,7 @@ established by code.""",
 ]
 level = "code"
 role = "table"
+block = "o2_catalyst/block"
 access = "explicit"
 unit = "dimensionless coefficient"
 scale = "x/128"

@@ -7,6 +7,7 @@ it while the state code is 4. 16384 is 1.0. Every stock cell is 16384, 100 \
 percent; its stock bytes equal those of charge_state_ratio_cold_surface."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 cols = 8
 rows = 8

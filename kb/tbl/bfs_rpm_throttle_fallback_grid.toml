@@ -15,6 +15,7 @@ profile and requires hardware validation.""",
 ]
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-row-major"
 cols = 4
 rows = 3

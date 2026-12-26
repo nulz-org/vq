@@ -14,6 +14,7 @@ internal accumulator representation. Result disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_closed_loop/block"
 access = "explicit"
 unit = "raw_accumulator"
 scale = "x*255"

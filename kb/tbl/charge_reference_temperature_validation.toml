@@ -9,6 +9,7 @@ charge_volume_slope_b_builder_validation. Its stock word 38144 equals that \
 of the primary constant. 0004fea0 and 00050354 also read it."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

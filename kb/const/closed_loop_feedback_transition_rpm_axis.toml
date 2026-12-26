@@ -10,6 +10,7 @@ and an axis link joins a table to an axis meaning only, so the table records \
 this axis through its indexed_by dependency.""",
 ]
 level = "code"
+block = "fuel_closed_loop/block"
 
 [[symbol]]
 layout = "7mfk"

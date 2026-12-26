@@ -5,6 +5,7 @@ summary = """
 intake_cvtc_start_delay_and_enable_update 000bd20a when ROM8[0x8616].bit0 == \
 0."""
 level = "code"
+block = "cvtc_intake/block"
 unit = "degC"
 scale = "x*0.625-40"
 to_raw = "(x+40)/0.625"

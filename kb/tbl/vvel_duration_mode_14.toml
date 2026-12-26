@@ -39,6 +39,7 @@ curve 0x1451E over the axis 0x13618. JK78C writes no value 14 to its mode \
 byte."""
 level = "code"
 home = "1nd"
+block = "vvel/block"
 cols = 8
 rows = 8
 storage = "uint16"

@@ -22,6 +22,7 @@ established.""",
 ]
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 unit = "ticks"
 scale = "x"

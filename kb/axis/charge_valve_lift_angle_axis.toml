@@ -2,6 +2,7 @@ summary = """
 Angle axis of charge_valve_lift_surface, indexed by the angle from the event \
 start times 256: 0..38400, 0..150 degrees in steps of 10."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

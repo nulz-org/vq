@@ -3,6 +3,7 @@ summary = """
 nominal target-AFR ramp and floor curves (00013182, 000131a2, 000131c2, \
 000133d2, 0001459a, 000145ca) in 0006205c."""
 level = "code"
+block = "fuel_closed_loop/block"
 unit = "deg C"
 scale = "x-50"
 to_raw = "x+50"

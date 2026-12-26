@@ -10,6 +10,7 @@ ffff11b6. Stored points decode to 400, 800, 1200, 1600, 2000, 2400, 2800, \
 3200, 3600, 4000, 4400, 4800, 5200, 6000, 6800, and 7600 RPM.""",
 ]
 level = "code"
+block = "torque_model/block"
 quantity = "rpm"
 unit = "RPM"
 scale = "x*3.125"

@@ -3,6 +3,7 @@ Filter weight of charge_target_duration_inverse, read times 2^-15 and \
 limited to 1.0: the stock word 8192 is 0.25."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

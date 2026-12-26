@@ -7,6 +7,7 @@ the stage blends it into the VVEL load ratio while the state code is 5. \
 note = ["Its stock bytes equal those of the primary table 0000db4e."]
 level = "code"
 role = "table"
+block = "airflow_load/block"
 former = ["vvel_load_ratio_hot_idle_surface_ch2"]
 access = "explicit"
 cols = 8

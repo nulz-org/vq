@@ -1,3 +1,5 @@
+block = "torque_model/block"
+
 [[symbol]]
 layout = "1ek7a"
 address = "00013740"

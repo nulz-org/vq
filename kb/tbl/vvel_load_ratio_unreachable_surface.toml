@@ -6,6 +6,7 @@ the state code is 7. 16384 is 100 percent. Every stock cell is 16384, 100 \
 percent."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 former = ["vvel_load_ratio_unreachable_surface_ch1"]
 access = "explicit"
 cols = 8

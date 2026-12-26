@@ -4,6 +4,7 @@ The interpolation census gives this datum as the X axis of \
 [[request_self_multiplier_q16/tbl]]. It is a table meaning, and an axis link \
 joins a table to an axis meaning only, so no axis link reaches it.""",
 ]
+block = "torque_request/block"
 
 [[symbol]]
 layout = "1ek7a"

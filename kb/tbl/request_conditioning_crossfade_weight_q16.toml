@@ -37,6 +37,7 @@ multiplication operations execute without branching between them.""",
 ]
 level = "code"
 role = "table"
+block = "torque_request/block"
 access = "explicit"
 unit = "Q16 fraction (0..1)"
 scale = "x/65536"

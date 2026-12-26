@@ -16,6 +16,7 @@ run; the accumulator has no other consumer.""",
 ]
 level = "code"
 home = "jk78c"
+block = "thermostat_coldstart/block"
 quantity = "raw"
 points = 8
 storage = "uint16"

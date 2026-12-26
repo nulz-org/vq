@@ -13,6 +13,7 @@ flag ffff249f remains unresolved.""",
 ]
 level = "code"
 role = "threshold"
+block = "fuel_cut/block"
 access = "explicit"
 unit = "BFS ms"
 scale = "x/8"

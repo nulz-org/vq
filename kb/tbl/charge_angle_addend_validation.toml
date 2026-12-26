@@ -3,6 +3,7 @@ Validation copy of charge_angle_addend, read by \
 charge_angle_reference_validation_producer (stock 0x5000)."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

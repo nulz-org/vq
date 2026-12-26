@@ -3,6 +3,7 @@ summary = """
 (0..43.75 % at x*100/256) of fuel_accumulator_q6_first_gain (00012572) in \
 00054ee0."""
 level = "code"
+block = "fuel_quantity/block"
 unit = "percent"
 scale = "x*100/256"
 to_raw = "x*256/100"

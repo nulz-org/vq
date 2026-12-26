@@ -1,6 +1,7 @@
 summary = "Weight k of the bfs_filtered first-order filter in 1/1024 (stock 1)."
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

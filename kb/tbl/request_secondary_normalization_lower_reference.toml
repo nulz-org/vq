@@ -11,6 +11,7 @@ map points equal zero.""",
 ]
 level = "candidate"
 role = "threshold"
+block = "torque_request/block"
 access = "explicit"
 unit = "signed raw"
 scale = "x-32768"

@@ -4,6 +4,7 @@ charge_duration_coefficient_lookup into ffff9cd0. Stock values rise from \
 2644 to 18566."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 cols = 16
 rows = 1

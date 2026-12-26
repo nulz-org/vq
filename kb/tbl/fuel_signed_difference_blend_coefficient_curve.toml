@@ -19,6 +19,7 @@ Result target: 000532ae.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_quantity/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

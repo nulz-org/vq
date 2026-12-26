@@ -17,6 +17,7 @@ internal clamp.""",
 ]
 level = "code"
 role = "threshold"
+block = "throttle_target/block"
 access = "explicit"
 unit = "Degrees"
 scale = "x*0.3575"

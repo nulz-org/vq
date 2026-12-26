@@ -12,6 +12,7 @@ block 00064430 to ffff3373. All eight map cells equal 0; the shape matches \
 ]
 level = "code"
 role = "table"
+block = "ignition_timing/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/256"

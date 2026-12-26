@@ -11,6 +11,7 @@ bytes; the two selections differ.""",
 ]
 level = "code"
 role = "table"
+block = "cvtc_intake/block"
 access = "explicit"
 cols = 8
 rows = 8

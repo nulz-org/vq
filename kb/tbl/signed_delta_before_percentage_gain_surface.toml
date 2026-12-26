@@ -9,6 +9,7 @@ quantity is unknown. Result disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "idle_air/block"
 access = "explicit"
 unit = "raw_delta"
 scale = "x-32768"

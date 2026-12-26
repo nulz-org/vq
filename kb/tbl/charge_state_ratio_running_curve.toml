@@ -5,6 +5,7 @@ idle) over engine speed ffff11a0: charge_state_ratio_lookup reads it times \
 16384 is 1.0. Stock values are 8974..17275, 55..105 percent."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 cols = 16
 rows = 1

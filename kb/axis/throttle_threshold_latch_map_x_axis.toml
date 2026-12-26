@@ -2,6 +2,7 @@ summary = """
 8-point uint16 primary (X) breakpoint axis (all-zero in stock) indexing \
 throttle_threshold_latch_set_map (0000bb5a) in \
 throttle_threshold_latch_update (00073bdc)."""
+block = "throttle_target/block"
 
 [[symbol]]
 layout = "7mfk"

@@ -4,6 +4,7 @@ ms, x/2048) indexed by bfs_scheduler_snapshot_word (ffff1024) for \
 timing_compositor_surface_multiplier (0000c50e) in timing_state_compositor \
 0004bdc2."""
 level = "code"
+block = "ignition_timing/block"
 unit = "Base Fuel Schedule (ms)"
 scale = "x/2048"
 to_raw = "x*2048"

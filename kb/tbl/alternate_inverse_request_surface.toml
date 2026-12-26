@@ -14,6 +14,7 @@ primary inverse pass. Result disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "torque_request/block"
 access = "direct-row-major"
 cols = 16
 rows = 16

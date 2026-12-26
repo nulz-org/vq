@@ -25,6 +25,7 @@ remains unresolved.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_quantity/block"
 access = "implicit-2d"
 cols = 8
 rows = 8

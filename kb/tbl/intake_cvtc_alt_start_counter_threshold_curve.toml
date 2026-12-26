@@ -11,6 +11,7 @@ establish the physical meaning of RAM byte ffff19aa or the axis input.""",
 ]
 level = "code"
 role = "threshold"
+block = "cvtc_intake/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

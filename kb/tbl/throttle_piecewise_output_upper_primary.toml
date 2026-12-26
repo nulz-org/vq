@@ -11,6 +11,7 @@ path-specific conversion remains part of the operational semantics.""",
 ]
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 unit = "opening-area-per-speed counts (A/N)"
 scale = "x*16"

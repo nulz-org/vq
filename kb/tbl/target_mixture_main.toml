@@ -18,6 +18,7 @@ percent of settled records. Result disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_quantity/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/128"

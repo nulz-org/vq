@@ -12,6 +12,7 @@ unresolved.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_quantity/block"
 access = "explicit"
 cols = 8
 rows = 1

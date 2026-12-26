@@ -3,6 +3,7 @@ summary = """
 x-32768) of cranking_fuel_bounded_addend_curve (000154b0) in \
 conditional_cranking_fuel_term (000554f8)."""
 level = "code"
+block = "fuel_quantity/block"
 unit = "signed counts"
 scale = "x-32768"
 to_raw = "x+32768"

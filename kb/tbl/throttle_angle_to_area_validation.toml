@@ -13,6 +13,7 @@ pair. Physical units and scale require hardware validation.""",
 ]
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 unit = "Throttle Opening Area [cm^2]"
 scale = "x*0.0008"

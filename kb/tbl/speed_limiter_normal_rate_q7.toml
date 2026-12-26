@@ -9,6 +9,7 @@ when fast mode is inactive or nonpositive-ramp latch ffff24a3.bit2 is set.""",
 ]
 level = "code"
 role = "table"
+block = "limiters/block"
 access = "compare"
 cols = 1
 storage = "uint16"

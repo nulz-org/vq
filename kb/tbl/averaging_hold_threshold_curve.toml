@@ -19,6 +19,7 @@ reads it without a disabling stock calibration.""",
 level = "code"
 home = "jk78c"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 cols = 8
 rows = 1

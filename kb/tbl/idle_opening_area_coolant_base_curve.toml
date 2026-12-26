@@ -9,6 +9,7 @@ consumer.""",
 ]
 level = "code"
 role = "table"
+block = "idle_air/block"
 access = "explicit"
 unit = "Opening Area"
 scale = "x*0.0008"

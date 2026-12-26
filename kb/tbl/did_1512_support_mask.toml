@@ -2,6 +2,7 @@ summary = """
 ROM support bitmask paired with diagnostic monitor status DID 0x1512 (stock \
 JK08A = 0x00)."""
 level = "code"
+block = "diag_services/block"
 unit = "bitfield"
 
 [[symbol]]

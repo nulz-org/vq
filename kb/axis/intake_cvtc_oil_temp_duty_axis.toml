@@ -3,6 +3,7 @@ summary = """
 x-50) indexed by ffff2772 for intake_cvtc_base_hold_duty_b1/b2 \
 (00012e82/00012e8a) in 000be5bc."""
 level = "code"
+block = "cvtc_intake/block"
 unit = "degC"
 scale = "x-50"
 to_raw = "x+50"

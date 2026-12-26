@@ -2,6 +2,7 @@ summary = """
 Valve lift axis of charge_valve_area_ratio_curve, indexed by the lift in \
 meters times 2^21: 0..27682, 0..13.2 mm on 1 mm steps up to 13 mm."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

@@ -2,6 +2,7 @@ summary = """
 Request word ffff197a coordinate of vvel_load_ratio_cold_surface. The \
 physical quantity of the request word remains unresolved."""
 level = "code"
+block = "airflow_load/block"
 former = ["vvel_load_ratio_cold_request_axis_ch1"]
 quantity = "raw"
 points = 8

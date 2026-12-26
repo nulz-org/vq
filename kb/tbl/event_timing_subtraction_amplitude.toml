@@ -16,6 +16,7 @@ unresolved. A whole-program p-code scan found only the read of ffff237e at \
 ]
 level = "code"
 role = "table"
+block = "ignition_output/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

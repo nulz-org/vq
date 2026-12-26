@@ -9,6 +9,7 @@ of the primary constant. 0004fea0, 0005017e, 00050354 and 000504ce also read \
 it."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

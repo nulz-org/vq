@@ -13,6 +13,7 @@ Result disposition: writes.""",
 ]
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 unit = "QH0 Flow Potential [%]"
 scale = "x*0.00152588"

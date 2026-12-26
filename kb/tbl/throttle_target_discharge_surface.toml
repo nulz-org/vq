@@ -5,6 +5,7 @@ throttle_transient_area_inverse divide the required effective area by it, \
 times 1/65535, to form the geometric area. Stock values are 19618..65535."""
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 cols = 16
 rows = 16

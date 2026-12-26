@@ -15,6 +15,7 @@ inline_comparison.""",
 ]
 level = "code"
 role = "table"
+block = "ignition_timing/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

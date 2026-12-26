@@ -6,6 +6,7 @@ the byte result is stored per bank before the test that reports internal \
 codes 0xe6 and 0xe8."""
 level = "code"
 role = "table"
+block = "sensor_monitors/block"
 access = "explicit"
 cols = 16
 rows = 1

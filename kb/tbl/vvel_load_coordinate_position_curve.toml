@@ -5,6 +5,7 @@ vvel_load_coordinate_publisher uses it to select the coordinate bounds of \
 the grid cell of vvel_load_cell_surface."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 cols = 16
 rows = 1

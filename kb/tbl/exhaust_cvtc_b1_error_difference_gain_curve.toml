@@ -11,6 +11,7 @@ physical domain of the quantities is unknown.""",
 ]
 level = "code"
 role = "table"
+block = "cvtc_exhaust/block"
 access = "explicit"
 unit = "1"
 scale = "x/100"

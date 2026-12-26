@@ -3,6 +3,7 @@ summary = """
 indexed by ffff11ae for exhaust_cvtc_ctrl_gain_surface_b1/b2 \
 (0000f38e/0000f40e) in 000c0d90."""
 level = "code"
+block = "cvtc_exhaust/block"
 unit = "rpm"
 scale = "x*50"
 to_raw = "x/50"

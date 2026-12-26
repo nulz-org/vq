@@ -2,6 +2,7 @@ summary = """
 Angle axis of charge_valve_partial_duration_surface, indexed by the angle p2 \
 - p3 times 512: 0..46080, 0..90 degrees."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

@@ -4,6 +4,7 @@ summary = """
 (ffff106f) for intake_cam_centering_alternate_curve (00012e3a) in 000bcd44 \
 and 000bec52 (bypassed in stock JK08A via ROM8[0x8616].bit0 == 1)."""
 level = "code"
+block = "cvtc_intake/block"
 unit = "degC"
 scale = "x*0.625-40"
 to_raw = "(x+40)/0.625"

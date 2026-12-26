@@ -11,6 +11,7 @@ disposition: conditional consumer.""",
 ]
 level = "code"
 role = "table"
+block = "diag_services/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/128"

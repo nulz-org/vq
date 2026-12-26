@@ -12,6 +12,7 @@ unknown.""",
 ]
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 unit = "Q0.16 normalized airflow fraction (0..1 of BFS_ref)"
 scale = "x/65536"

@@ -27,6 +27,7 @@ inline_comparison; Result target: RAM ffff42a8.""",
 ]
 level = "code"
 role = "table"
+block = "misfire/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

@@ -20,6 +20,7 @@ writes; Result target: RAM ffff2eba.""",
 ]
 level = "code"
 role = "table"
+block = "throttle_servo/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

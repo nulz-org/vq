@@ -18,6 +18,7 @@ image, is clear.""",
 level = "code"
 home = "jk78c"
 role = "table"
+block = "evap/block"
 access = "explicit"
 cols = 16
 rows = 1

@@ -6,6 +6,7 @@ one stored axis count represents 50 RPM. The array is byte-identical to \
 000125ea but remains a separate ROM object.""",
 ]
 level = "code"
+block = "ignition_timing/block"
 quantity = "rpm"
 unit = "RPM"
 scale = "x*50"

@@ -4,6 +4,7 @@ degC, x-50) indexed by engine_oil_temperature_scheduler_snapshot (ffff2772) \
 for intake_cvtc_difference_per_100_gain_surface (0000a09a) and ch1 \
 (0000a0da) in 000be32a when ROM8[0x8616].bit0 == 1."""
 level = "code"
+block = "cvtc_intake/block"
 unit = "degC"
 scale = "x-50"
 to_raw = "x+50"

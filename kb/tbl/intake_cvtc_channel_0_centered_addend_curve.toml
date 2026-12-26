@@ -27,6 +27,7 @@ uint8 cells and 00026740 performs unsigned linear interpolation; for a value \
 ]
 level = "code"
 role = "table"
+block = "cvtc_intake/block"
 access = "explicit"
 unit = "signed_raw_offset"
 scale = "x-128"

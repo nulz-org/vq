@@ -11,6 +11,7 @@ points of both maps equal zero.""",
 ]
 level = "candidate"
 role = "table"
+block = "torque_request/block"
 access = "explicit"
 unit = "signed raw"
 scale = "x-32768"

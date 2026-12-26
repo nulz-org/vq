@@ -15,6 +15,7 @@ units: RPM.""",
 ]
 level = "code"
 role = "threshold"
+block = "fuel_cut/block"
 access = "explicit"
 unit = "RPM"
 scale = "x*25"

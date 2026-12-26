@@ -3,6 +3,7 @@ Load coordinate axis of vvel_fill_ratio_cold_surface, 12780..57344 in units \
 of 1/655.36 percent. charge_fill_ratio_lookup also passes it to its \
 lookups."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 8
 storage = "uint16"

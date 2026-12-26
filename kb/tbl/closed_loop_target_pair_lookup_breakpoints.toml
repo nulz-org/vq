@@ -3,6 +3,7 @@ summary = """
 in closed-loop target A/F shaping stage signed_pair_gain_and_counter_update \
 (000617ea)."""
 level = "code"
+block = "fuel_closed_loop/block"
 unit = "counts"
 scale = "x"
 to_raw = "x"

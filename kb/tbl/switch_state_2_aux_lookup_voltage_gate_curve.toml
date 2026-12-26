@@ -13,6 +13,7 @@ same basic block; ffff25bf has no external readers.""",
 ]
 level = "code"
 role = "table"
+block = "discrete_inputs/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

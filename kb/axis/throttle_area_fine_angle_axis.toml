@@ -8,6 +8,7 @@ look up the area at an angle; throttle_target_angle_lookup, 00048cc8, \
 throttle_angle_to_area_primary to recover the angle of an area."""
 level = "code"
 home = "jk78c"
+block = "throttle_target/block"
 quantity = "raw"
 points = 32
 storage = "uint16"

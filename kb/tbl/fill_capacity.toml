@@ -5,6 +5,7 @@ charge_model divides fill_quantity_snapshot by V * 1e-6."""
 note = ["A candidate intake manifold volume of 8.2 l in cm3."]
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

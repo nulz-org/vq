@@ -18,6 +18,7 @@ disposition: consumer (site 0004c34c).""",
 ]
 level = "code"
 role = "table"
+block = "ignition_output/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

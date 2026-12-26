@@ -6,6 +6,7 @@ degrees to 0 at 385 degrees."""
 level = "code"
 home = "jk78c"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 cols = 16
 rows = 1

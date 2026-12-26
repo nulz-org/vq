@@ -13,6 +13,7 @@ are not assigned. Result disposition: writes. Result target: ffff33a8 at \
 ]
 level = "code"
 role = "table"
+block = "fuel_closed_loop/block"
 access = "explicit"
 unit = "AFR"
 scale = "x*0.002"

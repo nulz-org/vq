@@ -4,6 +4,7 @@ charge_volume_difference_builder_validation. Its stock word 16536 equals \
 that of the primary constant. 0004fea0 also reads it."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

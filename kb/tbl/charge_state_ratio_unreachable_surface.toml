@@ -7,6 +7,7 @@ it while the state code is 7. 16384 is 1.0. Its stock bytes equal those of \
 charge_state_ratio_hot_idle_surface."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 cols = 8
 rows = 8

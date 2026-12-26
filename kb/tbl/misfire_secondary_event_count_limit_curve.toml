@@ -17,6 +17,7 @@ are outside it.""",
 ]
 level = "code"
 role = "threshold"
+block = "misfire/block"
 access = "explicit"
 unit = "counts"
 scale = "x"

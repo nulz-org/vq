@@ -17,6 +17,7 @@ engineering threshold scale remains candidate.""",
 ]
 level = "code"
 role = "table"
+block = "knock/block"
 access = "direct-row-major"
 cols = 16
 rows = 6

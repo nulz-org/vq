@@ -11,6 +11,7 @@ an independent source.""",
 ]
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

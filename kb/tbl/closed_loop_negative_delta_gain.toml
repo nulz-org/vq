@@ -22,6 +22,7 @@ ffff40a4+2*i).""",
 ]
 level = "code"
 role = "table"
+block = "fuel_closed_loop/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/100"

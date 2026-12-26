@@ -17,6 +17,7 @@ disposition: consumer (ffff13dc).""",
 ]
 level = "code"
 role = "table"
+block = "ignition_timing/block"
 former = ["parameter_state_gain_curve"]
 access = "explicit"
 cols = 8

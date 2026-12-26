@@ -16,6 +16,7 @@ centered count for cam-timing maps. Result disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "cvtc_exhaust/block"
 access = "explicit"
 unit = "degCA"
 scale = "(x-128)*0.5"

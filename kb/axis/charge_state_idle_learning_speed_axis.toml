@@ -3,6 +3,7 @@ Engine speed ffff11a0 axis of charge_state_ratio_idle_learning_surface, \
 512..2560 counts, 800..4000 RPM at 1.5625 RPM per count, the scale of \
 engine_speed_fine_snapshot."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 8
 storage = "uint16"

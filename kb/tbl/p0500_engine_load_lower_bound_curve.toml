@@ -14,6 +14,7 @@ while also requiring (uint16@ffff1024 >> 8) < uint8@ffff357c.""",
 ]
 level = "code"
 role = "threshold"
+block = "sensor_monitors/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

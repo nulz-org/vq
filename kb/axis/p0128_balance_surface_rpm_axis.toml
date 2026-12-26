@@ -6,6 +6,7 @@ with this axis. All 16 stock points are zero; the x*12.5 RPM representation \
 follows from the code-proven producer of ffff11bc.""",
 ]
 level = "code"
+block = "thermostat_coldstart/block"
 quantity = "rpm"
 unit = "RPM"
 scale = "x*12.5"

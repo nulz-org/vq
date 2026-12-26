@@ -11,6 +11,7 @@ it.""",
 ]
 level = "code"
 role = "table"
+block = "transmission/block"
 access = "compare"
 cols = 1
 storage = "uint16"

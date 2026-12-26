@@ -9,6 +9,7 @@ proves the scale relationship inside the unresolved first-channel raw \
 domain; it does not assign a physical quantity.""",
 ]
 level = "code"
+block = "torque_request/block"
 former = ["request_conditional_reference_axis"]
 quantity = "raw"
 unit = "first-channel raw coordinate"

@@ -4,6 +4,7 @@ its value by 65535 into the fractions ffffaac8 and ffffaacc. Stock 65535 \
 falling to 23068, 1.0 to 0.352."""
 level = "code"
 role = "table"
+block = "cvtc_intake/block"
 access = "explicit"
 cols = 8
 rows = 1

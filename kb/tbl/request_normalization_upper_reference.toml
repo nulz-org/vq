@@ -13,6 +13,7 @@ or engineering unit. Result disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "torque_request/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

@@ -3,6 +3,7 @@ Gain of charge_flow_c_builder and charge_target_flow_c_builder on the \
 flow-function word: stock 12143, applied with 2^-22."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

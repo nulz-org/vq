@@ -5,6 +5,7 @@ current RPM/50 byte ffff11ae directly to the 8x8 interpolator. Stored points \
 represent 800, 1000, 1200, 1600, 2000, 2400, 2800, and 3200 RPM.""",
 ]
 level = "code"
+block = "cvtc_intake/block"
 quantity = "rpm"
 unit = "RPM"
 scale = "x*50"

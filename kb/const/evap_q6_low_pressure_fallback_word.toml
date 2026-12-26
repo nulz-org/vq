@@ -2,6 +2,7 @@ summary = """
 EVAP leak-monitor fallback threshold word (stock 0x0064 = 100, 10 readers) \
 loaded by evap_q6_base_scaling_lookup (000b1e84) when pressure drop is below \
 ROM8[00008638] << 8 and ffff41e5.bit2 is clear."""
+block = "evap/block"
 width = 2
 count = 1
 storage = "uint16"

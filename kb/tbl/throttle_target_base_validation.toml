@@ -10,6 +10,7 @@ consumer.""",
 ]
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 unit = "Opening Area"
 scale = "x*0.0008"

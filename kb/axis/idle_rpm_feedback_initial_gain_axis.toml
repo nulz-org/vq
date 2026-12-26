@@ -1,6 +1,7 @@
 summary = """
 RPM/12.5 axis of idle_rpm_feedback_initial_gain_curve 00014c2a, indexed by \
 rpm_div_12p5_selected_word ffff114a in 00041750."""
+block = "idle_air/block"
 unit = "RPM/12.5"
 
 [[symbol]]

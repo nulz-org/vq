@@ -13,6 +13,7 @@ there, so this table states no reader link.""",
 ]
 level = "code"
 role = "table"
+block = "cvtc_intake/block"
 access = "explicit"
 cols = 8
 rows = 8

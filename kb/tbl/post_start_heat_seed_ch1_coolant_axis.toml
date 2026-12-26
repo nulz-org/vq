@@ -4,6 +4,7 @@ summary = """
 zero_state_initial_ratio_numerator_curve (00015002) and \
 zero_state_reserve_seed_curve (00014ff2) in 0006062c and 0009b8aa."""
 level = "code"
+block = "thermostat_coldstart/block"
 unit = "deg C"
 scale = "x-50"
 to_raw = "x+50"

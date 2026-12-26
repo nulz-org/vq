@@ -2,6 +2,7 @@ summary = """
 Measured duration axis of charge_valve_partial_duration_surface, indexed by \
 the duration times 512: 11520..46080, 22.5..90."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

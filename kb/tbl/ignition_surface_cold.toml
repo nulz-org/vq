@@ -9,6 +9,7 @@ image has no blend band. The low seven bits carry the timing field and bit 7 \
 passes to the coordinator output beside it."""
 level = "code"
 home = "jk78c"
+block = "ignition_timing/block"
 cols = 16
 rows = 16
 storage = "uint8"

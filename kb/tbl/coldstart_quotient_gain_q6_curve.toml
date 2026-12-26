@@ -12,6 +12,7 @@ physical scale and physical semantics are unproven.""",
 ]
 level = "code"
 role = "table"
+block = "thermostat_coldstart/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

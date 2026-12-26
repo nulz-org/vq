@@ -3,6 +3,7 @@ Angle axis of charge_speed_angle_gain_surface and \
 charge_speed_angle_offset_surface, indexed by ffff9cc8 times 128: \
 39040..48640, 305..380 degrees."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

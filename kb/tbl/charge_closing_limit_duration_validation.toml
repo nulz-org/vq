@@ -4,6 +4,7 @@ charge_closing_limit_check_validation and \
 charge_angle_reference_validation_producer."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

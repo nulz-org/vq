@@ -12,6 +12,7 @@ link joins a table to an axis meaning only, so no axis link reaches it. \
 dependencies.""",
 ]
 level = "code"
+block = "fuel_quantity/block"
 unit = "RPM"
 scale = "x*50"
 to_raw = "x/50"

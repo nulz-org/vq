@@ -4,6 +4,7 @@ Engine speed ffff11a6 axis of throttle_angle_cap_surface, 256..2048 counts, \
 ffff11a6."""
 level = "code"
 home = "jk78c"
+block = "throttle_target/block"
 quantity = "raw"
 points = 8
 storage = "uint16"

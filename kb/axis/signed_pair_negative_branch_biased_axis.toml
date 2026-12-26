@@ -5,6 +5,7 @@ signed input and use 00015DB0; points decode to 0, 10, 20, 39, 78, 156, 391, \
 and 527. The physical input quantity is unresolved.""",
 ]
 level = "code"
+block = "fuel_closed_loop/block"
 quantity = "raw"
 unit = "raw"
 scale = "x-32768"

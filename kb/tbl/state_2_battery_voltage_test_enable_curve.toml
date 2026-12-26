@@ -24,6 +24,7 @@ disposition: inline_comparison; Result target: RAM ffff254b; consumer \
 ]
 level = "code"
 role = "table"
+block = "discrete_inputs/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

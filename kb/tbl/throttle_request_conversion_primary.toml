@@ -14,6 +14,7 @@ validation. Result disposition: consumer and inverse coordinate source.""",
 ]
 level = "code"
 role = "table"
+block = "torque_request/block"
 access = "explicit"
 unit = "Centered Torque Count"
 scale = "x-32768"

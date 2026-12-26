@@ -3,6 +3,7 @@ summary = """
 indexed by ffff11ae for exhaust_cvtc_rpm_base_duty_b1/b2 (00014a3a/00014a4a) \
 in exhaust_vtc_position_error_integrator 000c1152."""
 level = "code"
+block = "cvtc_exhaust/block"
 unit = "rpm"
 scale = "x*50"
 to_raw = "x/50"

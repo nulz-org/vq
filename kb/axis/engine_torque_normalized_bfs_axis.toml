@@ -9,6 +9,7 @@ reference. The HR catalog calls this ratio Cylinder Filling Up Efficiency; \
 that physical name remains a candidate.""",
 ]
 level = "code"
+block = "torque_model/block"
 quantity = "load"
 unit = "Normalized BFS [%]"
 scale = "x*0.00244140625"

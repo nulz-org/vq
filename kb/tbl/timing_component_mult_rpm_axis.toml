@@ -4,6 +4,7 @@ summary = """
 (ffff11b2) for timing_component_byte_multiplier (00009d3a) in \
 timing_gated_multiplier_and_product_update 0004b790."""
 level = "code"
+block = "ignition_timing/block"
 unit = "RPM"
 scale = "x*12.5"
 to_raw = "x/12.5"

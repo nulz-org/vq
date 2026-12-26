@@ -11,6 +11,7 @@ than identity x.""",
 ]
 level = "code"
 role = "table"
+block = "idle_air/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/100"

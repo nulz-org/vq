@@ -23,6 +23,7 @@ ffff1958 -> function 00044448 -> bits 3/4 of RAM ffff24d1.""",
 ]
 level = "code"
 role = "threshold"
+block = "idle_air/block"
 access = "explicit"
 unit = "RAM_ffff10c0_raw"
 scale = "x*10"

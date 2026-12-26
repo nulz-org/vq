@@ -4,6 +4,7 @@ charge_flow_a_builder_validation and charge_flow_b_builder_validation. Its \
 stock word 42480 equals that of the primary constant."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

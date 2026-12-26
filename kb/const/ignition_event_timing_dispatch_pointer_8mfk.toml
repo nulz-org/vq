@@ -3,6 +3,7 @@ summary = """
 Fifth longword of the ten-entry 8MFK crank-event table. It selects the \
 timing dispatcher that runs the primary and secondary APC command stages."""
 home = "jk00c"
+block = "ignition_timing/block"
 width = 32
 count = 1
 storage = "uint32"

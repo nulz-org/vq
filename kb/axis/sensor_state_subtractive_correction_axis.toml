@@ -5,6 +5,7 @@ zero-extended and shifted left by 8, so axis values decode by division by \
 256. The physical meaning of RAM ffff1071 is unresolved.""",
 ]
 level = "code"
+block = "sensor_monitors/block"
 quantity = "raw"
 unit = "uint8 value from RAM ffff1071"
 scale = "x/256"

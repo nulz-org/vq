@@ -6,6 +6,7 @@ while the state code is 4. 16384 is 100 percent. Stock values are \
 16384..18350, 100..112 percent."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 former = ["vvel_load_ratio_idle_learning_surface_ch1"]
 access = "explicit"
 cols = 8

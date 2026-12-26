@@ -5,6 +5,7 @@ and request_alternate_difference_limit_builder. Its stock bytes equal those \
 of the primary curve throttle_flow_function_curve."""
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 cols = 32
 rows = 1

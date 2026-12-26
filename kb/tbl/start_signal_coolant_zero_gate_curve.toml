@@ -25,6 +25,7 @@ RAM ffff1fab.""",
 ]
 level = "code"
 role = "table"
+block = "temperatures/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

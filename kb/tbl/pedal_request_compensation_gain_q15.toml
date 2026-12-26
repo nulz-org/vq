@@ -11,6 +11,7 @@ ffff3614. Result disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "pedal/block"
 access = "explicit"
 unit = "%"
 scale = "x*100/32768"

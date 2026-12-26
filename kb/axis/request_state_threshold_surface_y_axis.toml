@@ -7,6 +7,7 @@ the core's axis requirement, although code does establish its representation \
 scale.""",
 ]
 level = "code"
+block = "torque_request/block"
 quantity = "raw"
 unit = "raw"
 scale = "x*8"

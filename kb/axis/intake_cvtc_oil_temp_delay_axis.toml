@@ -3,6 +3,7 @@ summary = """
 x-50) indexed by ffff2772 for intake_cvtc_oil_temp_hold_timer_curve 00012e32 \
 in 000bcd44 and 000bec52."""
 level = "code"
+block = "cvtc_intake/block"
 unit = "degC"
 scale = "x-50"
 to_raw = "x+50"

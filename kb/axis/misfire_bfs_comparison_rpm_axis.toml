@@ -14,6 +14,7 @@ Its literal/input path is bound independently of 00011b6b despite equal \
 calibration bytes.""",
 ]
 level = "code"
+block = "misfire/block"
 quantity = "rpm"
 unit = "RPM"
 scale = "x*50"

@@ -3,6 +3,7 @@ Validation copy of charge_ratio_response_axis, read by \
 charge_ratio_response_lookup_validation. Its stock bytes equal those of the \
 primary axis."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 32
 storage = "uint16"

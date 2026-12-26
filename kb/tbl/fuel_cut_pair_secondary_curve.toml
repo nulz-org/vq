@@ -17,6 +17,7 @@ image.""",
 level = "code"
 home = "jk78c"
 role = "table"
+block = "fuel_quantity/block"
 access = "explicit"
 cols = 8
 rows = 1

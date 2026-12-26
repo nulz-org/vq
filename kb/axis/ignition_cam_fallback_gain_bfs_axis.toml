@@ -7,6 +7,7 @@ points 1..16 represent source-byte values 8..128 and exact normalized values \
 physical name remains a candidate.""",
 ]
 level = "code"
+block = "ignition_timing/block"
 quantity = "load"
 unit = "Normalized BFS [%]"
 scale = "x*6.25"

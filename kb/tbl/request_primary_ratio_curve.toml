@@ -26,6 +26,7 @@ exact unity (2^14 / 2^10 / 2^4 = 1).""",
 ]
 level = "code"
 role = "table"
+block = "torque_request/block"
 access = "explicit"
 unit = "Torque Ratio"
 scale = "x*0.000976563"

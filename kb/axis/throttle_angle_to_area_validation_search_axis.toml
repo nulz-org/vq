@@ -8,6 +8,7 @@ so the publication chain that establishes the gradient runs through 000155a0 \
 alone.""",
 ]
 level = "code"
+block = "throttle_target/block"
 quantity = "raw"
 unit = "Throttle Valve Opening [%]"
 scale = "x*34285/1114112"

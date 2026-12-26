@@ -1,3 +1,5 @@
+block = "torque_request/block"
+
 [[symbol]]
 layout = "1ek7a"
 address = "0001c416"

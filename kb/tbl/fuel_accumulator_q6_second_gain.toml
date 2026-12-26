@@ -12,6 +12,7 @@ disposition=consumer is confirmed by local arithmetic.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_quantity/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/64"

@@ -4,6 +4,7 @@ charge_closing_correction_lookup_validation and \
 charge_closing_limit_check_validation. Its stock bytes equal those of the \
 primary axis."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

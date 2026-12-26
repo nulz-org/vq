@@ -10,6 +10,7 @@ all 16 stock axis points are zero, so q=65535. Code proves the raw \
 coordinate formula but not its physical quantity.""",
 ]
 level = "code"
+block = "thermostat_coldstart/block"
 quantity = "raw"
 unit = "P0128 parameter-ratio raw"
 scale = "x"

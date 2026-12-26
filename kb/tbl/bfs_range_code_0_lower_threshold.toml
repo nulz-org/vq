@@ -15,6 +15,7 @@ sites 0008365c and 0008366a.""",
 ]
 level = "code"
 role = "threshold"
+block = "misfire/block"
 access = "explicit"
 unit = "BFS ms"
 scale = "x/8"

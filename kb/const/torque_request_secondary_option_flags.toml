@@ -2,6 +2,7 @@ summary = """
 Torque-request and throttle secondary option bitmask adjacent to 000089fa \
 (stock 0x20, 11 readers); e.g. torque_request_primary_surface_conditioner \
 tests bit 6 (00070eea) and bit 3 (0007100e)."""
+block = "torque_request/block"
 width = 1
 count = 1
 storage = "uint8"

@@ -5,6 +5,7 @@ reader stores it at ffff1a76 and adds it, centered at 0x80, to ffff16fc. \
 Stock 100..115. The stock image does not run the reader."""
 level = "code"
 role = "table"
+block = "cvtc_intake/block"
 access = "explicit"
 cols = 8
 rows = 1

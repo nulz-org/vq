@@ -4,6 +4,7 @@ Engine speed ffff11a0 axis of vvel_fill_ratio_idle_learning_surface, \
 engine_speed_fine_snapshot. charge_fill_ratio_lookup also passes it to its \
 lookups."""
 level = "code"
+block = "airflow_load/block"
 former = ["vvel_fill_idle_learning_word_axis"]
 quantity = "raw"
 points = 8

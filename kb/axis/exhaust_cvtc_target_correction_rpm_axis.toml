@@ -5,6 +5,7 @@ Row axis for conditional exhaust-CVTC target correction 0000ab4a. FUN \
 interpolator. Stored points represent 900, 1000, 1600, and 2400 RPM.""",
 ]
 level = "code"
+block = "cvtc_exhaust/block"
 quantity = "rpm"
 unit = "RPM"
 scale = "x*50"

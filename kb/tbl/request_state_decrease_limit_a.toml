@@ -19,6 +19,7 @@ ffff17c0. Result disposition: writes; Result target: ffff17c0.""",
 ]
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

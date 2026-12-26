@@ -5,6 +5,7 @@ charge_target_ratio ffff3134 and charge_target_model reads times 2^-14. \
 Stock values are 12763..28587, 78..174 percent."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 cols = 16
 rows = 16

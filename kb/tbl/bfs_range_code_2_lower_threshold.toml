@@ -14,6 +14,7 @@ and 0008368a.""",
 ]
 level = "code"
 role = "threshold"
+block = "misfire/block"
 access = "explicit"
 unit = "BFS ms"
 scale = "x/8"

@@ -5,6 +5,7 @@ second_period_speed_snapshot ffff11ba. Its stock bytes equal those of the \
 primary table."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 cols = 8
 rows = 8

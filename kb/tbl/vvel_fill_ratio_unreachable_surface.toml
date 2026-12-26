@@ -6,6 +6,7 @@ blends it while the state code is 7. 16384 is 1.0. Stock values are \
 14582..16384, 89..100 percent."""
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 cols = 8
 rows = 8

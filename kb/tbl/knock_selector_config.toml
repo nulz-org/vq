@@ -1,4 +1,5 @@
 level = "code"
+block = "knock/block"
 unit = "bitfield"
 scale = "x"
 to_raw = "x"

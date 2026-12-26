@@ -3,6 +3,7 @@ Reload byte of timer ffff4776 of condition A of fill_standstill_gate (stock \
 25)."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

@@ -9,6 +9,7 @@ gives -40..60 degCA and remains a diagnostic/catalog candidate pending \
 hardware validation.""",
 ]
 level = "code"
+block = "fuel_quantity/block"
 quantity = "raw"
 unit = "Intake Cam Timing [degCA]"
 scale = "(x-128)*0.5"

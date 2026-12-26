@@ -2,6 +2,7 @@ summary = """
 ROM support bitmask paired with CAN monitor status DID 0x1310 (stock JK08A = \
 0x03)."""
 level = "code"
+block = "can_network/block"
 unit = "bitfield"
 
 [[symbol]]

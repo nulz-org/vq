@@ -5,6 +5,7 @@ Column axis for conditional exhaust-CVTC target correction 0000ab4a. FUN \
 interpolator. One raw point is exactly 0.78125 percent of ROM16[00009534].""",
 ]
 level = "code"
+block = "cvtc_exhaust/block"
 quantity = "load"
 unit = "Normalized BFS [%]"
 scale = "x*0.78125"

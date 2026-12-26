@@ -5,6 +5,7 @@ the stage blends it into the VVEL load ratio while the state code is 2. \
 16384 is 100 percent. Stock values are 13435..17039, 82..104 percent."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 former = ["vvel_load_ratio_warm_idle_surface_ch1"]
 access = "explicit"
 cols = 16

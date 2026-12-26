@@ -15,6 +15,7 @@ proven; a narrower WOT or kickdown interpretation is not asserted.""",
 ]
 level = "code"
 role = "table"
+block = "pedal/block"
 access = "compare"
 cols = 2
 storage = "uint16"

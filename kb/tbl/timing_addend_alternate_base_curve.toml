@@ -18,6 +18,7 @@ index is x/32 with the remainder discarded and interpolation fraction \
 ]
 level = "code"
 role = "table"
+block = "ignition_timing/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

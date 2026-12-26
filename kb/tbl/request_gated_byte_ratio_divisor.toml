@@ -11,6 +11,7 @@ accessor as a denominator. Result disposition: writes.""",
 ]
 level = "code"
 role = "table"
+block = "torque_request/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

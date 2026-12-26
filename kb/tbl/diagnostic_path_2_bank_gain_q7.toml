@@ -11,6 +11,7 @@ path. Result disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "sensor_monitors/block"
 access = "explicit"
 unit = "ratio"
 scale = "x/128"

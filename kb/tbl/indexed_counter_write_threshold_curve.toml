@@ -11,6 +11,7 @@ claimed. Result disposition: inline_comparison.""",
 ]
 level = "code"
 role = "threshold"
+block = "fuel_closed_loop/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

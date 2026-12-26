@@ -3,6 +3,7 @@ summary = """
 raw_q12_output_floor_normalization_gain (0001495a) in \
 raw_q12_ramp_and_output_pair_update (0006205c)."""
 level = "code"
+block = "fuel_closed_loop/block"
 unit = "counts"
 scale = "x"
 to_raw = "x"

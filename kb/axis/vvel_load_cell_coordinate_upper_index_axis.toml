@@ -3,6 +3,7 @@ Index axis 1..16 through which vvel_load_coordinate_publisher reads \
 vvel_load_cell_coordinate_axis as breakpoint data: the lookup at the \
 position plus one returns the upper bound of the current grid cell."""
 level = "code"
+block = "airflow_load/block"
 quantity = "raw"
 points = 16
 storage = "uint16"

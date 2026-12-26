@@ -5,6 +5,7 @@ each raw point after multiplication by four against RPM/12.5 word ffff11bc, \
 so one stored axis count represents 50 RPM. The points span 400..7400 RPM.""",
 ]
 level = "code"
+block = "ignition_timing/block"
 quantity = "rpm"
 unit = "RPM"
 scale = "x*50"

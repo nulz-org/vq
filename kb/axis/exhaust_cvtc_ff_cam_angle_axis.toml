@@ -3,6 +3,7 @@ summary = """
 degCA, (x-128)*0.5) indexed by target ffff2327 and actual ffff2324[bank] for \
 exhaust_cvtc_ctrl_gain_surface_b1/b2 (0000f38e/0000f40e) in 000c0d90."""
 level = "code"
+block = "cvtc_exhaust/block"
 unit = "degCA"
 scale = "(x-128)*0.5"
 to_raw = "x*2+128"

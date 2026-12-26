@@ -4,6 +4,7 @@ by engine_speed_rpm_div_50_snapshot (ffff11ae) for \
 timing_centered_mean_surface (00009dba) in signed_timing_state_accumulator \
 0004afdc."""
 level = "code"
+block = "ignition_timing/block"
 unit = "RPM"
 scale = "x*50"
 to_raw = "x/50"

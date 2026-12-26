@@ -2,6 +2,7 @@ summary = """
 8-point uint16 breakpoint axis [50, 55, 60, 65, 70, 75, 80, 90] indexing \
 coldstart_shift6_upper_threshold_curve (000157d0) in \
 coldstart_scaled_threshold_flag_select (0009b816)."""
+block = "thermostat_coldstart/block"
 
 [[symbol]]
 layout = "7mfk"

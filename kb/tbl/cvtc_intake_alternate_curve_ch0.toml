@@ -4,6 +4,7 @@ byte ffff119d; the reader stores the result at ffff1a7a + channel. Every \
 stock byte is 0. The stock image does not run the reader."""
 level = "code"
 role = "table"
+block = "cvtc_intake/block"
 access = "explicit"
 cols = 8
 rows = 1

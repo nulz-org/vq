@@ -12,6 +12,7 @@ without an exact inverse pair, so the map scale remains raw.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_closed_loop/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

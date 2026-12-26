@@ -12,6 +12,7 @@ stores a copy of the interpolated byte; a local copy is consumed inside \
 ]
 level = "code"
 role = "table"
+block = "cvtc_exhaust/block"
 access = "explicit"
 unit = "1"
 scale = "x/128"

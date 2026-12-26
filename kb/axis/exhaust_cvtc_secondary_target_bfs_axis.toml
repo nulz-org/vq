@@ -5,6 +5,7 @@ Column axis for cold/fallback exhaust-CVTC target surface 0000b2fa. FUN \
 interpolator. One raw point is exactly 0.78125 percent of ROM16[00009534].""",
 ]
 level = "code"
+block = "cvtc_exhaust/block"
 quantity = "load"
 unit = "Normalized BFS [%]"
 scale = "x*0.78125"

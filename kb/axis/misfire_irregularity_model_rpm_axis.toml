@@ -12,6 +12,7 @@ candidate; the measuring producer of U and hardware correspondence are \
 outside this placement/conversion proof.""",
 ]
 level = "code"
+block = "misfire/block"
 quantity = "rpm"
 unit = "RPM"
 scale = "x*50"

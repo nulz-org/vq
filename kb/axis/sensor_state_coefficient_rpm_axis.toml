@@ -6,6 +6,7 @@ points are 0, 64, 96, 112..288 in steps of 16, and 800. The code-proven \
 source representation gives 0, 800, 1200, 1400..3600, and 10000 RPM.""",
 ]
 level = "code"
+block = "sensor_monitors/block"
 quantity = "rpm"
 unit = "RPM"
 scale = "x*12.5"

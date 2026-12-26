@@ -4,6 +4,7 @@ gear-pair mode selector ROM8[0x0000b60a] for \
 reduction_state_decrement_multiplier (0000b5fa) in \
 reduction_state_decrement_step_builder 000647e8."""
 level = "code"
+block = "ignition_timing/block"
 unit = "index"
 scale = "x"
 to_raw = "x"

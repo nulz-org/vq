@@ -2,6 +2,7 @@ summary = """
 8-point uint8 breakpoint axis [48, 64, 80, 96, 112, 128, 144, 160] indexing \
 signed_delta_percentage_gain_curve (00012964) in \
 idle_scaled_map_correction_update (00044500)."""
+block = "idle_air/block"
 
 [[symbol]]
 layout = "1ek7a"

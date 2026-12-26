@@ -7,6 +7,7 @@ load ratio while the state code is 4. 16384 is 100 percent. Stock values are \
 note = ["Its stock bytes equal those of the primary table 0000d9ce."]
 level = "code"
 role = "table"
+block = "airflow_load/block"
 former = ["vvel_load_ratio_idle_learning_surface_ch2"]
 access = "explicit"
 cols = 8

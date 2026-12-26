@@ -17,6 +17,7 @@ disposition: consumer.""",
 ]
 level = "code"
 role = "table"
+block = "ignition_timing/block"
 access = "explicit"
 unit = "dimensionless coefficient"
 scale = "x/512"

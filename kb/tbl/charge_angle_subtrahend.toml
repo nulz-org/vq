@@ -3,6 +3,7 @@ Word subtracted in the base of charge_angle_reference_producer (stock \
 0x3400)."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

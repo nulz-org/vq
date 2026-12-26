@@ -8,6 +8,7 @@ The coordinate is represented in its raw code domain; its engineering \
 conversion is unresolved.""",
 ]
 level = "code"
+block = "evap/block"
 quantity = "raw"
 points = 8
 storage = "uint16"

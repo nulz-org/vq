@@ -18,6 +18,7 @@ reading the sink and does not reveal the map's physical semantics.""",
 ]
 level = "code"
 role = "table"
+block = "cvtc_intake/block"
 access = "explicit"
 unit = "percent"
 scale = "x*39/100"

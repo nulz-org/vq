@@ -9,6 +9,7 @@ inline_comparison.""",
 ]
 level = "code"
 role = "table"
+block = "ignition_timing/block"
 former = ["timing_retard_secondary_reference"]
 access = "explicit"
 unit = "raw"

@@ -24,6 +24,7 @@ conversion remains at its existing source-derived level.""",
 ]
 level = "code"
 role = "threshold"
+block = "airflow_load/block"
 access = "explicit"
 unit = "BFS ms"
 scale = "x/8"

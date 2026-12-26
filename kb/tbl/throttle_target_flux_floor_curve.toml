@@ -4,6 +4,7 @@ engine speed ffff11a6, applied while bit 1 of ROM byte 00008957 is set, as \
 in the stock byte 0x3a. Stock values are 283..24525."""
 level = "code"
 role = "table"
+block = "throttle_target/block"
 access = "explicit"
 cols = 16
 rows = 1

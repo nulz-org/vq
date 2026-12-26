@@ -19,6 +19,7 @@ for q>=224, map[7] is returned. Result disposition: inline_comparison \
 ]
 level = "code"
 role = "threshold"
+block = "transmission/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

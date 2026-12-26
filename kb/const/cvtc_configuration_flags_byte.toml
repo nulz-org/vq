@@ -1,6 +1,7 @@
 summary = """
 Shared CVTC configuration byte. Bit 0 admits the exhaust CVTC Y-input \
 override with ffff2468.bit3."""
+block = "cvtc_exhaust/block"
 width = 8
 count = 1
 storage = "uint8"

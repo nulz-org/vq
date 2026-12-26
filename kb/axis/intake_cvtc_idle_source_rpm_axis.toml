@@ -4,6 +4,7 @@ by engine_speed_rpm_div_50_snapshot (ffff11ae) for \
 intake_cvtc_idle_source_rpm_curve (000122ea) in \
 intake_cvtc_idle_source_builder 000bdb66."""
 level = "code"
+block = "cvtc_intake/block"
 unit = "RPM"
 scale = "x*50"
 to_raw = "x/50"

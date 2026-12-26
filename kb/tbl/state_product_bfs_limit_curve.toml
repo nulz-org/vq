@@ -17,6 +17,7 @@ linear interpolation is applied between adjacent uint8 cells, while input \
 ]
 level = "code"
 role = "table"
+block = "ignition_timing/block"
 access = "explicit"
 unit = "Normalized BFS [%]"
 scale = "x*0.78125"

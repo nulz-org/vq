@@ -10,6 +10,7 @@ bits of the lookup and crossfades the previous and current state values by \
 the progress word 0xFFFEB6DC, where 0x8000 is 1.0."""
 level = "code"
 home = "1nd"
+block = "ignition_timing/block"
 cols = 8
 rows = 8
 storage = "uint8"

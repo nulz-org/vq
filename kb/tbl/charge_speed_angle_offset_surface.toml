@@ -4,6 +4,7 @@ charge_speed_angle_term_lookup adds the word / 64 - 512. Stock values are \
 32768..40566, offsets 0..121.8."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 cols = 16
 rows = 16

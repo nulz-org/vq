@@ -19,6 +19,7 @@ degree of the declared coordinate.""",
 ]
 level = "code"
 role = "table"
+block = "ignition_timing/block"
 access = "explicit"
 unit = "deg"
 scale = "x-128"

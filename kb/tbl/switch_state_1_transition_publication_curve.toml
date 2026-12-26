@@ -11,6 +11,7 @@ table/writes rather than dead.""",
 ]
 level = "code"
 role = "table"
+block = "discrete_inputs/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

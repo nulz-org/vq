@@ -3,6 +3,7 @@ Fallback byte of fill_temperature while a status record of \
 fill_temperature_selector is set (stock 75); 0006f75c also reads it."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

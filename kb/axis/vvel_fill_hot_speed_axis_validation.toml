@@ -6,6 +6,7 @@ has the count weight of ffff11a0 under the hypothesis that \
 defs/analysis/valve-timing/JK78C.vvel.md states for ffff11bc. Its stock \
 bytes equal those of the primary axis."""
 level = "code"
+block = "throttle_target/block"
 former = ["vvel_fill_hot_word_axis_validation"]
 quantity = "raw"
 points = 8

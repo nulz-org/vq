@@ -3,6 +3,7 @@ summary = """
 70, 90, 110, 130, 150] (-40..+100 deg C at x-50) for channel-2 initial heat \
 seed zero_state_initial_word_curve (00015012) in 0006062c."""
 level = "code"
+block = "fuel_closed_loop/block"
 unit = "deg C"
 scale = "x-50"
 to_raw = "x+50"

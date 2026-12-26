@@ -11,6 +11,7 @@ one-sample split during transients.""",
 ]
 level = "code"
 role = "table"
+block = "limiters/block"
 former = ["throttle_container"]
 access = "compare"
 cols = 1

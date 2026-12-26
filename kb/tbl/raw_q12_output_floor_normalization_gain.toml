@@ -12,6 +12,7 @@ quantity U is unknown.""",
 ]
 level = "code"
 role = "table"
+block = "fuel_closed_loop/block"
 access = "explicit"
 unit = "dimensionless coefficient"
 scale = "x/50000"

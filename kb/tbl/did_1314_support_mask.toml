@@ -2,6 +2,7 @@ summary = """
 ROM support bitmask paired with accessory switch status DID 0x1314 (stock \
 JK08A = 0x00)."""
 level = "code"
+block = "diag_services/block"
 unit = "bitfield"
 
 [[symbol]]

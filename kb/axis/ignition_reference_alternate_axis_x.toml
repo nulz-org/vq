@@ -9,6 +9,7 @@ catalog; its dedicated coordinate has no standalone editor entry.""",
 ]
 level = "code"
 home = "jk78c"
+block = "ignition_timing/block"
 quantity = "rpm"
 points = 8
 storage = "uint8"

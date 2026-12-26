@@ -7,6 +7,7 @@ is inherited from the homologous x/2048 ms DID profile and requires hardware \
 validation.""",
 ]
 level = "code"
+block = "knock/block"
 quantity = "load"
 unit = "Base Fuel Schedule (ms)"
 scale = "x/8"

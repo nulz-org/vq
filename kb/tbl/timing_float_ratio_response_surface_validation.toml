@@ -4,6 +4,7 @@ charge_ratio_temperature_lookup_validation. Its stock bytes equal those of \
 the primary table."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 cols = 16
 rows = 16

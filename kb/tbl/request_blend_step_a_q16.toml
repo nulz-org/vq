@@ -17,6 +17,7 @@ through ffff17f8).""",
 ]
 level = "code"
 role = "table"
+block = "torque_request/block"
 access = "explicit"
 unit = "dimensionless fraction"
 scale = "x/65536"

@@ -21,6 +21,7 @@ at 000419ec.""",
 ]
 level = "code"
 role = "table"
+block = "idle_air/block"
 access = "explicit"
 unit = "raw"
 scale = "x-32768"

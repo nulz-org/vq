@@ -3,6 +3,7 @@ Engine speed ffff11a6 axis of throttle_fill_rise_surface and \
 throttle_fill_fall_surface, 256..1856 counts, 800..5800 RPM at 3.125 RPM per \
 count, the scale that 0004868a applies to ffff11a6."""
 level = "code"
+block = "throttle_target/block"
 quantity = "raw"
 points = 8
 storage = "uint16"

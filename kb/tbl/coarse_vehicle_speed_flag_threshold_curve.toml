@@ -21,6 +21,7 @@ comparison with ffff110e at 000638b4; argument 2 of 000259be; result -> bit \
 ]
 level = "code"
 role = "threshold"
+block = "ignition_timing/block"
 access = "explicit"
 unit = "raw"
 scale = "x"

@@ -7,6 +7,7 @@ the state code is 5. 16384 is 1.0. Stock values are 22736..26314, 139..161 \
 percent."""
 level = "code"
 role = "table"
+block = "airflow_load/block"
 access = "explicit"
 cols = 8
 rows = 8
