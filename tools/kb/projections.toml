@@ -250,8 +250,11 @@ inputs = [
     "kb/axis/",
     "kb/ram/",
     "kb/reg/",
+    "kb/fn/",
     "kb/feature/",
+    "l0/7mfk/",
     "tools/kb/src/kb/adapters/overrides.py",
+    "tools/kb/src/kb/census_graph.py",
 ]
 consumers = [
     "tools/mapkit/definition_model.py",

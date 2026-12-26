@@ -357,6 +357,18 @@ NOTE_WIDTH = 79
 LAST = 1 << 20
 
 
+def _canonical_census_addresses(model: Model) -> frozenset[int] | None:
+    census_addrs = census_graph.census_map_addresses(
+        model, CANONICAL, getattr(model, "root", repo.ROOT)
+    )
+    if census_addrs is None and repo.has_l0(model.layouts.get(CANONICAL)):
+        raise KbError(
+            f"{CANONICAL}: census map addresses unavailable for L0-backed layout",
+            code=3,
+        )
+    return census_addrs
+
+
 def _collect_symbol_tables(
     model: Model,
 ) -> tuple[
@@ -392,11 +404,9 @@ def _collect_symbol_tables(
             axes[f"{key.address:08x}"] = entry
         else:
             views = _as_dict_list(editor.get("view"))
-            if entry == {"emit": False} and not views:
+            if entry.get("emit") is False and not views:
                 if not census_loaded:
-                    census_addrs = census_graph.census_map_addresses(
-                        model, CANONICAL, getattr(model, "root", repo.ROOT)
-                    )
+                    census_addrs = _canonical_census_addresses(model)
                     census_loaded = True
                 if census_addrs is not None and key.address not in census_addrs:
                     continue
