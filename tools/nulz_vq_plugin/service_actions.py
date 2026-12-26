@@ -11,9 +11,14 @@ from __future__ import annotations
 import importlib
 from typing import TYPE_CHECKING, Any, Literal
 
-from nulz_studio_sdk import ProtocolError
+from nulz_studio_sdk import NegativeResponseError, ProtocolError
 
 from .protocols_ncs import NissanNcsSession
+from .protocols_ncs_codec import (
+    NISSAN_WORK_SUPPORT_APPLY,
+    NISSAN_WORK_SUPPORT_FINISH,
+    NISSAN_WORK_SUPPORT_STORE,
+)
 from .protocols_ncs_services import (
     NISSAN_IO_CONTROL_RETURN_TO_ECU,
     NISSAN_IO_CONTROL_SHORT_TERM,
@@ -34,6 +39,9 @@ if TYPE_CHECKING:
 
 VQ_SERVICE_ACTION_PROVIDER_ID = "nulz.vq.service_actions"
 VQ_SERVICE_ACTION_DISPLAY_NAME = "Nissan VQ HR / Hitachi Service Functions"
+# Wait after 0x3B STORE so the ECU's periodic EEPROM commit task (0x000683CC) flushes
+# record 0x74 before the host dialog drops back to default session 0x10 0x81.
+_WS_STORE_COMMIT_DELAY_S = 0.15
 
 
 def _encode_io_state(action: VqActionDef, params: Mapping[str, Any]) -> bytes:
@@ -59,6 +67,8 @@ def _encode_work_support(action: VqActionDef, params: Mapping[str, Any]) -> tupl
     if mode not in WS_MODE_MAP:
         raise ProtocolError(f"unsupported Work Support mode: {mode!r}")
     ctrl = WS_MODE_MAP[mode]
+    if ctrl == NISSAN_WORK_SUPPORT_FINISH:
+        return 0x00, ctrl
     if action.lid == 0x01:
         raw = max(-5, min(0, int(params["offset_deg"]))) & 0xFF
         return raw, ctrl
@@ -119,6 +129,13 @@ def _exec_io_control(
     timeout_s: float,
 ) -> dict[str, Any]:
     if op == "stop":
+        if not ncs.nissan_action_needs_wire_stop(action.action_id, "io_control", action.lid):
+            return {
+                "action_id": action.action_id,
+                "status": "stopped",
+                "message": "Active Test not active (no stop sent)",
+                "completed": True,
+            }
         resp = ncs.nissan_io_control(
             action.lid,
             NISSAN_IO_CONTROL_RETURN_TO_ECU,
@@ -126,6 +143,7 @@ def _exec_io_control(
             check_conflict=False,
             timeout_s=timeout_s,
         )
+        ncs.nissan_clear_action_tx_attempted(action.action_id)
         return {
             "action_id": action.action_id,
             "status": "stopped",
@@ -133,14 +151,30 @@ def _exec_io_control(
             "raw_hex": resp.hex(" ").upper(),
             "completed": True,
         }
+    if op not in ("start", "update"):
+        raise ProtocolError(f"active test {action.action_id!r} does not support {op!r}")
     state = _encode_io_state(action, params)
-    resp = ncs.nissan_io_control(
-        action.lid,
-        NISSAN_IO_CONTROL_SHORT_TERM,
-        state,
-        check_conflict=(op == "start"),
-        timeout_s=timeout_s,
-    )
+    if op == "start":
+        conflicts = ncs.nissan_check_io_conflict(action.lid)
+        if conflicts:
+            joined = ", ".join(f"0x{x:02X}" for x in sorted(conflicts))
+            raise ProtocolError(
+                f"Active Test 0x{action.lid:02X} conflicts with active IOLIDs [{joined}]; "
+                "release via 30 <LID> 11 first to prevent ECU reset of all active outputs"
+            )
+    ncs.nissan_mark_action_tx_attempted(action.action_id)
+    try:
+        resp = ncs.nissan_io_control(
+            action.lid,
+            NISSAN_IO_CONTROL_SHORT_TERM,
+            state,
+            check_conflict=(op == "start"),
+            timeout_s=timeout_s,
+        )
+    except NegativeResponseError:
+        if op == "start":
+            ncs.nissan_clear_action_tx_attempted(action.action_id)
+        raise
     return {
         "action_id": action.action_id,
         "status": "running",
@@ -158,15 +192,30 @@ def _exec_routine(
     timeout_s: float,
 ) -> dict[str, Any]:
     if op == "start":
-        return _routine_status_dict(
-            action.action_id, ncs.nissan_start_routine(action.lid, timeout_s=timeout_s)
-        )
+        ncs.nissan_mark_action_tx_attempted(action.action_id)
+        try:
+            status = ncs.nissan_start_routine(action.lid, timeout_s=timeout_s)
+        except NegativeResponseError:
+            ncs.nissan_clear_action_tx_attempted(action.action_id)
+            raise
+        if status != NISSAN_ROUTINE_STATUS_IN_PROGRESS:
+            ncs.nissan_clear_action_tx_attempted(action.action_id)
+        return _routine_status_dict(action.action_id, status)
     if op == "poll":
-        return _routine_status_dict(
-            action.action_id, ncs.nissan_poll_routine(action.lid, timeout_s=timeout_s)
-        )
+        status = ncs.nissan_poll_routine(action.lid, timeout_s=timeout_s)
+        if status in (NISSAN_ROUTINE_STATUS_COMPLETE, NISSAN_ROUTINE_STATUS_ABORTED):
+            ncs.nissan_clear_action_tx_attempted(action.action_id)
+        return _routine_status_dict(action.action_id, status)
     if op == "stop":
+        if not ncs.nissan_action_needs_wire_stop(action.action_id, "routine", action.lid):
+            return {
+                "action_id": action.action_id,
+                "status": "stopped",
+                "message": "Routine not active (no stop sent)",
+                "completed": True,
+            }
         resp = ncs.nissan_stop_routine(action.lid, timeout_s=timeout_s)
+        ncs.nissan_clear_action_tx_attempted(action.action_id)
         return {
             "action_id": action.action_id,
             "status": "stopped",
@@ -185,18 +234,55 @@ def _exec_work_support(
     timeout_s: float,
 ) -> dict[str, Any]:
     if op == "stop":
+        if not ncs.nissan_action_needs_wire_stop(action.action_id, "work_support", action.lid):
+            return {
+                "action_id": action.action_id,
+                "status": "stopped",
+                "message": "Work Support idle",
+                "completed": True,
+            }
+        resp = ncs.nissan_work_support(
+            action.lid, 0x00, NISSAN_WORK_SUPPORT_FINISH, timeout_s=timeout_s
+        )
+        ncs.nissan_clear_action_tx_attempted(action.action_id)
         return {
             "action_id": action.action_id,
             "status": "stopped",
-            "message": "Work Support idle",
+            "message": f"Work Support 0x{action.lid:02X} cleared (3B {action.lid:02X} 00 FF)",
+            "raw_hex": resp.hex(" ").upper(),
             "completed": True,
         }
+    if op not in ("start", "update"):
+        raise ProtocolError(f"work support {action.action_id!r} does not support {op!r}")
     raw_val, ctrl = _encode_work_support(action, params)
+    if ctrl == NISSAN_WORK_SUPPORT_APPLY:
+        ncs.nissan_mark_action_tx_attempted(action.action_id)
+        try:
+            resp = ncs.nissan_work_support(action.lid, raw_val, ctrl, timeout_s=timeout_s)
+        except NegativeResponseError:
+            if op == "start":
+                ncs.nissan_clear_action_tx_attempted(action.action_id)
+            raise
+        return {
+            "action_id": action.action_id,
+            "status": "running",
+            "message": (
+                f"Work Support 0x{action.lid:02X} applied in RAM "
+                "(session 0xC0 kept alive until Store or Stop)"
+            ),
+            "values": dict(params),
+            "raw_hex": resp.hex(" ").upper(),
+            "completed": False,
+        }
     resp = ncs.nissan_work_support(action.lid, raw_val, ctrl, timeout_s=timeout_s)
+    if ctrl == NISSAN_WORK_SUPPORT_STORE:
+        ncs.nissan_pause(_WS_STORE_COMMIT_DELAY_S)
+    ncs.nissan_clear_action_tx_attempted(action.action_id)
+    label = "stored to EEPROM" if ctrl == NISSAN_WORK_SUPPORT_STORE else "cleared"
     return {
         "action_id": action.action_id,
         "status": "completed",
-        "message": f"Work Support 0x{action.lid:02X} ({params.get('mode', 'apply')}) ok",
+        "message": f"Work Support 0x{action.lid:02X} {label}",
         "values": dict(params),
         "raw_hex": resp.hex(" ").upper(),
         "completed": True,
@@ -217,6 +303,8 @@ def _exec_vin_write(
             "message": "VIN registration idle",
             "completed": True,
         }
+    if op != "start":
+        raise ProtocolError(f"VIN registration does not support {op!r}")
     written_vin = ncs.nissan_write_vin(
         str(params["vin"]), verify_readback=True, timeout_s=timeout_s
     )
@@ -250,20 +338,13 @@ def _verify_live_bitmap_support(
     if cfg is None:
         return
     sid, label, banked = cfg
-    bank_base = (((action.lid - 1) // 0x20) * 0x20) if (banked and action.lid > 0) else 0x00
-    supported, banks_read, nats_locked = ncs._query_local_bitmap_banks(  # noqa: SLF001
-        sid, (bank_base,), timeout_s=min(timeout_s, 1.5)
+    ncs.nissan_verify_service_supported(
+        sid,
+        action.lid,
+        label=f"{label} ({action.name})",
+        banked=banked,
+        timeout_s=min(timeout_s, 1.5),
     )
-    if nats_locked:
-        raise ProtocolError(
-            f"Cannot start {label} 0x{action.lid:02X}: ECU denied 0x{sid:02X} bitmap query "
-            "(NATS-locked or NRC 0x22)"
-        )
-    if banks_read == 0 or action.lid not in supported:
-        raise ProtocolError(
-            f"{label} 0x{action.lid:02X} ({action.name}) is not advertised by this "
-            f"ECU's live 0x{sid:02X} 0x{bank_base:02X} support bitmap"
-        )
 
 
 def execute_vq_service_action(
@@ -280,17 +361,16 @@ def execute_vq_service_action(
         raise ProtocolError(f"unknown VQ service action: {action_id!r}")
     ncs = _require_ncs_session(session)
     eff_params = params or {}
-    if op == "start":
-        ncs._enter_after_sales_session_best_effort(timeout_s=min(timeout_s, 1.5))  # noqa: SLF001
-        _verify_live_bitmap_support(ncs, action, timeout_s)
-
-    if action.wire_kind == "io_control":
-        return _exec_io_control(ncs, action, op, eff_params, timeout_s)
-    if action.wire_kind == "routine":
-        return _exec_routine(ncs, action, op, timeout_s)
-    if action.wire_kind == "work_support":
-        return _exec_work_support(ncs, action, op, eff_params, timeout_s)
-    return _exec_vin_write(ncs, action, op, eff_params, timeout_s)
+    with ncs.nissan_service_transaction():
+        if op == "start":
+            _verify_live_bitmap_support(ncs, action, timeout_s)
+        if action.wire_kind == "io_control":
+            return _exec_io_control(ncs, action, op, eff_params, timeout_s)
+        if action.wire_kind == "routine":
+            return _exec_routine(ncs, action, op, timeout_s)
+        if action.wire_kind == "work_support":
+            return _exec_work_support(ncs, action, op, eff_params, timeout_s)
+        return _exec_vin_write(ncs, action, op, eff_params, timeout_s)
 
 
 def _to_sdk_spec(sdk: Any, item: VqActionDef) -> Any:  # noqa: ANN401
