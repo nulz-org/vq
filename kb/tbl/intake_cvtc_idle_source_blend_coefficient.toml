@@ -73,6 +73,69 @@ relies = "contract"
 supports = "scale"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00014b23"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:000c5fe4"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00014b6f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:000c6ac4"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00014f91"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:000ce918"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00014fa5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:000cebe8"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00014fa5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:000cebe8"
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000e13e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:000d1576"
+
+[[symbol]]
+layout = "1nb0a"
+address = "000145b7"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:000c2772"
+
+[[symbol]]
 layout = "1nd"
 address = "00013d32"
 level = "code"
@@ -88,6 +151,33 @@ kind = "l0"
 supports = "homology"
 at = "1nd:0010ebc6"
 to = "jk78c:00013900"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000e742"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:000d1c9e"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000e13e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:000d1aba"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000e742"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:000d1d62"
 
 [[symbol]]
 layout = "7mfk"

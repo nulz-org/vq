@@ -219,6 +219,60 @@ relies = "level"
 supports = "scale"
 
 [[symbol]]
+layout = "1ba0a"
+address = "000156c3"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:0002d59a"
+
+[[symbol]]
+layout = "1bf0a"
+address = "0001571f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:0002d51a"
+
+[[symbol]]
+layout = "1bu4a"
+address = "0001482e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:0003393e"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00015b41"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:0002e396"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00015b55"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:0002e396"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00015b55"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:0002e396"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00014982"
 level = "code"
@@ -236,6 +290,15 @@ at = "1ek7a:00044322"
 [[symbol.evidence]]
 kind = "l0"
 at = "1ek7a:0004b47c"
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000eaac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:0002dd22"
 
 [[symbol]]
 layout = "1me3b"
@@ -258,6 +321,33 @@ MOV.L jk78c:000a2706 loads 000141e8 for the call at jk78c:000a270c \
 position. Its 32 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00014566"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:00033ba6"
+
+[[symbol]]
+layout = "1my2a"
+address = "00014b66"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:000343ae"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00015147"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:0002d12e"
+
+[[symbol]]
 layout = "1nd"
 address = "0001468e"
 former = ["discreet-beetle/tbl/1nd-0001468e"]
@@ -277,6 +367,15 @@ jk78c:000a2706 loads 000141e8 for the call at jk78c:000a270c (prudent-loon). \
 Its 32 stock bytes equal JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1nf2d"
+address = "0000f0b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:0002e0be"
+
+[[symbol]]
 layout = "1nh0c"
 address = "0000eaac"
 level = "code"
@@ -293,6 +392,96 @@ functions including fuel_temperature_sample_filter_and_transfer \
 (1nh0c:0003a208 at 0003a240), sh7059_iat_curve_update (1nh0c:0003e0ea at \
 0003e10c), and diagnostic_coolant_snapshot_publisher (1nh0c:0008888e at \
 00088892)."""
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000f0b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:0002e16a"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00014522"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:00033c7e"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00014982"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:000346b4"
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001450e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:00033c82"
+
+[[symbol]]
+layout = "3wj0c"
+address = "000149d5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:00037a3c"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00014af5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:00037a6c"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00014b65"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:00037b54"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00014e79"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:00039786"
+
+[[symbol]]
+layout = "6gg0c"
+address = "00014f21"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:0003995c"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00014b09"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:00037a6c"
 
 [[symbol]]
 layout = "7mfk"
@@ -554,6 +743,15 @@ to = "diagnostic_coolant_snapshot_publisher/fn/7mfk"
 relies = "level"
 
 [[symbol]]
+layout = "ey00e"
+address = "000145fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:00034688"
+
+[[symbol]]
 layout = "jk00c"
 address = "00015177"
 former = ["precise-newt/tbl/jk00c-00015177"]
@@ -586,6 +784,24 @@ unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
 [[symbol]]
+layout = "jk71b"
+address = "000144e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:0002f142"
+
+[[symbol]]
+layout = "jk75c"
+address = "00014514"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:0002f142"
+
+[[symbol]]
 layout = "jk78c"
 address = "000141e8"
 former = ["rigorous-markhor/tbl/jk78c-000141e8"]
@@ -614,6 +830,15 @@ value = {call = "0002c526", pool = "0002c7d0", reader = "0002c4f4", words = 82, 
 note = """
 JL20A reader 0002c4f4 loads 00012dea from pool 0002c7d0 at 0002c51a (82 \
 masked words matching 7mfk:0002c51e), calling 0002639c at 0002c526"""
+
+[[symbol]]
+layout = "jl26b"
+address = "00014c26"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:000343b6"
 
 [[link]]
 type = "index"

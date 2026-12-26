@@ -81,6 +81,60 @@ relies = "structure"
 supports = "scale"
 
 [[symbol]]
+layout = "1ba0a"
+address = "0001541b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:0006730c"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00015477"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:00067b50"
+
+[[symbol]]
+layout = "1bu4a"
+address = "00014606"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:00095b2e"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00015899"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:00069156"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000158ad"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:000693ae"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000158ad"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:000693ae"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00014762"
 level = "code"
@@ -92,6 +146,15 @@ at = "1ek7a:00099b44"
 to = "1me3b:00096120"
 count = 1
 value = 57
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000e8a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:000650e4"
 
 [[symbol]]
 layout = "1me3b"
@@ -117,6 +180,33 @@ jk78c:00082774 loads 00013fe0, which reaches the call at jk78c:00082782 \
 (helper 0002829c) in r4. Its 8 stock bytes differ from JK78C in 8 bytes."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "0001433e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:0009677a"
+
+[[symbol]]
+layout = "1my2a"
+address = "0001493e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:00098f08"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00014e9f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:00065ce4"
+
+[[symbol]]
 layout = "1nd"
 address = "0001447e"
 
@@ -139,6 +229,114 @@ reaches the call at 000905c8 (helper 000288b8) in r4, as MOV.L \
 jk78c:00082774 loads 00013fe0, which reaches the call at jk78c:00082782 \
 (helper 0002829c) in r4. Its 8 stock bytes differ from JK78C in 8 bytes on \
 1ND0A and equal JK78C on 1ND3B."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000eea8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:0006567c"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000e8a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:00065484"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000eea8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:00065728"
+
+[[symbol]]
+layout = "1nk6a"
+address = "000142fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:000963de"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00014762"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:00099b96"
+
+[[symbol]]
+layout = "1ww3b"
+address = "000142e6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:000963ae"
+
+[[symbol]]
+layout = "3wj0c"
+address = "000147b5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:000a0122"
+
+[[symbol]]
+layout = "6ga0b"
+address = "000148d5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:0009fe72"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00014945"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000a2596"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00014c59"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000a23b2"
+
+[[symbol]]
+layout = "6gg0c"
+address = "00014d01"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:000a2cbe"
+
+[[symbol]]
+layout = "6wa0b"
+address = "000148e9"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:000a016e"
 
 [[symbol]]
 layout = "7mfk"
@@ -198,6 +396,51 @@ to = "ignition_transition_state_coordinator/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
+layout = "ey00e"
+address = "000143da"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:00099ce2"
+
+[[symbol]]
+layout = "jk00c"
+address = "00014ecf"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:000665d4"
+
+[[symbol]]
+layout = "jk00d"
+address = "00014eef"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:000665d4"
+
+[[symbol]]
+layout = "jk71b"
+address = "000142d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:00080fa0"
+
+[[symbol]]
+layout = "jk75c"
+address = "0001430c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:000814c0"
+
+[[symbol]]
 layout = "jk78c"
 address = "00013fe0"
 former = ["annoying-bird/tbl/jk78c-00013fe0"]
@@ -209,6 +452,24 @@ at = "jk78c:0008272a"
 to = "7mfk:000642ec"
 count = 1
 value = 39
+
+[[symbol]]
+layout = "jl20a"
+address = "00012b32"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:00063ee2"
+
+[[symbol]]
+layout = "jl26b"
+address = "000149fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:0009951a"
 
 [[link]]
 type = "depends"

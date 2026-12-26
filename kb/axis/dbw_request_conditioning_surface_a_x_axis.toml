@@ -1,0 +1,310 @@
+summary = "Request Conditioning X-Axis ROM axis (16x uint16)."
+block = "torque_request/block"
+points = 16
+storage = "uint16"
+
+[[symbol]]
+layout = "1ba0a"
+address = "00015adc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:00074c0a"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00015b58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:0007546a"
+
+[[symbol]]
+layout = "1bu4a"
+address = "00014b96"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:000a76fa"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00015f96"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:00076e48"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00015faa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:000770ac"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00015faa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:000770ac"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00014c32"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:000abcca"
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000edb4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:000733a8"
+
+[[symbol]]
+layout = "1me3b"
+address = "00014812"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1me3b:000a7d9e"
+
+[[symbol]]
+layout = "1mh2a"
+address = "0001485e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:000a845e"
+
+[[symbol]]
+layout = "1my2a"
+address = "00014e66"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:000aab12"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00015540"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:000727d0"
+
+[[symbol]]
+layout = "1nd"
+address = "000149ce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:000a1dae"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000f3b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:00073ac8"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000edb4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:000738d0"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000f3b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:00073b74"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001481a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:000a81e6"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00014c32"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:000abcfa"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00014806"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:000a81ea"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00014cb6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:000b2732"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00014dd6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:000b243a"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00014e46"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000b4bae"
+
+[[symbol]]
+layout = "6ge0c"
+address = "0001519a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000b44a2"
+
+[[symbol]]
+layout = "6gg0c"
+address = "00015282"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:000b4d92"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00014dea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:000b275a"
+
+[[symbol]]
+layout = "7mfk"
+address = "000131e2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00070e6a"
+
+[[symbol]]
+layout = "ey00e"
+address = "000148aa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:000abe36"
+
+[[symbol]]
+layout = "jk00c"
+address = "00015574"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:00073112"
+
+[[symbol]]
+layout = "jk00d"
+address = "00015594"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:00073112"
+
+[[symbol]]
+layout = "jk71b"
+address = "000147fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:0008e8ca"
+
+[[symbol]]
+layout = "jk75c"
+address = "00014830"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:0008edea"
+
+[[symbol]]
+layout = "jk78c"
+address = "00014518"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk78c:0009008a"
+
+[[symbol]]
+layout = "jl20a"
+address = "000131e2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:00070a16"
+
+[[symbol]]
+layout = "jl26b"
+address = "00014f26"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:000ab686"

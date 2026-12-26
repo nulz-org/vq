@@ -16,6 +16,60 @@ to_raw = "x"
 emit = false
 
 [[symbol]]
+layout = "1ba0a"
+address = "000086c4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:0004b26e"
+
+[[symbol]]
+layout = "1bf0a"
+address = "000086ce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:0004b36e"
+
+[[symbol]]
+layout = "1bu4a"
+address = "000085f6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:0007243c"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000086ea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:0004c84a"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000086ea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:0004ca4a"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000086ea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:0004ca4a"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00008646"
 level = "code"
@@ -27,6 +81,15 @@ at = "1ek7a:00073ae4"
 to = "1me3b:000724fc"
 count = 1
 value = 280
+
+[[symbol]]
+layout = "1mb6a"
+address = "00008610"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:0004a144"
 
 [[symbol]]
 layout = "1me3b"
@@ -51,6 +114,33 @@ calibration-block order b < c < a. MOV.L 00072604 loads this table, as MOV.L \
 jk78c:00063726 loads 000085ae. Its 1 stock byte equals JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "000085f9"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:00072b88"
+
+[[symbol]]
+layout = "1my2a"
+address = "0000864b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:00073a3c"
+
+[[symbol]]
+layout = "1nb0a"
+address = "000086ba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:0004aace"
+
+[[symbol]]
 layout = "1nd"
 address = "000085f3"
 
@@ -71,6 +161,114 @@ b, a, the multiply order in which c and b are the MULU.W operands and a is \
 the MUL.L operand, and the calibration-block order b < c < a. MOV.L 0006e6fc \
 loads this table, as MOV.L jk78c:00063726 loads 000085ae. Its 1 stock byte \
 equals JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "00008610"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:0004a4ec"
+
+[[symbol]]
+layout = "1nh0c"
+address = "00008610"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:0004a4e4"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00008610"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:0004a598"
+
+[[symbol]]
+layout = "1nk6a"
+address = "000085fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:0007297c"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00008646"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:00073bf0"
+
+[[symbol]]
+layout = "1ww3b"
+address = "000085fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:00072960"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00008654"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:00079778"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00008653"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:00079490"
+
+[[symbol]]
+layout = "6gc0b"
+address = "0000865f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:00079604"
+
+[[symbol]]
+layout = "6ge0c"
+address = "0000866d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:0007a1c4"
+
+[[symbol]]
+layout = "6gg0c"
+address = "0000867c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:0007a6d4"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00008655"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:00079788"
 
 [[symbol]]
 layout = "7mfk"
@@ -99,6 +297,51 @@ path = "defs/analysis/ignition/JK08A.knock-detection.md"
 key = "Bounded post-acquisition knock metric"
 
 [[symbol]]
+layout = "ey00e"
+address = "00008639"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:00073fd8"
+
+[[symbol]]
+layout = "jk00c"
+address = "000086bb"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:0004aede"
+
+[[symbol]]
+layout = "jk00d"
+address = "000086bb"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:0004aee2"
+
+[[symbol]]
+layout = "jk71b"
+address = "000085a6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:000633d6"
+
+[[symbol]]
+layout = "jk75c"
+address = "000085a7"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:00063542"
+
+[[symbol]]
 layout = "jk78c"
 address = "000085ae"
 
@@ -109,6 +352,24 @@ at = "jk78c:00063716"
 to = "7mfk:00049e8a"
 count = 1
 value = 37
+
+[[symbol]]
+layout = "jl20a"
+address = "000086a7"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:00049e86"
+
+[[symbol]]
+layout = "jl26b"
+address = "0000864f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:00073adc"
 
 [[link]]
 type = "reader"

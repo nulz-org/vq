@@ -54,6 +54,60 @@ relies = "structure"
 supports = "scale"
 
 [[symbol]]
+layout = "1ba0a"
+address = "0001beac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:000783aa"
+
+[[symbol]]
+layout = "1bf0a"
+address = "0001bf48"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:00078c22"
+
+[[symbol]]
+layout = "1bu4a"
+address = "0001b63c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:000ac032"
+
+[[symbol]]
+layout = "1ca4a"
+address = "0001c4aa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:0007a612"
+
+[[symbol]]
+layout = "1cj0c"
+address = "0001c4be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:0007a876"
+
+[[symbol]]
+layout = "1cj1b"
+address = "0001c4be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:0007a876"
+
+[[symbol]]
 layout = "1ek7a"
 address = "0001bd26"
 level = "code"
@@ -67,6 +121,15 @@ count = 1
 value = 78
 
 [[symbol]]
+layout = "1mb6a"
+address = "00011daa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:00076332"
+
+[[symbol]]
 layout = "1me3b"
 address = "0001b2e8"
 level = "code"
@@ -78,6 +141,33 @@ supports = "identity"
 at = "1me3b:000ac96e"
 
 [[symbol]]
+layout = "1mh2a"
+address = "0001b39a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:000ad102"
+
+[[symbol]]
+layout = "1my2a"
+address = "0001be28"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:000af542"
+
+[[symbol]]
+layout = "1nb0a"
+address = "0001b8cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:00075eb6"
+
+[[symbol]]
 layout = "1nd"
 address = "0001b20e"
 level = "code"
@@ -87,6 +177,114 @@ former = ["lavender-agouti/axis/1nd-0001b20e"]
 kind = "l0"
 supports = "identity"
 at = "1nd:000a63b6"
+
+[[symbol]]
+layout = "1nf2d"
+address = "000123ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:00076a52"
+
+[[symbol]]
+layout = "1nh0c"
+address = "00011daa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:0007685a"
+
+[[symbol]]
+layout = "1nh0d"
+address = "000123ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:00076afe"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001b2fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:000acb16"
+
+[[symbol]]
+layout = "1pn5a"
+address = "0001bd30"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:000b08d6"
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001b2e6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:000acb46"
+
+[[symbol]]
+layout = "3wj0c"
+address = "0001c3fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:000b758e"
+
+[[symbol]]
+layout = "6ga0b"
+address = "0001c562"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:000b72a6"
+
+[[symbol]]
+layout = "6gc0b"
+address = "0001c616"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000b9a26"
+
+[[symbol]]
+layout = "6ge0c"
+address = "0001cbd8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000b914c"
+
+[[symbol]]
+layout = "6gg0c"
+address = "0001cea6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:000b9a40"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001c576"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:000b75b6"
 
 [[symbol]]
 layout = "7mfk"
@@ -143,6 +341,51 @@ supports = "scale"
 value = "800*727/800=727"
 
 [[symbol]]
+layout = "ey00e"
+address = "0001b858"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:000b0a0a"
+
+[[symbol]]
+layout = "jk00c"
+address = "0001b904"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:00076802"
+
+[[symbol]]
+layout = "jk00d"
+address = "0001b926"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:00076802"
+
+[[symbol]]
+layout = "jk71b"
+address = "0001adbe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:00091ba0"
+
+[[symbol]]
+layout = "jk75c"
+address = "0001ae12"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:000921e0"
+
+[[symbol]]
 layout = "jk78c"
 address = "0001abba"
 level = "code"
@@ -152,6 +395,24 @@ former = ["blazing-grouse/axis/jk78c-0001abba"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:00093574"
+
+[[symbol]]
+layout = "jl20a"
+address = "00018916"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:00073c12"
+
+[[symbol]]
+layout = "jl26b"
+address = "0001bf18"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:000b026e"
 
 [[link]]
 type = "depends"

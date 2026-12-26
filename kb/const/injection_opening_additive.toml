@@ -4,6 +4,60 @@ width = 8
 storage = "uint8"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00008ccf"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:000590d0"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00008cda"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:000592d8"
+
+[[symbol]]
+layout = "1bu4a"
+address = "00008b60"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:0008454c"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00008d1c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:0005a83c"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00008d20"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:0005aa48"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00008d1f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:0005aa48"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00008bf8"
 level = "code"
@@ -19,6 +73,15 @@ uint8[00008bf8]=0x41 (matching jk78c:00008a4e) at 1ek7a:00085ea8, adds it \
 after the signed >>7 shift, and clamps [0, 0xffff] into fffe9424."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "00008b4e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:00056f2e"
+
+[[symbol]]
 layout = "1me3b"
 address = "00008b79"
 level = "code"
@@ -32,6 +95,33 @@ note = """
 Sole reader fuel_output_override_word/fn (1me3b:00084a38) loads \
 uint8[00008b79]=0x41 (matching jk78c:00008a4e) at 1me3b:00084a5c, adds it \
 after the signed >>7 shift, and clamps [0, 0xffff] into fffe941a."""
+
+[[symbol]]
+layout = "1mh2a"
+address = "00008b80"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:00085028"
+
+[[symbol]]
+layout = "1my2a"
+address = "00008c03"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:000861c8"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00008cb5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:00058668"
 
 [[symbol]]
 layout = "1nd"
@@ -50,6 +140,15 @@ signed arithmetic >>7 of the slope product, identical to \
 7mfk:00056fde/00056fe8."""
 
 [[symbol]]
+layout = "1nf2d"
+address = "00008b4e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:000574c6"
+
+[[symbol]]
 layout = "1nh0c"
 address = "00008b4e"
 level = "code"
@@ -65,6 +164,96 @@ Stock uint8 byte 0x46 (70), byte-identical to 7mfk:00008c9e. Loaded at \
 fuel_output_override_word/fn (1nh0c:000572b4) and added after \
 arithmetic_right_shift_7/fn (1nh0c:00022304) before [0, 0xffff] clamp into \
 0xffff243c."""
+
+[[symbol]]
+layout = "1nh0d"
+address = "00008b4e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:00057572"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00008b85"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:00084d58"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00008bf8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:00085ea8"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00008b85"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:00084d3c"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00008c17"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:0008bc30"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00008c11"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:0008b958"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00008c38"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:0008be24"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00008c57"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:0008c438"
+
+[[symbol]]
+layout = "6gg0c"
+address = "00008c6a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:0008ca20"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00008c17"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:0008bc50"
 
 [[symbol]]
 layout = "7mfk"
@@ -101,6 +290,15 @@ path = "defs/analysis/fuel/JK08A.injection.md"
 key = "Connected injection calculation and raw scheduling"
 
 [[symbol]]
+layout = "ey00e"
+address = "00008be4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:00086ca8"
+
+[[symbol]]
 layout = "jk00c"
 address = "00008ccd"
 level = "code"
@@ -133,6 +331,24 @@ added after arithmetic right shift 7 (00022584) before [0, 0xffff] clamp \
 into ffff24be."""
 
 [[symbol]]
+layout = "jk71b"
+address = "00008a42"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:0007200c"
+
+[[symbol]]
+layout = "jk75c"
+address = "00008a46"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:0007251c"
+
+[[symbol]]
 layout = "jk78c"
 address = "00008a4e"
 level = "code"
@@ -147,6 +363,24 @@ Sole reader bound fuel_output_override_word/fn (jk78c:00073714, 76B), \
 instruction-for-instruction identical to 7mfk:00056fc0. Loads \
 ROM8[00008a4e]=0x41 at jk78c:00073732 and adds it after \
 arithmetic_right_shift_7/fn before clamping to [0, 0xffff] into ffff238e."""
+
+[[symbol]]
+layout = "jl20a"
+address = "00008c9e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:00056f24"
+
+[[symbol]]
+layout = "jl26b"
+address = "00008c16"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:00086764"
 
 [[link]]
 type = "reader"

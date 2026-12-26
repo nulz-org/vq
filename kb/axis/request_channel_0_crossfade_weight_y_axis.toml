@@ -1,6 +1,60 @@
 block = "torque_request/block"
 
 [[symbol]]
+layout = "1ba0a"
+address = "0001694e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:0007efdc"
+
+[[symbol]]
+layout = "1bf0a"
+address = "000169ca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:0007f956"
+
+[[symbol]]
+layout = "1bu4a"
+address = "00015b6a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:000b7904"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00016e30"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:00081708"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00016e44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:0008196c"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00016e44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:0008196c"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00015f06"
 level = "code"
@@ -14,6 +68,15 @@ count = 1
 value = 144
 
 [[symbol]]
+layout = "1mb6a"
+address = "0000f4fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:0007dcd2"
+
+[[symbol]]
 layout = "1me3b"
 address = "000157c6"
 level = "code"
@@ -25,6 +88,33 @@ supports = "identity"
 at = "1me3b:000b85e2"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00015812"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:000b91d2"
+
+[[symbol]]
+layout = "1my2a"
+address = "00015fda"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:000bb802"
+
+[[symbol]]
+layout = "1nb0a"
+address = "000163b2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:0007cadc"
+
+[[symbol]]
 layout = "1nd"
 address = "00015952"
 level = "code"
@@ -34,6 +124,114 @@ former = ["busy-grouse/axis/1nd-00015952"]
 kind = "l0"
 supports = "identity"
 at = "1nd:000b0d6c"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000fb00"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:00049d10"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000f4fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:0007e1fa"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000fb00"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:00049dbc"
+
+[[symbol]]
+layout = "1nk6a"
+address = "000157ce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:000b83c8"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00015f06"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:000bcc3e"
+
+[[symbol]]
+layout = "1ww3b"
+address = "000157ba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:000b8418"
+
+[[symbol]]
+layout = "3wj0c"
+address = "000160ca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:000c3c20"
+
+[[symbol]]
+layout = "6ga0b"
+address = "0001621a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:000c3c74"
+
+[[symbol]]
+layout = "6gc0b"
+address = "000162ca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000c64ec"
+
+[[symbol]]
+layout = "6ge0c"
+address = "0001670e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000c552c"
+
+[[symbol]]
+layout = "6gg0c"
+address = "000168b6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:000c5e38"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001622e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:000c3fbc"
 
 [[symbol]]
 layout = "7mfk"
@@ -51,6 +249,51 @@ supports = "identity"
 at = "7mfk:0007a5c0"
 
 [[symbol]]
+layout = "ey00e"
+address = "00015afe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:000bccce"
+
+[[symbol]]
+layout = "jk00c"
+address = "000163e6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:0007d45c"
+
+[[symbol]]
+layout = "jk00d"
+address = "00016406"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:0007d45c"
+
+[[symbol]]
+layout = "jk71b"
+address = "000156f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:000988a4"
+
+[[symbol]]
+layout = "jk75c"
+address = "00015724"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:00098f14"
+
+[[symbol]]
 layout = "jk78c"
 address = "0001542c"
 level = "code"
@@ -60,3 +303,21 @@ former = ["warping-oxpecker/axis/jk78c-0001542c"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:0009a2ec"
+
+[[symbol]]
+layout = "jl20a"
+address = "00013fd4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:0007a16c"
+
+[[symbol]]
+layout = "jl26b"
+address = "000160aa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:000bc7ae"

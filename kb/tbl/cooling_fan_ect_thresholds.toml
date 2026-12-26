@@ -1,0 +1,316 @@
+summary = """
+Cooling Fan - Coolant Temperature Thresholds (Cooling Fan / Thresholds, 3x1 \
+uint8)."""
+role = "table"
+block = "aux_outputs/block"
+cols = 3
+storage = "uint8"
+
+[editor]
+emit = false
+
+[[symbol]]
+layout = "1ba0a"
+address = "00008d3d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:00049eaa"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00008d48"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:00049faa"
+
+[[symbol]]
+layout = "1bu4a"
+address = "00008bb7"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:00071144"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00008d8c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:0004b48e"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00008d90"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:0004b68e"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00008d8f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:0004b68e"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00008c4c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:00072ebc"
+
+[[symbol]]
+layout = "1mb6a"
+address = "00008ba6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:0004900e"
+
+[[symbol]]
+layout = "1me3b"
+address = "00008bd0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1me3b:000718d8"
+
+[[symbol]]
+layout = "1mh2a"
+address = "00008bd7"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:00071e58"
+
+[[symbol]]
+layout = "1my2a"
+address = "00008c5a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:00072d0c"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00008d21"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:00049726"
+
+[[symbol]]
+layout = "1nd"
+address = "00008b7f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:0006d4b8"
+
+[[symbol]]
+layout = "1nf2d"
+address = "00008ba6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:000493b6"
+
+[[symbol]]
+layout = "1nh0c"
+address = "00008ba6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:000493ae"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00008ba6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:00049462"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00008bdc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:00071c50"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00008c4c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:00072ec0"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00008bdc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:00071c34"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00008c6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:0007897e"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00008c66"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:00078760"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00008c8d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000788d4"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00008cac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000793ca"
+
+[[symbol]]
+layout = "6gg0c"
+address = "00008cbf"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:000798da"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00008c6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:0007898e"
+
+[[symbol]]
+layout = "7mfk"
+address = "00008d06"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00048aca"
+
+[[symbol]]
+layout = "ey00e"
+address = "00008c39"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:000732a8"
+
+[[symbol]]
+layout = "jk00c"
+address = "00008d39"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:00049b36"
+
+[[symbol]]
+layout = "jk00d"
+address = "00008d3b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:00049b3a"
+
+[[symbol]]
+layout = "jk71b"
+address = "00008a98"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:00061aea"
+
+[[symbol]]
+layout = "jk75c"
+address = "00008a9c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:00061c56"
+
+[[symbol]]
+layout = "jk78c"
+address = "00008aa4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk78c:00061e86"
+
+[[symbol]]
+layout = "jl20a"
+address = "00008d06"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:00048ab6"
+
+[[symbol]]
+layout = "jl26b"
+address = "00008c6e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:00072dac"

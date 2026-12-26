@@ -53,6 +53,60 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00017dca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:0007effe"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00017e56"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:0007f97a"
+
+[[symbol]]
+layout = "1ca4a"
+address = "0001831c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:0008172c"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00018330"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:00081990"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00018330"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:00081990"
+
+[[symbol]]
+layout = "1nb0a"
+address = "0001782e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:0007cafe"
+
+[[symbol]]
 layout = "1nd"
 address = "00016be2"
 
@@ -139,6 +193,42 @@ to = "explicit_word_axis_interp_search_core/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
+layout = "jk00c"
+address = "00017862"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:0007d47e"
+
+[[symbol]]
+layout = "jk00d"
+address = "00017882"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:0007d47e"
+
+[[symbol]]
+layout = "jk71b"
+address = "00016808"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:000988d0"
+
+[[symbol]]
+layout = "jk75c"
+address = "0001684c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:00098f40"
+
+[[symbol]]
 layout = "jk78c"
 address = "000165c4"
 former = ["tall-panther/tbl/jk78c-000165c4"]
@@ -158,6 +248,15 @@ Reader 0009a2be reads 16x1 uint16 at 000165c4. The reviewed operational role \
 is request_channel_0_endpoint_a_bit_set. The reviewed operand and arithmetic \
 role correspond to 00015360 of canonical reader 0007a592. Canonical \
 physical-conversion confidence is retained."""
+
+[[symbol]]
+layout = "jl20a"
+address = "00015360"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:0007a198"
 
 [[status]]
 layout = "1me3b"

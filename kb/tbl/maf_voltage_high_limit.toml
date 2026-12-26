@@ -1,0 +1,316 @@
+summary = """
+MAF Sensor Diagnostics - High Voltage Limit (P0103/P010D) (Sensors / \
+Transfer Curves & Limits, 1x1 uint16)."""
+role = "table"
+block = "maf_monitors/block"
+cols = 1
+storage = "uint16"
+
+[editor]
+emit = false
+
+[[symbol]]
+layout = "1ba0a"
+address = "00008fec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:00086f8e"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00008ffe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:00087928"
+
+[[symbol]]
+layout = "1bu4a"
+address = "00008e38"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:000c7e24"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00009074"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:00089f0a"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00009078"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:0008a16e"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00009078"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:0008a16e"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00008ede"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:000ce946"
+
+[[symbol]]
+layout = "1mb6a"
+address = "00008e0e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:000889b6"
+
+[[symbol]]
+layout = "1me3b"
+address = "00008e42"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1me3b:000c9798"
+
+[[symbol]]
+layout = "1mh2a"
+address = "00008e5e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:000ca1a2"
+
+[[symbol]]
+layout = "1my2a"
+address = "00008f06"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:000cd882"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00008fc6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:00084a68"
+
+[[symbol]]
+layout = "1nd"
+address = "00008df4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:000bfc7c"
+
+[[symbol]]
+layout = "1nf2d"
+address = "00008e10"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:000890ce"
+
+[[symbol]]
+layout = "1nh0c"
+address = "00008e0e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:00088ede"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00008e10"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:0008917a"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00008e4e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:000c957c"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00008ede"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:000ce946"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00008e4e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:000c95d0"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00008f06"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:000d62d2"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00008f00"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:000d6756"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00008f2a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000d9752"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00008f66"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000d8e7c"
+
+[[symbol]]
+layout = "6gg0c"
+address = "00008fba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:000d9894"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00008f06"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:000d6a96"
+
+[[symbol]]
+layout = "7mfk"
+address = "00008f8e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0008104e"
+
+[[symbol]]
+layout = "ey00e"
+address = "00008ec6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:000cea54"
+
+[[symbol]]
+layout = "jk00c"
+address = "00008fe0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:0008557a"
+
+[[symbol]]
+layout = "jk00d"
+address = "00008fee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:0008557a"
+
+[[symbol]]
+layout = "jk71b"
+address = "00008cc0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:000a12da"
+
+[[symbol]]
+layout = "jk75c"
+address = "00008cc6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:000a1b42"
+
+[[symbol]]
+layout = "jk78c"
+address = "00008cd0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk78c:000a2f04"
+
+[[symbol]]
+layout = "jl20a"
+address = "00008f8e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:00080bfa"
+
+[[symbol]]
+layout = "jl26b"
+address = "00008f1e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:000ce856"

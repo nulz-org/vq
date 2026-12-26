@@ -24,6 +24,231 @@ notes = [0]
 scale = [1]
 
 [[symbol]]
+layout = "1ba0a"
+address = "0001435c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:00089252"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00014388"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:00089c24"
+
+[[symbol]]
+layout = "1bu4a"
+address = "00013774"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:000c9ca4"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00014786"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:0008c27c"
+
+[[symbol]]
+layout = "1cj0c"
+address = "0001478a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:0008c4e0"
+
+[[symbol]]
+layout = "1cj1b"
+address = "0001478a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:0008c4e0"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00013890"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:000d0cee"
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000dac4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:000898f8"
+
+[[symbol]]
+layout = "1me3b"
+address = "00013428"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1me3b:000cb55a"
+
+[[symbol]]
+layout = "1mh2a"
+address = "00013474"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:000cc312"
+
+[[symbol]]
+layout = "1my2a"
+address = "00013a1c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:000cfa38"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00013e10"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:00086d56"
+
+[[symbol]]
+layout = "1nd"
+address = "000136e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:000c2264"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000e0c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:0008a010"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000dac4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:00089e20"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000e0c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:0008a0bc"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00013448"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:000cb362"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00013890"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:000d0cee"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00013434"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:000cb3b6"
+
+[[symbol]]
+layout = "3wj0c"
+address = "0001388c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:000d865c"
+
+[[symbol]]
+layout = "6ga0b"
+address = "000139ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:000d8b0e"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00013a00"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000dbb1a"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00013d10"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000db124"
+
+[[symbol]]
+layout = "6gg0c"
+address = "00013db8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:000dbb2c"
+
+[[symbol]]
+layout = "6wa0b"
+address = "000139c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:000d8e3e"
+
+[[symbol]]
 layout = "7mfk"
 address = "00011b8b"
 former = ["placid-poodle/axis/7mfk-00011b8b"]
@@ -37,6 +262,51 @@ at = "7mfk:000832b6"
 kind = "registry"
 supports = "scale"
 value = "CID=1208H_B/FUEL SCHDL|mSec|x/2048"
+
+[[symbol]]
+layout = "ey00e"
+address = "00013550"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:000d0cba"
+
+[[symbol]]
+layout = "jk00c"
+address = "00013e30"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:00087842"
+
+[[symbol]]
+layout = "jk00d"
+address = "00013e40"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:00087842"
+
+[[symbol]]
+layout = "jk71b"
+address = "0001369a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:000a33e8"
+
+[[symbol]]
+layout = "jk75c"
+address = "000136a6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:000a3c50"
 
 [[symbol]]
 layout = "jk78c"
@@ -55,3 +325,21 @@ diagnostic dispatchers 0009c284 and 0007bfc4 call them at the same position, \
 and their table loads align one to one in order, wrapper and geometry. MOV.L \
 000a4fba loads this datum for black-cheetah, as 7mfk MOV.L 000832a8 loads \
 00011b8b."""
+
+[[symbol]]
+layout = "jl20a"
+address = "00011b8b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:00082e54"
+
+[[symbol]]
+layout = "jl26b"
+address = "00013ad4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:000d0a1a"

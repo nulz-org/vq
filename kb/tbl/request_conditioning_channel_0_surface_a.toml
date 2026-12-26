@@ -96,6 +96,60 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "0001238e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:00074c04"
+
+[[symbol]]
+layout = "1bf0a"
+address = "000123ba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:00075464"
+
+[[symbol]]
+layout = "1bu4a"
+address = "000118c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:000a76fe"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000127ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:00076e42"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000127b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:000770a6"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000127b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:000770a6"
+
+[[symbol]]
 layout = "1ek7a"
 address = "000119e4"
 level = "code"
@@ -107,6 +161,15 @@ at = "1ek7a:000abcb0"
 to = "1me3b:000a7d84"
 count = 1
 value = 89
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000cb18"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:000733ac"
 
 [[symbol]]
 layout = "1me3b"
@@ -126,6 +189,33 @@ jk78c:00090096 (elegant-dragon). The two helpers carry separate meanings and \
 pair by call position. Its 512 stock bytes differ from JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "000115c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:000a8462"
+
+[[symbol]]
+layout = "1my2a"
+address = "00011b80"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:000aab16"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00012272"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:000727ca"
+
+[[symbol]]
 layout = "1nd"
 address = "00011a48"
 
@@ -141,6 +231,114 @@ argument register. MOV.L 000a1db2 loads this table for the call at 000a1dba \
 (elegant-dragon), as MOV.L jk78c:00090084 loads 000116ce for the call at \
 jk78c:00090096 (elegant-dragon). Its 512 stock bytes equal JK78C on 1ND3B \
 and differ on 1ND0A."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000d11c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:00073acc"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000cb18"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:000738d4"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000d11c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:00073b78"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001159c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:000a81ea"
+
+[[symbol]]
+layout = "1pn5a"
+address = "000119e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:000abcfe"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00011588"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:000a81ee"
+
+[[symbol]]
+layout = "3wj0c"
+address = "000119d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:000b2736"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00011af8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:000b243e"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00011b3c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000b4bb2"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00011e4c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000b44a6"
+
+[[symbol]]
+layout = "6gg0c"
+address = "00011ef4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:000b4d96"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00011b0c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:000b275e"
 
 [[symbol]]
 layout = "7mfk"
@@ -229,6 +427,51 @@ to = "explicit_word_axis_interp_search_core/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
+layout = "ey00e"
+address = "000116a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:000abe3a"
+
+[[symbol]]
+layout = "jk00c"
+address = "00012292"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:0007310c"
+
+[[symbol]]
+layout = "jk00d"
+address = "000122a2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:0007310c"
+
+[[symbol]]
+layout = "jk71b"
+address = "00011a1e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:0008e8c4"
+
+[[symbol]]
+layout = "jk75c"
+address = "00011a2a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:0008ede4"
+
+[[symbol]]
 layout = "jk78c"
 address = "000116ce"
 former = ["hysterical-lemur/tbl/jk78c-000116ce"]
@@ -248,6 +491,24 @@ Reader 0009006c reads 16x16 uint16 at 000116ce. The reviewed operational \
 role is request_conditioning_channel_0_surface_a. The reviewed operand and \
 arithmetic role correspond to 0001050e of canonical reader 00070e4c. \
 Canonical physical-conversion confidence is retained."""
+
+[[symbol]]
+layout = "jl20a"
+address = "0001050e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:00070a10"
+
+[[symbol]]
+layout = "jl26b"
+address = "00011c28"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:000ab68a"
 
 [[link]]
 type = "depends"

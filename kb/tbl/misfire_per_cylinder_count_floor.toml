@@ -1,0 +1,298 @@
+summary = """
+Misfire Monitor - Per-Cylinder Count Threshold (Diagnostics / Misfire, 1x1 \
+uint8)."""
+role = "table"
+block = "misfire/block"
+cols = 1
+storage = "uint8"
+
+[editor]
+emit = false
+
+[[symbol]]
+layout = "1ba0a"
+address = "00008891"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:00089d52"
+
+[[symbol]]
+layout = "1bf0a"
+address = "0000889b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:0008a72e"
+
+[[symbol]]
+layout = "1bu4a"
+address = "000087b9"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:000cae0e"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000088c2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:0008d1f6"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000088c2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:0008d45a"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000088c2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:0008d45a"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00008825"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:000d1f2e"
+
+[[symbol]]
+layout = "1mb6a"
+address = "000087a6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:0008a930"
+
+[[symbol]]
+layout = "1me3b"
+address = "000087bd"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1me3b:000cc78e"
+
+[[symbol]]
+layout = "1mh2a"
+address = "000087bf"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:000cd51e"
+
+[[symbol]]
+layout = "1my2a"
+address = "00008825"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:000d0964"
+
+[[symbol]]
+layout = "1nb0a"
+address = "0000887e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:00087850"
+
+[[symbol]]
+layout = "1nd"
+address = "000087a7"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:000c33ee"
+
+[[symbol]]
+layout = "1nf2d"
+address = "000087a6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:0008b048"
+
+[[symbol]]
+layout = "1nh0c"
+address = "000087a6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:0008ae58"
+
+[[symbol]]
+layout = "1nh0d"
+address = "000087a6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:0008b0f4"
+
+[[symbol]]
+layout = "1nk6a"
+address = "000087c3"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:000cc57e"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00008825"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:000d1f2e"
+
+[[symbol]]
+layout = "1ww3b"
+address = "000087c3"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:000cc5ce"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00008837"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:000d99a8"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00008835"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:000d9d2a"
+
+[[symbol]]
+layout = "6gc0b"
+address = "0000884a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000dcd4e"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00008838"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:000da052"
+
+[[symbol]]
+layout = "7mfk"
+address = "00008862"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00083d76"
+
+[[symbol]]
+layout = "ey00e"
+address = "00008815"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:000d1ed2"
+
+[[symbol]]
+layout = "jk00c"
+address = "00008880"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:0008833c"
+
+[[symbol]]
+layout = "jk00d"
+address = "00008881"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:0008833c"
+
+[[symbol]]
+layout = "jk71b"
+address = "00008730"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:000a3f06"
+
+[[symbol]]
+layout = "jk75c"
+address = "00008731"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:000a476a"
+
+[[symbol]]
+layout = "jk78c"
+address = "00008737"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk78c:000a5af4"
+
+[[symbol]]
+layout = "jl20a"
+address = "00008862"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:00083922"
+
+[[symbol]]
+layout = "jl26b"
+address = "00008834"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:000d1948"

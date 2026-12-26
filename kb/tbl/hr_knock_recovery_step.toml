@@ -1,0 +1,136 @@
+summary = """
+Knock Control - Recovery Step (Ignition Timing / Knock Control, 1x1 \
+uint16)."""
+role = "table"
+block = "knock/block"
+cols = 1
+storage = "uint16"
+
+[editor]
+emit = false
+
+[[symbol]]
+layout = "1ba0a"
+address = "00008ef6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:0004a8fc"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00008f04"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:0004a9fc"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00008f58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:0004bee4"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00008f5c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:0004c0e4"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00008f5c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:0004c0e4"
+
+[[symbol]]
+layout = "1mb6a"
+address = "00008d08"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:000498f6"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00008ed0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:0004a178"
+
+[[symbol]]
+layout = "1nf2d"
+address = "00008d0a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:00049c9e"
+
+[[symbol]]
+layout = "1nh0c"
+address = "00008d08"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:00049c96"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00008d0a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:00049d4a"
+
+[[symbol]]
+layout = "7mfk"
+address = "00008eaa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00049546"
+
+[[symbol]]
+layout = "jk00c"
+address = "00008eea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:0004a588"
+
+[[symbol]]
+layout = "jk00d"
+address = "00008ef8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:0004a58c"
+
+[[symbol]]
+layout = "jl20a"
+address = "00008eaa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:00049532"

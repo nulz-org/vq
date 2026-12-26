@@ -69,6 +69,60 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "0001499f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:000544d6"
+
+[[symbol]]
+layout = "1bf0a"
+address = "000149db"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:000545f4"
+
+[[symbol]]
+layout = "1bu4a"
+address = "00013d32"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:0007ebf6"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00014dfd"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:00055b04"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00014e11"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:00055d0c"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00014e11"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:00055d0c"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00013eb6"
 level = "code"
@@ -80,6 +134,15 @@ at = "1ek7a:000800a4"
 to = "1me3b:0007f02c"
 count = 1
 value = 195
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000dff6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:00052776"
 
 [[symbol]]
 layout = "1me3b"
@@ -99,6 +162,33 @@ call position where the delay-slot ADD #8 at jk78c:0006e932 forms 000137c8 \
 from base 000137c0 for call 1 of 5 at 0006e930 (idle_ignition_lookup)."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00013a52"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:0007f6b6"
+
+[[symbol]]
+layout = "1my2a"
+address = "00014052"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:000805ea"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00014433"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:00053a66"
+
+[[symbol]]
 layout = "1nd"
 address = "00013bfa"
 level = "code"
@@ -114,6 +204,114 @@ Target reader 0007a73a corresponds to JK78C reader 0006e8c6. MOV.L 0007a754 \
 loads this table for call 1 of 2 at 0007a758 (idle_ignition_lookup), the \
 call position where the delay-slot ADD #8 at jk78c:0006e932 forms 000137c8 \
 from base 000137c0 for call 1 of 5 at 0006e930 (idle_ignition_lookup)."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000e5fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:00052d0e"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000dff6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:00052b16"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000e5fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:00052dba"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00013a16"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:0007f38a"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00013eb6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:00080166"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00013a02"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:0007f36e"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00013ee9"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:00085e7a"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00014009"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:00085bb2"
+
+[[symbol]]
+layout = "6gc0b"
+address = "0001406d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000860a2"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00014391"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:0008688e"
+
+[[symbol]]
+layout = "6gg0c"
+address = "00014439"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:00086e3e"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001401d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:00085ea6"
 
 [[symbol]]
 layout = "7mfk"
@@ -238,6 +436,15 @@ to = "transient_fuel_term_coordinator/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
+layout = "ey00e"
+address = "00013b46"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:00080f3a"
+
+[[symbol]]
 layout = "jk00c"
 address = "00014463"
 former = ["rebel-toucan/tbl/jk00c-00014463"]
@@ -268,6 +475,24 @@ value = 0
 note = """
 unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
+
+[[symbol]]
+layout = "jk71b"
+address = "00013af0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:0006d208"
+
+[[symbol]]
+layout = "jk75c"
+address = "00013b14"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:0006d730"
 
 [[symbol]]
 layout = "jk78c"
@@ -305,6 +530,15 @@ value = {call = "00052846", pool = "000528f0", reader = "0005282a", words = 28, 
 note = """
 JL20A reader 0005282a loads 00012176 from pool 000528f0 at 00052842 (28 \
 masked words matching 7mfk:000528d6), calling 0002636c at 00052846"""
+
+[[symbol]]
+layout = "jl26b"
+address = "0001410a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:000809ea"
 
 [[link]]
 type = "reader"

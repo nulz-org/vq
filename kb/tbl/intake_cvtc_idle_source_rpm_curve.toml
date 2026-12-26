@@ -76,6 +76,69 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00014b1b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:000c5fcc"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00014b67"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:000c6aac"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00014f89"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:000ce900"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00014f9d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:000cebd0"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00014f9d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:000cebd0"
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000e136"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:000d1566"
+
+[[symbol]]
+layout = "1nb0a"
+address = "000145af"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:000c275a"
+
+[[symbol]]
 layout = "1nd"
 address = "00013d2a"
 level = "code"
@@ -90,6 +153,33 @@ kind = "l0"
 supports = "homology"
 at = "1nd:0010ebb8"
 to = "jk78c:000138f8"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000e73a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:000d1c8e"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000e136"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:000d1aaa"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000e73a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:000d1d52"
 
 [[symbol]]
 layout = "7mfk"

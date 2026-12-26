@@ -1,6 +1,60 @@
 block = "torque_request/block"
 
 [[symbol]]
+layout = "1ba0a"
+address = "0001793c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:0007ee50"
+
+[[symbol]]
+layout = "1bf0a"
+address = "000179b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:0007f7c8"
+
+[[symbol]]
+layout = "1bu4a"
+address = "00016b10"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:000ae876"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00017e7e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:00081580"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00017e92"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:000817e4"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00017e92"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:000817e4"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00016fc4"
 level = "code"
@@ -15,6 +69,15 @@ MOV.L at 1ek7a:000bce76 loads 00016fc4 inside \
 torque_request_raw_channel1_endpoint_blend/fn (1ek7a:000bcba8) as 16-point \
 uint16 x-axis of request_channel_0_trim_q15/tbl (1ek7a:0001671c); monotonic \
 16-point RPM/torque grid matching 1nd:00016768 and 1ek7a:0001c416."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "00010192"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:00078ac6"
 
 [[symbol]]
 layout = "1me3b"
@@ -33,6 +96,33 @@ uint16 x-axis of request_channel_0_trim_q15/tbl (1me3b:00015fe4); all 32 \
 stock bytes are byte-identical to 1nd:00016768."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00016808"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:000afc92"
+
+[[symbol]]
+layout = "1my2a"
+address = "00017060"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:000b2144"
+
+[[symbol]]
+layout = "1nb0a"
+address = "000173a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:0007c950"
+
+[[symbol]]
 layout = "1nd"
 address = "00016768"
 level = "code"
@@ -44,6 +134,114 @@ supports = "identity"
 at = "1nd:000a87b8"
 
 [[symbol]]
+layout = "1nf2d"
+address = "00010796"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:000791e6"
+
+[[symbol]]
+layout = "1nh0c"
+address = "00010192"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:00078fee"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00010796"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:00079292"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00016764"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:000af346"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00016fc4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:000b34d6"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00016750"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:000af376"
+
+[[symbol]]
+layout = "3wj0c"
+address = "000175bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:000ba2a6"
+
+[[symbol]]
+layout = "6ga0b"
+address = "0001771c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:000b9f24"
+
+[[symbol]]
+layout = "6gc0b"
+address = "000177cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000bc6ac"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00017d30"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000bbdb2"
+
+[[symbol]]
+layout = "6gg0c"
+address = "00017f98"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:000bc6a2"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00017730"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:000ba234"
+
+[[symbol]]
 layout = "7mfk"
 address = "00014f82"
 former = ["elastic-mayfly/axis/7mfk-00014f82"]
@@ -52,6 +250,15 @@ former = ["elastic-mayfly/axis/7mfk-00014f82"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0007a568"
+
+[[symbol]]
+layout = "ey00e"
+address = "00016b0c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:000b360c"
 
 [[symbol]]
 layout = "jk00c"
@@ -86,6 +293,24 @@ unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
 [[symbol]]
+layout = "jk71b"
+address = "000163ce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:00098846"
+
+[[symbol]]
+layout = "jk75c"
+address = "00016402"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:00098eb6"
+
+[[symbol]]
 layout = "jk78c"
 address = "0001616a"
 level = "code"
@@ -109,3 +334,12 @@ value = {call = "0007a22c", pool = "0007a38c", reader = "0007a13e", words = 160,
 note = """
 JL20A reader 0007a13e loads 00014f82 from pool 0007a38c at 0007a226 (160 \
 masked words matching 7mfk:0007a67a), calling 000264f4 at 0007a22c"""
+
+[[symbol]]
+layout = "jl26b"
+address = "00017150"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:000b2e68"

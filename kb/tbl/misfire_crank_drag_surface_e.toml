@@ -1,0 +1,111 @@
+summary = """
+Misfire Monitor - Crank Drag Threshold Surface E (Diagnostics / Misfire, \
+16x16 uint8)."""
+home = "1ek7a"
+role = "table"
+block = "misfire/block"
+cols = 16
+rows = 16
+storage = "uint8"
+
+[editor]
+emit = false
+
+[[symbol]]
+layout = "1ek7a"
+address = "0000bcbc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:000d0cf0"
+
+[[symbol]]
+layout = "1my2a"
+address = "0000bed8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:000cfa3a"
+
+[[symbol]]
+layout = "1pn5a"
+address = "0000bcbc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:000d0cf0"
+
+[[symbol]]
+layout = "3wj0c"
+address = "0000bd30"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:000d865e"
+
+[[symbol]]
+layout = "6ga0b"
+address = "0000bd50"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:000d8b10"
+
+[[symbol]]
+layout = "6gc0b"
+address = "0000bd94"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000dbb1c"
+
+[[symbol]]
+layout = "6ge0c"
+address = "0000bea4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000db126"
+
+[[symbol]]
+layout = "6gg0c"
+address = "0000bf4c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:000dbb2e"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0000bd64"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:000d8e40"
+
+[[symbol]]
+layout = "ey00e"
+address = "0000bc7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:000d0cbc"
+
+[[symbol]]
+layout = "jl26b"
+address = "0000bf80"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:000d0a1c"

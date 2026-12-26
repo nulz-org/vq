@@ -100,6 +100,60 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00015001"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:00043a9a"
+
+[[symbol]]
+layout = "1bf0a"
+address = "0001505d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:00043b5e"
+
+[[symbol]]
+layout = "1bu4a"
+address = "0001428c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:000693c0"
+
+[[symbol]]
+layout = "1ca4a"
+address = "0001547f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:00044fb6"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00015493"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:00044fc6"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00015493"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:00044fc6"
+
+[[symbol]]
 layout = "1ek7a"
 address = "000143e8"
 level = "code"
@@ -111,6 +165,15 @@ at = "1ek7a:0006d7f2"
 to = "1me3b:0006c502"
 count = 1
 value = 3
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000e56e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:00042fce"
 
 [[symbol]]
 layout = "1me3b"
@@ -131,6 +194,33 @@ for call 12 of 20 at 0005bb16 (dfco_lookup). Its 16 stock bytes differ from \
 JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00013fc4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:000699d4"
+
+[[symbol]]
+layout = "1my2a"
+address = "000145c4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:0006ab16"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00014a85"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:00043312"
+
+[[symbol]]
 layout = "1nd"
 address = "00014134"
 former = ["wakeful-cobra/tbl/1nd-00014134"]
@@ -147,6 +237,114 @@ tables keep their relative offsets. MOV.L 00064f04 loads this table for call \
 9 of 20 at 00064f06 (dfco_lookup), as MOV.L jk78c:0005bb14 loads 00013cb6 \
 for call 12 of 20 at 0005bb16 (dfco_lookup). Its 16 stock bytes equal JK78C \
 on 1ND3B and differ on 1ND0A."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000eb72"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:00043376"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000e56e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:0004336e"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000eb72"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:00043422"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00013f70"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:0006986c"
+
+[[symbol]]
+layout = "1pn5a"
+address = "000143e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:0006aa2c"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00013f5c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:00069850"
+
+[[symbol]]
+layout = "3wj0c"
+address = "0001442b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:0006fe00"
+
+[[symbol]]
+layout = "6ga0b"
+address = "0001454b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:0006fe04"
+
+[[symbol]]
+layout = "6gc0b"
+address = "000145b7"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:0006ff70"
+
+[[symbol]]
+layout = "6ge0c"
+address = "000148cb"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:00070c1a"
+
+[[symbol]]
+layout = "6gg0c"
+address = "00014973"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:0007112a"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001455f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:0006fe38"
 
 [[symbol]]
 layout = "7mfk"
@@ -375,6 +573,51 @@ supports = "scale"
 value = "Target Idle RPM Table RPM x*12.5"
 
 [[symbol]]
+layout = "ey00e"
+address = "00014078"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:0006b062"
+
+[[symbol]]
+layout = "jk00c"
+address = "00014ab5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:0004357e"
+
+[[symbol]]
+layout = "jk00d"
+address = "00014ad5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:0004357e"
+
+[[symbol]]
+layout = "jk71b"
+address = "00013fbe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:0005b798"
+
+[[symbol]]
+layout = "jk75c"
+address = "00013ff2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:0005b900"
+
+[[symbol]]
 layout = "jk78c"
 address = "00013cb6"
 former = ["sophisticated-ostrich/tbl/jk78c-00013cb6"]
@@ -387,6 +630,24 @@ Stock values differ from JK08A 0x12748."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:0005dcca"
+
+[[symbol]]
+layout = "jl20a"
+address = "00012748"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:00042784"
+
+[[symbol]]
+layout = "jl26b"
+address = "00014684"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:0006ab72"
 
 [[link]]
 type = "reader"

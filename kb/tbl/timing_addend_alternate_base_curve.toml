@@ -67,6 +67,60 @@ identity = [
 ]
 
 [[symbol]]
+layout = "1ba0a"
+address = "0001470b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:0004c570"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00014737"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:0004c670"
+
+[[symbol]]
+layout = "1bu4a"
+address = "00013aea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:00073350"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00014b49"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:0004db4c"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00014b5d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:0004dd4c"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00014b5d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:0004dd4c"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00013c4e"
 level = "code"
@@ -78,6 +132,15 @@ at = "1ek7a:00074b58"
 to = "1me3b:00073520"
 count = 1
 value = 7
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000ddce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:0004b33a"
 
 [[symbol]]
 layout = "1me3b"
@@ -103,6 +166,33 @@ jk78c:0006488c loads 00013618, which reaches the call at jk78c:0006488e \
 (helper 00028198) in r4. Its 8 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "000137ea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:00073a9c"
+
+[[symbol]]
+layout = "1my2a"
+address = "00013dea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:00074950"
+
+[[symbol]]
+layout = "1nb0a"
+address = "000141bf"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:0004bd88"
+
+[[symbol]]
 layout = "1nd"
 address = "000139ea"
 former = ["hopping-ant/tbl/1nd-000139ea"]
@@ -124,6 +214,114 @@ base curve of the three-curve branch. MOV.L 0006f666 loads this table, which \
 reaches the call at 0006f66e (helper 000287b4) in r4, as MOV.L \
 jk78c:0006488c loads 00013618, which reaches the call at jk78c:0006488e \
 (helper 00028198) in r4. Its 8 stock bytes equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000e3d2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:0004b6e2"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000ddce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:0004b6da"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000e3d2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:0004b78e"
+
+[[symbol]]
+layout = "1nk6a"
+address = "000137be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:00073890"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00013c4e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:00074b54"
+
+[[symbol]]
+layout = "1ww3b"
+address = "000137aa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:00073874"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00013c71"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:0007a6dc"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00013d91"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:0007a3f4"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00013df5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:0007a568"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00014119"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:0007b0d8"
+
+[[symbol]]
+layout = "6gg0c"
+address = "000141c1"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:0007b5e8"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00013da5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:0007a6ec"
 
 [[symbol]]
 layout = "7mfk"
@@ -290,6 +488,51 @@ value = {named = ["00011f12"], span = 1}
 key = "linked"
 
 [[symbol]]
+layout = "ey00e"
+address = "000138de"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:00074f3c"
+
+[[symbol]]
+layout = "jk00c"
+address = "000141ef"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:0004c192"
+
+[[symbol]]
+layout = "jk00d"
+address = "000141ff"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:0004c196"
+
+[[symbol]]
+layout = "jk71b"
+address = "00013940"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:000643e0"
+
+[[symbol]]
+layout = "jk75c"
+address = "00013964"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:000646b0"
+
+[[symbol]]
 layout = "jk78c"
 address = "00013618"
 former = ["agile-salmon/tbl/jk78c-00013618"]
@@ -303,3 +546,21 @@ note = """
 The JK78C reader FUN_000644D0 is the masked-match homolog of the JK08A \
 reader FUN_0004AFDC; both load their table operands in the same order, and \
 this load takes the operand in the place of 0x00011F12."""
+
+[[symbol]]
+layout = "jl20a"
+address = "00011f12"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:0004b146"
+
+[[symbol]]
+layout = "jl26b"
+address = "00013ea2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:00074a40"

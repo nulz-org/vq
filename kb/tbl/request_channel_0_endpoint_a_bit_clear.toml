@@ -55,6 +55,60 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00017184"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:0007f030"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00017200"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:0007f9b0"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000176a6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:00081762"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000176ba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:000819c6"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000176ba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:000819c6"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00016be8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:0007cb30"
+
+[[symbol]]
 layout = "1nd"
 address = "000160e0"
 
@@ -141,6 +195,42 @@ to = "explicit_word_axis_interp_search_core/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
+layout = "jk00c"
+address = "00016c1c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:0007d4b0"
+
+[[symbol]]
+layout = "jk00d"
+address = "00016c3c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:0007d4b0"
+
+[[symbol]]
+layout = "jk71b"
+address = "00015d96"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:0009895a"
+
+[[symbol]]
+layout = "jk75c"
+address = "00015dca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:00098fca"
+
+[[symbol]]
 layout = "jk78c"
 address = "00015af2"
 former = ["ultra-lobster/tbl/jk78c-00015af2"]
@@ -160,6 +250,15 @@ Reader 0009a2be reads 16x1 uint16 at 00015af2. The reviewed operational role \
 is request_channel_0_endpoint_a_bit_clear. The reviewed operand and \
 arithmetic role correspond to 0001480a of canonical reader 0007a592. \
 Canonical physical-conversion confidence is retained."""
+
+[[symbol]]
+layout = "jl20a"
+address = "0001480a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:0007a222"
 
 [[status]]
 layout = "1me3b"

@@ -80,6 +80,60 @@ relies = "structure"
 supports = "scale"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00015443"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:000672f0"
+
+[[symbol]]
+layout = "1bf0a"
+address = "0001549f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:00067b34"
+
+[[symbol]]
+layout = "1bu4a"
+address = "0001462e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:00095b42"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000158c1"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:000690f0"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000158d5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:00069348"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000158d5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:00069348"
+
+[[symbol]]
 layout = "1ek7a"
 address = "0001478a"
 level = "code"
@@ -91,6 +145,15 @@ at = "1ek7a:00099b44"
 to = "1me3b:00096120"
 count = 1
 value = 57
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000e8cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:000650f8"
 
 [[symbol]]
 layout = "1me3b"
@@ -116,6 +179,33 @@ jk78c:00082758 loads 00014008, which reaches the call at jk78c:00082782 \
 (helper 0002829c) in r4. Its 8 stock bytes differ from JK78C in 8 bytes."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00014366"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:0009678e"
+
+[[symbol]]
+layout = "1my2a"
+address = "00014966"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:00098f10"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00014ec7"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:00065cc8"
+
+[[symbol]]
 layout = "1nd"
 address = "000144a6"
 
@@ -138,6 +228,114 @@ reaches the call at 000905c8 (helper 000288b8) in r4, as MOV.L \
 jk78c:00082758 loads 00014008, which reaches the call at jk78c:00082782 \
 (helper 0002829c) in r4. Its 8 stock bytes differ from JK78C in 8 bytes on \
 1ND0A and equal JK78C on 1ND3B."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000eed0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:00065690"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000e8cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:00065498"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000eed0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:0006573c"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00014322"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:000963f2"
+
+[[symbol]]
+layout = "1pn5a"
+address = "0001478a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:00099baa"
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001430e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:000963c2"
+
+[[symbol]]
+layout = "3wj0c"
+address = "000147dd"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:000a014c"
+
+[[symbol]]
+layout = "6ga0b"
+address = "000148fd"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:0009fe86"
+
+[[symbol]]
+layout = "6gc0b"
+address = "0001496d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000a25aa"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00014c81"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000a23c6"
+
+[[symbol]]
+layout = "6gg0c"
+address = "00014d29"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:000a2cd2"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00014911"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:000a0182"
 
 [[symbol]]
 layout = "7mfk"
@@ -219,6 +417,51 @@ to = "explicit_axis_second_pass_fraction/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
+layout = "ey00e"
+address = "00014402"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:00099cf6"
+
+[[symbol]]
+layout = "jk00c"
+address = "00014ef7"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:000665b8"
+
+[[symbol]]
+layout = "jk00d"
+address = "00014f17"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:000665b8"
+
+[[symbol]]
+layout = "jk71b"
+address = "00014300"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:00080f84"
+
+[[symbol]]
+layout = "jk75c"
+address = "00014334"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:000814a4"
+
+[[symbol]]
 layout = "jk78c"
 address = "00014008"
 former = ["radical-mushroom/tbl/jk78c-00014008"]
@@ -230,6 +473,24 @@ at = "jk78c:0008272a"
 to = "7mfk:000642ec"
 count = 1
 value = 39
+
+[[symbol]]
+layout = "jl20a"
+address = "00012b5a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:00063ec6"
+
+[[symbol]]
+layout = "jl26b"
+address = "00014a26"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:0009952e"
 
 [[link]]
 type = "depends"

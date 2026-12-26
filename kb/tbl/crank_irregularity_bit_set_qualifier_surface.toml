@@ -56,6 +56,231 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "0000bb7a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:00089292"
+
+[[symbol]]
+layout = "1bf0a"
+address = "0000bba6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:00089c64"
+
+[[symbol]]
+layout = "1bu4a"
+address = "0000ba20"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:000c9cc4"
+
+[[symbol]]
+layout = "1ca4a"
+address = "0000bce4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:0008c2be"
+
+[[symbol]]
+layout = "1cj0c"
+address = "0000bce8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:0008c522"
+
+[[symbol]]
+layout = "1cj1b"
+address = "0000bce8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:0008c522"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0000b9bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:000d0d32"
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000a810"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:0008997c"
+
+[[symbol]]
+layout = "1me3b"
+address = "0000ba54"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1me3b:000cb57a"
+
+[[symbol]]
+layout = "1mh2a"
+address = "0000baa0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:000cc332"
+
+[[symbol]]
+layout = "1my2a"
+address = "0000bbd8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:000cfaee"
+
+[[symbol]]
+layout = "1nb0a"
+address = "0000bafe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:00086d96"
+
+[[symbol]]
+layout = "1nd"
+address = "0000b9a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:000c2284"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000aa14"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:0008a094"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000a810"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:00089ea4"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000aa14"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:0008a140"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0000ba74"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:000cb382"
+
+[[symbol]]
+layout = "1pn5a"
+address = "0000b9bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:000d0d32"
+
+[[symbol]]
+layout = "1ww3b"
+address = "0000ba60"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:000cb3d6"
+
+[[symbol]]
+layout = "3wj0c"
+address = "0000ba30"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:000d86a0"
+
+[[symbol]]
+layout = "6ga0b"
+address = "0000ba50"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:000d8b52"
+
+[[symbol]]
+layout = "6gc0b"
+address = "0000ba94"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000dbb5e"
+
+[[symbol]]
+layout = "6ge0c"
+address = "0000bba4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000db1d2"
+
+[[symbol]]
+layout = "6gg0c"
+address = "0000bc4c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:000dbbda"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0000ba64"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:000d8e82"
+
+[[symbol]]
 layout = "7mfk"
 address = "0000b71a"
 former = ["sceptical-galago/tbl/7mfk-0000b71a"]
@@ -88,6 +313,51 @@ value = {named = ["0000b71a", "00026940", "00085a70"], span = 1}
 key = "linked"
 
 [[symbol]]
+layout = "ey00e"
+address = "0000b97c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:000d0cfe"
+
+[[symbol]]
+layout = "jk00c"
+address = "0000bb1e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:00087882"
+
+[[symbol]]
+layout = "jk00d"
+address = "0000bb2e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:00087882"
+
+[[symbol]]
+layout = "jk71b"
+address = "0000ab2a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:000a343a"
+
+[[symbol]]
+layout = "jk75c"
+address = "0000ab36"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:000a3ca2"
+
+[[symbol]]
 layout = "jk78c"
 address = "0000b55a"
 level = "code"
@@ -104,6 +374,24 @@ diagnostic dispatchers 0009c284 and 0007bfc4 call them at the same position, \
 and their table loads align one to one in order, wrapper and geometry. MOV.L \
 000a500c loads this datum for black-cheetah, as 7mfk MOV.L 000832e8 loads \
 0000b71a."""
+
+[[symbol]]
+layout = "jl20a"
+address = "0000b71a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:00082e94"
+
+[[symbol]]
+layout = "jl26b"
+address = "0000bc80"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:000d0ad2"
 
 [[link]]
 type = "reader"
