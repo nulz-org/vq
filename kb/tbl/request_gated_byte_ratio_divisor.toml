@@ -44,6 +44,60 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "0001c3dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:0007febe"
+
+[[symbol]]
+layout = "1bf0a"
+address = "0001c478"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:0008083e"
+
+[[symbol]]
+layout = "1bu4a"
+address = "0001bb7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:000b8c6c"
+
+[[symbol]]
+layout = "1ca4a"
+address = "0001c9da"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:000825ce"
+
+[[symbol]]
+layout = "1cj0c"
+address = "0001c9ee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:00082832"
+
+[[symbol]]
+layout = "1cj1b"
+address = "0001c9ee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:00082832"
+
+[[symbol]]
 layout = "1ek7a"
 address = "0001c266"
 level = "code"
@@ -55,6 +109,15 @@ at = "1ek7a:000bdf18"
 to = "1nd:000b1efc"
 count = 1
 value = "mnemonic"
+
+[[symbol]]
+layout = "1mb6a"
+address = "00011f9a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:0007eb9e"
 
 [[symbol]]
 layout = "1me3b"
@@ -74,6 +137,33 @@ jk78c:0009b18e (cerise-tapir). The two helpers carry separate meanings and \
 pair by call position. Its 16 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "0001b8da"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:000ba53a"
+
+[[symbol]]
+layout = "1my2a"
+address = "0001c368"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:000bcb4a"
+
+[[symbol]]
+layout = "1nb0a"
+address = "0001bdfc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:0007d9be"
+
+[[symbol]]
 layout = "1nd"
 address = "0001b74e"
 
@@ -89,6 +179,114 @@ argument register. MOV.L 000b1f42 loads this table for the call at 000b1f48 \
 (cerise-tapir), as MOV.L jk78c:0009b17e loads 0001b0fa for the call at \
 jk78c:0009b18e (cerise-tapir). Its 16 stock bytes equal JK78C on 1ND0A and \
 1ND3B."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0001259e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:0007f2b6"
+
+[[symbol]]
+layout = "1nh0c"
+address = "00011f9a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:0007f0c6"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0001259e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:0007f362"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001b83a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:000b9726"
+
+[[symbol]]
+layout = "1pn5a"
+address = "0001c270"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:000bdf8e"
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001b826"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:000b9776"
+
+[[symbol]]
+layout = "3wj0c"
+address = "0001c93a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:000c5134"
+
+[[symbol]]
+layout = "6ga0b"
+address = "0001caa2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:000c517a"
+
+[[symbol]]
+layout = "6gc0b"
+address = "0001cb56"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000c79fe"
+
+[[symbol]]
+layout = "6ge0c"
+address = "0001d118"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000c69c6"
+
+[[symbol]]
+layout = "6gg0c"
+address = "0001d3e6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:000c72d2"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001cab6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:000c54c2"
 
 [[symbol]]
 layout = "7mfk"
@@ -229,6 +427,15 @@ value = {named = ["00018dd6", "00021ce0", "ffff35d8"], span = 1}
 key = "linked"
 
 [[symbol]]
+layout = "ey00e"
+address = "0001bd98"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:000be016"
+
+[[symbol]]
 layout = "jk00c"
 address = "0001be34"
 former = ["purring-dogfish/tbl/jk00c-0001be34"]
@@ -259,6 +466,24 @@ value = 1
 note = """
 unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
+
+[[symbol]]
+layout = "jk71b"
+address = "0001b2fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:0009972e"
+
+[[symbol]]
+layout = "jk75c"
+address = "0001b352"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:00099da2"
 
 [[symbol]]
 layout = "jk78c"
@@ -296,6 +521,15 @@ value = {call = "0007b00e", pool = "0007b0c4", reader = "0007afa0", words = 117,
 note = """
 JL20A reader 0007afa0 loads 00018dd6 from pool 0007b0c4 at 0007affe (117 \
 masked words matching 7mfk:0007b452), calling 000266b8 at 0007b00e"""
+
+[[symbol]]
+layout = "jl26b"
+address = "0001c458"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:000bdaee"
 
 [[link]]
 type = "axis"

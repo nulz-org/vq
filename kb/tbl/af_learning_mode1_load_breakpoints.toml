@@ -1,0 +1,38 @@
+summary = """
+Closed-Loop Fueling - A/F Learning Load Breakpoints (Mode 1) (Fuelling / \
+Closed-Loop, 8x1 uint8)."""
+home = "6gc0b"
+role = "table"
+block = "fuel_closed_loop/block"
+cols = 8
+storage = "uint8"
+
+[editor]
+emit = false
+
+[[symbol]]
+layout = "6gc0b"
+address = "00013cc4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:0008cdca"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00013fe8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:0008d382"
+
+[[symbol]]
+layout = "6gg0c"
+address = "00014090"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:0008d96a"

@@ -79,6 +79,60 @@ relies = "scale"
 supports = "scale"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00015547"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:0003feb0"
+
+[[symbol]]
+layout = "1bf0a"
+address = "000155a3"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:0003ff80"
+
+[[symbol]]
+layout = "1bu4a"
+address = "00014702"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:0004c2b8"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000159c5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:00041334"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000159d9"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:00041344"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000159d9"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:00041344"
+
+[[symbol]]
 layout = "1ek7a"
 address = "0001485e"
 level = "code"
@@ -95,6 +149,15 @@ Census homolog of 1me3b:000143ee (unique-exact-content, geometry \
 kind = "rom-bytes"
 at = "1ek7a:0001485e"
 value = "ffe2c5aea0958d86"
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000e988"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:0003f3d2"
 
 [[symbol]]
 layout = "1me3b"
@@ -115,6 +178,33 @@ jk78c:00043a48 (prudent-loon). The two helpers carry separate meanings and \
 pair by call position. Its 32 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "0001443a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:0004c88c"
+
+[[symbol]]
+layout = "1my2a"
+address = "00014a3a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:0004d5de"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00014fcb"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:0003f6ea"
+
+[[symbol]]
 layout = "1nd"
 address = "0001456a"
 former = ["steel-ammonite/tbl/1nd-0001456a"]
@@ -133,6 +223,15 @@ jk78c:00043a48 (prudent-loon). Its 32 stock bytes equal JK78C on 1ND0A and \
 1ND3B."""
 
 [[symbol]]
+layout = "1nf2d"
+address = "0000ef8c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:0003f77a"
+
+[[symbol]]
 layout = "1nh0c"
 address = "0000e988"
 level = "code"
@@ -147,6 +246,96 @@ One of two 32-byte thermistor transfer curves (fff1c8ae...1b0800) in 1NH0C \
 stock ROM. MOV.L at 1nh0c:0003f772 inside sole reader 1nh0c:0003f700 \
 (engine_oil_temperature_publisher/fn) loads 0000e988, cleanly separating it \
 from the 7-reader shared curve at 0000eaac."""
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000ef8c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:0003f826"
+
+[[symbol]]
+layout = "1nk6a"
+address = "000143f6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:0004c72e"
+
+[[symbol]]
+layout = "1pn5a"
+address = "0001485e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:0004da08"
+
+[[symbol]]
+layout = "1ww3b"
+address = "000143e2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:0004c6ec"
+
+[[symbol]]
+layout = "3wj0c"
+address = "000148b1"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:000510fa"
+
+[[symbol]]
+layout = "6ga0b"
+address = "000149d1"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:0005132c"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00014a41"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:00051464"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00014d55"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000529ca"
+
+[[symbol]]
+layout = "6gg0c"
+address = "00014dfd"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:00052eb2"
+
+[[symbol]]
+layout = "6wa0b"
+address = "000149e5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:00051344"
 
 [[symbol]]
 layout = "7mfk"
@@ -205,6 +394,15 @@ to = "implicit_1d_u8_32_lookup/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
+layout = "ey00e"
+address = "000144d6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:0004d978"
+
+[[symbol]]
 layout = "jk00c"
 address = "00014ffb"
 level = "code"
@@ -235,6 +433,24 @@ note = """
 (jk00d:0003f8dc) and passed in r4 to 00026fa4."""
 
 [[symbol]]
+layout = "jk71b"
+address = "000143bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:000434a2"
+
+[[symbol]]
+layout = "jk75c"
+address = "000143f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:0004361a"
+
+[[symbol]]
 layout = "jk78c"
 address = "000140c4"
 former = ["thick-earthworm/tbl/jk78c-000140c4"]
@@ -249,6 +465,24 @@ Stock values differ from JK08A 0x12C6E."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:00043a42"
+
+[[symbol]]
+layout = "jl20a"
+address = "00012c6e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:0003ec02"
+
+[[symbol]]
+layout = "jl26b"
+address = "00014afa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:0004d612"
 
 [[link]]
 type = "depends"

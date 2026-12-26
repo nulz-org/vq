@@ -30,6 +30,60 @@ fields = ["kind", "units", "scale_expr", "to_byte", "scale_conf"]
 notes = [0]
 
 [[symbol]]
+layout = "1ba0a"
+address = "0001871a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:0004011c"
+
+[[symbol]]
+layout = "1bf0a"
+address = "000187b6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:000401ec"
+
+[[symbol]]
+layout = "1bu4a"
+address = "000179ca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:0004cbce"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00018cfc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:000415a0"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00018d10"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:000415b0"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00018d10"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:000415b0"
+
+[[symbol]]
 layout = "1ek7a"
 address = "0001805e"
 
@@ -43,6 +97,15 @@ note = """
 Paired conversion literal pool at 0004e580 references axis 0001805e \
 alongside curve 0001676c at 0004e584; its 32 stock bytes equal 1ME3B \
 00017666."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "00010a8c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:0003f5b6"
 
 [[symbol]]
 layout = "1me3b"
@@ -64,6 +127,33 @@ The two helpers carry separate meanings and pair by call position. Its 32 \
 stock bytes differ from JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00017712"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:0004d1a2"
+
+[[symbol]]
+layout = "1my2a"
+address = "0001816a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:0004df9e"
+
+[[symbol]]
+layout = "1nb0a"
+address = "0001817e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:0003f960"
+
+[[symbol]]
 layout = "1nd"
 address = "000175a2"
 former = ["peculiar-puma/axis/1nd-000175a2"]
@@ -81,6 +171,114 @@ loads this axis for the call at 000493b0 (eminent-lynx), as MOV.L \
 jk78c:000441a8 loads 00016fa4 for the call at jk78c:000441b6 (eminent-lynx). \
 Its 32 stock bytes differ from JK78C on 1ND0A and 1ND3B, and the two images \
 agree."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "00011090"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:0003f95e"
+
+[[symbol]]
+layout = "1nh0c"
+address = "00010a8c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:0003f956"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00011090"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:0003fa0a"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001766e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:0004d02a"
+
+[[symbol]]
+layout = "1pn5a"
+address = "0001805e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:0004e45e"
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001765a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:0004d002"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00018726"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:00051c56"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00018886"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:00051e86"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00018936"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:00051fbe"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00018e9a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000534f2"
+
+[[symbol]]
+layout = "6gg0c"
+address = "00019142"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:000539da"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001889a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:00051e9e"
 
 [[symbol]]
 layout = "7mfk"
@@ -128,6 +326,15 @@ supports = "scale"
 value = "880/400=2.2"
 
 [[symbol]]
+layout = "ey00e"
+address = "00017b96"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:0004e31a"
+
+[[symbol]]
 layout = "jk00c"
 address = "000181b2"
 
@@ -154,6 +361,24 @@ Function 0003fb10 (closed_loop_paired_input_conversion) passes axis 000181d2 \
 to the common curve lookup at 0003fbe0 and 0003fbf0."""
 
 [[symbol]]
+layout = "jk71b"
+address = "000171a8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:00043c08"
+
+[[symbol]]
+layout = "jk75c"
+address = "000171fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:00043d80"
+
+[[symbol]]
 layout = "jk78c"
 address = "00016fa4"
 former = ["fearless-manatee/axis/jk78c-00016fa4"]
@@ -165,3 +390,21 @@ JK08A passes 0x15D20. Stock values differ from JK08A 0x15D20."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:000441a8"
+
+[[symbol]]
+layout = "jl20a"
+address = "00015d20"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:0003ee74"
+
+[[symbol]]
+layout = "jl26b"
+address = "0001825a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:0004dfd2"

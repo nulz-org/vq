@@ -15,6 +15,15 @@ storage = "uint16"
 emit = false
 
 [[symbol]]
+layout = "1bu4a"
+address = "00018d88"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:00056d28"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00019460"
 level = "code"
@@ -49,6 +58,24 @@ lookup 0002b3b0 over coolant axis 0001bda8 (r5) and speed axis 0001b428 \
 (r6), scaled by 0x3ae147ae (0.00171875f) into fffeeedc."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00018ae0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:00057322"
+
+[[symbol]]
+layout = "1my2a"
+address = "00019564"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:00058246"
+
+[[symbol]]
 layout = "1nd"
 address = "0001895c"
 level = "code"
@@ -66,6 +93,114 @@ interp_2d_8x8_explicit_word_axes_copy2/fn (1nd:00028a34) and scales by float \
 0x3ae147ae (0.00171875) into 1nd:fffeeeac."""
 
 [[symbol]]
+layout = "1nk6a"
+address = "00018a3c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:00057196"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00019464"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:0005813a"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00018a28"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:00057186"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00019b2c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:0005cfda"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00019c8c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:0005d016"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00019d40"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:0005d15a"
+
+[[symbol]]
+layout = "6ge0c"
+address = "0001a2d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:0005e122"
+
+[[symbol]]
+layout = "6gg0c"
+address = "0001a598"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:0005e63a"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00019ca0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:0005d036"
+
+[[symbol]]
+layout = "ey00e"
+address = "00018f94"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:0005875e"
+
+[[symbol]]
+layout = "jk71b"
+address = "00018510"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:0004b54c"
+
+[[symbol]]
+layout = "jk75c"
+address = "00018564"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:0004b6c4"
+
+[[symbol]]
 layout = "jk78c"
 address = "0001830c"
 
@@ -76,6 +211,15 @@ at = "jk78c:0004bae4"
 note = """
 The load at 0004bae4 passes this table to its lookup in \
 throttle_angle_cap_lookup_validation."""
+
+[[symbol]]
+layout = "jl26b"
+address = "00019654"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:00058276"
 
 [[status]]
 layout = "1nh0c"

@@ -10,6 +10,7 @@ this additional coefficient. The physical quantity and engineering \
 conversion remain unresolved.""",
 ]
 level = "code"
+home = "jk78c"
 role = "table"
 block = "fuel_quantity/block"
 access = "explicit"
@@ -20,6 +21,276 @@ unit = "raw"
 
 [editor]
 emit = false
+
+[[symbol]]
+layout = "1ba0a"
+address = "00014d4b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:0005888a"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00014da7"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:00058986"
+
+[[symbol]]
+layout = "1bu4a"
+address = "00013fda"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:000836a8"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000151c9"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:00059eea"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000151dd"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:0005a0f6"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000151dd"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:0005a0f6"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00014136"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:00084fec"
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000e316"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:00056588"
+
+[[symbol]]
+layout = "1me3b"
+address = "00013c9e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1me3b:00083ba0"
+
+[[symbol]]
+layout = "1mh2a"
+address = "00013cfa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:00084168"
+
+[[symbol]]
+layout = "1my2a"
+address = "000142fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:00085304"
+
+[[symbol]]
+layout = "1nb0a"
+address = "000147cf"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:00057e22"
+
+[[symbol]]
+layout = "1nd"
+address = "00013ec2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:0007f0ac"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000e91a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:00056b20"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000e316"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:00056928"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000e91a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:00056bcc"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00013cbe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:00083e98"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00014136"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:00084ff0"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00013caa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:00083e7c"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00014179"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:0008ad6c"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00014299"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:0008aaa0"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00014305"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:0008af58"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00014629"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:0008b5da"
+
+[[symbol]]
+layout = "6gg0c"
+address = "000146d1"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:0008bbbe"
+
+[[symbol]]
+layout = "6wa0b"
+address = "000142ad"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:0008ad98"
+
+[[symbol]]
+layout = "ey00e"
+address = "00013dc6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:00085de8"
+
+[[symbol]]
+layout = "jk00c"
+address = "000147ff"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:000586b2"
+
+[[symbol]]
+layout = "jk00d"
+address = "0001481f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:000586ae"
+
+[[symbol]]
+layout = "jk71b"
+address = "00013db0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:0007150e"
+
+[[symbol]]
+layout = "jk75c"
+address = "00013ddc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:00071a22"
 
 [[symbol]]
 layout = "jk78c"
@@ -33,6 +304,15 @@ at = "jk78c:00072c2e"
 note = """
 The literal-pool load supplies this curve to the reviewed interpolation \
 wrapper."""
+
+[[symbol]]
+layout = "jl26b"
+address = "000143b2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:000858a0"
 
 [[link]]
 type = "reader"

@@ -22,6 +22,60 @@ storage = "uint16"
 emit = false
 
 [[symbol]]
+layout = "1ba0a"
+address = "000170f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:00076da2"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00017170"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:0007760a"
+
+[[symbol]]
+layout = "1bu4a"
+address = "00016338"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:000aa460"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00017616"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:00079016"
+
+[[symbol]]
+layout = "1cj0c"
+address = "0001762a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:0007927a"
+
+[[symbol]]
+layout = "1cj1b"
+address = "0001762a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:0007927a"
+
+[[symbol]]
 layout = "1ek7a"
 address = "0001669c"
 level = "code"
@@ -34,6 +88,15 @@ note = """
 Intra-function aligned literal (6-word block) inside homologous \
 request_difference_limit_builder/fn (1ek7a:000aeab4), matching \
 1me3b:00015f74 at 1me3b:000aad8c."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000fa0a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:00075238"
 
 [[symbol]]
 layout = "1me3b"
@@ -58,6 +121,33 @@ call at jk78c:00092356 (jasmine-lizard). The two helpers carry separate \
 meanings and pair by call position. Its 16 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00015fe0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:000ab520"
+
+[[symbol]]
+layout = "1my2a"
+address = "000167b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:000ad954"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00016b58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:000748be"
+
+[[symbol]]
 layout = "1nd"
 address = "000160b0"
 
@@ -80,6 +170,159 @@ call at jk78c:00092356 (jasmine-lizard). Its 16 stock bytes equal JK78C on \
 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1nf2d"
+address = "0001000e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:00075958"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000fa0a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:00075760"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0001000e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:00075a04"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00015f7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:000aaf40"
+
+[[symbol]]
+layout = "1pn5a"
+address = "0001669c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:000aece8"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00015f68"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:000aaf70"
+
+[[symbol]]
+layout = "3wj0c"
+address = "000168b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:000b5742"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00016a00"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:000b545a"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00016ab0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000b7bda"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00016ef4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000b740c"
+
+[[symbol]]
+layout = "6gg0c"
+address = "0001711c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:000b7cfc"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00016a14"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:000b576a"
+
+[[symbol]]
+layout = "ey00e"
+address = "00016294"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:000aee1c"
+
+[[symbol]]
+layout = "jk00c"
+address = "00016b8c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:0007520a"
+
+[[symbol]]
+layout = "jk00d"
+address = "00016bac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:0007520a"
+
+[[symbol]]
+layout = "jk71b"
+address = "00015d66"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:00090976"
+
+[[symbol]]
+layout = "jk75c"
+address = "00015d9a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:00090fb6"
+
+[[symbol]]
 layout = "jk78c"
 address = "00015ac2"
 level = "code"
@@ -88,6 +331,15 @@ level = "code"
 kind = "l0"
 supports = "identity"
 at = "jk78c:0009234a"
+
+[[symbol]]
+layout = "jl26b"
+address = "00016888"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:000ae680"
 
 [[link]]
 type = "axis"

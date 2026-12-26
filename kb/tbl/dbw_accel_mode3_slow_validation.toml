@@ -1,0 +1,191 @@
+summary = """
+Accelerator Pedal Map - Mode 3 Slow (validation mirror copy) (Electronic \
+Throttle Control / Accelerator Pedal, 16x1 uint16)."""
+home = "1ek7a"
+role = "table"
+block = "pedal/block"
+cols = 16
+storage = "uint16"
+
+[editor]
+emit = false
+
+[[symbol]]
+layout = "1bu4a"
+address = "0001bf6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:000b7d24"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0001c656"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:000bd010"
+
+[[symbol]]
+layout = "1mb6a"
+address = "000121ba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:0007df90"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001bc18"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1me3b:000b8a04"
+
+[[symbol]]
+layout = "1mh2a"
+address = "0001bcca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:000b95f4"
+
+[[symbol]]
+layout = "1my2a"
+address = "0001c758"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:000bbc04"
+
+[[symbol]]
+layout = "1nf2d"
+address = "000127be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:0007e6ac"
+
+[[symbol]]
+layout = "1nh0c"
+address = "000121ba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:0007e4b8"
+
+[[symbol]]
+layout = "1nh0d"
+address = "000127be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:0007e758"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001bc2a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:000b87e8"
+
+[[symbol]]
+layout = "1pn5a"
+address = "0001c660"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:000bd040"
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001bc16"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:000b8838"
+
+[[symbol]]
+layout = "3wj0c"
+address = "0001cd2a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:000c41f0"
+
+[[symbol]]
+layout = "6ga0b"
+address = "0001ce92"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:000c4240"
+
+[[symbol]]
+layout = "6gc0b"
+address = "0001cf46"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000c6abc"
+
+[[symbol]]
+layout = "6ge0c"
+address = "0001d508"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000c5ae2"
+
+[[symbol]]
+layout = "6gg0c"
+address = "0001d7d6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:000c63ee"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001cea6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:000c4588"
+
+[[symbol]]
+layout = "ey00e"
+address = "0001c188"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:000bd0d0"
+
+[[symbol]]
+layout = "jl26b"
+address = "0001c848"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:000bcbb0"

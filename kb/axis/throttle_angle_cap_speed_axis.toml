@@ -10,6 +10,15 @@ points = 8
 storage = "uint16"
 
 [[symbol]]
+layout = "1bu4a"
+address = "0001590a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:00054074"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00015d16"
 level = "code"
@@ -40,6 +49,141 @@ byte-identical to jk78c:000151ec) loaded into r6 at 1me3b:00054178 inside \
 bound throttle_angle_cap_lookup/fn (1me3b:00054156) for surface 0000ee7c."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "000155e2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:00054664"
+
+[[symbol]]
+layout = "1my2a"
+address = "00015daa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:00055588"
+
+[[symbol]]
+layout = "1nd"
+address = "00015712"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:00050320"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001559e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:000544d8"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00015d16"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:00055472"
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001558a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:000544c8"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00015eea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:0005a30a"
+
+[[symbol]]
+layout = "6ga0b"
+address = "0001603a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:0005a356"
+
+[[symbol]]
+layout = "6gc0b"
+address = "000160ea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:0005a48a"
+
+[[symbol]]
+layout = "6ge0c"
+address = "0001652e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:0005b496"
+
+[[symbol]]
+layout = "6gg0c"
+address = "000166d6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:0005b9b6"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001604e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:0005a372"
+
+[[symbol]]
+layout = "ey00e"
+address = "0001590e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:00055a9c"
+
+[[symbol]]
+layout = "jk71b"
+address = "000154b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:00049370"
+
+[[symbol]]
+layout = "jk75c"
+address = "000154e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:000494e8"
+
+[[symbol]]
 layout = "jk78c"
 address = "000151ec"
 
@@ -48,3 +192,12 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:00049910"
 note = "The load at 00049910 passes this axis to its lookup."
+
+[[symbol]]
+layout = "jl26b"
+address = "00015e7a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:000555bc"

@@ -20,6 +20,60 @@ fields = ["kind", "units", "scale_expr", "to_byte"]
 notes = [0]
 
 [[symbol]]
+layout = "1ba0a"
+address = "0001664e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:0007a5fa"
+
+[[symbol]]
+layout = "1bf0a"
+address = "000166ca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:0007ae9e"
+
+[[symbol]]
+layout = "1bu4a"
+address = "000157fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:000b04ac"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00016b30"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:0007ca42"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00016b44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:0007cca6"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00016b44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:0007cca6"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00015be6"
 level = "code"
@@ -31,6 +85,15 @@ at = "1ek7a:000b5076"
 to = "1me3b:000b0dca"
 count = 1
 value = 78
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000f41c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:00079a98"
 
 [[symbol]]
 layout = "1me3b"
@@ -52,6 +115,33 @@ helpers carry separate meanings and pair by call position. Its 32 stock \
 bytes differ from JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "000154d2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:000b17a4"
+
+[[symbol]]
+layout = "1my2a"
+address = "00015c9a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:000b3d60"
+
+[[symbol]]
+layout = "1nb0a"
+address = "000160b2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:00078102"
+
+[[symbol]]
 layout = "1nd"
 address = "00015602"
 
@@ -70,6 +160,114 @@ loads 0001509c for the call at jk78c:00095878 (elegant-dragon). Its 32 stock \
 bytes differ from JK78C on 1ND0A and 1ND3B, and the two images agree."""
 
 [[symbol]]
+layout = "1nf2d"
+address = "0000fa20"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:0007a1b8"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000f41c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:00079fc0"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000fa20"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:0007a264"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001548e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:000b0f38"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00015be6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:000b50c0"
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001547a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:000b0f68"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00015dba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:000bbe04"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00015f0a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:000bbdfc"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00015fba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000be584"
+
+[[symbol]]
+layout = "6ge0c"
+address = "000163fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000bd882"
+
+[[symbol]]
+layout = "6gg0c"
+address = "000165a6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:000be172"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00015f1e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:000bc10c"
+
+[[symbol]]
 layout = "7mfk"
 address = "00013d34"
 former = ["gifted-pudu/axis/7mfk-00013d34"]
@@ -78,6 +276,51 @@ former = ["gifted-pudu/axis/7mfk-00013d34"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00076096"
+
+[[symbol]]
+layout = "ey00e"
+address = "000157de"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:000b522c"
+
+[[symbol]]
+layout = "jk00c"
+address = "000160e6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:00078a52"
+
+[[symbol]]
+layout = "jk00d"
+address = "00016106"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:00078a52"
+
+[[symbol]]
+layout = "jk71b"
+address = "00015360"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:00093df0"
+
+[[symbol]]
+layout = "jk75c"
+address = "00015394"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:00094430"
 
 [[symbol]]
 layout = "jk78c"
@@ -106,6 +349,24 @@ to = "7mfk:00013d34"
 note = """
 The complete 7604c/9582c pair passes 13d34/1509c as the second coordinate \
 vector of the same two signed endpoint surfaces."""
+
+[[symbol]]
+layout = "jl20a"
+address = "00013d34"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:00075c3a"
+
+[[symbol]]
+layout = "jl26b"
+address = "00015d6a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:000b4d1c"
 
 [[link]]
 type = "reader"

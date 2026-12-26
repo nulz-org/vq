@@ -67,6 +67,60 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00015021"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:000439e0"
+
+[[symbol]]
+layout = "1bf0a"
+address = "0001507d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:00043aa4"
+
+[[symbol]]
+layout = "1bu4a"
+address = "000142ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:000692e2"
+
+[[symbol]]
+layout = "1ca4a"
+address = "0001549f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:00044efc"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000154b3"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:00044f0c"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000154b3"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:00044f0c"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00014408"
 level = "code"
@@ -83,6 +137,15 @@ Census homolog of 1me3b:00013f88 (unique-exact-content, geometry \
 kind = "rom-bytes"
 at = "1ek7a:00014408"
 value = "747473736a616160"
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000e586"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:00042f3c"
 
 [[symbol]]
 layout = "1me3b"
@@ -103,6 +166,33 @@ for call 7 of 20 at 0005ba5a (dfco_lookup). Its 16 stock bytes differ from \
 JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00013fe4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:000698f6"
+
+[[symbol]]
+layout = "1my2a"
+address = "000145e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:0006aa2a"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00014aa5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:00043258"
+
+[[symbol]]
 layout = "1nd"
 address = "00014154"
 former = ["amber-boar/tbl/1nd-00014154"]
@@ -119,6 +209,114 @@ tables keep their relative offsets. MOV.L 00064e26 loads this table for call \
 7 of 20 at 00064e2a (dfco_lookup), as MOV.L jk78c:0005ba4a loads 00013cd6 \
 for call 7 of 20 at 0005ba5a (dfco_lookup). Its 16 stock bytes differ from \
 JK78C on 1ND0A and 1ND3B and agree between them."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000eb8a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:000432e4"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000e586"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:000432dc"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000eb8a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:00043390"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00013f90"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:0006978e"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00014408"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:0006a93e"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00013f7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:00069772"
+
+[[symbol]]
+layout = "3wj0c"
+address = "0001444b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:0006fcfe"
+
+[[symbol]]
+layout = "6ga0b"
+address = "0001456b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:0006fd02"
+
+[[symbol]]
+layout = "6gc0b"
+address = "000145d7"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:0006fe6e"
+
+[[symbol]]
+layout = "6ge0c"
+address = "000148eb"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:00070b16"
+
+[[symbol]]
+layout = "6gg0c"
+address = "00014993"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:00071026"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001457f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:0006fd36"
 
 [[symbol]]
 layout = "7mfk"
@@ -254,6 +452,51 @@ supports = "scale"
 value = "Target Idle RPM Table scale x*12.5"
 
 [[symbol]]
+layout = "ey00e"
+address = "00014098"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:0006af76"
+
+[[symbol]]
+layout = "jk00c"
+address = "00014ad5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:000434c4"
+
+[[symbol]]
+layout = "jk00d"
+address = "00014af5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:000434c4"
+
+[[symbol]]
+layout = "jk71b"
+address = "00013fde"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:0005b6ce"
+
+[[symbol]]
+layout = "jk75c"
+address = "00014012"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:0005b836"
+
+[[symbol]]
 layout = "jk78c"
 address = "00013cd6"
 former = ["tireless-pegasus/tbl/jk78c-00013cd6"]
@@ -265,6 +508,24 @@ loaded at 0x5BA4A. Stock values differ from JK08A 0x12768."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:0005ba4a"
+
+[[symbol]]
+layout = "jl20a"
+address = "00012768"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:000426cc"
+
+[[symbol]]
+layout = "jl26b"
+address = "000146a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:0006aa86"
 
 [[link]]
 type = "reader"

@@ -78,6 +78,60 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00017474"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:0007fd6a"
+
+[[symbol]]
+layout = "1bf0a"
+address = "000174f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:000806f4"
+
+[[symbol]]
+layout = "1bu4a"
+address = "00016668"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:000b8b3c"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000179a6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:0008247e"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000179ba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:000826e2"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000179ba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:000826e2"
+
+[[symbol]]
 layout = "1ek7a"
 address = "000169bc"
 level = "code"
@@ -89,6 +143,15 @@ at = "1ek7a:000bddf0"
 to = "1me3b:000b97e0"
 count = 1
 value = 91
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000fd4a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:0007ea88"
 
 [[symbol]]
 layout = "1me3b"
@@ -108,6 +171,33 @@ jk78c:0009b036 (jasmine-lizard). The two helpers carry separate meanings and \
 pair by call position. Its 16 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00016350"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:000ba410"
+
+[[symbol]]
+layout = "1my2a"
+address = "00016b28"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:000bca20"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00016ed8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:0007d86a"
+
+[[symbol]]
 layout = "1nd"
 address = "00016300"
 
@@ -123,6 +213,114 @@ argument register. MOV.L 000b1e18 loads this table for the call at 000b1e1e \
 (jasmine-lizard), as MOV.L jk78c:0009b022 loads 00015d32 for the call at \
 jk78c:0009b036 (jasmine-lizard). Its 16 stock bytes equal JK78C on 1ND0A and \
 1ND3B."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0001034e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:0007f1a0"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000fd4a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:0007efb0"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0001034e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:0007f24c"
+
+[[symbol]]
+layout = "1nk6a"
+address = "000162ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:000b95fc"
+
+[[symbol]]
+layout = "1pn5a"
+address = "000169bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:000bde64"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00016298"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:000b964c"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00016c50"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:000c5004"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00016da0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:000c5050"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00016e50"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000c78d0"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00017294"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000c689c"
+
+[[symbol]]
+layout = "6gg0c"
+address = "000174fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:000c71a8"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00016db4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:000c5398"
 
 [[symbol]]
 layout = "7mfk"
@@ -274,6 +472,51 @@ to = "explicit_axis_second_pass_fraction/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
+layout = "ey00e"
+address = "000165b4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:000bdeec"
+
+[[symbol]]
+layout = "jk00c"
+address = "00016f0c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:0007e1de"
+
+[[symbol]]
+layout = "jk00d"
+address = "00016f2c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:0007e1de"
+
+[[symbol]]
+layout = "jk71b"
+address = "00015fc6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:000995d2"
+
+[[symbol]]
+layout = "jk75c"
+address = "00015ffa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:00099c46"
+
+[[symbol]]
 layout = "jk78c"
 address = "00015d32"
 former = ["hypersonic-husky/tbl/jk78c-00015d32"]
@@ -295,6 +538,24 @@ byte-ratio calculation; zero selects the saturated fallback and the result \
 is capped at 255. The reviewed operand and arithmetic role correspond to \
 00014afa of canonical reader 0007b2c8. Canonical physical-conversion \
 confidence is retained."""
+
+[[symbol]]
+layout = "jl20a"
+address = "00014afa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:0007aea8"
+
+[[symbol]]
+layout = "jl26b"
+address = "00016bf8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:000bd9c4"
 
 [[link]]
 type = "depends"

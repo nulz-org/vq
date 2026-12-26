@@ -1,0 +1,358 @@
+summary = """
+Idle Target RPM - A/C Intake Air Temperature Addend (Idle Control / Target \
+RPM, 4x1 uint8)."""
+role = "table"
+block = "idle_air/block"
+cols = 4
+storage = "uint8"
+
+[editor]
+emit = false
+
+[[symbol]]
+layout = "1ba0a"
+address = "00014f91"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:00043efc"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00014fed"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:00043fcc"
+
+[[symbol]]
+layout = "1bu4a"
+address = "000141f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "1bu4a:00069988"
+value = 1
+mode = "base"
+
+[[symbol]]
+layout = "1ca4a"
+address = "0001540f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:00045424"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00015423"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:00045434"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00015423"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:00045434"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0001435c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "1ek7a:0006affa"
+value = 1
+mode = "base"
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000e4fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "1mb6a:00043398"
+value = 1
+mode = "base"
+
+[[symbol]]
+layout = "1me3b"
+address = "00013ecc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "1me3b:00069ab8"
+value = 1
+mode = "base"
+
+[[symbol]]
+layout = "1mh2a"
+address = "00013f28"
+level = "code"
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "1mh2a:00069f9c"
+value = 1
+mode = "base"
+
+[[symbol]]
+layout = "1my2a"
+address = "00014528"
+level = "code"
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "1my2a:0006b0ec"
+value = 1
+mode = "base"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00014a15"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:0004379a"
+
+[[symbol]]
+layout = "1nd"
+address = "000140b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "1nd:000654c2"
+value = 1
+mode = "base"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000eafe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "1nf2d:00043740"
+value = 1
+mode = "base"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000e4fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "1nh0c:00043738"
+value = 1
+mode = "base"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000eafe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "1nh0d:000437ec"
+value = 1
+mode = "base"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00013ed4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "1nk6a:00069e34"
+value = 1
+mode = "base"
+
+[[symbol]]
+layout = "1pn5a"
+address = "0001435c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "1pn5a:0006affe"
+value = 1
+mode = "base"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00013ec0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "1ww3b:00069e18"
+value = 1
+mode = "base"
+
+[[symbol]]
+layout = "3wj0c"
+address = "0001439f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "3wj0c:000703d0"
+value = 1
+mode = "base"
+
+[[symbol]]
+layout = "6ga0b"
+address = "000144bf"
+level = "code"
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "6ga0b:000703d4"
+value = 1
+mode = "base"
+
+[[symbol]]
+layout = "6gc0b"
+address = "0001452b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "6gc0b:00070540"
+value = 1
+mode = "base"
+
+[[symbol]]
+layout = "6ge0c"
+address = "0001483f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "6ge0c:000711ce"
+value = 1
+mode = "base"
+
+[[symbol]]
+layout = "6gg0c"
+address = "000148e7"
+level = "code"
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "6gg0c:000716de"
+value = 1
+mode = "base"
+
+[[symbol]]
+layout = "6wa0b"
+address = "000144d3"
+level = "code"
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "6wa0b:00070408"
+value = 1
+mode = "base"
+
+[[symbol]]
+layout = "7mfk"
+address = "000126d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00042be8"
+
+[[symbol]]
+layout = "ey00e"
+address = "00013fec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "ey00e:0006b632"
+value = 1
+mode = "base"
+
+[[symbol]]
+layout = "jk00c"
+address = "00014a45"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:00043a06"
+
+[[symbol]]
+layout = "jk00d"
+address = "00014a65"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:00043a06"
+
+[[symbol]]
+layout = "jk71b"
+address = "00013f6e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:0005bc82"
+
+[[symbol]]
+layout = "jk75c"
+address = "00013f9a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:0005bde8"
+
+[[symbol]]
+layout = "jk78c"
+address = "00013c4e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk78c:0005bffc"
+
+[[symbol]]
+layout = "jl20a"
+address = "000126d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:00042bd4"
+
+[[symbol]]
+layout = "jl26b"
+address = "000145e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "jl26b:0006b142"
+value = 1
+mode = "base"

@@ -45,6 +45,60 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00017004"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:00048a00"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00017080"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:00048afc"
+
+[[symbol]]
+layout = "1bu4a"
+address = "000162b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:0006fa0a"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00017526"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:00049fec"
+
+[[symbol]]
+layout = "1cj0c"
+address = "0001753a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:0004a1ec"
+
+[[symbol]]
+layout = "1cj1b"
+address = "0001753a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:0004a1ec"
+
+[[symbol]]
 layout = "1ek7a"
 address = "0001661c"
 level = "code"
@@ -56,6 +110,15 @@ at = "1ek7a:00071170"
 to = "1me3b:0006fbb4"
 count = 1
 value = 67
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000f9aa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:00047d52"
 
 [[symbol]]
 layout = "1me3b"
@@ -75,6 +138,33 @@ with its axis. MOV.L 0006fbd6 loads this table for call 2 of 2 at 0006fbda \
 00060ad2 (eminent-lynx). Its 32 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00015f60"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:00070156"
+
+[[symbol]]
+layout = "1my2a"
+address = "00016738"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:0007101a"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00016a68"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:0004826e"
+
+[[symbol]]
 layout = "1nd"
 address = "00016030"
 former = ["practical-vicugna/tbl/1nd-00016030"]
@@ -90,6 +180,114 @@ Target reader 0006b7ac corresponds to JK78C reader 00060aa8 \
 with its axis. MOV.L 0006b7ce loads this table for call 2 of 2 at 0006b7d2 \
 (eminent-lynx), as MOV.L jk78c:00060acc loads 00015a42 for call 2 of 2 at \
 00060ad2 (eminent-lynx). Its 32 stock bytes equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000ffae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:000480fa"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000f9aa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:000480f2"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000ffae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:000481a6"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00015efc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:0006ff4e"
+
+[[symbol]]
+layout = "1pn5a"
+address = "0001661c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:00071196"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00015ee8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:0006ff32"
+
+[[symbol]]
+layout = "3wj0c"
+address = "000167f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:000768d6"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00016940"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:000768aa"
+
+[[symbol]]
+layout = "6gc0b"
+address = "000169f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:00076a1e"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00016e34"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000773d6"
+
+[[symbol]]
+layout = "6gg0c"
+address = "0001705c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:000778e6"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00016954"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:000768de"
 
 [[symbol]]
 layout = "7mfk"
@@ -188,6 +386,51 @@ value = {named = ["0001469a"], span = 1}
 key = "linked"
 
 [[symbol]]
+layout = "ey00e"
+address = "00016214"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:0007157a"
+
+[[symbol]]
+layout = "jk00c"
+address = "00016a9c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:0004867e"
+
+[[symbol]]
+layout = "jk00d"
+address = "00016abc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:00048682"
+
+[[symbol]]
+layout = "jk71b"
+address = "00015ce6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:00060732"
+
+[[symbol]]
+layout = "jk75c"
+address = "00015d1a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:0006089e"
+
+[[symbol]]
 layout = "jk78c"
 address = "00015a42"
 former = ["agate-pronghorn/tbl/jk78c-00015a42"]
@@ -199,6 +442,24 @@ loaded at 0x60ACC. Stock values differ from JK08A 0x1469A."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:00060acc"
+
+[[symbol]]
+layout = "jl20a"
+address = "0001469a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:000476e2"
+
+[[symbol]]
+layout = "jl26b"
+address = "00016808"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:0007107e"
 
 [[link]]
 type = "axis"

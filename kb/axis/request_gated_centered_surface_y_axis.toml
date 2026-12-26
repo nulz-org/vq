@@ -1,6 +1,60 @@
 block = "torque_request/block"
 
 [[symbol]]
+layout = "1ba0a"
+address = "0001bd9c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:0007feac"
+
+[[symbol]]
+layout = "1bf0a"
+address = "0001be38"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:0008082c"
+
+[[symbol]]
+layout = "1bu4a"
+address = "0001b4cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:000b8c50"
+
+[[symbol]]
+layout = "1ca4a"
+address = "0001c39a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:000825bc"
+
+[[symbol]]
+layout = "1cj0c"
+address = "0001c3ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:00082820"
+
+[[symbol]]
+layout = "1cj1b"
+address = "0001c3ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:00082820"
+
+[[symbol]]
 layout = "1ek7a"
 address = "0001bbb6"
 level = "code"
@@ -14,6 +68,15 @@ count = 1
 value = "mnemonic"
 
 [[symbol]]
+layout = "1mb6a"
+address = "00011d7a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:0007eb82"
+
+[[symbol]]
 layout = "1me3b"
 address = "0001b178"
 level = "code"
@@ -23,6 +86,33 @@ former = ["rapid-zebu/axis/1me3b-0001b178"]
 kind = "l0"
 supports = "identity"
 at = "1me3b:000b9938"
+
+[[symbol]]
+layout = "1mh2a"
+address = "0001b22a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:000ba51e"
+
+[[symbol]]
+layout = "1my2a"
+address = "0001bcb8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:000bcb2e"
+
+[[symbol]]
+layout = "1nb0a"
+address = "0001b7bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:0007d9ac"
 
 [[symbol]]
 layout = "1nd"
@@ -36,6 +126,114 @@ supports = "identity"
 at = "1nd:000b1f26"
 
 [[symbol]]
+layout = "1nf2d"
+address = "0001237e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:0007f29a"
+
+[[symbol]]
+layout = "1nh0c"
+address = "00011d7a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:0007f0aa"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0001237e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:0007f346"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001b18a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:000b970a"
+
+[[symbol]]
+layout = "1pn5a"
+address = "0001bbc0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:000bdf72"
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001b176"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:000b975a"
+
+[[symbol]]
+layout = "3wj0c"
+address = "0001c28a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:000c5118"
+
+[[symbol]]
+layout = "6ga0b"
+address = "0001c3f2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:000c515e"
+
+[[symbol]]
+layout = "6gc0b"
+address = "0001c4a6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000c79e2"
+
+[[symbol]]
+layout = "6ge0c"
+address = "0001ca68"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000c69ae"
+
+[[symbol]]
+layout = "6gg0c"
+address = "0001cd36"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:000c72ba"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001c406"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:000c54a6"
+
+[[symbol]]
 layout = "7mfk"
 address = "00018866"
 former = ["glorious-grasshopper/axis/7mfk-00018866"]
@@ -44,6 +242,15 @@ former = ["glorious-grasshopper/axis/7mfk-00018866"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0007b444"
+
+[[symbol]]
+layout = "ey00e"
+address = "0001b6e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:000bdffa"
 
 [[symbol]]
 layout = "jk00c"
@@ -78,6 +285,24 @@ unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
 [[symbol]]
+layout = "jk71b"
+address = "0001ac4e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:0009971c"
+
+[[symbol]]
+layout = "jk75c"
+address = "0001aca2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:00099d90"
+
+[[symbol]]
 layout = "jk78c"
 address = "0001aa4a"
 level = "code"
@@ -101,3 +326,12 @@ value = {call = "0007aff0", pool = "0007b0b8", reader = "0007afa0", words = 117,
 note = """
 JL20A reader 0007afa0 loads 00018866 from pool 0007b0b8 at 0007afec (117 \
 masked words matching 7mfk:0007b440), calling 00026624 at 0007aff0"""
+
+[[symbol]]
+layout = "jl26b"
+address = "0001bda8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:000bdad2"

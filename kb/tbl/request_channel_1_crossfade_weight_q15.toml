@@ -86,6 +86,60 @@ scale = [
 ]
 
 [[symbol]]
+layout = "1ba0a"
+address = "0001a15c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:0007f2a8"
+
+[[symbol]]
+layout = "1bf0a"
+address = "0001a1f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:0007fc34"
+
+[[symbol]]
+layout = "1bu4a"
+address = "00019888"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:000b7d6e"
+
+[[symbol]]
+layout = "1ca4a"
+address = "0001a758"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:000819e8"
+
+[[symbol]]
+layout = "1cj0c"
+address = "0001a76c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:00081c4c"
+
+[[symbol]]
+layout = "1cj1b"
+address = "0001a76c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:00081c4c"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00019f60"
 level = "code"
@@ -97,6 +151,15 @@ at = "1ek7a:000bcfda"
 to = "1me3b:000b89ce"
 count = 1
 value = 94
+
+[[symbol]]
+layout = "1mb6a"
+address = "00011168"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:0007dfe4"
 
 [[symbol]]
 layout = "1me3b"
@@ -118,6 +181,33 @@ jk78c:0009a59e loads 00018e0c for the call at jk78c:0009a5ae \
 call position. Its 128 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "000195e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:000b963e"
+
+[[symbol]]
+layout = "1my2a"
+address = "0001a064"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:000bbc4e"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00019b80"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:0007cda8"
+
+[[symbol]]
 layout = "1nd"
 address = "0001945c"
 
@@ -136,6 +226,114 @@ upper block, and the bit-clear pair and the trim curve follow one another at \
 the call at 000b1136 (resourceful-flounder), as MOV.L jk78c:0009a59e loads \
 00018e0c for the call at jk78c:0009a5ae (resourceful-flounder). Its 128 \
 stock bytes equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0001176c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:0007e700"
+
+[[symbol]]
+layout = "1nh0c"
+address = "00011168"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:0007e50c"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0001176c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:0007e7ac"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001953c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:000b8832"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00019f64"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:000bd08a"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00019528"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:000b8882"
+
+[[symbol]]
+layout = "3wj0c"
+address = "0001a62c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:000c423a"
+
+[[symbol]]
+layout = "6ga0b"
+address = "0001a78c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:000c428a"
+
+[[symbol]]
+layout = "6gc0b"
+address = "0001a840"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000c6b06"
+
+[[symbol]]
+layout = "6ge0c"
+address = "0001add0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000c5b2a"
+
+[[symbol]]
+layout = "6gg0c"
+address = "0001b098"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:000c6436"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001a7a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:000c45d2"
 
 [[symbol]]
 layout = "7mfk"
@@ -407,6 +605,51 @@ value = {named = ["00008000", "00016f48", "0007a9e0"], span = 1}
 key = "linked"
 
 [[symbol]]
+layout = "ey00e"
+address = "00019a94"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:000bd11a"
+
+[[symbol]]
+layout = "jk00c"
+address = "00019bb8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:0007d728"
+
+[[symbol]]
+layout = "jk00d"
+address = "00019bd8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:0007d728"
+
+[[symbol]]
+layout = "jk71b"
+address = "00019010"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:00098b56"
+
+[[symbol]]
+layout = "jk75c"
+address = "00019064"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:000991c6"
+
+[[symbol]]
 layout = "jk78c"
 address = "00018e0c"
 former = ["aquamarine-macaque/tbl/jk78c-00018e0c"]
@@ -426,6 +669,24 @@ Reader 0009a530 reads 8x8 uint16 at 00018e0c. The reviewed operational role \
 is request_channel_1_crossfade_weight_q15. The reviewed operand and \
 arithmetic role correspond to 00016f48 of canonical reader 0007a804. \
 Canonical physical-conversion confidence is retained."""
+
+[[symbol]]
+layout = "jl20a"
+address = "00016f48"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:0007a41e"
+
+[[symbol]]
+layout = "jl26b"
+address = "0001a154"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:000bcbfa"
 
 [[link]]
 type = "axis"

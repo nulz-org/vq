@@ -56,6 +56,78 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00014d3b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:0005887c"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00014d97"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:00058978"
+
+[[symbol]]
+layout = "1bu4a"
+address = "00013fca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:0008369e"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000151b9"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:00059edc"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000151cd"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:0005a0e8"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000151cd"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:0005a0e8"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00014126"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:00084fe2"
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000e306"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:0005657e"
+
+[[symbol]]
 layout = "1me3b"
 address = "00013c8e"
 level = "code"
@@ -73,6 +145,33 @@ position where MOV.L jk78c:00072c1e loads 00013a80 for call 6 of 17 at \
 00072c24 (dfco_lookup)."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00013cea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:0008415e"
+
+[[symbol]]
+layout = "1my2a"
+address = "000142ea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:000852fa"
+
+[[symbol]]
+layout = "1nb0a"
+address = "000147bf"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:00057e14"
+
+[[symbol]]
 layout = "1nd"
 address = "00013eb2"
 level = "code"
@@ -88,6 +187,114 @@ Target reader 0007f040 corresponds to JK78C reader 00072bb8. MOV.L 0007f0a2 \
 loads this table for call 6 of 15 at 0007f0a8 (dfco_lookup), the call \
 position where MOV.L jk78c:00072c1e loads 00013a80 for call 6 of 17 at \
 00072c24 (dfco_lookup)."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000e90a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:00056b16"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000e306"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:0005691e"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000e90a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:00056bc2"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00013cae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:00083e8e"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00014126"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:00084fe6"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00013c9a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:00083e72"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00014169"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:0008ad62"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00014289"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:0008aa96"
+
+[[symbol]]
+layout = "6gc0b"
+address = "000142f5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:0008af4e"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00014619"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:0008b5d0"
+
+[[symbol]]
+layout = "6gg0c"
+address = "000146c1"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:0008bbb4"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001429d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:0008ad8e"
 
 [[symbol]]
 layout = "7mfk"
@@ -166,6 +373,51 @@ to = "dfco_lookup/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
+layout = "ey00e"
+address = "00013db6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:00085dde"
+
+[[symbol]]
+layout = "jk00c"
+address = "000147ef"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:000586a4"
+
+[[symbol]]
+layout = "jk00d"
+address = "0001480f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:000586a0"
+
+[[symbol]]
+layout = "jk71b"
+address = "00013da0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:000714fe"
+
+[[symbol]]
+layout = "jk75c"
+address = "00013dcc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:00071a12"
+
+[[symbol]]
 layout = "jk78c"
 address = "00013a80"
 level = "code"
@@ -181,6 +433,24 @@ threshold. The paired canonical reader 00056714 supplies the comparison with \
 7mfk:000124e2. Literal operands, lookup geometry and the local result use \
 are reviewed independently; physical quantity and units retain their \
 existing qualification."""
+
+[[symbol]]
+layout = "jl20a"
+address = "000124e2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:000566c6"
+
+[[symbol]]
+layout = "jl26b"
+address = "000143a2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:00085896"
 
 [[link]]
 type = "index"

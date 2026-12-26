@@ -26,6 +26,24 @@ storage = "uint8"
 emit = false
 
 [[symbol]]
+layout = "1bu4a"
+address = "000142a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:0006a326"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00014400"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:0006b96a"
+
+[[symbol]]
 layout = "1me3b"
 address = "00013f80"
 
@@ -41,6 +59,24 @@ tables keep their relative offsets. MOV.L 0006a458 loads this table for call \
 18 of 21 at 0006a45c (idle_ignition_lookup), as MOV.L jk78c:0005c7ca loads \
 00013cce for call 19 of 20 at 0005c7d2 (idle_ignition_lookup). Its 8 stock \
 bytes equal JK78C."""
+
+[[symbol]]
+layout = "1mh2a"
+address = "00013fdc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:0006a93a"
+
+[[symbol]]
+layout = "1my2a"
+address = "000145dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:0006ba50"
 
 [[symbol]]
 layout = "1nd"
@@ -60,6 +96,114 @@ tables keep their relative offsets. MOV.L 00065de0 loads this table for call \
 bytes equal JK78C on 1ND3B and differ on 1ND0A."""
 
 [[symbol]]
+layout = "1nk6a"
+address = "00013f88"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:0006a7d2"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00014400"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:0006b96e"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00013f74"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:0006a7b6"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00014443"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:00070e0a"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00014563"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:00070d86"
+
+[[symbol]]
+layout = "6gc0b"
+address = "000145cf"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:00070ef2"
+
+[[symbol]]
+layout = "6ge0c"
+address = "000148e3"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:00071b12"
+
+[[symbol]]
+layout = "6gg0c"
+address = "0001498b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:00072020"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00014577"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:00070dba"
+
+[[symbol]]
+layout = "ey00e"
+address = "00014090"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:0006bfa8"
+
+[[symbol]]
+layout = "jk71b"
+address = "00013fd6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:0005c44a"
+
+[[symbol]]
+layout = "jk75c"
+address = "0001400a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:0005c5b6"
+
+[[symbol]]
 layout = "jk78c"
 address = "00013cce"
 level = "code"
@@ -75,6 +219,15 @@ clamp(2*(uint8[ffff10e0]-0x50),0,255). It replaces 0x13CC6 \
 ffff16c9, and the local uint8 aggregate takes the maximum of it and the \
 running value. JK08A FUN_000420B8 reads only the counterpart of 0x13CC6. \
 Physical quantity and conversion remain unresolved."""
+
+[[symbol]]
+layout = "jl26b"
+address = "0001469c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:0006baa8"
 
 [[link]]
 type = "reader"

@@ -53,6 +53,60 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "000171a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:0007f008"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00017220"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:0007f984"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000176c6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:00081736"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000176da"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:0008199a"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000176da"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:0008199a"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00016c08"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:0007cb08"
+
+[[symbol]]
 layout = "1nd"
 address = "00016100"
 
@@ -139,6 +193,42 @@ to = "explicit_word_axis_interp_search_core/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
+layout = "jk00c"
+address = "00016c3c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:0007d488"
+
+[[symbol]]
+layout = "jk00d"
+address = "00016c5c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:0007d488"
+
+[[symbol]]
+layout = "jk71b"
+address = "00015db6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:00098968"
+
+[[symbol]]
+layout = "jk75c"
+address = "00015dea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:00098fd8"
+
+[[symbol]]
 layout = "jk78c"
 address = "00015b12"
 former = ["scrupulous-kangaroo/tbl/jk78c-00015b12"]
@@ -158,6 +248,15 @@ Reader 0009a2be reads 16x1 uint16 at 00015b12. The reviewed operational role \
 is request_channel_0_endpoint_b_bit_clear. The reviewed operand and \
 arithmetic role correspond to 0001482a of canonical reader 0007a592. \
 Canonical physical-conversion confidence is retained."""
+
+[[symbol]]
+layout = "jl20a"
+address = "0001482a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:0007a230"
 
 [[status]]
 layout = "1me3b"

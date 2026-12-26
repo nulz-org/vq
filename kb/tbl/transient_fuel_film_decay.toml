@@ -1,0 +1,315 @@
+summary = """
+Transient Fuel - Wall Film Decay Factor (Fuelling / Transient, 1x1 uint8)."""
+role = "table"
+block = "fuel_quantity/block"
+cols = 1
+storage = "uint8"
+
+[editor]
+emit = false
+
+[[symbol]]
+layout = "1ba0a"
+address = "00008604"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:00054450"
+
+[[symbol]]
+layout = "1bf0a"
+address = "0000860e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:0005456c"
+
+[[symbol]]
+layout = "1bu4a"
+address = "0000854e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:0007eb7e"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00008629"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:00055a7e"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00008629"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:00055c86"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00008629"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:00055c86"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00008582"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:000800ea"
+
+[[symbol]]
+layout = "1mb6a"
+address = "00008569"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:00052700"
+
+[[symbol]]
+layout = "1me3b"
+address = "00008551"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1me3b:0007f072"
+
+[[symbol]]
+layout = "1mh2a"
+address = "00008553"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:0007f63e"
+
+[[symbol]]
+layout = "1my2a"
+address = "00008585"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:0008071c"
+
+[[symbol]]
+layout = "1nb0a"
+address = "000085fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:000539e0"
+
+[[symbol]]
+layout = "1nd"
+address = "0000853d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:0007a6dc"
+
+[[symbol]]
+layout = "1nf2d"
+address = "00008569"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:00052c98"
+
+[[symbol]]
+layout = "1nh0c"
+address = "00008569"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:00052aa0"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00008569"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:00052d44"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00008556"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:0007f312"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00008582"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:000800ee"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00008556"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:0007f2f6"
+
+[[symbol]]
+layout = "3wj0c"
+address = "0000858c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:00085e02"
+
+[[symbol]]
+layout = "6ga0b"
+address = "0000858b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:00085b3a"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00008597"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:0008602a"
+
+[[symbol]]
+layout = "6ge0c"
+address = "000085a3"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:00086818"
+
+[[symbol]]
+layout = "6gg0c"
+address = "000085b2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:00086dc8"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0000858d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:00085e2e"
+
+[[symbol]]
+layout = "7mfk"
+address = "000085f2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00052850"
+
+[[symbol]]
+layout = "ey00e"
+address = "00008575"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:00080ec2"
+
+[[symbol]]
+layout = "jk00c"
+address = "000085fb"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:000542a0"
+
+[[symbol]]
+layout = "jk00d"
+address = "000085fb"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:0005429c"
+
+[[symbol]]
+layout = "jk71b"
+address = "000084ff"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:0006d130"
+
+[[symbol]]
+layout = "jk75c"
+address = "000084ff"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:0006d658"
+
+[[symbol]]
+layout = "jk78c"
+address = "00008506"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk78c:0006e858"
+
+[[symbol]]
+layout = "jl20a"
+address = "000085f2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:000527bc"
+
+[[symbol]]
+layout = "jl26b"
+address = "00008588"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:00080972"

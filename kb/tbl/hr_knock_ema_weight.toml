@@ -1,0 +1,136 @@
+summary = """
+Knock Control - Background Noise Filter Weight (Ignition Timing / Knock \
+Control, 1x1 uint8)."""
+role = "table"
+block = "knock/block"
+cols = 1
+storage = "uint8"
+
+[editor]
+emit = false
+
+[[symbol]]
+layout = "1ba0a"
+address = "00008a74"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:0004aabc"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00008a7e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:0004abbc"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00008aac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:0004c0a4"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00008aad"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:0004c2a4"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00008aad"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:0004c2a4"
+
+[[symbol]]
+layout = "1mb6a"
+address = "00008956"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:00049ad2"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00008a60"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:0004a334"
+
+[[symbol]]
+layout = "1nf2d"
+address = "00008956"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:00049e7a"
+
+[[symbol]]
+layout = "1nh0c"
+address = "00008956"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:00049e72"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00008956"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:00049f26"
+
+[[symbol]]
+layout = "7mfk"
+address = "00008a44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000496fe"
+
+[[symbol]]
+layout = "jk00c"
+address = "00008a66"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:0004a744"
+
+[[symbol]]
+layout = "jk00d"
+address = "00008a67"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:0004a748"
+
+[[symbol]]
+layout = "jl20a"
+address = "00008a44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:000496ea"

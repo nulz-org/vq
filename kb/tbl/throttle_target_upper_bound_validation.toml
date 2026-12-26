@@ -73,6 +73,78 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "0001568b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:00076404"
+
+[[symbol]]
+layout = "1bf0a"
+address = "000156e7"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:00076c64"
+
+[[symbol]]
+layout = "1bu4a"
+address = "0001480e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:000a9696"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00015b09"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:00078660"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00015b1d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:000788c4"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00015b1d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:000788c4"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00014962"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:000ae220"
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000ea84"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:0007494a"
+
+[[symbol]]
 layout = "1me3b"
 address = "000144fa"
 
@@ -93,6 +165,33 @@ with axis 000141b8 and byte ffff11a3 for call 3 of 3 at 000919b4 \
 bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00014546"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:000aa732"
+
+[[symbol]]
+layout = "1my2a"
+address = "00014b46"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:000aceb6"
+
+[[symbol]]
+layout = "1nb0a"
+address = "0001510f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:00073f2c"
+
+[[symbol]]
 layout = "1nd"
 address = "0001466e"
 
@@ -111,6 +210,114 @@ limited by four times a ROM word, as MOV.L jk78c:000919ac loads 000141c8 \
 with axis 000141b8 and byte ffff11a3 for call 3 of 3 at 000919b4 \
 (brilliant-ibis). 1ND0A stock bytes differ from JK78C and equal 1ME3B; 1ND3B \
 stock bytes equal JK78C."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000f088"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:0007506a"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000ea84"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:00074e72"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000f088"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:00075116"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00014502"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:000aa4f4"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00014962"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:000ae250"
+
+[[symbol]]
+layout = "1ww3b"
+address = "000144ee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:000aa4f8"
+
+[[symbol]]
+layout = "3wj0c"
+address = "000149b5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:000b4cbc"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00014ad5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:000b49d4"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00014b45"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000b7140"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00014e59"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:000b6996"
+
+[[symbol]]
+layout = "6gg0c"
+address = "00014f01"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:000b7286"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00014ae9"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:000b4ce4"
 
 [[symbol]]
 layout = "7mfk"
@@ -269,6 +476,51 @@ value = {named = ["00012db2", "0001632c", "0001632e", "00026474", "00026740", "0
 key = "body"
 
 [[symbol]]
+layout = "ey00e"
+address = "000145da"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:000ae39a"
+
+[[symbol]]
+layout = "jk00c"
+address = "0001513f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:00074874"
+
+[[symbol]]
+layout = "jk00d"
+address = "0001515f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:00074874"
+
+[[symbol]]
+layout = "jk71b"
+address = "000144c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:0008ffd8"
+
+[[symbol]]
+layout = "jk75c"
+address = "000144f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:00090618"
+
+[[symbol]]
 layout = "jk78c"
 address = "000141c8"
 former = ["ultra-silkworm/tbl/jk78c-000141c8"]
@@ -288,6 +540,24 @@ FUN_00091878 reads the 8-byte curve over 000141B8 at 000919B4. The result is \
 multiplied by 13 and bounded before limiting the channel target, preserving \
 the JK08A FUN_0007249E role. The catalog engineering conversion remains \
 candidate."""
+
+[[symbol]]
+layout = "jl20a"
+address = "00012db2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:00072180"
+
+[[symbol]]
+layout = "jl26b"
+address = "00014c06"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:000adbe2"
 
 [[link]]
 type = "reader"

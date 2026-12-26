@@ -11,6 +11,69 @@ to_raw = "x/50"
 scale_level = "code"
 
 [[symbol]]
+layout = "1ba0a"
+address = "0001583f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:000c5fd0"
+
+[[symbol]]
+layout = "1bf0a"
+address = "0001589b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:000c6ab0"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00015cbd"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:000ce904"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00015cd1"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:000cebd4"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00015cd1"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:000cebd4"
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000eba4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:000d1562"
+
+[[symbol]]
+layout = "1nb0a"
+address = "000152c3"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:000c275e"
+
+[[symbol]]
 layout = "1nd"
 address = "000147b2"
 level = "code"
@@ -25,6 +88,33 @@ kind = "l0"
 supports = "homology"
 at = "1nd:0010ebb4"
 to = "jk78c:0001431c"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000f1a8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:000d1c8a"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000eba4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:000d1aa6"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000f1a8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:000d1d4e"
 
 [[symbol]]
 layout = "7mfk"

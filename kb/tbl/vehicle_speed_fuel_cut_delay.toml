@@ -19,6 +19,231 @@ to_raw = "x"
 emit = false
 
 [[symbol]]
+layout = "1ba0a"
+address = "00008cdf"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:00050b3e"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00008cea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:00050c5e"
+
+[[symbol]]
+layout = "1bu4a"
+address = "00008b6b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:0007a706"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00008d2d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:00052142"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00008d31"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:0005234a"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00008d30"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:0005234a"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00008c03"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:0007bfb0"
+
+[[symbol]]
+layout = "1mb6a"
+address = "00008b58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:0004f412"
+
+[[symbol]]
+layout = "1me3b"
+address = "00008b84"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1me3b:0007a8d2"
+
+[[symbol]]
+layout = "1mh2a"
+address = "00008b8b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:0007ae66"
+
+[[symbol]]
+layout = "1my2a"
+address = "00008c0e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:0007bd78"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00008cc5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:00050302"
+
+[[symbol]]
+layout = "1nd"
+address = "00008b33"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:0007625e"
+
+[[symbol]]
+layout = "1nf2d"
+address = "00008b58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:0004f9ae"
+
+[[symbol]]
+layout = "1nh0c"
+address = "00008b58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:0004f7b2"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00008b58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:0004fa5a"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00008b90"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:0007ac56"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00008c03"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:0007bfb4"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00008b90"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:0007ac3a"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00008c22"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:00081b32"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00008c1c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:0008182a"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00008c43"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:00081d16"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00008c62"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:00082610"
+
+[[symbol]]
+layout = "6gg0c"
+address = "00008c75"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:00082bb0"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00008c22"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:00081b2a"
+
+[[symbol]]
 layout = "7mfk"
 address = "00008caf"
 level = "code"
@@ -43,6 +268,78 @@ key = "test_vehicle_speed_fuel_cut_registered_stock_contract"
 kind = "spec"
 path = "defs/analysis/fuel/JK08A.vehicle-speed-fuel-cut.md"
 key = "Vehicle-speed fuel-cut state"
+
+[[symbol]]
+layout = "ey00e"
+address = "00008bef"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:0007c3b4"
+
+[[symbol]]
+layout = "jk00c"
+address = "00008cdd"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:00050bc6"
+
+[[symbol]]
+layout = "jk00d"
+address = "00008cdf"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:00050bc2"
+
+[[symbol]]
+layout = "jk71b"
+address = "00008a4c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:00069966"
+
+[[symbol]]
+layout = "jk75c"
+address = "00008a50"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:00069e72"
+
+[[symbol]]
+layout = "jk78c"
+address = "00008a58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk78c:0006ae86"
+
+[[symbol]]
+layout = "jl20a"
+address = "00008caf"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:0004f1c0"
+
+[[symbol]]
+layout = "jl26b"
+address = "00008c22"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:0007be78"
 
 [[link]]
 type = "reader"

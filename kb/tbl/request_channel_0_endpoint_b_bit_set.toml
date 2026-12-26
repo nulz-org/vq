@@ -53,6 +53,60 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00017dea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:0007f010"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00017e76"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:0007f98c"
+
+[[symbol]]
+layout = "1ca4a"
+address = "0001833c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:0008173e"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00018350"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:000819a2"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00018350"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:000819a2"
+
+[[symbol]]
+layout = "1nb0a"
+address = "0001784e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:0007cb10"
+
+[[symbol]]
 layout = "1nd"
 address = "00016c02"
 
@@ -139,6 +193,42 @@ to = "explicit_word_axis_interp_search_core/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
+layout = "jk00c"
+address = "00017882"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:0007d490"
+
+[[symbol]]
+layout = "jk00d"
+address = "000178a2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:0007d490"
+
+[[symbol]]
+layout = "jk71b"
+address = "00016828"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:000988de"
+
+[[symbol]]
+layout = "jk75c"
+address = "0001686c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:00098f4e"
+
+[[symbol]]
 layout = "jk78c"
 address = "000165e4"
 former = ["attentive-jaguarundi/tbl/jk78c-000165e4"]
@@ -158,6 +248,15 @@ Reader 0009a2be reads 16x1 uint16 at 000165e4. The reviewed operational role \
 is request_channel_0_endpoint_b_bit_set. The reviewed operand and arithmetic \
 role correspond to 00015380 of canonical reader 0007a592. Canonical \
 physical-conversion confidence is retained."""
+
+[[symbol]]
+layout = "jl20a"
+address = "00015380"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:0007a1a6"
 
 [[status]]
 layout = "1me3b"

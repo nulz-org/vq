@@ -1,0 +1,136 @@
+summary = """
+Knock Control - High-Detonation Map Recovery Threshold (Ignition Timing / \
+Knock Control, 1x1 uint16)."""
+role = "table"
+block = "knock/block"
+cols = 1
+storage = "uint16"
+
+[editor]
+emit = false
+
+[[symbol]]
+layout = "1ba0a"
+address = "00008f58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ba0a:0004ae42"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00008f66"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bf0a:0004af42"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00008fcc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ca4a:0004c424"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00008fd0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj0c:0004c624"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00008fd0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1cj1b:0004c624"
+
+[[symbol]]
+layout = "1mb6a"
+address = "00008d3e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mb6a:00049b76"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00008f32"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nb0a:0004a6aa"
+
+[[symbol]]
+layout = "1nf2d"
+address = "00008d40"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nf2d:00049f1e"
+
+[[symbol]]
+layout = "1nh0c"
+address = "00008d3e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0c:00049f16"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00008d40"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nh0d:00049fca"
+
+[[symbol]]
+layout = "7mfk"
+address = "00008f00"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00049a76"
+
+[[symbol]]
+layout = "jk00c"
+address = "00008f4c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:0004aaba"
+
+[[symbol]]
+layout = "jk00d"
+address = "00008f5a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:0004aabe"
+
+[[symbol]]
+layout = "jl20a"
+address = "00008f00"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl20a:00049a62"

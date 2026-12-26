@@ -1,3 +1,8 @@
+note = """
+Two-row 8x2 uint16 rev-limit fuel-cut activation and release curve block \
+(row 1 activation at base, row 2 release at base+0x10; jk78c:00016c04 is row \
+2 of jk78c:00016bf4, giving full 789/789 jk78c census map span coverage \
+without splitting the 8x2 block)."""
 home = "jk78c"
 block = "fuel_cut/block"
 cols = 8

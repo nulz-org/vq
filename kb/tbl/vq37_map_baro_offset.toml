@@ -1,0 +1,191 @@
+summary = """
+Sensor Scaling - MAP / Baro Offset (VQ37) (Sensors / Transfer Curves & \
+Limits, 1x1 uint8)."""
+home = "1ek7a"
+role = "table"
+block = "analog_inputs/block"
+cols = 1
+storage = "uint8"
+
+[editor]
+emit = false
+
+[[symbol]]
+layout = "1bu4a"
+address = "000088bd"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1bu4a:0004c636"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00008936"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:0004de96"
+
+[[symbol]]
+layout = "1me3b"
+address = "000088cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1me3b:0004c72a"
+
+[[symbol]]
+layout = "1mh2a"
+address = "000088cf"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1mh2a:0004cc0a"
+
+[[symbol]]
+layout = "1my2a"
+address = "00008942"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1my2a:0004d9da"
+
+[[symbol]]
+layout = "1nd"
+address = "000088a7"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:00048d2a"
+
+[[symbol]]
+layout = "1nk6a"
+address = "000088d3"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nk6a:0004ca92"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00008936"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1pn5a:0004de9a"
+
+[[symbol]]
+layout = "1ww3b"
+address = "000088d3"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ww3b:0004ca6a"
+
+[[symbol]]
+layout = "3wj0c"
+address = "0000894c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "3wj0c:0005193e"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00008949"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ga0b:000518c2"
+
+[[symbol]]
+layout = "6gc0b"
+address = "0000895f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gc0b:000519fa"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00008976"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6ge0c:00052f58"
+
+[[symbol]]
+layout = "6gg0c"
+address = "00008986"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6gg0c:00053440"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0000894c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "6wa0b:000518da"
+
+[[symbol]]
+layout = "ey00e"
+address = "00008926"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "ey00e:0004dd56"
+
+[[symbol]]
+layout = "jk71b"
+address = "00008810"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk71b:00043844"
+
+[[symbol]]
+layout = "jk75c"
+address = "00008811"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk75c:000439bc"
+
+[[symbol]]
+layout = "jk78c"
+address = "00008816"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk78c:00043de4"
+
+[[symbol]]
+layout = "jl26b"
+address = "00008951"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jl26b:0004da0e"
