@@ -3,9 +3,10 @@ from tools.mapkit import presentation_audit
 
 def test_canonical_presentation_is_clean_and_explicit():
     report = presentation_audit.audit()
-    assert report.canonical_table_count == 210
+    assert report.canonical_table_count == 481
     assert report.visible_table_count == 44
-    assert report.hidden_table_count == 166
+    assert report.hidden_table_count == 437
+    assert report.visible_table_count + report.hidden_table_count == report.canonical_table_count
     assert report.masked_view_count == 3
     assert report.switchable_family_count == 12
 
