@@ -229,6 +229,43 @@ def _exec_vin_write(
     }
 
 
+def _verify_live_bitmap_support(
+    ncs: NissanNcsSession,
+    action: VqActionDef,
+    timeout_s: float,
+) -> None:
+    """Fail closed against live ECU 0x31 0x00 / 0x30 <bank> / 0x3B <bank> bitmaps on start.
+
+    Prevents running layout-gated routines or active tests (for example RID 0x04,
+    which maps to CTPL on Gen2 layouts but an EEPROM test on older Gen1 ECUs).
+    Unadvertised ``vin_write`` (3B 81) is intentionally excluded because Nissan
+    firmware does not expose LID 0x81 in the 0x3B support bitmaps.
+    """
+    wire_map: dict[str, tuple[int, str, bool]] = {
+        "routine": (0x31, "Routine RID", False),
+        "io_control": (0x30, "Active Test IOLID", True),
+        "work_support": (0x3B, "Work Support LID", True),
+    }
+    cfg = wire_map.get(action.wire_kind)
+    if cfg is None:
+        return
+    sid, label, banked = cfg
+    bank_base = (((action.lid - 1) // 0x20) * 0x20) if (banked and action.lid > 0) else 0x00
+    supported, banks_read, nats_locked = ncs._query_local_bitmap_banks(  # noqa: SLF001
+        sid, (bank_base,), timeout_s=min(timeout_s, 1.5)
+    )
+    if nats_locked:
+        raise ProtocolError(
+            f"Cannot start {label} 0x{action.lid:02X}: ECU denied 0x{sid:02X} bitmap query "
+            "(NATS-locked or NRC 0x22)"
+        )
+    if banks_read == 0 or action.lid not in supported:
+        raise ProtocolError(
+            f"{label} 0x{action.lid:02X} ({action.name}) is not advertised by this "
+            f"ECU's live 0x{sid:02X} 0x{bank_base:02X} support bitmap"
+        )
+
+
 def execute_vq_service_action(
     session: object,
     action_id: str,
@@ -243,6 +280,9 @@ def execute_vq_service_action(
         raise ProtocolError(f"unknown VQ service action: {action_id!r}")
     ncs = _require_ncs_session(session)
     eff_params = params or {}
+    if op == "start":
+        ncs._enter_after_sales_session_best_effort(timeout_s=min(timeout_s, 1.5))  # noqa: SLF001
+        _verify_live_bitmap_support(ncs, action, timeout_s)
 
     if action.wire_kind == "io_control":
         return _exec_io_control(ncs, action, op, eff_params, timeout_s)
