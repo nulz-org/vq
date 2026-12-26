@@ -128,7 +128,7 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
         self._active_io_lids: set[int] = set()
         self._active_rids: set[int] = set()
         self._active_ws_lids: set[int] = set()
-        self._tx_attempted_actions: set[str] = set()
+        self._tx_attempted_actions: dict[str, tuple[str, int]] = {}
         self._keepalives: list[NissanKeepaliveLoop] = []
         self._keepalives_lock = threading.Lock()
         self._ram_window: tuple[int, int] = validate_ram_window(ram_window)
@@ -147,7 +147,7 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
         self._active_io_lids = set()
         self._active_rids = set()
         self._active_ws_lids = set()
-        self._tx_attempted_actions = set()
+        self._tx_attempted_actions = {}
 
     def _invalidate_session_cache(self) -> None:
         super()._invalidate_session_cache()

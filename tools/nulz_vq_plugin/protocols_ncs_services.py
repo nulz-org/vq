@@ -212,7 +212,7 @@ class _NissanNcsServicesMixin:
         _active_io_lids: set[int]
         _active_rids: set[int]
         _active_ws_lids: set[int]
-        _tx_attempted_actions: set[str]
+        _tx_attempted_actions: dict[str, tuple[str, int]]
         _keepalives: list[NissanKeepaliveLoop]
         _keepalives_lock: threading.Lock
         _sleep: Callable[[float], None]
@@ -249,15 +249,15 @@ class _NissanNcsServicesMixin:
         with self._lock:
             return check_io_control_conflict(self._active_io_lids, int(lid) & 0xFF)
 
-    def nissan_mark_action_tx_attempted(self, action_id: str) -> None:
+    def nissan_mark_action_tx_attempted(self, action_id: str, wire_kind: str, item_id: int) -> None:
         """Record that ``action_id`` passed pre-TX guards and is about to transmit."""
         with self._lock:
-            self._tx_attempted_actions.add(action_id)
+            self._tx_attempted_actions[action_id] = (wire_kind, int(item_id) & 0xFF)
 
     def nissan_clear_action_tx_attempted(self, action_id: str) -> None:
         """Clear pending wire-TX attempt marker for ``action_id``."""
         with self._lock:
-            self._tx_attempted_actions.discard(action_id)
+            self._tx_attempted_actions.pop(action_id, None)
 
     def nissan_action_needs_wire_stop(self, action_id: str, wire_kind: str, item_id: int) -> bool:
         """Return True iff ``action_id`` is active or attempted wire TX on this session."""
@@ -423,7 +423,7 @@ class _NissanNcsServicesMixin:
                     f"unexpected 0x31 poll response for RID 0x{rid_b:02X}: {body.hex(' ')}"
                 )
             status = int(body[1])
-            if status in (NISSAN_ROUTINE_STATUS_COMPLETE, NISSAN_ROUTINE_STATUS_ABORTED):
+            if status != NISSAN_ROUTINE_STATUS_IN_PROGRESS:
                 self._active_rids.discard(rid_b)
             return status
 
@@ -595,19 +595,29 @@ class _NissanNcsServicesMixin:
         timeout_s: float,
         stop_retries: int,
         stop_retry_delay_s: float,
-    ) -> None:
+    ) -> bool:
         for attempt in range(max(1, int(stop_retries))):
             try:
                 self.nissan_stop_routine(rid, option=0x00, timeout_s=timeout_s)
             except NegativeResponseError as exc:
                 if exc.nrc != 0x23 or attempt + 1 >= max(1, int(stop_retries)):
-                    return
+                    return False
                 if stop_retry_delay_s > 0.0:
                     self._sleep(stop_retry_delay_s)
             except Exception:  # noqa: BLE001
-                return
+                return False
             else:
-                return
+                return True
+        return False
+
+    def _clear_stopped_tx_attempts(self, wire_kind: str, item_id: int) -> None:
+        done = [
+            aid
+            for aid, target in self._tx_attempted_actions.items()
+            if target == (wire_kind, item_id)
+        ]
+        for aid in done:
+            self._tx_attempted_actions.pop(aid, None)
 
     def release_active_procedures(
         self,
@@ -617,9 +627,19 @@ class _NissanNcsServicesMixin:
         stop_retries: int = 5,
         stop_retry_delay_s: float = 0.02,
     ) -> None:
-        """Best-effort release of tracked ``0x30`` IOLIDs and ``0x31`` routines."""
+        """Best-effort release of tracked or TX-attempted ``0x30``/``0x31``/``0x3B`` procedures."""
         with self._lock:
-            for lid in sorted(self._active_io_lids):
+            tx_targets = set(self._tx_attempted_actions.values())
+            io_lids = sorted(
+                self._active_io_lids | {iid for kind, iid in tx_targets if kind == "io_control"}
+            )
+            rids = sorted(
+                self._active_rids | {iid for kind, iid in tx_targets if kind == "routine"}
+            )
+            ws_lids = sorted(
+                self._active_ws_lids | {iid for kind, iid in tx_targets if kind == "work_support"}
+            )
+            for lid in io_lids:
                 with contextlib.suppress(Exception):
                     self.nissan_io_control(
                         lid,
@@ -628,19 +648,21 @@ class _NissanNcsServicesMixin:
                         check_conflict=False,
                         timeout_s=timeout_s,
                     )
-            for rid in sorted(self._active_rids):
-                self._stop_routine_with_retry(
+                    self._clear_stopped_tx_attempts("io_control", lid)
+            for rid in rids:
+                if self._stop_routine_with_retry(
                     rid,
                     timeout_s=timeout_s,
                     stop_retries=stop_retries,
                     stop_retry_delay_s=stop_retry_delay_s,
-                )
-            for lid in sorted(self._active_ws_lids):
+                ):
+                    self._clear_stopped_tx_attempts("routine", rid)
+            for lid in ws_lids:
                 with contextlib.suppress(Exception):
                     self.nissan_work_support(
                         lid, 0x00, NISSAN_WORK_SUPPORT_FINISH, timeout_s=timeout_s
                     )
-            self._tx_attempted_actions.clear()
+                    self._clear_stopped_tx_attempts("work_support", lid)
             if return_default_session:
                 with contextlib.suppress(Exception):
                     self.uds_request(0x10, b"\x81", timeout_s=timeout_s)

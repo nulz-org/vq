@@ -417,9 +417,6 @@ class DefinitionPresentationPolicyTest(unittest.TestCase):
         named_hidden = {
             addr: entry for addr, entry in explicitly_hidden.items() if entry != {"emit": False}
         }
-        bare_hidden = {
-            addr for addr, entry in explicitly_hidden.items() if entry == {"emit": False}
-        }
         self.assertTrue(
             all(
                 entry.get("category") in internal_hidden_categories
@@ -427,10 +424,11 @@ class DefinitionPresentationPolicyTest(unittest.TestCase):
                 for address, entry in named_hidden.items()
             )
         )
-        self.assertTrue(bare_hidden.isdisjoint(protected_tuning_addrs))
-        # Every stock-calibration 7mfk table hidden in the legacy census presentation is
-        # accounted for explicitly rather than hiding a curated tuning surface.
-        self.assertTrue(bool(bare_hidden & stock_7mfk_addrs))
+        self.assertTrue(set(explicitly_hidden).isdisjoint(protected_tuning_addrs))
+        # No stock-calibrations-34 table present in JK08A.overrides.toml may be duplicated
+        # as visible in the legacy census presentation layer.
+        visible_addrs = set(overrides["table"]) - set(explicitly_hidden)
+        self.assertTrue(stock_7mfk_addrs.isdisjoint(visible_addrs))
         self.assertTrue(
             all(
                 entry.get("emit") is False

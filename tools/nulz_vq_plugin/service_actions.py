@@ -162,7 +162,7 @@ def _exec_io_control(
                 f"Active Test 0x{action.lid:02X} conflicts with active IOLIDs [{joined}]; "
                 "release via 30 <LID> 11 first to prevent ECU reset of all active outputs"
             )
-    ncs.nissan_mark_action_tx_attempted(action.action_id)
+    ncs.nissan_mark_action_tx_attempted(action.action_id, "io_control", action.lid)
     try:
         resp = ncs.nissan_io_control(
             action.lid,
@@ -192,7 +192,7 @@ def _exec_routine(
     timeout_s: float,
 ) -> dict[str, Any]:
     if op == "start":
-        ncs.nissan_mark_action_tx_attempted(action.action_id)
+        ncs.nissan_mark_action_tx_attempted(action.action_id, "routine", action.lid)
         try:
             status = ncs.nissan_start_routine(action.lid, timeout_s=timeout_s)
         except NegativeResponseError:
@@ -203,7 +203,7 @@ def _exec_routine(
         return _routine_status_dict(action.action_id, status)
     if op == "poll":
         status = ncs.nissan_poll_routine(action.lid, timeout_s=timeout_s)
-        if status in (NISSAN_ROUTINE_STATUS_COMPLETE, NISSAN_ROUTINE_STATUS_ABORTED):
+        if status != NISSAN_ROUTINE_STATUS_IN_PROGRESS:
             ncs.nissan_clear_action_tx_attempted(action.action_id)
         return _routine_status_dict(action.action_id, status)
     if op == "stop":
@@ -256,7 +256,7 @@ def _exec_work_support(
         raise ProtocolError(f"work support {action.action_id!r} does not support {op!r}")
     raw_val, ctrl = _encode_work_support(action, params)
     if ctrl == NISSAN_WORK_SUPPORT_APPLY:
-        ncs.nissan_mark_action_tx_attempted(action.action_id)
+        ncs.nissan_mark_action_tx_attempted(action.action_id, "work_support", action.lid)
         try:
             resp = ncs.nissan_work_support(action.lid, raw_val, ctrl, timeout_s=timeout_s)
         except NegativeResponseError:
