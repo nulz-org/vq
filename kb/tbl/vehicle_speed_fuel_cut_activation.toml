@@ -15,6 +15,9 @@ unit = "km/h"
 scale = "x*2"
 to_raw = "x/2"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "7mfk"
 address = "00008db7"

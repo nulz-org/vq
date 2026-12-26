@@ -4,6 +4,9 @@ unit = "bitfield"
 scale = "x"
 to_raw = "x"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1ba0a"
 address = "00008b71"

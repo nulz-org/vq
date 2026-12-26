@@ -19,6 +19,9 @@ rows = 1
 storage = "uint16"
 unit = "raw"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "jk78c"
 address = "00015ef2"

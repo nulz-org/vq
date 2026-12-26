@@ -5,6 +5,9 @@ level = "code"
 block = "diag_services/block"
 unit = "bitfield"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "7mfk"
 address = "00011a80"

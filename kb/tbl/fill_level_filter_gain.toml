@@ -7,6 +7,9 @@ cols = 1
 rows = 1
 storage = "uint8"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "jk78c"
 address = "0000883f"

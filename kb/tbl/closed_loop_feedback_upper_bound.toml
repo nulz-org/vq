@@ -11,6 +11,9 @@ unit = "%"
 scale = "x/256"
 to_raw = "x*256"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "7mfk"
 address = "00008fc6"

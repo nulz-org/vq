@@ -5,6 +5,9 @@ level = "code"
 block = "can_network/block"
 unit = "bitfield"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "7mfk"
 address = "000119cf"

@@ -10,6 +10,9 @@ scale = "x*50"
 to_raw = "x/50"
 scale_level = "code"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1ek7a"
 address = "00014a5a"

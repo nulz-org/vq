@@ -10,6 +10,9 @@ unit = "ms"
 scale = "x/8"
 to_raw = "x*8"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "7mfk"
 address = "00012592"

@@ -32,6 +32,9 @@ scale = "x-50"
 to_raw = "x+50"
 scale_level = "code"
 
+[editor]
+emit = false
+
 [[ledger]]
 registry = "findings"
 order = 224

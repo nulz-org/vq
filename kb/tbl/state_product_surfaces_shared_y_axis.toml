@@ -16,6 +16,9 @@ unit = "percent"
 scale = "x*100/128"
 to_raw = "x*128/100"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1ek7a"
 address = "000137f4"

@@ -18,6 +18,9 @@ scale = "x/65536"
 to_raw = "x*65536"
 scale_level = "code"
 
+[editor]
+emit = false
+
 [[ledger]]
 registry = "findings"
 order = 327

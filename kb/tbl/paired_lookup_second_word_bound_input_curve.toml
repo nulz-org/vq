@@ -22,6 +22,9 @@ unit = "counts"
 scale = "x"
 to_raw = "x"
 
+[editor]
+emit = false
+
 [[ledger]]
 registry = "findings"
 order = 285

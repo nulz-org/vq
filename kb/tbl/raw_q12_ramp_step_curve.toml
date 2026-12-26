@@ -19,6 +19,9 @@ unit = "AFR/tick"
 scale = "x*0.002"
 to_raw = "x*500"
 
+[editor]
+emit = false
+
 [[ledger]]
 registry = "findings"
 order = 237

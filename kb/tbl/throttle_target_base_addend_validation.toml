@@ -15,6 +15,9 @@ block = "throttle_target/block"
 access = "explicit"
 unit = "throttle opening-area counts"
 
+[editor]
+emit = false
+
 [[ledger]]
 registry = "findings"
 order = 318

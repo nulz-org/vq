@@ -7,6 +7,9 @@ unit = "%"
 scale = "x"
 to_raw = "x"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "7mfk"
 address = "0000839d"

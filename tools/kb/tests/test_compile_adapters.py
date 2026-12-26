@@ -1131,6 +1131,19 @@ class PresentationProjectionTest(unittest.TestCase):
             overrides.dropped(changed, text)
         self.assertEqual(error.exception.code, 3)
 
+    def test_non_census_hidden_tables_are_omitted_from_jk08a_overrides(self):
+        from kb import census_graph
+
+        m = model()
+        census_addrs = census_graph.census_map_addresses(m, overrides.CANONICAL, repo.ROOT)
+        assert census_addrs is not None
+        document = cast("dict[str, Any]", overrides.presentation_document(m))
+        table_addrs = {int(addr, 16) for addr in document["table"]}
+        # Every projected [table.<addr>] belongs to 7mfk census; pure emit=false on
+        # non-census scalars/breakpoints stays in kb/ without polluting JK08A.overrides.toml.
+        self.assertTrue(table_addrs.issubset(census_addrs))
+        self.assertEqual(len(table_addrs), len(census_addrs))
+
 
 class ArchitectureAdapterTest(unittest.TestCase):
     def test_stages_blocks_and_endpoints_carry_their_keys_and_references(self):

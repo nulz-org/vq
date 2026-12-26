@@ -46,7 +46,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from kb import repo, store, vocab
+from kb import census_graph, repo, store, vocab
 from kb.model import SymbolKey
 from kb.repo import KbError
 from kb.values import hexed
@@ -367,6 +367,8 @@ def _collect_symbol_tables(
     channels: dict[str, dict[str, object]] = {}
     tables: list[tuple[int, int, dict[str, object], list[dict[str, object]]]] = []
     axes: dict[str, dict[str, object]] = {}
+    census_addrs: frozenset[int] | None = None
+    census_loaded = False
     for key, symbol in sorted(model.symbols.items()):
         if key.layout != CANONICAL:
             continue
@@ -389,9 +391,17 @@ def _collect_symbol_tables(
         if key.kind == "axis":
             axes[f"{key.address:08x}"] = entry
         else:
+            views = _as_dict_list(editor.get("view"))
+            if entry == {"emit": False} and not views:
+                if not census_loaded:
+                    census_addrs = census_graph.census_map_addresses(
+                        model, CANONICAL, getattr(model, "root", repo.ROOT)
+                    )
+                    census_loaded = True
+                if census_addrs is not None and key.address not in census_addrs:
+                    continue
             raw_order = entry.get("order", LAST)
             order_val = raw_order if isinstance(raw_order, int) else LAST
-            views = _as_dict_list(editor.get("view"))
             tables.append((order_val, key.address, entry, views))
     return channels, tables, axes
 

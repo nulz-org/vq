@@ -12,6 +12,9 @@ cols = 16
 rows = 16
 storage = "uint16"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "jk78c"
 address = "0001274e"

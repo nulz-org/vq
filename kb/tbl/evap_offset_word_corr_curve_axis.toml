@@ -4,6 +4,9 @@ offset_word_correction_64_over_125_curve (00011f3a) in \
 evap_purge_control_periodic_update (00069374)."""
 block = "evap/block"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1ek7a"
 address = "00013804"

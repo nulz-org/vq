@@ -13,6 +13,9 @@ unit = "counts"
 scale = "x"
 to_raw = "x"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1me3b"
 address = "0000929e"

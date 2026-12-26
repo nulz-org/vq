@@ -7,6 +7,9 @@ unit = "ticks"
 scale = "x"
 to_raw = "x"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1bu4a"
 address = "00008b27"

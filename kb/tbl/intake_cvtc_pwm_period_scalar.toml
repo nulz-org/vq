@@ -10,6 +10,9 @@ scale = "x*125"
 to_raw = "x/125"
 scale_level = "code"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "7mfk"
 address = "00008dfc"

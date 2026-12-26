@@ -8,6 +8,9 @@ it.""",
 ]
 block = "fuel_quantity/block"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1ek7a"
 address = "00013a0d"

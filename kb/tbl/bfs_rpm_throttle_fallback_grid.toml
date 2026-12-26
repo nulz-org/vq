@@ -25,6 +25,9 @@ scale = "x/8"
 to_raw = "x*8"
 scale_level = "candidate"
 
+[editor]
+emit = false
+
 [[ledger]]
 registry = "findings"
 order = 38

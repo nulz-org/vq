@@ -754,3 +754,21 @@ def build_layout_rows(
         axis_y=axis_y_rows,
         accesses=access_rows,
     )
+
+
+def census_map_addresses(
+    model: Model,
+    layout_id: str,
+    root: Path = repo.ROOT,
+) -> frozenset[int] | None:
+    """Return all census + manual map addresses for ``layout_id``, or ``None`` if L0 is absent."""
+    entries = interp_entries(model, layout_id)
+    if not entries:
+        return None
+    l0_dir = root / repo.L0 / layout_id
+    if not l0_dir.is_dir():
+        return None
+    rows = _read_censuses(layout_id, l0_dir, entries)
+    maps, _axes, _interps, _kernels, accesses = _build_structure(rows)
+    _merge_manual_tables(manual_tables(model, layout_id), maps, accesses)
+    return frozenset(int(addr, 16) for addr in maps)

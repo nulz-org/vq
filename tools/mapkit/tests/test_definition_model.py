@@ -395,7 +395,8 @@ class DefinitionPresentationPolicyTest(unittest.TestCase):
         self.assertIn("000094b2", explicitly_hidden)
         self.assertTrue(
             all(
-                entry.get("category") in internal_hidden_categories
+                entry == {"emit": False}
+                or entry.get("category") in internal_hidden_categories
                 or address in presentation_audit.NON_TUNING_TABLES
                 for address, entry in explicitly_hidden.items()
             )

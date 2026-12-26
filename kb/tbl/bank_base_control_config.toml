@@ -13,6 +13,9 @@ rows = 1
 storage = "uint8"
 unit = "bitfield"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "7mfk"
 address = "00008940"

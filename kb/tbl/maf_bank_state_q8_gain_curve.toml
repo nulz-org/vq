@@ -17,6 +17,9 @@ scale = "x/256"
 to_raw = "x*256"
 scale_level = "code"
 
+[editor]
+emit = false
+
 [[ledger]]
 registry = "findings"
 order = 206

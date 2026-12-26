@@ -19,6 +19,9 @@ scale = "x*2"
 to_raw = "x/2"
 scale_level = "code"
 
+[editor]
+emit = false
+
 [[ledger]]
 registry = "findings"
 order = 211

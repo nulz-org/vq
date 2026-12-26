@@ -4,6 +4,9 @@ p0128_state_weight_speed_numerator_curve (00014e42) in \
 p0128_state_selected_inverse_weight_term (000b7a3c)."""
 block = "thermostat_coldstart/block"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "7mfk"
 address = "00013bb8"

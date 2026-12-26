@@ -16,6 +16,9 @@ scale = "x/4096"
 to_raw = "x*4096"
 scale_level = "code"
 
+[editor]
+emit = false
+
 [[ledger]]
 registry = "findings"
 order = 84

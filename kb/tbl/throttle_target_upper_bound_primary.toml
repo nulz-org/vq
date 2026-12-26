@@ -22,6 +22,9 @@ scale = "x*0.3575"
 to_raw = "x/0.3575"
 scale_level = "candidate"
 
+[editor]
+emit = false
+
 [[ledger]]
 registry = "findings"
 order = 220

@@ -20,6 +20,9 @@ access = "direct-scalar"
 storage = "uint8"
 unit = "bitfield"
 
+[editor]
+emit = false
+
 [[symbol]]
 layout = "1ek7a"
 address = "00008cbe"
