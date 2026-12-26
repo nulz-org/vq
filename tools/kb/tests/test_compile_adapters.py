@@ -1132,6 +1132,8 @@ class PresentationProjectionTest(unittest.TestCase):
         self.assertEqual(error.exception.code, 3)
 
     def test_non_census_hidden_tables_are_omitted_from_jk08a_overrides(self):
+        from unittest import mock
+
         from kb import census_graph
 
         m = model()
@@ -1143,6 +1145,34 @@ class PresentationProjectionTest(unittest.TestCase):
         # non-census scalars/breakpoints stays in kb/ without polluting JK08A.overrides.toml.
         self.assertTrue(table_addrs.issubset(census_addrs))
         self.assertEqual(len(table_addrs), len(census_addrs))
+
+        # Non-census hidden tables carrying extra metadata (name/category) are also omitted.
+        non_census_sym = next(
+            sym
+            for key, sym in sorted(m.symbols.items())
+            if key.layout == overrides.CANONICAL
+            and key.kind == "tbl"
+            and key.address not in census_addrs
+            and isinstance(sym.value("editor"), dict)
+            and sym.value("editor").get("emit") is False
+        )
+        m_copy = copy.copy(m)
+        sym_copy = copy.copy(non_census_sym)
+        sym_copy.props = {
+            **non_census_sym.props,
+            "editor": {"emit": False, "name": "Non-census hidden scalar"},
+        }
+        m_copy.symbols = {**m.symbols, non_census_sym.key: sym_copy}
+        doc_extra = cast("dict[str, Any]", overrides.presentation_document(m_copy))
+        self.assertNotIn(f"{non_census_sym.key.address:08x}", doc_extra["table"])
+
+        # Missing census map addresses on an L0-backed canonical layout fails closed.
+        with (
+            mock.patch.object(census_graph, "census_map_addresses", return_value=None),
+            self.assertRaises(KbError) as err,
+        ):
+            overrides.presentation_document(m)
+        self.assertEqual(err.exception.code, 3)
 
 
 class ArchitectureAdapterTest(unittest.TestCase):

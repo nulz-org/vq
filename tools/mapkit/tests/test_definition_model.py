@@ -4,6 +4,7 @@ from pathlib import Path
 
 from romcore import rom as romkit
 
+from patches import map_switching
 from tools.mapkit import (
     build_rom_defs,
     definition_model,
@@ -393,14 +394,43 @@ class DefinitionPresentationPolicyTest(unittest.TestCase):
         }
         self.assertGreater(len(explicitly_hidden), 0)
         self.assertIn("000094b2", explicitly_hidden)
+        stock_reg = stock_calibrations.load_registry()
+        stock_7mfk_addrs = {
+            f"{addr:08x}"
+            for spec in stock_reg.by_layout.get("7mfk", ())
+            for addr in (spec.addr.get("7mfk"), spec.mirror_addr.get("7mfk"))
+            if addr is not None
+        }
+        switchable_addrs = {
+            f"{fam.canonical_address:08x}" for fam in map_switching.load_layout().families
+        }
+        validation_pair_addrs = {
+            addr
+            for primary, validation, _, _ in presentation_audit.VALIDATION_PAIRS
+            for addr in (primary, validation)
+        }
+        masked_view_sources = {
+            str(view.get("source", "")).lower() for view in overrides.get("masked_view", ())
+        }
+        protected_tuning_addrs = switchable_addrs | validation_pair_addrs | masked_view_sources
+
+        named_hidden = {
+            addr: entry for addr, entry in explicitly_hidden.items() if entry != {"emit": False}
+        }
+        bare_hidden = {
+            addr for addr, entry in explicitly_hidden.items() if entry == {"emit": False}
+        }
         self.assertTrue(
             all(
-                entry == {"emit": False}
-                or entry.get("category") in internal_hidden_categories
+                entry.get("category") in internal_hidden_categories
                 or address in presentation_audit.NON_TUNING_TABLES
-                for address, entry in explicitly_hidden.items()
+                for address, entry in named_hidden.items()
             )
         )
+        self.assertTrue(bare_hidden.isdisjoint(protected_tuning_addrs))
+        # Every stock-calibration 7mfk table hidden in the legacy census presentation is
+        # accounted for explicitly rather than hiding a curated tuning surface.
+        self.assertTrue(bool(bare_hidden & stock_7mfk_addrs))
         self.assertTrue(
             all(
                 entry.get("emit") is False
