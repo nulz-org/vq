@@ -682,4 +682,44 @@ def test_vq_service_actions_fail_closed_gen1_bitmaps_and_valid_channel_keys() ->
         sess_g1, "nissan.vq.ws.vin_registration", "start", {"vin": "JN1BV7AR7EM680111"}
     )
     assert v_res["status"] == "completed"
+
+    # Timeout after TX on start leaves _tx_attempted_actions populated while _active_io_lids
+    # is empty; release_active_procedures(return_default_session=False) must still stop it.
+    sim_t, sess_t = _make_sim_session(rom_size=0x180000, gen2=True)
+    sess_t.start_diagnostic_session(0xC0)
+    orig_io = sess_t.nissan_io_control
+
+    def _timeout_after_ecu_start(
+        lid: int,
+        control_option: int,
+        state: bytes = b"",
+        *,
+        check_conflict: bool = True,
+        timeout_s: float = 1.0,
+    ) -> bytes:
+        orig_io(
+            lid,
+            control_option,
+            state,
+            check_conflict=check_conflict,
+            timeout_s=timeout_s,
+        )
+        sess_t._active_io_lids.clear()  # simulate reply lost before local tracking updated
+        raise ProtocolError("simulated timeout after ECU accepted 30 4E 20")
+
+    monkeypatch_orig = sess_t.nissan_io_control
+    sess_t.nissan_io_control = _timeout_after_ecu_start  # type: ignore[method-assign]
+    with pytest.raises(ProtocolError, match="simulated timeout"):
+        service_actions.execute_vq_service_action(
+            sess_t, "nissan.vq.at.cooling_fan", "start", {"duty_pct": 60}
+        )
+    assert 0x4E in sim_t.diag_active_io
+    assert sess_t._active_io_lids == set()
+    assert "nissan.vq.at.cooling_fan" in sess_t._tx_attempted_actions
+
+    sess_t.nissan_io_control = monkeypatch_orig  # type: ignore[method-assign]
+    sess_t.release_active_procedures(return_default_session=False)
+    assert 0x4E not in sim_t.diag_active_io
+    assert sess_t._tx_attempted_actions == {}
+    sess_t.close()
     sess_g1.close()
