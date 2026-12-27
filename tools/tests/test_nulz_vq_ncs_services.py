@@ -22,6 +22,7 @@ from tools.hitachi_flasher.isotp import CanFrame as HfCanFrame
 from tools.hitachi_flasher.simulator import HitachiEcuSimulator, build_synthetic_rom
 from tools.nulz_vq_plugin import (
     build_plugin_zip,
+    plugin,
     protocols,
     protocols_ncs_dids,
     protocols_ncs_services,
@@ -427,7 +428,7 @@ def test_session_transitions_ram_window_retry_keepalive_and_cache_invalidation()
 
 def test_plugin_zip_v170_bundles_new_modules_self_contained(tmp_path: Path) -> None:
     summary = build_plugin_zip.build_plugin_archive(output_dir=tmp_path / "dist", repo_root=ROOT)
-    assert summary.version == "1.7.0"
+    assert summary.version == plugin.VQ_PLUGIN_VERSION
     assert summary.file_count <= build_plugin_zip.MAX_ZIP_MEMBERS
     assert summary.uncompressed_bytes <= build_plugin_zip.MAX_ZIP_UNCOMPRESSED_BYTES
 
@@ -800,3 +801,73 @@ def test_vq_service_actions_fail_closed_gen1_bitmaps_and_valid_channel_keys() ->
 
     sess_t.close()
     sess_g1.close()
+
+
+def test_ncs_read_ecu_info_enters_0xc0_and_reads_2181_vin() -> None:
+    """read_ecu_info() auto-enters 0x10 0xC0 on fresh sessions and decodes 21 81 VIN[:17]."""
+    sim, sess = _make_sim_session(gen2=False, nats_locked=False)
+    try:
+        # Silicon behavior: 21 10 in default session 0x81 is rejected with NRC 0x80.
+        assert sim.session == 0x81
+        with pytest.raises(NegativeResponseError) as exc_80:
+            sess.read_data_by_local_identifier(0x10)
+        assert exc_80.value.nrc == 0x80
+
+        # Blank JDM 21 81 (17 NUL bytes + non-zero printable trailing CRC) must yield vin="".
+        sim.diag_vin_record[:] = b"\x00" * 17 + b"7X"
+        info_blank = sess.read_ecu_info()
+        assert sim.session == 0xC0
+        assert info_blank.part_number == "11EK7A00000"
+        assert info_blank.ecu_id == "11EK7A00000"
+        assert info_blank.vin == ""
+
+        # Populate VIN via 3B 81 (CRC-16/X-25 LE = 0x5837 -> ASCII b"7X") and verify on fresh 0x81.
+        sess.nissan_write_vin("JN1CV6AR0BM400001")
+        sess.start_diagnostic_session(0x81)
+        assert sim.session == 0x81
+        info_vin = sess.read_ecu_info()
+        assert sim.session == 0xC0
+        assert info_vin.part_number == "11EK7A00000"
+        assert info_vin.ecu_id == "11EK7A00000"
+        assert info_vin.vin == "JN1CV6AR0BM400001"
+
+        # Healthy 0xC0 session must not send redundant 0x10 0xC0 (preserves active dynamic LID).
+        sess._nissan_active_lid = 0xE0
+        info_cached = sess.read_ecu_info()
+        assert info_cached.part_number == "11EK7A00000"
+        assert sess._nissan_active_lid == 0xE0
+
+        # S3 timeout: ECU silently drops to 0x81 while session cache still holds 0xC0.
+        sim.session = 0x81
+        assert sess._active_session == 0xC0
+        info_recovered = sess.read_ecu_info()
+        assert sim.session == 0xC0
+        assert sess._active_session == 0xC0
+        assert sess._nissan_active_lid is None
+        assert info_recovered.part_number == "11EK7A00000"
+        assert info_recovered.ecu_id == "11EK7A00000"
+        assert info_recovered.vin == "JN1CV6AR0BM400001"
+
+        # If S3 re-entry into 0xC0 fails and no info was read, keep cache 0x81 and raise NRC.
+        sim.session = 0x81
+        assert sess._active_session == 0xC0
+        orig_start_sess = sess.start_diagnostic_session
+        reentry_calls = 0
+
+        def _reject_reentry(session_type: int | None = None, *, timeout_s: float = 1.0) -> bytes:
+            nonlocal reentry_calls
+            del session_type, timeout_s
+            reentry_calls += 1
+            raise NegativeResponseError(0x10, 0x22)
+
+        sess.start_diagnostic_session = _reject_reentry  # type: ignore[method-assign]
+        try:
+            with pytest.raises(NegativeResponseError) as exc_reentry:
+                sess.read_ecu_info()
+            assert exc_reentry.value.nrc == 0x22
+            assert reentry_calls == 1
+            assert sess._active_session == 0x81
+        finally:
+            sess.start_diagnostic_session = orig_start_sess  # type: ignore[method-assign]
+    finally:
+        sess.close()
