@@ -448,6 +448,9 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin, _HitachiAppDiagnosticsMixin):
             self._nrc(0x10, 0x12)
 
     def _handle_app_21(self, lid: int) -> None:
+        if self.session == 0x81:
+            self._nrc(0x21, 0x80)
+            return
         if lid == 0x10:
             self._enqueue_response(b"\x61\x10" + self.part_number)
         elif lid == 0x81:

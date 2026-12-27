@@ -541,10 +541,6 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
         with contextlib.suppress(NegativeResponseError):
             self.start_diagnostic_session(NISSAN_NCS_SESSION_EXTENDED, timeout_s=timeout_s)
 
-    @staticmethod
-    def _decode_kwp_dtc_records(body: bytes) -> list[DtcEntry]:
-        return decode_kwp_dtc_records(body)
-
     def _is_listen_only(self) -> bool:
         cfg = getattr(self.connection, "config", None)
         return True if cfg is None else bool(getattr(cfg, "listen_only", True))
@@ -564,14 +560,14 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
             fallback_nrcs = (0x11, 0x12, 0x13, 0x31, 0x7E, 0x7F)
             try:
                 body = self.uds_request(0x17, group_bytes, timeout_s=timeout_s)
-                return self._decode_kwp_dtc_records(body)
+                return decode_kwp_dtc_records(body)
             except NegativeResponseError as exc:
                 if exc.nrc not in fallback_nrcs:
                     raise
             for mask in (0x00, 0x02):
                 try:
                     body = self.uds_request(0x18, bytes((mask,)) + group_bytes, timeout_s=timeout_s)
-                    return self._decode_kwp_dtc_records(body)
+                    return decode_kwp_dtc_records(body)
                 except NegativeResponseError as exc:
                     if exc.nrc in (0x11, 0x7F):
                         break
@@ -643,58 +639,65 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
                 return True
 
     def _read_standard_info_dids(
-        self,
-        *,
-        part_number: str,
-        timeout_s: float,
-    ) -> tuple[bool, str, str, str, dict[str, str]]:
-        saw_reply = False
-        vin = ""
-        cal_id = ""
+        self, part_number: str, timeout_s: float
+    ) -> tuple[str, str, str, dict[str, str]]:
+        vin, cal_id = "", ""
         extra: dict[str, str] = {}
-        for field_name, did in UDS_STANDARD_INFO_DIDS.items():
+        for name, did in UDS_STANDARD_INFO_DIDS.items():
             try:
                 body = self.read_data_by_identifier([did], timeout_s=timeout_s)
             except (NegativeResponseError, ProtocolError):
                 continue
-            saw_reply = True
             if len(body) < 2 or struct.unpack(">H", body[:2])[0] != did:
                 continue
-            val = clean_ascii(body[2:])
-            if not val:
+            if not (val := clean_ascii(body[2:])):
                 continue
-            if field_name == "vin":
+            if name == "vin":
                 vin = val[:17]
-            elif field_name == "cal_id":
+            elif name == "cal_id":
                 cal_id = val
-            elif field_name == "part_number" and not part_number:
+            elif name == "part_number" and not part_number:
                 part_number = val
             else:
-                extra[field_name] = val
-        return saw_reply, vin, cal_id, part_number, extra
+                extra[name] = val
+        return vin, cal_id, part_number, extra
+
+    def _read_local_id_opt(
+        self, lid: int, timeout_s: float, *, retry_session: bool = True
+    ) -> tuple[bytes, NegativeResponseError | None]:
+        try:
+            return self.read_data_by_local_identifier(lid, timeout_s=timeout_s), None
+        except NegativeResponseError as exc:
+            if exc.nrc != 0x80:
+                return b"", None
+            can_retry = retry_session and not self._is_listen_only()
+            if not (can_retry and self._active_session == NISSAN_NCS_SESSION_EXTENDED):
+                return b"", exc
+            self._invalidate_session_cache()
+            try:
+                self.start_diagnostic_session(NISSAN_NCS_SESSION_EXTENDED, timeout_s=timeout_s)
+            except NegativeResponseError as sess_exc:
+                return b"", sess_exc
+            return self._read_local_id_opt(lid, timeout_s, retry_session=False)
+        except ProtocolError as exc:
+            if not isinstance(exc.__cause__, IsoTpTimeoutError):
+                raise
+            return b"", None
 
     def read_ecu_info(self, *, timeout_s: float = 1.0) -> EcuInfo:
         with self._lock:
-            part_number = ""
-            ecu_id = ""
-            saw_reply = False
-            try:
-                raw_id = self.read_data_by_local_identifier(0x10, timeout_s=timeout_s)
-                saw_reply = True
-                part_number = clean_ascii(raw_id) or raw_id.hex().upper()
-                ecu_id = part_number
-            except NegativeResponseError:
-                saw_reply = True
-            except ProtocolError as exc:
-                if not isinstance(exc.__cause__, IsoTpTimeoutError):
-                    raise
-            did_reply, vin, cal_id, part_number, extra = self._read_standard_info_dids(
-                part_number=part_number,
-                timeout_s=timeout_s,
+            if not self._is_listen_only():
+                self._enter_after_sales_session_best_effort(timeout_s=timeout_s)
+            raw_id, err_id = self._read_local_id_opt(0x10, timeout_s)
+            ecu_id = (clean_ascii(raw_id) or raw_id.hex().upper()) if raw_id else ""
+            raw_vin, err_vin = self._read_local_id_opt(
+                NISSAN_WORK_SUPPORT_VIN_LID, timeout_s, retry_session=err_id is None
             )
-            saw_reply = saw_reply or did_reply
-            if not saw_reply and not (vin or cal_id or ecu_id or part_number):
-                return EcuInfo(protocol_id=self.protocol_id)
+            vin, cal_id, part_number, extra = self._read_standard_info_dids(ecu_id, timeout_s)
+            vin = (clean_ascii(raw_vin[:17]) if raw_vin else "") or vin
+            session_err = err_id or err_vin
+            if session_err is not None and not (vin or cal_id or ecu_id or part_number or extra):
+                raise session_err
             return EcuInfo(
                 protocol_id=self.protocol_id,
                 vin=vin,
