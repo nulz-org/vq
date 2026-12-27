@@ -13,11 +13,19 @@ DEFS = ROOT / "defs"
 def _load_expected_roms():
     identities = tomllib.loads((DEFS / "rom-identities.toml").read_text(encoding="utf-8"))
     homology = tomllib.loads((ROOT / "rom-images" / "homology.toml").read_text(encoding="utf-8"))
+    ecm_members = {
+        rom
+        for family in homology["family"].values()
+        if family.get("module", "ecm") == "ecm"
+        for rom in family.get("members", ())
+    }
     with (ROOT / "rom-images" / "roms.csv").open(newline="", encoding="utf-8") as handle:
         active = {
             row["rom"].strip()
             for row in csv.DictReader(handle)
-            if row.get("rom", "").strip() and row.get("stage", "").strip() == "active"
+            if row.get("rom", "").strip()
+            and row.get("stage", "").strip() == "active"
+            and row["rom"].strip() in ecm_members
         }
     canonical_family = set(homology["family"]["sh7058_7mfkavn86"]["members"])
     roms = tuple(identities["rom"])

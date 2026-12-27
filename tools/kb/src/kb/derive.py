@@ -16,7 +16,7 @@ from functools import _CacheInfo, lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
-from kb import l0_store, lock, repo, sh2
+from kb import l0_store, lock, ppc, repo, sh2
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping, Sequence
@@ -319,7 +319,10 @@ def _compute_pairs(layout_id: str, root: Path, digest: str) -> tuple[Pair, ...]:
     data = image_bytes(layout, root)
     pairs: list[Pair] = []
     for func, addresses in bodies(layout_id, root, image_data=data).items():
-        pairs.extend(function_pairs(func, addresses, data))
+        if getattr(layout, "mcu", "SH7058") == "MPC555":
+            pairs.extend(ppc.function_pairs(func, addresses, data))
+        else:
+            pairs.extend(function_pairs(func, addresses, data))
     if _pair_digest(layout_id, root) != digest:
         raise repo.KbError("literal-pair inputs change during derivation", code=3)
     return tuple(sorted(pairs))
@@ -363,6 +366,7 @@ def _pair_digest(layout_id: str, root: Path) -> str:
         Path("tools/kb/src/kb/_l0_store_refs.py"),
         Path("tools/kb/src/kb/sh2.py"),
         Path("tools/kb/src/kb/_sh2_disasm.py"),
+        Path("tools/kb/src/kb/ppc.py"),
         Path("tools/kb/src/kb/repo.py"),
     )
     hashes = fingerprint.Hashes(root)

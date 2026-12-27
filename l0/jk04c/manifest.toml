@@ -1,0 +1,41 @@
+layout = "jk04c"
+image = "JK04C"
+image_sha256 = "cabd1d057fb8499b6d5b4796431db7b7f27e7de49be0171851501c48228a9304"
+program = "1JK04C-20261227-stock.bin"
+ghidra = "12.1.4"
+
+[census]
+interp = ""
+kernels = []
+fused = []
+copy_helpers = []
+
+[scripts]
+"ExportGraph.java" = "2c450b1417b53e5401efb7aaa83de7e824a5e64f9972f47677305af4ea7055d9"
+"ExportMpc555Signatures.java" = "9c1a35e75573df19e02f06f609e3bacd0c9f7ce816ed67d19b20f9166c4540d5"
+"ExportMpc555Xrefs.java" = "bb1e66d820493208ee181adef4e025836740876ed76c683b6171d916a1ad118f"
+"ProgramSha256.java" = "d9d345bc21e82ce5ba939be3787c7c2fd84e24bfa4959cb2b36da679b1f107bb"
+
+[files."calls.csv"]
+sha256 = "a0312478964a36110e946e49088a530cb72fab6a7afa9670954d7509c67345e2"
+rows = 1972
+
+[files."funcs.csv"]
+sha256 = "c8eae271d070046e60d8c139b69635f9f02a5efb8bcae5cf2826bf44a71f7683"
+rows = 1853
+
+[files."function_ranges.csv"]
+sha256 = "700c77e20a12ed36ed81449f48c0897f9646d4f85725777a426390e33a10cc6f"
+rows = 1882
+
+[files."function_references.csv"]
+sha256 = "dd8c9c249393c216558b92d8ec5d62c08596f2e1f1c5b279269ab4ffb1db2ba9"
+rows = 36501
+
+[files."function_signatures.csv"]
+sha256 = "432932034c52d31dfd00710ab4df04358f34f98d51d8f13fb04f80408cc246e8"
+rows = 1853
+
+[files."xrefs.csv"]
+sha256 = "f1d309f4efe448574e50d54035a4b759377f736135aea1922aa1d1b804095745"
+rows = 11196

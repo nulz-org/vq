@@ -35,7 +35,7 @@ def build_image(label, calibration, first="", second=""):
 
 ROOT = Path(__file__).resolve().parents[2]
 ROMDIR = ROOT / "rom-images"
-PART_RE = re.compile(r"23710-[A-Z0-9]+")
+PART_RE = re.compile(r"(?:23710|31000)-[A-Z0-9]+")
 BIN_RE = re.compile(r"[A-Z0-9]+-[0-9]{8}-(?:stock|[a-z0-9]+(?:-[a-z0-9]+)*)\.bin")
 
 
@@ -60,7 +60,7 @@ class RomImagesLayoutTest(unittest.TestCase):
 
     def test_every_part_directory_carries_its_evidence_readme(self):
         directories = [
-            path for path in ROMDIR.iterdir() if path.is_dir() and path.name.startswith("23710-")
+            path for path in ROMDIR.iterdir() if path.is_dir() and PART_RE.fullmatch(path.name)
         ]
         self.assertTrue(directories)
         for directory in directories:
@@ -70,8 +70,12 @@ class RomImagesLayoutTest(unittest.TestCase):
                 self.assertGreater(len(readme.read_text(encoding="utf-8")), 0)
 
     def test_all_binaries_have_canonical_name_and_exact_md5_sidecar(self):
-        binaries = list(ROMDIR.glob("23710-*/*.bin"))
-        binaries.extend(ROMDIR.glob("23710-*/mods/*/*.bin"))
+        binaries = [
+            b
+            for d in ROMDIR.iterdir()
+            if d.is_dir() and PART_RE.fullmatch(d.name)
+            for b in (*d.glob("*.bin"), *d.glob("mods/*/*.bin"))
+        ]
         self.assertTrue(binaries)
         for binary in binaries:
             with self.subTest(binary=binary.relative_to(ROMDIR)):
@@ -128,7 +132,12 @@ class RomImagesLayoutTest(unittest.TestCase):
                     row["sha256"],
                     hashlib.sha256(binary.read_bytes()).hexdigest(),
                 )
-        stock_sources = {str(path.relative_to(ROMDIR)) for path in ROMDIR.glob("23710-*/*.bin")}
+        stock_sources = {
+            str(path.relative_to(ROMDIR))
+            for d in ROMDIR.iterdir()
+            if d.is_dir() and PART_RE.fullmatch(d.name)
+            for path in d.glob("*.bin")
+        }
         self.assertEqual(set(registered_paths), stock_sources)
 
 

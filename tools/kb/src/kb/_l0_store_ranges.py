@@ -170,21 +170,48 @@ def _synthesized_ref(word: int, pc: int, data_len: int) -> tuple[int, str] | Non
     return _flow_ref_target(word, pc, data_len)
 
 
-def _step_at(image_data: bytes, pc: int, end: int) -> int:
-    """Byte length of the SuperH instruction at `pc` inside `[start, end)`."""
+def _export_mcu(export_dir: Path, root: str | Path = repo.ROOT) -> str:
+    """Resolve the MCU architecture of an L0 export directory (defaults to SH7058)."""
+    manifest_path = export_dir / "manifest.toml"
+    layout_id: str | None = None
+    if manifest_path.is_file():
+        try:
+            manifest = tomllib.loads(manifest_path.read_text(encoding="utf-8"))
+            raw = manifest.get("layout")
+            if isinstance(raw, str) and raw:
+                layout_id = raw
+        except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):
+            pass
+    if layout_id is None:
+        layout_id = export_dir.name
+    try:
+        return str(getattr(repo.layout(layout_id, root), "mcu", "SH7058"))
+    except (OSError, repo.KbError, ValueError, KeyError):
+        return "SH7058"
+
+
+def _step_at(image_data: bytes, pc: int, end: int, *, mcu: str = "SH7058") -> int:
+    """Byte length of the instruction at `pc` inside `[start, end)`."""
+    if mcu == "MPC555":
+        return end - pc if pc + 4 > end else 4
     word = (image_data[pc] << 8) | image_data[pc + 1]
     next_word = (image_data[pc + 2] << 8) | image_data[pc + 3] if pc + 4 <= end else None
     step = sh2.insn_length(word, next_word)
     return end - pc if pc + step > end else step
 
 
-def _iter_range_insns(start: int, length: int, image_data: bytes) -> Iterator[int]:
+def _iter_range_insns(
+    start: int, length: int, image_data: bytes, *, mcu: str = "SH7058"
+) -> Iterator[int]:
     """Yield instruction start addresses inside one byte range `[start, start + length)`."""
     end = start + length
     if start < 0 or end > len(image_data):
         raise L0StoreError(
             f"function range [{start:08x}, {end:08x}) exceeds image size 0x{len(image_data):x}"
         )
+    if mcu == "MPC555":
+        yield from range(start, end, 4)
+        return
     pc = start
     while pc < end:
         yield pc
@@ -208,8 +235,10 @@ def validate_ranges_bounds(
 _validate_ranges_bounds = validate_ranges_bounds
 
 
-def _addr_in_span(addr: int, start: int, end: int, data: bytes) -> bool:
+def _addr_in_span(addr: int, start: int, end: int, data: bytes, *, mcu: str = "SH7058") -> bool:
     """Return whether `addr` is an instruction start inside `[start, end)`."""
+    if mcu == "MPC555":
+        return start <= addr < end and ((addr - start) & 3) == 0
     if not (start <= addr < end) or ((addr - start) & 1) != 0:
         return False
     if addr == start:
@@ -250,14 +279,14 @@ class _RangeIndex:
         self._ends = ends
         self._prefix_max_end = prefix_max
 
-    def contains_func_insn(self, fa: int, addr: int, data: bytes) -> bool:
+    def contains_func_insn(self, fa: int, addr: int, data: bytes, *, mcu: str = "SH7058") -> bool:
         spans = self._ranges.get(fa)
         if spans is None:
             return False
         for start, length in spans:
             end = start + length
             if start <= addr < end:
-                return _addr_in_span(addr, start, end, data)
+                return _addr_in_span(addr, start, end, data, mcu=mcu)
             if start > addr:
                 break
         return False
@@ -463,6 +492,8 @@ def read_ranges(export_dir: str | Path) -> dict[int, tuple[tuple[int, int], ...]
 def expand_ranges(
     ranges: dict[int, tuple[tuple[int, int], ...]],
     image_data: bytes,
+    *,
+    mcu: str = "SH7058",
 ) -> dict[int, tuple[int, ...]]:
     """Expand `{func_addr: ((start, len), ...)}` into `{func_addr: (ins_addr, ...)}`."""
     _validate_ranges_bounds(ranges, len(image_data))
@@ -470,7 +501,7 @@ def expand_ranges(
     for fa, spans in ranges.items():
         addrs: list[int] = []
         for start, length in spans:
-            addrs.extend(_iter_range_insns(start, length, image_data))
+            addrs.extend(_iter_range_insns(start, length, image_data, mcu=mcu))
         result[fa] = tuple(addrs)
     return result
 

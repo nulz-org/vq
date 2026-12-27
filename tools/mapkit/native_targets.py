@@ -114,6 +114,7 @@ def _active_roms(roms_csv: Path) -> frozenset[str]:
 def _layout_members_cached(
     homology_key: tuple[Path, int, int],
     roms_csv_key: tuple[Path, int, int],
+    module: str | None = None,
 ) -> dict[str, tuple[str, ...]]:
     homology_path, _, _ = homology_key
     roms_csv_path, _, _ = roms_csv_key
@@ -121,6 +122,8 @@ def _layout_members_cached(
     doc = tomllib.loads(homology_path.read_text(encoding="utf-8"))
     members_by_layout: dict[str, tuple[str, ...]] = {}
     for family in doc.get("family", {}).values():
+        if module is not None and str(family.get("module") or "ecm") != module:
+            continue
         layouts = family.get("layouts") or {}
         raw_members = [m for m in family.get("members", ()) if m in active]
         if len(layouts) == 1:
@@ -137,7 +140,11 @@ def _layout_members_cached(
     return members_by_layout
 
 
-def layout_members(root: Path = ROOT) -> dict[str, tuple[str, ...]]:
+def layout_members(
+    root: Path = ROOT,
+    *,
+    module: str | None = None,
+) -> dict[str, tuple[str, ...]]:
     """Return ``{layout_id: (canonical, *sorted_active_siblings)}`` from homology.toml."""
     homology = Path(root) / "rom-images" / "homology.toml"
     roms_csv = Path(root) / "rom-images" / "roms.csv"
@@ -147,6 +154,7 @@ def layout_members(root: Path = ROOT) -> dict[str, tuple[str, ...]]:
         _layout_members_cached(
             (homology.resolve(), hst.st_mtime_ns, hst.st_size),
             (roms_csv.resolve(), rst.st_mtime_ns, rst.st_size),
+            module,
         )
     )
 

@@ -15,7 +15,7 @@ import csv
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from kb import repo, sh2
+from kb import ppc, repo, sh2
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
@@ -34,6 +34,7 @@ from kb._l0_store_ranges import (  # noqa: F401
     L0StoreError,
     Reference,
     _addr_in_span,
+    _export_mcu,
     _flow_ref_target,
     _is_delayed,
     _iter_range_insns,
@@ -82,7 +83,7 @@ def bodies_from_dir(
     export_dir = Path(export_dir)
     ranges = read_ranges(export_dir)
     data = image_data if image_data is not None else resolve_image_bytes(export_dir, root)
-    return expand_ranges(ranges, data)
+    return expand_ranges(ranges, data, mcu=_export_mcu(export_dir, root))
 
 
 def bodies(
@@ -112,6 +113,7 @@ def owners_of_addresses_from_dir(
     export_dir = Path(export_dir)
     ranges = read_ranges(export_dir)
     data = image_data if image_data is not None else resolve_image_bytes(export_dir, root)
+    mcu = _export_mcu(export_dir, root)
     _validate_ranges_bounds(ranges, len(data), str(export_dir))
     found: dict[int, list[int]] = {}
     for fa, spans in ranges.items():
@@ -122,7 +124,7 @@ def owners_of_addresses_from_dir(
             if lo >= hi:
                 continue
             for addr in wanted[lo:hi]:
-                if _addr_in_span(addr, start, end, data):
+                if _addr_in_span(addr, start, end, data, mcu=mcu):
                     found.setdefault(addr, []).append(fa)
     for owners in found.values():
         owners.sort()
@@ -152,6 +154,7 @@ def instructions_at_from_dir(
     export_dir = Path(export_dir)
     ranges = read_ranges(export_dir)
     data = image_data if image_data is not None else resolve_image_bytes(export_dir, root)
+    mcu = _export_mcu(export_dir, root)
     _validate_ranges_bounds(ranges, len(data), str(export_dir))
     results: list[tuple[int, int, str]] = []
     for fa, spans in ranges.items():
@@ -159,15 +162,18 @@ def instructions_at_from_dir(
             continue
         ordinal = 0
         for start, length in spans:
-            for pc in _iter_range_insns(start, length, data):
+            for pc in _iter_range_insns(start, length, data, mcu=mcu):
                 if pc == address:
-                    word = (data[pc] << 8) | data[pc + 1]
-                    next_word = (
-                        (data[pc + 2] << 8) | data[pc + 3] if pc + 4 <= start + length else None
-                    )
-                    if sh2.insn_length(word, next_word) != 4:
-                        next_word = None
-                    results.append((fa, ordinal, sh2.disasm(word, pc, next_word=next_word)))
+                    if mcu == "MPC555":
+                        results.append((fa, ordinal, ppc.disasm(ppc.word_at(data, pc), pc)))
+                    else:
+                        word = (data[pc] << 8) | data[pc + 1]
+                        next_word = (
+                            (data[pc + 2] << 8) | data[pc + 3] if pc + 4 <= start + length else None
+                        )
+                        if sh2.insn_length(word, next_word) != 4:
+                            next_word = None
+                        results.append((fa, ordinal, sh2.disasm(word, pc, next_word=next_word)))
                 ordinal += 1
     results.sort()
     return results
@@ -186,6 +192,26 @@ def instructions_at(
     return instructions_at_from_dir(root / repo.L0 / layout_id, address, root=root)
 
 
+def _derive_sites_ppc(
+    ranges: dict[int, tuple[tuple[int, int], ...]],
+    data: bytes,
+) -> dict[tuple[str, str], tuple[int, str]]:
+    sites: dict[tuple[str, str], tuple[int, str]] = {}
+    for fa, spans in ranges.items():
+        fa_hex = f"{fa:08x}"
+        ordinal = 0
+        for start, length in spans:
+            for pc in range(start, start + length, 4):
+                w = ppc.word_at(data, pc)
+                op = (w >> 26) & 0x3F
+                if op == 18 and (w & 1):
+                    sites[(fa_hex, f"{pc:08x}")] = (ordinal, "bl")
+                elif op == 19 and (w & 1) and ((w >> 1) & 0x3FF) in (16, 528):
+                    sites[(fa_hex, f"{pc:08x}")] = (ordinal, ppc.mnemonic(w))
+                ordinal += 1
+    return sites
+
+
 def derive_sites(
     export_dir: str | Path,
     image_data: bytes | None = None,
@@ -199,7 +225,10 @@ def derive_sites(
     export_dir = Path(export_dir)
     data = image_data if image_data is not None else resolve_image_bytes(export_dir, root)
     ranges = read_ranges(export_dir)
+    mcu = _export_mcu(export_dir, root)
     _validate_ranges_bounds(ranges, len(data), str(export_dir))
+    if mcu == "MPC555":
+        return _derive_sites_ppc(ranges, data)
     _, _, _, delayed_table, _, _ = _opcode_tables()
     range_index = _RangeIndex(ranges)
     sites: dict[tuple[str, str], tuple[int, str]] = {}
@@ -305,7 +334,29 @@ def references_to_from_dir(
     data = image_data if image_data is not None else resolve_image_bytes(export_dir, root)
     data_len = len(data)
     ranges = read_ranges(export_dir)
+    mcu = _export_mcu(export_dir, root)
     _validate_ranges_bounds(ranges, data_len, str(export_dir))
+    if mcu == "MPC555":
+        ppc_entries: dict[tuple[int, int, str, str], RefRow] = {}
+        for fa, ia, rt in explicit:
+            if ia < 0 or ia + 4 > data_len:
+                raise L0StoreError(f"reference ins_addr {ia:08x} exceeds image size 0x{data_len:x}")
+            mn = ppc.mnemonic(ppc.word_at(data, ia))
+            width = ppc.reference_width(mn) if address < data_len else 0
+            if width and address + width <= data_len:
+                value = data[address : address + width].hex()
+            else:
+                width = 0
+                value = ""
+            ppc_entries[(fa, ia, mn, rt)] = {
+                "function": fa,
+                "site": ia,
+                "mnemonic": mn,
+                "width": str(width),
+                "value": value,
+                "type": rt,
+            }
+        return [ppc_entries[key] for key in sorted(ppc_entries)]
     mn_table, mn_delay_table, width_table, delayed_table, _, _ = _opcode_tables()
     range_index = _RangeIndex(ranges)
     entries: dict[tuple[int, int, str, str], RefRow] = {}
@@ -482,6 +533,8 @@ def literal_references_to_from_dir(
 ) -> list[RefRow]:
     """Exact exported 32-bit ROM `mov.l` `read` values matching `value`."""
     export_dir = Path(export_dir)
+    if _export_mcu(export_dir, root) == "MPC555":
+        return []
     value &= sh2.MASK
     expected = f"{value:08x}"
     explicit_reads, suppressed = _read_explicit_read_refs(export_dir / "function_references.csv")
@@ -534,13 +587,17 @@ def read_shape_tokens(
     export_dir = Path(export_dir)
     data = image_data if image_data is not None else resolve_image_bytes(export_dir, root)
     ranges = read_ranges(export_dir)
+    mcu = _export_mcu(export_dir, root)
     _validate_ranges_bounds(ranges, len(data), str(export_dir))
     tokens: dict[str, tuple[str, ...]] = {}
     for fa, spans in ranges.items():
         shapes = []
         for start, length in spans:
-            for pc in _iter_range_insns(start, length, data):
-                word = (data[pc] << 8) | data[pc + 1]
-                shapes.append(sh2.token_shape(word))
+            for pc in _iter_range_insns(start, length, data, mcu=mcu):
+                if mcu == "MPC555":
+                    shapes.append(ppc.token_shape(ppc.word_at(data, pc)))
+                else:
+                    word = (data[pc] << 8) | data[pc + 1]
+                    shapes.append(sh2.token_shape(word))
         tokens[f"{fa:08x}"] = tuple(shapes)
     return tokens

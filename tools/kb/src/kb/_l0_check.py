@@ -62,7 +62,7 @@ def _check_manifest_metadata(
             f"{manifest.get('ghidra')!r} differs from the pin "
             f"{repo.ghidra_version(root)} in {repo.GHIDRA_PIN}",
         )
-    current = core.scripts(root)
+    current = core.scripts(root, layout.mcu)
     raw_recorded = manifest.get("scripts", {})
     recorded = raw_recorded if isinstance(raw_recorded, dict) else {}
     for script in sorted(set(current) | set(recorded)):
@@ -195,7 +195,9 @@ def _check_refs_file(
     try:
         loaded_data = image.path.read_bytes() if image_data is None else image_data
         loaded_ranges = l0_store.read_ranges(ctx.base) if ranges is None else ranges
-        compact_errors = l0_store.check_compact_references(ctx.base, loaded_ranges, loaded_data)
+        compact_errors = l0_store.check_compact_references(
+            ctx.base, loaded_ranges, loaded_data, mcu=ctx.layout.mcu
+        )
     except (l0_store.L0StoreError, OSError) as error:
         ctx.fail(f"{ctx.shown}/function_references.csv", "compact", str(error))
         return image_data
@@ -367,7 +369,13 @@ def inputs(root: Path = repo.ROOT) -> list[str]:
         path.as_posix() for path in (repo.CATALOG, repo.HOMOLOGY, repo.CONFIG, repo.GHIDRA_PIN)
     )
     found.update((repo.GHIDRA_SCRIPTS / name).as_posix() for name in config["l0"]["scripts"])
-    found.update(settings["interp"] for settings in config["l0"].get("census", {}).values())
+    for mcu_scripts in config["l0"].get("scripts_by_mcu", {}).values():
+        found.update((repo.GHIDRA_SCRIPTS / name).as_posix() for name in mcu_scripts)
+    found.update(
+        settings["interp"]
+        for settings in config["l0"].get("census", {}).values()
+        if settings.get("interp")
+    )
     found.update(
         (core.MERGES / path.name).as_posix() for path in (root / core.MERGES).glob("*.csv")
     )

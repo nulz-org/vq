@@ -533,6 +533,13 @@ def extract_layout_bitmasks(
     """Compute `{(func_addr, ram_addr): (read_mask, write_mask)}` for `layout_id`."""
     root_path = Path(root)
     layout = repo.layout(layout_id, root_path)
+    if getattr(layout, "mcu", "SH7058") == "MPC555":
+        out_ppc: dict[tuple[int, int], tuple[int, int]] = {}
+        for key, sites in access_sites.items():
+            rm = FULL_BYTE if any(mode in READ_MODES for _, mode in sites) else 0
+            wm = FULL_BYTE if any(mode in WRITE_MODES for _, mode in sites) else 0
+            out_ppc[key] = (rm, wm)
+        return out_ppc
     data = derive.image_bytes(layout, root_path)
     func_bodies = derive.bodies(layout_id, root_path)
 

@@ -109,6 +109,9 @@ def census(layout_id: str, root: Path = repo.ROOT, source: str | Path | None = N
     if settings is None:
         raise KbError(f"{repo.CONFIG}: [l0.census.{layout_id}] is missing")
     interp = settings["interp"]
+    if not interp and source is None:
+        helpers = tuple(f"{int(value, 16):08x}" for value in settings.get("copy_helpers", ()))
+        return Census("", (), (), helpers, None)
     kernels: set[str] = set()
     fused: set[str] = set()
     source_path = Path(source) if source is not None else None
@@ -268,8 +271,14 @@ def render_manifest(manifest: Mapping[str, object]) -> str:
     return "".join(lines)
 
 
-def scripts(root: Path = repo.ROOT) -> dict[str, str]:
-    names = repo.config(root)["l0"]["scripts"]
+def scripts(root: Path = repo.ROOT, mcu: str | None = None) -> dict[str, str]:
+    l0_cfg = repo.config(root)["l0"]
+    by_mcu = l0_cfg.get("scripts_by_mcu", {})
+    names = (
+        by_mcu[mcu]
+        if (mcu is not None and isinstance(by_mcu, dict) and mcu in by_mcu)
+        else l0_cfg["scripts"]
+    )
     return {name: repo.sha256_file(root / repo.GHIDRA_SCRIPTS / name) for name in names}
 
 

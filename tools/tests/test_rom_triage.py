@@ -238,8 +238,16 @@ class RomTriageUnitTest(unittest.TestCase):
         )
 
     def test_registered_roms_checksum_discovery_matches_registry(self):
+        _, families, _ = rom_homology.load_homology()
+        ecm_roms: set[str] = set()
+        for family in families.values():
+            members = family.get("members")
+            if family.get("module", "ecm") == "ecm" and isinstance(members, (list, tuple)):
+                ecm_roms.update(str(member) for member in members)
         images = rom_homology.load_images()
         for label, img in images.items():
+            if label not in ecm_roms:
+                continue
             swids = rom_triage._extract_software_ids(img.data)
             audit = rom_triage.audit_checksums(img.data, swids)
             layout = rom_checksums.layout_for_rom(label)

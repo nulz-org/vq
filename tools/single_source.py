@@ -338,6 +338,7 @@ def _check_dtc_projections(
     homology_layouts = frozenset(
         layout_id
         for family in _toml(HOMOLOGY_REGISTRY)["family"].values()
+        if family.get("module", "ecm") == "ecm"
         for layout_id in (family.get("layouts") or {})
     )
     if policy_layouts != homology_layouts:

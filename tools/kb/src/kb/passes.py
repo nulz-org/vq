@@ -43,7 +43,9 @@ def model(root: Path = repo.ROOT) -> set[str]:
     the inputs of the fingerprint and the census registries of L0."""
     config = repo.config(root)
     return set(fingerprint.inputs(root)) | {
-        str(settings["interp"]) for settings in config["l0"].get("census", {}).values()
+        str(settings["interp"])
+        for settings in config["l0"].get("census", {}).values()
+        if settings.get("interp")
     }
 
 

@@ -473,6 +473,20 @@ calibration_region = "0x008200:0x020000"
 exact_ranges = ["0x000000:0x008200", "0x020000:0x180000"]
 evidence = "CONSULT .dat-converted SH7059 1.5 MiB VQ37VHR USDM L0 exact-code family (2018 MY USDM 370Z (blank 23710-1UX0E), CONSULT SWID 8VQVC2N3, 6 final revisions; donor 1UX0A [0x0000..0x8200) prefix a260abb3de99; 7.3 percent symmetric 64-byte code-window similarity against 1EK7A; runtime_a 0x9ac4/0x9ad4, retained vector_sum16 0x7c56; code region 0x020000..0x180000 SHA-256 c57e1f5ffa3a1b8e byte-identical across all members; blank 23710-1UX0E; synthetic 1UX0A low-ROM prefix for static analysis/definitions only; physical 1UX0E full dump required before flashing)."
 
+[family.mpc555_jk04c]
+kind = "distinct-code"
+module = "tcm"
+members = ["JK04C"]
+canonical = "JK04C"
+mcu = "MPC555"
+flash_size = 0x70000
+software_ids = ["JK04CRX2339", "1270H00242", "BB020209"]
+same_address_inheritance = false
+l0 = true
+homology_anchor = false
+layouts = { jk04c = "JK04C" }
+evidence = "Bosch GS19 MPC555 448 KiB 5AT RE5R05A TCM full flash read from Nissan Skyline V36 250GT FOUR (NV36, VQ25HR, AWD, JDM). Verified CRC-16-XMODEM across all four Bosch flash sections (BB020209 boot 0xD8FA, CBBB0202 control block 0xC106, COBB0202 app 0x85E6, DAC14933 cal 0xAA62) and all seven 16-byte section descriptors."
+
 [[relationship]]
 left_family = "sh7058_8mfk"
 right_family = "sh7058_1nb0a"
