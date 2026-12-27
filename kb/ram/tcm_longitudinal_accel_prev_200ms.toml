@@ -1,0 +1,18 @@
+summary = """
+Previous 200 ms snapshot of longitudinal_accel_raw saved by 000299d0 for \
+jerk differentiation."""
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+width = 16
+signed = true
+unit = "raw"
+scale = "same as 003fb5f4"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb608"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000299f8"

@@ -1,0 +1,14 @@
+summary = "Bit 1 from 0x1F9 B0[3]."
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb4bf"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000284bc"

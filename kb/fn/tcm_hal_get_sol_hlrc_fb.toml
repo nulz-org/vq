@@ -1,0 +1,13 @@
+summary = "Returns HLR/C actual current (0x003FA1CA <- TPU3_A Ch5)"
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_solenoid_pwm/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000204a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000204a4"

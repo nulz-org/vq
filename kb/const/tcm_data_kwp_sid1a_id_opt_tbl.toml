@@ -1,0 +1,20 @@
+summary = """
+Non-executable ROM data: 8-entry KWP2000 SID 0x1A ECU-ID option table (IDs \
+0x89,0x92,0x94,0x95,0x9A,0x9D,0x90,0x91) pointed to by descriptor \
+0x00012278."""
+note = "ROM constant table (disassembled as data_not_code in Ghidra), size 4 B."
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+count = 4
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "00012288"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00012288"
+value = "89000000"

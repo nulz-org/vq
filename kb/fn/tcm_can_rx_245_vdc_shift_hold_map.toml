@@ -1,0 +1,13 @@
+summary = "CAN RX 0x245 VDC/TCS shift-hold flag remapper (-> 0x3FC38A)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00028600"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028600"

@@ -1,0 +1,24 @@
+summary = """
+Upper coast-lockup speed hysteresis bands evaluated alongside M+0x1F70 in \
+00035b34 via 5x5 truth table 0x0547af."""
+note = """
+Region COBB0202, dtype u8_array, size 40 B. Stock: 5x4x2 upper coast-lockup \
+speed bands (00035b34): 3rd=24/21(D), 65/62(M/DS); 4th=24/21(D), \
+140/120(Non-D), 85/82(M/DS); 5th=24/21(D), 100/97(."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 40
+rows = 1
+storage = "uint8"
+unit = "km/h"
+scale = "u8[5 gears][4 modes: D, Non-D, Manual, DS/ASC][2 VSS edges]"
+
+[[symbol]]
+layout = "jk04c"
+address = "00056e7c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056e7c"
+value = "ffffffffffffffffffffffff2b28ffff"

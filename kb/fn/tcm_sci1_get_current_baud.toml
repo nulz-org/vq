@@ -1,0 +1,13 @@
+summary = "Return active SCI1 baud rate as 1,000,000 / SC1BR."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00002074"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00002074"

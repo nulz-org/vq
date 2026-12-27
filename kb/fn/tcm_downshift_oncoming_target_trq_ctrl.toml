@@ -1,0 +1,16 @@
+summary = """
+Called every 20 ms by 0x00029300 during downshift oncoming phases 0x30/0x40; \
+runs 0x00028930/0x000289bc and writes downshift oncoming target torque \
+0x003fb7dc = max(0x003fb742."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00028b74"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028b74"

@@ -1,0 +1,13 @@
+summary = "Install SID 0x1A reader vtable 0x00F714."
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00003bd4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00003bd4"

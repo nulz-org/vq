@@ -1,0 +1,16 @@
+summary = """
+Called by 0004ab44 during downshift offgoing phase-0x10 subphase-0x13: \
+compares vehicle_speed (003fbab1) against per-gear threshold \
+M+0x1E86[current_gear] (0x056DBA: [255, 4, 255, 255, 255] km/h)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004a66c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004a66c"

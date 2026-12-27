@@ -1,0 +1,18 @@
+summary = """
+Per-bit 1.0 s pulse width counter (2 ticks ON = short / 12 ticks ON = long) \
+in 0002a988."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "50 ms/tick (0..19 = 1.0 s)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbdcb"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002aa14"

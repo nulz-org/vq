@@ -1,0 +1,13 @@
+summary = "CAN bitfield packer (u8)"
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00020bbc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020bbc"

@@ -1,0 +1,14 @@
+summary = """
+Enter async service polling 0x005008 with NRC 0x21 busy handler 0x004EA4."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004d58"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004d58"

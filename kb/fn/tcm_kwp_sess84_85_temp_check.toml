@@ -1,0 +1,15 @@
+summary = """
+Session 0x84/0x85 entry guard: reads QADC64-B AN50 via 0x006FDC; allows if \
+raw < 0x28A (~80 C), else returns 2 (NRC 0x22)."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00003ad8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00003ad8"

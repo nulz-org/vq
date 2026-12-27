@@ -1,0 +1,19 @@
+summary = """
+Auto-Power shift mode hold countdown timer loaded from M+0x0085/0x0086 by \
+00040b8c, decremented by 00040ca0 (and inlined copy 00040928), and tested \
+for zero in 000408d8."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "50 ms/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbad9"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000408fc"

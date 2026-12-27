@@ -1,0 +1,16 @@
+summary = """
+Claims SCI1 ownership via 0x016a0c (client ID *(param_1+4)=1, \
+preemptible=(*(param_1+5)!=0), disconnect cb 0x0155c4) when DAT_003fc348 is \
+1 or 3."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00015c64"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015c64"

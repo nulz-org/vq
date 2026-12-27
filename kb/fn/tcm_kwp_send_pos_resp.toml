@@ -1,0 +1,15 @@
+summary = """
+Prepend SID+0x40 to response buffer and invoke active transport TX \
+function."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004890"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004890"

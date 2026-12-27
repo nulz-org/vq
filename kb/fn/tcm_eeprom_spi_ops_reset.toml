@@ -1,0 +1,16 @@
+summary = """
+Resets the 4 low-level QSPI EEPROM command FSM state bytes (0x003F9D98 RDSR, \
+0x003F9D99 WREN, 0x003F9D9A WRITE, 0x003F9D9B READ) to 0. Called by \
+0x0001AD90 during EEPROM boot/afterrun resets."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001e074"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001e074"

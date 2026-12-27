@@ -1,0 +1,24 @@
+summary = """
+84 Q4 curves for closed-throttle rev-match oncoming pre-charge base pressure \
+(0x0004DD98) and slope (0x0004DD00 - 0x8000) vs shift_start_vss_kmh \
+(M+0x2518/1C/20)."""
+note = """
+Region DAC14933, dtype q4_u16_curve, size 1824 B. Stock: Includes linear VSS \
+ramps on 5->2 (202.5..508.1 kPa) and 4->2 (+0.4..+14.3 kPa/tick)."""
+level = "code"
+home = "jk04c"
+block = "tcm_math_calibration/block"
+cols = 1824
+rows = 1
+storage = "uint8"
+unit = "kPa"
+scale = "0.1 kPa/LSB base & s16 slope vs VSS"
+
+[[symbol]]
+layout = "jk04c"
+address = "000661fc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000661fc"
+value = "000007d00000ffff000006400000ffff"

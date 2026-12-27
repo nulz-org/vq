@@ -1,0 +1,21 @@
+summary = "Steady-state 1st-gear base line pressure curve (slot 2 of 0x0588F8)."
+note = """
+Region COBB0202, dtype q4_u16_curve, size 74 B. Stock: 0..1000 Nm -> \
+738.0..3270.0 kPa (clamped at 1372.0 kPa)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 74
+rows = 1
+storage = "uint8"
+unit = "kPa"
+scale = "x: 0.1 Nm/LSB; y: 0.1 kPa/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "00058f5c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00058f5c"
+value = "00001cd4000001f41cd4000003e81cd4"

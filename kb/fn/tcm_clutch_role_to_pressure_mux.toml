@@ -1,0 +1,15 @@
+summary = """
+Single multiplexer mapping clutch role codes \
+(1,2,3,4,7,8,9,10,11,16,32,64,128) to physical pressure values."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00046294"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00046294"

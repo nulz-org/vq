@@ -1,0 +1,15 @@
+summary = """
+Empty pre-CBBB handoff hook called by 0x006A3C immediately before jumping to \
+0x010098."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000a10c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000a10c"

@@ -1,0 +1,15 @@
+summary = """
+Called by 0002db08: ORs 003fb46b bits 2 and 3 into CAN 0x177 B1[2] source \
+003fb466.bit0, gates 0002cb44 on variant flags 0x054e31[1:0] (stock 0x01."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002cbb8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002cbb8"

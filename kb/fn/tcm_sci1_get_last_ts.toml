@@ -1,0 +1,13 @@
+summary = "Return last SCI1 activity TBLr timestamp from RAM state +0x28."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000d240"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000d240"

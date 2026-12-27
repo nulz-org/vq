@@ -1,0 +1,23 @@
+summary = """
+Adaptive learning fill-time TPT target nodes (450..620 ms) and L1 pointer \
+directories."""
+note = """
+Region COBB0202, dtype ptr_table, size 184 B. Stock: Fill-time target TPT \
+450..620 ms across 4 upshifts."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+cols = 46
+rows = 1
+storage = "uint32"
+unit = "ms"
+scale = "TPT L2 nodes + L1"
+
+[[symbol]]
+layout = "jk04c"
+address = "000592c8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000592c8"
+value = "00960000000590d0012c0000000590e2"

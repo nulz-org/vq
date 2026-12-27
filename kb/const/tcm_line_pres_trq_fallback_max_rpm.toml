@@ -1,0 +1,20 @@
+summary = """
+Engine RPM ceiling (7500 RPM) in 0002de6c above which throttle-backup torque \
+003fb62a can override CAN turbine torque when computing line-pressure torque \
+003fb5e4."""
+note = "Region COBB0202, dtype u16, size 2 B. Stock: 7500 RPM."
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 16
+count = 1
+storage = "uint16"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054f42"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054f42"
+value = "1d4c"

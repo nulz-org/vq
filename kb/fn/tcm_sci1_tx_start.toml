@@ -1,0 +1,15 @@
+summary = """
+Queue TX buffer onto QSCI1 FIFO or single-byte mode (0x00C8B4) with IRQ \
+lock."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000c3d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000c3d8"

@@ -1,0 +1,16 @@
+summary = """
+SpeedSensor[0] (OUTPUT REV) cal: min=3, max=10000, timeout=1000000, \
+scale=3000000."""
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f989c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000bac"

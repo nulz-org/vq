@@ -1,0 +1,15 @@
+summary = """
+Reads received CAN frame from mailbox buffer and re-arms RX active code \
+0x40."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00018ed4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00018ed4"

@@ -1,0 +1,25 @@
+summary = """
+Maps 9 selector range transitions (N->D, N->R, R->D, D->R, etc.) to 1-based \
+engagement profile indices [3,2,1,4,6,5,3,6,5] inside *(M+0x257C) = 0x058d54 \
+and 500 ms dwell confirmation in 0003dd78."""
+note = """
+Region COBB0202, dtype u16_array, size 36 B. Stock: tr0=(prof=3, \
+dwell=500ms), tr1=(prof=2, dwell=500ms), tr2=(prof=1, dwell=500ms), \
+tr3=(prof=4, dwell=500ms), tr4=(prof=6, dwell=500ms), tr5=(."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 2
+rows = 9
+storage = "uint16"
+unit = "profile_idx, 10ms ticks"
+scale = "struct{u16 profile_id_1_8, u16 prev_dwell_ticks}[9 range transitions]"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005703c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005703c"
+value = "00030032000200320001003200040032"

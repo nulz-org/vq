@@ -1,0 +1,15 @@
+summary = """
+29-entry KWP2000 service dispatcher matching SID, subfn, state_mask, \
+session_mask."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00014074"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00014074"

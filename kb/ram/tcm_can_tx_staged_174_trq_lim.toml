@@ -1,0 +1,19 @@
+summary = """
+Staged copy of 0x003fbbbf (tcm_174_torque_limit_2nm) written in 0x00027848 \
+(inlined 0x0002783c) and packed into Bosch 0x253 B2 / Nissan 0x174 Word B by \
+0x00021334."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+unit = "Nm"
+scale = "2 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbe3"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021530"

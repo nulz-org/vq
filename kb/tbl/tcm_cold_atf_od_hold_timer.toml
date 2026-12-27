@@ -1,0 +1,21 @@
+summary = "Cold-ATF 4->5 overdrive standstill hold timer (M+0x2638 -> L2 0x057628)."
+note = """
+Region DAC14933, dtype u8[4], size 4 B. Stock: <=+35 degC -> 13 counts = 130 \
+s; >+35 degC -> 0 s."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+cols = 4
+rows = 1
+storage = "uint8"
+unit = "ms"
+scale = "u8 atf-55 -> u8 * 10 s (200x50ms)"
+
+[[symbol]]
+layout = "jk04c"
+address = "00060334"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00060334"
+value = "5a0dff00"

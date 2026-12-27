@@ -1,0 +1,16 @@
+summary = """
+Translates LC/B active role 003fbb0f (1 = ON, 2 = OFF, 0x80 = shift-sync) \
+into discrete LC/B solenoid request 003fb3fb.bit0 (read by 0003c0cc -> \
+003fb43f.bit0)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000461fc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000461fc"

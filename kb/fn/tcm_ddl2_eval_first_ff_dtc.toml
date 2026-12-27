@@ -1,0 +1,15 @@
+summary = """
+Evaluates 39 freeze-frame trigger evaluators (@0x05241C) for first active FF \
+DTC."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002572c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002572c"

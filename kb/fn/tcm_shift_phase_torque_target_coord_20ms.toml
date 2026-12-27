@@ -1,0 +1,15 @@
+summary = """
+20 ms shift torque-target coordinator (disp_tt2/3/4_20ms_s1): updates CAN \
+0x177 reduction timers (0002868c)."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00029300"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029300"

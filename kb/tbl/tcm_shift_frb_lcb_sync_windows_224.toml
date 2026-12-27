@@ -1,0 +1,24 @@
+summary = """
+56 four-state (FR/B, LC/B) brake-band inversion & timing synchronization \
+windows (224 x 18 B records, M+0x24CC)."""
+note = """
+Region DAC14933, dtype struct_array, size 4032 B. Stock: Dominated by 5->2 \
+(60 records: FR/B hold/vent 140..240 & 1240..1340 ms) and 3->2 (44 \
+records)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 4032
+rows = 1
+storage = "uint8"
+unit = "ms"
+scale = "224 x 18 B (trq, frb/lcb, 20 ms/tick)"
+
+[[symbol]]
+layout = "jk04c"
+address = "00060348"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00060348"
+value = "09c4ff02020000000000000000000000"

@@ -1,0 +1,17 @@
+summary = """
+Bosch valve-body SPI ASIC QSPI slot 1 TX control byte copied by 0x0001c6e0; \
+bit setters 0x000206cc/6f0/75c/780 are uncalled on JK04C."""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+scale = "bitfield"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa0e7"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000206d4"

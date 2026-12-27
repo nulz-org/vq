@@ -1,0 +1,13 @@
+summary = "[dead_epilogue_artifact] Unused 16-byte register/nop stub."
+level = "code"
+home = "jk04c"
+role = "finisher"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00006f34"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006f34"

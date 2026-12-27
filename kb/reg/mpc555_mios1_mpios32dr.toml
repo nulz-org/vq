@@ -1,0 +1,17 @@
+title = "MPC555 MIOS1 MPIOS32DR"
+summary = """
+MIOS 16-bit I/O Port Data Register (init 0x203F; panic/reset \
+0x006f00/0x0174dc/0x01f064 clears bit 5 = 0xFFDF -> HW reset/kill pin!)"""
+level = "code"
+home = "jk04c"
+block = "tcm_solenoid_pwm/block"
+width = 16
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00306100"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006f18"

@@ -1,0 +1,15 @@
+summary = "Written by FUN_00026b74; 4-byte static seed [0x20, 0x01, 0x08, 0x09]."
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "4-byte static seed [0x20, 0x01, 0x08, 0x09]"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb037"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00026a54"

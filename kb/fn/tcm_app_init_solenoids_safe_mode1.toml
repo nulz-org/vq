@@ -1,0 +1,17 @@
+summary = """
+Mode 1 boot safe-state initializer called by 0x0004e4b4 (disp_mode1_init): \
+commands 0 to all 6 linear solenoids (TCC, L/P, I/C, FR/B, D/C, HLR/C), \
+turns OFF LC/B ON-OFF solenoid and backup lamp, and sets starter relay \
+command to 1."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00024880"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00024880"

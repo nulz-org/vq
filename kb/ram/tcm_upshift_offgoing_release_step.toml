@@ -1,0 +1,19 @@
+summary = """
+Per-tick upshift offgoing clutch release step looked up by 0004c3e0 from \
+M+0x24b8/24f0/24f4/24f8 vs (shift_pattern, input_trq_s, vehicle_speed) and \
+accumulated into 003fb6ea in 0004c4ec."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "Nm/tick"
+scale = "0.1 Nm/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb6f0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004c4a0"

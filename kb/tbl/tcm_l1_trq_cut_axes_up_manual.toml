@@ -1,0 +1,21 @@
+summary = """
+L1 pointer array [14] for UP_MANUAL RPM axes (M+0x25C0; slots 0..3 \
+reachable)."""
+note = """
+Region DAC14933, dtype ptr[14], size 56 B. Stock: 14 pointers (slots 4..13 \
+unreachable)."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 14
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "0006a69c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0006a69c"
+value = "00069732000697520006977200069792"

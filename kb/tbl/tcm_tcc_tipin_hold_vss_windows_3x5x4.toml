@@ -1,0 +1,24 @@
+summary = """
+Per-mode x per-gear VSS windows permitting tip-in TCC lockup-hold inhibit in \
+000360e8 (Normal @+0x1F98, Manual @+0x1FAC, DS/ASC @+0x1FC0)."""
+note = """
+Region COBB0202, dtype u8_array, size 60 B. Stock: 3x5x4 VSS windows \
+(000360e8): Normal 4th=[0,255,0,255], Normal 5th=[21,255,24,255] km/h; all \
+other gears/modes=0 (disabled)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 60
+rows = 1
+storage = "uint8"
+unit = "km/h"
+scale = "u8[3 modes: Norm, Manual, DS/ASC][5 gears][4 VSS edges]"
+
+[[symbol]]
+layout = "jk04c"
+address = "00056ecc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056ecc"
+value = "000000000000000000ff00ff15ff18ff"

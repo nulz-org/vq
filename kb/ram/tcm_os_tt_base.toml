@@ -1,0 +1,16 @@
+summary = """
+Base pointer of active ERCOSEK Time Table (used by wrap fn 0x00012CA8 and TT \
+switch 0x00012CB4)"""
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f985c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000914"

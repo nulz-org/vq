@@ -1,0 +1,15 @@
+summary = """
+Priority 7 upshift minimum line pressure floor (003fbd66) using M+0x2098..a3 \
+(490.0 kPa stock)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003e890"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003e890"

@@ -1,0 +1,13 @@
+summary = "Reads 32-bit TBLr."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00012458"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00012458"

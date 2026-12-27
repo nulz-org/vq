@@ -1,0 +1,13 @@
+summary = "P1825 OD Control Switch detector (CAL-DISABLED by 0x05383A=0x00 bit 0)"
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003074c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003074c"

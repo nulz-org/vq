@@ -1,0 +1,16 @@
+summary = """
+Computes output-speed-scaled upshift offgoing gear-ratio PID gains Kp/Ki/Kd \
+(003fb6f4..003fb6f8) as clamp(base * output_rev * ROM[0x0536fe] / 65536, \
+-32768."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004c204"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004c204"

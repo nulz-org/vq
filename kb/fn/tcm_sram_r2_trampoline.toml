@@ -1,0 +1,15 @@
+summary = """
+Switch r2 from 0x00016000 to 0x0040476C (+0x003EE76C), call SRAM function \
+param_1 (0x003FD574), restore r2=0x00016000."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000a4b4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000a4b4"

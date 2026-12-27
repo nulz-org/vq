@@ -1,0 +1,15 @@
+summary = """
+Initialize ECU address descriptor (0x00FA00: phys=0x18, func=0x33) into \
+DAT_003F9834..3C."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000614"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000614"

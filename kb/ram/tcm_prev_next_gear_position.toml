@@ -1,0 +1,18 @@
+summary = """
+Previous-tick next_gear_position latched by 00043188 and compared against \
+003fbafe in 00043694 (inlined 00043068)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+width = 8
+signed = false
+unit = "gear"
+scale = "0..4 = G1..G5"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb3d"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032fe0"

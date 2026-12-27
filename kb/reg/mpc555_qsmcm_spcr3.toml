@@ -1,0 +1,15 @@
+title = "MPC555 QSMCM SPCR3"
+summary = "QSPI Control Register 3 (0x00: LOOPQ=0, HMIE=0, HALT=0)"
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "0030501e"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006eac"

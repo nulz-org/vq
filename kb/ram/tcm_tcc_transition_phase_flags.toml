@@ -1,0 +1,19 @@
+summary = """
+TCC transition sub-phase flags: b0=initial pre-fill pulse active (000383c0), \
+b1=pre-charge ramp active (000385b4), b2=coast-slip hold ramp active \
+(00038318)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb3ef"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00034978"

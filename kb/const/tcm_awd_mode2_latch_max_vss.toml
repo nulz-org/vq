@@ -1,0 +1,20 @@
+summary = """
+Maximum vehicle speed (5 km/h) below which 00047218 latches AWD/4WD-LOCK \
+shift-calibration mode (003fb527.b1) when CAN 0x1A5 4WD-LOCK is active and \
+not shifting."""
+note = "Region COBB0202, dtype u8, size 1 B. Stock: 5 km/h."
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054f4c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054f4c"
+value = "05"

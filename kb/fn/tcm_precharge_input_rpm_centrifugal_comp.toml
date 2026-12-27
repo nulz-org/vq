@@ -1,0 +1,17 @@
+summary = """
+Computes high-RPM centrifugal/turbine-speed pre-charge standby pressure \
+compensation 003fb82e (0.1 kPa) from oncoming clutch index 003fbb17 (0..3) \
+and 6-byte struct M+0x1DC8 + idx*6 (max 003fb836, slope_Q10 003fb838, \
+rpm_thr 003fb83a."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004a764"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004a764"

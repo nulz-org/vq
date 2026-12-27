@@ -1,0 +1,18 @@
+summary = """
+bit7 (0x80 / b0)=ON OFF SOL MON (DAT_003fb55f bit 0); bit6 (0x40 / b1)=START \
+RLY MON (DAT_003fb55f bit 1); bit2 (0x04 / b5)=BACK-UP LAMP (DAT_003fb43f \
+bit 2)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "bitfield/enum (ROM support mask 0xC7)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa785"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025c08"

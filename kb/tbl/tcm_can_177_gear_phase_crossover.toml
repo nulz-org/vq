@@ -1,0 +1,23 @@
+summary = """
+CAN 0x177 Byte 2[2:0] gear-phase ratio crossover table (M+0x26A4 -> L2 \
+0x057688 -> 0x069244; 15 x 6 B)."""
+note = """
+Region DAC14933, dtype struct_array, size 90 B. Stock: 15 shift-pattern \
+crossover records feeding RAM 0x003FBDE3 -> CAN 0x177 B2."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 90
+rows = 1
+storage = "uint8"
+unit = "ratio"
+scale = "Q10 gear ratio thresholds"
+
+[[symbol]]
+layout = "jk04c"
+address = "00069244"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00069244"
+value = "00000980010001000632010002000414"

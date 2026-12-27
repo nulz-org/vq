@@ -1,0 +1,16 @@
+summary = """
+Boolean 8-bit bitmask test helper returning (param_1 & param_2) != 0; called \
+by 000464e8 (failsafe_starter_relay_ctrl) to test bit 0x80 of \
+inhibitor-switch starter-enable table 0x0546F0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00047540"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00047540"

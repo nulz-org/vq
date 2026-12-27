@@ -1,0 +1,13 @@
+summary = "Clears pending mode switch pointer 0x003F9820."
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000124b4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000124b4"

@@ -1,0 +1,15 @@
+summary = """
+STARTER RELAY command (XOR-interlocked with 0x003FA195 -> SPI 0x003FA0E9)"""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa182"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00018810"

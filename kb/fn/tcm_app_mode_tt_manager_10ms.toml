@@ -1,0 +1,15 @@
+summary = """
+Runs at end of every 10 ms task: dispatches ShutdownOS (-1), Mode switch, or \
+Time Table switch."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001718c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001718c"

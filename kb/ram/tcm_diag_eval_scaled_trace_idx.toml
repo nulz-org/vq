@@ -1,0 +1,18 @@
+summary = """
+Write cursor into 70-entry scaled value trace array 003fb1cc; reset to 0 in \
+000257bc and incremented per sample in 0004d600 and 0004d818."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+unit = "count"
+scale = "1/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb1c8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000257c4"

@@ -1,0 +1,15 @@
+summary = """
+Async busy-repeat sub-FSM state (table 0x01405c): clears DAT_003fc1e8 if \
+DAT_003fc1d1 == 0."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00013bd8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013bd8"

@@ -1,0 +1,15 @@
+summary = """
+SID 0x1A LID 0x81 handler (table 0x00F71C): builds KWP2000 \
+scaling/descriptor table for supported ECU IDs."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00002f3c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00002f3c"

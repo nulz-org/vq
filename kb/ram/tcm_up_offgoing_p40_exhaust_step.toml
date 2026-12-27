@@ -1,0 +1,18 @@
+summary = """
+Upshift offgoing clutch phase-0x40 exhaust decrement per tick (computed by \
+0003d3f4 / inlined copy 0003caf4, applied by 0004ab44/0004a7fc)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "kPa/tick"
+scale = "0.1 kPa/20ms"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb6e4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003cb14"

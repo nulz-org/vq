@@ -1,0 +1,17 @@
+summary = """
+Uncalled ERCOSEK library byte-copy helper memcpy(dst=r3, src=r4, count=r5) \
+using a pre-decremented lbzu/stbu loop (count >= 1); linked between \
+os_init_ready_queues (0x0125a8) and os_parse_tlv_config (0x012668) with zero \
+callers in ROM."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001264c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001264c"

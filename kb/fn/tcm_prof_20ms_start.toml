@@ -1,0 +1,15 @@
+summary = """
+20 ms task runtime profiler start (stores start timestamp via \
+0x0001E2B0/0x0001E49C -> 0x003FA266)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00019618"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00019618"

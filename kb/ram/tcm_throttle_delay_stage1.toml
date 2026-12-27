@@ -1,0 +1,18 @@
+summary = """
+1-step (40 ms) delayed throttle sample written by 0004af84 from 003fba80; \
+read by 0002bbbc for pedal tip-in/tip-out rate calculation."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+width = 8
+signed = false
+unit = "frac"
+scale = "raw/255 (0..8/8)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbaab"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002bbd0"

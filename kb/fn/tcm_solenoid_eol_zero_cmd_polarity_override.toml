@@ -1,0 +1,15 @@
+summary = """
+Called 5x by 0003f7f4 during CAN 0x25B EOL override (003fbbda b4 == 1 && b7 \
+== 0). Forces full-vent current on zero/release command by polarity."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003f7a0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003f7a0"

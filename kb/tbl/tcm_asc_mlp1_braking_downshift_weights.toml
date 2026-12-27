@@ -1,0 +1,23 @@
+summary = """
+4-4-1 MLP #1 neural network weights & biases (output layer first [5] + 4 \
+hidden neurons [20]); trail-braking force-downshift separator (bit 3)."""
+note = """
+Region COBB0202, dtype s16[25], size 50 B. Stock: b_out=7.3711, \
+w_out=[-9.23, -6.059, -3.434, -2.613]; 25 s16 Q8."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+cols = 25
+rows = 1
+storage = "int16"
+unit = "ratio"
+scale = "raw / 256.0 (Q8 -> Q10 via b<<2, 2*w*x/127)"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005f1f0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005f1f0"
+value = "075ff6c5f9f1fc91fd63fa270a7efbb6"

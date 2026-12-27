@@ -1,0 +1,16 @@
+summary = """
+Truly uncalled dead helper subtracting 003fb732 and 003fb734 from offgoing \
+torques 003fb704 and 003fb706 (clamped >= 0); neither the function nor RAM \
+variables 003fb732/003fb734 are referenced elsewhere in ROM."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002b6cc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002b6cc"

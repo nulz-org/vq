@@ -1,0 +1,18 @@
+summary = """
+Timeout action discriminator for SCI timeout callback 0x015e0c: 0 = cleared \
+(0x015608/0x015f6c), 1 = start deferred TX after P2_min, 2 = drop link on \
+P3_max/S3 expiry, 3 = re-arm RX on P1_max inter-byte expiry."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 32
+signed = false
+scale = "enum (0=none, 1=P2_min_tx, 2=S3_drop, 3=P1_rearm)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc2f4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001562c"

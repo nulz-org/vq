@@ -1,0 +1,15 @@
+summary = """
+Uncalled out-of-line copy of helper inlined into 0004163c (case 1): returns \
+u16 HLR/C special sync ramp step A at M+0x1e48 (0x056d7c, stock 0xFFFF)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00041438"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00041438"

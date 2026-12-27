@@ -1,0 +1,16 @@
+summary = """
+Called by 00043694 every 50 ms: sets 003fb58b.b0 = 1 when transitioning into \
+Manual mode (003fbf09 in {4,7} from previous 003fbf0a not in {4,7}) while \
+any shift is active (003fbb02 != 0)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00043098"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00043098"

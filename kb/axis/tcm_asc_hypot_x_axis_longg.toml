@@ -1,0 +1,23 @@
+summary = """
+11-point X-axis (|ax| longitudinal accel) for ASC Stage 2 Euclidean \
+hypotenuse LUT (0..10.0 m/s^2)."""
+note = """
+Region COBB0202, dtype u16[11], size 22 B. Stock: 0, 1, 2, ..., 10 m/s^2 \
+(raw 0..320 step 32)."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+quantity = "raw"
+points = 11
+storage = "uint16"
+unit = "m/s^2"
+scale = "1/32 m/s^2 per LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005ec9c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005ec9c"
+value = "0000002000400060008000a000c000e0"

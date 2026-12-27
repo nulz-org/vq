@@ -1,0 +1,34 @@
+title = "TCM SID 0x22 DID 0x112E (TRG PRE HLR/C)"
+summary = """
+TCM SID 0x22 DID 0x112E (TRG PRE HLR/C, 1B_live, 1 B). Snapshot RAM \
+0x003FA6CA, core RAM 0x003FB9E4. Formula: DID: 10 * raw kPa; core u16: 0.1 \
+kPa/LSB. Note: MATCH (10*raw kPa)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x112e
+width = 1
+
+[[symbol]]
+layout = "jk04c"
+address = "000529cc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000529cc"
+value = "003fb9e40a04000000051578"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:000529cc"
+value = "003fb9e4"
+
+[[link]]
+type = "source"
+to = "tcm_trg_pre_hlr_c/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:000529cc"
+value = "003fb9e4"

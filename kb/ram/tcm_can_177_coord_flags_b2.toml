@@ -1,0 +1,18 @@
+summary = """
+Byte 2 of 003fb464 word: bit 0 written by 0002cbb8 (hot-ATF idle-up/coast \
+flag) and bit 3 written by 0002cd9c (torque control inhibit)."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "bit0=idle_up_req(177 B1[2]), bit3=trq_ctrl_inhibit(177 B1[4])"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb466"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000277dc"

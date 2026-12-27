@@ -1,0 +1,17 @@
+summary = """
+Elapsed timer in uncalled 00042ddc compared against ROM[0x0536d6]=0 (dead in \
+stock)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+width = 8
+signed = false
+unit = "ticks"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb1a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00042dfc"

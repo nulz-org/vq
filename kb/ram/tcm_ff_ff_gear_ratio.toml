@@ -1,0 +1,19 @@
+summary = """
+FF GEAR RATIO; Populated on first DTC by FUN_00025cd4 from 0x003FA6B8 -> \
+0x003FB5BC>>4; raw / 64 (0.015625 * raw)"""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "raw / 64 (0.015625 * raw)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa6e3"
+
+[[symbol.evidence]]
+kind = "spec"
+note = """
+Indirect struct/array member at 0x003FA6E3 in Bosch GS19 MPC555 SRAM; see \
+defs/analysis/tcm/JK04C.architecture.md."""

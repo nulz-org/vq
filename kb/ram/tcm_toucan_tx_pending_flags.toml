@@ -1,0 +1,14 @@
+summary = "10 TouCAN TX transmit-request flags (0x3F9B5C..0x3F9B83)"
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9b5c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000de8"

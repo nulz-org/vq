@@ -1,0 +1,17 @@
+summary = """
+Per-channel helper called by 000298bc that scales normal solenoid target \
+current (param_1 << 5) or CAN 0x25B EOL test override (param_2 << 6 when \
+eol_25b_control_flags & 0x90 == 0x90) into saturated u16 Q5 internal current \
+units (0..65535)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00029474"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029474"

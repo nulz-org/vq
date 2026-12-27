@@ -1,0 +1,16 @@
+summary = """
+TPU3 boot-pin scan result: 1=force KWP bootloader, 2=RB-Werk Factory BSL, \
+3=normal boot."""
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fdb70"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00008e40"

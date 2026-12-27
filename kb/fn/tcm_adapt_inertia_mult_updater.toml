@@ -1,0 +1,15 @@
+summary = """
+Updates 4x9 Q8 inertia-phase pressure multipliers (003FBFB4) against targets \
+0x0591F6..0x059295."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00033d24"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033d24"

@@ -1,0 +1,22 @@
+summary = """
+11x11 Euclidean combined-G hypotenuse LUT sqrt(ax^2 + ay^2) exact to 0 LSB."""
+note = """
+Region COBB0202, dtype map2d_u16, size 242 B. Stock: 0..14.14 m/s^2 (0 LSB \
+max error vs round(hypot(x,y)))."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+cols = 242
+rows = 1
+storage = "uint8"
+unit = "m/s^2"
+scale = "1/32 m/s^2 per LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005ecbc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005ecbc"
+value = "0000002000400060008000a000c000e0"

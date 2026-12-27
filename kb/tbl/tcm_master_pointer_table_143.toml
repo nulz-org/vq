@@ -1,0 +1,21 @@
+summary = """
+143-slot Master Pointer Table at M+0x249C (25 direct->COBB, 75 direct->DAC, \
+43 via L2->0x05760C)."""
+note = """
+Region COBB0202, dtype ptr[143], size 572 B. Stock: 143/143 valid pointers, \
+0 dead slots."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 143
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "000573d0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000573d0"
+value = "00057970000579800005799000057998"

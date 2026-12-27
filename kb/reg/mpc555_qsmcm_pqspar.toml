@@ -1,0 +1,17 @@
+title = "MPC555 QSMCM PQSPAR"
+summary = """
+QSMCM Port QS Pin Assignment Register (0x7B: PCS3..PCS0, MOSI, MISO assigned \
+to QSPI; SCK dedicated)"""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00305016"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006e88"

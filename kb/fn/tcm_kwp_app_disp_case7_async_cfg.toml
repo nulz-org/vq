@@ -1,0 +1,17 @@
+summary = """
+Switch case 7 body of kwp_dispatch_and_route_status (0x013904): inspects ROM \
+byte 0x014546 (0 in stock JK04C) to arm either NRC 0x78 RCRRP \
+(DAT_003fc1d0=1, DAT_003fc1e8=0x013ae4) or NRC 0x21 busy-repeat \
+(DAT_003fc1d1=1."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00013a24"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013a24"

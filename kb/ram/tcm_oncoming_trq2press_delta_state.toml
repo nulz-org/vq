@@ -1,0 +1,18 @@
+summary = """
+In/out pressure-decrement state pointer passed to 00028d0c by \
+00049cc0/00049d50/0004a870/0004a908 (cleared by 0004260c)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "kPa"
+scale = "0.1 kPa/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb864"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004231c"

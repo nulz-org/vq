@@ -1,0 +1,15 @@
+summary = """
+Configures TouCAN A & B for 500.0 kbps (PRESDIV=3, PROPSEG=7, PSEG1=3, \
+PSEG2=2, RJW=1, SAMP=1, exact ID masks)"""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00018c3c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00018c3c"

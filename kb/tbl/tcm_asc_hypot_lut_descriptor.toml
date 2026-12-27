@@ -1,0 +1,21 @@
+summary = "Descriptor for 11x11 Euclidean hypotenuse LUT (0x05ECBC)."
+note = """
+Region COBB0202, dtype struct_array, size 16 B. Stock: 11x11, px=0x05EC9C, \
+py=0x05EC86, pz=0x05ECBC."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+cols = 16
+rows = 1
+storage = "uint8"
+unit = "raw"
+scale = "2D map descriptor"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005f098"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005f098"
+value = "0b0b00000005ec9c0005ec860005ecbc"

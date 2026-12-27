@@ -1,0 +1,17 @@
+summary = """
+Called by 0002b708 in downshift offgoing phase 0x30/subphase 0x30: adds \
+cumulative PID correction 003fb7b2 to offgoing #1 end-target torque 003fb700 \
+(floored by 003fb72e) into 003fb704 and copies offgoing #2 end target \
+003fb702 to 003fb706."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002b608"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002b608"

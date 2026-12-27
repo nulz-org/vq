@@ -1,0 +1,18 @@
+summary = """
+Modulo-4 prescaler counter in 000299d0 triggering 200 ms longitudinal jerk \
+differentiation."""
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "0..3 @ 50 ms (200 ms period)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbac4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000299d0"

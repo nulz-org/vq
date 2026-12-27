@@ -1,0 +1,13 @@
+summary = "Return default K-Line baud rate (10,400 bps from 0x00F978)."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000a60"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000a60"

@@ -1,0 +1,17 @@
+summary = """
+Re-entrancy lock byte set while qspi_isr_handler (00017b0c) executes \
+completion handler 0001ca50; inspected by 00017b54."""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+scale = "0=idle, 1=ISR active"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f988d"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017b1c"

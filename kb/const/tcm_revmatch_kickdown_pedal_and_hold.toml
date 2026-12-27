@@ -1,0 +1,21 @@
+summary = """
+Kickdown rev-match minimum pedal threshold (M+0x0061) and hold timer \
+(M+0x0062)."""
+note = """
+Region COBB0202, dtype u8[2], size 2 B. Stock: min_pedal=96 (37.6%), hold=25 \
+ticks (500 ms)."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 8
+count = 2
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054f95"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054f95"
+value = "6019"

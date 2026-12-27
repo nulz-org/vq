@@ -1,0 +1,13 @@
+summary = "Reverse-inhibit engine-RPM check (blocks R above +0x38 = 2800 rpm)"
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004737c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004737c"

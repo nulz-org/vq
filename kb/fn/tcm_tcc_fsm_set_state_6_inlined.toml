@@ -1,0 +1,15 @@
+summary = """
+Uncalled out-of-line compiler-inlined copy (0 callers; inlined in 0003668c): \
+sets next TCC FSM state 003fbb43 = 6 (Smooth Apply Ramp)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00035178"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00035178"

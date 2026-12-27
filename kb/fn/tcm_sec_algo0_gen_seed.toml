@@ -1,0 +1,15 @@
+summary = """
+SID 0x27 0x09 seed generator (algo 0): generates param_1[0]=4 seed bytes via \
+0x004470."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000044f8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000044f8"

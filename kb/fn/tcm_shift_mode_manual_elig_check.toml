@@ -1,0 +1,13 @@
+summary = "Manual mode shift-mode eligibility check."
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003fc90"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003fc90"

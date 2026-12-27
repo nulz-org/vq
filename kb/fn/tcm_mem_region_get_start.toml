@@ -1,0 +1,15 @@
+summary = """
+Return start address of memory region entry param_1 from table at \
+DAT_003F9804 (0x00F6CC)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000001d0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000001d0"

@@ -1,0 +1,13 @@
+summary = "Store TX mode byte in DAT_003F9B74 and set bit 4 of DAT_003F98A0."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000b6c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000b6c"

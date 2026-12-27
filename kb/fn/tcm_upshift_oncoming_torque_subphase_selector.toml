@@ -1,0 +1,17 @@
+summary = """
+Upshift oncoming phase 0x20 subphase selector (called by 00042c60): \
+prioritizes tip-out flag 003fb3d7.b0 (0x23, dead in stock), cold ATF \
+003fb3db.b4 (0x22), power-off upshift 003fb3db.b5 (0x21), else normal 0x20 \
+into 003fbb14."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000429f4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000429f4"

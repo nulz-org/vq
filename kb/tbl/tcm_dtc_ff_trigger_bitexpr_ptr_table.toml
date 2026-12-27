@@ -1,0 +1,20 @@
+summary = """
+Pointer table to freeze-frame trigger bit-expression lists for all 39 DTCs."""
+note = """
+Region COBB0202, dtype ptr[39], size 156 B. Stock: 39 freeze-frame trigger \
+bit-expression pointers."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+cols = 39
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005241c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005241c"
+value = "000521f4000522000005220c00052218"

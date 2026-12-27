@@ -1,0 +1,19 @@
+summary = """
+Cached ROM pointer to active shift_pattern 18-byte sync table \
+M+0x24CC[shift_pattern] stored by 00048208 and read by 00048368, 000483f8, \
+and 000484bc."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 32
+signed = false
+unit = "ptr"
+scale = "ROM address"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbd24"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00048264"

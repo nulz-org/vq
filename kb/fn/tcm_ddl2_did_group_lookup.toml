@@ -1,0 +1,13 @@
+summary = "Searches DID primary/secondary group tables 0x0525D4 / 0x052640."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000251a0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000251a0"

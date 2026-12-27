@@ -1,0 +1,15 @@
+summary = """
+Advances offgoing shift phase 003fbaf8 independently synchronized with \
+oncoming phase."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00049454"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00049454"

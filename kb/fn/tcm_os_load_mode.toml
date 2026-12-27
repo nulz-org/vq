@@ -1,0 +1,15 @@
+summary = """
+Transitions OS mode: runs shutdown hooks, parses mode TLV @0x011DD0, resets \
+ready queues, runs startup hooks @0x011F0C."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000127d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000127d8"

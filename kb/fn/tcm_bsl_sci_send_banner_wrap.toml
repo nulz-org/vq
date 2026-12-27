@@ -1,0 +1,15 @@
+summary = """
+Wrapper calling 0x007408 to transmit Bosch RB-Werk BSL startup banner over \
+SCI1."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00007184"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00007184"

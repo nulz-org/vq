@@ -1,0 +1,16 @@
+summary = """
+Validates coast fuel-cut TCC learning preconditions into 003fb463.bit6: \
+M+0x217c (60 C) < ATF <= M+0x217d (110 C), wait timer 003fb9c2 for ECM fuel \
+cut (003fb42b.bit5) <= M+0x217e (75 ticks = 1.5 s), state remains 1."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00034ac4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00034ac4"

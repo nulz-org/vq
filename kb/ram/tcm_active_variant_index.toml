@@ -1,0 +1,20 @@
+summary = """
+Loaded from NVRAM blk 0x25; reset to 0 by 0x3B 0x02; 0..2 index into master \
+variant table 0x00054E60 (stride 0x5C); 1 = JK04CRX2339."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "0..2"
+scale = """
+0..2 index into master variant table 0x00054E60 (stride 0x5C); 1 = \
+JK04CRX2339"""
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbe36"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000215ac"

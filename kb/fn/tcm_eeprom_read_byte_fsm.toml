@@ -1,0 +1,16 @@
+summary = """
+Non-blocking 2-stage SPI EEPROM byte read FSM (state 0x003F9DA0, retry \
+counter 0x003F9DA3 max 0xF0=240): waits WIP clear (0x0001E4E0), then issues \
+READ (0x0001E21C); sets 0x003FA175=1 and returns 4 on error."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001e70c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001e70c"

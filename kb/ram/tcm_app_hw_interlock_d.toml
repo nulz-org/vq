@@ -1,0 +1,16 @@
+summary = """
+App safety/NVRAM busy interlock bit (DAT_003FA0E2>>6 & 1); must be 0 before \
+0x00016D1C enters bootloader."""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa17d"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00016d40"

@@ -1,0 +1,15 @@
+summary = """
+Extracts CAN 0x1A5 byte 3 bits 4..5 (003fa5bb & 0x30) into 003fa600[3] for \
+ATTESA 4WD-LOCK detection."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00023730"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00023730"

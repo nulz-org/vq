@@ -1,0 +1,15 @@
+summary = """
+Initializes abort ramp-down pressure 003fb842 (role 7) when an upshift \
+aborts mid-fill."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000444c4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000444c4"

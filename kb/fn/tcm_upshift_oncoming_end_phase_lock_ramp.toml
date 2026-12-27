@@ -1,0 +1,16 @@
+summary = """
+Executes upshift oncoming phase-0x40 end lock ramp: increments torque target \
+003fb7d6 += 003fb6ac + 003fb6b2 each tick until reaching full-lock ceiling \
+ROM[0x0536FC] (10000 = 1000.0 Nm)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004be50"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004be50"

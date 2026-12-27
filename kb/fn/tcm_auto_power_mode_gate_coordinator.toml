@@ -1,0 +1,17 @@
+summary = """
+Gates Auto-Power mode evaluation (00040b8c trigger/timer and 000408d8 \
+low-throttle exit when 003fb3d3.b1==0) to selector D/DS (0x80/0x85) with \
+manual switch 003fb3af.b6 inactive; clears 003fb3b7.b5 and 003fb3bf.b0 \
+otherwise."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00040c2c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00040c2c"

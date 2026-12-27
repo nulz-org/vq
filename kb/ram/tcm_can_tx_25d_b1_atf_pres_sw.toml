@@ -1,0 +1,18 @@
+summary = """
+Bosch calibration CAN 0x25D byte 1: bits [5:0] packed from 6 ATF pressure \
+switches (0x003fb473) by 0x00027630; 0x00021334 overlays variant bits into \
+[7:6] and [3]."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+scale = "bitfield"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbd8f"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000215d4"

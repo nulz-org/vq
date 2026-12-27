@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line helper (inlined by compiler into 0x00027848) copying \
+0x003fbbbf (tcm_174_torque_limit_2nm) into staged CAN TX byte 0x003fbbe3 \
+(packed into 0x253 B2 / Nissan 0x174 Word B)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002783c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002783c"

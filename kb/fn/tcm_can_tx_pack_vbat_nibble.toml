@@ -1,0 +1,13 @@
+summary = "Internal VBAT nibble -> 0x3FBBD2 (0.08 V/cnt)"
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002862c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002862c"

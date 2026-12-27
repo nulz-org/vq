@@ -1,0 +1,17 @@
+summary = """
+Bosch CAN 0x25E byte 7 (when 0x25F hidden mode off): low byte of unit \
+calibration ID 3 (0x003fbdb0) packed by 0x00027784."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+scale = "raw"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbd9d"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021880"

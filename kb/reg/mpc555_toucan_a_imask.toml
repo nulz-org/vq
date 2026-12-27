@@ -1,0 +1,15 @@
+title = "MPC555 TouCAN_A TouCAN_A_IMASK"
+summary = "TouCAN Interrupt Mask Register (polled in 0x019224)"
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 16
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003070a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00019030"

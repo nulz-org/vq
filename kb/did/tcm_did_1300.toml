@@ -1,0 +1,17 @@
+title = "TCM SID 0x22 DID 0x1300 support mask"
+summary = """
+KWP2000 SID 0x22 support bitmask for DID group 0x1300 (value 0xFFEB8001)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1300
+width = 4
+
+[[symbol]]
+layout = "jk04c"
+address = "000524c8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000524c8"
+value = "ffeb8001"

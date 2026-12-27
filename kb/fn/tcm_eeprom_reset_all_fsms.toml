@@ -1,0 +1,16 @@
+summary = """
+Clears EEPROM reader (003f99c8), writer (003f99c9), and low-level SPI byte \
+R/W/status FSM states (003f9da0..003f9da2), conditionally resets top-level \
+boot/afterrun FSMs and fault flag (003f9e0e, 003f99e0."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001ad90"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001ad90"

@@ -1,0 +1,18 @@
+summary = """
+Packed VDC/ABS/1F9 flags built by 00028534 (b0..b2=TCS/VDC, b3=ECM 0x1F9 \
+bit, b6=ABS active; cleared to 0 by 00033158)."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbd7"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000283c4"

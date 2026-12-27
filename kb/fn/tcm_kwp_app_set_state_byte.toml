@@ -1,0 +1,15 @@
+summary = """
+Writes KWP dispatcher state index byte DAT_003fc1f8 = param_1 (called with 0 \
+by kwp_service_table_init 0x01d5b0; read by kwp_get_state_byte 0x014380)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00014378"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00014378"

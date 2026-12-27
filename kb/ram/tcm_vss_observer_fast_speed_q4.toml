@@ -1,0 +1,18 @@
+summary = """
+Q4 fast integrated speed state (003fb61c >> 12, clamped <= 0x7fff) inside \
+000328bc low-speed phase-lead observer."""
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+width = 16
+signed = false
+unit = "km/h"
+scale = "1/16 km/h/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb5e0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003291c"

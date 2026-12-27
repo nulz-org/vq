@@ -1,0 +1,16 @@
+summary = """
+Learned shift fill-time offsets for ATF >= +56 C (4 clutches, clamped \
+[-1000, +1000])"""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbffc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033830"

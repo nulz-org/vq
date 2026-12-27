@@ -1,0 +1,18 @@
+summary = """
+Upshift inertia-phase feedforward base pressure initialized from 003fb7d6 on \
+phase 0x30 entry by 0003ce30 and stepped upward each tick in 0004bc58."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "kPa"
+scale = "0.1 kPa/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb7ec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003ce40"

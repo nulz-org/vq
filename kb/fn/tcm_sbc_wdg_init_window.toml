@@ -1,0 +1,13 @@
+summary = "Queues Slot 7 SBC watchdog window initialization."
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001dfa8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001dfa8"

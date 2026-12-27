@@ -1,0 +1,15 @@
+summary = """
+Monitors rising fault bits via 0x051924 and invokes 0x00024A10 to log \
+35-byte snapshots."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00024b38"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00024b38"

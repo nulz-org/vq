@@ -1,0 +1,14 @@
+summary = "OS scheduler / PIT state sentinel (0xFFFFFFFF when idle/running)"
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9808"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000001e0"

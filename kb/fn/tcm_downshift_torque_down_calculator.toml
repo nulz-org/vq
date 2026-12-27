@@ -1,0 +1,15 @@
+summary = """
+Computes 2-stage downshift torque cut 003fbbbc (M+0x25c4/c8/d4/d8, dur caps \
+M+0x22b8/cc) when rev-match is OFF (003fb546.bit0==1)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002c534"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002c534"

@@ -1,0 +1,16 @@
+summary = """
+CAN 0x560 mux 0x42 MIL byte (low byte 003FB503: b0=P0711, b3=P0745, \
+b4=P0740, b5=P1772, b6=P1774, b7=P1752)"""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb500"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003bd78"

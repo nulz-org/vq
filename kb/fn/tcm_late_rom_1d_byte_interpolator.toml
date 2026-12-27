@@ -1,0 +1,15 @@
+summary = """
+Linear 1D byte table interpolator {n, x_ptr, y_ptr} used by 0005eb4c \
+rev-match torque curves."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00059c2c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00059c2c"

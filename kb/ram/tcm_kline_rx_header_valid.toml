@@ -1,0 +1,18 @@
+summary = """
+Flag set to 1 by 0x015e74/0x0160e4 once K-Line frame header and addressing \
+validate (before full checksum completion); cleared by 0x015f6c and checked \
+by 0x013b80."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "bool (0/1)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc206"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013b8c"

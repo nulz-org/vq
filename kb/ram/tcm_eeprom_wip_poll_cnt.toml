@@ -1,0 +1,18 @@
+summary = """
+EEPROM Write-In-Progress (WIP bit 0 == 1) poll counter (timeout > 0x50 = 80) \
+in 0x0001E4E0."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+unit = "count"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9da6"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001e50c"

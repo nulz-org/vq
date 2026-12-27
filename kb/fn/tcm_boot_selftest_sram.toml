@@ -1,0 +1,15 @@
+summary = """
+Test internal 26 KiB SRAM (0x3F9800..0x3FFFFF) using 0x0059A4 and zero \
+0x3F9800..0x3FDDD3; stores failing address in DAT_003FDDCD..D0."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00009844"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00009844"

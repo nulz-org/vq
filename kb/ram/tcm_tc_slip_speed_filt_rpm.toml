@@ -1,0 +1,19 @@
+summary = """
+1st-order IIR filtered torque-converter slip speed (alpha=64/256 @ 10 ms \
+from 000446ac); evaluated by 00034cb0 for coast fuel-cut TCC pressure \
+adaptation."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 16
+signed = true
+unit = "rpm"
+scale = "1 rpm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb66c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00034d18"

@@ -1,0 +1,18 @@
+summary = """
+Permission flag (+0x04) of the SID 0x11 ECUReset descriptor set to 1 by \
+0x0001F0F0 and checked by 0x0001EFA0 before scheduling hardware reset."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+unit = "bool"
+scale = "0=deny, 1=allow"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9f64"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001f108"

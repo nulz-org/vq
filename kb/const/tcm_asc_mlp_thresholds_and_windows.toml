@@ -1,0 +1,22 @@
+summary = """
+MLP #1 braking force-downshift (0x05F27A..0x05F288, 0x05F29F..0x05F2A7) and \
+MLP #2 corner/tip-out upshift-hold (0x05F28F..0x05F29E, 0x05F2A9..0x05F2AD) \
+activation thresholds and speed windows."""
+note = """
+Region COBB0202, dtype u8[52], size 52 B. Stock: Primary non-retraining \
+tuning knobs for ASC braking downshifts and corner gear holding."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+count = 52
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005f27a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005f27a"
+value = "000000ffffffffffccff8066807300a0"

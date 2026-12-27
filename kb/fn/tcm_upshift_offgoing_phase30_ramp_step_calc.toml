@@ -1,0 +1,17 @@
+summary = """
+Computes per-tick linear ramp decrement 003fb854 = (003fb6e6 - 003fb6f2) / \
+((003fb80e - 003fb772) + 1) (0.1 Nm/tick) when remaining offgoing phase 0x30 \
+ticks > 0. Called from 0002b708 during upshift offgoing phase 0x30 subphase \
+0xb0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004c62c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004c62c"

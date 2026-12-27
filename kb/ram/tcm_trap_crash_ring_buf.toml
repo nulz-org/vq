@@ -1,0 +1,16 @@
+summary = """
+Non-volatile 10-entry fatal exception/panic ring buffer (DAR, DSISR, ECR, \
+LR, SP, SRR0, SRR1, code, idx 0x003FF924, ~idx 0x003FF925)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003ff800"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017470"

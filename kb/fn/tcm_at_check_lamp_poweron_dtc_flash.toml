@@ -1,0 +1,16 @@
+summary = """
+50 ms power-on AT CHECK lamp sequencer (called by 0002ab94 when \
+003fb437.bit0 == 1): holds lamp ON (003fb437.bit4) for 40 ticks (2.0 s) and \
+OFF for 5 ticks (0.25 s)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00029fb4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029fb4"

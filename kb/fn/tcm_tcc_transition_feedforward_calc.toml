@@ -1,0 +1,15 @@
+summary = """
+Computes state-transition feed-forward pressure 003fb8a8 via \
+000373b8/478/4e8/604/6e8."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00038690"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00038690"

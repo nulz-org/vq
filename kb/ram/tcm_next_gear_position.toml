@@ -1,0 +1,16 @@
+summary = "NEXT GR POSI; Commanded next gear; enum: target/next gear."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+width = 8
+signed = false
+unit = "0..4"
+scale = "enum: target/next gear"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbafe"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025c1c"

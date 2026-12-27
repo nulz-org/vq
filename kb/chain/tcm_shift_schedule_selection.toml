@@ -1,0 +1,46 @@
+title = "TCM shift schedule target gear selection"
+summary = """
+Evaluates active 5-speed upshift and downshift threshold curves from \
+selected vehicle speed, shift-schedule pedal input, and selector lever range \
+to produce the 0-based active curve target gear."""
+quantity = "Active shift schedule target gear"
+output = "tcm_active_curve_gear_0based/ram"
+specs = ["defs/analysis/tcm/JK04C.calibrations.md"]
+home = "jk04c"
+layouts = ["jk04c"]
+order = 202
+
+[[step]]
+from = "tcm_output_rev/ram"
+to = "tcm_vss_selected_q8/ram"
+effect = "scales"
+sign = "positive"
+via = ["tcm_substitute_vss_from_abs/fn"]
+
+[[step]]
+from = "tcm_vss_oss_conversion_factor/const"
+to = "tcm_vss_selected_q8/ram"
+effect = "scales"
+sign = "positive"
+via = ["tcm_substitute_vss_from_abs/fn"]
+
+[[step]]
+from = "tcm_vss_selected_q8/ram"
+to = "tcm_active_curve_gear_0based/ram"
+effect = "looks-up"
+sign = "positive"
+via = ["tcm_eval_shift_schedule_5gear/fn"]
+
+[[step]]
+from = "tcm_shift_schedule_pedal/ram"
+to = "tcm_active_curve_gear_0based/ram"
+effect = "looks-up"
+sign = "negative"
+via = ["tcm_eval_shift_schedule_5gear/fn"]
+
+[[step]]
+from = "tcm_selector_lever_position/ram"
+to = "tcm_active_curve_gear_0based/ram"
+effect = "selects"
+sign = "none"
+via = ["tcm_eval_shift_schedule_5gear/fn"]

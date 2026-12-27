@@ -1,0 +1,17 @@
+summary = """
+50 ms task (disp_tt2/3/4_50ms_s1) that differentiates longitudinal_accel_raw \
+(003fb5f4 - prev 003fb608) every 4 ticks (200 ms via counter 003fbac4) into \
+saturated s16 jerk 003fb60a (200 ms shift register 003fb60a..003fb60e) and \
+shifts a."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_speed_sensors/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000299d0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000299d0"

@@ -1,0 +1,15 @@
+summary = """
+Checks ATF >= -10 C, steady torque < 1000, and gear-specific VSS windows \
+(1-2/2-3/3-4 active; 4-5 disabled)"""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000338d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000338d8"

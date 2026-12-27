@@ -1,0 +1,16 @@
+summary = """
+Called by 0003d3f4 on upshift offgoing phase 0x20 entry. Zeroes PID/ramp \
+terms 003fb6ea/ec/ee, computes torque pressure 003fb6e8 = min((003fb768 * \
+003fb62e) / 1024, 65535), seeds 003fb6e6 = 003fb762."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003c97c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003c97c"

@@ -1,0 +1,15 @@
+summary = """
+Integrates velocity-form ratio PID increment 003fb7aa into accumulated \
+torque-domain PID correction 003fb7ac (0.1 Nm/LSB, saturating s16)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004bbf4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004bbf4"

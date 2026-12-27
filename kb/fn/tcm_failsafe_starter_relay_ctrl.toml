@@ -1,0 +1,15 @@
+summary = """
+Controls starter relay output (003FB43C b1); inhibits crank on P0705 or \
+P0615."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000464e8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000464e8"

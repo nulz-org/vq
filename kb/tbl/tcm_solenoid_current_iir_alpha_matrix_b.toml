@@ -1,0 +1,23 @@
+summary = """
+Solenoid current IIR smoothing alpha lookup tables (bank B) for shift-phase \
+responsiveness."""
+note = """
+Region COBB0202, dtype u8[128], size 128 B. Stock: Alpha smoothing matrix \
+for shift-fill vs steady-state phases."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 128
+rows = 1
+storage = "uint8"
+unit = "ratio"
+scale = "raw / 256"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054530"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054530"
+value = "000543cc000543ea000543fe0005441c"

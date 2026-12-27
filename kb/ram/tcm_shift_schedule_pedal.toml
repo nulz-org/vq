@@ -1,0 +1,15 @@
+summary = "Shift-schedule pedal input to 00042e4c (0..255 = 0..8/8)"
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+width = 8
+signed = false
+unit = "1/255"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb1d"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000303d8"

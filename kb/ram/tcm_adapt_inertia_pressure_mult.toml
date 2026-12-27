@@ -1,0 +1,16 @@
+summary = """
+Learned shift inertia-phase pressure multipliers (4 upshifts x 9 torque \
+bins, Q8, default 0x0100)"""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbfb4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033dd4"

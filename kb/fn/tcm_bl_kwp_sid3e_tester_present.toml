@@ -1,0 +1,15 @@
+summary = """
+KWP2000 SID 0x3E TesterPresent: empty or subfn 0x01 sends 0x7E; subfn 0x02 \
+suppresses response; others return NRC 0x12."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00003b14"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00003b14"

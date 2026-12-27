@@ -1,0 +1,19 @@
+summary = """
+3-step (120 ms) delayed throttle sample written by 0004af84; differenced \
+against 003fbaab/003fba80 by 0002bbbc to compute pedal tip-in (003fbaaa) and \
+tip-out (003fbe21) rates."""
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+width = 8
+signed = false
+unit = "frac"
+scale = "raw/255 (0..8/8)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbaa9"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002bbd4"

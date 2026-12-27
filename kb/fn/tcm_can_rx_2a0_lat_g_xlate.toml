@@ -1,0 +1,15 @@
+summary = """
+Nissan RX -> Bosch 0x6F2 translator (0x2A0 lat-G -> s16 0x3FBEDE and s8 \
+0x3FC389)"""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00023768"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00023768"

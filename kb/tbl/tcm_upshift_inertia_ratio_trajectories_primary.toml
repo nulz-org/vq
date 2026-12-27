@@ -1,0 +1,24 @@
+summary = """
+Primary pool of upshift inertia-phase 3-segment target gear-ratio \
+trajectories (M+0x24E4/E8/EC/AC)."""
+note = """
+Region DAC14933, dtype struct_array, size 1280 B. Stock: Controls \
+closed-loop target shift duration (e.g., 4->5 Auto 300..500 ms vs Manual 200 \
+ms)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 1280
+rows = 1
+storage = "uint8"
+unit = "ratio,ms"
+scale = "Q10 target ratio & 20 ms/tick T1/T2"
+
+[[symbol]]
+layout = "jk04c"
+address = "0006189c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0006189c"
+value = "151b0f2b0ef9096903a70007002d0034"

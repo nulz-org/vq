@@ -1,0 +1,16 @@
+summary = """
+Sensor diag flags (003FB4F6 b4=P1731, b5=P0615; 003FB4F7 b0=P0720, b1=P1721, \
+b5=P1705)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb4f4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002f840"

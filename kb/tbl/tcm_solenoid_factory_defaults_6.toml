@@ -1,0 +1,24 @@
+summary = """
+Factory-default valve-body calibration for all 6 linear solenoids (TCC, L/P, \
+I/C, FR/B, D/C, HLR/C) loaded if NVRAM blocks 1..6 are invalid."""
+note = """
+Region COBB0202, dtype struct_array, size 36 B. Stock: TCC(#06,+306,+88 NL), \
+L/P(#23,-500,+294 NH), I/C(#23,-326,+228 NH), FR/B(#13,+353,+54 NL), \
+D/C(#23,-347,+229 NH), HLR/C(#27,-340,+222 NH)."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+cols = 36
+rows = 1
+storage = "uint8"
+unit = "raw"
+scale = "curve_id, gain Q8, offset*100"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054ddc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054ddc"
+value = "0006013200580017fe0c01260017feba"

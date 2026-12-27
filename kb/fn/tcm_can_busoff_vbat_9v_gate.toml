@@ -1,0 +1,13 @@
+summary = "Battery voltage gate (>= 9000 mV) for Bus-Off failsafe reload."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00021cd0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021cd0"

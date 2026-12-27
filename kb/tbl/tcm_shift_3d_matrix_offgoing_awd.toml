@@ -1,0 +1,23 @@
+summary = """
+AWD Mode-2 3D offgoing shift phase ratio thresholds (col 0) and phase \
+durations (cols 1..8 across torque axis M+0x0998)."""
+note = """
+Region COBB0202, dtype u16[56][9], size 1008 B. Stock: 56 rows (14 shifts x \
+4 phases) x 9 cols; differs from Normal in 116/504 cells."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 9
+rows = 56
+storage = "uint16"
+unit = "ratio,ms"
+scale = "col0: Q10 ratio; cols1..8: 20 ms/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "000553ec"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000553ec"
+value = "00000001000100010001000100010001"

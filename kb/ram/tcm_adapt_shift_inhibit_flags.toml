@@ -1,0 +1,19 @@
+summary = """
+Shift adaptive learning inhibit/completion byte: b0=fill-time fault/torque \
+inhibit (000333d4), b1=start/torque-step inhibit (0003349c/3359c), \
+b2=mode/range/abort inhibit (0003359c), b3=inertia inhibit (00033c28)."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb457"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033334"

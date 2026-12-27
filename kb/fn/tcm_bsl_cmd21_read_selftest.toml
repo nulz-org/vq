@@ -1,0 +1,15 @@
+summary = """
+BSL command 0x21 handler (table 0x00FB44): returns 6-byte RAM/DPTRAM \
+self-test status (DAT_003FDDCC..D1)."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00008650"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00008650"

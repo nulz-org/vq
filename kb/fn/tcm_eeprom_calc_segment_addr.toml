@@ -1,0 +1,17 @@
+summary = """
+Computes target SPI EEPROM segment base address 003f99d2 = seg.eeprom_off + \
+003f9e0c, adding half the dual-copy block size (0x040c >> 1 = 0x0206 = 518 \
+bytes) when Copy B is selected (003f99d0!=0) on adaptive dual-copy \
+descriptor 0x00011ffc."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001a470"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001a470"

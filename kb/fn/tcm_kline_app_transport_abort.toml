@@ -1,0 +1,16 @@
+summary = """
+K-Line transport abort callback (registered in transport table at ROM \
+0x01234c, called by 0x0149d8 if an exclusive transport takes over): releases \
+SCI1 ownership (0x01556c) and resets DAT_003fc280 = 0 and DAT_003fc348 = 0."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00015b98"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015b98"

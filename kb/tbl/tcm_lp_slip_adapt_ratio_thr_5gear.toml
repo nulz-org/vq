@@ -1,0 +1,24 @@
+summary = """
+Per-gear actual gear-ratio threshold in 0003d894 above which steady-state \
+clutch slip escalates NVM line-pressure multiplier 003fc00c by 1.20x (all \
+0xFFFF = disabled in stock)."""
+note = """
+Region COBB0202, dtype u16_array, size 10 B. Stock: [65535, 65535, 65535, \
+65535, 65535] (all 0xFFFF = disabled)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 5
+rows = 1
+storage = "uint16"
+unit = "ratio"
+scale = "Q10 (raw / 1024; gears 1..5)"
+
+[[symbol]]
+layout = "jk04c"
+address = "00056f7c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056f7c"
+value = "ffffffffffffffffffff"

@@ -1,0 +1,14 @@
+summary = """
+Power-switch mode detector -> Mode 1 (curves identical to Mode 0 in JK04C)"""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00040ca0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00040ca0"

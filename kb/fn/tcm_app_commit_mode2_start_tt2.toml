@@ -1,0 +1,15 @@
+summary = """
+Commits Mode 2 state and starts TT2 phase-aligned at 0x003FA250 + 20000 \
+ticks (+10 ms)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001700c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001700c"

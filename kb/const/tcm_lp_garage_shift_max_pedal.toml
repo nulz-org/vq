@@ -1,0 +1,19 @@
+summary = """
+Maximum accelerator pedal/throttle (45 = 17.6%) permitting garage-shift soft \
+line-pressure ramp in 0003dd78."""
+note = "Region COBB0202, dtype u8, size 1 B. Stock: 17.6% (45/255)."
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "00056f76"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056f76"
+value = "2d"

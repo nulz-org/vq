@@ -1,0 +1,17 @@
+summary = """
+Called in disp_mode1_init and disp_mode2_init; inspects active variant \
+(0x003fbe36) bytes ROM[0x054e20 + var*0x5c] bit 6 and ROM[0x054e6a + \
+var*0x5c] bit 0 to initialize 0x003fb553 (can_operating_mode_flags bits \
+[2:0]."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00022104"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00022104"

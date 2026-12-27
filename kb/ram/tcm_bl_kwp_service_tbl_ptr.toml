@@ -1,0 +1,16 @@
+summary = """
+Pointer to active KWP2000 service dispatch header (0x0000F7C0 -> 15 entries \
+at 0x0000F7E4)."""
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9aa4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000054c0"

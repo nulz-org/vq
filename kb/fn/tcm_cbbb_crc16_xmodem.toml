@@ -1,0 +1,15 @@
+summary = """
+Compute CRC-16-XMODEM over inclusive range [param_1..param_2] using CBBB's \
+256-entry table at 0x0105C8."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000101ac"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000101ac"

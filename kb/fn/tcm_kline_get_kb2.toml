@@ -1,0 +1,13 @@
+summary = "Copy keybyte 2 (0x8F) from active protocol descriptor."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00001770"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00001770"

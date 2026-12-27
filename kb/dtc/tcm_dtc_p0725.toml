@@ -1,0 +1,24 @@
+title = "TCM ENGINE SPEED (P0725)"
+summary = """
+TCM P0725 (ENGINE SPEED): status=active, 1-trip. Gate: ROM thresholds \
+0x05382C..0x053831."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P0725"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051da0"
+index = 2
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051da0"
+value = "0725"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d04"
+value = "0004f3d0"

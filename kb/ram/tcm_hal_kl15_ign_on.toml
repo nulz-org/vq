@@ -1,0 +1,16 @@
+summary = """
+KL15 Ignition ON status (from SPI 0x003FA0E0 bit 7; gates TT2 tasks & \
+Afterrun)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa187"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017678"

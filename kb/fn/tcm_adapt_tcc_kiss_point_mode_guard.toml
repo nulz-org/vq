@@ -1,0 +1,17 @@
+summary = """
+Mid-run guard for TCC kiss-point adaptation: aborts (003fb45b.bit2=0, \
+bit3=1) if shift_mode != 0, ASC active (003fc0b4 != 0xff), selector != D \
+(0x80), gear change pending (003fbb12 != 003fbafe), or TCC leaves Drive Slip \
+(003fbb44 != 4)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003457c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003457c"

@@ -1,0 +1,20 @@
+summary = "Per-gear pedal-rate thresholds to trigger kickdown rev-match permit."
+note = """
+Region COBB0202, dtype u8[5], size 5 B. Stock: raw=[255, 255, 255, 40, 40]."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 5
+rows = 1
+storage = "uint8"
+unit = "%"
+scale = "raw / 255 / tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054f90"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054f90"
+value = "ffffff2828"

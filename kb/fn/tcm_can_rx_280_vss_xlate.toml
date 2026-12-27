@@ -1,0 +1,13 @@
+summary = "Nissan RX -> Bosch 0x2D1 translator (0x280 VSS 0.01 -> 0.1 km/h)"
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000236a8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000236a8"

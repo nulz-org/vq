@@ -1,0 +1,19 @@
+summary = """
+8-byte temporary RX buffer armed after NRC 0x10 (0x01375c) or NRC 0x21 \
+(0x0137b4) transmission; upper bytes 0x003fc1dc..0x003fc1de overlap the \
+3-byte NRC TX frame."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+unit = "bytes"
+scale = "8-byte buffer (0x003fc1d8..0x003fc1df)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc1d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013790"

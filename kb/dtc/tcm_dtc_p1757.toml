@@ -1,0 +1,25 @@
+title = "TCM FR BRAKE SOLENOID (P1757)"
+summary = """
+TCM P1757 (FR BRAKE SOLENOID): status=active, 1-trip (circuit) / pressure-sw \
+mismatch. Gate: OBD MIL ungated except upstream suppression masks \
+(0x054606=0xE7). CAN 0x560 MIL mux 0x41 (0x003FB507 bit 2)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P1757"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051dbe"
+index = 17
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051dbe"
+value = "1757"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d40"
+value = "0004f3c8"

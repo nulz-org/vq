@@ -1,0 +1,16 @@
+summary = """
+Resolves steady 1st-gear HLR/C role from 8x3 matrix \
+M+0x1e6e[P/R/N/D/4/3/2/1][col] (indexed via switch on split selector \
+003fbe20)."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00044e24"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00044e24"

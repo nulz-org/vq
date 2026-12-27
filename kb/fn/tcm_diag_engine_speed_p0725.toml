@@ -1,0 +1,13 @@
+summary = "Detects P0725 engine RPM signal loss (60 ticks @ 50 ms = 3.0 s)"
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00030218"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00030218"

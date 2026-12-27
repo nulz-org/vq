@@ -1,0 +1,16 @@
+summary = """
+Called by 0003d3f4 on upshift oncoming phase 0x30 entry. Clears PID terms \
+003fb7aa/ac, snapshots 003fb7ec = 003fb7d6, and scans 16-byte (accele_posi, \
+vss) table (AWD M+0x24AC, Manual M+0x24E8."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003ce30"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003ce30"

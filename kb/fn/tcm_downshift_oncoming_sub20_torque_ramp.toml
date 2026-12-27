@@ -1,0 +1,16 @@
+summary = """
+Executes downshift oncoming phase 0x20 subphase 0x20 torque-capacity ramp: \
+on entry (003fb40b.bit1==0), converts max(0, downshift_oncoming_pressure - \
+adapt_00033b54) into initial torque capacity 003fb7da via 00028e74."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004dfd0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004dfd0"

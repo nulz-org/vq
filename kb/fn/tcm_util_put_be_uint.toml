@@ -1,0 +1,14 @@
+summary = """
+Write param_3-byte big-endian unsigned integer param_2 into buffer param_1."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000476c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000476c"

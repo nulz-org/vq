@@ -1,0 +1,18 @@
+summary = """
+Last matched index into 003fc378/003fc37c written by \
+kline_match_addr_and_tester (00016bf4) and read by \
+kline_check_headerless_addr (00016b98)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "0-based table index"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc381"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00016ba0"

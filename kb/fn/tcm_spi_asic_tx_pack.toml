@@ -1,0 +1,15 @@
+summary = """
+Packs 10 command bytes from 0x003FA0E5..0x003FA0EE into QSPI Slot 1 TX \
+buffer 0x003FA14A."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001c6e0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001c6e0"

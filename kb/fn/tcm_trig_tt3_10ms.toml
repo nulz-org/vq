@@ -1,0 +1,15 @@
+summary = """
+TT3 trigger (10 ms): timestamps 0x003FA250, activates TT3_T10ms \
+(0x00010D50)"""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00017378"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017378"

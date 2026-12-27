@@ -1,0 +1,18 @@
+summary = """
+Grade resistance estimation control flags written by 00031910/00031a50 and \
+read by 00031f34."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "bit2=hold/freeze, bit3=reset"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb3cb"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00031a40"

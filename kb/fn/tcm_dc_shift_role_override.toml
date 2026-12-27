@@ -1,0 +1,15 @@
+summary = """
+Computes active D/C role 003fbb05 from steady 003fbb04, rolling N->D role 9, \
+abort role 7, or M+0x95c[shift]."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00044be8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00044be8"

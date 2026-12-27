@@ -1,0 +1,15 @@
+summary = "Masked CAN 0x1A5 byte 3 (& 0x30) from ATTESA AWD controller."
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+unit = "flags"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbdb"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021090"

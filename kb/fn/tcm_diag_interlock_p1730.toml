@@ -1,0 +1,13 @@
+summary = "Detects P1730 mechanical tie-up/interlock and selects limp mode 1/2/3."
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00032554"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032554"

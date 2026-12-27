@@ -1,0 +1,13 @@
+summary = "Advances cycling real-time DTC index DAT_003fafe1 on DID 0x1201 read."
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000254c8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000254c8"

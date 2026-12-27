@@ -1,0 +1,16 @@
+summary = """
+Failsafe request bits (low byte 003FB49F: b0=2nd-limp, b1=5th-limp, \
+b2=4th-limp, b4=max-LineP, b5=TCC-off)"""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb49c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00026f20"

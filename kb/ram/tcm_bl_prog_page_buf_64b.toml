@@ -1,0 +1,16 @@
+summary = """
+64-byte page staging buffer for linear CMF programming (0x005DF4 / \
+0x005D60)."""
+level = "code"
+home = "jk04c"
+block = "tcm_flash_driver/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa200"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00005d38"

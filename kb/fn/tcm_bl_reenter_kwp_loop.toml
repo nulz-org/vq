@@ -1,0 +1,13 @@
+summary = "Alternate entry calling 0x009DCC then 0x009FD8."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00009e44"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00009e44"

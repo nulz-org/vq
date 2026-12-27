@@ -1,0 +1,21 @@
+summary = "Descriptor for RE5R05A oil-pump parasitic drag 2D map (0x05F014)."
+note = """
+Region COBB0202, dtype struct_array, size 16 B. Stock: 7x5, px=0x05EFFC, \
+py=0x05F00A, pz=0x05F014."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+cols = 16
+rows = 1
+storage = "uint8"
+unit = "raw"
+scale = "2D map descriptor"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005f11c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005f11c"
+value = "070500000005effc0005f00a0005f014"

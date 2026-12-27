@@ -1,0 +1,16 @@
+summary = """
+Torsional shudder amplitude computed by 000332ac and audited by 00036cbc."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = true
+unit = "raw"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbabd"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000332c0"

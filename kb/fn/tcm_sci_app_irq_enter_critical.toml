@@ -1,0 +1,17 @@
+summary = """
+Re-entrant critical-section entry for QSMCM SCI driver (twin of bootloader \
+0x00ca0c): reads MSR, disables external interrupts via mtspr EID, saves \
+prior MSR[EE] (bit 15 LSB0) into DAT_003fc268 when nesting count \
+DAT_003fc264 == 0."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000150b8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000150b8"

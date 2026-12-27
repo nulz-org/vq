@@ -1,0 +1,18 @@
+summary = """
+Transport-multiplexer link state (1 = connecting/Fast-Init in progress, 2 = \
+active session polling RX) set by 0x01487c/0x014924 and consumed by \
+0x014a60."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "enum (1=init/connecting, 2=active)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc260"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000148e0"

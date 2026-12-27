@@ -1,0 +1,35 @@
+title = "TCM SID 0x22 DID 0x130F (SHIFT MODE)"
+summary = """
+TCM SID 0x22 DID 0x130F (SHIFT MODE, 1B_bitfield_plus_mask, 2 B). Snapshot \
+RAM 0x003FA78B, core RAM 0x003FBAD5 / 0x003FC3D9. Formula: {\"enum\": \
+\"SHIFT MODE: Active shift mode (7 = DS / Sport mode override)\"}. Note: \
+MATCH."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x130f
+width = 2
+
+[[symbol]]
+layout = "jk04c"
+address = "00052c6c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052c6c"
+value = "003fbad501ff000001000000"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:00052c6c"
+value = "003fbad5"
+
+[[link]]
+type = "source"
+to = "tcm_shift_mode/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:00052c6c"
+value = "003fbad5"

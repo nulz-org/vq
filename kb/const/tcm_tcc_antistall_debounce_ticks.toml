@@ -1,0 +1,19 @@
+summary = """
+Debounce duration (2 ticks = 40 ms) at Nt <= 750 RPM before triggering TCC \
+anti-stall fast-unlock in 000364e0."""
+note = "Region COBB0202, dtype u8, size 1 B. Stock: 40 ms (2 ticks @ 20 ms)."
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "00056dfa"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056dfa"
+value = "02"

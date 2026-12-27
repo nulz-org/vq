@@ -1,0 +1,17 @@
+summary = "L1 pointer array [4] for Manual inertia FF slope scale Q10 (M+0x2544)."
+note = "Region DAC14933, dtype ptr[4], size 16 B. Stock: 4 ROM pointers."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 4
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "000661bc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000661bc"
+value = "00065b8000065bb000065bd800065c00"

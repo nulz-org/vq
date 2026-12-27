@@ -1,0 +1,17 @@
+summary = """
+Ramps downshift oncoming torque capacity 003fb7da by 003fb6a4 (0.1 Nm/tick, \
+computed by 0003d2d8) during phase 0x40 until reaching max cap \
+ROM[0x0536fc]=10000 (1000.0 Nm), then latches 003fb40b.bit3=1 and holds \
+1000.0 Nm."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004e0f0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004e0f0"

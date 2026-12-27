@@ -1,0 +1,13 @@
+summary = "Multi-segment memory copy engine for 0x1A and 0x21 0xF0."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001f89c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001f89c"

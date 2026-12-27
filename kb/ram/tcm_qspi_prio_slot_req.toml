@@ -1,0 +1,14 @@
+summary = "High-priority QSPI slot override (slots 6/7 Watchdog Q&A preemption)"
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9b90"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000894"

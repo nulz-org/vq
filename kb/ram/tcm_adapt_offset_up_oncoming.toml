@@ -1,0 +1,18 @@
+summary = """
+Active learned pressure offset for upshift oncoming clutch (role 4) loaded \
+from 00033b54 by 0003d3f4 / inlined copy 0003d39c."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = true
+unit = "kPa"
+scale = "0.1 kPa/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb7b8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002c01c"

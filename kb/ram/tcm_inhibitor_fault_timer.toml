@@ -1,0 +1,16 @@
+summary = """
+50 ms fault counter for invalid inhibitor switch (0xFF); >= 40 (2.0 s) sets \
+failsafe 003fb4f0.b0."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb7a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00046da0"

@@ -1,0 +1,18 @@
+summary = """
+enum=SHIFT MODE: Active shift mode (7 = DS / Sport mode override); Packed \
+from 0x003FBAD5 / 0x003FC3D9 via DAT_003fbad5 (or 7 if 0 and (DAT_003fc3d9 & \
+2) != 0); bitfield/enum (ROM support mask 0xFF)"""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "bitfield/enum (ROM support mask 0xFF)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa78b"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025c4c"

@@ -1,0 +1,23 @@
+summary = """
+5-point line-pressure axis (0..1600 kPa) for RE5R05A oil-pump parasitic drag \
+map."""
+note = """
+Region COBB0202, dtype u16[5], size 10 B. Stock: [0.0, 479.0, 955.0, 1430.0, \
+1600.0] kPa."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+quantity = "pressure"
+points = 5
+storage = "uint16"
+unit = "kPa"
+scale = "0.1 kPa/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005f00a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005f00a"
+value = "000012b6254e37dc3e80"

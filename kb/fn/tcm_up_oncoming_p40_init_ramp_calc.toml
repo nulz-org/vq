@@ -1,0 +1,17 @@
+summary = """
+Called by 0003d3f4 on upshift oncoming phase 0x40 entry. Computes \
+u16-clamped initial lock-up ramp step 003fb6ac = (((003fb7d8 * 0x133) >> 8) \
+- 003fb766) / 003fb76c (1.1992x target holding pressure headroom; 0 if \
+003fb76c == 0 or negative)."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003d01c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003d01c"

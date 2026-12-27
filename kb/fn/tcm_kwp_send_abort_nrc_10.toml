@@ -1,0 +1,15 @@
+summary = """
+Transmit NRC 0x10 (generalReject) for interrupted/preempted request SID \
+DAT_003F9ABD."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000049ec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000049ec"

@@ -1,0 +1,15 @@
+summary = """
+Compute MPC555 QSMCM SC1BR = round(1,000,000 / baud) for f_sys=32 MHz and \
+byte-time in 2 MHz ticks."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00001fd0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00001fd0"

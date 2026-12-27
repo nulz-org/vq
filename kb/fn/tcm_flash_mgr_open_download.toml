@@ -1,0 +1,15 @@
+summary = """
+High-level download opener called by SID 0x34: validates flash descriptor \
+0x00F4CC and opens format 0..3."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00006788"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006788"

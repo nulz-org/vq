@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line helper (inlined by compiler into 0x00027848) copying \
+0x003fbbbc (tcm_177_reduction_byte) into staged CAN TX byte 0x003fbda4 \
+(packed into 0x253 B3 / Nissan 0x177 B4)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000277c4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000277c4"

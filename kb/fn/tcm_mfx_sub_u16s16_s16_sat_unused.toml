@@ -1,0 +1,15 @@
+summary = """
+Truly uncalled Bosch fixed-point math library function (zero callers or \
+references in ROM)."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001b0f8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001b0f8"

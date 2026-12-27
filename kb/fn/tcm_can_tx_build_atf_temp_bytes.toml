@@ -1,0 +1,13 @@
+summary = "TX builder: ATF Temp 1/2 (-15 offset -> degC+40) -> 0x3FBD90/91."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000276b4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000276b4"

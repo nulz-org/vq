@@ -1,0 +1,15 @@
+summary = """
+Called by 0003dc78 during active N->R (003fbb5b == 1) or N->D (2) garage \
+shift. Loads window M+0x2140 (14 ticks, N->R) or M+0x2142 (14 ticks."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003dc04"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003dc04"

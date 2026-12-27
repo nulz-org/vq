@@ -1,0 +1,16 @@
+summary = """
+Uncalled Bosch ASIC HAL setter (0 callers in ROM). Sets or clears bit 1 \
+(0x02) of spi_asic_tx_shadow byte 3 (0x003FA0E8, QSPI Slot 1 reg 0x22, \
+initialized 0xFF; paired with 0x0002055C on 0x003FA0E6)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00020580"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020580"

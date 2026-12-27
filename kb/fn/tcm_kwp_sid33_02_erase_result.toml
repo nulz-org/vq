@@ -1,0 +1,15 @@
+summary = """
+KWP2000 SID 0x33 0x02 RequestRoutineResults: poll CMF erase result (73 \
+02=OK, NRC 0xFB=busy, 0xFD=hw fail, 0x22=idle)."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000027a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000027a4"

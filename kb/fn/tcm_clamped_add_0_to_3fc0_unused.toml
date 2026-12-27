@@ -1,0 +1,15 @@
+summary = """
+Dead helper adding two signed integers and clamping the u16 result to [0 .. \
+0x3fc0]; only called by uncalled dead function 000322e8."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000322bc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000322bc"

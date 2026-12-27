@@ -1,0 +1,13 @@
+summary = "Nissan DDL2 SID 0xA4 unrestricted 32-bit 1-byte memory reader."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00026550"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00026550"

@@ -1,0 +1,17 @@
+summary = """
+Computes high-RPM centrifugal/turbine-speed fast-fill pressure compensation \
+003fb82c (0.1 kPa) from oncoming clutch index 003fbb17 (0..3) and 6-byte \
+struct M+0x1DB0 + idx*6 (max 003fb830, slope_Q10 003fb832, rpm_thr \
+003fb834."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004a6cc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004a6cc"

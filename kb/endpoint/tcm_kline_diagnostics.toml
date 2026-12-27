@@ -1,0 +1,25 @@
+title = "TCM K-Line diagnostics and flashing"
+direction = "bidirectional"
+block = "tcm_kwp_diagnostics/block"
+peripheral = "MPC555 QSMCM SCI1 K-Line UART"
+summary = """
+ISO 14230-2 Fast Init K-Line diagnostic and reprogramming link at 10400 bps \
+(up to 125000 bps in bootloader 0x10 0x85) serving 29 application \
+KWP2000/DDL2 services and 15 resident bootloader services."""
+registers = [
+    "mpc555_qsmcm_scc1r0/reg",
+    "mpc555_qsmcm_scc1r1/reg",
+    "mpc555_qsmcm_sc1sr/reg",
+]
+functions = [
+    "tcm_kline_fast_init_fsm/fn",
+    "tcm_kwp2000_service_dispatch_10ms/fn",
+    "tcm_ddl2_sid21_read_lid/fn",
+]
+specs = [
+    "defs/analysis/tcm/JK04C.protocols.md",
+    "defs/analysis/tcm/JK04C.flashing.md",
+]
+home = "jk04c"
+layouts = ["jk04c"]
+order = 103

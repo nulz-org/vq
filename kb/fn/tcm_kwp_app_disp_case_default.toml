@@ -1,0 +1,16 @@
+summary = """
+Default switch case and shared stack epilogue (0x013ad4..0x013ae0) of \
+kwp_dispatch_and_route_status (0x013904): calls kwp_abort_and_reset(2) \
+(0x0138dc) on unrecognized service status codes."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00013acc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013acc"

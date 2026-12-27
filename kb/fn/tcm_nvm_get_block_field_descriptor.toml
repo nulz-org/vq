@@ -1,0 +1,16 @@
+summary = """
+Returns pointer (&PTR_PTR_00051170)[param_1] + param_2 * 0x0c to the 12-byte \
+NVRAM field descriptor for block param_1 entry param_2. Used by \
+fault-snapshot and freeze-frame routines."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00023e10"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00023e10"

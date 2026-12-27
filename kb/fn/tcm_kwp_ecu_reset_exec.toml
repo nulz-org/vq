@@ -1,0 +1,15 @@
+summary = """
+KWP2000 SID 0x11 ECU reset execution: marks clean reset, delays 1000 ms if \
+flag set, drives MPIOS32 bit 5 LOW."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001f064"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001f064"

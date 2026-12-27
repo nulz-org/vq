@@ -1,0 +1,18 @@
+summary = """
+Previous-tick shift_pattern (003fbb03) updated by 00044394 and used by \
+0004260c as row index into 14x14 mid-shift handoff matrix 0x054ca0."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "0..13, 0xFF=none"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb16"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00042618"

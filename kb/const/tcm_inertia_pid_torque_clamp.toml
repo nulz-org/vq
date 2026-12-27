@@ -1,0 +1,20 @@
+summary = """
+Symmetric +/- clamp on upshift inertia-phase gear-ratio PID delta \
+(0x0004BACC) and cumulative state (0x0004BBF4) in clutch torque domain (0.1 \
+Nm/LSB)."""
+note = "Region COBB0202, dtype s16, size 2 B. Stock: +/-140.0 Nm (raw +/-1400)."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+count = 1
+storage = "int16"
+
+[[symbol]]
+layout = "jk04c"
+address = "00053700"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00053700"
+value = "0578"

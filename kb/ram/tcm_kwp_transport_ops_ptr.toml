@@ -1,0 +1,17 @@
+summary = """
+Set by FUN_00013f18 after Fast Init; Pointer to active K-Line transport \
+vtable (0x003FC284)"""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 32
+signed = false
+scale = "Pointer to active K-Line transport vtable (0x003FC284)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc1bc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013668"

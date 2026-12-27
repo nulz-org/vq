@@ -1,0 +1,16 @@
+summary = """
+Truly uncalled dead helper with zero branch or pointer references anywhere \
+in the ROM. Performs saturating unsigned subtraction 003fb6e6 = max(0, \
+003fb6e6 - 003fb6e2), where 003fb6e2 also has no writers in the ROM."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004c688"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004c688"

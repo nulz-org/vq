@@ -1,0 +1,15 @@
+summary = """
+Bind matched K-Line protocol descriptor (0x00F9B0: target 0x18, keybytes \
+0xDF 0x8F) and enter active session."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000015f4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000015f4"

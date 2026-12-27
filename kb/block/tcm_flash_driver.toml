@@ -1,0 +1,9 @@
+title = "TCM CMF flash driver and BSL"
+stage = "platform/stage"
+summary = """
+MPC555 CMF-A/CMF-B flash erase/program driver, independent 64 KiB DAC14933 \
+calibration block flashing (0x060000..0x06FFFF), QADC64-B thermal cutoffs, \
+and RB-Werk TPU3 factory bootstrap loader."""
+specs = ["defs/analysis/tcm/JK04C.flashing.md"]
+home = "jk04c"
+order = 102

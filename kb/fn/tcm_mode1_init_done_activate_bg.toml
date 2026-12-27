@@ -1,0 +1,13 @@
+summary = "End of Mode1_Init: commits Mode 1 and activates Mode1_Bg (0x00010A24)"
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00017274"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017274"

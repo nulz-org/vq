@@ -1,0 +1,23 @@
+summary = """
+SynchroRev 5->2 downshift throttle-blip ceiling (disabled via 0xFF in stock; \
+X @0x05F322)."""
+note = """
+Region COBB0202, dtype u8[2], size 2 B. Stock: [255, 255] (disabled) at [0, \
+255] km/h."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 2
+rows = 1
+storage = "uint8"
+unit = "Nm"
+scale = "2.0 Nm/LSB (0xFF=disabled)"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005f310"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005f310"
+value = "ffff"

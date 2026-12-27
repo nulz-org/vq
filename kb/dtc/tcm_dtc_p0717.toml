@@ -1,0 +1,25 @@
+title = "TCM INPUT SPEED SENSOR A (P0717)"
+summary = """
+TCM P0717 (INPUT SPEED SENSOR A): status=active, 1-trip. Gate: OBD MIL gated \
+by 0x0545E9 != 0 (stock 0x01 -> ENABLED). CAN 0x560 MIL mux 0x40 (0x003FB50B \
+bit 3)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P0717"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051dae"
+index = 9
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051dae"
+value = "0717"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d20"
+value = "01000001"

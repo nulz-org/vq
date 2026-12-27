@@ -1,0 +1,19 @@
+summary = """
+Upshift oncoming clutch torque-capacity compensation during CAN 0x177 torque \
+reduction, computed by 0x00028744/0x0002879c and summed into commanded \
+oncoming torque 0x003fb7d6 in 0x0004bc58/0x0004bf60."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "Nm"
+scale = "0.1 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb6b2"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028794"

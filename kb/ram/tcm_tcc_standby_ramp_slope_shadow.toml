@@ -1,0 +1,18 @@
+summary = """
+Diagnostic shadow of TCC standby ramp slope returned by 0003855c inside \
+000385b4."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 16
+signed = true
+unit = "internal_pres/tick"
+scale = "100/256 * 0.1 kPa/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb902"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00038624"

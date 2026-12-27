@@ -1,0 +1,15 @@
+summary = """
+Checks strict zero-torque-delta gate cal[0x21B0+4*sh]==0 for inertia \
+multiplier learning."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00033e9c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033e9c"

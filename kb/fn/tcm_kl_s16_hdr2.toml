@@ -1,0 +1,15 @@
+summary = """
+bosch_intpol_1d_wrapper: s16 kl_s16_hdr2(const u16 *tbl, s16 val); clamped \
+via 0x0001bb10."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001bbd4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001bbd4"

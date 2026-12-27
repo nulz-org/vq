@@ -1,0 +1,15 @@
+summary = """
+Clear CMFCTL[SES/PE/PAWS/BLOCKS], CMFMCR[SIE], and CMFTST on both CMF-A and \
+CMF-B."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000dbe0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000dbe0"

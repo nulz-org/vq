@@ -1,0 +1,15 @@
+summary = """
+Evaluates 1st-gear HLR/C engagement via M+0x1e50 matrix indexed by \
+range/speed and AWD 4WD-LOCK flag 003fb527.bit0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00045168"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00045168"

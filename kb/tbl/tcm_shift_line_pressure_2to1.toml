@@ -1,0 +1,21 @@
+summary = "Shift line pressure curve for 2->1 downshift (slot 4 of 0x0588C0)."
+note = """
+Region COBB0202, dtype q4_u16_curve, size 80 B. Stock: 0..1000 Nm -> \
+1010.0..3270.0 kPa (clamped at 1372.0 kPa)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 80
+rows = 1
+storage = "uint8"
+unit = "kPa"
+scale = "x: 0.1 Nm/LSB; y: 0.1 kPa/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "00058f0c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00058f0c"
+value = "00002774000001f42774000003e82774"

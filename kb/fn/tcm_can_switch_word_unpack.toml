@@ -1,0 +1,15 @@
+summary = """
+Maps CAN switch inputs into 003fb3bb (bit0=POWERSHIFT, bit1=HOLD, \
+bit2=BRAKE, bit3=OD_CONT, bit4=CLSD_THL, bit5=WOT)."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00047560"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00047560"

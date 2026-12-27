@@ -1,0 +1,15 @@
+summary = """
+Mid-downshift abort handler debounced by +0x1E1E..+0x1E2B (50 ticks = 1.0s \
+for most DN, 10 ticks = 200ms for 5->4)"""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000489c8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000489c8"

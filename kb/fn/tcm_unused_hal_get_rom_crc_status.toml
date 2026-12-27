@@ -1,0 +1,16 @@
+summary = """
+Uncalled GS19 HAL library getter returning ((u16)0x003fa1f7 << 8) | \
+0x003fa1f6, packing background ROM CRC16 active-block mask (high byte) and \
+CRC failure bitmask (low byte) maintained by 0x0001add4."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000207a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000207a4"

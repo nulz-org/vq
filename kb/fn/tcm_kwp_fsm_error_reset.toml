@@ -1,0 +1,15 @@
+summary = """
+Reset KWP2000 manager state machine and record internal error code in \
+DAT_003F9AB8."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004b70"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004b70"

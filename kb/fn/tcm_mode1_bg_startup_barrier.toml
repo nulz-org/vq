@@ -1,0 +1,16 @@
+summary = """
+Waits for speed cal (0x003F9898==2), power init (0x003F98CC==2), SPI ASIC \
+(0x003FA0F0==2), and EEPROM load (0x003F99B8==2), then sets 0x003FA23D=2 to \
+enter Mode 2."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001cc80"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001cc80"

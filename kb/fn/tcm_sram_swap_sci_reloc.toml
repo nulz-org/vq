@@ -1,0 +1,15 @@
+summary = """
+Add +/-0x003EE76C delta to SCI1 runtime callback pointers via 0x00D2A4 when \
+entering/leaving SRAM flash-erase execution."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000a0a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000a0a4"

@@ -1,0 +1,14 @@
+summary = "Optional TAG=0x08 callback hook pointer (NULL in stock)"
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9848"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000010c4"

@@ -1,0 +1,15 @@
+summary = """
+End of Mode1_Bg: requests Mode 2 (0x003FA1D4=2) once 0x003FA23D==2, else \
+ChainTask(Mode1_Bg)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00017234"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017234"

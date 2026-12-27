@@ -1,0 +1,15 @@
+summary = """
+Per-channel 1st-order IIR current smoothing filter for all 6 linear \
+solenoids (state array 003fba5e[6], called by 000298bc)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00029584"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029584"

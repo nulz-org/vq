@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler-inlined copy (0 callers; inlined in 0003668c \
+state 4->state 1): arms coast-slip hold ramp (003fb3ef.bit2=1) when Drive \
+Slip dwell flag 003fbddc == 1, then sets next TCC state 003fbb43 = 1."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000353a8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000353a8"

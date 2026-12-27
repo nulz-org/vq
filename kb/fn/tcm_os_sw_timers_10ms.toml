@@ -1,0 +1,15 @@
+summary = """
+Decrements 10 ms timer 0x003F9874 and 100 ms prescaled timers @0x000110EC \
+(incl. thermal debounce 0x003F98D0)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00017770"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017770"

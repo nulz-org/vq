@@ -1,0 +1,21 @@
+summary = """
+Torque-cut Mode 1/5 max pedal (M+0x21EB), pedal-drop inhibit (M+0x21EC), and \
+downshift torque-cut minimum VSS (M+0x21ED)."""
+note = """
+Region COBB0202, dtype u8[3], size 3 B. Stock: max_ped=255, drop=255, \
+dn_min_vss=0 km/h."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 8
+count = 3
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005711f"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005711f"
+value = "ffff00"

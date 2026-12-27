@@ -1,0 +1,15 @@
+summary = """
+Nissan RX -> Bosch 0x2DE translator (0x2DE manual/snow/hold switches + 0x35D \
+brake switch)"""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00023564"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00023564"

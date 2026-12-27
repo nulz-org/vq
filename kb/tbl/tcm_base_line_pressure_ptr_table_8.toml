@@ -1,0 +1,21 @@
+summary = """
+8-state pointer directory (P/N, R, G1..G5, Failsafe) selecting steady-state \
+base line pressure curve."""
+note = """
+Region COBB0202, dtype ptr[8], size 32 B. Stock: 6 unique curves across 8 \
+states."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 8
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "000588f8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000588f8"
+value = "000588060005880600058f5c00058fa6"

@@ -1,0 +1,15 @@
+summary = """
+Returns u16 oncoming phase timing/ratio param from AWD (M+0xC8), Manual \
+(M+0xD98), or Auto (M+0x9A8), stride 0x12."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00048dac"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00048dac"

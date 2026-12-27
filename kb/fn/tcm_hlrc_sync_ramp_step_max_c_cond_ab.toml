@@ -1,0 +1,16 @@
+summary = """
+Called by 0004163c (code 7) to return max of M+0x1e4c and conditionally \
+M+0x1e48 (if 003fb53b.b0==0) and M+0x1e4a (if 003fb53b.b1==0) (all 0xFFFF in \
+stock)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00041558"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00041558"

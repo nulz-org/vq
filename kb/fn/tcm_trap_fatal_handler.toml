@@ -1,0 +1,16 @@
+summary = """
+Logs trap code, SP, SRR0, SRR1, DSISR, DAR, ECR, LR into 0x003FF800 ring, \
+delays 1000 ms on TPU3_B Ch0 if flag set, drives MPIOS32 bit 5 LOW to \
+trigger HW reset."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000174dc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000174dc"

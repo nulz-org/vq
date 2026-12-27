@@ -1,0 +1,18 @@
+summary = """
+Upshift offgoing clutch phase-0x10 pressure decrement per tick (computed by \
+0003c850/0004c124, subtracted from 003fb6e6 by 0004c15c)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = true
+unit = "kPa/tick"
+scale = "0.1 kPa/20ms"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb6de"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003c888"

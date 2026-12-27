@@ -1,0 +1,15 @@
+title = "MPC555 TPU3_B TPU3_B_CFSR2"
+summary = "Channel Function Select Register 2 (Ch 7..4)"
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00304410"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00008d88"

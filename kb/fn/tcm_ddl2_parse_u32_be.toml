@@ -1,0 +1,13 @@
+summary = "Parses 4-byte big-endian 32-bit address for 0xA4 and 0xAC 0x83."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00025348"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025348"

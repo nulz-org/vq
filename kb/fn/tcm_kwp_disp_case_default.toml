@@ -1,0 +1,15 @@
+summary = """
+Default switch branch: call 0x004B70(2) to reset KWP FSM on invalid return \
+status."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004d7c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004d7c"

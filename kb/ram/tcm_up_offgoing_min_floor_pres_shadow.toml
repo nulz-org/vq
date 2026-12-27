@@ -1,0 +1,18 @@
+summary = """
+Shadow copy of offgoing #1 minimum pressure 003fb828 written by 0003c470 and \
+read as floor in upshift phase 0x10 by 0004c0d0."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "kPa"
+scale = "0.1 kPa/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb85a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003c4d8"

@@ -1,0 +1,13 @@
+summary = "Up/Down lever/paddle switch stuck check for P1815."
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00030580"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00030580"

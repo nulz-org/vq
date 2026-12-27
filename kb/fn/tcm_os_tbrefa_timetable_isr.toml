@@ -1,0 +1,15 @@
+summary = """
+Time Table Alarm Scheduler ISR: executes *0x003F9858 trigger fn, advances \
+cursor +8, writes next TBREFA = prev + dt, loops if catch-up needed."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000135a0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000135a0"

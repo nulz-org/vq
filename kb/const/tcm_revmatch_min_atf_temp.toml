@@ -1,0 +1,19 @@
+summary = """
+Minimum ATF temperature required to allow downshift rev-match throttle \
+blips."""
+note = "Region COBB0202, dtype u8, size 1 B. Stock: +10 degC (raw 65)."
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 8
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "00057126"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00057126"
+value = "41"

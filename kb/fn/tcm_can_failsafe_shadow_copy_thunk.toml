@@ -1,0 +1,13 @@
+summary = "Failsafe ROM-to-RAM shadow payload copy helper (thunk to 00021ba8)"
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00021b2c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021b2c"

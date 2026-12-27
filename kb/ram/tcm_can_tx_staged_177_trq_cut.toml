@@ -1,0 +1,18 @@
+summary = """
+Staged copy of 0x003fbbbc (tcm_177_reduction_byte) written in 0x00027848 \
+(inlined 0x000277c4) and packed into Bosch 0x253 B3 / Nissan 0x177 B4 by \
+0x00021334."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+scale = "Q8 negative torque ratio"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbda4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021548"

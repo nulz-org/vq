@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line copy of downshift offgoing phase 0x20 subphase selector \
+inlined into 00042c60: writes 003fbb13 = 0x21 on cold ATF (003fb3db.b4 == \
+1), else 0x20."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000428f0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000428f0"

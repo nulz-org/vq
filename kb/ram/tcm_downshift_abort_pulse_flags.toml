@@ -1,0 +1,18 @@
+summary = """
+Shift abort event flags: bit0 cleared each shift tick by 00049910 and pulsed \
+to 1 by 000489c8 on downshift abort/reversal; read by 0003f0e8 and \
+00042f38."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+width = 8
+signed = false
+unit = "bitfield"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb3e3"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003f118"

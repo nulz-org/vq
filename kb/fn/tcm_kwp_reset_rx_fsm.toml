@@ -1,0 +1,13 @@
+summary = "Resets KWP session RX/TX function pointers."
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000138bc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000138bc"

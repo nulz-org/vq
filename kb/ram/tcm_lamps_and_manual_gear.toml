@@ -1,0 +1,20 @@
+summary = """
+POWER/ATF/MANU LAMP + MANU GR; Cluster indicator outputs + manual gear; \
+bit6=POWER_M_LAMP, bit5=ATF_WARN_LAMP, bits4..2=MANU_GR_POSI, \
+bit1=MANU_MODE_IND."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+scale = """
+bit6=POWER_M_LAMP, bit5=ATF_WARN_LAMP, bits4..2=MANU_GR_POSI, \
+bit1=MANU_MODE_IND"""
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbde"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021470"

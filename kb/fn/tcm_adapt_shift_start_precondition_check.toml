@@ -1,0 +1,16 @@
+summary = """
+Captures upshift-start turbine torque 003fb988 = 003fb7ce and sets \
+shift-adapt inhibit 003fb457.bit1 unless ratio 003fb5bc > \
+00048dac(shift*4+1, 0), range unchanged (003fbafc==003fbbb6)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003349c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003349c"

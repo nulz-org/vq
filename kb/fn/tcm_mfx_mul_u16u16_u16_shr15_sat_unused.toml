@@ -1,0 +1,16 @@
+summary = """
+Truly uncalled Bosch fixed-point math library function (zero callers or \
+references in ROM); Q15 unsigned fixed-point saturating multiplication \
+returning (u16)min(((u32)(param_1 * param_2)) >> 15, 0xFFFF)."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001b29c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001b29c"

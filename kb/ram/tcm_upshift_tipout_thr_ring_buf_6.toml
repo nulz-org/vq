@@ -1,0 +1,17 @@
+summary = """
+Element [6] of 11-byte throttle history ring buffer in uncalled 00043c68."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+width = 8
+signed = false
+unit = "/8"
+scale = "raw / 255"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbaed"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00043c80"

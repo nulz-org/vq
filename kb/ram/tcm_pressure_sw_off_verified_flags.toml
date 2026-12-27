@@ -1,0 +1,18 @@
+summary = """
+Solenoid hydraulic OFF-state pressure-switch verification flags written by \
+0003082c: bit 0=I/C, bit 1=FR/B, bit 2=D/C, bit 3=HLR/C, bit 4=LCB OFF \
+verified (read/cleared by 0003ac94)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb517"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00030878"

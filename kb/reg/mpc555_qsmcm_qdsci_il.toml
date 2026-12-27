@@ -1,0 +1,16 @@
+title = "MPC555 QSMCM QDSCI_IL"
+summary = """
+QSMCM SCI Interrupt Level Register (app: 5 -> LVL5 ISR 0x01ddb4; boot: 2)"""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00305004"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00001f3c"

@@ -1,0 +1,15 @@
+summary = """
+Bootloader jump table slot 3: ba 0x00009CF4 (initialize .data, SCI, security \
+access, PRNG, checksum)."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000124"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000124"

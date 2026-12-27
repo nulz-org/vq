@@ -1,0 +1,16 @@
+summary = """
+10 ms master hardware output driver: writes 6 MPWMSM solenoid duty cycles \
+(800 Hz), MDASM12 ON OFF SOL, MDASM14 BACK-UP LAMP, and SPI ASIC \
+starter/power/overtemp bits."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000185cc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000185cc"

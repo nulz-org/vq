@@ -1,0 +1,9 @@
+title = "TCM hardware I/O and QSPI ASICs"
+stage = "acquisition/stage"
+summary = """
+10 ms HAL ingestion, QSMCM QSPI peripheral driver for external Bosch \
+power/solenoid ASICs and EEPROM, QADC64 A/B analog sampling (ATF temp, VBAT, \
+switches), and MIOS1."""
+specs = ["defs/analysis/tcm/JK04C.architecture.md"]
+home = "jk04c"
+order = 106

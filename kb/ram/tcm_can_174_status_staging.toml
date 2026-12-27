@@ -1,0 +1,17 @@
+summary = """
+Bits 6..7 == 0xC0 -> CAN 0x174 Byte 4 status code 3 (Rev-Match active); bits \
+5..3 -> CAN 0x177 Byte 2 gear phase."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+unit = "flags"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa4c0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000214fc"

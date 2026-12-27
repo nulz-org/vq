@@ -1,0 +1,17 @@
+summary = """
+Freeze-frame trigger P0744; Evaluated by FUN_0002572c; bit0=P0744 FF \
+trigger."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 32
+signed = false
+scale = "bit0=P0744 FF trigger"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbf60"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002a978"

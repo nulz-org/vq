@@ -1,0 +1,16 @@
+summary = """
+Async RCRRP TX-completion wait state (table 0x014060): once DAT_003fc208 != \
+0, returns DAT_003fc1e8 to 0x013ae4 if DAT_003fc1d0 != 0, or clears \
+DAT_003fc1e8 = NULL when the pending service finishes."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00013b3c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013b3c"

@@ -1,0 +1,16 @@
+summary = """
+Packs engineering TX frames 0x251/0x253/0x25D/0x25E/0x25F; implements secret \
+R-N-R-N-R-N (<500 ticks) unlock (003fa682=1) exposing live turbine torque, \
+shift phases, gear ratios, and clutch pressures."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00021334"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021334"

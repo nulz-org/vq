@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler copy (0 callers; inlined verbatim into \
+00038898). Clears TCC coast feed-forward handoff bit 003fb4f1 b2 whenever \
+next TCC FSM state 003fbb43 != 1."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00038878"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00038878"

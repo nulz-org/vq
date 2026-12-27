@@ -1,0 +1,15 @@
+summary = """
+Return remaining lockout ticks until deadline DAT_003F98D8:DC, or 0 if delay \
+expired."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00003618"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00003618"

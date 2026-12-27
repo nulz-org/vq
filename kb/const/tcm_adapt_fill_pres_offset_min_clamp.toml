@@ -1,0 +1,19 @@
+summary = """
+Lower clamp (-100.0 kPa) on NVM learned clutch fill-pressure offset in \
+000338d8."""
+note = "Region COBB0202, dtype s16, size 2 B. Stock: -100.0 kPa."
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 16
+count = 1
+storage = "int16"
+
+[[symbol]]
+layout = "jk04c"
+address = "00057086"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00057086"
+value = "fc18"

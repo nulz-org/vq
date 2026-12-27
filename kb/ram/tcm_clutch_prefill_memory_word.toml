@@ -1,0 +1,19 @@
+summary = """
+32-bit big-endian clutch hydraulic fill-memory word (low byte 003fb4b3 bits \
+0..3 maintained by 00043788 250 ms decay timers); read by 0003349c against \
+ROM[0x054834] to block fill-time learning on pre-filled clutches."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 32
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb4b0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000334c8"

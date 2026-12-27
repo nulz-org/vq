@@ -1,0 +1,17 @@
+title = "MPC555 DPTRAM DPTRAM[0x0000]"
+summary = """
+DPTRAM Array start (app 0x01dbe8 copies 2048 B Bosch TPU3 microcode from ROM \
+0x0115D0; boot 0x009a0c RAM test)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00302000"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00008c4c"

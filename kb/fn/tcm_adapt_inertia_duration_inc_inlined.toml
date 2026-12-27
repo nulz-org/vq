@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler-inlined copy (0 callers; logic inlined in \
+00034e00 phase 0x20 subphase 0x20): saturating-increments inertia-phase \
+duration counter 003fb984."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00033cdc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033cdc"

@@ -1,0 +1,15 @@
+summary = """
+Service MPC555 internal USIU software watchdog (SWSR 0x2FC00E = 0x556C, \
+0xAA93)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00007f9c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00007f9c"

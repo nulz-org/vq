@@ -1,0 +1,18 @@
+summary = """
+TCC SOLENOID; Snapshot packed from 0x003FBDB4 via core >> 6 in FUN_000257bc; \
+0.005 * raw A."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+unit = "A"
+scale = "0.005 * raw A"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa6ac"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000258d4"

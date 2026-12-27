@@ -1,0 +1,21 @@
+summary = "Manual M4 mechanical TCC Full Lock-Up ON curve (Cube #2 M5 Range 1)."
+note = """
+Region DAC14933, dtype q4_u8_curve, size 13 B. Stock: bp 85..95 km/h \
+(applies >=86..96 km/h [2745..3064 RPM] to 100% WOT)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 13
+rows = 1
+storage = "uint8"
+unit = "km/h,%"
+scale = "x: 1 km/h/LSB (vss <= next_x); y: raw/255 pedal; slope Q4"
+
+[[symbol]]
+layout = "jk04c"
+address = "0006bbc8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0006bbc8"
+value = "00000055302b5b40805fff00ff"

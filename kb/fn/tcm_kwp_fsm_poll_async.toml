@@ -1,0 +1,15 @@
+summary = """
+Re-poll active async service handler until completion (transitions to \
+0x0050C8)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00005008"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00005008"

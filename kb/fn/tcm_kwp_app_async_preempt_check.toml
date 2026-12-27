@@ -1,0 +1,17 @@
+summary = """
+Async busy-repeat RX-monitor state (table 0x014064): when DAT_003fc207 == 0 \
+and DAT_003fc206 != 0, compares incoming SID *DAT_003fc200 against \
+DAT_003fc1cb (latching preemption flag DAT_003fc1f0=1 and SID \
+DAT_003fc1f1)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00013b80"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013b80"

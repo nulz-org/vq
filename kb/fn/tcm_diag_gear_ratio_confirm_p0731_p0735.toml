@@ -1,0 +1,15 @@
+summary = """
+2-trip confirmation of P0731..P0735 using nibble counters 003FBB99[0..4] and \
+003FBBA4[0..4]."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002fd4c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002fd4c"

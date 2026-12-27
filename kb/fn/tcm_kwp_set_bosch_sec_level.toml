@@ -1,0 +1,13 @@
+summary = "Sets DAT_003fc250 and bitmask DAT_003fc24c = 1 << level."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000147b4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000147b4"

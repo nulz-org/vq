@@ -1,0 +1,13 @@
+summary = "Unused CMF driver stub returning 1."
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000e0d0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000e0d0"

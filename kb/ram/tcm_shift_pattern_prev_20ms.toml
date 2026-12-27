@@ -1,0 +1,18 @@
+summary = """
+Previous 20 ms shift_pattern value tracked by 0002db08 (and uncalled \
+0002bc24/0002d274) to detect shift-pattern transitions."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "0..13, 0xff"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbd40"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002bc28"

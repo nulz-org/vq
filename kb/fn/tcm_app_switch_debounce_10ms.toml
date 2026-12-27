@@ -1,0 +1,15 @@
+summary = """
+10 ms switch debouncer & CAN switch merger (Range SW, ATF Pres SW, \
+Manual/Up/Down/Brake/Snow)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000479d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000479d8"

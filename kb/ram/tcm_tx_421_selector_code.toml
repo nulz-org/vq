@@ -1,0 +1,14 @@
+summary = "5-bit Nissan selector position enum packed into 0x421 byte 0[7:3]."
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb392"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00022928"

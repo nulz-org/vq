@@ -1,0 +1,13 @@
+summary = "Packs 32-bit LUT answer from 0x00011118 into 4x 16-bit Slot 6 TX words."
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001df60"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001df60"

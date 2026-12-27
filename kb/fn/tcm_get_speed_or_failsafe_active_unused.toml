@@ -1,0 +1,16 @@
+summary = """
+Uncalled 8-byte (2-instruction) getter returning combined \
+failsafe/speed-sensor-fault flag byte 003fbba3 (written in 00031588 and read \
+directly by 000313d8)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000313d0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000313d0"

@@ -1,0 +1,39 @@
+title = "TCM SID 0x22 DID 0x1303 (SFT DWN ST SW)"
+summary = """
+TCM SID 0x22 DID 0x1303 (SFT DWN ST SW, SFT UP ST SW, DOWN SW LEVER, UP SW \
+LEVER, 1B_bitfield_plus_mask, 2 B). Snapshot RAM 0x003FA77F, core RAM \
+0x003FB3AC. Formula: {\"bit5 (0x20 / b2)\": \"SFT DWN ST SW (DAT_003fb3af \
+bit 5)\", \"bit4 (0x10 / b3)\": \"SFT UP ST SW (DAT_003fb3af bit 4)\", \
+\"bit3 (0x08 / b4)\": \"DOWN SW LEVER (DAT_003fb3af bit 3)\", \"bit2 (0x04 / \
+b5)\": \"UP SW LEVER (DAT_003fb3af bit 2)\", \"bit1 (0x02 / b6)\": \"NON \
+M-MODE SW (DAT_003fb3af bit 0)\", \"bit0 (0x01 / b7)\": \"MANU MODE SW \
+(DAT_003fb3af bit 1)\"}."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1303
+width = 2
+
+[[symbol]]
+layout = "jk04c"
+address = "00052b10"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052b10"
+value = "003fb3ac0102000104000000"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:00052b10"
+value = "003fb3ac"
+
+[[link]]
+type = "source"
+to = "tcm_in_manual_mode_switches/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:00052b10"
+value = "003fb3ac"

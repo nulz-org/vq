@@ -1,0 +1,16 @@
+summary = """
+Uncalled dead Bosch fixed-point math library routine (0 direct/indirect \
+callers in ROM). Computes min(((uint32)(r3 * r4) >> 14), 0xFFFF) as unsigned \
+Q14 multiply with uint16 upper saturation."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001b2c0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001b2c0"

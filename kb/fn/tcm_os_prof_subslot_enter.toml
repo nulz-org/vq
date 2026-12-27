@@ -1,0 +1,17 @@
+summary = """
+Starts timing an ERCOSEK task sub-slot (14 callers 0x00019794..0x00019AB4): \
+atomically snapshots (TBLr >> 3) and the enclosing task frame's preemption \
+counter *(0x003F9D9C + 2) in a retry loop, returning sub-slot period in 4 us \
+ticks."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001e3a8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001e3a8"

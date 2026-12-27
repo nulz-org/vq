@@ -1,0 +1,17 @@
+summary = """
+One-sample-delayed speed delta dx[k-1] inside the 000331b4 bandpass filter."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = true
+unit = "rpm/20ms"
+scale = "1 rpm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbabb"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033200"

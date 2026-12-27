@@ -1,0 +1,15 @@
+summary = """
+KWP2000 SID 0x11 EcuReset: accepts subfn 0x01 (powerOnReset), schedules \
+deferred reset callback 0x0031B4 after TX of 51."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000030cc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000030cc"

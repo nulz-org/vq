@@ -1,0 +1,18 @@
+summary = """
+Copy A header byte 1 synchronization flag loaded in 00019ed8 case 5; all \
+four flags 003f9e18..003f9e1b non-zero enable dual-copy bitwise-OR read in \
+0001a8c0."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+scale = "0x00=pending, 0xFF=synchronized"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9e19"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001a958"

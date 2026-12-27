@@ -1,0 +1,13 @@
+summary = "Piecewise-linear 6-byte (x_u8, pad, y_u16, slope_u16_Q4) lookup."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004de24"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004de24"

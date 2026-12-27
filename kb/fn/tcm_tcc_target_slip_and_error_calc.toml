@@ -1,0 +1,15 @@
+summary = """
+Looks up target slip 003fbb48 from *(M+0x2564) (Drive 2D 20..50+ RPM, Coast \
+70 RPM) and computes capped slip error 003fb8da."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00037a08"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00037a08"

@@ -1,0 +1,15 @@
+summary = """
+Advance 64-byte page offset across parallel 32 KiB CMF blocks for \
+multi-block simultaneous programming."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00006024"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006024"

@@ -1,0 +1,23 @@
+summary = """
+Primary pool of upshift and downshift offgoing clutch release ramp step \
+tables (torque-capacity domain; sole downshift release controller)."""
+note = """
+Region DAC14933, dtype struct_array, size 2790 B. Stock: Governs offgoing \
+release rate on C2C upshifts (incl. 4->5) and all downshifts."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 2790
+rows = 1
+storage = "uint8"
+unit = "Nm"
+scale = "0.1 Nm/LSB per 20 ms tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "00061d9c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00061d9c"
+value = "ff00002aff007fff2200fffe2800fffe"

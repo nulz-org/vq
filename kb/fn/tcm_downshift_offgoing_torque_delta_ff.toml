@@ -1,0 +1,17 @@
+summary = """
+Called by 0002b708 in downshift offgoing phase 0x20: computes \
+input-torque-change feedforward deltas (003fb85c, 003fb85e) = (003fb768, \
+003fb76a) * (003fb664 - prev_torque 003fb84c) / 1024 (saturated s16) and \
+updates prev_torque 003fb84c."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002b3f4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002b3f4"

@@ -1,0 +1,15 @@
+summary = """
+Priority 3 garage-shift initial line pressure (003fbd62) using \
+M+0x2052..65."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003da7c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003da7c"

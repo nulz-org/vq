@@ -1,0 +1,16 @@
+summary = """
+Computes per-tick turbine-torque-change feedforward delta 003fb852 = \
+clamp((003fb768 * (input_trq_s - prev_input_trq)) / 1024, -32768, 32767) \
+(0.1 Nm/LSB) and updates previous torque sample 003fb84c = input_trq_s."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004c4a8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004c4a8"

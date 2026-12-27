@@ -1,0 +1,15 @@
+summary = """
+Uncalled 8-byte buffer zeroing helper (clears param_1[0..7] to 0) located in \
+the CAN driver helper block between 0x00020b34 and 0x00020b5c."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00020b38"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020b38"

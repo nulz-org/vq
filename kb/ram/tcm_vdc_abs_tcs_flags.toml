@@ -1,0 +1,14 @@
+summary = "Bits 0..2=0x245 TCS/gear-keep, bit 6=0x354 B6[6] ABS active."
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb427"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000283dc"

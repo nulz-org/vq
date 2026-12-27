@@ -1,0 +1,15 @@
+summary = """
+Trigger 4-sample averaged QADC64-B (0x304C00) conversion of channel 0x32 \
+(AN50, TCM PCB/ATF temp sensor, 1375 mV @ 0 C, +22.5 mV/C)."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00006fdc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006fdc"

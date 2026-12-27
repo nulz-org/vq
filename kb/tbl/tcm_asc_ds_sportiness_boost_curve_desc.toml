@@ -1,0 +1,21 @@
+summary = "ASC Stage 4 DS-mode sportiness boost lookup curve descriptor."
+note = """
+Region COBB0202, dtype struct_array, size 12 B. Stock: Adds DS-mode \
+sportiness bias for U2/U3/D2/D3 escalation."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+cols = 12
+rows = 1
+storage = "uint8"
+unit = "raw"
+scale = "1D descriptor"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005f1d8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005f1d8"
+value = "090000000005f1b40005f1bd"

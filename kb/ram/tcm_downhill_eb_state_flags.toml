@@ -1,0 +1,19 @@
+summary = """
+Downhill engine-braking state flags: bit 0 set by 000318a0 on output-rev \
+rise spike and cleared by 00029c98; bits 1..2 drive speed latches \
+00029c5c/00029c98."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "bit0=oss_spike, bit1=inhibit, bit2=downhill_cond"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb3cf"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029a80"

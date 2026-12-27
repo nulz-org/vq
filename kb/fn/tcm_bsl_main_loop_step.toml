@@ -1,0 +1,15 @@
+summary = """
+One iteration of Bosch RB-Werk Factory BSL loop: canary check, TPU3 poll, \
+QSPI WDG, SCI1 poll, extended cmd dispatch."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00009578"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00009578"

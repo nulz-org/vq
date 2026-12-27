@@ -1,0 +1,17 @@
+summary = """
+KWP2000 SID 0x11 0x01 ECUReset preparation callback referenced at 0x00012364 \
+(invoked by 0x0001EFA0). Populates reset descriptor 0x003F9F60..0x003F9F65 \
+with post-TX reset executor 0x0001F064, allow flag 1, and extra response \
+length 0."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001f0f0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001f0f0"

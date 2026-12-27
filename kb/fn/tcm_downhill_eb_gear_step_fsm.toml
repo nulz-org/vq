@@ -1,0 +1,13 @@
+summary = "Legacy downhill gear-step state machine (003fbae1)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00029d0c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029d0c"

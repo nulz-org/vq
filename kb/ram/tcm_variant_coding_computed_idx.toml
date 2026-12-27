@@ -1,0 +1,17 @@
+summary = """
+Copied to 0x003FA498 (NVRAM blk 0x25) by FUN_00026d0c; 0..2 output of \
+FUN_00026c68 mod-58 hash."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "0..2 output of FUN_00026c68 mod-58 hash"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb389"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00026d24"

@@ -1,0 +1,16 @@
+title = "MPC555 DPTRAM DPTRAM[0x17FC]"
+summary = """
+DPTRAM Array final word (6 KiB end boundary for boot DPTRAM test 0x009a0c)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003037fc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00009a38"

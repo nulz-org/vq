@@ -1,0 +1,16 @@
+summary = """
+Loads end-of-shift torque-delta limit 003fb9b0 = M+0x21b0[shift*4] ([0, 0, \
+0, 0] in stock, strictly requiring zero torque delta) and sets \
+inertia-learning inhibit 003fb457.bit4 when 003fbd84 > 003fb9b0."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00033c94"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033c94"

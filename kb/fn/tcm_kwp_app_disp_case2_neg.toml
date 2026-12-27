@@ -1,0 +1,17 @@
+summary = """
+Switch case 2 body of kwp_dispatch_and_route_status (0x013904): calls \
+kwp_send_negative_response (0x0136a0) arming 69-byte (0x45, ROM 0x014542) RX \
+buffer DAT_003fc1d4, then jumps to shared tail 0x013a98 to set DAT_003fc1e4 \
+= 0x013c94."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00013990"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013990"

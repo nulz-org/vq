@@ -1,0 +1,16 @@
+summary = """
+Mode 1 startup completion flag (0->1->2 triggers Mode 1 -> Mode 2 transition \
+in 0x00017234)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa23d"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017240"

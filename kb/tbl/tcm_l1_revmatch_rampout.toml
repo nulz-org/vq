@@ -1,0 +1,18 @@
+summary = """
+L1 pointer array [10] for downshift rev-match ramp-out tables (M+0x2604)."""
+note = "Region DAC14933, dtype ptr[10], size 40 B. Stock: 10 downshift pointers."
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 10
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "0006a984"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0006a984"
+value = "0006950a000695130006951c00069525"

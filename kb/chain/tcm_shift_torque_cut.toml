@@ -1,0 +1,39 @@
+title = "TCM shift ECM torque reduction request"
+summary = """
+Computes shift spark-retard net-torque reduction transmitted on CAN 0x177 \
+Byte 4 from engine/turbine torque and separate Auto vs Manual 14-shift \
+enable tables."""
+quantity = "CAN 0x177 shift torque reduction"
+output = "tcm_177_reduction_byte/ram"
+specs = [
+    "defs/analysis/tcm/JK04C.calibrations.md",
+    "defs/analysis/tcm/JK04C.protocols.md",
+]
+home = "jk04c"
+layouts = ["jk04c"]
+order = 205
+
+[[step]]
+from = "tcm_input_trq_s/ram"
+to = "tcm_177_reduction_byte/ram"
+effect = "scales"
+sign = "positive"
+via = [
+    "tcm_upshift_torque_down_calculator/fn",
+    "tcm_downshift_torque_down_calculator/fn",
+    "tcm_shift_torque_down_dispatcher/fn",
+]
+
+[[step]]
+from = "tcm_auto_shift_trq_cut_enable_14/tbl"
+to = "tcm_177_reduction_byte/ram"
+effect = "gates"
+sign = "none"
+via = ["tcm_shift_torque_down_dispatcher/fn"]
+
+[[step]]
+from = "tcm_manual_shift_trq_cut_enable_14/tbl"
+to = "tcm_177_reduction_byte/ram"
+effect = "gates"
+sign = "none"
+via = ["tcm_shift_torque_down_dispatcher/fn"]

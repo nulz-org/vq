@@ -1,0 +1,16 @@
+summary = """
+21-byte validated status buffer from Bosch I/O & power-stage ASIC (Slot 0: \
+0x003FA0D9 switches, 0x003FA0DA..DE solenoid faults, 0x003FA0E0 KL15)"""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa0d0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001c694"

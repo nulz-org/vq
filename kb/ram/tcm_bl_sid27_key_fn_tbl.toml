@@ -1,0 +1,14 @@
+summary = "Pointer to SID 0x27 key verifier function table (0x0000F76C)."
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9968"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000034d0"

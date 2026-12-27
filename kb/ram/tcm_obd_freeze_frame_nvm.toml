@@ -1,0 +1,18 @@
+summary = """
+Persisted 11-byte OBD-II Freeze Frame (DTC u16 + 9 telemetry bytes via \
+0x0533B8)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa48a"
+
+[[symbol.evidence]]
+kind = "spec"
+note = """
+Indirect struct/array member at 0x003FA48A in Bosch GS19 MPC555 SRAM; see \
+defs/analysis/tcm/JK04C.architecture.md."""

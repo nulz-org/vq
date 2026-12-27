@@ -1,0 +1,17 @@
+summary = """
+Read by FUN_000143a8; bit-shifted into session_mask; 0=0x81, 1=0x84, 2=0x85, \
+3=0x86, 4=0x87."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "0=0x81, 1=0x84, 2=0x85, 3=0x86, 4=0x87"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc244"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00014394"

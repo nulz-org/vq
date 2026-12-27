@@ -1,0 +1,16 @@
+summary = """
+bit 0 = Manual UP blocked (low speed, 0003a104); bit 1 = Manual DOWN blocked \
+(over-rev protection, 0003a104)"""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb52b"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003a16c"

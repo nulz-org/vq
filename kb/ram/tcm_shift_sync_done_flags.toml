@@ -1,0 +1,18 @@
+summary = """
+Shift control phase/sync COMPLETE flags (cleared at shift init 0004260c): \
+bits 0..1 set on shift completion (00048c38), bit2 = cold-ATF pre-shift \
+delay elapsed (000485a0), bit3 = FR/B sync window ended (00048368)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "bitfield"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb407"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00027344"

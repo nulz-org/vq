@@ -1,0 +1,16 @@
+summary = """
+Called by 0004163c (code 5) to return max(M+0x1e4a, M+0x1e4e), also taking \
+max with M+0x1e48 when low-speed flag 003fb53b.b0 == 0 (all 0xFFFF in \
+stock)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000414c4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000414c4"

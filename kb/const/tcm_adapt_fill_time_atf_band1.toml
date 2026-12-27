@@ -1,0 +1,19 @@
+summary = """
+Cold/mid ATF1 boundary (75 = +20 degC) separating adaptive clutch-fill NVM \
+temperature bands in 000337f0, 0003385c, 00033b54."""
+note = "Region COBB0202, dtype u8, size 1 B. Stock: 20 degC."
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "00057084"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00057084"
+value = "4b"

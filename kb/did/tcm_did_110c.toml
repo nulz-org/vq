@@ -1,0 +1,33 @@
+title = "TCM SID 0x22 DID 0x110C (ATF TEMP 2)"
+summary = """
+TCM SID 0x22 DID 0x110C (ATF TEMP 2, 1B_live, 1 B). Snapshot RAM 0x003FA6A8, \
+core RAM 0x003FBABF. Formula: DID: raw - 40 degC; core u8: raw - 55 degC."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x110c
+width = 1
+
+[[symbol]]
+layout = "jk04c"
+address = "00052840"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052840"
+value = "003fbabf0102000000051564"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:00052840"
+value = "003fbabf"
+
+[[link]]
+type = "source"
+to = "tcm_atf_temp_2/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:00052840"
+value = "003fbabf"

@@ -1,0 +1,24 @@
+summary = """
+Initial offgoing clutch torque command at downshift subphase 0x11 loaded by \
+0002ac58 (2->1=212.0 Nm, 3->1=268.0 Nm, 3->2=78.0 Nm, others 0)."""
+note = """
+Region COBB0202, dtype u16_array, size 40 B. Stock: 2->1=(212.0,0.0) Nm, \
+3->1=(268.0,0.0) Nm, 3->2=(78.0,0.0) Nm, 4->1=(0.0,0.0) Nm, 4->2=(0.0,0.0) \
+Nm, 4->3=(0.0,0.0) Nm, 5->1=(0.0,0.0) Nm, 5-."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 2
+rows = 10
+storage = "uint16"
+unit = "Nm"
+scale = "0.1 Nm/LSB (10 downshifts x [offgoing #1, offgoing #2])"
+
+[[symbol]]
+layout = "jk04c"
+address = "00056b54"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056b54"
+value = "084800000a780000030c000000000000"

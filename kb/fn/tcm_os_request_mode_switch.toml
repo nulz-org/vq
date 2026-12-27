@@ -1,0 +1,13 @@
+summary = "Stores next OS mode pointer into 0x003F9820."
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00012498"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00012498"

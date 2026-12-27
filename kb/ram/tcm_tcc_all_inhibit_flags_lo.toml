@@ -1,0 +1,20 @@
+summary = """
+Low byte of 003fb398 TCC all-lockup inhibit word: b0=P/N/R or ATF<40 C \
+(00035734), b1=ATF-vs-VSS matrix (000358cc), b2=coast win1 (000359ac), \
+b3=coast win2 (00035b34), b4=3gr variant warmup (000357cc), b5=low-RPM \
+tip-in (00035ce8)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb39b"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000357bc"

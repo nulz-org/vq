@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler copy (0 callers; inlined verbatim into \
+0003d3f4). Snapshots upshift offgoing pressure 003fb6e6 -> 003fb802 on phase \
+0x30 entry."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003c9e0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003c9e0"

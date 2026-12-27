@@ -1,0 +1,13 @@
+summary = "Uncalled hold-pressure offset learner (003FC004, steps cal[0x219E]=0)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000340a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000340a4"

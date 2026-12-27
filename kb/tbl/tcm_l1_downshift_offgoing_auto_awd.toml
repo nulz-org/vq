@@ -1,0 +1,19 @@
+summary = """
+L1 pointer array [14] for Auto & AWD (aliased) downshift offgoing release \
+steps (M+0x24FC/24B4)."""
+note = "Region DAC14933, dtype ptr[14], size 56 B. Stock: 14 ROM pointers."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 14
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "00065fac"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00065fac"
+value = "00064ce800064d3000064d7800064da8"

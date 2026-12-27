@@ -1,0 +1,16 @@
+summary = """
+Latches 003fb3a7.bit0 = 1 when Brake SW (003fb3bb.bit2) and closed throttle \
+(003fb547.bit4) are both active, clearing when throttle opens, to select row \
+4 of 0x0547af in 00035b34."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00035ac4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00035ac4"

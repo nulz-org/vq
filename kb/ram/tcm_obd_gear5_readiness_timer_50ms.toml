@@ -1,0 +1,18 @@
+summary = """
+5th-gear OBD-II ratio monitor (P0735) readiness accumulation counter in \
+0003a63c (passes when > 100 ticks = 5.0 s)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "50 ms/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbc02"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003aa78"

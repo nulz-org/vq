@@ -1,0 +1,17 @@
+summary = """
+TK_MM_AT_LCBDIAGFLG1/2; Computed in FUN_0003ac94; 2-bit enum (0..3) -> \
+0x1322 bits 1..0."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+scale = "2-bit enum (0..3) -> 0x1322 bits 1..0"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbf2"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025c74"

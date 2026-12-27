@@ -1,0 +1,24 @@
+title = "TCM TCM-ROM ASSY (P1709)"
+summary = """
+TCM P1709 (TCM-ROM ASSY): status=unmapped_empty_expr, n/a. Gate: Empty \
+bit-expression in 0x052158 (0x051E7C); never returned by SID 0xA2."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P1709"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051dac"
+index = 8
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051dac"
+value = "1709"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d1c"
+value = "0004f3c4"

@@ -1,0 +1,15 @@
+summary = """
+Computes active FR/B role 003fbb0d from steady 003fbb0b or column-major \
+shift table M+0x940[shift]; maps role 0 to 16 (apply) or 128 (hold-sync)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00044950"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00044950"

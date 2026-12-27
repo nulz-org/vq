@@ -1,0 +1,16 @@
+summary = """
+Fetches Q8 adaptive multiplier 003fb99e via 00033df8; when in non-AWD \
+Manual/Sport B mode (003fb527.bit1 == 0, 003fb3e7.bit2 == 1, 003fb583.bit1 \
+== 0), clamps to [003fb850."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004b438"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004b438"

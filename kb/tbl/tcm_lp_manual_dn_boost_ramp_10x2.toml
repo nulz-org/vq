@@ -1,0 +1,24 @@
+summary = """
+10-entry manual-downshift line-pressure boost ramp step (7.5..15.0 kPa/tick, \
+or 3276.7 instant) and delay (12 ticks = 120 ms) in 0003e54c."""
+note = """
+Region COBB0202, dtype u16_array, size 40 B. Stock: [0]=(+3276.7kPa, d=0t), \
+[1]=(+10.0kPa, d=12t), [2]=(+15.0kPa, d=12t), [3]=(+7.5kPa, d=12t), \
+[4]=(+15.0kPa, d=12t), [5]=(+3276.7kPa, d=0t), [."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 2
+rows = 10
+storage = "uint16"
+unit = "kPa/tick, ticks"
+scale = "struct{u16 step_0p1kPa, u16 delay_ticks}[10 manual downshift entries]"
+
+[[symbol]]
+layout = "jk04c"
+address = "00056f9a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056f9a"
+value = "7fff00000064000c0096000c004b000c"

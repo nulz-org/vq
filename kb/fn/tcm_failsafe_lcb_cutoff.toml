@@ -1,0 +1,13 @@
+summary = "Forces LCB solenoid OFF on any limp mode, LCB fault, P1730, or P1731."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003c174"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003c174"

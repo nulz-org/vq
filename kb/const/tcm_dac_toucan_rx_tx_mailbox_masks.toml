@@ -1,0 +1,19 @@
+summary = "TouCAN active RX (22 mailboxes) and TX (10 mailboxes) enable bitmasks."
+note = """
+Region DAC14933, dtype u32[2], size 8 B. Stock: RX=0x003FFFFF (22 slots), \
+TX=0x000003FF (10 slots)."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 32
+count = 2
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "00060310"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00060310"
+value = "003fffff000003ff"

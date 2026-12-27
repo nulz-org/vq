@@ -1,0 +1,17 @@
+summary = """
+Programs QSMCM SCI channel baud divisor SCCxR0 (*param_1+0x08) from \
+param_2+0x04 (u16) and stores precomputed 10-bit byte time in 2 MHz TBL \
+ticks from param_2+0x00 (u32) into the channel runtime struct at \
+param_1[1]+0x20."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00016870"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00016870"

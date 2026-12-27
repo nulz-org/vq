@@ -1,0 +1,16 @@
+summary = """
+Default shift initialization handler (code 0 in 0004260c): for upshifts sets \
+003fbe04 bit 5 (0x20), oncoming 003fb6b0/003fb7d6=0 and offgoing \
+003fb780/003fb6e6=1372.0 kPa."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004252c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004252c"

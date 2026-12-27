@@ -1,0 +1,15 @@
+summary = """
+Store KWP2000 protocol manager configuration struct pointer (0x00F7B0) into \
+DAT_003F9AA8."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004888"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004888"

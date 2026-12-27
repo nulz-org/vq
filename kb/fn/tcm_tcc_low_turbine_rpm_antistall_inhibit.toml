@@ -1,0 +1,16 @@
+summary = """
+Anti-stall low turbine speed guard: asserts lockup inhibit 003fb39a.bit1 and \
+immediate fast-unlock 003fb3a3.bit1 when Nt <= M+0x1ec4 (750 rpm) for >= \
+M+0x1ec6 (2 ticks) while applied (clears once unlocked and throttle open)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000364e0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000364e0"

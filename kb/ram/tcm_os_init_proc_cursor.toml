@@ -1,0 +1,14 @@
+summary = "Cursor walking Mode1_Init/Mode2_Init process list in StartOS 0x000128D8."
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9824"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000290"

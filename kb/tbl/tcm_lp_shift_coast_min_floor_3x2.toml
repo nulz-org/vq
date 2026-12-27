@@ -1,0 +1,24 @@
+summary = """
+Minimum line-pressure floor during power-off/coast shifts in 0003e890: P_min \
+= (ratio*No*gain >> 10) + 490.0 kPa (stock gain=1, base=490.0 kPa across all \
+3)."""
+note = """
+Region COBB0202, dtype u16_array, size 12 B. Stock: 1->2=(gain=1, base=490.0 \
+kPa), 2->3=(gain=1, base=490.0 kPa), other=(gain=1, base=490.0 kPa)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 2
+rows = 3
+storage = "uint16"
+unit = "gain, kPa"
+scale = "struct{u16 speed_gain, u16 base_0p1kPa}[3: 1->2, 2->3, other]"
+
+[[symbol]]
+layout = "jk04c"
+address = "00056fcc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056fcc"
+value = "000113240001132400011324"

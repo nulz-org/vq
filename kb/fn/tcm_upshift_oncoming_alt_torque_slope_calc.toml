@@ -1,0 +1,16 @@
+summary = """
+Computes secondary/manual-mode unadapted per-tick upshift oncoming torque \
+ramp slope 003fbef4 = (003fb7d8 - 003fb6ae) / 003fbefe (0.1 Nm/tick; 0 if \
+target <= start or duration 003fbefe == 0)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004b314"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004b314"

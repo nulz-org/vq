@@ -1,0 +1,15 @@
+summary = """
+Clamps TCC internal pressure command 003fb8a0 to [-3840, +16000] \
+(ROM[0x05372e/2c])."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00037830"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00037830"

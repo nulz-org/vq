@@ -1,0 +1,23 @@
+summary = """
+38-channel solenoid Q8 gain and offset trim table (all unity 256 / 0 in \
+stock); global trim lever for modified valve bodies or clutch packs."""
+note = """
+Region COBB0202, dtype struct_array, size 152 B. Stock: All 38 channels \
+stock (gain=256 [1.000x], offset=0)."""
+level = "code"
+home = "jk04c"
+block = "tcm_solenoid_pwm/block"
+cols = 152
+rows = 1
+storage = "uint8"
+unit = "ratio"
+scale = "u16 gain Q8 (256=1.0x), s16 offset"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005732c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005732c"
+value = "01000000010000000100000001000000"

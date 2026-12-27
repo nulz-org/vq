@@ -1,0 +1,15 @@
+summary = """
+SID 0x27 0x02 key verifier (algo 1): unpacks 4-byte seed/key, computes \
+0x004664 with table 0x003F9CE8 (ROM 0x00A57C), compares."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000046e8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000046e8"

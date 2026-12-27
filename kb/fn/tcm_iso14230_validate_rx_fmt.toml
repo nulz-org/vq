@@ -1,0 +1,15 @@
+summary = """
+Validate ISO 14230-2 RX format byte (A1/A0 addressing bits and header \
+length)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000cf2c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000cf2c"

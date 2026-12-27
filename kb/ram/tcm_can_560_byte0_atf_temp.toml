@@ -1,0 +1,16 @@
+summary = """
+CAN 0x560 Byte 0: ATF Temp Sensor 1 (degC + 40), copied from 003FBD90 by \
+00021334."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa4c1"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000229b0"

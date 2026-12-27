@@ -1,0 +1,15 @@
+summary = """
+Evaluates all entries in 0xAC dynamic monitor list (called by LID 0x21 \
+0x81..0x83)"""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00025608"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025608"

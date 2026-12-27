@@ -1,0 +1,18 @@
+summary = """
+Bosch valve-body SPI ASIC QSPI slot 0 RX status byte; inverted bit 3 (~bit3 \
+<< 1) supplies global power-stage fault bit 4 in all 0x000207f0..0x00020940 \
+diagnostic getters."""
+level = "code"
+home = "jk04c"
+block = "tcm_solenoid_pwm/block"
+width = 8
+signed = false
+scale = "bitfield"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa0de"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020804"

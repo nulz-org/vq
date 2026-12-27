@@ -1,0 +1,18 @@
+summary = """
+Planetary torque-ratio Q10 multiplier on turbine torque loaded by 0x000288e4 \
+(upshift M+0x1c7c) or 0x00028930 (downshift M+0x1ca4) for \
+0x00028974/0x000289bc."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+scale = "1/1024 (Q10)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb7ee"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028908"

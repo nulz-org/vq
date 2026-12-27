@@ -1,0 +1,17 @@
+summary = """
+bit7=downshift rev-match active window (0002d2a8), sets CAN 0x174 Byte 4 \
+status=3."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb46f"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00027810"

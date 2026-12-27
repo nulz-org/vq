@@ -1,0 +1,14 @@
+summary = "10 TouCAN TX driver buffers (0x3F9B18..0x3F9B59)"
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9b18"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00011424"

@@ -1,0 +1,16 @@
+summary = """
+Called by 00045168 to populate 003fbe20 by splitting combined P/N selector \
+code 003fba8e==0x84 into distinct Park (0x9D, inhibitor nibble 003fba8d&0xF \
+== 0) vs Neutral (0x9E, nibble == 3, or 1 if ROM[0x0546ce]==1)."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00044738"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00044738"

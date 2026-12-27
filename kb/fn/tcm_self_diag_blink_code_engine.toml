@@ -1,0 +1,14 @@
+summary = """
+A/T Check Lamp self-diagnosis blink-code engine and pedal-dance DTC clear."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002a554"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002a554"

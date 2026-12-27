@@ -1,0 +1,17 @@
+summary = """
+Truly uncalled dead legacy function (0 callers, not inlined). Computes \
+non-adaptive offgoing #1/#2 target pressures max(min_p, (gain * 003fb7ce) / \
+1024) with s16 clamping into 003fb762/003fb764 and 003fb750; superseded by \
+0003c5c0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003c4e8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003c4e8"

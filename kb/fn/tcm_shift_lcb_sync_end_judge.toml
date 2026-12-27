@@ -1,0 +1,16 @@
+summary = """
+Computes LC/B shift-sync end delay 003fb77c = min(rec[+10] + rec[+12], \
+0xFFFF) and reads Q10 gear-ratio threshold rec[+16] from \
+003fbd24[003fbaf5]."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000484bc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000484bc"

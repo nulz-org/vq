@@ -1,0 +1,33 @@
+title = "TCM SID 0x22 DID 0x1123 (UNIT CLB ID3)"
+summary = """
+TCM SID 0x22 DID 0x1123 (UNIT CLB ID3, 1B_live, 1 B). Snapshot RAM \
+0x003FA6BF, core RAM 0x003FBDB0. Formula: raw."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1123
+width = 1
+
+[[symbol]]
+layout = "jk04c"
+address = "00052948"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052948"
+value = "003fbdb00200000000000000"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:00052948"
+value = "003fbdb0"
+
+[[link]]
+type = "source"
+to = "tcm_unit_clb_id3/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:00052948"
+value = "003fbdb0"

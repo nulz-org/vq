@@ -1,0 +1,19 @@
+summary = "L1 pointer array [4] for predictive torque-phase pre-cut TPT (M+0x26D4)."
+note = """
+Region DAC14933, dtype ptr[4], size 16 B. Stock: 1->2 & 2->3 active; 3->4 \
+gated off; 4->5 spare."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 4
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "0006a9ac"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0006a9ac"
+value = "0006a33c0006a3840006a3bc0006a3e4"

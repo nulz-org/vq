@@ -1,0 +1,13 @@
+summary = "SID 0x81 StartCommunication handler (returns KB1=0x5D, KB2=0x8F)"
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001f600"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001f600"

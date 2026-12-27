@@ -1,0 +1,16 @@
+summary = """
+Computes TCC apply feed-forward pressure 003fb8a8 from Q4 curve **(M+0x266c) \
+(0x0579a0) vs load 003fbace minus 0x8000 (cached in 003fb8c0), adds learned \
+offset 003fb9cc, caps at ROM[0x053728] (32767)."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000373b8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000373b8"

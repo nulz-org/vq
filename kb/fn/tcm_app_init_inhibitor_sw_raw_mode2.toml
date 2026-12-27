@@ -1,0 +1,16 @@
+summary = """
+Mode 2 boot initializer called by 0x0004e4f0 (disp_mode2_init): invokes \
+0x00020318 (hal_get_range_sw_mask) twice and XORs with ROM[0x0546cd] (0x1F) \
+into 0x003fba84 (inhibitor_sw_raw) to seed discrete range-switch state."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00024824"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00024824"

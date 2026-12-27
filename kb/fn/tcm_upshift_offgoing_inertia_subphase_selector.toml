@@ -1,0 +1,17 @@
+summary = """
+Upshift offgoing phase 0x30 subphase selector (called by 00042c60): writes \
+003fbb13 = 0x32 on cold ATF (003fb3db.b4), 0x30 on power-off high-Nt \
+(003fb3db.b5) or timer 003fb772 >= 003fb80e, else 0xB0 (initial inertia \
+release window)."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00042870"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00042870"

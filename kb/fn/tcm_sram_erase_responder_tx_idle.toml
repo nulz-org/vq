@@ -1,0 +1,15 @@
+summary = """
+Return 1 when SRAM erase-mode auto-responder has no in-flight K-Line \
+response TX."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000cad4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000cad4"

@@ -1,0 +1,17 @@
+title = "MPC555 TPU3_B TPU3_B_CH0_PRAM_0x0"
+summary = """
+Ch0 Param +0: 1.000 ms free-running system counter (func 0x5, +0x00=1000 us \
+period, +0x02=16-bit ms counter read globally)"""
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+width = 16
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00304500"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00008f78"

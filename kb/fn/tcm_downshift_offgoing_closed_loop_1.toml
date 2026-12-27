@@ -1,0 +1,15 @@
+summary = """
+Closed-loop turbine-speed tracking for downshift offgoing clutch #1 \
+(003fb782)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002ad74"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002ad74"

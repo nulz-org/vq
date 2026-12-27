@@ -1,0 +1,20 @@
+summary = """
+ASC sportiness integrator asymmetric attack and decay IIR filter weights."""
+note = """
+Region COBB0202, dtype u16[9], size 18 B. Stock: Controls sportiness \
+escalation speed and corner-exit hold duration."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 16
+count = 9
+storage = "uint16"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005f15e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005f15e"
+value = "0c7c006d0037028c0001043b00a40c7c"

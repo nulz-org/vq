@@ -1,0 +1,18 @@
+summary = """
+Previous shift-mode snapshot latched by 00043100 and compared with 003fbf09 \
+in 00043098/00043100."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "shift_mode"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbf0a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00043098"

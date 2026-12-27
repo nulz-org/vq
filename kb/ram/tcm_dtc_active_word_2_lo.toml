@@ -1,0 +1,19 @@
+summary = """
+Low byte of current-trip active DTC bank 2 (003fbf60): b0=P0744 TCC, \
+b1=P0740 TCC sol, b2=P0745 line pressure sol (read by 000333d4 to inhibit \
+shift adaptation), b3=P0615, b4=P1710, b5=P1705, b6=P0725, b7=P1815."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbf63"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029b8c"

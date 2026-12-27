@@ -1,0 +1,15 @@
+summary = "Active TCC target slip speed (20..50+ RPM Drive, 70 RPM Coast)."
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = true
+unit = "RPM"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb48"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00030058"

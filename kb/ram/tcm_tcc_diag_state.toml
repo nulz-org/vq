@@ -1,0 +1,17 @@
+summary = """
+TK_MM_AT_TCCDIAGFLG1/2; TCC clutch diagnostic status; 2-bit enum (0..3) -> \
+0x1322 bits 3..2."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+scale = "2-bit enum (0..3) -> 0x1322 bits 3..2"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbf4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025c78"

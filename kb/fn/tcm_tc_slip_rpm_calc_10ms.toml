@@ -1,0 +1,16 @@
+summary = """
+10 ms task (disp_tt2/3/4_10ms_s0) computing signed torque-converter slip \
+speed 003fb5b4 = engine_rpm_filtered (003fb5a4) - input_speed (003fb5b2) in \
+1 RPM/LSB."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_speed_sensors/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002ac00"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002ac00"

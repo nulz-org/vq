@@ -1,0 +1,15 @@
+summary = """
+Compare param_3 bytes between param_1 and param_2 (used for CBBB0202 tag \
+matching)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000a258"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000a258"

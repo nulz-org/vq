@@ -1,0 +1,13 @@
+summary = "TT2 50 ms wrapper: runs 0x0004E768..0x0004E808 only while KL15 != 0."
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001cbdc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001cbdc"

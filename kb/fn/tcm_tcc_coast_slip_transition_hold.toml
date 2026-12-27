@@ -1,0 +1,16 @@
+summary = """
+Called by 00038898 (sets 003fbb46 = 7). While coast-slip transition hold \
+003fb3ef b2 is set, flex-slip active (003fbb49 == 1), closed throttle \
+(003fb3bb b4 == 1), VSS < M+0x1EDA (120 km/h)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00038318"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00038318"

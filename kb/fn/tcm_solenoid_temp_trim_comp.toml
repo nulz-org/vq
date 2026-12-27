@@ -1,0 +1,16 @@
+summary = """
+specialized_solenoid_comp: u16 solenoid_temp_trim_comp(int p, int ch, int \
+mode, u8 sol_idx, int dir, int base); clamps intermediate to s16, final to \
+u16."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_solenoid_pwm/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003f19c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003f19c"

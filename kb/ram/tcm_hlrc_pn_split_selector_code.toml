@@ -1,0 +1,18 @@
+summary = """
+Selector code with P/N (0x84) split into Park (0x9D) vs Neutral (0x9E) via \
+discrete inhibitor bits by 00044738; indexes 00044e24 and 00045168."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "0x9D=P,0x9E=N,0x80..8C"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbe20"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00044794"

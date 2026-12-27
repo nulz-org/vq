@@ -1,0 +1,14 @@
+summary = "Active TX descriptor indices flushed by 00019288."
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa218"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00018b68"

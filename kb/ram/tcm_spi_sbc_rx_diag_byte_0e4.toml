@@ -1,0 +1,17 @@
+summary = """
+Bosch SBC QSPI slot 0 RX status byte (COMD=0x4A): bits [3:2] extracted by \
+0x00017c00 into 0x003fa239 and decoded by unused HAL getter 0x00020970."""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+scale = "2-bit fault field"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa0e4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000185a8"

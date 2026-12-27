@@ -1,0 +1,15 @@
+summary = """
+Invoked via thunks 0x0001ad8c -> 0x0004e49c from 0x00019ed8 \
+(eeprom_boot_load_fsm) on EEPROM boot failure."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00023abc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00023abc"

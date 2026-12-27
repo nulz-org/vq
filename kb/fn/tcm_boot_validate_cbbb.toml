@@ -1,0 +1,15 @@
+summary = """
+Validate CBBB0202 at boot: tag match vs 0x00FFE4, 64B 0xFF @0x010040, 64B \
+0x00 @0x010000, header/footer 14B descriptor CRCs @0x010080 & 0x0107C8."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000a364"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000a364"

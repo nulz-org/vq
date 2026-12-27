@@ -1,0 +1,17 @@
+title = "MPC555 QADC64_A QADC64_A_RJURR[5]"
+summary = """
+AN14 -> KL15 / Actuator Supply Sense (10-bit raw 0x003fa1f4 -> 6-pt LUT \
+@0x0602D6 -> 0..24.000 V in 0x003fa288)"""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 16
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00304a8a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017fc0"

@@ -1,0 +1,13 @@
+summary = "Legacy grade OD-cut shift/brake hold timer."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00031a50"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00031a50"

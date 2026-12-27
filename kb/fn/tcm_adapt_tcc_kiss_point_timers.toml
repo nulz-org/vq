@@ -1,0 +1,16 @@
+summary = """
+Updates 20 ms timers for TCC kiss-point adaptation (called by 00035008): \
+increments unlocked dwell 003fb9b6 while 003fbb49==0 (reset on entry) and \
+increments apply-elapsed timer 003fb9b8 while 003fb45b.bit5==1."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000342d0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000342d0"

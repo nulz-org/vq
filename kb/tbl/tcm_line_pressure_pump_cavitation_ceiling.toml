@@ -1,0 +1,23 @@
+summary = """
+High-RPM oil-pump cavitation protection line-pressure ceiling (permanently \
+armed via M+0x213E=0xFF); critical if engine rev limit >7500 RPM."""
+note = """
+Region COBB0202, dtype q4_u16_curve, size 68 B. Stock: 0..7150 RPM=1372.0 \
+kPa -> 7200=1359.5 -> 7300=1316.4 -> 7400=1282.6 -> 7550=1275.0 kPa."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 68
+rows = 1
+storage = "uint8"
+unit = "kPa"
+scale = "x: 1 RPM/LSB; y: 0.1 kPa/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "00058e34"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00058e34"
+value = "0000359800001bbc359800001bee3598"

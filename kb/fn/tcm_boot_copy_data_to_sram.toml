@@ -1,0 +1,16 @@
+summary = """
+Copy 0xE4 (228) bytes of initialized .data from ROM 0x00A4E8..0x00A5CB to \
+SRAM 0x003F9C54..0x003F9D37 (CMF params + SID 0x27 01/02 key table at \
+0x003F9CE8)."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00006db4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006db4"

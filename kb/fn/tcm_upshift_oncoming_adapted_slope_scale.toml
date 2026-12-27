@@ -1,0 +1,17 @@
+summary = """
+Fetches Q8 adaptive inertia multiplier 003fb99e via 00033df8 \
+(adapt_inertia_mult_applier), clamps it to [003fb850, 003fb84e], and scales \
+base torque slope 003fb6b4 into adapted torque slope 003fb6a8 = \
+min((003fb6b4 * mult) >> 8, 0xFFFF)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004b3c8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004b3c8"

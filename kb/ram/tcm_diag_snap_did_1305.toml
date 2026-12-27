@@ -1,0 +1,17 @@
+summary = """
+bit5 (0x20 / b2)=ABS SIGNAL (DAT_003fb427 bit 4); bit4 (0x10 / b3)=ACC OD \
+CUT (DAT_003fb427 bit 2); bit3 (0x08 / b4)=ACC SIGNAL (DAT_003fb427 bit 1)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "bitfield/enum (ROM support mask 0x3F)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa781"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025bc0"

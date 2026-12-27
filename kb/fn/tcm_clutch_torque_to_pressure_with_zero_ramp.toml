@@ -1,0 +1,16 @@
+summary = """
+Converts target and previous clutch torque (0.1 Nm/LSB) to hydraulic \
+pressure (0.1 kPa/LSB) via 00028c3c clutch parameters ((T*1000)/gain + \
+spring + offset), clamped to [ROM 0x0536f6=0 .."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00028d0c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028d0c"

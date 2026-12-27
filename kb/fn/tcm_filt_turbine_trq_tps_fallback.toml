@@ -1,0 +1,15 @@
+summary = """
+Smooths abs(003fb7ce) with 1/16 IIR + rising peak hold into 003fb5e4 for \
+line pressure; computes throttle fallback torque 003fb62a from 0x057742."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002de6c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002de6c"

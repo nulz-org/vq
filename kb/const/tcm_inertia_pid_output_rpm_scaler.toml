@@ -1,0 +1,20 @@
+summary = """
+Output-RPM gain scaler for shift inertia-phase gear-ratio PID controller."""
+note = """
+Region COBB0202, dtype u16, size 2 B. Stock: raw 66 (66/65536 ~= 1/993 \
+RPM)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+count = 1
+storage = "uint16"
+
+[[symbol]]
+layout = "jk04c"
+address = "000536fe"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000536fe"
+value = "0042"

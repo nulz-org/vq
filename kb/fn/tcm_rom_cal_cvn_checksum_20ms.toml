@@ -1,0 +1,13 @@
+summary = "20 ms background ROM/CAL 16-bit CVN checksum calculator (0x003FC0B2)"
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003bf6c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003bf6c"

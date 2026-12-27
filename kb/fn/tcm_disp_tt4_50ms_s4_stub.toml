@@ -1,0 +1,15 @@
+summary = """
+Empty 4-byte blr stub occupying ERCOSEK TT4 (emergency/solenoid-off) 50 ms \
+slot 4 (registered in TT4 50 ms process table at ROM 0x010fdc)."""
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004ee58"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004ee58"

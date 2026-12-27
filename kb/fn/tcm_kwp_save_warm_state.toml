@@ -1,0 +1,15 @@
+summary = """
+Snapshot active link, protocol mode, session, and security level with magic \
+0x55 into DAT_003F9858..7A."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00005774"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00005774"

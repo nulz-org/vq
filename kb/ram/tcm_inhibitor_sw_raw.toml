@@ -1,0 +1,14 @@
+summary = "Raw discrete inhibitor switch inputs XOR 0x1F (bits 0..3)"
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fba84"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000244ec"

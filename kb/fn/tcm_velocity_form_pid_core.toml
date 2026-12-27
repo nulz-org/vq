@@ -1,0 +1,15 @@
+summary = """
+Signed velocity-form PID core: -((Kp*(e-e1) + Ki*(e+e1)/2 + Kd*(e-2*e1+e2)) \
+>> 10)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00028bec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028bec"

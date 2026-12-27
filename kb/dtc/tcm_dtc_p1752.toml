@@ -1,0 +1,25 @@
+title = "TCM INPUT CLUTCH SOL (P1752)"
+summary = """
+TCM P1752 (INPUT CLUTCH SOL): status=active, 1-trip (circuit) / pressure-sw \
+mismatch. Gate: OBD MIL ungated except upstream suppression masks \
+(0x054603=0xE7). CAN 0x560 MIL mux 0x42 (0x003FB503 bit 7)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P1752"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051dbc"
+index = 16
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051dbc"
+value = "1752"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d3c"
+value = "003fbf04"

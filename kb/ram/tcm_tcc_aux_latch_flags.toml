@@ -1,0 +1,19 @@
+summary = """
+TCC auxiliary condition latches: b0=brake-at-closed-throttle (00035ac4), \
+b1=tip-in hold active (000360e8), b2..b5=shift-ratio inhibit state \
+(00035e90), b6=low-RPM tip-in unlock latch (00035ce8)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb3a7"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00035b24"

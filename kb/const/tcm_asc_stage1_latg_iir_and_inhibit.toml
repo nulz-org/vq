@@ -1,0 +1,21 @@
+summary = """
+ASC Stage 1 2nd-order lateral-G IIR filter coefficients and brake/pedal \
+inhibit timer."""
+note = """
+Region COBB0202, dtype u8[14], size 14 B. Stock: raw=[39, 16, 68, 93, 225, \
+156, 0, 70, 0, 140, 0, 70, 2, 88]."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+count = 14
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005ec40"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005ec40"
+value = "2710445de19c0046008c00460258"

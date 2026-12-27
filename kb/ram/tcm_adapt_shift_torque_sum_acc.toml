@@ -1,0 +1,19 @@
+summary = """
+Accumulated signed turbine torque sum across an active upshift (inlined in \
+00034e00; out-of-line copy 00033cfc), divided by tick count 003fb76e in \
+000338d8 and 00033d24."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 32
+signed = true
+unit = "0.1_Nm*ticks"
+scale = "0.1 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb904"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033900"

@@ -1,0 +1,16 @@
+summary = """
+Bootloader reprogramming entry: checks PCB/ATF temp < 0x39F (~140 C) via \
+0x006FDC (resets via 0x006F44 if hot), disables external WDG (0x70D4), inits \
+KWP/flash, enters 0x009FD8."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00009dfc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00009dfc"

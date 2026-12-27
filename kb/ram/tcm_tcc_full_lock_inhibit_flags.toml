@@ -1,0 +1,19 @@
+summary = """
+Low byte of 003fb39c TCC full-lockup-only inhibit word: b1=5th-gear grade \
+load (00035cb4), b2=coast win1 slip-only band (000359ac), b6=coast slip \
+during apply (00036344), plus P0744 full-lock fault (0002ff60)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb39f"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00030010"

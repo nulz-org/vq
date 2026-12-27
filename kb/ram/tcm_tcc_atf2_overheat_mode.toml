@@ -1,0 +1,19 @@
+summary = """
+ATF Sensor 2 overheat TCC escalation mode written by 00036f6c (0 permanently \
+in stock due to 0xFF thresholds); read by 000353d0, 00035ce8, 00037b70, and \
+00039e50."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "0=normal, 1=stage1, 2=stage2"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb4c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00035444"

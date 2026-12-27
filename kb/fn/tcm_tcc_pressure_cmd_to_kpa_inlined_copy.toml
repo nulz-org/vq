@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler copy (0 callers; inlined into 00038898). \
+Converts internal TCC pressure 003fb8d8 to physical 0.1 kPa target 003fb9da \
+via truncating (val * 100) / 256."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00038860"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00038860"

@@ -1,0 +1,15 @@
+summary = """
+Called by 0004163c (code 6) to return M+0x1e4c, or max(M+0x1e4c, M+0x1e4a) \
+when cold-ATF flag 003fb53b.b1 == 0 (both 0xFFFF in stock)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004151c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004151c"

@@ -1,0 +1,13 @@
+summary = "24-bit address parser callback for 0x23, 0x3D, 0x2C."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001eba4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001eba4"

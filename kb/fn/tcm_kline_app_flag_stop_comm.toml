@@ -1,0 +1,16 @@
+summary = """
+KWP transport vtable +0x28 (DAT_003fc2ac, called by SID 0x82 0x01f5b8): sets \
+deferred-update bit 0x08 in DAT_003fc2f8 so kline_apply_deferred_updates \
+(0x01578c) tears down the K-Line channel (0x0155dc) after TX completes."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001567c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001567c"

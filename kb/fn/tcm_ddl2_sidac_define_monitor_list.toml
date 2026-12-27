@@ -1,0 +1,15 @@
+summary = """
+Nissan DDL2 SID 0xAC dynamic monitor list builder (LID, DID, or unrestricted \
+32-bit addr)"""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00025dc4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025dc4"

@@ -1,0 +1,13 @@
+summary = "Returns 6-bit ATF PRES SW 1,2,3,5,6 mask (0x003FA189..8E, skips bit 3)"
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002038c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002038c"

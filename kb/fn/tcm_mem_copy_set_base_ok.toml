@@ -1,0 +1,13 @@
+summary = "Store address into DAT_003F9934 and return 1."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00003ee0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00003ee0"

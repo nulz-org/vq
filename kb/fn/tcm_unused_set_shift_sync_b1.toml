@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler copy (zero callers and zero ROM pointers) \
+setting 003fb403.bit1 = 1, inlined directly into 00049910 (merged into \
+003fb403 |= 0x07)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000481e0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000481e0"

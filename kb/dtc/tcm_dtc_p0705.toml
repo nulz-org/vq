@@ -1,0 +1,25 @@
+title = "TCM T/M RANGE SENSOR A (P0705)"
+summary = """
+TCM P0705 (T/M RANGE SENSOR A): status=active, 1-trip. Gate: OBD MIL gated \
+by 0x0545E6 != 0 (stock 0x01 -> ENABLED). CAN 0x560 MIL mux 0x41 (0x003FB507 \
+bit 7)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P0705"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051db6"
+index = 13
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051db6"
+value = "0705"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d30"
+value = "003fb076"

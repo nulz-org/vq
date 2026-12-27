@@ -1,0 +1,15 @@
+summary = """
+Applies reverse and 4->5 shift ceiling clamps from *(M+0x258C/90/94) (0xFFFF \
+disabled in stock)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003ebf8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003ebf8"

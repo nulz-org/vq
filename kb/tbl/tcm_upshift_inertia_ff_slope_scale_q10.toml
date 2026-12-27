@@ -1,0 +1,24 @@
+summary = """
+Upshift inertia-phase feedforward slope scale Q10 (M+0x2540/44/24C0): drops \
+to 0.20..0.27x with torque cut active vs 0.50..1.00x inhibited."""
+note = """
+Region DAC14933, dtype struct_array, size 192 B. Stock: 0.20..0.27x (cut \
+active) vs 0.50..1.00x (cut inhibited); companion lever when trimming ECM \
+torque cut."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 192
+rows = 1
+storage = "uint8"
+unit = "ratio"
+scale = "raw / 1024 (Q10)"
+
+[[symbol]]
+layout = "jk04c"
+address = "000649dc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000649dc"
+value = "ff0004000400ff0004000400ff000300"

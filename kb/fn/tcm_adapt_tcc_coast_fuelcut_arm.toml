@@ -1,0 +1,17 @@
+summary = """
+Arms coast fuel-cut TCC apply-pressure adaptation (003fb463.bit7=1, \
+003fb462.bit0=0) when Drive Slip (003fbb44==4) held > M+0x21e6 (650 ticks = \
+13.0 s -> 003fb462.bit1), TCC transitions 4 -> 1 (Coast Slip, \
+003fb463.bit1)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003495c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003495c"

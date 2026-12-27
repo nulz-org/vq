@@ -1,0 +1,15 @@
+summary = """
+Wait for continuation readiness flag DAT_003F9ABE before re-invoking service \
+handler."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004fdc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004fdc"

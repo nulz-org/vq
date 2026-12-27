@@ -1,0 +1,18 @@
+summary = """
+First slot (+0x00) of the 53-byte K-Line transport ops struct \
+(0x003fc284..0x003fc2b8); bound to 0x016638 during Fast-Init and \
+kline_tx_frame (0x015f6c) on session entry by 0x015d50."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 32
+signed = false
+scale = "function pointer (vtable +0x00)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc284"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000159a0"

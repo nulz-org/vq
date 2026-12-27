@@ -1,0 +1,15 @@
+summary = """
+KWP2000 SID 0x82 StopCommunication: schedules link teardown after positive \
+response 0xC2."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00003680"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00003680"

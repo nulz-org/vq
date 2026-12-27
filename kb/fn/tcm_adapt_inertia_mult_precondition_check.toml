@@ -1,0 +1,17 @@
+summary = """
+Evaluates inertia-phase multiplier learning inhibit 003fb457.bit3: loads \
+003fb9ae = M+0x21ae[shift*4] (1000 in 0.1 Nm) and inhibits if \
+003fb457.bit1/2 set, fill-time offset updated this shift \
+(003fb45b.bit0==1)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00033c28"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033c28"

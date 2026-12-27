@@ -1,0 +1,16 @@
+summary = """
+Called by 00045168 to update low-vehicle-speed flag 003fb53b.b0 with \
+hysteresis comparing vehicle_speed 003fbab1 against M+0x1e42 (set, 0 km/h) \
+and M+0x1e43 (clear, 0 km/h) (always 0 in stock JK04C)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004479c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004479c"

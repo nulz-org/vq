@@ -1,0 +1,15 @@
+summary = """
+Calls 0x00010258 (COBB+DAC validator); if valid branches to 0x00016CF0 (-> \
+0x000107EC app crt0), else calls 0x00000118 (bootloader recovery)."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001009c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001009c"

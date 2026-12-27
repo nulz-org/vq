@@ -1,0 +1,16 @@
+summary = """
+During upshift oncoming inertia subphase 0x34, scans 6-byte stride table \
+M+0x24D4[shift_pattern] (0x065F0C) vs max(0, input_trq_s 003fb7ce) and loads \
+column 2 (rec[+4]."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004bddc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004bddc"

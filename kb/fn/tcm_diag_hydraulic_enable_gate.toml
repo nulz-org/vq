@@ -1,0 +1,16 @@
+summary = """
+Precondition gate called by 0003082c and 00030ec8 (50 ms): requires forward \
+range (003fbe11 not P/N 0x84 or R 0x8c), engine_speed >= ROM[0x05379e](=305 \
+RPM), atf_temp_selected_failsafe >= ROM[0x05379b](=15, -40 degC)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002f100"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002f100"

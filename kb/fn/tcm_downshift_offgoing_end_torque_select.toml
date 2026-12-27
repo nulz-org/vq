@@ -1,0 +1,17 @@
+summary = """
+Invokes 00029134 and selects either the drive-side (003fb812/003fb814) or \
+coast-side (003fb816/003fb818) offgoing end-target torque pair based on \
+drive_coast_judge_flags.bit2 (003fb3db) into active targets 003fb700 and \
+003fb702."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00029274"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029274"

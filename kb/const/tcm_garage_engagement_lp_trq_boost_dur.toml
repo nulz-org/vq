@@ -1,0 +1,20 @@
+summary = """
+Duration (280 ticks = 2.80 s) after leaving P/N during which 0002de6c \
+applies line-pressure torque boost multiplier M+0x0016 below VSS M+0x0014."""
+note = """
+Region COBB0202, dtype u16, size 2 B. Stock: 2800 ms (280 ticks @ 10 ms)."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 16
+count = 1
+storage = "uint16"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054f46"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054f46"
+value = "0118"

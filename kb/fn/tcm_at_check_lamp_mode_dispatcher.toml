@@ -1,0 +1,17 @@
+summary = """
+Dispatches 50 ms indicator lamp control based on 003fb437 mode bits: bit 0 \
+-> 00029fb4 (power-on bulb check / 16-flash), else bit 1 -> 0002a988 \
+(self-diag blink codes), else 0002aaf8 + 0002ab6c (normal fault and \
+auxiliary indicator lamps)."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002ab94"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002ab94"

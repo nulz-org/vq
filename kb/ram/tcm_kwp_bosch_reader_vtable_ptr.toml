@@ -1,0 +1,19 @@
+summary = """
+Pointer to 3-entry Bosch SID 0x1A / 0x21 0xF0 reader vtable at 0x00012334 \
+(0x0001FA88, 0x0001FF60, 0x0002005C), initialized by 0x0001EF10 and \
+dispatched by 0x0001E884, 0x0001FF60, and 0x0002005C."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 32
+signed = false
+unit = "ptr"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9e6c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001e974"

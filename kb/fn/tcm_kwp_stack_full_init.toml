@@ -1,0 +1,15 @@
+summary = """
+Initializes SCI driver, KWP session layer, K-Line addresses, and security \
+level."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001d57c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001d57c"

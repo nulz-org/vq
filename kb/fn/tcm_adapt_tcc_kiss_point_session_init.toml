@@ -1,0 +1,16 @@
+summary = """
+Initializes an armed TCC kiss-point adaptation run: latches initial throttle \
+003fbbb3 = 003fbdb2, clears disturbance counters 003fbbb4/003fbbb5 and \
+elapsed timer 003fb9b8, starts timer (003fb45b.bit5=1)."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00034518"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00034518"

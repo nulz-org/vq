@@ -1,0 +1,19 @@
+summary = "Pointer directory into 38 solenoid P->I curves at 0x053A00..0x0543CB."
+note = """
+Region COBB0202, dtype ptr[39], size 156 B. Stock: 39 pointers indexing \
+curves #00..#37."""
+level = "code"
+home = "jk04c"
+block = "tcm_solenoid_pwm/block"
+cols = 39
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054494"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054494"
+value = "00053a0000053a4200053a8400053ac6"

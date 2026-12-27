@@ -1,0 +1,16 @@
+summary = """
+Called every 10 ms by 0x00027848; repacks 6 ATF pressure-switch status bits \
+from 0x003fb473 (bits 1, 3, 4, 5, 6, 7) into contiguous bits [5:0] of \
+0x003fbd8f for Bosch calibration CAN frame 0x25D byte 1."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00027630"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00027630"

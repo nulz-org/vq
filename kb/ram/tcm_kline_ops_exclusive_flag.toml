@@ -1,0 +1,18 @@
+summary = """
+Byte +0x34 of the K-Line transport ops struct: set by 0x015c64 to \
+(*(DAT_003fc26c+5) == 0) (0 in JK04C since byte +5 = 2); checked by \
+transport mux 0x01487c/0x014924/0x0149d8/0x014a60."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "bool (0=shared/preemptible, 1=exclusive)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc2b8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015a28"

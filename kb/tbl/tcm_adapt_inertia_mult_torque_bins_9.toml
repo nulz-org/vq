@@ -1,0 +1,24 @@
+summary = """
+9-bin turbine-torque axis [0, 100, 200, 300, 400, 500, 600, 700, 800 Nm] \
+indexing learned NVM adaptive inertia-multiplier RAM array 003fbfb4 in \
+00033d24 & 00033df8."""
+note = """
+Region COBB0202, dtype u16_array, size 18 B. Stock: [0, 100, 200, 300, 400, \
+500, 600, 700, 800] Nm (0..800 Nm in 100 Nm steps)."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+cols = 9
+rows = 1
+storage = "uint16"
+unit = "Nm"
+scale = "0.1 Nm/LSB (u16[9])"
+
+[[symbol]]
+layout = "jk04c"
+address = "000570bc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000570bc"
+value = "000003e807d00bb80fa0138817701b58"

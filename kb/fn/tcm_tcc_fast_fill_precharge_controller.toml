@@ -1,0 +1,16 @@
+summary = """
+Called by 00038898 (sets 003fbb46 = 6). Tracks unlocked dwell 003fb89c; on \
+unlock-to-apply entry (003fb3ef b0 == 1), commands pre-charge pressure \
+M+0x1EE0 (0 stock) for M+0x1EDE (0 ticks stock."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000383c0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000383c0"

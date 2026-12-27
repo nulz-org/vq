@@ -1,0 +1,20 @@
+summary = """
+Shared shift/TCC kiss-point adaptation flags: b0=fill-time updated \
+(000337f0), b1=fill timer armed (00034e00), b2=TCC kiss-point active, \
+b3=kiss-point abort/done, b4=low initial slip, b5=kiss timer running, \
+b6=load disturbance."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb45b"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033390"

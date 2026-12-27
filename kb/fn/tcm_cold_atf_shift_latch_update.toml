@@ -1,0 +1,16 @@
+summary = """
+Called by 00043694 every 50 ms: latches extreme-cold ATF shift flag \
+003fb3db.b4 = 1 on shift start (prev 003fbaf3 == 0 -> 003fbb02 != 0) when \
+atf_temp_1 003fbaae <= M+0x08ac (35 = -20 degC), clearing when shift ends."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00043e6c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00043e6c"

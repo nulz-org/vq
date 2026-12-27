@@ -1,0 +1,15 @@
+summary = """
+Nissan TX pipeline + Bus-Off check + 0x174/0x176 4-bit alive counter \
+increment."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00022bb4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00022bb4"

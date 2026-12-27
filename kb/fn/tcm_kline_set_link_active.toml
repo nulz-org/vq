@@ -1,0 +1,13 @@
+summary = "Set K-Line link active state byte DAT_003F9856."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00001e90"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00001e90"

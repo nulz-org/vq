@@ -1,0 +1,16 @@
+summary = """
+Sensor diag flags (003FB4F0 b0=P0705 range fail; 003FB4F2 b2=ATF1 fail, \
+b3=ATF2 fail, b5=out-speed dropout, b6=meter-speed dropout)"""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb4f0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00059400"

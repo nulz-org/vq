@@ -1,0 +1,13 @@
+summary = "Validates Twup timing on first wakeup byte and buffers wakeup frame."
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00016708"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00016708"

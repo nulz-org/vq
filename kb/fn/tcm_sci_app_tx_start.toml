@@ -1,0 +1,15 @@
+summary = """
+Starts interrupt-driven QSMCM SCI frame transmission inside critical section \
+(0x0150b8/0x0150f8)."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00014f14"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00014f14"

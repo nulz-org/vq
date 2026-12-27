@@ -1,0 +1,15 @@
+summary = """
+ASC 1D i16->u8 linear interpolator used by 19-point Q10 Sigmoid LUT \
+0x05F2F4."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005eaa0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0005eaa0"

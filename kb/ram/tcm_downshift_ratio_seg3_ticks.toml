@@ -1,0 +1,18 @@
+summary = """
+Segment 3 tick duration for downshift target gear-ratio trajectory (loaded \
+by 0002ad74, read by 0002aef4)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "ticks"
+scale = "20 ms/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb714"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002ae68"

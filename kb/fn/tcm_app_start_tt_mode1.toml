@@ -1,0 +1,13 @@
+summary = "Starts Mode 1 Time Table at TBLr + 400 ticks (+200 us) via 0x00012C6C."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00016fc0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00016fc0"

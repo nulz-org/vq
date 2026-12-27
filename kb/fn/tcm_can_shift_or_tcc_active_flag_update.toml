@@ -1,0 +1,16 @@
+summary = """
+Called by 0002db08: sets ECM coordination flag 003fb467.bit7 = 1 whenever a \
+shift is active (shift_direction_state != 0) or TCC FSM (003fbb44) is in \
+flex-slip/transition states 6 or 7, else clears it to 0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002cb00"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002cb00"

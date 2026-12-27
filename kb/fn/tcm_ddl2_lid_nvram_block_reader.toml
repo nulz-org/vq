@@ -1,0 +1,13 @@
+summary = "Reads NVRAM/RAM block lists for LIDs 0x21 0x31..0x38."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002527c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002527c"

@@ -1,0 +1,23 @@
+summary = """
+Cold-ATF engine/turbine torque scaling multiplier curve (up to 1.70x at -40 \
+degC in Q8)."""
+note = """
+Region COBB0202, dtype q4_u16_curve, size 38 B. Stock: 435 (1.70x) cold -> \
+282 (1.10x) -> 256 (1.00x) warm."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 38
+rows = 1
+storage = "uint8"
+unit = "ratio"
+scale = "x: ATF*256; y: raw/256"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005777e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005777e"
+value = "000001b300000f0001b300f51900011a"

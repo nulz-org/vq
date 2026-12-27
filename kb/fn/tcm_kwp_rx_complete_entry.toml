@@ -1,0 +1,15 @@
+summary = """
+Unpacks RX frame into 0x003FC1C0 context (max_len=0x3F) and calls \
+FUN_00013904."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00013c30"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013c30"

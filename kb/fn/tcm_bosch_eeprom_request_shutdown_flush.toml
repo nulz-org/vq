@@ -1,0 +1,13 @@
+summary = "Schedules full EEPROM flush during IG-OFF after-run."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001ad44"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001ad44"

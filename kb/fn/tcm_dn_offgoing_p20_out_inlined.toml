@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler copy (0 callers; inlined verbatim into \
+0003d3f4). Snapshots downshift offgoing #1/#2 outputs 003fb782/003fb784 -> \
+003fb866/003fb86c on phase 0x20 entry."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003cc1c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003cc1c"

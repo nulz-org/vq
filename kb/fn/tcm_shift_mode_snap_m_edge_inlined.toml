@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line copy of helper inlined into 00043694: snapshots \
+003fbf09 from steady mode 003fbb98 when not shifting (003fbb02==0), or from \
+active shift_mode 003fbad5 when target gear changes (003fbb3d != 003fbafe)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00043068"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00043068"

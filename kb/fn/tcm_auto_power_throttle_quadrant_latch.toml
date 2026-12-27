@@ -1,0 +1,17 @@
+summary = """
+Updates Auto-Power pedal-rate freeze latch 003fb3d3.b0 and hold timer \
+003fbad7 against ROM 0x0536bb..0536bd (all 0xFF/0x00 -> disabled in stock \
+JK04C), and computes throttle quadrant 003fbaa6 = accele_posi >> 6 (0..3) \
+used by 000409cc."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00040940"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00040940"

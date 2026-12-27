@@ -1,0 +1,18 @@
+summary = """
+VEHICLE SPEED; Snapshot packed from 0x003FBAB1 via raw in FUN_000257bc; 1 \
+km/h/LSB."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+unit = "km/h"
+scale = "1 km/h/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa6d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025a84"

@@ -1,0 +1,18 @@
+summary = """
+LCB launch/engine-braking control flags written by \
+00045814/00045ac4/00045cc4/00045d38; bit 1 == 0 permits 0003c0cc to turn LCB \
+OFF at 0 km/h and 0 pedal in 1-range."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb53f"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000303cc"

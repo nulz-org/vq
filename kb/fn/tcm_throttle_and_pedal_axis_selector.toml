@@ -1,0 +1,15 @@
+summary = """
+Updates throttle history (003fba9b..9f), selects schedule load axis 003fbb1d \
+(003fba80 vs 003fbdb2) and TCC load axis 003fbace."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004b028"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004b028"

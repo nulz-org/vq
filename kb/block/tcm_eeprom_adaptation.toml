@@ -1,0 +1,12 @@
+title = "TCM EEPROM and clutch adaptation"
+stage = "platform/stage"
+summary = """
+41-block QSPI EEPROM NVRAM manager, checksummed persistence on IG-OFF \
+after-run, self-learning clutch fill-time and pressure trims, and solenoid \
+calibration offsets."""
+specs = [
+    "defs/analysis/tcm/JK04C.architecture.md",
+    "defs/analysis/tcm/JK04C.calibrations.md",
+]
+home = "jk04c"
+order = 104

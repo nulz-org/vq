@@ -1,0 +1,16 @@
+summary = """
+Async busy-repeat TX-completion wait state (table 0x014068): once \
+DAT_003fc208 != 0 (NRC 0x21 TX complete), transitions DAT_003fc1e8 to \
+0x013b80 to watch for repeated tester requests."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00013b68"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013b68"

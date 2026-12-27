@@ -1,0 +1,15 @@
+summary = """
+Temporary transport TX/RX hook during Fast-Init before full KWP link \
+activation."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00001d14"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00001d14"

@@ -1,0 +1,13 @@
+summary = "50 ms task runtime profiler start (0x003F98EC -> 0x003FA268)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001966c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001966c"

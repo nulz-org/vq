@@ -1,0 +1,17 @@
+summary = """
+Formats and transmits 3-byte KWP2000 NRC 0x10 (generalReject) frame [0x7F, \
+DAT_003fc1f1, 0x10] for a preempting tester request SID, arming 8-byte RX \
+buffer 0x003fc1d8 with normal P2_max; called by kwp_multi_response_tx \
+(0x013db4)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001375c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001375c"

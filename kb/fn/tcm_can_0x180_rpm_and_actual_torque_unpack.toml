@@ -1,0 +1,15 @@
+summary = """
+Unpacks CAN 0x180 RPM (raw/25 -> 003fa5d8[3..4]) and 12-bit actual engine \
+torque (word*5 - 4000 = 0.1 Nm/LSB -> 003fa5d8[5..6])."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000230fc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000230fc"

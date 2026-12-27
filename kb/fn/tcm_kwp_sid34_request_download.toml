@@ -1,0 +1,15 @@
+summary = """
+KWP2000 SID 0x34 RequestDownload: checks security (mask 6), range \
+[0x010000..0x06FFFF], fmt 0..3; replies 74 FF."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000028c4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000028c4"

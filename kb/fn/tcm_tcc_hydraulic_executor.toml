@@ -1,0 +1,15 @@
+summary = """
+Executes 8-state TCC hydraulic control -> 003fb8a0 -> 003fb9da = (003fb8a0 * \
+100) >> 8."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00038898"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00038898"

@@ -1,0 +1,16 @@
+summary = """
+Clamps candidate TCC kiss-point offset 003fb9ba to [M+0x216c (-2560), \
+M+0x216e (+2560)] and commits it to NVM-backed 003fc014 \
+(adapt_tcc_kiss_point_offset)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003490c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003490c"

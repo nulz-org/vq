@@ -1,0 +1,17 @@
+summary = """
+Offgoing clutch torque coupling Q10 gain loaded by 0x000288e4 (upshift \
+M+0x1c7e) or 0x00028930 (downshift M+0x1ca6) for 0x00028974/0x000289bc."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+scale = "1/1024 (Q10)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb7f0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028910"

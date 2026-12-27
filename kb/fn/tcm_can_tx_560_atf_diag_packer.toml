@@ -1,0 +1,13 @@
+summary = "Nissan TX 0x560 packer (ATF temp + diag/CALID/CVN mux)"
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000229a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000229a4"

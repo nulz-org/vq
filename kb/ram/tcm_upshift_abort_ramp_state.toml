@@ -1,0 +1,18 @@
+summary = """
+Upshift abort ramp state written by 000444c4 and cleared by 0004260c; state \
+2 triggers shift re-init in 000427cc, nonzero freezes 003fbb19 in 00043ec8."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "0=idle,1=ramping,2=reinit"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb2d"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00042300"

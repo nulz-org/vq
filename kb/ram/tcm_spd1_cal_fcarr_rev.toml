@@ -1,0 +1,16 @@
+summary = """
+SpeedSensor[1] (F CARR GR REV) cal: min=10, max=10000, timeout=100000, \
+scale=1000000."""
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f98a8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000023c0"

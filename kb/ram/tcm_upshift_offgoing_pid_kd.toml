@@ -1,0 +1,19 @@
+summary = """
+Output-speed-scaled derivative gain Kd computed by 0004c204 from \
+ROM[0x05370a] and passed to velocity_form_pid_core (00028bec) in 0004c2c0 (0 \
+in stock)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = true
+unit = "gain"
+scale = "Q10 torque/ratio gain"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb6f8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004c2ac"

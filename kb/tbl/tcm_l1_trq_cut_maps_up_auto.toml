@@ -1,0 +1,19 @@
+summary = "L1 pointer array [14] for UP_AUTO 2D torque-cut maps (M+0x25CC)."
+note = """
+Region DAC14933, dtype ptr[14], size 56 B. Stock: 14 pointers (slots 0..3 \
+active)."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 14
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "0006a744"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0006a744"
+value = "00067be800067c9c00067d5000067e04"

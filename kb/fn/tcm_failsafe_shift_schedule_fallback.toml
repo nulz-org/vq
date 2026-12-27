@@ -1,0 +1,15 @@
+summary = """
+Failsafe gear-lock overrides: dual speed-sensor or severe fault locks 4th \
+gear; single sensor fault inhibits 5th gear."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00039c04"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00039c04"

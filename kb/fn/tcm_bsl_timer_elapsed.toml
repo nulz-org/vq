@@ -1,0 +1,13 @@
+summary = "Check if (TBLr - DAT_003FDB18) > param_1 for BSL byte/frame timeouts."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000071e4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000071e4"

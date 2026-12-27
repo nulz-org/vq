@@ -1,0 +1,15 @@
+summary = """
+Apply downhill/OD-cut override 003fbade (1->4th 0x85, 2->3rd 0x81) to \
+effective range 003fbafc."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00038a6c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00038a6c"

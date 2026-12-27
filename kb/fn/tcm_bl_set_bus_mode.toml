@@ -1,0 +1,15 @@
+summary = """
+Set bus/execution mode byte DAT_003F9854 (0=normal flash mode, 1=SRAM erase \
+mode)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000bb80"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000bb80"

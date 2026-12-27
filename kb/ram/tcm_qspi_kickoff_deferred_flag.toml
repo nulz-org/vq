@@ -1,0 +1,18 @@
+summary = """
+Deferred QSPI scheduler kickoff flag set when a kickoff collides with active \
+task/ISR locks (003f988c/003f988d) and drained on exit of \
+00017ac4/00017b0c/00017ba4."""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+scale = "0=none, 1=deferred kickoff pending"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f988e"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017ae4"

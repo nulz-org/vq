@@ -1,0 +1,16 @@
+summary = "SHIFT PATTERN; Active shift map / pattern index; raw enum."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "0..13 / 0xFF"
+scale = "raw enum"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb03"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025a78"

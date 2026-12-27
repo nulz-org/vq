@@ -1,0 +1,16 @@
+summary = """
+100 ms tick countdown (20 = 2.0 s) for PCB over-temperature confirmation in \
+0x00019418."""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f98d0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000335c"

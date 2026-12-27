@@ -1,0 +1,17 @@
+summary = """
+Shift curve pointer slot B initialized by 00032c74 and written solely by \
+uncalled 00042ddc (unread in stock)."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 32
+signed = false
+unit = "ptr"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbcbc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032f20"

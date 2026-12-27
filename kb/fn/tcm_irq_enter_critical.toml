@@ -1,0 +1,15 @@
+summary = """
+Nestable critical section entry: saves MSR[EE] on depth 0 and disables \
+external interrupts."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000ca0c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000ca0c"

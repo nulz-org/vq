@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler copy (0 callers; inlined verbatim into \
+0003d3f4). Computes upshift offgoing phase-0x40 exhaust step 003fb6e4 = \
+(003fb7e0 == 0) ? 0 : 003fb758 / 003fb7e0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003caf4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003caf4"

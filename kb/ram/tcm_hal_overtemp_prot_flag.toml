@@ -1,0 +1,14 @@
+summary = "TCM PCB over-temperature protection flag (-> SPI 0x003FA0EE bit 7)"
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa183"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000188ec"

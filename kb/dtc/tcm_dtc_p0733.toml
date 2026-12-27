@@ -1,0 +1,25 @@
+title = "TCM 3GR INCORRECT RATIO (P0733)"
+summary = """
+TCM P0733 (3GR INCORRECT RATIO): status=active, 2-trip (nibble shift \
+register 003FBB99[2]). Gate: OBD MIL active (0x054612=0xDF). CAN 0x560 MIL \
+mux 0x43 (0x003FB50F bit 5)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P0733"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051de4"
+index = 36
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051de4"
+value = "0733"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d8c"
+value = "84000001"

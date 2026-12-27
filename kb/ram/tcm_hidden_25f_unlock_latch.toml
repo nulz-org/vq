@@ -1,0 +1,17 @@
+summary = """
+Unlocked (=1) by R->N->R->N->R->N within 500 ticks in 00021334; enables CAN \
+0x25E/0x25F live hydraulic broadcast."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+unit = "bool"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa682"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021414"

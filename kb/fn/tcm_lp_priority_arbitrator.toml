@@ -1,0 +1,15 @@
+summary = """
+Selects final target line pressure 003fb9dc across 9 priority levels and \
+records active mode in 003fb448."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003eae4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003eae4"

@@ -1,0 +1,18 @@
+summary = """
+Pending extended P2*_max mode flag written by 0x015778 and consumed by \
+0x01578c bit 0x10 to swap DAT_003fc214 between normal P2_max (backed up in \
+DAT_003fc31c) and P3_max (DAT_003fc21c)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "bool (0=normal P2_max, 1=extended P2*_max)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc304"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015778"

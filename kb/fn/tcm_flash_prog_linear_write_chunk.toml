@@ -1,0 +1,15 @@
+summary = """
+Accumulate incoming data into 64-byte page buffer DAT_003FA200 and program \
+full 64-byte pages via 0x003FBBC0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00005df4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00005df4"

@@ -1,0 +1,19 @@
+summary = """
+Maximum engine RPM (2800 RPM) above which shifting into Reverse is inhibited \
+(forces N in 0004737c -> 00047218)."""
+note = "Region COBB0202, dtype u16, size 2 B. Stock: 2800 RPM."
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 16
+count = 1
+storage = "uint16"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054f6c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054f6c"
+value = "0af0"

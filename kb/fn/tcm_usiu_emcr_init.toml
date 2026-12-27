@@ -1,0 +1,13 @@
+summary = "Sets USIU EMCR (0x002FC03C) |= 0x02000000."
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001d194"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001d194"

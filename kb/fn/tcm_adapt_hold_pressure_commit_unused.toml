@@ -1,0 +1,16 @@
+summary = """
+Truly uncalled dead helper (0 callers) for disabled shift hold-pressure \
+adaptation (000340a4): writes candidate 003fb9a2 to NVM-backed \
+003fc004[shift_pattern] when 003fb457.bit0 == 0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00033ff0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033ff0"

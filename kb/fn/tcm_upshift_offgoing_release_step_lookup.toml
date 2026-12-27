@@ -1,0 +1,16 @@
+summary = """
+Selects the 3-level upshift offgoing release-step TPT array (M+0x24b8 AWD -> \
+0x065f7c, M+0x24f0 normal -> 0x065f7c, M+0x24f8 sport/manual predictive-cut \
+enabled -> 0x065f9c."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004c3e0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004c3e0"

@@ -1,0 +1,13 @@
+summary = "Add DAT_003FA2E4 in-place to non-zero pointer at *param_1."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000a0ec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000a0ec"

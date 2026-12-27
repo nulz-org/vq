@@ -1,0 +1,13 @@
+summary = "Clear CMFMCR[SIE] (0x08000000) on selected CMF array(s)."
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000db40"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000db40"

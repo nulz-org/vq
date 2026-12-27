@@ -1,0 +1,16 @@
+summary = """
+Arms an SCI channel timeout (*(rt+0x24)=param_2 in 2 MHz TBL ticks), \
+optionally resets the reference timestamp (*(rt+0x28)=TBLr when param_3!=0), \
+clears *(rt+0x24) to 0 if already elapsed."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000168a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000168a4"

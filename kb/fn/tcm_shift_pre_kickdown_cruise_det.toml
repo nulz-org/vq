@@ -1,0 +1,15 @@
+summary = """
+Pre-kickdown cruise window detector (4th/5th gear, pedal <= 0x20, vss 45..54 \
+km/h -> loads 003fbb3a=5)"""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000433b4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000433b4"

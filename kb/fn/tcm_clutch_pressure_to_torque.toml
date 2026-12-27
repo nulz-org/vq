@@ -1,0 +1,17 @@
+summary = """
+Inverse clutch model converting commanded pressure (0.1 kPa/LSB) and clutch \
+role code via 00028c3c to clutch torque capacity ((P - spring - offset) * \
+gain / 1000, 0.1 Nm/LSB), clamped to [ROM 0x0536fa=0 .. 0x0536fc=10000 \
+(1000.0 Nm)]."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00028e74"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028e74"

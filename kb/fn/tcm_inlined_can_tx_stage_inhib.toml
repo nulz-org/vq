@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line helper (inlined by compiler into 0x00027848) masking \
+lower 4 bits of 0x003fba8d (inhibitor_sw_debounced) into 0x003fbd8e for \
+Bosch calibration CAN frame 0x25D byte 0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00027620"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00027620"

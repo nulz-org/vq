@@ -1,0 +1,13 @@
+summary = "Post-commit shift curve pointer sanitization."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003a4e8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003a4e8"

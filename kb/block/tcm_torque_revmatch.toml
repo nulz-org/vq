@@ -1,0 +1,12 @@
+title = "TCM torque reduction and SynchroRev"
+stage = "arbitration/stage"
+summary = """
+Hydrodynamic turbine torque estimation, upshift/downshift ECM spark-retard \
+torque cut (CAN 0x177, Auto vs Manual tables), and downshift SynchroRev \
+throttle-blip request arbitration (CAN 0x174, 2.0 Nm/LSB)."""
+specs = [
+    "defs/analysis/tcm/JK04C.calibrations.md",
+    "defs/analysis/tcm/JK04C.protocols.md",
+]
+home = "jk04c"
+order = 112

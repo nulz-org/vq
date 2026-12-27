@@ -1,0 +1,15 @@
+summary = """
+Emit final positive/negative response once async service finishes and any \
+NRC 0x78 TX is complete."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000050c8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000050c8"

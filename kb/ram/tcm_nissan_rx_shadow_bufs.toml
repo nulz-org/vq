@@ -1,0 +1,16 @@
+summary = """
+Failsafe-protected Nissan RX shadows (0x2DE, 0x1F9, 0x180, 0x160, 0x182, \
+0x280, 0x245, 0x354, 0x2A0, 0x35D, 0x1A5, 0x551)"""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa538"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021ff4"

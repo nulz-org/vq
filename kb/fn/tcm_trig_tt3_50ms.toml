@@ -1,0 +1,13 @@
+summary = "TT3 trigger (50 ms, phase 8 ms): activates TT3_T50ms (0x00010DD0)"
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000173c0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000173c0"

@@ -1,0 +1,16 @@
+summary = """
+CAN 0x560 Byte 1: OBD-II mux tag (0x10..0x15 CALID, 0x16..0x17 CVN, \
+0x40..0x43 MIL bytes)"""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa4be"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000229c8"

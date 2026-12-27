@@ -1,0 +1,17 @@
+summary = """
+Looks up pre-shift cold-ATF delay ticks 003fb77e from \
+M+0x24C8[shift_pattern] (0x065E64: 50 ticks = 500 ms below -20 degC on \
+1->2/2->3/3->4, 0 warm; bypassed to 0 if 003fbb32 == 2) vs atf_temp_1 \
+(003fbaae)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000485a0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000485a0"

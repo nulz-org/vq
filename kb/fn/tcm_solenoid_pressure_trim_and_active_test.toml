@@ -1,0 +1,15 @@
+summary = """
+Trims all 6 solenoid pressure targets (003fb9da..e4) with EEPROM offsets \
+(003fbf18..3b) or overrides from CONSULT Active Test (003fbbda.bit4)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_solenoid_pwm/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003f35c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003f35c"

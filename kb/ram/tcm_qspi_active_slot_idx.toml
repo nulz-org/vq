@@ -1,0 +1,14 @@
+summary = "Currently executing QSPI slot index (0..7) and saved preempted index."
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9b98"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000089c"

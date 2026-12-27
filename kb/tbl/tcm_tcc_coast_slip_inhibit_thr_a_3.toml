@@ -1,0 +1,22 @@
+summary = """
+Signed negative slip thresholds (-150, -150, -150 RPM) triggering coast-slip \
+fast-unlock inhibit during states 1/4 in 00036344."""
+note = """
+Region COBB0202, dtype s16_array, size 6 B. Stock: [-150, -150, -150] RPM."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 3
+rows = 1
+storage = "int16"
+unit = "RPM"
+scale = "1 RPM/LSB (s16[3])"
+
+[[symbol]]
+layout = "jk04c"
+address = "00056f62"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056f62"
+value = "ff6aff6aff6a"

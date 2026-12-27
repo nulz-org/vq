@@ -1,0 +1,19 @@
+summary = """
+Maximum ATF temperature below which standstill cold-ATF 4->5 overdrive hold \
+timer arms."""
+note = "Region COBB0202, dtype u8, size 1 B. Stock: 0 degC (raw 55)."
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "000557dc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000557dc"
+value = "37"

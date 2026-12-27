@@ -1,0 +1,38 @@
+title = "TCM SID 0x22 DID 0x1301 (RANGE SW 3M)"
+summary = """
+TCM SID 0x22 DID 0x1301 (RANGE SW 3M, RANGE SW 4, RANGE SW 3, RANGE SW 2, \
+1B_bitfield_plus_mask, 2 B). Snapshot RAM 0x003FA77D, core RAM 0x003FBA88. \
+Formula: {\"bit4 (0x10 / b3)\": \"RANGE SW 3M (DAT_003fba88 bit 4)\", \"bit3 \
+(0x08 / b4)\": \"RANGE SW 4 (DAT_003fba88 bit 3)\", \"bit2 (0x04 / b5)\": \
+\"RANGE SW 3 (DAT_003fba88 bit 2)\", \"bit1 (0x02 / b6)\": \"RANGE SW 2 \
+(DAT_003fba88 bit 1)\", \"bit0 (0x01 / b7)\": \"RANGE SW 1 (DAT_003fba88 bit \
+0)\"}. Note: MATCH (EV 107 & EV 512)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1301
+width = 2
+
+[[symbol]]
+layout = "jk04c"
+address = "00052ad4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052ad4"
+value = "003fba8d011f000001000000"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:00052ad4"
+value = "003fba8d"
+
+[[link]]
+type = "source"
+to = "tcm_inhibitor_sw_debounced/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:00052ad4"
+value = "003fba8d"

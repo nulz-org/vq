@@ -1,0 +1,21 @@
+summary = """
+Cube #3: Primary TCC Flex/Slip A 4D Pointer Cube [9 modes][5 ranges][5 \
+gears][2 on/off] (M+0x2610, DAT_003FBB4C==0)."""
+note = """
+Region DAC14933, dtype ptr_cube, size 1800 B. Stock: 450 pointers; active \
+Flex slices in modes {0, 2, 4, 8}; disabled in Manual/DS Sport."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 450
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "0006d714"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0006d714"
+value = "0006c47e0006c47e0006bf1a0006bf16"

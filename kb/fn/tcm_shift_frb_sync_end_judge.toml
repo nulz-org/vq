@@ -1,0 +1,16 @@
+summary = """
+Computes FR/B hold-sync window end tick 003fb778 = min(rec[+6] + rec[+8], \
+0xFFFF) from active 18-byte sync record 003fbd24[003fbaf5] (0 if 003fbb0b or \
+003fbb09 not in {1."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00048368"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00048368"

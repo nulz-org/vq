@@ -1,0 +1,15 @@
+summary = """
+Decode 3-byte KWP address via 16-entry upper-nibble page table at 0x00F68C \
+(identity 24-bit map)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000698"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000698"

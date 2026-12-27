@@ -1,0 +1,13 @@
+summary = "0x160 primary vs inverted redundant APP cross-check -> P1705 latch."
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002e5b0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002e5b0"

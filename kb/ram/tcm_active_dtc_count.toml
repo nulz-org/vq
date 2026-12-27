@@ -1,0 +1,15 @@
+summary = "Active DTC count; Populated by FUN_00025400; 0..39."
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "0..39"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fafe0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000254e4"

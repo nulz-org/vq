@@ -1,0 +1,15 @@
+summary = """
+Multi-block striped programming writer (dataFormat 0x01): buffers stripe \
+across blocks and calls SRAM 0x003FBE38 (0x00D6CC)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000060d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000060d8"

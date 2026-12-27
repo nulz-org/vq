@@ -1,0 +1,13 @@
+summary = "Returns F SUN GR REV (0x003FA1D0 <- TPU3_A Ch15)"
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_speed_sensors/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00020308"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020308"

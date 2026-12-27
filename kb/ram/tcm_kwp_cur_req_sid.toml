@@ -1,0 +1,18 @@
+summary = """
+Active KWP2000 request Service ID byte loaded from *DAT_003fc200 in 0x013c30 \
+and used when formatting positive (+0x40), negative (0x7F), NRC 0x78, and \
+NRC 0x21 responses."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "enum (KWP2000 SID)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc1cb"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001365c"

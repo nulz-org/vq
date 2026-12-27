@@ -1,0 +1,18 @@
+summary = """
+Copy B header byte 0 commit flag loaded in 00019ed8 case 5; evaluated by \
+0001a8c0 for bank selection and by 0001a4c4 to pick which bank to overwrite \
+first."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+scale = "0x00=invalid/writing, 0xFF=committed"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9e1a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001a4e8"

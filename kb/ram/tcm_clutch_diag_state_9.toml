@@ -1,0 +1,15 @@
+summary = "Clutch diag state 9; Packed into 0x1324; 2-bit enum -> 0x1324 bits 1..0."
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+scale = "2-bit enum -> 0x1324 bits 1..0"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbf9"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025cbc"

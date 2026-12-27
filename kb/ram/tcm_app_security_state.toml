@@ -1,0 +1,17 @@
+summary = """
+Nissan application security state machine; 0=locked, 1=seed_sent, \
+2=unlocked, 3=34_80, 4=34_81_82."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "0=locked, 1=seed_sent, 2=unlocked, 3=34_80, 4=34_81_82"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb035"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00024ff4"

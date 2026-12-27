@@ -1,0 +1,19 @@
+summary = """
+Shift timer counting ticks after cold-ATF start delay 003fb407.bit2 == 1 \
+(incremented by 00048208); drives FR/B and LC/B sync windows in \
+00048208..000484bc."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "ticks"
+scale = "10 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb81c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00042218"

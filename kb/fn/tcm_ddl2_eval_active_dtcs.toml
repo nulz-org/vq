@@ -1,0 +1,15 @@
+summary = """
+Evaluates all 39 DTC definitions (@0x051D9C / 0x052158) into \
+0x003FAFE0/0x003FAFE2."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00025400"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025400"

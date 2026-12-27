@@ -1,0 +1,25 @@
+title = "TCM TORQUE CONVERTER (P0740)"
+summary = """
+TCM P0740 (TORQUE CONVERTER): status=active, 1-trip. Gate: OBD MIL gated by \
+0x0545E7 bits 5 & 4 (stock 0xFA -> both ENABLED). CAN 0x560 MIL mux 0x42 \
+(0x003FB503 bit 4)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P0740"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051db8"
+index = 14
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051db8"
+value = "0740"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d34"
+value = "0004f3c4"

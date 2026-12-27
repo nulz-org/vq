@@ -1,0 +1,14 @@
+summary = """
+Install default bootloader memory permission table 0x00F6CC (5 intervals)."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00003ba4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00003ba4"

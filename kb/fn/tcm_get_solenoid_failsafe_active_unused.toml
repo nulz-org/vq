@@ -1,0 +1,15 @@
+summary = """
+Uncalled 8-byte (2-instruction) getter returning aggregate solenoid failsafe \
+status byte 003fbb8c (no direct callers or pointer references in ROM)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00030ec0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00030ec0"

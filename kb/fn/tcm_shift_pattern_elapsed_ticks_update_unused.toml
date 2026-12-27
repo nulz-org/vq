@@ -1,0 +1,17 @@
+summary = """
+Uncalled out-of-line copy (inlined verbatim at top of 0002db08) that \
+increments 8-bit shift elapsed counter 003fbe05 while shift_direction_state \
+!= 0 and shift_pattern matches previous shadow 003fbd40, resetting to 0 \
+otherwise."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002d274"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002d274"

@@ -1,0 +1,17 @@
+title = "MPC555 USIU SCCR"
+summary = """
+System Clock Control Register (0x4221D300: TBS=1 -> TB=f_sys/16=2 MHz; \
+DFNH=0 -> div 1; COM/EBDF configured)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "002fc280"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006aa0"

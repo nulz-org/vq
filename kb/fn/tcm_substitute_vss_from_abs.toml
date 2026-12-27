@@ -1,0 +1,15 @@
+summary = """
+Compute vehicle speed 003fbab1 (km/h) from output RPM 003fb5a0 * 3129 * 168 \
+/ 2^24 with CAN 0x280 fallback."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004c7d4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004c7d4"

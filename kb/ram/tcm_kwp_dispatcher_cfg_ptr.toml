@@ -1,0 +1,17 @@
+summary = """
+Initialized by FUN_0001d5b0 -> FUN_0001406c; Pointer to dispatcher config \
+0x0001454C."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 32
+signed = false
+scale = "Pointer to dispatcher config 0x0001454C"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc1f4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001406c"

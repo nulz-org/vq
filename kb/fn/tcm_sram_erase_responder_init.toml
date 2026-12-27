@@ -1,0 +1,15 @@
+summary = """
+Initialize SRAM K-Line erase-mode auto-responder (binds RX buffer and \
+TX-done callback 0x00F5A0)."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000ca8c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000ca8c"

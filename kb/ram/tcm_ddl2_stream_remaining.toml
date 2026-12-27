@@ -1,0 +1,16 @@
+summary = """
+Decremented in FUN_00026510; remaining response count (0xFF if continuous)"""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "remaining response count (0xFF if continuous)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb034"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025dbc"

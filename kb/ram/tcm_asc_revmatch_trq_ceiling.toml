@@ -1,0 +1,17 @@
+summary = """
+Speed-mapped blip ceiling for ASC/DS decel downshifts (from 0005eb4c: \
+35..255)"""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 8
+signed = false
+unit = "2.0 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc3ed"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002d894"

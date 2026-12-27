@@ -1,0 +1,16 @@
+summary = """
+Truly uncalled QSPI kickoff helper (zero callers or task-table pointers in \
+ROM); checks QSPI task/ISR lock flags (003f988c, 003f988d) and deferred flag \
+(003f988e)."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00017b54"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017b54"

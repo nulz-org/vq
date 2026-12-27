@@ -1,0 +1,18 @@
+summary = """
+INPUT TRQ L/P; Snapshot packed from 0x003FB5E4 via core >> 6 in \
+FUN_000257bc; 6.4 * raw Nm."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+unit = "Nm"
+scale = "6.4 * raw Nm"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa6c4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025a28"

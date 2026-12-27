@@ -1,0 +1,34 @@
+title = "TCM SID 0x22 DID 0x1129 (TRGT PRES TCC)"
+summary = """
+TCM SID 0x22 DID 0x1129 (TRGT PRES TCC, 1B_live, 1 B). Snapshot RAM \
+0x003FA6C5, core RAM 0x003FB9DA. Formula: DID: 10 * raw kPa; core s16: 0.1 \
+kPa/LSB."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1129
+width = 1
+
+[[symbol]]
+layout = "jk04c"
+address = "00052990"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052990"
+value = "003fb9da0a04000000051578"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:00052990"
+value = "003fb9da"
+
+[[link]]
+type = "source"
+to = "tcm_trgt_pres_tcc/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:00052990"
+value = "003fb9da"

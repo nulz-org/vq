@@ -1,0 +1,13 @@
+summary = "Detects P1710 ATF temp sensors 1 & 2 ADC < 0x35 while VSS >= 10 km/h."
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00030148"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00030148"

@@ -1,0 +1,15 @@
+summary = """
+Store relocation delta (+0x003EE76C) in DAT_003FA2E4, clear SRAM SCI ptr \
+cache (0xD284), relocate SRAM data table pointers (0xD0FC)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000a010"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000a010"

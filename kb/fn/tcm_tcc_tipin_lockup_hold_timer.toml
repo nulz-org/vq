@@ -1,0 +1,15 @@
+summary = """
+Holds TCC briefly after closed-throttle tip-in to prevent apply/release \
+hunt."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000360e8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000360e8"

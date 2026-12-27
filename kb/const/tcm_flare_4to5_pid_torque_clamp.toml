@@ -1,0 +1,19 @@
+summary = """
+Symmetric +/- clamp on 4->5 upshift offgoing flare PID correction (dormant \
+because Kp/Ki/Kd=0)."""
+note = "Region COBB0202, dtype s16, size 2 B. Stock: +/-730.0 Nm (raw 7300)."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+count = 1
+storage = "int16"
+
+[[symbol]]
+layout = "jk04c"
+address = "00053704"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00053704"
+value = "1c84"

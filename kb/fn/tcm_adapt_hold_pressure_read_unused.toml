@@ -1,0 +1,16 @@
+summary = """
+Truly uncalled dead getter (0 callers) returning signed 16-bit \
+003fc004[shift_pattern] (active timing loader 00034030 and uncalled 000340a4 \
+index 003fc004 directly)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00034018"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00034018"

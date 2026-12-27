@@ -1,0 +1,14 @@
+summary = "Pointer to active transport vtable (DAT_003F9AD4 for K-Line)."
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9974"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000022bc"

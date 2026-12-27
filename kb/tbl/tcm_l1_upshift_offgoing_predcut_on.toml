@@ -1,0 +1,19 @@
+summary = """
+L1 pointer array [4] for Manual PredCut-ON upshift offgoing release steps \
+(M+0x24F8)."""
+note = "Region DAC14933, dtype ptr[4], size 16 B. Stock: 4 ROM pointers."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 4
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "00065f9c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00065f9c"
+value = "00065a3000065a5800065a6000065a90"

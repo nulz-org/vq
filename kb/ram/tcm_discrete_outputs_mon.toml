@@ -1,0 +1,17 @@
+summary = """
+ON OFF SOL MON / START RLY MON; Discrete output feedback monitors; low byte \
+(0x3FB55F): bit1=START RLY MON, bit0=ON OFF SOL MON."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 32
+signed = false
+scale = "low byte (0x3FB55F): bit1=START RLY MON, bit0=ON OFF SOL MON"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb55c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025bec"

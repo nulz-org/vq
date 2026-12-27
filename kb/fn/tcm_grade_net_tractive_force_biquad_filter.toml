@@ -1,0 +1,17 @@
+summary = """
+Called by 00032250 (50 ms grade OD-cut): differentiates wheel drive force \
+minus road-load drag (003fb698 - 003fb69a -> 003fb690) and applies a \
+unity-gain 2nd-order Butterworth IIR biquad low-pass filter (fc ~= 0.40 Hz \
+at 20 Hz."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00032004"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032004"

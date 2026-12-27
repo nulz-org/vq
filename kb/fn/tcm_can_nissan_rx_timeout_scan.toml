@@ -1,0 +1,13 @@
+summary = "Nissan RX timeout table scanner (0x04F18C, 12 frames x 200 ms)"
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00021d58"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021d58"

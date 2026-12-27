@@ -1,0 +1,15 @@
+title = "MPC555 TPU3_A TPU3_A_CPR0"
+summary = "Channel Priority Register 0 (Ch 15..8)"
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "0030401c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00008aa8"

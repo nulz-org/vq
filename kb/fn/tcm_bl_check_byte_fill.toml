@@ -1,0 +1,15 @@
+summary = """
+Verify param_3 bytes starting at param_1 all equal param_2 (used for 64-byte \
+0x00 and 0xFF CBBB validity patterns)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000a20c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000a20c"

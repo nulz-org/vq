@@ -1,0 +1,15 @@
+summary = """
+Secondary TCC hydraulic lock-up verification monitor using \
+ROM[0x0545d0..d7]."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003aaf4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003aaf4"

@@ -1,0 +1,15 @@
+summary = """
+Hot ATF Manual-mode detector (+0x66=180 -> >125 C enter, +0x65=175 -> <=120 \
+C exit -> Mode 7)"""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00040428"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00040428"

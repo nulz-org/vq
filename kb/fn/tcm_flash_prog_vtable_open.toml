@@ -1,0 +1,15 @@
+summary = """
+Select programming mode vtable at 0x00F498 by dataFormatIdentifier (0..3) \
+and invoke open handler."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000655c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000655c"

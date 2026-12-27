@@ -1,0 +1,19 @@
+title = "TCM CAN transmit"
+direction = "output"
+block = "tcm_can_bus/block"
+peripheral = "MPC555 TouCAN A/B transmit mailboxes"
+summary = """
+Transmits 10 enabled CAN mailboxes (CAL:0x060314 = 0x000003FF) including 10 \
+ms ECM torque/revmatch requests (0x174, 0x176, 0x177), selector/lamp frame \
+(0x421), ATF/MIL/CALID mux frame (0x560), and engineering telemetry \
+(0x251..0x25F)."""
+registers = ["mpc555_toucan_a_canctrl0/reg", "mpc555_toucan_b_canctrl0/reg"]
+functions = [
+    "tcm_can_nissan_tx_pipeline/fn",
+    "tcm_can_nissan_tx_scheduler/fn",
+    "tcm_can_tx_engineering_telemetry_and_unlock/fn",
+]
+specs = ["defs/analysis/tcm/JK04C.protocols.md"]
+home = "jk04c"
+layouts = ["jk04c"]
+order = 102

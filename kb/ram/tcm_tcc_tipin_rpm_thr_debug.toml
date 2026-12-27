@@ -1,0 +1,18 @@
+summary = """
+Active row turbine RPM ceiling M+0x1fde[row] cached by 00035ce8 for \
+instrumentation/debug (0 readers)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 16
+signed = false
+unit = "rpm"
+scale = "1 rpm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb8f8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00035d8c"

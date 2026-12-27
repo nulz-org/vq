@@ -1,0 +1,18 @@
+summary = """
+Bosch calibration CAN 0x25D byte 0: bits [3:0] staged from 0x003fba8d[3:0] \
+in 0x00027848 (inlined 0x00027620); 0x00021334 merges variant bits [6:4] and \
+NVRAM reset ACK bit 7."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+scale = "bitfield"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbd8e"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021598"

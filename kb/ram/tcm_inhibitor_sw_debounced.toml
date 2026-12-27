@@ -1,0 +1,15 @@
+summary = """
+Debounced discrete inhibitor switches (~003fba8d & 0x0F indexes 0x0546ef)"""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fba8d"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00027620"

@@ -1,0 +1,15 @@
+summary = """
+Detects P0720 (AT output speed) and P1721 (meter/ABS speed) with mutual \
+self-heal."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002e264"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002e264"

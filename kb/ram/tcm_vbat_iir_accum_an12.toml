@@ -1,0 +1,14 @@
+summary = "5-tap IIR accumulator for QADC64_A AN12 VBAT."
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9890"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00003914"

@@ -1,0 +1,18 @@
+summary = """
+Hold timer in 00040940 freezing 003fbaa6 after rapid tip-in (loaded from \
+ROM[0x0536bd]=0 -> inactive in stock)."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "50 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbad7"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00040940"

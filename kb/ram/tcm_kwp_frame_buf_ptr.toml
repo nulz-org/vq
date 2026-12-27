@@ -1,0 +1,17 @@
+summary = """
+Pointer to the 69-byte (0x45) shared KWP2000 RX/TX frame buffer at \
+0x003f9c48, initialized by kwp_session_layer_init (0x013e98)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 32
+signed = false
+scale = "pointer (RAM 0x003f9c48)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc1d4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001382c"

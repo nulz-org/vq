@@ -1,0 +1,17 @@
+summary = """
+Truly uncalled dead function (zero callers and zero ROM pointers; superseded \
+by 0003c470 via M+0x2534). For upshifts shift_pattern < 4, scans \
+M+0x2538[shift_pattern] (0x06618C) vs vehicle_speed (003fbab1) and writes \
+003fb828."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004c064"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004c064"

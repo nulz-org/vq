@@ -1,0 +1,15 @@
+summary = """
+Monitors measured Q10 gear ratio against RE5R05A nominal ratios \
+(0x0537A6..0x0537B8)"""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002f7f0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002f7f0"

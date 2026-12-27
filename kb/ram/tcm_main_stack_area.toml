@@ -1,0 +1,16 @@
+summary = """
+Main ERCOSEK shared stack (1340 bytes: 0x003FFA00..0x003FFF3B, filled with \
+0x96A5A596 watermark; initial SP 0x003FFFC0)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003ffa00"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001dc78"

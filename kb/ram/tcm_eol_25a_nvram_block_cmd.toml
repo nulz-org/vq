@@ -1,0 +1,14 @@
+summary = "0x25A byte 0 NVRAM reset block selector."
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa4b2"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021108"

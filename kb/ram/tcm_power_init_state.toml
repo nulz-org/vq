@@ -1,0 +1,14 @@
+summary = "Power management init handshake (0->1->2 in 0x00019304)"
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f98cc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000032dc"

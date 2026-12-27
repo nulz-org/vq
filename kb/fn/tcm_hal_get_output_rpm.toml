@@ -1,0 +1,13 @@
+summary = "Returns OUTPUT REV (0x003FA1CC <- TPU3_B Ch7)"
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_speed_sensors/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00020310"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020310"

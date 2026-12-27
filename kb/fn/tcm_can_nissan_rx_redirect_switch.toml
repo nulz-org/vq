@@ -1,0 +1,15 @@
+summary = """
+Nissan-mode RX redirection switch (hardware 000209d0 vs translated \
+0x3FA5D0..617)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000221a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000221a4"

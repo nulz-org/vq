@@ -1,0 +1,33 @@
+title = "TCM SID 0x22 DID 0x1101 (VHCL/S SE-A/T)"
+summary = """
+TCM SID 0x22 DID 0x1101 (VHCL/S SE-A/T, 1B_live, 1 B). Snapshot RAM \
+0x003FA69D, core RAM 0x003FBAB0. Formula: 1 km/h/LSB."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1101
+width = 1
+
+[[symbol]]
+layout = "jk04c"
+address = "000527bc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000527bc"
+value = "003fbab00100000000000000"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:000527bc"
+value = "003fbab0"
+
+[[link]]
+type = "source"
+to = "tcm_vhcl_s_se_a_t/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:000527bc"
+value = "003fbab0"

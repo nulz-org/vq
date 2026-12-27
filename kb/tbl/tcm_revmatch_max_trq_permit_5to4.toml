@@ -1,0 +1,23 @@
+summary = """
+Downshift rev-match max turbine torque permit for 5->4 (disabled/stubbed in \
+stock)."""
+note = """
+Region DAC14933, dtype struct_array, size 8 B. Stock: Stubbed in stock; \
+populate to enable 5->4 rev-match."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 8
+rows = 1
+storage = "uint8"
+unit = "Nm"
+scale = "0.1 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "00069476"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00069476"
+value = "ff00800180018001"

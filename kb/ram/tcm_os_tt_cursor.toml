@@ -1,0 +1,14 @@
+summary = "Current pointer inside active ERCOSEK Time Table entry array."
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9858"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000179c"

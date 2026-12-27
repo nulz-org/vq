@@ -1,0 +1,16 @@
+summary = """
+Updates NVM BLK 0x10 TCC slip-episode duration histogram (003fc06c < 50 s, \
+003fc06a 50..99 s, 003fc068 100..199 s, 003fc066 >= 200 s per \
+ROM[0x0539ee..f0]=[50, 100, 200])."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00037240"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00037240"

@@ -1,0 +1,23 @@
+summary = """
+TCC closed-loop 3D asymmetric PI gain table indexed by ATF, turbine torque, \
+and turbine RPM (field order verified from 0x00037B70)."""
+note = """
+Region COBB0202, dtype struct_array, size 96 B. Stock: Kp_neg=20, \
+Kp_fine=70, Ki_neg=16, Ki_fine=6."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 96
+rows = 1
+storage = "uint8"
+unit = "raw"
+scale = "s16 (+4=Kp_neg,+6=Kp_fine,+8=Ki_neg,+10=Ki_fine)"
+
+[[symbol]]
+layout = "jk04c"
+address = "00057cbe"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00057cbe"
+value = "6b40000000140046001000066b40ffff"

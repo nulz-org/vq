@@ -1,0 +1,23 @@
+summary = """
+139 overflow leaf curves referenced by Macro-Region 1 TPT L2 nodes \
+(high-torque 400..700+ Nm & extra 3->4/4->5 breakpoints)."""
+note = """
+Region DAC14933, dtype struct_array, size 2300 B. Stock: 139 leaves spanning \
+0x066ADC..0x0673D7 (incl. FF slope 0x067372..BF & ramp div 0x0673C0..D7)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 2300
+rows = 1
+storage = "uint8"
+unit = "Nm"
+scale = "mixed 0.1 Nm/LSB & 20 ms/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "00066adc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00066adc"
+value = "2200fffe2800fffeff00fffe2200fffe"

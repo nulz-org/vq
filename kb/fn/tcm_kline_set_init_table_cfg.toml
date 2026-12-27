@@ -1,0 +1,16 @@
+summary = """
+Binds K-Line initialization protocol table 0x000151C4 (Fast Init 0x000162A4) \
+into 0x003FC33C and loads entry count (1 from 0x000151D4) into 0x003FC334 \
+for kline_transport_poll (0x00015970). Invoked via thunk 0x0001EF20."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001ef7c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001ef7c"

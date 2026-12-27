@@ -1,0 +1,16 @@
+summary = """
+Called by 00045168 when M+0x1e50 returns code 2 (ramp transition): runs \
+00045088 and returns 2 (stay in role-11 special ramp) only while base role \
+003fbe18 != 2, previous state bit 003fb53b.b3 == 1."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000450f8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000450f8"

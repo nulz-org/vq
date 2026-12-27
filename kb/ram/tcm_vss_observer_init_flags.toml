@@ -1,0 +1,18 @@
+summary = """
+Low-speed observer startup staging flags in 000328bc: b1=integrator \
+initialized (>= 2 km/h), b2=lead-output stage active (one tick after b1)."""
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb632"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003294c"

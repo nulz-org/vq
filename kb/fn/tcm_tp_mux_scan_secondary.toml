@@ -1,0 +1,15 @@
+summary = """
+Poll non-primary transport drivers during connection handshake for \
+higher-priority activation."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000002d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000002d8"

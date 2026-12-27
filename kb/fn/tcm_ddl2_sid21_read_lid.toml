@@ -1,0 +1,13 @@
+summary = "Nissan DDL2 SID 0x21 ReadDataByLocalIdentifier handler."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000267d4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000267d4"

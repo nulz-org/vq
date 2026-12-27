@@ -1,0 +1,15 @@
+summary = """
+Resets ISO 14230 Fast Init state machine kline_fast_init_state (003fc35c) to \
+0 (idle); called during K-Line transport startup by 0001ef24."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00016298"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00016298"

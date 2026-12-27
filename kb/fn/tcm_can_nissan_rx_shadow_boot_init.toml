@@ -1,0 +1,13 @@
+summary = "Boot startup Nissan RX shadow initializer (ROM 0x053486)"
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00021f20"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021f20"

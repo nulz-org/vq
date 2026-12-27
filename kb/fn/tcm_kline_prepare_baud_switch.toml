@@ -1,0 +1,14 @@
+summary = """
+Computes SCC1R0 divisor and validates tolerance for SID 0x10 baud switch."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000158f0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000158f0"

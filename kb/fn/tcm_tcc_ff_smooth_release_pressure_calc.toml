@@ -1,0 +1,17 @@
+summary = """
+Computes Smooth Release (state 7) initial pressure 003fb8a8 (and 003fb8ba) \
+via 0004de24 over *(M+0x255c) (0x058208, 10 normal curves) or *(M+0x2560) \
+(0x05832c, 5 shudder curves when 003fb3f3.bit6==1) vs 003fbace minus \
+0x8000."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00037604"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00037604"

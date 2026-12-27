@@ -1,0 +1,15 @@
+summary = """
+50 ms master diagnostic dispatcher invoking 21 fault detectors and \
+arbitrating DAT_003FB49C failsafe bits."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00031588"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00031588"

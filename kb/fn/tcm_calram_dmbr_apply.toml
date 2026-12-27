@@ -1,0 +1,15 @@
+summary = """
+Applies MPC555 USIU DMBR (0x002FC140) based on DAT_003fa23f and \
+DAT_003fa198."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001cefc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001cefc"

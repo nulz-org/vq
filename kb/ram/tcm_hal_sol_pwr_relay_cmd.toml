@@ -1,0 +1,16 @@
+summary = """
+Main solenoid power relay command (1 in TT2/TT3, 0 in TT4 -> SPI 0x003FA0ED \
+bit 1)"""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa180"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00018854"

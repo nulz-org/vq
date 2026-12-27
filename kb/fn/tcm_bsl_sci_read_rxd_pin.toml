@@ -1,0 +1,13 @@
+summary = "Read raw SCI1 RXD pin logic state (bit 1 of QSMCM PORTQS 0x305014)."
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000073d0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000073d0"

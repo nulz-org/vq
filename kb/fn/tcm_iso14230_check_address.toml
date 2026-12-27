@@ -1,0 +1,13 @@
+summary = "Dispatches address validation to FUN_00016bf4."
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000152c0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000152c0"

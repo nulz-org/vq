@@ -1,0 +1,13 @@
+summary = "Selector transition filter and range output commit."
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00047174"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00047174"

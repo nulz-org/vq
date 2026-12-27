@@ -1,0 +1,23 @@
+summary = """
+5 descriptors (G1..G5) referencing gearbox torque-loss maps \
+0x05EE86..0x05EF9E."""
+note = """
+Region COBB0202, dtype struct_array, size 80 B. Stock: 5 x 16 B descriptors \
+(7x5 maps)."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+cols = 80
+rows = 1
+storage = "uint8"
+unit = "raw"
+scale = "2D map descriptors"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005f0cc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005f0cc"
+value = "070500000005ee0c0005ee520005ee86"

@@ -1,0 +1,17 @@
+summary = """
+Failsafe gear override in 00032288: 4=4th (all 0 mA), 2=2nd (I/C=HLR/C=800 \
+mA), 5=5th (FR/B=D/C=800 mA)."""
+level = "code"
+home = "jk04c"
+block = "tcm_solenoid_pwm/block"
+width = 8
+signed = false
+unit = "enum"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa67d"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00026f5c"

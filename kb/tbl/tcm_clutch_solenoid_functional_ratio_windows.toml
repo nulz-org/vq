@@ -1,0 +1,21 @@
+summary = "Clutch solenoid functional-check Q10 gear-ratio diagnostic windows."
+note = """
+Region COBB0202, dtype u16[108], size 216 B. Stock: Q10 ratio check bounds \
+for functional solenoid diagnostics."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+cols = 108
+rows = 1
+storage = "uint16"
+unit = "ratio"
+scale = "raw / 1024"
+
+[[symbol]]
+layout = "jk04c"
+address = "000538b0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000538b0"
+value = "05d50679000000000000000000000000"

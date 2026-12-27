@@ -1,0 +1,23 @@
+summary = """
+Normal D 3D offgoing shift phase ratio thresholds (col 0) and phase \
+durations (cols 1..8)."""
+note = """
+Region COBB0202, dtype u16[56][9], size 1008 B. Stock: 56 rows x 9 cols; \
+governs offgoing release handoff timing in Normal D."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 9
+rows = 56
+storage = "uint16"
+unit = "ratio,ms"
+scale = "col0: Q10 ratio; cols1..8: 20 ms/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "000560bc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000560bc"
+value = "00000001000100010001000100010001"

@@ -1,0 +1,18 @@
+title = "TCM SID 0x22 FF DID 0x1409 (ATF TEMP 2)"
+summary = """
+TCM SID 0x22 freeze-frame DID 0x1409 (ATF TEMP 2): snapshot RAM 0x003FA6E5, \
+captured by 0x00025CD4 into NVRAM block 0x23."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1409
+width = 1
+
+[[symbol]]
+layout = "jk04c"
+address = "0005340c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005340c"
+value = "003fa6e5003fa6a801000001"

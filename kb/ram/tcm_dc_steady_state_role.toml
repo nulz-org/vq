@@ -1,0 +1,18 @@
+summary = """
+Steady-state Direct Clutch (D/C) role computed in 0004616c (inlined from \
+0004470c) from ROM 0x054850[next_gear] and consumed by 00044be8."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "role_code"
+scale = "1=ON, 2=OFF"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb04"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032e08"

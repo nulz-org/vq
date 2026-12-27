@@ -1,0 +1,18 @@
+summary = """
+Clamped 20 ms output shaft speed difference (003fb5a0 - 003fb5dc) computed \
+in 000331b4 for TCC shudder bandpass filter."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = true
+unit = "rpm/20ms"
+scale = "1 rpm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbab7"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000331dc"

@@ -1,0 +1,16 @@
+summary = """
+Called by 00031588 (50 ms) before latching certain failsafe limp-home bits \
+into 003fb49c: returns 1 immediately unless (param_1 & ROM[0x053836]=0x08) \
+!= 0 and engine_speed > ROM[0x053838](=3000 RPM)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00030cf0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00030cf0"

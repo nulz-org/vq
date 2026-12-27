@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler-inlined copy (0 callers; inlined in 00038690 \
+state 4->state 1): calls 000374e8 (adapt_tcc_initial_apply_applier) when \
+Drive Slip dwell flag 003fbddc == 1."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000375d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000375d8"

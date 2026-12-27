@@ -1,0 +1,17 @@
+summary = """
+Fast Init transport vtable slot-0 callback registered at 003fc284 by \
+000162a4; clears KWP transfer flags (003fc204, 003fc205, 003fc208), \
+validates RX-only invocation (param_2<=0, param_5==0, param_4>=5) in state \
+3."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00016638"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00016638"

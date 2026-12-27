@@ -1,0 +1,15 @@
+summary = """
+Add DAT_003FA2E4 to non-zero pointer located in the SRAM copy at (param_1 + \
+DAT_003FA2E4)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000a0c8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000a0c8"

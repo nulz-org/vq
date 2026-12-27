@@ -1,0 +1,15 @@
+summary = """
+Verify param_3 bytes at param_1 all equal param_2 (64-byte 0x00 / 0xFF \
+validity patterns for COBB & DAC)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00010114"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00010114"

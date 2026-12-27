@@ -1,0 +1,16 @@
+summary = """
+Single-instruction branch thunk (b 0x0004e49c -> 0x00023abc) invoked by \
+eeprom_boot_load_fsm (00019ed8 cases 7 and 0xb) to load ROM default values \
+into all Nissan adaptive NVM blocks when EEPROM verification fails."""
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001ad8c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001ad8c"

@@ -1,0 +1,15 @@
+summary = """
+Detects P0717 dual input/turbine speed sensor failures (003FBF58/64 bits 3 & \
+4)"""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000313d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000313d8"

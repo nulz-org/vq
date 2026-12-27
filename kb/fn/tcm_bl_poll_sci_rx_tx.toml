@@ -1,0 +1,13 @@
+summary = "Wrapper calling 0x00D19C (SCI1 FIFO/ISR poll)."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00009e68"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00009e68"

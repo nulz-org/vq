@@ -1,0 +1,15 @@
+summary = """
+Send QSPI command 0x1484 (PCS=0x4A) to Bosch watchdog/power ASIC to disable \
+external watchdog & outputs for bootloader/BSL mode."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000070d4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000070d4"

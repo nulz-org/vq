@@ -1,0 +1,15 @@
+summary = """
+Validate SID 0x83 0x03 timing parameters against limit table (0x00F930) and \
+stage into DAT_003F9B20."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000a80"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000a80"

@@ -1,0 +1,15 @@
+summary = """
+Loads QADC64_A Q1 (6 CCWs @0x011586) & Q2 (2 CCWs @0x011592), QACR0=0x8077 \
+(MUX=1, 2 MHz), QACR1=0x1300, QACR2=0x1306 (ETRIG1/2 falling continuous)"""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001d214"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001d214"

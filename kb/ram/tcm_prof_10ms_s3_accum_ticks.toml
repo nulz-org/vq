@@ -1,0 +1,18 @@
+summary = """
+Cumulative elapsed tick accumulator for 10 ms app slice 3 before conversion \
+via 0001e49c into 003fa272."""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 16
+signed = false
+unit = "ticks"
+scale = "4.0 us/tick (TBLr >> 3)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f991a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001992c"

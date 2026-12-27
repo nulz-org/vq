@@ -1,0 +1,13 @@
+summary = "Compute 8-bit additive checksum over ISO 14230-2 K-Line frame bytes."
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000cddc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000cddc"

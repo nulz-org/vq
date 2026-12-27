@@ -1,0 +1,19 @@
+summary = """
+Torque-cut inactive hold threshold loaded from Master Hub M+0x1c5e + \
+shift_pattern*8 by 0x00028700; 0x0002879c clears compensation when \
+0x003fb740 exceeds this value."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "ms"
+scale = "20 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb792"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028734"

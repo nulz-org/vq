@@ -1,0 +1,21 @@
+summary = """
+DS-boosted sportiness threshold to activate ASC/DS TCC Mode 1 (disables \
+Flex/Slip, switches coast windows to Manual speeds)."""
+note = """
+Region COBB0202, dtype u8[2], size 2 B. Stock: raw=[255, 255] (only triggers \
+at saturated 255)."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+count = 2
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005f1b1"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005f1b1"
+value = "ffff"

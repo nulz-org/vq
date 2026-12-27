@@ -1,0 +1,13 @@
+summary = "Copies 4-byte support bitmask into response buffer."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00025244"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025244"

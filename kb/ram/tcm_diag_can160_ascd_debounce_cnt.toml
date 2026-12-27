@@ -1,0 +1,16 @@
+summary = "Debounce counter in 00030284 for CAN 0x160 status bit implausibility."
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "50 ms/tick (target 100 = 5.0 s)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb7c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000302a0"

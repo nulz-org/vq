@@ -1,0 +1,15 @@
+summary = """
+Mid-shift range-change downshift detection (sets 003fb3e7.b3 to allow \
+immediate re-evaluation)"""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00038f08"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00038f08"

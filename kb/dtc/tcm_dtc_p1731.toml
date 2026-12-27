@@ -1,0 +1,24 @@
+title = "TCM 1GR E/BRAKING (P1731)"
+summary = """
+TCM P1731 (1GR E/BRAKING): status=active, 1-trip. Gate: Always enabled in \
+00031588."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P1731"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051dce"
+index = 25
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051dce"
+value = "1731"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d60"
+value = "003fb398"

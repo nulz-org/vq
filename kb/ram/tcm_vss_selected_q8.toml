@@ -1,0 +1,18 @@
+summary = """
+High-resolution Q8 selected vehicle speed written by 0004c7d4 and fed into \
+low-speed phase-lead observer 000328bc."""
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+width = 16
+signed = false
+unit = "km/h"
+scale = "1/256 km/h/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb5ec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000328e0"

@@ -1,0 +1,17 @@
+title = "MPC555 USIU DMOR"
+summary = """
+Dual-Mapping Option Register (app: 0x7C000000 -> 64 KiB dual-map window \
+covering calibration block 0x060000..0x06FFFF)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "002fc144"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006c34"

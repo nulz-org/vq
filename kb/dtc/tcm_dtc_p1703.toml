@@ -1,0 +1,25 @@
+title = "TCM TCM-ROM (P1703)"
+summary = """
+TCM P1703 (TCM-ROM): status=unmapped_empty_expr, n/a. Gate: Empty \
+bit-expression in 0x052158 (0x051E64); ROM CRC fault sets internal RAM \
+0x003FA1F6 (checked via 0x000207A4)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P1703"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051da8"
+index = 6
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051da8"
+value = "1703"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d14"
+value = "01000001"

@@ -1,0 +1,15 @@
+summary = """
+Looks up steady-state base LP (M+0x2588 -> 0x0588f8) or shift LP (M+0x2584 \
+-> 0x0588c0) vs filtered turbine torque 003fb5e4."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003d894"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003d894"

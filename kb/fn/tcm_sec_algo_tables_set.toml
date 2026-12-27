@@ -1,0 +1,15 @@
+summary = """
+Store seed-gen table pointer (0x00F764) and key-verify table pointer \
+(0x00F76C) in DAT_003F9964/68."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000443c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000443c"

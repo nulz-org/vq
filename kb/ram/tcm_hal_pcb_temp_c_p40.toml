@@ -1,0 +1,15 @@
+summary = """
+TCM internal PCB/ASIC temperature (degC + 40, range -40..+150 C from AN50)"""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa174"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017f98"

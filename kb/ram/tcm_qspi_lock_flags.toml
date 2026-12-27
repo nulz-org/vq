@@ -1,0 +1,14 @@
+summary = "QSPI re-entrancy guards (task active, ISR active, deferred kickoff flag)"
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f988c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000e80"

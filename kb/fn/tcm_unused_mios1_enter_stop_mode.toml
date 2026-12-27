@@ -1,0 +1,15 @@
+summary = """
+Uncalled dead MPC555 MIOS1 HAL helper (0 callers in ROM). Sets MIOS1MCR \
+(0x00306806) bit 15 (0x8000, STOP=1) to enter MIOS1 low-power stop mode."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_solenoid_pwm/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001d550"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001d550"

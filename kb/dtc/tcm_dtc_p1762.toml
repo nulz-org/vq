@@ -1,0 +1,25 @@
+title = "TCM DRCT CLUTCH SOL (P1762)"
+summary = """
+TCM P1762 (DRCT CLUTCH SOL): status=active, 1-trip (circuit) / pressure-sw \
+mismatch. Gate: OBD MIL ungated except upstream suppression masks \
+(0x054608=0xE7). CAN 0x560 MIL mux 0x41 (0x003FB507 bit 4)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P1762"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051dc0"
+index = 18
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051dc0"
+value = "1762"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d44"
+value = "02000001"

@@ -1,0 +1,15 @@
+summary = """
+Copy param_2 bytes from memory address param_1 to buffer param_3 via \
+0x003EEC."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000423c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000423c"

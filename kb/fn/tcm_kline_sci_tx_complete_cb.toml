@@ -1,0 +1,15 @@
+summary = """
+SCI TX-complete callback registered at 003fc2d0 by 00015d50 and fired from \
+SCI ISR 00014ca4."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00015f14"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015f14"

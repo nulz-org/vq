@@ -1,0 +1,19 @@
+summary = """
+Elapsed 20 ms ticks within the current oncoming_shift_phase (updated by \
+00048e34, used for remaining-ticks ramp updates in 0003d078, 0003d160, \
+0003d2d8)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "ticks"
+scale = "20 ms/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb770"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003d07c"

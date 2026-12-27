@@ -1,0 +1,19 @@
+summary = """
+Upper forward vehicle speed threshold (10 km/h) immediately latching \
+Reverse-inhibit arm flag 003fb52f.b0 in 00047290."""
+note = "Region COBB0202, dtype u8, size 1 B. Stock: 10 km/h."
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054f68"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054f68"
+value = "0a"

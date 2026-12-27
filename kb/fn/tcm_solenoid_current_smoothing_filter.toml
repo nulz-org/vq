@@ -1,0 +1,15 @@
+summary = """
+Applies 1st-order smoothing to target currents using ROM filter tables \
+0x054530 (normal) or 0x054570 (AWD bit1==1)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_solenoid_pwm/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000298bc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000298bc"

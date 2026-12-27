@@ -1,0 +1,27 @@
+summary = """
+Pre-charge standby input-RPM centrifugal hydraulic pressure compensation \
+table in 0004a764 (active ONLY on I/C [idx 2]: max=30.0 kPa, slope=205 Q10 = \
+0.0200 kPa/RPM, activation >= 2500 RPM; others 0)."""
+note = """
+Region COBB0202, dtype struct_array, size 24 B. Stock: D/C=(max=0.0 kPa, \
+slp=0, rpm=0), HLR/C=(max=0.0 kPa, slp=0, rpm=0), I/C=(max=30.0 kPa, \
+slp=205, rpm=2500), FR/B=(max=0.0 kPa, slp=0, rpm=0)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 24
+rows = 1
+storage = "uint8"
+unit = "kPa, Q10, RPM"
+scale = """
+struct{u16 max_0p1kPa, u16 slope_q10, u16 rpm_thr}[4 clutches: D/C, HLR/C, \
+I/C, FR/B]"""
+
+[[symbol]]
+layout = "jk04c"
+address = "00056cfc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056cfc"
+value = "000000000000000000000000012c00cd"

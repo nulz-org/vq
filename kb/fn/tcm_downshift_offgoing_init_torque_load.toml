@@ -1,0 +1,16 @@
+summary = """
+Called by 0002b708 in downshift offgoing phase 0x10/subphase 0x11: loads \
+initial offgoing #1/#2 torque pair (003fb704, 003fb706) from Master Hub \
+u16[10][2] table M+0x1c20 + (shift_pattern-4)*4."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002ac58"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002ac58"

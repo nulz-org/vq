@@ -1,0 +1,15 @@
+summary = """
+Called by 0004163c (code 4) to return max(M+0x1e48, M+0x1e4a) u16 HLR/C \
+special sync pressure ramp step (0.1 kPa/20ms tick; both 0xFFFF in stock)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004148c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004148c"

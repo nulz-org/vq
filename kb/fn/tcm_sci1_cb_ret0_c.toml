@@ -1,0 +1,13 @@
+summary = "Stub returning 0."
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000c9fc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000c9fc"

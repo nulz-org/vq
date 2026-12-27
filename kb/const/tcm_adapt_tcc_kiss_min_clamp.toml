@@ -1,0 +1,19 @@
+summary = """
+Lower clamp (-2560 = -100.0 kPa) for NVM TCC kiss-point pressure offset \
+003fc014 in 0003490c."""
+note = "Region COBB0202, dtype s16, size 2 B. Stock: -100.0 kPa (raw -2560)."
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 16
+count = 1
+storage = "int16"
+
+[[symbol]]
+layout = "jk04c"
+address = "000570a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000570a0"
+value = "f600"

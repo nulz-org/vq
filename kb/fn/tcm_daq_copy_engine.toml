@@ -1,0 +1,15 @@
+summary = """
+Copies configured 8/4/2/1-byte measurement pointers from calibration list \
+@0x00060090..0x000601E0 to CS1 dual-port RAM 0x005800xx."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00019c94"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00019c94"

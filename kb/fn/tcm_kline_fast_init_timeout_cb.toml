@@ -1,0 +1,16 @@
+summary = """
+SCI timeout abort callback registered at 003fc2d8 by 000162a4 during Fast \
+Init (Twup or wakeup inter-byte timeout); resets kline_fast_init_state \
+(003fc35c) to 0 and tears down the K-Line session via 000155dc."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000167c0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000167c0"

@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler copy (0 callers; inlined verbatim into \
+00038898). Sets TCC sub-mode 003fbb46 = 2 and dispatches 00037b70 for Drive \
+Slip (003fbb43 == 4) or 00037e08 for Coast Slip (003fbb43 == 1)."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00037e70"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00037e70"

@@ -1,0 +1,17 @@
+summary = """
+Role 3 I/C N->D Anti-Squat pressure (400 kPa fill / 350 kPa cap, \
+00041798/00041ae0)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "0.1 kPa"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb83c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000417c4"

@@ -1,0 +1,15 @@
+summary = """
+5x5 Shift Pattern Matrix lookup (0x054688): maps (cur_gear, target_gear) -> \
+0x00..0x03 UP, 0x04..0x0D DN, 0xFF idle."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00043714"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00043714"

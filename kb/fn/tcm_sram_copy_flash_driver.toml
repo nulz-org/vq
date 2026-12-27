@@ -1,0 +1,15 @@
+summary = """
+Copy 0x0E84 words (14,864 B) from ROM 0x00BB80..0x00F58F to SRAM \
+0x003FA2EC..0x003FDCFB (+0x003EE76C) and apply relocations via 0x00A010."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000a038"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000a038"

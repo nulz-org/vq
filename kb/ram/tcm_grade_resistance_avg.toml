@@ -1,0 +1,19 @@
+summary = """
+16-sample (800 ms) averaged positive grade-resistance residual output by \
+00031f34 and consumed by grade OD-cut (00031ba4) and downhill EB \
+(00029b8c)."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 16
+signed = true
+unit = "force_units"
+scale = "16-sample mean"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb678"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029c24"

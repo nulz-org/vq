@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler copy (0 callers; inlined verbatim into \
+0003d3f4). Loads upshift offgoing learned pressure offset 003fb7bc = \
+adapt_fill_time_applier(003fbb03, 0x08)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003d334"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003d334"

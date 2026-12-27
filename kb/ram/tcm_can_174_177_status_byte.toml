@@ -1,0 +1,16 @@
+summary = """
+bits 6..7 = 0xC0 when rev-match active (CAN 0x174 status=3); bits 3..5 = \
+003fbde3; bit 2 = 003fb464.b4 -> 003fa4c0."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbe2"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021500"

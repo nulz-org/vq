@@ -1,0 +1,15 @@
+summary = """
+Default negative-response emitter for unmatched SID/subfunction/session \
+(0x00F7C4/CC/D4 -> NRC 0x11/0x12/0x80)."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00002870"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00002870"

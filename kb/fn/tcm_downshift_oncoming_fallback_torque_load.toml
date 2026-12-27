@@ -1,0 +1,17 @@
+summary = """
+Loads fallback/lock-in downshift oncoming clutch torque capacity (0.1 \
+Nm/LSB) into 003fb7da from u16[14][4] table M+0x1b7c (0x056ab0) indexed by \
+(shift_pattern * 8 + shift_oncoming_clutch_idx * 2) for downshifts \
+(shift_pattern >= 4)."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004deb4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004deb4"

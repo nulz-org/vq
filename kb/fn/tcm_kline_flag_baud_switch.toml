@@ -1,0 +1,15 @@
+summary = """
+Set bit 1 in DAT_003F98A0 to schedule deferred SCI1 baud-rate switch after \
+current TX finishes."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000a50"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000a50"

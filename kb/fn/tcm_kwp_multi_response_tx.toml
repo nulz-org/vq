@@ -1,0 +1,13 @@
+summary = "Drives continuous/multi-frame responses (status 4/5)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00013db4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013db4"

@@ -1,0 +1,23 @@
+summary = """
+7-point engine RPM axis (0..6000 RPM) for RE5R05A oil-pump parasitic drag \
+map."""
+note = """
+Region COBB0202, dtype u16[7], size 14 B. Stock: [0, 1000, 2000, 3000, 4000, \
+5000, 6000] RPM."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+quantity = "rpm"
+points = 7
+storage = "uint16"
+unit = "RPM"
+scale = "1 RPM/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005effc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005effc"
+value = "000003e807d00bb80fa013881770"

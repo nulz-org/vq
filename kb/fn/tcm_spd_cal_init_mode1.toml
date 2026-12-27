@@ -1,0 +1,15 @@
+summary = """
+Initializes RAM speed-sensor scaling structs from 0x000602F2..0x000602FD (20 \
+/ 60 / 60 pulses/rev)"""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_speed_sensors/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00018914"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00018914"

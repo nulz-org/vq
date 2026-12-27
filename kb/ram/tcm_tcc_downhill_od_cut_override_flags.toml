@@ -1,0 +1,18 @@
+summary = """
+Downhill OD-cut 4th-gear TCC flex-lock override flags: b0=condition active \
+(000354a4), b1=VSS hysteresis output (M+0x00a1/a2 in 000354f4)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb533"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000354e4"

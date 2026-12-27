@@ -1,0 +1,16 @@
+summary = """
+Steps upshift offgoing clutch torque target 003fb6e6 = max(0, (s16)003fb6e6 \
+- (s16)003fb6de) (0.1 Nm/LSB, clamped at 0) during phase-0x10 \
+subphase-0x10."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004c15c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004c15c"

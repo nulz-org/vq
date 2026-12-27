@@ -1,0 +1,21 @@
+summary = "Drive-mode TCC flex-slip target 2D map (20..70 RPM target slip)."
+note = """
+Region COBB0202, dtype map2d_u16, size 68 B. Stock: 20..70 RPM target slip \
+across load/speed."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 68
+rows = 1
+storage = "uint8"
+unit = "RPM"
+scale = "RPM target slip"
+
+[[symbol]]
+layout = "jk04c"
+address = "00057c36"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00057c36"
+value = "041f04330569057d0708ffff0b0d1013"

@@ -1,0 +1,15 @@
+summary = """
+2-trip confirmation helper for internal solenoid-function faults \
+(P1754/59/64/69) feeding 003FBBA4[gear]."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002f194"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002f194"

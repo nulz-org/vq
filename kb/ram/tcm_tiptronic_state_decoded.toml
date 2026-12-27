@@ -1,0 +1,16 @@
+summary = """
+Output of 64B ROM LUT 0x05470f: bit 3 = M/DS gate, bit 2 = UP pulse, bit 1 = \
+DOWN pulse, bit 0 = valid/active."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb3c0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00046874"

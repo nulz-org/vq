@@ -1,0 +1,19 @@
+summary = """
+Target ECU memory address consumed by kwp_aligned_memcpy (0x0001FAC4); \
+written by active wrapper 0x0001FDF4 (for SID 0x23, 0x3D, 0x1A/0x21 0xF0) \
+and unused setters 0x0001FAB0/0x0001FAB8."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 32
+signed = false
+unit = "addr"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9f88"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001fab0"

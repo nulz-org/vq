@@ -1,0 +1,16 @@
+summary = """
+External Interrupt Dispatcher: saves SRR0/SRR1/SIMASK, computes \
+LZCOUNT(SIPEND & SIMASK), sets nested SIMASK priority, dispatches \
+LVL7->0x00013488 or table @0x01084C[idx], executes rfi."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00012e3c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00012e3c"

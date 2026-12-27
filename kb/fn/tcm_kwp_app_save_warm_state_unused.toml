@@ -1,0 +1,16 @@
+summary = """
+Uncalled Bosch KWP library function (application twin of bootloader \
+0x005774): writes warm-handoff magic 0x55 to DAT_003fc20c and snapshots \
+DAT_003fc1fa, DAT_003fc1f9, kwp_get_session_idx() (0x0143a8)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00014334"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00014334"

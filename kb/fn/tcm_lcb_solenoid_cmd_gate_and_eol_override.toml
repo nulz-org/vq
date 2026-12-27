@@ -1,0 +1,15 @@
+summary = """
+Called by 0003c174 (failsafe_lcb_cutoff). Drives LCB solenoid bit 003fb43f \
+b0 from CAN 0x25B EOL bit 003fbbda b0 when 003fbbda b4 == 1."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003c0cc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003c0cc"

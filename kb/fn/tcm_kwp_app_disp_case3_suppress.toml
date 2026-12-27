@@ -1,0 +1,16 @@
+summary = """
+Switch case 3 body of kwp_dispatch_and_route_status (0x013904): suppresses \
+TX (len=0) and arms 69-byte (0x45, ROM 0x014542) RX buffer DAT_003fc1d4 via \
+(*kwp_transport_ops_ptr)(0, 0, DAT_003fc1d4, 0x45, 0)."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000139a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000139a4"

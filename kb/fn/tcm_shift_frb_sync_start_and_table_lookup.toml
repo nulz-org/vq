@@ -1,0 +1,17 @@
+summary = """
+Increments post-cold-delay shift timer 003fb81c when 003fb407.bit2 == 1 and \
+003fb3db.bit5 == 0, then selects matching 18-byte sync record 003fbaf5 in \
+M+0x24CC[shift_pattern] (0x065E9C, cached in 003fbd24) by (003fb664 \
+turbine_trq."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00048208"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00048208"

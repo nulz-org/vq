@@ -1,0 +1,13 @@
+summary = "Wrapper calling 0x00C3D8."
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000d1c0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000d1c0"

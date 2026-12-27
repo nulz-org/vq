@@ -1,0 +1,15 @@
+summary = """
+Nissan DDL2 SID 0x12 0x01 ReadFreezeFrameData (reads 0xAC-registered \
+0x14xx/0x15xx entries)"""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000263a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000263a4"

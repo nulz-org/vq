@@ -1,0 +1,15 @@
+summary = """
+Controls LC/B on/off solenoid 003fbb09 for Reverse, Manual 1/2 engine \
+braking, and high-torque 1st-gear launch assist."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00045d38"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00045d38"

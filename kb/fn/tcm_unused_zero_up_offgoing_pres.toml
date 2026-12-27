@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler copy (zero callers and zero ROM pointers) \
+setting upshift_offgoing_pressure (003fb780) = ROM[0x0536F6] (0), inlined \
+into 0004ab44 (LAB_0004ac04)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004a52c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004a52c"

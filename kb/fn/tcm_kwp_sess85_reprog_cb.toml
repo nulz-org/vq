@@ -1,0 +1,13 @@
+summary = "Entry callback for session 0x85 scheduling FUN_00016cf4."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001ff28"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001ff28"

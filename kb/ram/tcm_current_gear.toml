@@ -1,0 +1,16 @@
+summary = "GEAR; Active transmission gear; enum: current engaged gear."
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "0..4"
+scale = "enum: current engaged gear"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb12"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025c14"

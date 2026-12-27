@@ -1,0 +1,14 @@
+summary = "0x251 (0x3FA4B8) and 0x253 (0x3FA4C0) canonical TX staging buffers."
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa4b8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002143c"

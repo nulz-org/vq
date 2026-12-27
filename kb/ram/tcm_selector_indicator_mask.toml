@@ -1,0 +1,17 @@
+summary = """
+POSI IND (internal); Decoded from range switch table 0x0546EF; \
+bit7=1ST..bit0=P."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+scale = "bit7=1ST..bit0=P"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fba8f"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000275ac"

@@ -1,0 +1,15 @@
+summary = """
+Protocol guard callback at 0x00F9B4: always returns 1 (enable protocol entry \
+0x18)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00005978"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00005978"

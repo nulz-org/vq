@@ -1,0 +1,15 @@
+summary = """
+Install service table 0x00F7C0 and manager config 0x00F7B0, then call \
+0x0051B4."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00005464"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00005464"

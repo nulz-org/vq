@@ -1,0 +1,16 @@
+summary = """
+Handshake flag (1->2) triggering Mode 1 TimeTable start via \
+0x0001729C/0x000172D0."""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa018"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000108cc"

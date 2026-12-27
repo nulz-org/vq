@@ -1,0 +1,15 @@
+summary = """
+Run TPU3 boot-pin frequency detection (0x008B8C -> 0x008E0C -> 0x008DB8); \
+returns 1 (force KWP BL), 2 (RB-Werk BSL), or 3 (normal boot)."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000096d4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000096d4"

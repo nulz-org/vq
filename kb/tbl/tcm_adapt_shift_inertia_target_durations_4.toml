@@ -1,0 +1,23 @@
+summary = """
+Adaptive learning target inertia-phase duration windows for 1->2..4->5 \
+upshifts; rescale if shift hydraulics are substantially tightened."""
+note = """
+Region COBB0202, dtype struct_array, size 160 B. Stock: 150..1120 ms target \
+windows across 4 upshifts."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+cols = 160
+rows = 1
+storage = "uint8"
+unit = "ms"
+scale = "s16 trq -> u8 ticks (20 ms/tick)"
+
+[[symbol]]
+layout = "jk04c"
+address = "000591f6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000591f6"
+value = "00c813000136130001f4130003e81300"

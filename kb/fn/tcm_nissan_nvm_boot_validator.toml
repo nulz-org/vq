@@ -1,0 +1,15 @@
+summary = """
+Validates all 41 Nissan NVM blocks across 15 XOR checksum groups (0x04F344); \
+sets 003FBF50/003FB568 (P0700 on BLK 0x25 fail)"""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000241f8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000241f8"

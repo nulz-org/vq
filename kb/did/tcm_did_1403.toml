@@ -1,0 +1,18 @@
+title = "TCM SID 0x22 FF DID 0x1403 (VEHICLE SPEED)"
+summary = """
+TCM SID 0x22 freeze-frame DID 0x1403 (VEHICLE SPEED): snapshot RAM \
+0x003FA6DF, captured by 0x00025CD4 into NVRAM block 0x23."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1403
+width = 1
+
+[[symbol]]
+layout = "jk04c"
+address = "000533c4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000533c4"
+value = "003fa6df003fa6d801000001"

@@ -1,0 +1,15 @@
+summary = """
+Dispatches 2-trip LCB (P1774), clutch solenoid func (P1754..69), 4/5GR func, \
+and gear ratio (P0731..35)"""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00030ec8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00030ec8"

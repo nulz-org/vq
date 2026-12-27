@@ -1,0 +1,19 @@
+summary = """
+Target synchronous turbine-speed threshold for power-off upshift flare/coast \
+detection, computed by 00043f48 from planetary ratios and output_rev and \
+compared against input_speed in 00043ec8."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "RPM"
+scale = "1 RPM/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb7d2"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00043ee8"

@@ -1,0 +1,15 @@
+summary = """
+Clamps a signed 32-bit value *param_2 into destination type code param_1 \
+(9=s8, 2=u16, 4=u32, 10=s16, 12=s32, default=u8) and stores at param_3."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004d30c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004d30c"

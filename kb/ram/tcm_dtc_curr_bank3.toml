@@ -1,0 +1,16 @@
+summary = """
+Current-trip fault flags bank 3 (low byte 003FC02B: b0=P1730, b1=P1731; \
+b2..b7 unused P1812/P1841..46)"""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc028"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002a97c"

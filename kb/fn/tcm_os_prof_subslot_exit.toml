@@ -1,0 +1,17 @@
+summary = """
+Stops timing an ERCOSEK task sub-slot (14 callers 0x000197AC..0x00019AF4): \
+subtracts delta preemption ticks from gross (TBLr >> 3) elapsed ticks using \
+enclosing frame 0x003F9D9C, returning net execution ticks (or 0xFFFF if \
+overflowed)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001e41c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001e41c"

@@ -1,0 +1,16 @@
+summary = """
+Uncalled dead Bosch fixed-point MAC/integrator step (0 callers in ROM). \
+Computes clamp(trunc0((r3 * r4) / 65536) + r5, min=r6, max=r7) and \
+sign-extends to int16."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001b680"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001b680"

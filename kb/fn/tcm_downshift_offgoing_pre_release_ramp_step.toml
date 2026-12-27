@@ -1,0 +1,16 @@
+summary = """
+Called by 0002b708 in downshift offgoing phase 0x10/subphase 0x10: \
+decrements downshift offgoing #1/#2 clutch torques (003fb704, 003fb706) by \
+ramp rates (003fb6e0, 003fb730), clamping each at zero."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002ac14"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002ac14"

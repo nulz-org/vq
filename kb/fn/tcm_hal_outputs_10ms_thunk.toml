@@ -1,0 +1,15 @@
+summary = """
+Single-instruction thunk (b 0x000185CC) invoked by 10 ms tasks to write \
+MIOS1 MPWMSM solenoid PWM duties and MDASM digital outputs."""
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00017bfc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017bfc"

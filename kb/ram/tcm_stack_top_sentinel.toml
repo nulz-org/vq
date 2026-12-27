@@ -1,0 +1,16 @@
+summary = """
+Initial zeroed stack frame at top of 26 KiB internal SRAM (r1=0x00400000 - \
+0x40)."""
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fffc0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000001c8"

@@ -1,0 +1,13 @@
+summary = "Nissan RX -> Bosch 0x29E translator (0x245 VDC/TCS + 0x354 ABS active)"
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00023618"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00023618"

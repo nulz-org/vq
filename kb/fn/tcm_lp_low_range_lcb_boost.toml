@@ -1,0 +1,15 @@
+summary = """
+Priority 5 line pressure boost (003fbe2c) for 1/2 range engine braking when \
+LC/B is active."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003e164"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003e164"

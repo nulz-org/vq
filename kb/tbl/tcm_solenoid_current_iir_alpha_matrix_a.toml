@@ -1,0 +1,23 @@
+summary = """
+Solenoid current IIR smoothing alpha lookup tables (bank A, 0xD2=0.820 \
+smoothed vs 0x00 instant)."""
+note = """
+Region COBB0202, dtype u8[200], size 200 B. Stock: Alpha values 0x00 \
+(instant) to 0xD2 (0.820 smoothing)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 200
+rows = 1
+storage = "uint8"
+unit = "ratio"
+scale = "raw / 256"
+
+[[symbol]]
+layout = "jk04c"
+address = "000543cc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000543cc"
+value = "d2d2d2d2000000000000d2d2d2d20000"

@@ -1,0 +1,15 @@
+summary = """
+TerminateTask(): final entry in every task process list; calls 0x00013394 + \
+0x0001326C under interrupt mask."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000133ec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000133ec"

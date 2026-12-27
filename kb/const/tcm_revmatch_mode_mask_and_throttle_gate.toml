@@ -1,0 +1,22 @@
+summary = """
+Downshift rev-match torque-ceiling bypass masks (M+0x22E8/EA), throttle gate \
+(M+0x22ED=32=12.5%), and active mode bitmask (M+0x22EE=0x01C0 = ASC/DS modes \
+6..8; setting bit 9 enables in Normal D)."""
+note = """
+Region COBB0202, dtype struct_array, size 8 B. Stock: thr_gate=32 (12.5%), \
+mode_mask=0x01C0."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 8
+count = 8
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005721c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005721c"
+value = "00000000ff2001c0"

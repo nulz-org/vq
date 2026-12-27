@@ -1,0 +1,15 @@
+summary = """
+SID 0x10 baud rate parser (fixed 0x01..0x05, custom 24-bit 0x06, ISO 14230-3 \
+formula)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000201d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000201d8"

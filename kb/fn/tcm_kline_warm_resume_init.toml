@@ -1,0 +1,15 @@
+summary = """
+Warm-session resume init handler (0x00F9D4): resumes existing KWP session if \
+RAM magic DAT_003F9858==0x55 survived."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000178c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000178c"

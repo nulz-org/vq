@@ -1,0 +1,16 @@
+summary = """
+Converts upshift offgoing clutch torque target 003fb6e6 (0.1 Nm/LSB) to raw \
+hydraulic pressure 003fb780 (0.1 kPa/LSB, no adaptive trim) via \
+00028d0c(..., role=8, prev_p=003fb866, prev_t=003fb868."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00049d08"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00049d08"

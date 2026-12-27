@@ -1,0 +1,13 @@
+summary = "Legacy drive-force estimation helper (003fb698)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00032170"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032170"

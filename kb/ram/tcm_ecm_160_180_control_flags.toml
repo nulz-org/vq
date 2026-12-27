@@ -1,0 +1,15 @@
+summary = """
+Bit 0=torque-red enable(0x160), bits 1,3=0x160 B6[3:2], bit 5=0x180 B7==2."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb423"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000281f4"

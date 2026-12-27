@@ -1,0 +1,15 @@
+summary = """
+Asserts main power self-hold 0x003FA184=1 and checks warm-reset magic \
+0x003FF922 (0xF0AC vs 0xCA0F)"""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00019304"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00019304"

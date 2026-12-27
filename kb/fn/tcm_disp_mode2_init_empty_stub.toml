@@ -1,0 +1,15 @@
+summary = """
+4-byte empty blr stub called first in 0x0004e4f0 (disp_mode2_init) \
+immediately before 0x000241f8 (nissan_nvm_boot_validator)."""
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00020d38"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020d38"

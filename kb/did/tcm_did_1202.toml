@@ -1,0 +1,34 @@
+title = "TCM SID 0x22 DID 0x1202 (2B_live)"
+summary = """
+TCM SID 0x22 DID 0x1202 (DID 0x1202, 2B_live, 2 B). Snapshot RAM 0x003FA700, \
+core RAM 0x003FBF1A. Formula: raw / 256 (0.00390625 * raw). Note: EXACT \
+MATCH on EV 512 (0.0039062*raw = raw/256); absent in EV 107."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1202
+width = 2
+
+[[symbol]]
+layout = "jk04c"
+address = "000529fc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000529fc"
+value = "003fbf1a0a0400000005157c"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:000529fc"
+value = "003fbf1a"
+
+[[link]]
+type = "source"
+to = "tcm_gain_lu/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:000529fc"
+value = "003fbf1a"

@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line copy of helper inlined into 00041d04: resets 16-bit \
+timer 003fb83e to 0 when N->D Anti-Squat state 003fbb2c == 0, else \
+increments saturating at 0xFFFF."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00041980"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00041980"

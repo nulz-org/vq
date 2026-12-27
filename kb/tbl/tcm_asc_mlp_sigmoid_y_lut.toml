@@ -1,0 +1,23 @@
+summary = """
+19-point sigmoid activation output LUT exact to 0 LSB vs round(255 / (1 + \
+exp(-x/1024)))."""
+note = """
+Region COBB0202, dtype u8[19], size 19 B. Stock: [0, 2, 3, 5, 10, 18, 33, \
+55, 88, 128, 167, 200, 222, 237, 245, 250, 252, 253, 255]."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+cols = 19
+rows = 1
+storage = "uint8"
+unit = "ratio"
+scale = "raw / 255.0"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005f2dd"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005f2dd"
+value = "000203050a1221375880a7c8deedf5fa"

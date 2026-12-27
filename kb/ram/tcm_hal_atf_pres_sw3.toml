@@ -1,0 +1,14 @@
+summary = "ATF PRES SW 3 (I/C; QADC64_B AN54 <1500 mV)"
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa18b"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00018468"

@@ -1,0 +1,16 @@
+summary = """
+Uncalled GS19 HAL library output setter: sets or clears bit 7 (0x80) of \
+Bosch valve-body SPI ASIC QSPI slot 1 TX byte 0x003fa0e8 according to \
+param_1 != 0."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00020660"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020660"

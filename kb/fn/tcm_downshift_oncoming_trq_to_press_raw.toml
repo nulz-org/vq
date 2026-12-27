@@ -1,0 +1,16 @@
+summary = """
+Converts downshift oncoming clutch torque target 003fb7da (0.1 Nm/LSB) to \
+raw hydraulic pressure 003fb6a0 (0.1 kPa/LSB, no adaptive trim) via \
+00028d0c(..., role=0x10, prev_p=003fb860, prev_t=003fb862."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00049d50"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00049d50"

@@ -1,0 +1,15 @@
+summary = """
+Check for incoming request during busy async execution; flag preemption if \
+different SID arrives."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004e3c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004e3c"

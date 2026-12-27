@@ -1,0 +1,15 @@
+summary = """
+Bosch RB-Werk Factory BSL RAM integrity canary 1 (must equal 0x05031963)."""
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fdb2c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00007f64"

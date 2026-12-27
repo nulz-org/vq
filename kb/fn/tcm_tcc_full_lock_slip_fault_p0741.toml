@@ -1,0 +1,15 @@
+summary = """
+Full-lock slip fault monitor (P0741/P0744): P > 593.8 kPa (0x3b60) & slip >= \
+(ATF>>1)+40 RPM for 600 ticks (6.0 s)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002ff60"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002ff60"

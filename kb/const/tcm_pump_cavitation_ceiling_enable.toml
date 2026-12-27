@@ -1,0 +1,21 @@
+summary = """
+High-RPM oil-pump cavitation line-pressure ceiling gate (0x058E34); \
+0xFF/0xFF permanently arms ceiling above 7150 RPM."""
+note = """
+Region COBB0202, dtype u8[2], size 2 B. Stock: raw=[255, 255] (permanently \
+armed)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+count = 2
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "00057072"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00057072"
+value = "ffff"

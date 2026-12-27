@@ -1,0 +1,17 @@
+summary = """
+bit 3 = previous rev-match active bit; bit 6 = downshift entry qualified; \
+bit 7 = kickdown rapid tip-in trigger."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb547"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002d2ac"

@@ -1,0 +1,16 @@
+summary = """
+Returns 1 iff param_1 equals kwp_ecu_phys_addr (003fc1fc, configured to 0x18 \
+for TCM); called by 000162a4 and 00016bf4 when matching wildcard (0x00) \
+address-table slots."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00016bdc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00016bdc"

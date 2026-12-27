@@ -1,0 +1,17 @@
+summary = """
+Filtered engine speed (1 rpm/LSB, used by ASC MLP inputs divided by 7000 and \
+downhill caps)"""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 16
+signed = false
+unit = "RPM"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb5a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029eac"

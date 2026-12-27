@@ -1,0 +1,15 @@
+summary = """
+Typed copy/widening/narrowing engine used by 0x21, 0x22, 0x3B, 0xA4, 0x12, \
+NVRAM."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004cd0c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004cd0c"

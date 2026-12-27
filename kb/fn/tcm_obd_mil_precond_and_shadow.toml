@@ -1,0 +1,15 @@
+summary = """
+Computes 003FBBF3 OBD preconditions and snapshots 003FB500..50C -> \
+003FBC04..07."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003bcc0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003bcc0"

@@ -1,0 +1,16 @@
+summary = """
+Called by 00040c2c. Clears Auto-Power active bit 003fb3b7 b5 (& 0xDF) and \
+Power mode indicator 003fb3bf b0 (& 0xFE) once accele_posi 003fba80 < \
+M+0x0067 (32 = 1/8 pedal) and Auto-Power hold timer 003fbad9 == 0."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000408d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000408d8"

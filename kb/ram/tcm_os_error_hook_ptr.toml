@@ -1,0 +1,14 @@
+summary = "Optional TAG=0x04 error/startup/shutdown hook table (NULL in stock)"
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9854"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000bb80"

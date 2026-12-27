@@ -1,0 +1,15 @@
+summary = """
+Drive MIOS1 output pin (0x306100/02 bit 5) low and spin forever (unused \
+hardware halt helper)."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00006f00"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006f00"

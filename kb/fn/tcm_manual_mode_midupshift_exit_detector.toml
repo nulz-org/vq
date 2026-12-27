@@ -1,0 +1,17 @@
+summary = """
+Called by 00043694 every 50 ms: sets 003fb58b.b1 = 1 when exiting Manual \
+mode (003fbf0a in {4,7} -> 003fbf09 not in {4,7}) during an active upshift \
+(003fbb02 == 1), holds bit 1 during non-Manual upshifts, and latches \
+003fbf0a = 003fbf09."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00043100"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00043100"

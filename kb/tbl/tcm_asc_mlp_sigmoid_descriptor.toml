@@ -1,0 +1,23 @@
+summary = """
+1D lookup descriptor binding sigmoid X-axis (0x05F2B6) and Y-LUT (0x05F2DD) \
+for 0x0005EAA0."""
+note = """
+Region COBB0202, dtype struct_array, size 12 B. Stock: n=19, px=0x05F2B6, \
+py=0x05F2DD."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+cols = 12
+rows = 1
+storage = "uint8"
+unit = "raw"
+scale = "descriptor {u8 n, px, py}"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005f2f4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005f2f4"
+value = "130000000005f2b60005f2dd"

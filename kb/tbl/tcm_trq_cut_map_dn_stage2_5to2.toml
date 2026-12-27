@@ -1,0 +1,23 @@
+summary = """
+DN_STAGE2 5->2 (Apply D/C, release HLR/C + I/C (3-element skip)) 2D \
+torque-cut map (row stride 18 B: s16 torque + u8[16] Q8 cut)."""
+note = """
+Region DAC14933, dtype map2d_s16y_u8z, size 126 B. Stock: y=30..250 Nm; \
+peak=128/256 (50.0%)."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 126
+rows = 1
+storage = "uint8"
+unit = "%"
+scale = "y: 0.1 Nm/LSB; z: raw / 256.0 (% torque cut)"
+
+[[symbol]]
+layout = "jk04c"
+address = "000690ca"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000690ca"
+value = "012c8080808080808080808080808080"

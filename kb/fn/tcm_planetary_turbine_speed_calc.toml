@@ -1,0 +1,15 @@
+summary = """
+Reconstructs effective turbine speed 003fb5b2 from sensors 003fb5ae/003fb5b0 \
+using alpha1=542/1024 (M+0x08); failsafe 600 RPM (0x053750)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00047fec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00047fec"

@@ -1,0 +1,15 @@
+summary = "Torque converter capacity factor C(e) from 0x0576ec."
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 16
+signed = false
+unit = "scaled"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb59a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000480b8"

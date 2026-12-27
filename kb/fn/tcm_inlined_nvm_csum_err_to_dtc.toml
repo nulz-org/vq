@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line copy (inlined by compiler at the end of 0x000241f8 \
+nissan_nvm_boot_validator) that copies 32-bit 0x003fbf50 \
+(nvm_checksum_error_flags) into 0x003fb568 (dtc_active_word_p0700)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000241ec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000241ec"

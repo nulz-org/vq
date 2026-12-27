@@ -1,0 +1,17 @@
+summary = """
+K-Line ISO 14230 channel operational state: 0 = disconnected, 1 = \
+active/idle, 2 = receiving frame, 3 = transmitting frame."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 32
+signed = false
+scale = "enum (0=closed, 1=idle, 2=rx, 3=tx)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc280"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015500"

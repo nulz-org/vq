@@ -1,0 +1,16 @@
+summary = """
+START RLY MON (QADC64_B AN3 >1500 mV -> 0x003FB55F bit 1 -> DID 0x1309 bit \
+6)"""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa17f"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017cd0"

@@ -1,0 +1,16 @@
+summary = """
+Resets per-shift adaptive learning timers (003fb982, 003fb984), torque-step \
+tracker (003fbd82, 003fbbb1), and inhibit/ready bits (003fb457 &= 0xc0, \
+003fb45b &= 0xfe."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00033330"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033330"

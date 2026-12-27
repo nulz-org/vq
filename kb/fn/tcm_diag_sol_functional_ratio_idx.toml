@@ -1,0 +1,16 @@
+summary = """
+Called by 0002f5b8 and 0002f684: computes row index into the 9-column \
+gear-ratio diagnostic window table (0x0538b0) as param_1 + (current_gear == \
+0 ? (hlrc_active_role == 1 ? 9 : 0)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002f57c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002f57c"

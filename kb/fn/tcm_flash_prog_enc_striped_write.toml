@@ -1,0 +1,15 @@
+summary = """
+RequestDownload dataFormat 0x03 writer: Feistel-decrypts buffer (0x0063F0) \
+then calls striped programmer 0x0060D8."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00006494"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006494"

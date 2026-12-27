@@ -1,0 +1,15 @@
+summary = """
+Updates NVM-backed 003fc016 (adapt_tcc_initial_apply_offset, clamped to \
+[M+0x2170 (-3584), M+0x2172 (+2048)]) while armed (003fb463.bit7==1)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00034cb0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00034cb0"

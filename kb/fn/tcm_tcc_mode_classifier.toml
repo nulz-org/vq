@@ -1,0 +1,15 @@
+summary = """
+Classifies current TCC operating mode 003fbb49 into 0 (unlocked), 1 (slip), \
+or 2 (full lock)."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000353d0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000353d0"

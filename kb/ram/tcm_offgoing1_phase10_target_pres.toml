@@ -1,0 +1,18 @@
+summary = """
+Primary offgoing #1 target pressure for phase 0x10 ramp (written by \
+0003c5c0/0004c0d0, read by 0003c850, 0003c97c, 0004c124)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "kPa"
+scale = "0.1 kPa/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb762"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003c550"

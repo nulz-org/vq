@@ -1,0 +1,17 @@
+title = "MPC555 USIU SIPEND"
+summary = """
+SIU Interrupt Pending Register (read in ERCOSEK external interrupt \
+dispatcher 0x012e3c)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "002fc010"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00012b74"

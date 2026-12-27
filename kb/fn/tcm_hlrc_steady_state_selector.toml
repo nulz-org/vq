@@ -1,0 +1,15 @@
+summary = """
+Computes steady HLR/C role 003fbb08 from ROM 0x05485a[gear] and dynamic \
+1st-gear state 003fbe19."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00045018"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00045018"

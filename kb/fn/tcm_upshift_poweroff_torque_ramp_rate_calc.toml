@@ -1,0 +1,16 @@
+summary = """
+Computes remaining per-tick oncoming torque ramp rate 003fb6a8 = max(0, \
+(003fb7d8 - 003fb7d6) / ((003fb76c - 003fb770) + 1)) during upshift subphase \
+0x23 when remaining duration > 0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004b5d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004b5d8"

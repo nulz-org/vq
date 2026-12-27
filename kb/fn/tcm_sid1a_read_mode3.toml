@@ -1,0 +1,15 @@
+summary = """
+SID 0x1A reader wrapper setting DAT_003F9930=3 (dynamic ptr + len callback) \
+and calling 0x003BF8."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00003e28"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00003e28"

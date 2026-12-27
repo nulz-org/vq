@@ -1,0 +1,15 @@
+summary = """
+Set active security access level index (DAT_003F9808) and bitmask \
+DAT_003F9800 = 1 << level."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000001e0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000001e0"

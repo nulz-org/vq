@@ -1,0 +1,18 @@
+summary = """
+Quantized throttle quadrant (accele_posi >> 6) written by 00040940 and used \
+by 000409cc to index Auto-Power 4x4 pedal-rate threshold table M+0x0075."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "0..3 (2/8 steps)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbaa6"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000409c4"

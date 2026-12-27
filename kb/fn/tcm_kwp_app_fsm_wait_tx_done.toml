@@ -1,0 +1,16 @@
+summary = """
+Main KWP2000 FSM state (table 0x014044, also set by 0x013f18/0x013db4): \
+waits for DAT_003fc208 != 0 (TX complete) before returning DAT_003fc1e4 to \
+kwp_rx_complete_entry (0x013c30)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00013c94"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013c94"

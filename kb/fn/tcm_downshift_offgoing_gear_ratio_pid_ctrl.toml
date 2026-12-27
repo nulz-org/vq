@@ -1,0 +1,17 @@
+summary = """
+Downshift offgoing velocity-form gear-ratio PID controller (called by \
+0002b708): computes error 003fb81a = 003fb75e - gear_ratio, calls \
+velocity_form_pid_core (00028bec) with speed-scaled gains \
+003fb726..003fb72a."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002b044"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002b044"

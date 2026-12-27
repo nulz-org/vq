@@ -1,0 +1,18 @@
+summary = """
+Snapshot of upshift offgoing pressure 003fb6e6 at phase 0x30 entry (written \
+by 0003d3f4 / inlined copy 0003c9e0, read by 0003c9ec)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "kPa"
+scale = "0.1 kPa/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb802"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003c9e4"

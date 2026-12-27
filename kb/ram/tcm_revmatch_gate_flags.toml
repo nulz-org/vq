@@ -1,0 +1,18 @@
+summary = """
+bit 0 = 0 when rev-match enabled (1 disables rev-match & allows torque \
+reduction); bit 1 = ASC/DS closed-throttle decel trigger; bit 2 = active \
+blip latch."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb546"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000296c4"

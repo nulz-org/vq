@@ -1,0 +1,19 @@
+summary = """
+Active TCC closed-loop slip proportional gain Kp written by 00037b70 (Drive \
+Slip), 00037e08 (Coast Slip), and 00037eb4 (Smooth Apply) and consumed by \
+00037890."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 16
+signed = true
+unit = "Q6"
+scale = "1/64 internal_pres/rpm"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb8a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000378e0"

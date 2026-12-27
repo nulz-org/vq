@@ -1,0 +1,15 @@
+summary = """
+ASCD/ACC OD-cut range override: forces D (0x80) to 4th (0x85) when \
+ASCD-OD-CUT or ACC-OD-CUT asserted."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004657c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004657c"

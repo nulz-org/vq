@@ -1,0 +1,15 @@
+summary = """
+Special/4L/Hold mode detector -> Mode 8 (gated off by Variant 1 0x054E7F bit \
+3 = 0)"""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00040e40"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00040e40"

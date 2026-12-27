@@ -1,0 +1,13 @@
+summary = "Reset SID 0x1A multi-frame state byte DAT_003F98BC to 0."
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00002c24"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00002c24"

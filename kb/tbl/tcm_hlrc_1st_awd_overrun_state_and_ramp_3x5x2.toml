@@ -1,0 +1,25 @@
+summary = """
+Interleaved 3x5x2 HLR/C 1st-gear AWD/overrun decision table: byte +0 read by \
+00045168 (1=ON, 0=OFF, 2=sync ramp), byte +1 read by 0004163c (selects ramp \
+step combination 0..8)."""
+note = """
+Region COBB0202, dtype u8_array, size 30 B. Stock: 3x5x2 interleaved HLR/C \
+1st-gear AWD/overrun role (even bytes -> 00045168) and ramp selector 0..8 \
+(odd bytes -> 0004163c)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 30
+rows = 1
+storage = "uint8"
+unit = "code_pair"
+scale = "u8[3 AWD/cold rows][5 range cols][2: role_00045168, ramp_sel_0004163c]"
+
+[[symbol]]
+layout = "jk04c"
+address = "00056d84"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056d84"
+value = "0100020100ff020200ff0203020400ff"

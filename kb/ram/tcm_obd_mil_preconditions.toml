@@ -1,0 +1,16 @@
+summary = """
+OBD MIL preconditions from 0003BCC0 (b0=ATF -20..99C, b1=RPM>=thr, \
+b2=TPS>=12.5%, b3=ABS_VSS>=10, b4=AT_VSS>=10, b5=D-range)"""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbf3"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003a658"

@@ -1,0 +1,18 @@
+summary = """
+Shift inertia phase status flags; bit 1 disables downshift offgoing \
+gear-ratio PID in 0002b044."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "bit1=disable_offgoing_pid"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb4c3"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002b078"

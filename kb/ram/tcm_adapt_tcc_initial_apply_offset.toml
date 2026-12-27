@@ -1,0 +1,16 @@
+summary = """
+Learned TCC initial-apply pressure offset (LUT 0x0592B4, clamp [-3584, \
++2048], ATF 60..110 C)"""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 16
+signed = true
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc016"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00034d5c"

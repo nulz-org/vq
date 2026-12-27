@@ -1,0 +1,14 @@
+summary = "Range code used by 00038ab8 to index the 5 range columns (D, 4, 3, 2, 1)"
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbafc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032de4"

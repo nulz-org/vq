@@ -1,0 +1,15 @@
+summary = """
+Computes RPM- and ATF-compensated N->D Anti-Squat I/C target pressure (0.1 \
+kPa/LSB) for 00041ae0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00041a00"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00041a00"

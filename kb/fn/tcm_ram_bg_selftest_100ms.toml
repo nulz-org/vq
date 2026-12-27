@@ -1,0 +1,15 @@
+summary = """
+100 ms incremental SRAM march test (16 words/cycle across \
+0x003F9800..0x003FF9FF); calls fatal trap 0x000174DC on mismatch."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000178a8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000178a8"

@@ -1,0 +1,15 @@
+summary = """
+Looks up post-P/N/R LC/B engagement delay ticks (003fb88e) from M+0x264C (L2 \
+0x057638 -> 0x063ACC, stock 0) vs throttle (003fbdb2)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00045b28"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00045b28"

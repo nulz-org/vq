@@ -1,0 +1,16 @@
+summary = """
+Called by 0002ab94 in normal mode: copies the POWER/SPORT indicator request \
+bit 003fb3bf.bit0 (set by 00040b8c/00040ca0) into 003fb437.bit6 for CAN \
+0x421 lamp packing in 00027408."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002ab6c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002ab6c"

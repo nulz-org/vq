@@ -1,0 +1,15 @@
+title = "MPC555 TouCAN_A TouCAN_A_CANCTRL1"
+summary = "TouCAN Control Register 1 (0x87: SAMP=1, PROPSEG=7 -> 8 Tq)"
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00307087"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00018c98"

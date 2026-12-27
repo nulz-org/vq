@@ -1,0 +1,14 @@
+summary = "Speed sensor calibration init state (0->1->2 in 0x00018914)"
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9898"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00018914"

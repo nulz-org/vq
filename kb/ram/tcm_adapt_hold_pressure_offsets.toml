@@ -1,0 +1,14 @@
+summary = "Hold-pressure offsets (4 x s16; inactive in JK04C, 000340A4 uncalled)"
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc004"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00034000"

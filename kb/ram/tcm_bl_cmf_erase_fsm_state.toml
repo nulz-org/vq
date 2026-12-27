@@ -1,0 +1,15 @@
+summary = """
+Low-level CMF erase wrapper state in 0x00D328 (0=idle, 1=error, 2=erasing)."""
+level = "code"
+home = "jk04c"
+block = "tcm_flash_driver/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9cd8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000d338"

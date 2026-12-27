@@ -1,0 +1,24 @@
+title = "TCM ATF PRES SW 5/CIRC (P1845)"
+summary = """
+TCM P1845 (ATF PRES SW 5/CIRC): status=in_table_no_detector, n/a. Gate: Bit \
+6 (0x40) of 0x003FC030 has NO writer anywhere in JK04C ROM."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P1845"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051dd8"
+index = 30
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051dd8"
+value = "1845"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d74"
+value = "84000001"

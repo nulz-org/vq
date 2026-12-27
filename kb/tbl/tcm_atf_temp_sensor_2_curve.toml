@@ -1,0 +1,23 @@
+summary = """
+Inverted-NTC ATF temperature sensor #2 linearization curve (41 triplets + \
+0xFF)."""
+note = """
+Region COBB0202, dtype q4_u8_curve, size 124 B. Stock: x_inv 0..249 -> \
+-55..+165 degC; 25 degC at adc8=118 (2.305 V)."""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+cols = 124
+rows = 1
+storage = "uint8"
+unit = "degC"
+scale = "x=255-adc8, y=raw-55 degC"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005363a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005363a"
+value = "000005340f2836142838191b3b1e1040"

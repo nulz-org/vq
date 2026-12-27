@@ -1,0 +1,18 @@
+summary = """
+Assert debounce counter for LC/B pressure switch stuck ON in P/N/R \
+(00030d24)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "10 ms/tick (target 10 = 100 ms)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb8e"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00030dbc"

@@ -1,0 +1,15 @@
+summary = """
+Copies 003fc3ed -> 003fbbbf during rev-match and ramps back to 0xFF at rate \
+*(M+0x2604) on exit."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002d820"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002d820"

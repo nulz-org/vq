@@ -1,0 +1,17 @@
+summary = """
+Converts both downshift offgoing #1 (003fb704, role 0x20) and offgoing #2 \
+(003fb706, role 0x40) torque targets via 00028d0c (caching raw pressures in \
+003fb866/003fb86c), then adds adaptive offsets 003fb7be and 003fb7c0 (0 if \
+raw <= 0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004aa38"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004aa38"

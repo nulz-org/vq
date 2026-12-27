@@ -1,0 +1,18 @@
+summary = """
+Payload byte-count field inside kline_iso14230_frame_desc (003fc230); \
+cleared by 00015dc0/00016638 and copied to 003fc204 by 00015e74/000160e4."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+unit = "bytes"
+scale = "1 byte/LSB (offset +0x0d of 003fc230)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc23d"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015de0"

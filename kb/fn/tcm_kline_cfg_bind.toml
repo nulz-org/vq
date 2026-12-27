@@ -1,0 +1,15 @@
+summary = """
+Bind K-Line master config struct (0x00F980) pointers for init handlers, SCI \
+channel, and timeouts."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000088c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000088c"

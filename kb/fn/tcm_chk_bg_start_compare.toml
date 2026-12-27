@@ -1,0 +1,15 @@
+summary = """
+Start background 16-bit byte sum over [param_1, param_1+param_2) comparing \
+against expected u16 *param_3 (SID 0x31 0x01)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004324"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004324"

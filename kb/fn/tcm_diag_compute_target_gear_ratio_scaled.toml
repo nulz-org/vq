@@ -1,0 +1,16 @@
+summary = """
+Custom diagnostic op 0x81 computing TRGT GR RATIO (DID 0x1124 formula): \
+muxes Q10 target ratio 003fb7fe (upshift phase 0x20), 003fb75e (downshift \
+phase 0x20), or 003fb6ba (upshift phase 0x30), else 0."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004d760"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004d760"

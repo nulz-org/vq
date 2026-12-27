@@ -1,0 +1,23 @@
+summary = """
+19-point signed Q10 X-axis [-8.0..+8.0] for dual-MLP sigmoid activation \
+LUT."""
+note = """
+Region COBB0202, dtype s16[19], size 38 B. Stock: [-8192, -5243, ..., 0, \
+..., 5243, 8192] (strictly monotonic)."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+quantity = "raw"
+points = 19
+storage = "int16"
+unit = "raw"
+scale = "raw / 1024.0 (Q10)"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005f2b6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005f2b6"
+value = "e000eb85ee14f0a4f333f5c3f852fae1"

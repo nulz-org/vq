@@ -1,0 +1,15 @@
+summary = """
+Bootloader jump table slot 2: ba 0x00009EC4 (one iteration of bootloader \
+KWP2000/flash main loop)."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000120"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000120"

@@ -1,0 +1,15 @@
+summary = """
+Starts active mode Time Table at absolute TBLr target time (calls \
+0x00012B00(target - TBLr))"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00012c6c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00012c6c"

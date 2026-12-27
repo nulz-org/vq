@@ -1,0 +1,16 @@
+summary = """
+Downshift offgoing phase 0x10 subphase selector (called by 00042c60): writes \
+003fbb13 = 0x13 when rev-match is permitted (003fb546.b0 == 0), else 0x12 on \
+cold ATF (003fb3db.b4), else 0x10."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000428bc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000428bc"

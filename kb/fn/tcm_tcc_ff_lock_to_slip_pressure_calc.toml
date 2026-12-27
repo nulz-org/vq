@@ -1,0 +1,16 @@
+summary = """
+Computes Full-Lock -> Slip transition feed-forward pressure 003fb8a8 (and \
+003fb8ba) via 0004de24 over 10-curve array *(M+0x255c) (0x058208, indexed by \
+(shifting?5:0)+gear) vs load 003fbace minus 0x8000."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00037478"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00037478"

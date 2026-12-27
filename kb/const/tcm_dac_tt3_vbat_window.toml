@@ -1,0 +1,21 @@
+summary = """
+Active-drive ERCOSEK TT3 operating battery voltage ceiling (16.0 V) and \
+floor (9.5 V)."""
+note = """
+Region DAC14933, dtype u16[2], size 4 B. Stock: max=16000 mV (16.0 V), \
+min=9500 mV (9.5 V)."""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 16
+count = 2
+storage = "uint16"
+
+[[symbol]]
+layout = "jk04c"
+address = "00060320"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00060320"
+value = "3e80251c"

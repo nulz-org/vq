@@ -1,0 +1,18 @@
+summary = """
+Latched vehicle speed at downhill closed-throttle entry updated by 00029c5c \
+and compared in 00029d0c."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+unit = "km/h"
+scale = "1 km/h/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbadf"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029c90"

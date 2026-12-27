@@ -1,0 +1,13 @@
+summary = "Thunk to 00018acc (Bus-Off controller re-initialization)"
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00020b34"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020b34"

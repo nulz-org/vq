@@ -1,0 +1,17 @@
+summary = """
+Freeze-frame trigger P1774; Evaluated by FUN_0002572c; bit5=P1774 FF \
+trigger."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 32
+signed = false
+scale = "bit5=P1774 FF trigger"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbf5c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000241a0"

@@ -1,0 +1,15 @@
+summary = """
+Called by 0x00028ad0; on first entry to inertia phase (0x003fbaf9 == 0x30, \
+0x003fb40f[4] == 0)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00028a38"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028a38"

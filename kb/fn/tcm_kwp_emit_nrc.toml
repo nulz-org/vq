@@ -1,0 +1,15 @@
+summary = """
+Helper emitting single-byte NRC response payload and setting response \
+type=2."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000028a0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000028a0"

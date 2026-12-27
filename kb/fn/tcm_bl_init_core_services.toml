@@ -1,0 +1,15 @@
+summary = """
+Initialize .data copy (0x6DB4), SCI1 (0x1F24), security tables (0x4448), \
+level=0 (0x01E0), lockout (0x3264), PRNG (0x47DC), checksum (0x4270)."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00009cf4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00009cf4"

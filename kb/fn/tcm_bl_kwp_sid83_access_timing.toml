@@ -1,0 +1,15 @@
+summary = """
+KWP2000 SID 0x83 AccessTimingParameters (subfns 0x00 read limits, 0x01 reset \
+defaults, 0x02 read current, 0x03 set)."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00002250"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00002250"

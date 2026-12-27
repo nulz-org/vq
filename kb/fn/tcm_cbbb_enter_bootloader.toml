@@ -1,0 +1,15 @@
+summary = """
+Called by app 0x00016D1C after SID 0x10 0x85: jumps to bootloader jump table \
+0x00000118 (ba 0x0000A110)."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000100e8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000100e8"

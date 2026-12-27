@@ -1,0 +1,14 @@
+summary = "8 translated Bosch canonical RX buffers populated by 000230fc..00023768."
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa5d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00022258"

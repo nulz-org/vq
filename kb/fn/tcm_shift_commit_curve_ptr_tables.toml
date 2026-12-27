@@ -1,0 +1,15 @@
+summary = """
+Copy/commit finalized active, exit, and protection UP/DN curve pointer \
+tables (003fbc78..003fbd0c)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003a434"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003a434"

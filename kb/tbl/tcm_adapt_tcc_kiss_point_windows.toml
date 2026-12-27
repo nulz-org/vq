@@ -1,0 +1,22 @@
+summary = """
+Adaptive learning TCC kiss-point and coast fuel-cut threshold tables A & B."""
+note = """
+Region COBB0202, dtype struct_array, size 50 B. Stock: TCC kiss-point target \
+1250..1750 ms."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+cols = 50
+rows = 1
+storage = "uint8"
+unit = "ms"
+scale = "s16 thresholds -> ms/kPa"
+
+[[symbol]]
+layout = "jk04c"
+address = "00059296"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00059296"
+value = "01f400af0000025800af000002bc00af"

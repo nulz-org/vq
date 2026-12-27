@@ -1,0 +1,16 @@
+summary = """
+Mode/TimeTable manager bytes: cur_mode(D2), pend_mode(D3), mode_req(D4), \
+cur_tt(D5), tt_req(D6)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa1d2"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00016f58"

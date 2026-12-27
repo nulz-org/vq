@@ -1,0 +1,15 @@
+summary = """
+SID 0x36 table cleanup hook (0x00F7F0): resets flash manager state \
+(0x006774) and checksum state (0x004270)."""
+level = "code"
+home = "jk04c"
+role = "finisher"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000057b8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000057b8"

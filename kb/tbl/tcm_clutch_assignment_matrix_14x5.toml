@@ -1,0 +1,22 @@
+summary = """
+Column-major 14-shift x 5-clutch RE5R05A hydraulic state assignment matrix."""
+note = """
+Region COBB0202, dtype u8[14][5], size 70 B. Stock: Encodes I/C, D/C, FR/B, \
+HLR/C, L/C roles for all 14 shift patterns."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 5
+rows = 14
+storage = "uint8"
+unit = "raw"
+scale = "clutch state enum"
+
+[[symbol]]
+layout = "jk04c"
+address = "00055874"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00055874"
+value = "80800804808000800000808080200004"

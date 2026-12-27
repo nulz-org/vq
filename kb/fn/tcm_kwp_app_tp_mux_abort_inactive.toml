@@ -1,0 +1,16 @@
+summary = """
+When active transport ops DAT_003fc25c is non-null and marked exclusive \
+(*(ops+0x34) != 0), iterates transport table 0x012340 and invokes abort \
+callback *(entry+4) (0x015b98 for K-Line) on every other transport."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000149d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000149d8"

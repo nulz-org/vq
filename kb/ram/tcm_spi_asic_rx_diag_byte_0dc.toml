@@ -1,0 +1,18 @@
+summary = """
+Bosch valve-body SPI ASIC QSPI slot 0 RX fault status byte: [1:0]=FR/B diag \
+(0x00020850), [3:2]=HLR/C diag (0x000207f0), [5:4] & [7:6]=unused 2-fault \
+diag channels (0x000209b0, 0x00020990)."""
+level = "code"
+home = "jk04c"
+block = "tcm_solenoid_pwm/block"
+width = 8
+signed = false
+scale = "2-bit fault fields"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa0dc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000207f4"

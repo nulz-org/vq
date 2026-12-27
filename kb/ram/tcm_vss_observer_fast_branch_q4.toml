@@ -1,0 +1,18 @@
+summary = """
+Copy of 003fb5e0 feeding the fast branch (* 4014/1024) of the 000328bc \
+phase-lead compensator."""
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+width = 16
+signed = false
+unit = "km/h"
+scale = "1/16 km/h/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb638"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032acc"

@@ -1,0 +1,23 @@
+summary = """
+Auto upshift torque-cut backup timer TPT L2 nodes for 1->2 (0x06A0E0) and \
+2->3 (0x06A108)."""
+note = """
+Region DAC14933, dtype ptr_table, size 120 B. Stock: 1->2: 700 ms (35t); \
+2->3: 700..1240 ms (35..62t) at 20 ms/tick."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 30
+rows = 1
+storage = "uint32"
+unit = "ms"
+scale = "TPT L2 (0.1 Nm -> 20 ms/tick)"
+
+[[symbol]]
+layout = "jk04c"
+address = "0006a0e0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0006a0e0"
+value = "01f400000006929e02ee0000000692a6"

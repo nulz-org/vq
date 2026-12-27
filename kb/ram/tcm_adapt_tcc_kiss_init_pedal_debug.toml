@@ -1,0 +1,18 @@
+summary = """
+Initial throttle 003fbdb2 latched at TCC kiss-point learning start in \
+00034518 (0 readers)."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+unit = "throttle_255"
+scale = "100/255 %/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbb3"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032d08"

@@ -1,0 +1,13 @@
+summary = "Read current SCI1 ownership status bytes from RAM state +0x3A."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00002164"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00002164"

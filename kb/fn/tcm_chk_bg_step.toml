@@ -1,0 +1,15 @@
+summary = """
+Background checksum task called every main-loop tick: accumulates up to 128 \
+bytes (0x80) per step into DAT_003F9946."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000042b0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000042b0"

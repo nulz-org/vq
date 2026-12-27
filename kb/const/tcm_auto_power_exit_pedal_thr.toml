@@ -1,0 +1,19 @@
+summary = """
+Accelerator pedal ceiling (32 = 12.5%) below which Auto-Power mode 5 exits \
+once hold timer 003fbad9 expires (000408d8)."""
+note = "Region COBB0202, dtype u8, size 1 B. Stock: 12.5% (32/255)."
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054f9b"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054f9b"
+value = "20"

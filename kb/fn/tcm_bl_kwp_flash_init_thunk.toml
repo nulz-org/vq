@@ -1,0 +1,15 @@
+summary = """
+Bootloader jump table slot 4: ba 0x00009D50 (clear BSS, install KWP/flash \
+tables, copy SRAM driver)."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000128"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000128"

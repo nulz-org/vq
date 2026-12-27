@@ -1,0 +1,13 @@
+summary = "Records 10 ms task execution time (us) into 0x003FA25C."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000195f0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000195f0"

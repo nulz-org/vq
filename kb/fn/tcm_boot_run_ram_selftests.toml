@@ -1,0 +1,15 @@
+summary = """
+Run SRAM (0x009844) and DPTRAM (0x009A0C) tests; sets DAT_003FDDCC = 0x40 \
+(both pass), 0xA0 (DPTRAM fail), or 0x02 (SRAM fail)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00009a88"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00009a88"

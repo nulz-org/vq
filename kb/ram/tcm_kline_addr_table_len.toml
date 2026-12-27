@@ -1,0 +1,17 @@
+summary = """
+Number of entries in ISO 14230 address table 003fc378; set by 00016b88 and \
+read by 00016bf4."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "entry count (1)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc380"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00016b90"

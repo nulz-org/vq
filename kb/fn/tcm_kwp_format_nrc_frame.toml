@@ -1,0 +1,15 @@
+summary = """
+Format 3-byte (or 4-byte for SID 0x80) negative response frame in scratch \
+buffer DAT_003F9990."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004950"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004950"

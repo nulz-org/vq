@@ -1,0 +1,14 @@
+summary = """
+Prepend 0x7F + SID before NRC byte and invoke active transport TX function."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000048ec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000048ec"

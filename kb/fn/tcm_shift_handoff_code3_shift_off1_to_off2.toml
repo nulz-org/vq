@@ -1,0 +1,17 @@
+summary = """
+Mid-shift skip handoff code 3 (4->3 to 4->1/4->2 and 5->3 to 5->2, called by \
+0004260c): sets 003fbe04=0x04, resets downshift oncoming 003fb6a0/003fb7da \
+to 0, promotes offgoing1 (003fb782/003fb704) into offgoing2 \
+(003fb784/003fb706)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000423f0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000423f0"

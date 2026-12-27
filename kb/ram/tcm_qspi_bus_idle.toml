@@ -1,0 +1,14 @@
+summary = "1 when QSPI bus is idle and ready to launch next slot."
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa100"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001c8c8"

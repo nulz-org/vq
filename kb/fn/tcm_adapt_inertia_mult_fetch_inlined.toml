@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler-inlined copy (0 callers; logic inlined in \
+0004b3c8 and 0004b438): calls 00033df8 and caches the learned Q8 \
+inertia-phase pressure multiplier into 003fb99e."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00033e78"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033e78"

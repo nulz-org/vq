@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line copy of steady-state D/C (Direct Clutch) role selector \
+inlined into 0004616c: writes 003fbb04 = 2 (OFF) in Reverse (0x8C), else \
+ROM[0x054850 + next_gear] ([2,1,1,1,2] for G1..G5)."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004470c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004470c"

@@ -1,0 +1,10 @@
+title = "TCM line pressure and TCC lock-up"
+stage = "control/stage"
+summary = """
+9-level priority line-pressure arbitrator (490..1372 kPa with high-RPM \
+oil-pump cavitation ceiling) and 8-state TCC Flex/Full lock-up slip PI \
+controller across D-range (Flex G3-G5, Full G5) and Manual-range (Full M2-M5 \
+to WOT)."""
+specs = ["defs/analysis/tcm/JK04C.calibrations.md"]
+home = "jk04c"
+order = 111

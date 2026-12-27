@@ -1,0 +1,14 @@
+summary = """
+Wrapper calling 0x0074B4 to initialize SCI1 for Bosch RB-Werk Factory BSL."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000071a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000071a4"

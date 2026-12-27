@@ -1,0 +1,17 @@
+summary = """
+10 ms 1st-order Q8 fixed-point IIR low-pass filter on signed TC slip \
+003fb5b8 using gain ROM[0x0535b7] = 64/256 (0.25), clamping Q8 state \
+003fb670 to [-0x800000, +0x7FFFFF] and outputting filtered signed slip \
+003fb66c (1 RPM/LSB."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_speed_sensors/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000446ac"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000446ac"

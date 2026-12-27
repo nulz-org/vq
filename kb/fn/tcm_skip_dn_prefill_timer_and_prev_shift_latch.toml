@@ -1,0 +1,16 @@
+summary = """
+20 ms skip-downshift fill-carryover tracker (called by 00044494): runs \
+16-bit timer 003fb888 across downshifts 4->2/5->2/5->3/4->3/5->4 (flagging \
+003fb4b7.b0 for 8/11/12)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00044394"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00044394"

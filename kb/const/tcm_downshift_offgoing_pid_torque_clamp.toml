@@ -1,0 +1,19 @@
+summary = """
+Downshift offgoing gear-ratio PID torque clamp (zeroed/disabled in stock \
+JK04C)."""
+note = "Region COBB0202, dtype s16, size 2 B. Stock: 0.0 Nm (disabled)."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+count = 1
+storage = "int16"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005370e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005370e"
+value = "0000"

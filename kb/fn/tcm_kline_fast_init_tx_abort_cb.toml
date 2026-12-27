@@ -1,0 +1,16 @@
+summary = """
+SCI TX-complete abort callback registered at 003fc2d0 by 000162a4 during \
+Fast Init; resets kline_fast_init_state (003fc35c) to 0 and tears down the \
+K-Line session via 000155dc."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000166e0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000166e0"

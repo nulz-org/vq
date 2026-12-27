@@ -1,0 +1,18 @@
+summary = """
+Current TCC slip episode duration counter incremented at 20 ms by 00037240 \
+while 003fbb44 in {1, 4} and divided by 50 (seconds) on exit."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 16
+signed = false
+unit = "ticks"
+scale = "20 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb9d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00037268"

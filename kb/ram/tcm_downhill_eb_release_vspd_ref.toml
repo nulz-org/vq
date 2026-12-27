@@ -1,0 +1,18 @@
+summary = """
+Latched vehicle speed for downhill OD-cut release hysteresis updated by \
+00029c98 and compared in 00029d0c."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+unit = "km/h"
+scale = "1 km/h/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbae0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029cf4"

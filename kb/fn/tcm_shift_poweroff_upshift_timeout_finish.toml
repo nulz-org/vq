@@ -1,0 +1,16 @@
+summary = """
+Active when power-off upshift flag 003fb3d7.bit0 == 1: looks up timeout \
+ticks from M+0x24C4[shift_pattern] (0x065E58) vs max(0, 003fb664) and \
+increments 003fb774."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00048b54"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00048b54"

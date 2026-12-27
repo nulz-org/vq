@@ -1,0 +1,15 @@
+summary = """
+Binary-search memory region table 0x00F6CC and verify read/write permission \
+against active security mask DAT_003F9800."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000006cc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000006cc"

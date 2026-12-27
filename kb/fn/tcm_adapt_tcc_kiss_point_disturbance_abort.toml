@@ -1,0 +1,16 @@
+summary = """
+Aborts TCC kiss-point adaptation (003fb45b.bit2=0, bit3=1) if torque-drop \
+tick count 003fbbb4 >= M+0x2160 (5), high-pedal tick count 003fbbb5 >= \
+M+0x2161 (5), or low-initial-slip flag 003fb45b.bit4 == 1."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000345e0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000345e0"

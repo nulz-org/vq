@@ -1,0 +1,15 @@
+summary = "Role 32 modulated downshift offgoing clutch #1 pressure."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "0.1 kPa"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb782"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000218c8"

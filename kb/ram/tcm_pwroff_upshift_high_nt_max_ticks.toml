@@ -1,0 +1,18 @@
+summary = """
+Active upshift max duration for power-off high-Nt flag 003fb3db.b5 loaded \
+from M+0x098e[0..2] by 00043f48 and checked in 00043ec8."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "20 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb18"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00043ecc"

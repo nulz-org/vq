@@ -1,0 +1,17 @@
+summary = """
+Re-entrant critical-section exit for QSMCM SCI driver (twin of bootloader \
+0x00ca4c): decrements nesting counter DAT_003fc264 and executes mtspr EIE to \
+restore external interrupts when nesting reaches 0 and saved MSR[EE] \
+(DAT_003fc268) == 1."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000150f8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000150f8"

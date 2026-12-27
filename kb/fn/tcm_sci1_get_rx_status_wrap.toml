@@ -1,0 +1,13 @@
+summary = "Wrapper calling 0x00C664."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000d1e0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000d1e0"

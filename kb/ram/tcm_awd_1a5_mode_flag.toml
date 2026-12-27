@@ -1,0 +1,17 @@
+summary = """
+bit0=CAN 0x1A5 4WD-LOCK/SNOW active; bit1=latched AWD shift-cal mode; \
+bit2=alt speed sensor select."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb527"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000294f0"

@@ -1,0 +1,18 @@
+summary = """
+Closed-throttle / coast upshift timing-matrix selection flags (written by \
+00043c68; bit 0 == 1 selects fallback 3D matrix M+0x1968 in 0003cf04 instead \
+of 00048dac)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb3d7"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003cf20"

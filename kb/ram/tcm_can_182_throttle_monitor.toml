@@ -1,0 +1,14 @@
+summary = "Throttle position byte from 0x182 byte 4."
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbabe"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020dc8"

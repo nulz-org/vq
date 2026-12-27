@@ -1,0 +1,16 @@
+summary = """
+20 ms / TT4 10 ms upshift-abort hydraulic ramp wrapper calling abort \
+initializer (000444c4) and tail-calling pressure ramp-down executor \
+(0004460c) for role-7 abort pressure 003fb842."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00044664"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00044664"

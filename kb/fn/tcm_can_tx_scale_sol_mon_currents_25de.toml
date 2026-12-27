@@ -1,0 +1,15 @@
+summary = """
+Called every 10 ms by 0x00027848; scales 6 monitored solenoid currents \
+0x003fbd4e..0x003fbd58 (5/64 mA/LSB) by >> 6 (5 mA/LSB."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000276f0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000276f0"

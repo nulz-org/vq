@@ -1,0 +1,16 @@
+summary = """
+Looks up dual downshift offgoing #1/#2 end-target torque pairs across 10 \
+downshift patterns (shift_pattern-4) by clamped shift torque 003fb664 and \
+vehicle_speed."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00029134"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029134"

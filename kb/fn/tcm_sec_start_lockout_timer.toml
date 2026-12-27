@@ -1,0 +1,15 @@
+summary = """
+Set 64-bit timebase deadline DAT_003F98D8:DC = TB + param_1 (20,000,000 \
+ticks = 10.0 s at 2 MHz)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000035c4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000035c4"

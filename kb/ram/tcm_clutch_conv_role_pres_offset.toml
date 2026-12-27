@@ -1,0 +1,18 @@
+summary = """
+Signed oncoming (M+0x1ce4) or offgoing (M+0x1ce6) pressure hysteresis offset \
+loaded by 0x00028c3c and applied in 0x00028d0c/0x00028e74/0x00028fb0."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = true
+unit = "kPa"
+scale = "0.1 kPa/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb7c2"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028d04"

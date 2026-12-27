@@ -1,0 +1,16 @@
+summary = """
+Dual-mode turbine torque estimator 003fb59e (0.25 kgf-m/LSB): K-factor \
+C(e)*Ne^2*tr(e) branch gated by e < ROM[0x053594] (0=disabled in JK04C); \
+active branch computes (max(0, 003fb7ce)*0x0a71)>>16."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00048070"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00048070"

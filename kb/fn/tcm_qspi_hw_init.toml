@@ -1,0 +1,15 @@
+summary = """
+Initializes QSMCM QSPI hardware: QILR_QSPI=4 (LVL4), PQSPAR=0x7B, \
+DDRQS=0x7E, SPCR0=0x810A (1.6 MHz), SPCR2=0x8000 (SPIFIE=1)"""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001c84c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001c84c"

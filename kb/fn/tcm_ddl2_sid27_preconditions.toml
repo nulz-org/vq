@@ -1,0 +1,15 @@
+summary = """
+Application SID 0x27 precondition check (SLCT_LVR==0x84 P/N, veh_spd<255, \
+rpm<65535)"""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00026960"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00026960"

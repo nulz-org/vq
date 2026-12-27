@@ -1,0 +1,17 @@
+summary = """
+Sub-FSM state of eeprom_afterrun_save_bg (0001ac20); reset by 0001ad90 when \
+no afterrun flush is active."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+scale = "0=idle, 1=writing_blocks"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f99e0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001ac78"

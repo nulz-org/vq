@@ -1,0 +1,13 @@
+summary = "Nissan DDL2 SID 0xA2 0x00 ReadActiveDTCs handler."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00026014"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00026014"

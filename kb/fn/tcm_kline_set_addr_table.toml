@@ -1,0 +1,16 @@
+summary = """
+Registers the active ISO 14230 target-address array pointer (003fc378), \
+addressing-mode flag array pointer (003fc37c), and table length (003fc380); \
+called by 00015bc4 upon Fast Init session activation."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00016b88"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00016b88"

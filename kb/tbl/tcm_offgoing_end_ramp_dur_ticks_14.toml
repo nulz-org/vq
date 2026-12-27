@@ -1,0 +1,25 @@
+summary = """
+Per-shift offgoing phase-0x30 end-ramp duration loaded into 003fb80e by \
+00029300 (upshifts 1->2..3->4=0 ms, 4->5=2540 ms, 4->1=100 ms, 4->2=20 ms, \
+5->2=40 ms, 5->3=20 ms)."""
+note = """
+Region COBB0202, dtype u16_array, size 28 B. Stock: 1->2=0 ms (0), 2->3=0 ms \
+(0), 3->4=0 ms (0), 4->5=2540 ms (127), 2->1=2540 ms (127), 3->1=2540 ms \
+(127), 3->2=2540 ms (127), 4->1=100 ms (5)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 14
+rows = 1
+storage = "uint16"
+unit = "ticks"
+scale = "20 ms/LSB (14 shift patterns)"
+
+[[symbol]]
+layout = "jk04c"
+address = "00056cc8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056cc8"
+value = "000000000000007f007f007f007f0005"

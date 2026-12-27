@@ -1,0 +1,16 @@
+summary = "Current IIR biquad state y[n] in 00032004."
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 32
+signed = true
+unit = "raw"
+scale = "s32 internal biquad state"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb684"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032048"

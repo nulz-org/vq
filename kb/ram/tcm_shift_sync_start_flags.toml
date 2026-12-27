@@ -1,0 +1,18 @@
+summary = """
+Shift control phase/sync START flags (cleared at shift init 0004260c): bits \
+0..2 set by 00049910 (oncoming/offgoing/delay active), bit3 = FR/B sync \
+window started (00048208), bit4 = LC/B sync window started (000483f8)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "bitfield"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb403"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00027348"

@@ -1,0 +1,25 @@
+title = "TCM TORQUE CONVERTER (P0744)"
+summary = """
+TCM P0744 (TORQUE CONVERTER): status=active, 2-trip (nibble shift register \
+003FC018+0x0D). Gate: OBD MIL gated by 0x0545EC bit 0 == 0 (stock 0x00 -> \
+MIL ACTIVE). CAN 0x560 MIL mux 0x41 (0x003FB507 bit 1)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P0744"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051da2"
+index = 3
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051da2"
+value = "0744"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d08"
+value = "04000001"

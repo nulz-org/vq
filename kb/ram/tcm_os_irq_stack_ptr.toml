@@ -1,0 +1,16 @@
+summary = """
+Pointer into ERCOSEK interrupt context/SIMASK save stack \
+(0x003F9CAC..0x003F9CF7)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f980c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000002a4"

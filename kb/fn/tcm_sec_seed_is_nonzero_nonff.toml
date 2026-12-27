@@ -1,0 +1,15 @@
+summary = """
+Return 1 if generated seed buffer is neither all-0x00 nor all-0xFF (ensures \
+non-trivial challenge)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00003204"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00003204"

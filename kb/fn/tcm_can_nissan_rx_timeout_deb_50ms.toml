@@ -1,0 +1,15 @@
+summary = """
+50 ms Nissan-mode 5-ECU-group RX timeout debouncer (40 ticks = 2000 ms -> \
+0x3FB4DA/DB)"""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00027e08"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00027e08"

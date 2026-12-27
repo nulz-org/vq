@@ -1,0 +1,17 @@
+summary = """
+Truly uncalled profiler macro helper (zero callers or table references in \
+ROM); tail-calls 0001e3a8(&003f9910) to resume the 10 ms app slice 2 \
+stopwatch without clearing cumulative ticks 003f9914 (sibling of active \
+prof_10ms_s2_start."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001989c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001989c"

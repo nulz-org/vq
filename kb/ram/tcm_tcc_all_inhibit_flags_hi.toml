@@ -1,0 +1,19 @@
+summary = """
+Byte 2 of 003fb398 TCC all-lockup inhibit word: b0=tip-in release \
+(000360e8), b1=anti-stall low turbine RPM (000364e0), b2=state-7 \
+brake+low-RPM release (000364e0), b3=brake+ABS fast unlock (0003662c)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb39a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003631c"

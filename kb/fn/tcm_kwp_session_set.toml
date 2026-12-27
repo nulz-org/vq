@@ -1,0 +1,15 @@
+summary = """
+Set active diagnostic session index byte DAT_003F984C (0=0x81, 1=0x84, \
+2=0x85)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000634"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000634"

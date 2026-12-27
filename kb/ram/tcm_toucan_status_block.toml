@@ -1,0 +1,14 @@
+summary = "TouCAN A/B HALT nesting reference counter (00018acc/18c3c/18d68)"
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f98c0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00003198"

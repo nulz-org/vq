@@ -1,0 +1,17 @@
+summary = """
+0x10 full fast-fill, 0x90 pre-filled pulse, 0x11 pre-charge hold, 0x12/0x13 \
+transition."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "enum"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb14"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002b970"

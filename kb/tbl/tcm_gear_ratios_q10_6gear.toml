@@ -1,0 +1,23 @@
+summary = """
+RE5R05A nominal transmission gear ratios [1st, 2nd, 3rd, 4th, 5th, R] in \
+Q10."""
+note = """
+Region COBB0202, dtype u16[6], size 12 B. Stock: [3.8418, 2.3525, 1.5293, \
+1.0, 0.8389, 2.7646] (raw [3934, 2409, 1566, 1024, 859, 2831])."""
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+cols = 6
+rows = 1
+storage = "uint16"
+unit = "ratio"
+scale = "raw / 1024"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054f58"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054f58"
+value = "0f5e0969061e0400035b0b0f"

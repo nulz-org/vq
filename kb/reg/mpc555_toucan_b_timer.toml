@@ -1,0 +1,17 @@
+title = "MPC555 TouCAN_B TouCAN_B_TIMER"
+summary = """
+TouCAN_B Free-Running Timer (0x00307480 + 0x0A): 16-bit read in 0x00018ED4 \
+unlocks TouCAN_B mailboxes after RX copy."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 16
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "0030748a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00018f24"

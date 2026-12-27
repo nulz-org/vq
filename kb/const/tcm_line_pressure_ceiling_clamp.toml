@@ -1,0 +1,18 @@
+summary = """
+Hard upper ceiling on steady-state and shift line pressure in 0x0003D894."""
+note = "Region COBB0202, dtype u16, size 2 B. Stock: 1372.0 kPa (raw 13720)."
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 16
+count = 1
+storage = "uint16"
+
+[[symbol]]
+layout = "jk04c"
+address = "00053748"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00053748"
+value = "3598"

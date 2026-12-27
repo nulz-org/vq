@@ -1,0 +1,17 @@
+summary = "Cleared by SID 0x14 level >= 11; 6 x uint16 adaptation values."
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 8
+signed = false
+scale = "6 x uint16 adaptation values"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa41e"
+
+[[symbol.evidence]]
+kind = "spec"
+note = """
+Indirect struct/array member at 0x003FA41E in Bosch GS19 MPC555 SRAM; see \
+defs/analysis/tcm/JK04C.architecture.md."""

@@ -1,0 +1,15 @@
+summary = """
+Loads ID tag '149C33', header/VIN, and 512 B adaptive RAM 0x003FA2B0 from \
+external SPI EEPROM."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00019ed8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00019ed8"

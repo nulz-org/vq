@@ -1,0 +1,13 @@
+summary = "Sets 0x003FA018=2 on first Mode1_T10ms execution."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000172d0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000172d0"

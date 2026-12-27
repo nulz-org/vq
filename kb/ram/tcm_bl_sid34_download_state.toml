@@ -1,0 +1,16 @@
+summary = """
+Download FSM: 0x00=idle, 0x11=ready/active, 0x22=multi-chunk transfer in \
+progress."""
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9d48"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000028bc"

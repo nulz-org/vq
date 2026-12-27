@@ -1,0 +1,19 @@
+summary = """
+Active downshift primary offgoing clutch torque capacity (converted to \
+pressure 0x003fb782 via 0x00028d0c role 0x20); feeds offgoing coupling term \
+in 0x000289bc."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "Nm"
+scale = "0.1 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb704"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000289d4"

@@ -1,0 +1,16 @@
+summary = """
+Legacy downhill override: 0=none, 1=force 4th (0x85), 2=force 3rd (0x81) \
+(always 0 in stock JK04C)"""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbade"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029c98"

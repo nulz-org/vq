@@ -1,0 +1,13 @@
+summary = "Starts Mode 1 10 ms Time Table once handshake 0x003FA018==1."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001729c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001729c"

@@ -1,0 +1,13 @@
+summary = "Reset callback for Bosch 0x1A / 0x21 0xF0 reader."
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001e878"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001e878"

@@ -1,0 +1,14 @@
+summary = """
+Substitutes nominal RE5R05A gear ratio from cal+0x208E on P0720 or P0717."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00040ff8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00040ff8"

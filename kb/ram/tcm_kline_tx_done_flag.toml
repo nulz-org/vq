@@ -1,0 +1,18 @@
+summary = """
+Flag cleared to 0 on TX start in 0x015f6c/0x016638 and set to 1 by \
+TX-complete callback 0x015f14; polled by 0x013b3c, 0x013b68, 0x013c94, and \
+0x013cac."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "bool (0/1)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc208"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013b3c"

@@ -1,0 +1,15 @@
+summary = """
+Dispatch BSL commands (0x21, 0xF4) or execute uploaded SRAM code at \
+DAT_003F9804 after verifying 32-bit LE sum 0x009800 == 0xF7EAB8EE."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00009224"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00009224"

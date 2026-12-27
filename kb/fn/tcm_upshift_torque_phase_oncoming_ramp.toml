@@ -1,0 +1,16 @@
+summary = """
+Executes upshift oncoming phase-0x20 subphase-0x20 torque transfer ramp: on \
+first entry (003fb40f.bit1 == 0) converts adapted pre-charge pressure \
+(003fb6b0 - 00033b54) via 00028e74(..., 4)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004bf60"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004bf60"

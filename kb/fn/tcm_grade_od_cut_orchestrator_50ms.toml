@@ -1,0 +1,15 @@
+summary = """
+Legacy grade-sensing OD-cut orchestrator (superseded by ASC in JK04C; gated \
+by +0x68..+0x74)"""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00032250"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032250"

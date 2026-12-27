@@ -1,0 +1,15 @@
+summary = """
+Synchronous wrapper calling 0x007FBC(..., 1) to force immediate QSPI \
+watchdog step."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00008570"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00008570"

@@ -1,0 +1,15 @@
+summary = """
+Return KWP2000 timing parameter set: default (0), current active (1), or \
+limits (2) for SID 0x83."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000008e8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000008e8"

@@ -1,0 +1,24 @@
+summary = """
+8x3 HLR/C 1st-gear steady role matrix in 00044e24; value 12 (0x0C) forces ON \
+in Manual mode or applies 3..9 km/h creep hysteresis in D/4/3/2."""
+note = """
+Region COBB0202, dtype u8_array, size 24 B. Stock: 8x3 HLR/C 1st-gear role \
+matrix: P/R/1=1(ON), N=[1,2,11], D/4/3/2=[12,12,11] (12=creep hysteresis or \
+Manual ON)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 3
+rows = 8
+storage = "uint8"
+unit = "role_code"
+scale = "u8[8 split_selectors: P,R,N,D,4,3,2,1][3 cols]"
+
+[[symbol]]
+layout = "jk04c"
+address = "00056da2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056da2"
+value = "01010b01010101020b0c0c0b0c0c0b0c"

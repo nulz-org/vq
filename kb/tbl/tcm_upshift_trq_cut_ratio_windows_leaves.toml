@@ -1,0 +1,23 @@
+summary = """
+Auto and Manual upshift torque-cut start/end Q10 ratio window leaves \
+(M+0x25A8/25AC); light-throttle disables cut via end_ratio=0xFFFF."""
+note = """
+Region DAC14933, dtype struct_array, size 438 B. Stock: Raising end_ratio \
+accelerates spark return after upshift inertia."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 438
+rows = 1
+storage = "uint8"
+unit = "ratio"
+scale = "u8 vss -> u16 Q10 start/end ratios"
+
+[[symbol]]
+layout = "jk04c"
+address = "0006955e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0006955e"
+value = "ff000f2b0b33ff000f2b0ba5ff000f2b"

@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line KWP2000/DDL2 helper (inlined across SID handlers \
+0x00025dc4..0x000267d4) writing response length param_2 to \
+*(u16*)(param_1+8) and response status param_3 to *(u8*)(param_1+10)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00024f94"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00024f94"

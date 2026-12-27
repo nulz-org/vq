@@ -1,0 +1,15 @@
+summary = """
+Advances oncoming shift phase 003fbaf9 (0x00 -> 0x10 -> 0x20 -> 0x30 -> 0x40 \
+-> 0xFF)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00048e34"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00048e34"

@@ -1,0 +1,13 @@
+summary = "Mode-switch debounce & timer helper."
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000405a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000405a4"

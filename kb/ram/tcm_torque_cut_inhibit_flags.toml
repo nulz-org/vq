@@ -1,0 +1,17 @@
+summary = """
+bit0=master torque-intervention inhibit (0002bc44); bit6=ratio-window \
+bypass."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb46b"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002bd64"

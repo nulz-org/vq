@@ -1,0 +1,19 @@
+summary = """
+Active ISO 14230 P2_max (or temporary P2*_max = P3_max during NRC 0x78 \
+RCRRP) timeout in 2.0 MHz TBLr ticks; element [1] of \
+kwp_active_timings_5xu32 (0x003fc210..0x003fc223), read by 0x015608."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 32
+signed = false
+unit = "ticks"
+scale = "0.5 us/tick (2.0 MHz TBLr, default 2000000 = 1000 ms)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc214"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015544"

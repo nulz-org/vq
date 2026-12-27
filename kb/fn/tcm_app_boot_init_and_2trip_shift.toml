@@ -1,0 +1,15 @@
+summary = """
+Initializes shift map pointers and left-shifts 2-trip nibble registers \
+(003FC018[0..13], 003FBB99[0..4]) by 4 bits at IG ON."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00032c74"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032c74"

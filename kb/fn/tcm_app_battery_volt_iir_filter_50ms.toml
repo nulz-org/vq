@@ -1,0 +1,16 @@
+summary = """
+50 ms 1st-order IIR filter (called from disp_tt2/3/4_50ms_s0) updating \
+battery_volt (003fbaaf, 0.08 V/LSB, DID 0x110C) from internal ADC-bridge \
+voltage 003fbbd2 as clamp(prev + (raw + 2 - prev) / 4, 0, 255)."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004c6ac"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004c6ac"

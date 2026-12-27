@@ -1,0 +1,13 @@
+summary = "Internal 4th/5th gear hydraulic function check (003FC02C/34 bits 1..2)"
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002f5b8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002f5b8"

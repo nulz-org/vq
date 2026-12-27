@@ -1,0 +1,16 @@
+summary = """
+KWP transport vtable +0x08 (DAT_003fc28c, installed by 0x015970): calls \
+0x0168a4(*DAT_003fc26c, DAT_003fc214, 0) to measure elapsed 2.0 MHz TBLr \
+ticks since last SCI activity, clears timeout mode DAT_003fc2f4 = 0."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00015608"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015608"

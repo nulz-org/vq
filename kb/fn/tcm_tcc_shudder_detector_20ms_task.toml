@@ -1,0 +1,16 @@
+summary = """
+20 ms TCC shudder detection pipeline invoked from TT2/TT3/TT4 20ms_s4: runs \
+output-speed bandpass filter (000331b4), full-wave rectifier (00033270), and \
+tail-calls envelope filter 000332ac."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003330c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003330c"

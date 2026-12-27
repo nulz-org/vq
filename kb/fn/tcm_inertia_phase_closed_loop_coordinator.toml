@@ -1,0 +1,15 @@
+summary = """
+Orchestrates inertia-phase target gear-ratio tracking (0004b6cc, 0004bacc, \
+0004bc58)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002b708"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002b708"

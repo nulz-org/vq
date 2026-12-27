@@ -1,0 +1,17 @@
+summary = """
+Called at startup (disp_mode1_init/disp_mode2_init): sets AT CHECK lamp \
+state bit 003fb437.bit0 = 1 to trigger the power-on bulb check and latches \
+003fb437.bit5 if raw inhibitor switch nibble matches the pedal-dance start \
+range (0 when."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00029f5c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029f5c"

@@ -1,0 +1,18 @@
+summary = """
+Downshift offgoing closed-loop control flags: bit 4 latched by 0002aef4 when \
+gear_ratio crosses start breakpoint; bit 2 latches PID disable in 0002b044."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "bit2=pid_disabled, bit4=ratio_traj_active"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb40b"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002af10"

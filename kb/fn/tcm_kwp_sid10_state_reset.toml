@@ -1,0 +1,13 @@
+summary = "Reset SID 0x10 state machine byte DAT_003F98E1 to 2 (idle)."
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00003740"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00003740"

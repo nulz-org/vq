@@ -1,0 +1,23 @@
+summary = """
+5 curve descriptors binding VSS axes (0x05F316..0x05F327) and torque \
+ceilings (0x05F304..0x05F315) for 0x0005EB4C."""
+note = """
+Region COBB0202, dtype struct_array, size 60 B. Stock: Shift IDs 6 (3->2), 8 \
+(4->2), 9 (4->3), 11 (5->2), 12 (5->3)."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 60
+rows = 1
+storage = "uint8"
+unit = "raw"
+scale = "1D descriptors"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005f328"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005f328"
+value = "040000000005f3160005f30404000000"

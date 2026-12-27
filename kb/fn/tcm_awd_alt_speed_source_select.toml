@@ -1,0 +1,15 @@
+summary = """
+Sets 003fb527.bit2 when AWD mode bit1==1 and pedal >= M[0x1C] (48), \
+selecting alternate speed source 003fbe01."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004cb20"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004cb20"

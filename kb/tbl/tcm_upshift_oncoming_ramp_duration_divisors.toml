@@ -1,0 +1,24 @@
+summary = """
+Upshift oncoming clutch torque-capacity ramp duration divisors \
+(M+0x2548/4C/50/24BC); smaller ticks produce steeper torque ramp and firmer \
+shifts."""
+note = """
+Region DAC14933, dtype struct_array, size 424 B. Stock: Auto 36..175 ticks \
+(0.72..3.50 s) vs Manual 15..133 ticks (0.30..2.66 s)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 424
+rows = 1
+storage = "uint8"
+unit = "ms"
+scale = "20 ms/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "00064a9c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00064a9c"
+value = "ff00009cff000083ff000070ff000064"

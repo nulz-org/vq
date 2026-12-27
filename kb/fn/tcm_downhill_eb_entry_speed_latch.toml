@@ -1,0 +1,17 @@
+summary = """
+Called by 00029f2c (50 ms downhill engine-braking controller): updates entry \
+reference speed 003fbadf = vehicle_speed whenever closed-throttle \
+(003fb3bb.bit4) is 0, downhill trigger (003fb3cf.bit2) is 0, or inhibit \
+(003fb3cf.bit1) is 1."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00029c5c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029c5c"

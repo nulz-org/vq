@@ -1,0 +1,18 @@
+summary = """
+Accelerator pedal position latched at shift_pattern entry in 0002db08 (and \
+uncalled 0002bc24), read by 0002bc44."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 8
+signed = false
+unit = "/8"
+scale = "same as 003fba80"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbd3c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002bc38"

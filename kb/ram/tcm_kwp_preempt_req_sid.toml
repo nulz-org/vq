@@ -1,0 +1,17 @@
+summary = """
+Incoming preempting request SID latched by 0x013b80 when *DAT_003fc200 != \
+DAT_003fc1cb; echoed in NRC 0x21 (0x0137b4) and NRC 0x10 (0x01375c)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "KWP2000 SID"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc1f1"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013770"

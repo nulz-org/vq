@@ -1,0 +1,13 @@
+summary = "Debounce helper & raw-to-debounced switch state latches."
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000478a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000478a4"

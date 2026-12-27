@@ -1,0 +1,17 @@
+summary = """
+Called by 0002cbb8: evaluates hot-ATF stationary idle-up/cooling request \
+003fb46b.bit2 with vehicle-speed hysteresis [M+0x21f0=5 km/h enter, \
+M+0x21ef=8 km/h exit] when atf_temp_1 >= M+0x21ee (155 = +100 degC, raw - \
+55)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002cb44"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002cb44"

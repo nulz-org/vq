@@ -1,0 +1,15 @@
+summary = """
+Shift torque-control status nibble builder writing 003fbbbb (CAN 0x177 byte \
+3 bits 0..3)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002c910"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002c910"

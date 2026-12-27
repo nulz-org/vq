@@ -1,0 +1,17 @@
+summary = """
+bit 0 = upshift hold (INHIBIT_UP), bit 1 = downshift hold (INHIBIT_DOWN), \
+bit 2 = 2nd-gear hold, bit 3 = force downshift (ALWAYS_DOWN), bit 4 = DS max \
+sport, bit 7 = ASC inhibited."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc3df"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000359d0"

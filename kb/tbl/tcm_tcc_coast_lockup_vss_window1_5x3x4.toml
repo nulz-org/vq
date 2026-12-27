@@ -1,0 +1,24 @@
+summary = """
+Per-gear x mode (Normal/Manual/DS-ASC) closed-throttle coast TCC lockup \
+speed hysteresis window table #1 in 000359ac."""
+note = """
+Region COBB0202, dtype u8_array, size 60 B. Stock: 5x3x4 coast-lockup VSS \
+windows (000359ac): 1st=all 255(OFF); 2nd=40..43(Manual); 3rd=21..24(Norm), \
+62..65(M/DS); 4th=21..24/120..140(Norm),."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 60
+rows = 1
+storage = "uint8"
+unit = "km/h"
+scale = "u8[5 gears][3 modes: Norm, Manual, DS/ASC][4 VSS edges]"
+
+[[symbol]]
+layout = "jk04c"
+address = "00056e40"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056e40"
+value = "ffffffffffffffffffffffffffffffff"

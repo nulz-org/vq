@@ -1,0 +1,17 @@
+summary = """
+State variable for bosch_eeprom_dual_copy_writer (0001a4c4); cleared by \
+0001ad90."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+scale = "0=idle, 1..6=write/verify/commit states, 0xFF=err"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f99c9"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001a4d8"

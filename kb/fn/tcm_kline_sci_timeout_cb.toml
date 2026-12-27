@@ -1,0 +1,15 @@
+summary = """
+SCI timeout callback registered at 003fc2d8 by 00015d50 and fired by \
+00014410; dispatches timeout reason 003fc2f4."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00015e0c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015e0c"

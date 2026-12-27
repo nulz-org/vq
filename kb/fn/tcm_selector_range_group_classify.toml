@@ -1,0 +1,16 @@
+summary = """
+Called by 0002de6c (filtered_turbine_torque_and_throttle_fallback): \
+classifies selector_lever_position into 0 for P/N (0x84), 1 for Reverse \
+(0x8c)."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002de40"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002de40"

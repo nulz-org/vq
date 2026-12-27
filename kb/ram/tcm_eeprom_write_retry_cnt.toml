@@ -1,0 +1,18 @@
+summary = """
+QSPI busy retry counter (timeout > 0xF0 = 240 per WREN/WRITE stage) for SPI \
+EEPROM byte write FSM 0x0001E5C4."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+unit = "count"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9da4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001e5fc"

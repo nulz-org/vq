@@ -1,0 +1,17 @@
+summary = """
+Called by 0003d3f4 on downshift offgoing phase 0x30 entry. Computes \
+s16-clamped inertia-phase offgoing #1/#2 ramp steps 003fb80a = (003fb700 - \
+003fb804) / 003fb80e and 003fb80c = (003fb702 - 003fb806) / 003fb80e (0 if \
+003fb80e == 0)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003cc44"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003cc44"

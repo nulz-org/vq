@@ -1,0 +1,17 @@
+summary = """
+Line pressure priority flags: bit0=manual range floor (0003e9a4), \
+bit1=low-range LC/B boost (0003e164)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb442"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003e2b8"

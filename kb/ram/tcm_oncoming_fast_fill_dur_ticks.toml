@@ -1,0 +1,18 @@
+summary = """
+Computed oncoming clutch fast-fill pulse duration in ticks (written by \
+0003c1d8, read by 00042948/00042a9c/00048e34)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "ticks"
+scale = "20 ms/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb6a6"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003c374"

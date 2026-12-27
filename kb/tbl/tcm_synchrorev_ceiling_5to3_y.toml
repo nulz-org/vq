@@ -1,0 +1,23 @@
+summary = """
+SynchroRev 5->3 skip-downshift throttle-blip torque ceiling vs VSS (X \
+@0x05F324)."""
+note = """
+Region COBB0202, dtype u8[4], size 4 B. Stock: [70, 70, 82, 260] Nm at [0, \
+60, 80, 255] km/h."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 4
+rows = 1
+storage = "uint8"
+unit = "Nm"
+scale = "2.0 Nm/LSB (CAN 0x174 Word B)"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005f312"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005f312"
+value = "23232982"

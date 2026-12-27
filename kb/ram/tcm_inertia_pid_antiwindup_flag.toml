@@ -1,0 +1,19 @@
+summary = """
+Anti-windup / integral freeze flag passed to 00028bec in 0004bacc; set to 1 \
+when PID saturates (+/- 140.0 Nm) or oncoming torque hits floor 003fb6bc in \
+0004bc58/0004bd78."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "bool"
+scale = "0/1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb22"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000422e4"

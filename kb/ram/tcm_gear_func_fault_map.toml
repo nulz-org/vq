@@ -1,0 +1,16 @@
+summary = """
+Per-gear (1..5) solenoid-function failure trigger feeding P0731..P0735 in \
+0002FD4C."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbba4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002f220"

@@ -1,0 +1,25 @@
+title = "TCM 2GR INCORRECT RATIO (P0732)"
+summary = """
+TCM P0732 (2GR INCORRECT RATIO): status=active, 2-trip (nibble shift \
+register 003FBB99[1]). Gate: OBD MIL active (0x054611=0xDF). CAN 0x560 MIL \
+mux 0x43 (0x003FB50F bit 6)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P0732"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051de2"
+index = 35
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051de2"
+value = "0732"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d88"
+value = "0004f3e4"

@@ -1,0 +1,13 @@
+summary = "Parses ISO 14230-2 format, target/source addresses, and length."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000153b8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000153b8"

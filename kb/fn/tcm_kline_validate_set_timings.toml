@@ -1,0 +1,13 @@
+summary = "Validates SID 0x83 timing parameters against limits and P4_min < P1_max."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001568c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001568c"

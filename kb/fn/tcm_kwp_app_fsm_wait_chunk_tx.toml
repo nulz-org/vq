@@ -1,0 +1,16 @@
+summary = """
+Main KWP2000 FSM state (table 0x014048, set by multi-response cases 4/5 and \
+0x013db4): waits for DAT_003fc208 != 0 (chunk TX complete), then re-invokes \
+kwp_dispatch_and_route_status (0x013904)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00013cac"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013cac"

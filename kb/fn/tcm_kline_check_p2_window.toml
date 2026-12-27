@@ -1,0 +1,15 @@
+summary = """
+Check whether elapsed time since last RX satisfies P2 timing window for \
+response/pending transmission."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000009f0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000009f0"

@@ -1,0 +1,15 @@
+summary = """
+Packs rev-match active bit 003fb46f.bit7 -> 003fbbe2 bits 6..7 (0xC0 -> CAN \
+0x174 status=3) and gear phase 003fbde3."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000277d0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000277d0"

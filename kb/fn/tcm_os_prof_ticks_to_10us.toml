@@ -1,0 +1,16 @@
+summary = """
+Converts 4 us profiler ticks (TBLr >> 3 at 250 kHz) to 10 us (0.01 ms) units \
+via math_muldiv_u32_u16_to_u16_sat(ticks, 8, 20), preserving 0xFFFF overflow \
+sentinel. Called by all 15 profiling wrappers 0x000195C4..0x00019AF4."""
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001e49c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001e49c"

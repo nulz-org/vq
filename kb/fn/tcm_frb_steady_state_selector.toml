@@ -1,0 +1,15 @@
+summary = """
+Computes steady FR/B role 003fbb0b from 0x05485f[gear], range map 0x054864, \
+TCC state, and 6x9 matrix M+0x8e6."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00045470"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00045470"

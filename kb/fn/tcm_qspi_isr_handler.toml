@@ -1,0 +1,15 @@
+summary = """
+LVL4 QSPI ISR body: calls 0x0001CA50 completion handler and processes \
+deferred task kickoff."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00017b0c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017b0c"

@@ -1,0 +1,15 @@
+summary = """
+bosch_intpol_2d_wrapper: s8 kf_s8_paired_hdr2(const u16 *tbl, s8 vx, s8 vy); \
+clamped via 0x0001be50."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001c094"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001c094"

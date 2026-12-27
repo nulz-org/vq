@@ -1,0 +1,15 @@
+summary = """
+32-bit aligned memory read/write copier (mode 0x11 = read from DAT_003F9934, \
+mode 0 = write)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00003eec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00003eec"

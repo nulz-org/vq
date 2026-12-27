@@ -1,0 +1,18 @@
+summary = """
+Low byte of 003fb464 word: bit 3 written by 0002cd20 (CAN 0x177 B2[4]), bit \
+6 by 0002cab4 (CAN 0x174 B5[7:6]), bit 7 by 0002cb00."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "b3=rapid_decel_oss, b4=fc_inhibit, b6=drive_load, b7=shift_or_tcc_active"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb467"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000277fc"

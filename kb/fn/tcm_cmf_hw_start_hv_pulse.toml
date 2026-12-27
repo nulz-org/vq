@@ -1,0 +1,15 @@
+summary = """
+Update pulse schedule (0xDC90), increment pulse counter DAT_003F9D38, and \
+assert CMFCTL[EHV] (|=1) on active CMF arrays."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000deb4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000deb4"

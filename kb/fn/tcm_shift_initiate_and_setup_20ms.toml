@@ -1,0 +1,15 @@
+summary = """
+Shift initiation & state setup (commits 003fbb02=1 UP / 2 DN, \
+003fbb03=pattern, 003fbb12/003fbafe)"""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000427cc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000427cc"

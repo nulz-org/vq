@@ -1,0 +1,18 @@
+summary = """
+Upper kiss-point engagement time threshold from *(M+0x25a0) cached by \
+000347a0 (0 readers)."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 16
+signed = false
+unit = "ticks"
+scale = "20 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb9be"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000347f8"

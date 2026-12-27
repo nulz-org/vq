@@ -1,0 +1,22 @@
+summary = """
+Cube #5: ASC/DS Dynamic Shift Schedule 4D Pointer Cube [9 ASC modes][5 \
+ranges][5 gears][2 up/dn] (direct ref in 0x00038AB8)."""
+note = """
+Region DAC14933, dtype ptr_cube, size 1800 B. Stock: 450 pointers \
+referencing Pool 2 (24 curves) & Pool 1; ASC modes 6..8 enable SynchroRev \
+rev-matching."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+cols = 450
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "0006e614"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0006e614"
+value = "0006e4840006b7210006e49a0006a9fa"

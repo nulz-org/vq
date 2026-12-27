@@ -1,0 +1,18 @@
+summary = """
+TCC durability histogram edge-trigger latches: b1=rising entry into full \
+lock (00037164), b2=falling exit from slip mode (00037240)."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb51f"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000371d0"

@@ -1,0 +1,15 @@
+summary = """
+Top-level 50 ms ASC + Shift-Mode orchestrator (calls ASC stages 1..5 then \
+000401b8)"""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00040f24"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00040f24"

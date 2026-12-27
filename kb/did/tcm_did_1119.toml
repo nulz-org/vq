@@ -1,0 +1,34 @@
+title = "TCM SID 0x22 DID 0x1119 (FR/B SOL MON)"
+summary = """
+TCM SID 0x22 DID 0x1119 (FR/B SOL MON, 1B_live, 1 B). Snapshot RAM \
+0x003FA6B5, core RAM 0x003FBD54. Formula: DID: 0.005 * raw A; core u16: 5/64 \
+mA/LSB."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1119
+width = 1
+
+[[symbol]]
+layout = "jk04c"
+address = "000528dc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000528dc"
+value = "003fbd540204000000051560"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:000528dc"
+value = "003fbd54"
+
+[[link]]
+type = "source"
+to = "tcm_fr_b_sol_mon/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:000528dc"
+value = "003fbd54"

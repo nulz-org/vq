@@ -1,0 +1,38 @@
+title = "TCM downshift SynchroRev torque blip request"
+summary = """
+Computes speed-mapped downshift rev-match target torque (2.0 Nm/LSB) gated \
+by mode masks, ATF temperature, and active downshift ratio window, \
+outputting CAN 0x174 Word B torque request to the ECM."""
+quantity = "CAN 0x174 downshift rev-match torque"
+output = "tcm_174_torque_limit_2nm/ram"
+specs = [
+    "defs/analysis/tcm/JK04C.calibrations.md",
+    "defs/analysis/tcm/JK04C.protocols.md",
+]
+home = "jk04c"
+layouts = ["jk04c"]
+order = 206
+
+[[step]]
+from = "tcm_revmatch_mode_mask_and_throttle_gate/const"
+to = "tcm_asc_revmatch_trq_ceiling/ram"
+effect = "gates"
+sign = "none"
+via = ["tcm_revmatch_torque_request_lookup/fn"]
+
+[[step]]
+from = "tcm_asc_revmatch_trq_ceiling/ram"
+to = "tcm_174_torque_limit_2nm/ram"
+effect = "limits"
+sign = "positive"
+via = [
+    "tcm_revmatch_torque_ramp_out/fn",
+    "tcm_torque_intervention_master_coordinator/fn",
+]
+
+[[step]]
+from = "tcm_torque_red_active_flag/ram"
+to = "tcm_174_torque_limit_2nm/ram"
+effect = "gates"
+sign = "none"
+via = ["tcm_revmatch_active_window_fsm/fn", "tcm_revmatch_torque_ramp_out/fn"]

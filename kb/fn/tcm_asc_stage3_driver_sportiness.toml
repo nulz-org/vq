@@ -1,0 +1,15 @@
+summary = """
+ASC Stage 3: driver-style & sportiness integrator (combined G + demand power \
+ratio + asymmetric attack/decay filter + hard-brake jumps) -> 003fc3c5."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005af14"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0005af14"

@@ -1,0 +1,17 @@
+summary = """
+Previous-tick copy of raw CAN 0x182 byte 6 (003fa58e) latched by 0003dd10 \
+for bit-5 rising-edge detection in 0003dc04."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbf0b"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003dc44"

@@ -1,0 +1,13 @@
+summary = "Returns DAT_003fc248."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000143d0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000143d0"

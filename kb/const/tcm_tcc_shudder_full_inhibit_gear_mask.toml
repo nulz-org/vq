@@ -1,0 +1,21 @@
+summary = """
+Per-gear bitmask in 00036cbc choosing whether shudder detection inhibits \
+flex-slip only (bit=0) or escalates to full lockup inhibit (bit=1; active in \
+3rd gear only)."""
+note = """
+Region COBB0202, dtype u8, size 1 B. Stock: 0x04 (bit 2 = 3rd gear only)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "00056e21"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056e21"
+value = "04"

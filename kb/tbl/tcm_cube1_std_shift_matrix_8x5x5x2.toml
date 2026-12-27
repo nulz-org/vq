@@ -1,0 +1,21 @@
+summary = """
+Cube #1: Standard Shift Schedule 4D Pointer Cube [8 modes][5 ranges][5 \
+gears][2 up/dn] (M+0x2608)."""
+note = """
+Region DAC14933, dtype ptr_cube, size 1600 B. Stock: 400 pointers into Pool \
+1 Q4 u8 shift curves."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+cols = 400
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "0006c9cc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0006c9cc"
+value = "0006a9e40006b7210006aa070006a9fa"

@@ -1,0 +1,19 @@
+summary = """
+Global lower hydraulic pressure clamp applied at exit of clutch \
+torque-to-pressure converter 0x00028D0C."""
+note = "Region COBB0202, dtype u16, size 2 B. Stock: 0.0 kPa (raw 0)."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+count = 1
+storage = "uint16"
+
+[[symbol]]
+layout = "jk04c"
+address = "000536f6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000536f6"
+value = "0000"

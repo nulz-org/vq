@@ -1,0 +1,14 @@
+summary = "PRNG reseed byte counter (re-XORs TBLr every 4 bytes)."
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f996c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000047ec"

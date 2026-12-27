@@ -1,0 +1,19 @@
+summary = """
+Snapshot of oncoming internal pressure (003fb7d6 upshift or 003fb7da \
+downshift) at phase 0x40 entry (written by 0003d3f4/0003cef8/0003d1c8, read \
+by 0003d01c/0003d270)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "kPa"
+scale = "0.1 kPa/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb766"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003cefc"

@@ -1,0 +1,14 @@
+summary = "5-tap IIR accumulator for QADC64_A AN10."
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9894"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00018044"

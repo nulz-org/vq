@@ -1,0 +1,17 @@
+summary = """
+Freeze-frame triggers P0731..P0735; Evaluated by FUN_0002572c; bits 3..7 = \
+P0731..P0735 gear ratio error FF triggers."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 32
+signed = false
+scale = "bits 3..7 = P0731..P0735 gear ratio error FF triggers"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc02c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002a980"

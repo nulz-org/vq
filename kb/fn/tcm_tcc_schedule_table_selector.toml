@@ -1,0 +1,15 @@
+summary = """
+Selects Full (M+0x260c) and Flex (M+0x2610/14) ON/OFF curve pointers by mode \
+(Normal/DS/ASC), range, and gear."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00039e50"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00039e50"

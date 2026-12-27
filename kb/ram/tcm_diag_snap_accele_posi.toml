@@ -1,0 +1,18 @@
+summary = """
+ACCELE POSI; Snapshot packed from 0x003FBA80 via raw in FUN_000257bc; 8 * \
+raw / 255."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+unit = "/8"
+scale = "8 * raw / 255"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa6a5"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025858"

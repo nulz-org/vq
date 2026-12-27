@@ -1,0 +1,13 @@
+summary = "Arm non-FIFO single-byte SCI1 RX buffer."
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000c93c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000c93c"

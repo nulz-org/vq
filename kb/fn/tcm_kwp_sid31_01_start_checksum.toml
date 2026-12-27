@@ -1,0 +1,15 @@
+summary = """
+KWP2000 SID 0x31 0x01 StartRoutine: start background 16-bit byte-sum \
+verification over [start..end] vs 2-byte expected sum."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000024f4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000024f4"

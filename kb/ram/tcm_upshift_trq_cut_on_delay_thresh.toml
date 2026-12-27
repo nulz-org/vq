@@ -1,0 +1,19 @@
+summary = """
+Torque-cut active duration threshold loaded from Master Hub M+0x1c5c + \
+shift_pattern*8 by 0x00028700; 0x0002879c enables compensation when \
+0x003fb73e exceeds this value."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "ms"
+scale = "20 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb790"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002873c"

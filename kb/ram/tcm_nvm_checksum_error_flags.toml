@@ -1,0 +1,16 @@
+summary = """
+Persisted NVM checksum error flags (ORed by 0x000241F8 via 0x04F34A error \
+masks; bit 1 = BLK 0x25 variant checksum fail)"""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbf50"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000241ec"

@@ -1,0 +1,19 @@
+summary = """
+Active DTC flags word 2; Evaluated by FUN_00025400; bit0=P0744, bit1=P0740, \
+bit2=P0745, bit3=P0615, bit4=P1710, bit5=P1705, bit6=P0725, bit7=P1815."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 32
+signed = false
+scale = """
+bit0=P0744, bit1=P0740, bit2=P0745, bit3=P0615, bit4=P1710, bit5=P1705, \
+bit6=P0725, bit7=P1815"""
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbf6c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00024e90"

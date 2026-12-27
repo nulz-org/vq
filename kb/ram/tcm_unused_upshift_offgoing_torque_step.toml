@@ -1,0 +1,18 @@
+summary = """
+Read exclusively by dead uncalled function 0004c688; has zero writers \
+anywhere in the ROM."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "Nm/tick"
+scale = "0.1 Nm/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb6e2"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004c68c"

@@ -1,0 +1,18 @@
+summary = """
+2-tick prescaler counter in 0004af84 dividing the 20 ms s4 raster into a 40 \
+ms throttle-history shift rate."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "20 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbaa8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004af84"

@@ -1,0 +1,19 @@
+summary = "43-cell Level-2 indirect pointer directory (21->COBB, 22->DAC)."
+note = """
+Region COBB0202, dtype ptr[43], size 172 B. Stock: 43/43 valid target \
+pointers."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 43
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005760c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005760c"
+value = "000576b8000576e4000576ec00057742"

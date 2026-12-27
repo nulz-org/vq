@@ -1,0 +1,19 @@
+summary = """
+Remaining byte count for KWP2000 SID 0x31 0x01 background checksum worker \
+(0x0001D630), initialized by 0x0001D6A8/0x0001D6E4 and decremented by 0x100 \
+per call until <= 0x100."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 32
+signed = false
+unit = "bytes"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9c9c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001d648"

@@ -1,0 +1,17 @@
+summary = """
+Index of the current RAM-to-EEPROM segment entry within *003f99cc; \
+incremented by 0001a3f0."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+scale = "0-based index into 8-byte segment array"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f99d1"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001a384"

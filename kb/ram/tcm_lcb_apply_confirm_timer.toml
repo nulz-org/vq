@@ -1,0 +1,18 @@
+summary = """
+Countdown timer decremented in 0002c878 while LC/B solenoid and pressure \
+switch are both ON; tested == 0 by 0002c8cc."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "20 ms/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbe2a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002c898"

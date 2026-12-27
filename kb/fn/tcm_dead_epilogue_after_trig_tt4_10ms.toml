@@ -1,0 +1,16 @@
+summary = """
+[dead_epilogue_artifact] Unreachable compiler-emitted stack epilogue \
+(lwz/mtlr/addi/blr) immediately following the tail-call branch 00017400 (b \
+000130ec) at the end of trig_tt4_10ms (000173d8); zero callers in ROM."""
+level = "code"
+home = "jk04c"
+role = "finisher"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00017404"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017404"

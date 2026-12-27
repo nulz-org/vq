@@ -1,0 +1,15 @@
+title = "MPC555 DPTRAM DPTRAM[0x0008]"
+summary = "DPTRAM Array word +8 (boot TPU self-test microcode load 0x008b8c)"
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00302008"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00008c8c"

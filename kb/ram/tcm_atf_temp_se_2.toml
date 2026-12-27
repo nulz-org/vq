@@ -1,0 +1,18 @@
+summary = """
+ATF TEMP SE 2; ATF temperature sensor 2 voltage; core u8: 5.0 / 256 * raw \
+V."""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 8
+signed = false
+unit = "V"
+scale = "core u8: 5.0 / 256 * raw V"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fba96"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002457c"

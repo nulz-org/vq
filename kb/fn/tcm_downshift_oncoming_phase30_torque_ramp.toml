@@ -1,0 +1,16 @@
+summary = """
+Increments downshift oncoming torque capacity 003fb7da by per-tick step \
+003fb6a2 (0.1 Nm/tick, computed by 0003d160). Called from 0002b708 during \
+downshift oncoming phase 0x30 subphase 0x30."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004e0d0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004e0d0"

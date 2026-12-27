@@ -1,0 +1,18 @@
+summary = """
+One-sample-delayed output y[k-1] of the 2nd-order TCC shudder bandpass \
+filter 000331b4."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = true
+unit = "rpm_filtered"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbab9"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000331f0"

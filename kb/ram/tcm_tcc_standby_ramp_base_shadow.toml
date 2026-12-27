@@ -1,0 +1,18 @@
+summary = """
+Diagnostic shadow of TCC standby ramp base pressure returned by 000384dc \
+inside 000385b4."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 16
+signed = true
+unit = "internal_pres"
+scale = "100/256 * 0.1 kPa"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb900"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003861c"

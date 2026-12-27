@@ -1,0 +1,16 @@
+summary = """
+50 ms debounce counters (threshold 40 = 2000 ms): 80=ECM, 81=VDC, 82=Meter, \
+83=ICC, 84=4WD, 85=BCM, 86=TX."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb80"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000278f8"

@@ -1,0 +1,17 @@
+summary = """
+Parallel-minus-actual turbine torque ((003fb5d0 - 003fb5ce) * tr(e)) >> 10 \
+(0002dd8c)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = true
+unit = "0.1 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb7e4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028744"

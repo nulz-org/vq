@@ -1,0 +1,17 @@
+summary = """
+Protocol config byte copied from active entry in 003fc340 by 00015bc4 and \
+checked by 00016b98 for headerless ISO 14230 frames."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "0=accept headerless wildcard, non-zero=require exact match"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc22a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015bf0"

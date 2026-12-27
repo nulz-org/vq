@@ -1,0 +1,15 @@
+summary = "Count of entries in Nissan DDL2 monitor list; 0..255 active entries."
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 16
+signed = false
+scale = "0..255 active entries"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa7dc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000253bc"

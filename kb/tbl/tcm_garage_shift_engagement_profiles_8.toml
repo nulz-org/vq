@@ -1,0 +1,23 @@
+summary = """
+8 garage-shift N->D / N->R engagement profiles (Profiles 1..6 standard; \
+Profiles 7 & 8 triggered by CAN 0x182[6].b5 cold fast-idle)."""
+note = """
+Region COBB0202, dtype struct_array, size 224 B. Stock: Initial LP 676..756 \
+kPa, ramps +4..+62 kPa/s."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 224
+rows = 1
+storage = "uint8"
+unit = "kPa"
+scale = "8 x 28 B profile structs"
+
+[[symbol]]
+layout = "jk04c"
+address = "00058d54"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00058d54"
+value = "00af0000000589601cd4000000058990"

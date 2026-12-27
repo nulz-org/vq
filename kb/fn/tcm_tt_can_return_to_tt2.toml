@@ -1,0 +1,15 @@
+summary = """
+Returns 1 iff F CARR RPM==0 && F SUN RPM==0 && KL15==0 (allows TT3/TT4 -> \
+TT2 for Afterrun)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00017658"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017658"

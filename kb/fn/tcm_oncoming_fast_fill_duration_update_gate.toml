@@ -1,0 +1,16 @@
+summary = """
+Called by periodic dispatchers 0004e684/998/c48/cdc. Invokes 0003c1d8 only \
+when a shift is active (003fbb02 == 1 or 2) and oncoming_shift_phase \
+003fbaf9 is in init (0x00) or fast-fill (0x10)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003c37c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003c37c"

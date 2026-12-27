@@ -1,0 +1,17 @@
+summary = """
+DID 0x1201 DTC cycle index; Incremented on each read of 0x1201 by \
+FUN_000254c8; 0..active_dtc_count-1."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "0..active_dtc_count-1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fafe1"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000254d4"

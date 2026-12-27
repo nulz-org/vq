@@ -1,0 +1,17 @@
+title = "MPC555 USIU OR1"
+summary = """
+Memory Controller Option Register 1 (boot: 0x0; app 0x01d1a8: 0xFFFF9010 -> \
+28/32 KiB window)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "002fc10c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006c04"

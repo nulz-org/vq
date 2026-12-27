@@ -1,0 +1,19 @@
+summary = """
+Mid-shift abort carryover pressure ceiling for downshift offgoing clutches \
+(set by 00048844, reset to 0x3598 = 1372.0 kPa by 00048c38/000489c8, \
+enforced in 00046294)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "kPa"
+scale = "0.1 kPa/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb858"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004637c"

@@ -1,0 +1,25 @@
+title = "TCM HLR CLUTCH SOLENOID (P1767)"
+summary = """
+TCM P1767 (HLR CLUTCH SOLENOID): status=active, 1-trip (circuit) / \
+pressure-sw mismatch. Gate: OBD MIL ungated except upstream suppression \
+masks (0x05460C=0xE7). CAN 0x560 MIL mux 0x40 (0x003FB50B bit 0)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P1767"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051dc2"
+index = 19
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051dc2"
+value = "1767"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d48"
+value = "003fbf06"

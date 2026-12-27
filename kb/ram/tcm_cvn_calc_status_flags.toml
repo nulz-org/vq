@@ -1,0 +1,14 @@
+summary = "Bit 2 = 1 enables 0x560 mux 0x16..0x17 CVN transmission."
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb543"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00023eb8"

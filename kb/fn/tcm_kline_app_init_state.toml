@@ -1,0 +1,16 @@
+summary = """
+Zeroes K-Line transport deferred-update flags DAT_003fc2f8, poll FSM state \
+DAT_003fc348, channel active state DAT_003fc280, and Bosch dev-tester flag \
+DAT_003fc20a during boot init; called by kline_init_config_ptrs (0x01ef24)."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000154f0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000154f0"

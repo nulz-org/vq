@@ -1,0 +1,15 @@
+summary = """
+Mode 1 App Init dispatcher (5 callees: variant, init, fail-safe zero \
+outputs, range, switch init)"""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004e4b4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004e4b4"

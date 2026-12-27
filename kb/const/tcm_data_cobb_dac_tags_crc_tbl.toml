@@ -1,0 +1,20 @@
+summary = """
+Non-executable ROM data: ASCII header tags COBB0202DAC14933 \
+(0x0105B8..0x0105C7) and 512-byte CCITT CRC-16 table (0x0105C8..0x0107C7), \
+referenced as data by 0x00010258."""
+note = "ROM constant table (disassembled as data_not_code in Ghidra), size 8 B."
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 8
+count = 8
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "000105b8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000105b8"
+value = "434f424230323032"

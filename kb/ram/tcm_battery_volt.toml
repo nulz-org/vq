@@ -1,0 +1,16 @@
+summary = "BATTERY VOLT; TCM ignition/battery supply voltage; 0.08 * raw."
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+unit = "V"
+scale = "0.08 * raw"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbaaf"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000258c4"

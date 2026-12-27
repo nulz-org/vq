@@ -1,0 +1,38 @@
+title = "TCM SID 0x22 DID 0x1307 (1ST POSI IND)"
+summary = """
+TCM SID 0x22 DID 0x1307 (1ST POSI IND, 2ND POSI IND, 3RD POSI IND, 4TH POSI \
+IND, 1B_bitfield_plus_mask, 2 B). Snapshot RAM 0x003FA783, core RAM \
+0x003FBBDF. Formula: {\"bit7 (0x80 / b0)\": \"1ST POSI IND\", \"bit6 (0x40 / \
+b1)\": \"2ND POSI IND\", \"bit5 (0x20 / b2)\": \"3RD POSI IND\", \"bit4 \
+(0x10 / b3)\": \"4TH POSI IND\", \"bit3 (0x08 / b4)\": \"D POSI IND\", \
+\"bit2 (0x04 / b5)\": \"N POSI IND\", \"bit1 (0x02 / b6)\": \"R POSI IND\", \
+\"bit0 (0x01 / b7)\": \"P POSI IND\"}."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1307
+width = 2
+
+[[symbol]]
+layout = "jk04c"
+address = "00052bac"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052bac"
+value = "003fbbdf01ff000001000000"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:00052bac"
+value = "003fbbdf"
+
+[[link]]
+type = "source"
+to = "tcm_can_tx_gear_pos_ind/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:00052bac"
+value = "003fbbdf"

@@ -1,0 +1,17 @@
+summary = """
+Internal TCC pressure command clamped [-3840, +16000]; 003fb9da = (003fb8a0 \
+* 100) >> 8."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 16
+signed = true
+unit = "100/256 * 0.1 kPa"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb8a0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003744c"

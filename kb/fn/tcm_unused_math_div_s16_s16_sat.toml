@@ -1,0 +1,16 @@
+summary = """
+Uncalled dead Bosch math library routine (0 callers in ROM). Computes signed \
+(r3 / r4) sign-extended to int16, returning 0x7FFF (r3 >= 0) or -0x8000 (r3 \
+< 0) on divide-by-zero."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001b398"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001b398"

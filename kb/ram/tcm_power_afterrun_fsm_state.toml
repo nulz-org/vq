@@ -1,0 +1,17 @@
+summary = """
+Key-OFF power afterrun state machine driven by 00019304 and 00019418, and \
+forced directly to 3 by 000195a4 on KWP bootloader jump or ECU reset."""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 16
+signed = false
+scale = "0=KL15_ON, 1=1s_delay, 2=wait_eeprom, 3=shutdown_ready"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa23a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00019320"

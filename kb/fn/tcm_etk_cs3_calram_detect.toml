@@ -1,0 +1,15 @@
+summary = """
+Probes external CS3 64 KiB calibration RAM (0x00400000) via DMBR CS=3 \
+overlay."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001cd80"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001cd80"

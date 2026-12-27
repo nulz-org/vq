@@ -1,0 +1,16 @@
+summary = """
+Loads coast-slip TCC proportional gain M+0x1ED0 (72) into 003fb8a4 and \
+interpolates integral gain via 0004dd00 on **(M+0x2694) (0x057D5A) against \
+PI output 003fb8dc + 0x8000, writing 003fb8a6 and shadow 003fb8c8."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00037e08"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00037e08"

@@ -1,0 +1,18 @@
+summary = """
+Steady-state HLR/C clutch role computed by 00045018; snapshotted to 003fbb2a \
+on shift completion by 00048c38."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "1=ON,2=OFF"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb08"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032e10"

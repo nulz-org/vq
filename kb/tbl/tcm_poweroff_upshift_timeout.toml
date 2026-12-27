@@ -1,0 +1,21 @@
+summary = "Power-off upshift timeout table (M+0x24C4); zeroed in stock."
+note = """
+Region DAC14933, dtype u8[4], size 4 B. Stock: raw=[127, 255, 0, 0] (0 ms \
+timeout)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 4
+rows = 1
+storage = "uint8"
+unit = "ms"
+scale = "20 ms/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "00060338"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00060338"
+value = "7fff0000"

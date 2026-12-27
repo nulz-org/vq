@@ -1,0 +1,14 @@
+summary = "Bit 0 = 0x245 B5[6], bit 1 = 0x245 B3[1]."
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc38a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028624"

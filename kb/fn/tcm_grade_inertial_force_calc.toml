@@ -1,0 +1,13 @@
+summary = "Legacy inertial acceleration force helper (003fb696)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000320d4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000320d4"

@@ -1,0 +1,16 @@
+summary = """
+bit 1 = Reverse inhibit active (forward VSS > 8..10 km/h or RPM > 2800 -> \
+forces R 0x8C to N 0x84)"""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb52f"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000472c8"

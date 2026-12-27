@@ -1,0 +1,16 @@
+summary = """
+Uncalled GS19 HAL library voltage check returning 1 when QADC64_B \
+mid-reference channel 0x003fa28a (hal_vref_mid_mv, mV) exceeds calibration \
+threshold 0x06031e (25 mV)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000207cc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000207cc"

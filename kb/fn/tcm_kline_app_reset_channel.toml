@@ -1,0 +1,16 @@
+summary = """
+Full K-Line channel teardown: releases SCI1 ownership (0x01556c), clears \
+link state/flags (0x0155c4), and resets transport poll FSM DAT_003fc348 = 0; \
+called on SID 0x82 stopCommunication, S3/P1 timeout, or Fast-Init failure."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000155dc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000155dc"

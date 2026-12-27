@@ -1,0 +1,13 @@
+summary = "Return active security access level byte from DAT_003F9808."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000001f4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000001f4"

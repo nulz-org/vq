@@ -1,0 +1,13 @@
+summary = "Invoke active programming mode write handler via DAT_003FA25C+4."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000065c4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000065c4"

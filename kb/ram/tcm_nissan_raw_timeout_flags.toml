@@ -1,0 +1,16 @@
+summary = """
+Raw 200 ms timeout flags for 5 Nissan TX (bits 5..9) and 12 Nissan RX (bits \
+15,20,22..31)"""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb558"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00022db0"

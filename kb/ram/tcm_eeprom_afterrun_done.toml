@@ -1,0 +1,14 @@
+summary = "Set to 1 by 0001AC20 when dual-copy EEPROM write+verify finishes."
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa177"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00019544"

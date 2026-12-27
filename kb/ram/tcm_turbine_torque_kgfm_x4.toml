@@ -1,0 +1,17 @@
+summary = """
+Secondary turbine torque estimator (00048070): (max(0, 003fb7ce) * 0x0a71) \
+>> 16."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 16
+signed = false
+unit = "0.25 kgf-m"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb59e"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000321a8"

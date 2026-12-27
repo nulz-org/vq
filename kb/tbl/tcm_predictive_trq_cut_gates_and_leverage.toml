@@ -1,0 +1,24 @@
+summary = """
+Sport/Manual predictive pre-inertia torque-phase cut gates (active on 1->2 & \
+2->3; gated off on 3->4 & 4->5 via 255/65535) and planetary leverage ratios \
+(1.366/2.027/0.909)."""
+note = """
+Region COBB0202, dtype struct_array, size 22 B. Stock: u8_gates=[0, 0, 255, \
+255], u16_gates=[0, 0, 65535, 65535], lev=[1.366, 2.027, 0.909]."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 22
+rows = 1
+storage = "uint8"
+unit = "ratio"
+scale = "u8/u16 gates; Q10 planetary leverage"
+
+[[symbol]]
+layout = "jk04c"
+address = "00057268"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00057268"
+value = "0000ffff00000000ffffffff41000577"

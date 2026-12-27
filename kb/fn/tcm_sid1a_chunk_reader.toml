@@ -1,0 +1,15 @@
+summary = """
+Generic chunked reader for SID 0x1A records supporting 5 addressing modes \
+(DAT_003F9930 = 0..4)."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00003bf8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00003bf8"

@@ -1,0 +1,15 @@
+summary = """
+Format 9-byte XOR-checksummed BSL startup status frame (RAM/DPTRAM selftest \
+result DAT_003FDDCC) and send via 0x007184."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000859c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000859c"

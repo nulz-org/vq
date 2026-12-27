@@ -1,0 +1,18 @@
+title = "TCM SID 0x22 FF DID 0x1401 (IDDTC)"
+summary = """
+TCM SID 0x22 freeze-frame DID 0x1401 (IDDTC): snapshot RAM 0x003FA6DD, \
+captured by 0x00025CD4 into NVRAM block 0x23."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1401
+width = 1
+
+[[symbol]]
+layout = "jk04c"
+address = "000533b8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000533b8"
+value = "003fa6dd003fb03002000001"

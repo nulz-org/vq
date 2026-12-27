@@ -1,0 +1,14 @@
+summary = "Constant relocation delta 0x003EE76C (= 0x003FA2EC - 0x0000BB80)."
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa2d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00009ea8"

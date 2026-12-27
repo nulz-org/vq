@@ -1,0 +1,37 @@
+title = "TCM SID 0x22 DID 0x1322 (TK_MM_AT_TCCDIAGFLG2)"
+summary = """
+TCM SID 0x22 DID 0x1322 (TK_MM_AT_TCCDIAGFLG2, TK_MM_AT_TCCDIAGFLG1, \
+TK_MM_AT_LCBDIAGFLG2, TK_MM_AT_LCBDIAGFLG1, 1B_bitfield_plus_mask, 2 B). \
+Snapshot RAM 0x003FA79E, core RAM 0x003FBBF2 / 0x003FBBF4. Formula: \
+{\"bits3..2\": \"TK_MM_AT_TCCDIAGFLG1/2 (DAT_003fbbf4 bits 1..0)\", \
+\"bits1..0\": \"TK_MM_AT_LCBDIAGFLG1/2 (DAT_003fbbf2 bits 1..0; computed in \
+FUN_0003ac94)\"}."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1322
+width = 2
+
+[[symbol]]
+layout = "jk04c"
+address = "00052cf0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052cf0"
+value = "003fbbf20103000001000000"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:00052cf0"
+value = "003fbbf2"
+
+[[link]]
+type = "source"
+to = "tcm_lcb_diag_state/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:00052cf0"
+value = "003fbbf2"

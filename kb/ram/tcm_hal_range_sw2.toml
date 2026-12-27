@@ -1,0 +1,16 @@
+summary = """
+RANGE SW 2 (Inhibitor bit 1 + Starter interlock; SPI 0x003FA0D9 bit 2 \
+debounced)"""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa195"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00018190"

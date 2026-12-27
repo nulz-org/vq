@@ -1,0 +1,24 @@
+title = "TCM ATF PRES SW 2/CIRC (P1842)"
+summary = """
+TCM P1842 (ATF PRES SW 2/CIRC): status=in_table_no_detector, n/a. Gate: Bit \
+4 (0x10) of 0x003FC030 has NO writer anywhere in JK04C ROM."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P1842"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051dd4"
+index = 28
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051dd4"
+value = "1842"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d6c"
+value = "003fb394"

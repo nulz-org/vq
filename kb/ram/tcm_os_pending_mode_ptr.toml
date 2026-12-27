@@ -1,0 +1,14 @@
+summary = "Pointer to requested next OS mode descriptor (set by 0x00012498)"
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9820"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000029c"

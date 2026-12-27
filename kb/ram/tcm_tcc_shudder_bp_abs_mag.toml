@@ -1,0 +1,18 @@
+summary = """
+Full-wave rectified magnitude |y[k]| written by 00033270 and low-pass \
+filtered into 003fbabd by 000332ac."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "rpm_filtered"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbabc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000332a4"

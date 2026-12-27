@@ -1,0 +1,24 @@
+title = "TCM CAN COMM CIRCUIT (U1000)"
+summary = """
+TCM U1000 (CAN COMM CIRCUIT): status=active, 1-trip. Gate: None (always \
+active; ROM thresholds 0x053787=40 ticks)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "U1000"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051d9c"
+index = 0
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d9c"
+value = "d000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051cfc"
+value = "02000001"

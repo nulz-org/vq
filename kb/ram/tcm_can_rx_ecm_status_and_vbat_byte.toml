@@ -1,0 +1,18 @@
+summary = """
+Bosch canonical ECM RX byte (0x3FA528 byte 7 unpacked in 0x00020d3c): bits \
+[7:4] carry quantized VBAT nibble (10.0..16.0 V, 0.4 V/step) decoded by \
+0x00028648; bits [3:2] mapped into 0x003fbbd4 by 0x000284cc."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+scale = "bits [7:4]=VBAT nibble, [3:2]=flags"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbea"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020ee8"

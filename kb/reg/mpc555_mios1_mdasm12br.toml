@@ -1,0 +1,17 @@
+title = "MPC555 MIOS1 MDASM12BR"
+summary = """
+MDASM12 -> ON OFF SOL (Low Coast Brake LC/B; SCR=0x0004, EDPOL bit 4 toggled \
+in 0x0185cc from 0x003fa192)"""
+level = "code"
+home = "jk04c"
+block = "tcm_solenoid_pwm/block"
+width = 16
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00306062"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001d3b8"

@@ -1,0 +1,16 @@
+summary = """
+Maps shift_pattern 003fbb03 (0..13) via 14-byte ROM table 0x05475f \
+([0,1,2,3,1,FF,3,FF,3,3,FF,0,0,0]) into oncoming hydraulic clutch/adaptation \
+index 003fbb17 (0=D/C, 1=HLR/C, 2=I/C, 3=FR/B, 0xFF=OWC/none)."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00043760"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00043760"

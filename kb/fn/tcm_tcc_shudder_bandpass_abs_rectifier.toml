@@ -1,0 +1,16 @@
+summary = """
+Full-wave rectifies signed bandpass output 003fbaba into unsigned magnitude \
+003fbabc = min(|(s8)003fbaba|, 255) for TCC shudder envelope calculator \
+000332ac."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00033270"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033270"

@@ -1,0 +1,21 @@
+summary = """
+Pointer directory to 41 NVRAM block field descriptors for commit and \
+checksum."""
+note = """
+Region COBB0202, dtype ptr[41], size 164 B. Stock: 41 NVRAM block field \
+descriptors."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+cols = 41
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051170"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051170"
+value = "0004f3f40004f46c0004f49c0004f4cc"

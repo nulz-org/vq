@@ -1,0 +1,16 @@
+summary = """
+Truly uncalled Bosch fixed-point math library function (zero callers or \
+references in ROM); unsigned 8-bit saturating addition returning \
+(u8)min((u16)(param_1 + param_2), 0xFF)."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001af98"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001af98"

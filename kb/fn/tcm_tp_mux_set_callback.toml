@@ -1,0 +1,13 @@
+summary = "Store transport multiplexer status callback pointer into DAT_003F9818."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000214"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000214"

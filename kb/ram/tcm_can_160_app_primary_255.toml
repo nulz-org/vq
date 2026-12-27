@@ -1,0 +1,14 @@
+summary = "0x160 primary APP scaled 0..255."
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbd3"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020ed0"

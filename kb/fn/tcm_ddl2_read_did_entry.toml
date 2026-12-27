@@ -1,0 +1,13 @@
+summary = "Reads 1B (0x11/0x19), 2B (0x12), or 1B+mask (0x14/0x1C) DID value."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000254fc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000254fc"

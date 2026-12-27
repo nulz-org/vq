@@ -1,0 +1,19 @@
+summary = """
+Global upper hydraulic pressure ceiling applied at exit of clutch \
+torque-to-pressure converter 0x00028D0C."""
+note = "Region COBB0202, dtype u16, size 2 B. Stock: 1372.0 kPa (raw 13720)."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+count = 1
+storage = "uint16"
+
+[[symbol]]
+layout = "jk04c"
+address = "000536f8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000536f8"
+value = "3598"

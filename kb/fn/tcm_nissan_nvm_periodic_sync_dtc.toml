@@ -1,0 +1,13 @@
+summary = "Periodic RAM->mirror sync for BLK 0x0B..0x0E."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00024094"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00024094"

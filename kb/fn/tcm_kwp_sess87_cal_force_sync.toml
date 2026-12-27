@@ -1,0 +1,13 @@
+summary = "SID 0x10 0x87 callback: unconditionally copies flash -> overlay."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001d120"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001d120"

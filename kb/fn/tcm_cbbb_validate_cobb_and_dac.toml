@@ -1,0 +1,16 @@
+summary = """
+Boot integrity validator for COBB0202 and DAC14933: checks 0x05FF80/C0 & \
+0x060000/40 64B patterns, 14B descriptor CRCs (4), and tag matches vs \
+0x0105B8/C0."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00010258"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00010258"

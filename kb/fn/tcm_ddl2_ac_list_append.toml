@@ -1,0 +1,13 @@
+summary = "Appends item to Nissan DDL2 dynamic monitor list 0x003FA7E0 (max 255)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000253bc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000253bc"

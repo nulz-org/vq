@@ -1,0 +1,13 @@
+summary = "Poll TPU3-A/B channels via 0x0088E0 during BSL loop."
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00008a74"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00008a74"

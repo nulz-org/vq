@@ -1,0 +1,15 @@
+summary = """
+Detects P1772 LCB ON/OFF solenoid open (003FB48F b0) and short (b1) at Vbat \
+>= 9 V."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002e734"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002e734"

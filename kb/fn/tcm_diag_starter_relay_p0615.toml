@@ -1,0 +1,13 @@
+summary = "Detects P0615 starter relay circuit fault (gated by 0x0546CE=0x01)"
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003066c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003066c"

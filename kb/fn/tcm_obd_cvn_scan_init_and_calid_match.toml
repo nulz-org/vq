@@ -1,0 +1,16 @@
+summary = """
+Startup init called via tail-branch from 0004e4f0. Clears CVN accumulators \
+(003fbe3a, 003fbe3c), scan pointers (003fbe40, 003fbe44 from 0x0545F0 = 0), \
+and bank index (003fbe4c)."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003bed0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003bed0"

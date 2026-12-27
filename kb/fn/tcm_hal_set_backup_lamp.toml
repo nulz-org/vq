@@ -1,0 +1,13 @@
+summary = "Sets BACK-UP LAMP command 0x003FA181."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000204bc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000204bc"

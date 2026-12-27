@@ -1,0 +1,23 @@
+summary = """
+Already-calibrated Manual 3->4 predictive torque-phase pre-cut leaves (14.8% \
+over 5 ticks = 100 ms), gated OFF in stock by M+0x2336/3C."""
+note = """
+Region DAC14933, dtype struct_array, size 50 B. Stock: 14.8% pre-cut over \
+100 ms; unlock by clearing M+0x2336/M+0x233C."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 50
+rows = 1
+storage = "uint8"
+unit = "%"
+scale = "Q8 % cut over 20 ms/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "0006a2e2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0006a2e2"
+value = "ff0000ff05b326000005ff0000ff06db"

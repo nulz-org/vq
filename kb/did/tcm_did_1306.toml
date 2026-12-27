@@ -1,0 +1,37 @@
+title = "TCM SID 0x22 DID 0x1306 (W/O THL POS)"
+summary = """
+TCM SID 0x22 DID 0x1306 (W/O THL POS, CLSD THL POS, DRV CST JUDGE, \
+1B_bitfield_plus_mask, 2 B). Snapshot RAM 0x003FA782, core RAM 0x003FB3B8 / \
+0x003FB3D8. Formula: {\"bit7 (0x80 / b0)\": \"W/O THL POS (DAT_003fb3bb bit \
+5; from DAT_003fbbd5 bit 7)\", \"bit6 (0x40 / b1)\": \"CLSD THL POS \
+(DAT_003fb3bb bit 4; from DAT_003fbbd4 bit 1)\", \"bit5 (0x20 / b2)\": \"DRV \
+CST JUDGE (DAT_003fb3db bit 2)\"}."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1306
+width = 2
+
+[[symbol]]
+layout = "jk04c"
+address = "00052b88"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052b88"
+value = "003fb3b80130020004000000"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:00052b88"
+value = "003fb3b8"
+
+[[link]]
+type = "source"
+to = "tcm_throttle_and_brake_flags/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:00052b88"
+value = "003fb3b8"

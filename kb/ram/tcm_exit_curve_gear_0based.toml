@@ -1,0 +1,14 @@
+summary = "Raw target gear from exit/base curve set (003fbca0/b4)"
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbaff"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032fd8"

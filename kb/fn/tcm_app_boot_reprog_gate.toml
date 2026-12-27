@@ -1,0 +1,15 @@
+summary = """
+10 ms check: if boot reprog requested (0x003FA179) and interlocks clear, \
+disables DMBR and jumps to bootloader 0x000100E8."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00016d1c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00016d1c"

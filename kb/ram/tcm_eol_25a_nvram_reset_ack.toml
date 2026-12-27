@@ -1,0 +1,14 @@
+summary = "1 acknowledges NVRAM adaptation reset triggered via 0x25A/0x25B."
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa694"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002158c"

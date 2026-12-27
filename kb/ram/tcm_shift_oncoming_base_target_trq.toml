@@ -1,0 +1,19 @@
+summary = """
+Scratch/intermediate base oncoming clutch target torque capacity computed by \
+0x00028974 (upshift) or 0x000289bc (downshift) before offset addition and \
+floor clamping in 0x00028ad0/0x00028b74."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "Nm"
+scale = "0.1 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb742"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000289b4"

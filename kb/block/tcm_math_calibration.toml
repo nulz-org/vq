@@ -1,0 +1,13 @@
+title = "TCM calibration math and interpolation"
+stage = "platform/stage"
+summary = """
+Bosch fixed-point 1D/2D/3D table interpolation kernels (Q4/Q16 curves, 2D \
+maps, 56x9 shift phase matrices), master pointer hub indirection, and \
+saturating math."""
+generic = true
+specs = [
+    "defs/analysis/tcm/JK04C.architecture.md",
+    "defs/analysis/tcm/JK04C.calibrations.md",
+]
+home = "jk04c"
+order = 105

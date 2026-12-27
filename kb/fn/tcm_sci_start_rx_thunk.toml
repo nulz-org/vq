@@ -1,0 +1,17 @@
+summary = """
+1-instruction branch thunk (b 0x00014FAC) arming QSMCM SCI buffered RX \
+(stores RX buffer/len, clears count, sets mode=1, writes SCCxR1 at base+0x0A \
+under IRQ guard). Called by K-Line RX/Fast-Init 0x00015DC0, 0x000162A4, and \
+0x00016708."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001d190"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001d190"

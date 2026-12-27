@@ -1,0 +1,16 @@
+summary = """
+bit 4 = mid-upshift abort active (00048844); bit 5 = tip-in kickdown hold \
+active (00043474, 1.25s)"""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb3df"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002aef4"

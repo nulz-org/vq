@@ -1,0 +1,19 @@
+summary = """
+Coast fuel-cut TCC adaptation preconditions: b0=no prior pre-charge, \
+b1=state 4->1 edge, b2=VSS in gear window, b3=in state 1, b4=wait timer <= \
+1.5 s, b5=ATF in (60,110] C, b6=all preconditions met, b7=session armed."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb463"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003495c"

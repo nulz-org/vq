@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line copy (inlined verbatim at top of 0002db08) that latches \
+accele_posi (003fba80) into 003fbd3c whenever shift_pattern (003fbb03) \
+changes and updates previous shift_pattern shadow 003fbd40."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002bc24"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002bc24"

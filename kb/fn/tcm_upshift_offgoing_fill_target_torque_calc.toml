@@ -1,0 +1,17 @@
+summary = """
+Computes target upshift offgoing holding torque 003fb762 = \
+clamp(max((003fb768 * 003fb62e) / 1024, 003fb85a), 0, 0xFFFF) (0.1 Nm/LSB) \
+during phase-0x10 subphase-0x10 from Q10 torque factor 003fb768, abs turbine \
+torque 003fb62e."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004c0d0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004c0d0"

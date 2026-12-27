@@ -1,0 +1,17 @@
+summary = "Lower authority floor on closed-loop TCC slip PI pressure correction."
+note = "Region COBB0202, dtype s16, size 2 B. Stock: -384.0 kPa (raw -3840)."
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 16
+count = 1
+storage = "int16"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005372e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005372e"
+value = "f100"

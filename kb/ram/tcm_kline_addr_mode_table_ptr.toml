@@ -1,0 +1,17 @@
+summary = """
+Pointer to addressing-mode flag table paired with 003fc378; set by 00016b88 \
+and read by 00016bf4."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 32
+signed = false
+scale = "ROM pointer (0x00015149)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc37c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00016b8c"

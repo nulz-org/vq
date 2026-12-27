@@ -1,0 +1,16 @@
+summary = """
+Called every 20 ms by 0x00029300 during upshift oncoming phases \
+0x20/0x30/0x40; runs 0x00028834/0x000288e4/0x00028974, latches inertia-entry \
+torque 0x003fb746 = 0x003fb7d6 (inlined 0x00028a14), runs 0x00028a38."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00028ad0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028ad0"

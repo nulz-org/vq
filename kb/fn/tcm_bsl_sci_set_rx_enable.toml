@@ -1,0 +1,13 @@
+summary = "Enable or disable SCI1 receiver bit (RE = bit 2 of 0x30500A)."
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000072e0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000072e0"

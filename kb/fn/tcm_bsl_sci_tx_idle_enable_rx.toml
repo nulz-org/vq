@@ -1,0 +1,15 @@
+summary = """
+Check SCI1 TDRE & TC bits (bits 8 & 7 of 0x30500C); when TX complete, \
+re-enable RX."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00007310"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00007310"

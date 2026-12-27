@@ -1,0 +1,15 @@
+summary = """
+Copies 21 validated bytes from QSPI Slot 0 RX buffer 0x003FA10B to \
+0x003FA0D0..0x003FA0E4."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001c67c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001c67c"

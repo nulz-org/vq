@@ -1,0 +1,13 @@
+summary = "Return active KWP2000 service dispatch table pointer DAT_003F9AA4."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000054c8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000054c8"

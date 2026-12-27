@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler-inlined copy (0 callers; logic inlined at \
+entry of 00034e00): accumulates signed 003fb7ce into 32-bit sum 003fb904 \
+while upshifting (003fbb02==1), else resets 003fb904 to 0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00033cfc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033cfc"

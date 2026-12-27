@@ -1,0 +1,14 @@
+summary = "Word counts per QSPI slot: [21, 10, 4, 4, 2, 1, 7, 4]."
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa0f8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001c964"

@@ -1,0 +1,16 @@
+summary = """
+Uncalled dead Bosch fixed-point math library routine (0 callers in ROM). \
+Computes signed (r3 * r4) / 65536 truncated toward zero via PPC srawi/addze \
+and sign-extends to int16."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001b2e4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001b2e4"

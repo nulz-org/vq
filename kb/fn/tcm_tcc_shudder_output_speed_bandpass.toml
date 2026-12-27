@@ -1,0 +1,15 @@
+summary = """
+20 ms 2nd-order IIR bandpass filter (~7.3 Hz resonance at 50 Hz) on output \
+shaft speed delta 003fbab7 = clamp(003fb5a0 - 003fb5dc, -128, 127)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000331b4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000331b4"

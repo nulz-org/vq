@@ -1,0 +1,15 @@
+summary = """
+Adjust RAM KWP FSM pointers DAT_003F9AAC/B0 by relocation offset \
+DAT_003FA2E4."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00005848"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00005848"

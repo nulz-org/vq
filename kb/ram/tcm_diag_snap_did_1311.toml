@@ -1,0 +1,18 @@
+summary = """
+bit7 (0x80 / b0)=CAN diag bit (inverted DAT_003fb4db bit 9 -> ~bit 9); bit6 \
+(0x40 / b1)=MM_AT_CAN_CIRC_6 (~DAT_003fb4db bit 8); bit4 (0x10 / \
+b3)=MM_AT_CAN_CIRC_4 (~DAT_003fb4db bit 4)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "bitfield/enum (ROM support mask 0xDF)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa78d"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025c70"

@@ -1,0 +1,15 @@
+summary = """
+10 ms task (disp_tt2/3/4_10ms_s0): latches 003fb56f.bit1 when \
+inhibitor_sw_debounced leaves P/N/R (nibble not in {0,3,9})."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00030d24"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00030d24"

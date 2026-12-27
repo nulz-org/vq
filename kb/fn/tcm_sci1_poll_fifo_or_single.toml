@@ -1,0 +1,15 @@
+summary = """
+QSCI1 16-byte hardware FIFO (0x305028..6A) and single-byte RX/TX polling \
+driver (relocated to SRAM during erase)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000bf24"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000bf24"

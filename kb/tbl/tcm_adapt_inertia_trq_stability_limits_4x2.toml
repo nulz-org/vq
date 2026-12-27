@@ -1,0 +1,25 @@
+summary = """
+Per-upshift torque-stability bounds for inertia-multiplier adaptation in \
+00033c28 (+0: 100 Nm) and 00033c94 (+2: 0 Nm -> effectively disables \
+inertia-mult commit on any non-zero torque delta in stock)."""
+note = """
+Region COBB0202, dtype u16_array, size 16 B. Stock: 1->2=(step<100, end<0 \
+Nm), 2->3=(step<100, end<0 Nm), 3->4=(step<100, end<0 Nm), 4->5=(step<100, \
+end<0 Nm)."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+cols = 2
+rows = 4
+storage = "uint16"
+unit = "Nm"
+scale = "0.1 Nm/LSB (4 upshifts x [max_4tick_step, max_end_delta])"
+
+[[symbol]]
+layout = "jk04c"
+address = "000570e2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000570e2"
+value = "03e8000003e8000003e8000003e80000"

@@ -1,0 +1,17 @@
+summary = """
+Extended KWP dispatcher condition-flag bitmask cleared by 0x014390, read by \
+0x0143d0 into 0x014074, and modifiable by unused 0x0143b0."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 32
+signed = false
+scale = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc248"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00014398"

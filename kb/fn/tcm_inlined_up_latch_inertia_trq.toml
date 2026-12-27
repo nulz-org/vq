@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line copy (inlined by compiler into 0x00028ad0) latching \
+active oncoming clutch torque 0x003fb7d6 into 0x003fb746 upon entry to \
+inertia phase (0x003fbaf9 == 0x30 while latch bit 0x003fb40f[4] == 0)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00028a14"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028a14"

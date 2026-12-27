@@ -1,0 +1,20 @@
+summary = """
+Adaptation ready/inhibit flags: b0=fill-time update ready (000338d8), \
+b1=inertia update ready (00033e9c), b2=TCC state-4 entry pending (0003433c), \
+b4=avg torque latched (000338d8), b5=fill-time end-torque-delta inhibit \
+(000336cc)."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb45f"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033340"

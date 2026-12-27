@@ -1,0 +1,15 @@
+summary = """
+Probes external ETK calibration RAM on CS0 by toggling DMBR[V] and comparing \
+6 bytes at 0x000602A8."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00019bc8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00019bc8"

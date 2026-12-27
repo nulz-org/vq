@@ -1,0 +1,15 @@
+summary = """
+Closed-loop pressure modulation for downshift offgoing clutch #2 (003fb784) \
+during skip downshifts."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002b1c8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002b1c8"

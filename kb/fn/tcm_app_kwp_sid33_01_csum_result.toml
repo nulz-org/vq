@@ -1,0 +1,13 @@
+summary = "SID 0x33 0x01 RequestRoutineResultsByLocalIdentifier."
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001f4a0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001f4a0"

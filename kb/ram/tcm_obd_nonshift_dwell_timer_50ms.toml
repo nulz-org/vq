@@ -1,0 +1,18 @@
+summary = """
+Consecutive 50 ms ticks with no active shift (003fbb02 == 0) counted in \
+0003ac94 against 0x0545D4 (0) to assert 003fb513 b1."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "50 ms/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbfd"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003aca0"

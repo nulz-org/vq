@@ -1,0 +1,21 @@
+summary = """
+Shared input-feature scaling, normalization, and clamp constants (e.g., 7000 \
+RPM ceiling) for dual 4-4-1 MLP networks."""
+note = """
+Region COBB0202, dtype s16[17], size 34 B. Stock: raw=[1800, 110, 110, 7000, \
+7000, 33] ...."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 16
+count = 17
+storage = "int16"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005f222"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005f222"
+value = "0708006e006e1b581b5800218ccc0652"

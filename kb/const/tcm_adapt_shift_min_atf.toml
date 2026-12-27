@@ -1,0 +1,19 @@
+summary = """
+Minimum ATF1 temperature (45 = -10 degC) enabling upshift adaptation in \
+0003349c."""
+note = "Region COBB0202, dtype u8, size 1 B. Stock: -10 degC."
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005707e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005707e"
+value = "2d"

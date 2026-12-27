@@ -1,0 +1,18 @@
+summary = """
+2-step (80 ms) delayed throttle sample maintained by 0004af84 (003fbaab -> \
+003fbaa5 -> 003fbaa9) and quantized into 003fbaa7."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+width = 8
+signed = false
+unit = "frac"
+scale = "raw/255 (0..8/8)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbaa5"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032cec"

@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler copy (zero callers and zero ROM pointers) of \
+8-bit XOR polarity helper (param_1 ^ param_2), inlined into 000479d8 \
+(app_switch_debounce_10ms) for discrete switch active-low inversion."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00047534"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00047534"

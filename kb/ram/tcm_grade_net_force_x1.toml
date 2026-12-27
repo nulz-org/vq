@@ -1,0 +1,16 @@
+summary = "1-sample delayed unfiltered net tractive force x[n-1] in 00032004."
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 16
+signed = true
+unit = "force_units"
+scale = "s16"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb692"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032004"

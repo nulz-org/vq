@@ -1,0 +1,18 @@
+summary = """
+OFFSET LU; Copied from 0x003FBF1C in FUN_000257bc; 10 * raw kPa (added *100 \
+in 0.1 kPa units in FUN_0003f06c)"""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 16
+signed = true
+unit = "kPa"
+scale = "10 * raw kPa (added *100 in 0.1 kPa units in FUN_0003f06c)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa766"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025b14"

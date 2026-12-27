@@ -1,0 +1,14 @@
+summary = """
+Piecewise-linear 6-byte (x_u16, y_u16, slope_s16_Q4) signed-slope lookup."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004dd98"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004dd98"

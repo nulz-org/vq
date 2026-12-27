@@ -1,0 +1,16 @@
+summary = """
+Confirmed solenoid function stuck-OFF bits feeding 00031588 limp \
+arbitration."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb6a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002f46c"

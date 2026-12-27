@@ -1,0 +1,16 @@
+summary = """
+Empty default QSMCM SCI event callback stub (single blr) installed into \
+TX/RX/timeout slots (+0x04/+0x08/+0x0c) by sci_config_mode (0x014b4c) via \
+ROM literal pointers 0x014c98..0x014ca0."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00015094"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015094"

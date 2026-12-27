@@ -1,0 +1,18 @@
+summary = """
+Previous-tick copy of 003fbb49 maintained by 000383c0 to detect \
+unlocked-state entry edges and reset dwell/pulse timers 003fb89c/003fb89e."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "0=Off, 1=Slip, 2=Lock"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb55"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00038480"

@@ -1,0 +1,21 @@
+summary = "Normal D 3->2 downshift curve (Cube #1 M0)."
+note = """
+Region DAC14933, dtype q4_u8_curve, size 19 B. Stock: bp 15..75 km/h (6 \
+segs)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+cols = 19
+rows = 1
+storage = "uint8"
+unit = "km/h,%"
+scale = "x: 1 km/h/LSB (vss <= next_x); y: raw/255 pedal; slope Q4"
+
+[[symbol]]
+layout = "jk04c"
+address = "0006aa20"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0006aa20"
+value = "0000000f40401760372ca82445e0004b"

@@ -1,0 +1,15 @@
+summary = """
+Evaluates P/N/R selector (0x8c/0x84) and ATF temp limits: sets all-lockup \
+inhibit 003fb39b.bit0 if P/N/R or ATF < M+0x1eb5 (95 = +40 C)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00035734"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00035734"

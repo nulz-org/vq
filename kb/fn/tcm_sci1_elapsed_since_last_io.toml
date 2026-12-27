@@ -1,0 +1,15 @@
+summary = """
+Return timebase ticks elapsed since last SCI1 byte/event timestamp (and \
+optionally set timeout threshold)."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000bb90"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000bb90"

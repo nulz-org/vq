@@ -1,0 +1,13 @@
+summary = "Fill buffer of param_2 bytes with 0xAA pattern (unused utility)."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00005a70"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00005a70"

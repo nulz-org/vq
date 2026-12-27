@@ -1,0 +1,17 @@
+title = "MPC555 TPU3_B TPU3_B_CH14_PRAM_0xC"
+summary = """
+Ch14 Param +12: TPU3_B Ch14 global microcode param +0x0C=0x19C8 \
+(0x003045EC)"""
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+width = 16
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003045ec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001db94"

@@ -1,0 +1,18 @@
+summary = """
+20 ms elapsed ticks since active shift_pattern began; updated in 0002db08 \
+(and uncalled 0002d274) and read by rev-match trigger 0002d2a8."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "20 ms/tick (wraps u8)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbe05"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002d290"

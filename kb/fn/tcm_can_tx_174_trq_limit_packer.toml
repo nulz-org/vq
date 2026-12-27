@@ -1,0 +1,15 @@
+summary = """
+Packs CAN 0x174: Word A=0xFFE, Word B=min(003fa4c2*4+800, 0xFFE) (2 Nm/LSB), \
+Byte3=tgt|cur gear, Byte4=(status3<<5)|cnt."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000224bc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000224bc"

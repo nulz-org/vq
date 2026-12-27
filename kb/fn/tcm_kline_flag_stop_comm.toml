@@ -1,0 +1,15 @@
+summary = """
+Set bit 3 in DAT_003F98A0 to schedule StopCommunication disconnect after TX \
+completes."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000a70"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000a70"

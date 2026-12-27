@@ -1,0 +1,18 @@
+summary = """
+Upshift offgoing phase-0x20 ramp accumulator zeroed on entry by 0003c97c and \
+integrated in 0004c4ec."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "kPa"
+scale = "0.1 kPa/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb6ea"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003c9bc"

@@ -1,0 +1,14 @@
+summary = "Legacy Bosch TX/RX raw timeout bits (00021ac0/00021c30)"
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb4d4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021c6c"

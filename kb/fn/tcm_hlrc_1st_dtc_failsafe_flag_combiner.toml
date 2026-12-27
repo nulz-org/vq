@@ -1,0 +1,15 @@
+summary = """
+Called by 00045168 to combine 16 active DTC fault bits across banks 003fbf5b \
+(b1&b2, b5, b6, b7), 003fbf5f (b0..b6), 003fbf63 (b1, b2, b4)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00044834"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00044834"

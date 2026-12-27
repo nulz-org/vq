@@ -1,0 +1,16 @@
+summary = """
+Divides int32 r3 by int32 r4 (divw), masks low 16 bits, and saturates \
+results > 0xFF or r4 == 0 to 0xFF (uint8). Called by 0x0001EBD8 \
+(kwp_sid2c_dyn_define_lid) to compute dynamic LID slice count."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001b368"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001b368"

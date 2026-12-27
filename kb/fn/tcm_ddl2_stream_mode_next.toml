@@ -1,0 +1,13 @@
+summary = "Advances streaming counter for multi-response KWP frames."
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00026510"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00026510"

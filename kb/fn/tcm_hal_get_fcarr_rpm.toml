@@ -1,0 +1,13 @@
+summary = "Returns F CARR GR REV (0x003FA1CE <- TPU3_A Ch14)"
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_speed_sensors/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00020300"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020300"

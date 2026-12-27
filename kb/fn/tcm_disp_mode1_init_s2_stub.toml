@@ -1,0 +1,15 @@
+summary = """
+Empty 4-byte blr stub occupying ERCOSEK Mode1_Init application slot 2 \
+(registered in Mode1_Init process table at ROM 0x010a94)."""
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004e4e4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004e4e4"

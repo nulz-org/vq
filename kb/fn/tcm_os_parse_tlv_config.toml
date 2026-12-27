@@ -1,0 +1,15 @@
+summary = """
+Parses ERCOSEK TLV config stream (TAG 0x01 core, 0x02 clock, 0x04 hooks, \
+0x08 callbacks, 0x10 RAM init copy, 0x20/0x40 nested)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00012668"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00012668"

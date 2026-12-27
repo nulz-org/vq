@@ -1,0 +1,17 @@
+summary = """
+Truly uncalled dead shift-schedule helper (also disabled by \
+ROM[0x0536d6]=0): intended to temporarily override shift curve pointers \
+003fbc94/003fbcbc from **(M+0x26c4) (0x0576a8 -> 0x06b721) while in 3rd gear \
+(current_gear==2) with."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00042ddc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00042ddc"

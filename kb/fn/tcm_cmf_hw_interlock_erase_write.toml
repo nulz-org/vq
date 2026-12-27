@@ -1,0 +1,15 @@
+summary = """
+Perform dummy 32-bit interlock writes (*addr = 0) into each selected 32 KiB \
+block to latch CMF erase address."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000df34"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000df34"

@@ -1,0 +1,15 @@
+title = "MPC555 USIU PLPRCRK"
+summary = "PLPRCR Key Register (0x55CCAA33 unlock, 0xAA3355CC lock)"
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "002fc384"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006a90"

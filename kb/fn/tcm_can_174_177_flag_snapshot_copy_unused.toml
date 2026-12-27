@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line copy (inlined verbatim inside 0002db08) that copies the \
+32-bit CAN 0x174/0x177 flag word 003fb464 into tx_174_177_flag_snapshot \
+(003fb3f4)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002cd90"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002cd90"

@@ -1,0 +1,18 @@
+summary = """
+Minimum oncoming clutch torque floor during inertia phase loaded by 0004b6cc \
+(M+0xB8/1BEC/1BFC); enforced in 0004bc58 and 0004bd78."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "Nm"
+scale = "0.1 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb6bc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004b710"

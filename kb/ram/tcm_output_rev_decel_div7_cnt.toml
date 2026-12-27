@@ -1,0 +1,16 @@
+summary = "Modulo-7 countdown prescaler in 0002dc98."
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "50 ms/tick (0..6 = 350 ms)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbdfc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002dc98"

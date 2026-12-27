@@ -1,0 +1,13 @@
+summary = "50 ms app dispatcher block profiler start (0x003F9928)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00019ab4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00019ab4"

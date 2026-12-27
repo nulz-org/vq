@@ -1,0 +1,79 @@
+title = "TCM turbine torque to line pressure solenoid current"
+summary = """
+Transforms CAN 0x160 engine torque through converter torque multiplication \
+and IIR filtering into target line pressure (arbitrated across 9 priority \
+levels and clamped by high-RPM oil-pump cavitation ceiling), then converts \
+via inverse P-to-I curves (12.82 LSB/mA) into the final line-pressure \
+solenoid current command."""
+quantity = "Line pressure solenoid current"
+output = "tcm_line_pres_sol/ram"
+specs = [
+    "defs/analysis/tcm/JK04C.calibrations.md",
+    "defs/analysis/tcm/JK04C.architecture.md",
+]
+home = "jk04c"
+layouts = ["jk04c"]
+order = 203
+
+[[step]]
+from = "tcm_can_160_parallel_torque_0p1nm/ram"
+to = "tcm_engine_torque/ram"
+effect = "copies"
+sign = "positive"
+via = ["tcm_torque_hydrodynamics_coordinator/fn"]
+note = "003fb5d0 = int16(003fb5c8)"
+
+[[step]]
+from = "tcm_engine_torque/ram"
+to = "tcm_input_trq_s/ram"
+effect = "multiplies"
+sign = "positive"
+via = ["tcm_turbine_torque_calculator/fn"]
+note = "003fb7ce = int16((int32(003fb5d0) * uint16(003fb5d2)) >> 10)"
+
+[[step]]
+from = "tcm_tc_torque_ratio_tr/ram"
+to = "tcm_input_trq_s/ram"
+effect = "multiplies"
+sign = "positive"
+via = ["tcm_turbine_torque_calculator/fn"]
+note = "003fb7ce = int16((int32(003fb5d0) * uint16(003fb5d2)) >> 10)"
+
+[[step]]
+from = "tcm_input_trq_s/ram"
+to = "tcm_input_trq_l_p/ram"
+effect = "filters"
+sign = "positive"
+via = ["tcm_filt_turbine_trq_tps_fallback/fn"]
+
+[[step]]
+from = "tcm_input_trq_l_p/ram"
+to = "tcm_trgt_pres_l_p/ram"
+effect = "looks-up"
+sign = "positive"
+via = ["tcm_lp_base_and_shift_map_lookup/fn", "tcm_lp_priority_arbitrator/fn"]
+
+[[step]]
+from = "tcm_line_pressure_pump_cavitation_ceiling/tbl"
+to = "tcm_trgt_pres_l_p/ram"
+effect = "limits"
+sign = "positive"
+via = ["tcm_lp_high_rpm_pump_cavitation_ceiling/fn"]
+
+[[step]]
+from = "tcm_trgt_pres_l_p/ram"
+to = "tcm_sol_current_2p5ma_array_base/ram"
+effect = "converts"
+sign = "negative"
+via = [
+    "tcm_solenoid_pressure_trim_and_active_test/fn",
+    "tcm_all_solenoids_p_to_i_dispatcher/fn",
+    "tcm_solenoid_current_smoothing_filter/fn",
+]
+
+[[step]]
+from = "tcm_sol_current_2p5ma_array_base/ram"
+to = "tcm_line_pres_sol/ram"
+effect = "drives"
+sign = "positive"
+via = ["tcm_app_solenoid_output_10ms/fn"]

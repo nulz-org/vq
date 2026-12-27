@@ -1,0 +1,14 @@
+summary = """
+Emit NRC 0x21 busyRepeatRequest while async multi-step service is active."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004ea4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004ea4"

@@ -1,0 +1,15 @@
+summary = """
+Abort handler registered at 0x00F59C: releases SCI1 and clears K-Line \
+transport state."""
+level = "code"
+home = "jk04c"
+role = "finisher"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000015c8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000015c8"

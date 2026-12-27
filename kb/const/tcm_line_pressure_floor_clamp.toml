@@ -1,0 +1,19 @@
+summary = """
+Hard lower clamp on steady-state and shift line pressure in 0x0003D894 \
+(overrides lower zero-torque map breakpoints)."""
+note = "Region COBB0202, dtype u16, size 2 B. Stock: 490.0 kPa (raw 4900)."
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 16
+count = 1
+storage = "uint16"
+
+[[symbol]]
+layout = "jk04c"
+address = "00053746"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00053746"
+value = "1324"

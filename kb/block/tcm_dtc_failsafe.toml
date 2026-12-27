@@ -1,0 +1,12 @@
+title = "TCM DTC monitors and hydraulic failsafe"
+stage = "diagnostics/stage"
+summary = """
+39-entry ROM DTC table (0x051D9C) and 6 internal/CAN-only faults, OBD-II \
+gear ratio and solenoid monitors, freeze-frame capture, CAN 0x560 MIL mux, \
+and 4th/2nd/5th gear limp-home failsafe arbitration."""
+specs = [
+    "defs/analysis/tcm/JK04C.protocols.md",
+    "defs/analysis/tcm/JK04C.architecture.md",
+]
+home = "jk04c"
+order = 116

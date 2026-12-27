@@ -1,0 +1,15 @@
+summary = """
+Bosch RB-Werk BSL framing/RX/TX state machine over SCI1 (invokes 0x007518 \
+for built-in SIDs, signals 0x009578 for extended)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00007844"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00007844"

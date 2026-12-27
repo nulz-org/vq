@@ -1,0 +1,15 @@
+summary = """
+Captures freeze-frame snapshot (0x003FA6DD..0x003FA6E6, 0x003FA7BD) to NVRAM \
+blk 0x23 on first DTC."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00025cd4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025cd4"

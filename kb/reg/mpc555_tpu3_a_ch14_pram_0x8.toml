@@ -1,0 +1,17 @@
+title = "MPC555 TPU3_A TPU3_A_CH14_PRAM_0x8"
+summary = """
+Ch14 Param +8: Front Carrier / Turbine Speed Sensor 1 (F CARR GR REV, func \
+0xB, 60 pulses/rev, +0x0C=0x19C8 global microcode param)"""
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+width = 16
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003041e8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001db0c"

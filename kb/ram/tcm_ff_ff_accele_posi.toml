@@ -1,0 +1,20 @@
+summary = """
+FF ACCELE POSI; Populated on first DTC by FUN_00025cd4 from 0x003FA6A5 -> \
+0x003FBA80; 8 * raw / 255 (0.03137 * raw)"""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+unit = "/8"
+scale = "8 * raw / 255 (0.03137 * raw)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa6e2"
+
+[[symbol.evidence]]
+kind = "spec"
+note = """
+Indirect struct/array member at 0x003FA6E2 in Bosch GS19 MPC555 SRAM; see \
+defs/analysis/tcm/JK04C.architecture.md."""

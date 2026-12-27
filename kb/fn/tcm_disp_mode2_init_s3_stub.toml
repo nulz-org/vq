@@ -1,0 +1,15 @@
+summary = """
+Empty 4-byte blr stub occupying ERCOSEK Mode2_Init application slot 3 \
+(called directly by mode2_init_app_dispatch 0001cb10)."""
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004e530"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004e530"

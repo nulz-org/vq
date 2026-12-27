@@ -1,0 +1,16 @@
+summary = """
+Formats and transmits 3-byte KWP2000 NRC 0x21 (busyRepeatRequest) frame \
+[0x7F, (DAT_003fc1f0 ? DAT_003fc1f1 : DAT_003fc1cb), DAT_003fc1e1], arming \
+8-byte RX buffer 0x003fc1d8 with normal P2_max; called by 0x013bd8."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000137b4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000137b4"

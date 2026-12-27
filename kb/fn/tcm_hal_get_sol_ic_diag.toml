@@ -1,0 +1,13 @@
+summary = "Decodes I/C SPI power-stage fault status (0x003FA0DB[1:0])"
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_solenoid_pwm/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00020880"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020880"

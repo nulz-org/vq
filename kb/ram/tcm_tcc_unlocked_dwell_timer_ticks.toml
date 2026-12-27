@@ -1,0 +1,19 @@
+summary = """
+Consecutive ticks spent in TCC unlocked state (003fbb49 == 0), counted by \
+000383c0 against M+0x1EDC (60 ticks = 1.2 s) to qualify fast-fill \
+pre-charge."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 16
+signed = false
+unit = "ticks"
+scale = "20 ms/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb89c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00038414"

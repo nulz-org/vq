@@ -1,0 +1,20 @@
+summary = """
+Active clutch torque-to-pressure gain loaded from Master Hub M+0x1ce0 + \
+clutch_idx*8 by 0x00028c3c and used by converters \
+0x00028d0c/0x00028e74/0x00028f34/0x00028fb0 (P = T*1000/gain + P_spring + \
+P_off)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "mNm/kPa"
+scale = "0.001 Nm/kPa (0.1 Nm/bar)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb79a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028cc8"

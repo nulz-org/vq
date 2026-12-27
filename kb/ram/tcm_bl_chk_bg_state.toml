@@ -1,0 +1,16 @@
+summary = """
+SID 0x31 0x01 background 16-bit byte-sum state: 0=idle, 1=running, \
+2=complete."""
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9944"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004274"

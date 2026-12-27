@@ -1,0 +1,15 @@
+summary = """
+Computes steady I/C role 003fbb06 from 0x054855[gear]; invokes 00045560 \
+Anti-Squat selector in 1st gear."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000457a0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000457a0"

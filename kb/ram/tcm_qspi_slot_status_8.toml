@@ -1,0 +1,16 @@
+summary = """
+Per-slot state for 8 QSPI jobs (0x11=queued, 0x12=in-flight, 0x02=done OK, \
+0x01=error)"""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9b88"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000930"

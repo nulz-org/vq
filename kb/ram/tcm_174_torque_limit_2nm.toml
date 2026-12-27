@@ -1,0 +1,15 @@
+summary = "Rev-match target torque sent on CAN 0x174 Word B (0xFF=inactive)."
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 8
+signed = false
+unit = "2.0 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbbf"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002783c"

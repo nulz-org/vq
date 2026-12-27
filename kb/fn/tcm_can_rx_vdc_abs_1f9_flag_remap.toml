@@ -1,0 +1,13 @@
+summary = "CAN RX VDC/ABS/1F9 flag remapper (-> 0x3FBBD7)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00028534"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028534"

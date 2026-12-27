@@ -1,0 +1,18 @@
+summary = """
+Q16 lagged tracker of 003fb5ea (gain 211*4/256, clamped [0x30000, 0xff0000]) \
+in 000328bc; its high word drives 003fb5e2 and 00032c2c acceleration."""
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+width = 32
+signed = true
+unit = "km/h"
+scale = "1/65536 km/h/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb640"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000328f8"
