@@ -1,0 +1,14 @@
+summary = "IRQ context stack high sentinel (0xAA995566, checked in 0x0001DCA8)"
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9cf8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001dc5c"

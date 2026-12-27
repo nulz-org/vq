@@ -1,0 +1,15 @@
+summary = """
+During upshift offgoing subphases 0x12/0x22/0x32, maps shift_pattern 0 \
+(1->2) -> col 1 (HLR/C), 2 (3->4) -> col 3 (FR/B)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004c19c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004c19c"

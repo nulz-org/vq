@@ -1,0 +1,34 @@
+title = "TCM SID 0x22 DID 0x111C (GEAR RATIO)"
+summary = """
+TCM SID 0x22 DID 0x111C (GEAR RATIO, 1B_live, 1 B). Snapshot RAM 0x003FA6B8, \
+core RAM 0x003FB5BC. Formula: DID: raw / 64; core u16: raw / 1024. Note: \
+EXACT MATCH on EV 107 & EV 512 (raw / 64)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x111c
+width = 1
+
+[[symbol]]
+layout = "jk04c"
+address = "00052900"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052900"
+value = "003fb5bc0205000000051570"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:00052900"
+value = "003fb5bc"
+
+[[link]]
+type = "source"
+to = "tcm_gear_ratio/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:00052900"
+value = "003fb5bc"

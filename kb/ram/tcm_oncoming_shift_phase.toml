@@ -1,0 +1,17 @@
+summary = """
+Oncoming clutch FSM phase: 0x00 Wait, 0x10 Fill, 0x20 Torque, 0x30 Inertia, \
+0x40 End, 0xFF Done."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "enum"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbaf9"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021710"

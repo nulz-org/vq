@@ -1,0 +1,16 @@
+summary = """
+bit 0 = failsafe active -> CAN 0x174 byte 3 sends 0xFF and 0x177 flags \
+failsafe."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbf5b"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002253c"

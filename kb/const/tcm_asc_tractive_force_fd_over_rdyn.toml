@@ -1,0 +1,22 @@
+summary = """
+ASC Stage 2 Newtonian tractive-force drivetrain factor (T_out[0.1 Nm] * 771 \
+/ 640 = F_trac[N]); encodes FD/r_dyn = 12.0469 m^-1 (3.916:1 FD, \
+r_dyn=0.3251 m; matches M+0x0000 to 0.12%)."""
+note = """
+Region COBB0202, dtype u16, size 2 B. Stock: raw 771 (0x0303) -> FD/r_dyn = \
+12.0469 m^-1."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 16
+count = 1
+storage = "uint16"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005ee0a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005ee0a"
+value = "0303"

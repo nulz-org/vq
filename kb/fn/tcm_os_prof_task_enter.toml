@@ -1,0 +1,16 @@
+summary = """
+Pushes an 8-byte ERCOSEK task profiling frame onto active stack 0x003F9D9C, \
+zeroes preempted-time accumulator (+0x02), snapshots 4 us ticks (TBLr >> 3 \
+from 2 MHz TBLr) into +0x00, and returns activation period in 4 us ticks."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001e2b0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001e2b0"

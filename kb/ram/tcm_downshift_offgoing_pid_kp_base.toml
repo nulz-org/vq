@@ -1,0 +1,18 @@
+summary = """
+Base proportional gain for downshift offgoing gear-ratio PID loaded by \
+0002ad74 and speed-scaled in 0002ae80."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = true
+unit = "gain"
+scale = "s16 base gain"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb71e"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002add8"

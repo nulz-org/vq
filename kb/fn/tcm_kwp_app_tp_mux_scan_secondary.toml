@@ -1,0 +1,16 @@
+summary = """
+Scans transport driver table 0x012340 skipping active driver DAT_003fc258 so \
+a secondary transport can preempt a non-exclusive link (single K-Line driver \
+in JK04C); called by kline_link_manager (0x014a60)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00014924"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00014924"

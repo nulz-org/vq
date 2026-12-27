@@ -1,0 +1,15 @@
+summary = """
+Configures TPU3_B: TPUMCR=0x0420 (EMU=1), TPUMCR2=0x0000, TPUMCR3=0x004F (1 \
+MHz TCR1), Ch0 func 0x5 (1 ms timer), Ch7 func 0xB (OUTPUT REV)"""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_speed_sensors/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001db3c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001db3c"

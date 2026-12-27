@@ -1,0 +1,15 @@
+summary = """
+Store memory permission table pointer (0x00F6CC) and entry count (5) into \
+DAT_003F9804 / DAT_003F98E4."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00003b98"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00003b98"

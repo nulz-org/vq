@@ -1,0 +1,15 @@
+summary = "Computed by FUN_00026a40; 4-byte expected key [0x0F, 0x13, 0x12, 0xD3]."
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "4-byte expected key [0x0F, 0x13, 0x12, 0xD3]"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb03f"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00026a8c"

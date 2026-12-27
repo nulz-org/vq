@@ -1,0 +1,14 @@
+summary = """
+50 ms U1000 (0x3FBF5F/6B bit 7) & live ECM fault bit (0x3FB4DB[7]) latch."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00027bf4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00027bf4"

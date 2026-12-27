@@ -1,0 +1,15 @@
+summary = """
+Write precomputed SC1BR halfword to SCI1 register 0x305008 and store \
+byte-time in RAM state."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00002058"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00002058"

@@ -1,0 +1,23 @@
+summary = """
+RE5R05A hydraulic oil-pump parasitic torque-loss 2D map vs engine RPM and \
+line pressure."""
+note = """
+Region COBB0202, dtype map2d_u16, size 70 B. Stock: 0.0..10.0 Nm across \
+0..6000 RPM and 0..1600 kPa."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+cols = 70
+rows = 1
+storage = "uint8"
+unit = "Nm"
+scale = "0.1 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005f014"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005f014"
+value = "00000000000000000000000000140024"

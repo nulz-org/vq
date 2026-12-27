@@ -1,0 +1,18 @@
+summary = """
+Vehicle inertial acceleration force computed from longitudinal_accel_raw and \
+gear mass factor in 000320d4; subtracted from 003fb680 in 00031f34."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 16
+signed = true
+unit = "force_units"
+scale = "s16"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb696"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00031f5c"

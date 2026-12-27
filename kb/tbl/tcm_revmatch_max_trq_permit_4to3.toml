@@ -1,0 +1,20 @@
+summary = "Downshift rev-match max turbine torque permit curve for 4->3."
+note = """
+Region DAC14933, dtype struct_array, size 32 B. Stock: 32 B permit table."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 32
+rows = 1
+storage = "uint8"
+unit = "Nm"
+scale = "0.1 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "000693e6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000693e6"
+value = "19008001800180013200046a80018001"

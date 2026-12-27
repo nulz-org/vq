@@ -1,0 +1,16 @@
+summary = """
+Called by 0003d3f4 on downshift offgoing phase 0x20 entry. Zeroes PID \
+accumulators 003fb7b2/b4 and ramp terms 003fb70c/0e, loads target gear ratio \
+003fb75e from *(M+0x2508)[shift - 4] (0x066024) vs accele_posi 003fba80."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003cb1c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003cb1c"

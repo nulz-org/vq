@@ -1,0 +1,15 @@
+summary = "Written by FUN_00024a10; 35-byte fault snapshot slot 0."
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "35-byte fault snapshot slot 0"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa386"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00024a58"

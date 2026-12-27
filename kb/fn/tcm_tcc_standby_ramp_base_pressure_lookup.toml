@@ -1,0 +1,16 @@
+summary = """
+Called by 000385b4. Scans 2D 4-byte step table *(M+0x2554) (0x0581EE, stock \
+-783 internal units) keyed by throttle 003fbdb2 and ATF temp 003fbaae, \
+returning signed 16-bit initial TCC standby ramp pressure."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000384dc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000384dc"

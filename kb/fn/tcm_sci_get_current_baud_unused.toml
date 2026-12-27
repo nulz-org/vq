@@ -1,0 +1,17 @@
+summary = """
+Truly uncalled QSMCM SCI driver helper (zero callers or pointer references \
+in ROM); reads hardware divisor SCCxR0 at *param_1+0x08 and computes current \
+baud rate as (32000000 >> 5) / SCCxR0 (1000000 / SCCxR0) using the 32 MHz \
+f_sys."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001688c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001688c"

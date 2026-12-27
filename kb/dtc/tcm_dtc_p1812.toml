@@ -1,0 +1,24 @@
+title = "TCM BACK-UP LAMP/CIRC (P1812)"
+summary = """
+TCM P1812 (BACK-UP LAMP/CIRC): status=in_table_no_detector, n/a. Gate: Bit 2 \
+(0x04) of 0x003FC030 has NO writer anywhere in JK04C ROM."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P1812"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051dd0"
+index = 26
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051dd0"
+value = "1812"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d64"
+value = "0004f3dc"

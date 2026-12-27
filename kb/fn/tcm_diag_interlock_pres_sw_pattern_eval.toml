@@ -1,0 +1,17 @@
+summary = """
+Called by 00032858 (20 ms interlock P1730 monitor): masks \
+app_atf_pres_sw_bits (003fb473) against per-switch 2-trip fault nibbles \
+(003fc021/1f/1d/19 via 0x054c78/68/58/38 and 003fb523.bit1|2 for LC/B bit 3) \
+into valid-switch mask."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000323cc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000323cc"

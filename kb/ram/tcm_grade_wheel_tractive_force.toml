@@ -1,0 +1,18 @@
+summary = """
+Estimated wheel tractive force from turbine torque and gear factor in \
+00032170; input to 00032004."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 16
+signed = false
+unit = "force_units"
+scale = "u16"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb698"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032014"

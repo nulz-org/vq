@@ -1,0 +1,18 @@
+summary = """
+LC/B OFF->ON transition engagement delay threshold ticks looked up from \
+M+0x2650 by 00045be0 (stock 0)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "ticks"
+scale = "10 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb890"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00045bf4"

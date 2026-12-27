@@ -1,0 +1,18 @@
+title = "TCM SID 0x22 DID 0x1324 bitfield"
+summary = """
+TCM SID 0x22 bitfield DID 0x1324 (E077, E078): snapshot RAM 0x003FA7A0, \
+valid bitmask 0x03."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1324
+width = 2
+
+[[symbol]]
+layout = "jk04c"
+address = "000524fc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000524fc"
+value = "03"

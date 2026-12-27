@@ -1,0 +1,18 @@
+summary = """
+Substitute throttle opening loaded by 0002da18 from M+0x003d/M+0x003e (255) \
+and substituted into 003fbace by 0004b028 during rev-match blips."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 8
+signed = false
+unit = "raw"
+scale = "1/32 /8 throttle"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbad0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002dac0"

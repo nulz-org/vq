@@ -1,0 +1,17 @@
+summary = """
+Called by 00032858 (20 ms interlock monitor): extracts validated LC/B \
+pressure switch state (003fba8c & 8 -> 003fbb90) and indexes ROM u8[8][2] \
+table 0x054796[next_gear_position][lcb_sw] into interlock-trigger code \
+003fbb6d (nonzero for."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00032518"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032518"

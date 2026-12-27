@@ -1,0 +1,23 @@
+title = "TCM SID 0x22 DID 0x1321 (TK_MM_AT_HLRDIAGFLG2)"
+summary = """
+TCM SID 0x22 DID 0x1321 (TK_MM_AT_HLRDIAGFLG2, TK_MM_AT_HLRDIAGFLG1, \
+TK_MM_AT_DCDIAGFLG2, TK_MM_AT_DCDIAGFLG1, 1B_bitfield_plus_mask, 2 B). \
+Snapshot RAM 0x003FA79D, core RAM unwritten (0x003FA79D). Formula: \
+{\"bits7..0\": \"TK_MM_AT_IC/FRB/DC/HLR DIAGFLG1..2 (0x003FA79D not \
+populated in this build; EV 107/512 clutch diag flags)\"}. Note: CONSULT EV \
+107/512 expect 8 clutch diag bits (mask=0xFF), but JK04C always returns \
+0x00."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1321
+width = 2
+
+[[symbol]]
+layout = "jk04c"
+address = "00052cb4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052cb4"
+value = "003fbbee0103000001000000"

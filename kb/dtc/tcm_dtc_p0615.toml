@@ -1,0 +1,26 @@
+title = "TCM STARTER RELAY (P0615)"
+summary = """
+TCM P0615 (STARTER RELAY): status=active, 1-trip. Gate: ALWAYS ACTIVE \
+(CORRECTED vs Wave 1 05_dtc & Wave 3 01_prehub): PPC 0x0003066C..0x0003068C \
+proves ROM[0x0546CE]==0x00 selects P/N inhibitor nibbles (0,1) matching \
+active LUT 0x0546EF, NOT disabling P0615.."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P0615"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051dc8"
+index = 22
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051dc8"
+value = "0615"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d54"
+value = "00000000"

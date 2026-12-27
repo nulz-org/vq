@@ -1,0 +1,17 @@
+summary = """
+10 ms vehicle longitudinal acceleration estimator computing 003fb5de = \
+clamp(((003fb5ea - (003fb640 >> 8)) * ROM[0x0535a1] [29]) / 512, -32768, \
+32767) from the low-speed observer states, consumed by 0004cb20 (< -12 \
+braking decel latch)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_speed_sensors/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00032c2c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032c2c"

@@ -1,0 +1,14 @@
+summary = "Shifter unlock FSM state 0..5 for hidden TX 0x25F (00021334)"
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa67e"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021348"

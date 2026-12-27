@@ -1,0 +1,15 @@
+title = "MPC555 TouCAN_B TouCAN_B_RX15MSK"
+summary = "TouCAN Receive Buffer 15 Mask (0xFFEFFFFE)"
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00307498"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00018cd8"

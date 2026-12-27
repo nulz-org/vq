@@ -1,0 +1,14 @@
+summary = "CAN 0x560 Byte 2: OBD-II mux payload written by 0003BD9C."
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa4bf"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000229e0"

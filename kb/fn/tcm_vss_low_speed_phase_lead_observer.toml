@@ -1,0 +1,15 @@
+summary = """
+10 ms low-speed (2 km/h <= VSS <= M+0x000c [37 km/h]) phase-lead velocity \
+observer on Q8 output speed 003fb5ec."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_speed_sensors/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000328bc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000328bc"

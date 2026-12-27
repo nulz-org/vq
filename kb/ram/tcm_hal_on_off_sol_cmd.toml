@@ -1,0 +1,14 @@
+summary = "ON OFF SOL (LC/B) command (-> MDASM12SCR EDPOL 0x00306066 bit 3)"
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa192"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000185d0"

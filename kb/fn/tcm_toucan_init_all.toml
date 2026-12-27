@@ -1,0 +1,15 @@
+summary = """
+Initializes TouCAN A & B (0x00018C3C) and configures 10 TX + 22 RX mailboxes \
+from @0x00011260 / @0x00011418."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00018acc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00018acc"

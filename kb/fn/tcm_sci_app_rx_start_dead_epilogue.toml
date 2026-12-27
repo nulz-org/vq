@@ -1,0 +1,16 @@
+summary = """
+[dead_epilogue_artifact] Unreachable 20-byte compiler-emitted duplicate \
+stack epilogue (lmw r29..blr) immediately following the tail-call branch b \
+0x000150f8 at the end of sci_app_rx_start (0x014fac); zero callers in ROM."""
+level = "code"
+home = "jk04c"
+role = "finisher"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001500c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001500c"

@@ -1,0 +1,16 @@
+summary = """
+Monitors throttle 003fbdb2 (against M+0x215e=32 [12.5%]) and \
+filtered-minus-actual engine torque drop (003fb66e - 003fb5d0 against \
+M+0x217a [5.0 Nm] and M+0x2178 [10.0 Nm])."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00034648"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00034648"

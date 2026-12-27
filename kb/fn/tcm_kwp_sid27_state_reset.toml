@@ -1,0 +1,13 @@
+summary = "Reset SID 0x27 state machine byte DAT_003F98C8 to 0."
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00003290"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00003290"

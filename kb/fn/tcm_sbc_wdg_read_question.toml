@@ -1,0 +1,15 @@
+summary = """
+Extracts 4-bit Q&A challenge nibble, error count, and timer from Slot 6/7 \
+RX."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001ded4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001ded4"

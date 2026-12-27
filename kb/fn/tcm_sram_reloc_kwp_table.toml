@@ -1,0 +1,15 @@
+summary = """
+Relocate KWP FSM pointer table 0x00F784 into SRAM by adding DAT_003FA2E4 \
+(helper, unused in active path)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000057dc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000057dc"

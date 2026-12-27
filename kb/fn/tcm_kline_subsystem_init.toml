@@ -1,0 +1,15 @@
+summary = """
+Initialize K-Line transport (0x00F980), Fast-Init state, and timing config \
+pointer 0x00F9A0."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00005948"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00005948"

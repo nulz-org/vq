@@ -1,0 +1,26 @@
+title = "TCM 1GR INCORRECT RATIO (P0731)"
+summary = """
+TCM P0731 (1GR INCORRECT RATIO): status=active, 2-trip (nibble shift \
+register 003FBB99[0]). Gate: OBD MIL active (0x054610=0xDF, suppressed if \
+upstream speed/solenoid fault active). CAN 0x560 MIL mux 0x43 (0x003FB50F \
+bit 7)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P0731"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051de0"
+index = 34
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051de0"
+value = "0731"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d84"
+value = "003fb450"

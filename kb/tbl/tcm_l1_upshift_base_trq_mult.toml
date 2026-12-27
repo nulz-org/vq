@@ -1,0 +1,19 @@
+summary = """
+L1 pointer array [4] for upshift base target torque multiplier (M+0x250C: \
+1.0x 1->2, 1.5x 2->3..4->5)."""
+note = "Region DAC14933, dtype ptr[4], size 16 B. Stock: 4 ROM pointers."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 4
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "0006604c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0006604c"
+value = "00064f7000064f8000064f9000064fa0"

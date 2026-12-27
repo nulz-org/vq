@@ -1,0 +1,17 @@
+summary = """
+REALTIMEDTC; Copied from 0x003FAFE2[DAT_003fafe1] in FUN_000257bc; 2-byte \
+P/U/B/C code; each read increments DAT_003fafe1 via FUN_000254c8."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 16
+signed = false
+scale = "2-byte P/U/B/C code; each read increments DAT_003fafe1 via FUN_000254c8"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa6fe"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025aac"

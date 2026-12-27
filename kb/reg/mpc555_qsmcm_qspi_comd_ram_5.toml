@@ -1,0 +1,15 @@
+title = "MPC555 QSMCM QSPI_COMD_RAM[5]"
+summary = "QSPI Command RAM byte 5 (PCS/CONT/BITSE/DT/DSCK)"
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003051c5"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006f78"

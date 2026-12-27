@@ -1,0 +1,19 @@
+summary = """
+L1 pointer array [4] for Auto D/DS upshift torque-cut ratio windows \
+(M+0x25A8)."""
+note = "Region DAC14933, dtype ptr[4], size 16 B. Stock: 4 pointers."
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 4
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "0006a5cc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0006a5cc"
+value = "0006a4040006a4240006a46c0006a48c"

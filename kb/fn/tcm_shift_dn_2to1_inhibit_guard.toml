@@ -1,0 +1,15 @@
+summary = """
+Downshift-in-progress 2->1 inhibit guard (003fb54b.b1 -> INHIBIT_DOWN on \
+gear 2)"""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000395c8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000395c8"

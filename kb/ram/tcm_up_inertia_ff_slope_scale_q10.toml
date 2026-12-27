@@ -1,0 +1,19 @@
+summary = """
+Q10 feedforward slope multiplier (1024 = 1.0) looked up from \
+M+0x24C0/2540/2544 by 0003cd18 (accounting for torque-cut active vs \
+inhibited) and applied by 0004bc58/0003ce08."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "Q10"
+scale = "1/1024"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb760"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003ce00"

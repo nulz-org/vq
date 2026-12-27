@@ -1,0 +1,18 @@
+summary = """
+1-step (200 ms) delayed copy of longitudinal_jerk_200ms maintained by \
+000299d0."""
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+width = 16
+signed = true
+unit = "raw/200ms"
+scale = "s16"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb60c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000299e4"

@@ -1,0 +1,19 @@
+summary = """
+Active oncoming hydraulic clutch index mapped from 003fbb03 via \
+ROM[0x05475f] in 00043760; indexes fill-time offset arrays in 0003385c and \
+000337f0."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "0..3 clutch index (0xff=none)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb17"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033834"

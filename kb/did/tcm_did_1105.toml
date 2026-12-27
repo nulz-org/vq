@@ -1,0 +1,34 @@
+title = "TCM SID 0x22 DID 0x1105 (F SUN GR REV)"
+summary = """
+TCM SID 0x22 DID 0x1105 (F SUN GR REV, 1B_live, 1 B). Snapshot RAM \
+0x003FA6A1, core RAM 0x003FB5AE. Formula: DID: 32 rpm/LSB; core u16: 1 \
+rpm/LSB."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1105
+width = 1
+
+[[symbol]]
+layout = "jk04c"
+address = "000527ec"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000527ec"
+value = "003fb5ae0204000000051554"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:000527ec"
+value = "003fb5ae"
+
+[[link]]
+type = "source"
+to = "tcm_f_sun_gr_rev/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:000527ec"
+value = "003fb5ae"

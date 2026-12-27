@@ -1,0 +1,13 @@
+summary = "Ramps 003fb842 down to 0 kPa cleanly on aborted upshift."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004460c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004460c"

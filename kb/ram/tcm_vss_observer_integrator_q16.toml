@@ -1,0 +1,18 @@
+summary = """
+Q16 speed integrator state in 000328bc observer (clamped to [0x30000, \
+0xff0000], i.e. 3..255 km/h)."""
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+width = 32
+signed = true
+unit = "km/h"
+scale = "1/65536 km/h/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb61c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000328f4"

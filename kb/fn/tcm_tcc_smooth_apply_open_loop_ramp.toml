@@ -1,0 +1,15 @@
+summary = """
+Called by 00037fbc during TCC smooth-apply open-loop lockup ramp (003fb3f3 \
+b0 == 1). Looks up signed step from **(M+0x26A0) (0x057FFC."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00037f48"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00037f48"

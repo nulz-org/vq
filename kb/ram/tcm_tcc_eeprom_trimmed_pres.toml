@@ -1,0 +1,18 @@
+summary = """
+TCC solenoid target pressure after EEPROM gain/offset trim in 0003f35c (read \
+by inlined copy 0003f0c0 before zeroing in unlocked states 0/3)."""
+level = "code"
+home = "jk04c"
+block = "tcm_solenoid_pwm/block"
+width = 16
+signed = false
+unit = "kPa"
+scale = "0.1 kPa/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fba22"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003f0dc"

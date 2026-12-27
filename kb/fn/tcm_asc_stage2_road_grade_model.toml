@@ -1,0 +1,16 @@
+summary = """
+ASC Stage 2: longitudinal vehicle-dynamics road-grade physics model \
+(tractive - aero - rolling - inertial; mg=17514 N) -> Uphill 003fc3b2 & \
+Downhill 003fc3b1."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00059cbc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00059cbc"

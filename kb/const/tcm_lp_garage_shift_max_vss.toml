@@ -1,0 +1,19 @@
+summary = """
+Maximum vehicle speed (7 km/h) permitting garage-shift soft line-pressure \
+ramp in 0003dd78."""
+note = "Region COBB0202, dtype u8, size 1 B. Stock: 7 km/h."
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "00056f77"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056f77"
+value = "07"

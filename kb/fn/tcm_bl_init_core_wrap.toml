@@ -1,0 +1,13 @@
+summary = "Wrapper calling 0x009CF4."
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00009d30"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00009d30"

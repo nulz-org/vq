@@ -1,0 +1,15 @@
+summary = """
+Register low-pulse wakeup edge detector node (0x00F9E4: 24-26 ms) on SCI1 \
+RXD monitor list."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000208c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000208c"

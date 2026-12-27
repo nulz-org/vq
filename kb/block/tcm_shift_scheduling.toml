@@ -1,0 +1,9 @@
+title = "TCM shift scheduling and range arbiter"
+stage = "control/stage"
+summary = """
+5-speed shift schedule curve evaluation across 8D/DS/Manual/Snow/AWD cubes, \
+selector lever and paddle-shift manual mode decoding (M1-M5 hold to \
+redline), and target gear arbitration."""
+specs = ["defs/analysis/tcm/JK04C.calibrations.md"]
+home = "jk04c"
+order = 109

@@ -1,0 +1,18 @@
+summary = """
+Snapshot of turbine torque 003fb7ce captured on each oncoming_shift_phase \
+transition by 000441dc to detect >= +100.0 Nm mid-shift torque surges."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = true
+unit = "0.1 Nm"
+scale = "0.1 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb846"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000441f8"

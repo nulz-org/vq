@@ -1,0 +1,19 @@
+summary = """
+SLCT LVR POSI; Arbitrated selector lever position; gates 0x27 (==0x84) and \
+0x14 self-learn clear (==0x8C); enum: 0x84=P/N, 0x8C=R, 0x80=D, 0x85=4, \
+0x81=3, 0x82=2, 0x83=1."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "enum: 0x84=P/N, 0x8C=R, 0x80=D, 0x85=4, 0x81=3, 0x82=2, 0x83=1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fba8e"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021378"

@@ -1,0 +1,15 @@
+summary = """
+Restore session index from DAT_003F9879 and clear session auxiliary flags \
+DAT_003F9850."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000063c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000063c"

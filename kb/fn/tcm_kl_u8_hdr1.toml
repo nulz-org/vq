@@ -1,0 +1,15 @@
+summary = """
+bosch_intpol_1d_wrapper: u8 kl_u8_hdr1(const u8 *tbl, u8 val); clamped via \
+0x0001b7e8."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001b884"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001b884"

@@ -1,0 +1,18 @@
+summary = """
+3x3 selector range transition code (prev*3 + cur for 0=P/N, 1=R, 2=D; \
+1=N->R, 2=N->D) computed by 0003dd78 and checked by 0003dc04/0003dc78."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "0..8"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb5b"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033124"

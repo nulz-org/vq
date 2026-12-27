@@ -1,0 +1,13 @@
+summary = "Returns TCM PCB temp degC+40 (0x003FA174 <- QADC_B AN50)"
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00020454"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020454"

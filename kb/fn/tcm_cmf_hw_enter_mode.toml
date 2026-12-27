@@ -1,0 +1,15 @@
+summary = """
+Configure CMFMCR/CMFTST/CMFCTL (0x2FC800/40 +0/+4/+8) for program (SES=1, \
+PAWS/PGM), erase (SES=1, EHV/PE), or margin verify."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000d85c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000d85c"

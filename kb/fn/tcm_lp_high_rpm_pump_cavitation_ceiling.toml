@@ -1,0 +1,15 @@
+summary = """
+Applies engine-RPM upper ceiling @0x058e34 (1372.0 kPa <=7150 RPM rolling \
+off to 1277.6 kPa @7500 RPM) when ATF < M[0x213e] (255 = always armed)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003ef50"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003ef50"

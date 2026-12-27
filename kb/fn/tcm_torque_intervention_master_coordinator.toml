@@ -1,0 +1,15 @@
+summary = """
+Master 100 Hz coordinator for CAN 0x177 torque-down and CAN 0x174 rev-match \
+torque-up."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002db08"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002db08"

@@ -1,0 +1,16 @@
+summary = """
+Measure pulse periods across all 32 TPU3 pins: 15625+10000 Hz -> mode 2 \
+(RB-Werk BSL); 9766+7808 Hz -> mode 1 (force KWP bootloader); else 3 \
+(normal)."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00008e0c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00008e0c"

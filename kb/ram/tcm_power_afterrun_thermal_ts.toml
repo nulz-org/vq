@@ -1,0 +1,16 @@
+summary = """
+Application 16-bit afterrun/thermal timestamp read and written by 0x00019418 \
+(overlaid by bootloader SID 0x27 lockout deadline)."""
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f98d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000035fc"

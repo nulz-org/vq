@@ -1,0 +1,15 @@
+summary = """
+Export K-Line RX buffer address/size (DAT_003F9B48/4C) and active flag for \
+SRAM erase auto-responder."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000058ec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000058ec"

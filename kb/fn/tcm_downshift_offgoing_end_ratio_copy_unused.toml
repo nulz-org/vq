@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line copy (inlined inside 0002b708 downshift offgoing phase \
+0x30/subphase 0x30) that copies end-phase target gear ratio 003fb7cc into \
+trgt_gr_ratio_src_b75e (003fb75e)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002b5fc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002b5fc"

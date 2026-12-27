@@ -1,0 +1,15 @@
+summary = """
+2-trip LCB hydraulic function detector (stuck-OFF 003FB48F b2, stuck-ON b3 \
+-> P1774)"""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002f2ec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002f2ec"

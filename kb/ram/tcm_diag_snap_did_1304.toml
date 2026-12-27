@@ -1,0 +1,17 @@
+summary = """
+bit7 (0x80 / b0)=DS RANGE (DAT_003fc3d9 bit 1); bit6 (0x40 / b1)=1 POSITION \
+SW (DAT_003fbbd9 bit 6); bit5 (0x20 / b2)=OD CONT SW (DAT_003fbbd9 bit 5)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "bitfield/enum (ROM support mask 0xFF)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa780"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025ba0"

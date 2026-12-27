@@ -1,0 +1,17 @@
+title = "MPC555 TouCAN_B TouCAN_B_CANCTRL2"
+summary = """
+TouCAN Control Register 2 (0x5A: RJW=1 (2 Tq), PSEG1=3 (4 Tq), PSEG2=2 (3 \
+Tq) -> 16 Tq => 500.0 kbps @ 81.25% SP)"""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00307489"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00018cb4"

@@ -1,0 +1,16 @@
+summary = """
+bit 0 = severe solenoid/hydraulic fault -> 4th-gear failsafe lock in \
+00039c04."""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb567"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000247e4"

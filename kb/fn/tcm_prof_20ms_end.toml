@@ -1,0 +1,15 @@
+summary = """
+20 ms task runtime profiler end (computes elapsed execution time -> \
+0x003FA25E)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00019644"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00019644"

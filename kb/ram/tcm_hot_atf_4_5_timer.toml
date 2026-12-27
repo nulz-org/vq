@@ -1,0 +1,16 @@
+summary = """
+30 s post-5->4 downshift timer selecting hot 4->5 curve 0x06B729 in \
+00038e20."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbae4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00038db8"

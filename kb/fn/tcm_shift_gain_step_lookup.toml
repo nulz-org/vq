@@ -1,0 +1,15 @@
+summary = """
+specialized_step_gain: u16 shift_gain_lookup(s16 x_in, int a, int b); clamps \
+output to 0xFFFF; sentinel 0x7FFF."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004beb0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004beb0"

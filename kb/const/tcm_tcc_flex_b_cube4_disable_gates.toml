@@ -1,0 +1,22 @@
+summary = """
+High-ATF2 alternate TCC Flex/Slip Cube #4 (0x06DE1C) enable timers and \
+thresholds; set to 0xFFFF/0xFF in stock so Cube #4 (legacy 8-mode anomaly) \
+is permanently unreachable."""
+note = """
+Region COBB0202, dtype struct_array, size 28 B. Stock: 0x1ECA/CC=0xFFFF, \
+0x1ECE/CF=0xFF, 0x1EE4/E5=0xFF -> DAT_003FBB4C permanently 0."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+count = 28
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "00056dfe"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056dfe"
+value = "ffffffffffff0048ffffffff00a0002b"

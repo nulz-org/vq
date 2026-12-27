@@ -1,0 +1,15 @@
+summary = """
+Return pointer to bootloader ID table descriptor at 0x00FDC8 (lists \
+BB020209, BOSCH GS19..., BDM_RBWERK...)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00009cec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00009cec"

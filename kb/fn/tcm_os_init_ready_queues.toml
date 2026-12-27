@@ -1,0 +1,15 @@
+summary = """
+Disables PIT (PISCR &= 0x83), zeros 7 priority ready-queue slots \
+@0x003F9CFC, installs idle loop 0x00012D74."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000125a8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000125a8"

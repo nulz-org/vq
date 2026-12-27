@@ -1,0 +1,17 @@
+summary = """
+Saved MPC555 MSR[EE] interrupt-enable bit captured on outermost entry in \
+0x0150b8 and restored via mtspr EIE on outermost exit in 0x0150f8."""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 32
+signed = false
+scale = "bool (0/1, MSR[EE])"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc268"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000150dc"

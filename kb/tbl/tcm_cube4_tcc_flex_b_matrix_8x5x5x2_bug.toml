@@ -1,0 +1,22 @@
+summary = """
+Cube #4: Alternate High-ATF2 TCC Flex/Slip B 4D Cube (M+0x2614); compiled \
+with legacy 8-mode stride (active {0,1,3,7}) while 0x00039E50 indexes 0..8 \
+(Mode 8 overflows into 0x06E45C); permanently disabled in stock."""
+note = """
+Region DAC14933, dtype ptr_cube, size 1600 B. Stock: 400 pointers (8 modes); \
+DO NOT enable M+0x1ECA..1EE5 without fixing 9-mode stride."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 400
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "0006de1c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0006de1c"
+value = "0006c47e0006c47e0006c5060006c502"

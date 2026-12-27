@@ -1,0 +1,17 @@
+summary = """
+20 ms shift-condition monitor dispatcher (called by disp_tt2/3/4_20ms_s0) \
+sequentially executing drive/coast judge (00043b6c), power-off upshift sync \
+check (00043f48), torque-surge detector (000441dc), coast ratio guard \
+(00044274)."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00044494"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00044494"

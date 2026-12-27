@@ -1,0 +1,13 @@
+title = "TCM solenoid P-to-I and PWM actuation"
+stage = "actuation/stage"
+summary = """
+6-channel proportional solenoid pipeline (TCC, Line, I/C, FR/B, D/C, HLR/C): \
+EEPROM pressure trims, 38-curve P-to-I lookup (12.82 LSB/mA), 1st-order \
+current smoothing, hydraulic failsafe overrides, and LC/B on/off solenoid \
+control."""
+specs = [
+    "defs/analysis/tcm/JK04C.calibrations.md",
+    "defs/analysis/tcm/JK04C.architecture.md",
+]
+home = "jk04c"
+order = 113

@@ -1,0 +1,15 @@
+summary = """
+Decrypt one 32-bit big-endian word using 2-round Feistel cipher (0x006324 + \
+0x0062C8)."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00006390"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006390"

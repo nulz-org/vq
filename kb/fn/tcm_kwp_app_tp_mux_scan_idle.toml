@@ -1,0 +1,15 @@
+summary = """
+Polls transport driver table 0x012340 (count=1 at 0x012344, entry 0x012348 \
+-> kline_transport_poll 0x015970)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001487c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001487c"

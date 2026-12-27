@@ -1,0 +1,16 @@
+summary = """
+Application Time Table switch request (2=TT2, 3=TT3, 4=TT4; consumed by \
+0x000176F0/720/750)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9870"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000bd0"

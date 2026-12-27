@@ -1,0 +1,15 @@
+summary = """
+TCS/Snow mode detector from CAN 0x245/0x354 flags 003fb424.b0/b1 -> Mode 2 \
+(TCS-1) / Mode 6 (TCS-2)"""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00040650"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00040650"

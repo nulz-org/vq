@@ -1,0 +1,18 @@
+summary = """
+Unpacked ECM CAN 0x160 status flags (b0=torque-red enable, b5=status2, \
+b7=WOT switch; defaulted to 0x08 by 00033158)."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbd5"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020e70"

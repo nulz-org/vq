@@ -1,0 +1,15 @@
+summary = """
+Low-speed/closed-throttle 1st/2nd gear LP floor (M+0x2138..3d = 0.0 kPa \
+disabled in stock JK04C); writes 003fbd80 = max(003fbd7c, 003fb92a)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003ea3c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003ea3c"

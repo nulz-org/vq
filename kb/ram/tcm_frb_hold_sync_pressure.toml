@@ -1,0 +1,15 @@
+summary = "Role 128 FR/B hold-sync pressure (00046450)."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "0.1 kPa"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb748"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000463d0"

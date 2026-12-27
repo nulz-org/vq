@@ -1,0 +1,15 @@
+summary = """
+Initialize QSMCM QSPI (0x305000..1F) in master mode (SPCR0=0x8110, \
+SPCR1=0x0806) for Bosch power/watchdog ASIC."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00006e64"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006e64"

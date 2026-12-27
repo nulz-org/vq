@@ -1,0 +1,16 @@
+summary = """
+Converts upshift offgoing torque target 003fb6e6 (0.1 Nm) via 00028d0c(..., \
+role=8) during phase-0x10 subphase-0x10, adds adaptive offset 003fb7bc (0 if \
+raw pressure == 0)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004a4ac"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004a4ac"

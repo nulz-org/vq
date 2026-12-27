@@ -1,0 +1,16 @@
+summary = """
+ASC Stage 5 MLP #1 output (0..255): braking/cornering force-downshift \
+probability."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc3e5"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0005d3d8"

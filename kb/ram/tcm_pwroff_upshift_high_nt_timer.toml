@@ -1,0 +1,18 @@
+summary = """
+Elapsed duration counter while power-off high-Nt flag 003fb3db.b5 is active \
+in 00043ec8, reset by 00043f48."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "20 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb19"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00043ec8"

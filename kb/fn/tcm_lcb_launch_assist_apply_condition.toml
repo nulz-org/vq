@@ -1,0 +1,17 @@
+summary = """
+Called by 00045ac4 to evaluate 1st-gear high-torque LC/B launch-assist \
+apply: looks up torque threshold 003fbe22 = **(M+0x2660)(input_speed) \
+(0x064c44 = 65535 -> disabled in stock JK04C) and max tip-out rate 003fbe28 \
+=."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00045918"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00045918"

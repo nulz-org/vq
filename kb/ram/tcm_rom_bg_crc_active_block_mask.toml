@@ -1,0 +1,18 @@
+summary = """
+Active ROM block bitmask currently being verified by background CRC16 task \
+0x0001add4; packed as high byte with 0x003fa1f6 by unused getter \
+0x000207a4."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+scale = "bitmask (1 << block_idx)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa1f7"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00019254"

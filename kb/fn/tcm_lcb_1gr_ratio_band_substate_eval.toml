@@ -1,0 +1,16 @@
+summary = """
+Called by 0002c910 when computing CAN 0x177 tcm_177_gear_ratio_band \
+(003fbbbb): returns 2 (1st-gear engine-brake/LC/B confirmed) if gear_idx == \
+0, P1772 circuit fault (003fbf5f.bit6) is clear."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002c8cc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002c8cc"

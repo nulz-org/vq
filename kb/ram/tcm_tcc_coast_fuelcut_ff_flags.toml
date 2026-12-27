@@ -1,0 +1,19 @@
+summary = """
+TCC coast fuel-cut feedforward state: b0=prev 003fb3ef.bit1 (000350b8), \
+b1=prev ECM fuel cut 003fb42b.bit5 (00038898), b2=fuel-cut FF reload armed \
+(000374e8->000376e8), b3=latched ECM 0x1F9 bit (000374e8->000376e8)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb4f1"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00034968"

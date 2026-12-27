@@ -1,0 +1,35 @@
+title = "TCM SID 0x22 DID 0x1108 (P008)"
+summary = """
+TCM SID 0x22 DID 0x1108 (P008, 1B_live, 1 B). Snapshot RAM 0x003FA6A4, core \
+RAM 0x003FB5B8. Formula: s8: 2 * s8(raw) rpm (EV 107 signed; EV 512 unsigned \
+bug). Note: EV 107 MATCHES (signed ternary s8*2); EV 512 MISMATCH (unsigned \
+2*raw fails on negative TC slip!)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1108
+width = 1
+
+[[symbol]]
+layout = "jk04c"
+address = "00052810"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052810"
+value = "003fb5b6020400000005155c"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:00052810"
+value = "003fb5b6"
+
+[[link]]
+type = "source"
+to = "tcm_tc_actual_slip_rpm/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:00052810"
+value = "003fb5b6"

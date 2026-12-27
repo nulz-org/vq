@@ -1,0 +1,18 @@
+summary = """
+Post-TX deferred-action bitmask set by 0x015754 (0x01), 0x01565c (0x02), \
+0x015764 (0x04), 0x01567c (0x08), and 0x015778 (0x10), cleared at init \
+(0x0154f0), and executed atomically after TX completion by 0x01578c."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 16
+signed = false
+scale = "bitmask (b0=timings, b1=baud, b2=post_tx_cb, b3=stop_comm, b4=ext_p2)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc2f8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000154f4"

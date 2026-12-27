@@ -1,0 +1,15 @@
+summary = """
+KWP2000 SID 0x37 RequestTransferExit: flushes final partial 64-byte page via \
+0x0068A4; replies 77 or NRC 0xFE/0x22."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00002b6c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00002b6c"

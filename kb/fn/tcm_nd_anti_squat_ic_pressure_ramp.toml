@@ -1,0 +1,15 @@
+summary = """
+Executes I/C Anti-Squat fill, hold, and ramp-down pressure profile with \
+adaptive offset 00033b54(0xFE, 4)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00041ae0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00041ae0"

@@ -1,0 +1,15 @@
+summary = """
+Checks Time Table transition matrix @0x00010957 (TT2<->TT3, TT2/3->TT4, \
+TT4->TT2) and calls 0x00012CB4."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000170fc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000170fc"

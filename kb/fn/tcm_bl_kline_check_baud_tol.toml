@@ -1,0 +1,15 @@
+summary = """
+Verify actual SCI1 baud rate is within +/- (tolerance/1000) of requested \
+baud (19/1000 = 1.9%)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000cd4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000cd4"

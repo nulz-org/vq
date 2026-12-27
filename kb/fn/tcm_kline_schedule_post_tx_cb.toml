@@ -1,0 +1,15 @@
+summary = """
+Register deferred post-TX callback (e.g. ECU reset 0x0031B4) in DAT_003F9B70 \
+and set bit 2 of DAT_003F98A0."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000b58"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000b58"

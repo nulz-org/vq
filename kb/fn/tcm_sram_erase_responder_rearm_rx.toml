@@ -1,0 +1,13 @@
+summary = "TX-done callback during SRAM erase: re-arms SCI1 RX buffer."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000cb38"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000cb38"

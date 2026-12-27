@@ -1,0 +1,15 @@
+summary = """
+Hardware reset entry (target of 0x000008 and 0x000100): poisons GPRs to \
+0x7F7F7F7F, sets r1=0x400000, r13=0x4016F0, r2=0x016000, jumps to 0x006A3C."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000012c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000012c"

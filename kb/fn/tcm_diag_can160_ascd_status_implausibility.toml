@@ -1,0 +1,17 @@
+summary = """
+Called by 00031588 (50 ms): monitors CAN 0x160 status bits in 003fb3af (bit \
+7 active while bit 6 inactive) for ROM[0x053752](=100 ticks, 5.0 s in \
+003fbb7c) and latches fault mask 003fb44f.bit0 = 1, causing 000479d8 to \
+suppress both bits."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00030284"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00030284"

@@ -1,0 +1,15 @@
+summary = """
+KWP2000 SID 0x81 StartCommunication: writes keybytes (0xDF, 0x8F) via \
+transport vtable +4 and replies 0xC1 DF 8F."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000036c8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000036c8"

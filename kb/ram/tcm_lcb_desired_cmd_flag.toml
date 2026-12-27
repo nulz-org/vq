@@ -1,0 +1,17 @@
+summary = """
+Pre-gate Low Coast Brake solenoid request flag (bit 0 written by 000461fc, \
+gated by standstill/EOL rules in 0003c0cc into 003fb43f bit 0)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb3fb"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003c12c"

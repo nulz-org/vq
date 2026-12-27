@@ -1,0 +1,15 @@
+summary = """
+Initialize BSL RAM canaries (0x05031963), security/mode state, and SWSR \
+watchdog callback 0x007F9C."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00009720"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00009720"

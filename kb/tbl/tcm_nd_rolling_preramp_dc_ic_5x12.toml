@@ -1,0 +1,27 @@
+summary = """
+5-gear rolling N->D re-engagement pre-ramp table for D/C (role 9: active in \
+2nd..4th, 100 ticks, step 8.0 kPa/tick) and I/C (role 10: active in \
+4th..5th, 100 ticks, step 8.0 kPa/tick) loaded by 000411cc."""
+note = """
+Region COBB0202, dtype struct_array, size 60 B. Stock: \
+1st=(DC:0t/p0=0.0/st=0.0, IC:0t/p0=0.0/st=0.0), 2nd=(DC:100t/p0=0.0/st=8.0, \
+IC:0t/p0=0.0/st=0.0), 3rd=(DC:100t/p0=0.0/st=8.0, IC:0t/p0=0.0/s."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 60
+rows = 1
+storage = "uint8"
+unit = "ticks, kPa"
+scale = """
+struct{u8 dc_dur, u8 pad, u16 dc_p0, u16 dc_step, u8 ic_dur, u8 pad, u16 \
+ic_p0, u16 ic_step}[5 gears]"""
+
+[[symbol]]
+layout = "jk04c"
+address = "00056d1a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056d1a"
+value = "00000000000000000000000064000000"

@@ -1,0 +1,13 @@
+summary = "Legacy downhill brake-duration & decel trigger."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00029a4c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029a4c"

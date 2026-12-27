@@ -1,0 +1,18 @@
+summary = """
+Consecutive ticks spent in TCC Drive Slip (state 4) counted by 0003495c \
+against M+0x21e6 (650 ticks = 13.0 s) to arm coast fuel-cut adaptation."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 16
+signed = false
+unit = "ticks"
+scale = "20 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb9ce"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000349c8"

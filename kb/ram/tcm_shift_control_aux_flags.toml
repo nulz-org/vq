@@ -1,0 +1,18 @@
+summary = """
+bit 2 = Manual/range downshift latch (rev-match trigger, 00043188); bit 3 = \
+mid-shift range downshift (00038f08); bit 5 = abort-lock committed \
+(0004863c)"""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb3e7"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000294fc"

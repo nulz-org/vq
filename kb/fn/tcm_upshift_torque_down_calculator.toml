@@ -1,0 +1,15 @@
+summary = """
+Computes upshift Q8 spark-retard torque cut 003fbbbc from 16x10 RPM x \
+Engine-Torque maps (Auto M+0x25bc/cc, Man M+0x25c0/d0)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002c190"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002c190"

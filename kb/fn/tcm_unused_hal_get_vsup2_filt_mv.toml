@@ -1,0 +1,16 @@
+summary = """
+Uncalled HAL getter (0 callers in ROM) returning filtered secondary supply \
+voltage hal_vsup2_filt_mv (0x003FA282, QADC64_A AN10, 0..25250 mV, 5-tap IIR \
+in 0x00017C00)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002042c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002042c"

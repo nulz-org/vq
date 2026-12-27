@@ -1,0 +1,17 @@
+summary = """
+DS RANGE; Sets 0x1304 bit7 and forces 0x130F=7 when DAT_003fbad5==0; bit1 = \
+DS RANGE / Sport mode active."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+scale = "bit1 = DS RANGE / Sport mode active"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc3d9"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00022870"

@@ -1,0 +1,16 @@
+summary = """
+Application KWP2000 SID 0x23 ReadMemoryByAddress handler (resides in CBBB, \
+referenced by app table 0x014758; validates via 0x0147E8, reads via \
+0x01FDF4)."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000104c0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000104c0"

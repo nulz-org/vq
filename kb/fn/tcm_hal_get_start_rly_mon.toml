@@ -1,0 +1,13 @@
+summary = "Returns START RLY MON bit (0x003FA17F <- QADC_B AN3)"
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00020474"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020474"

@@ -1,0 +1,15 @@
+summary = """
+Stop TPU3-A/B module (set STOP bit 0x8000) and pulse TPU3 reset bit 0x80 at \
+offset +0x28."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00006dfc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006dfc"

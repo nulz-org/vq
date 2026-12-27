@@ -1,0 +1,23 @@
+summary = """
+DAC14933 KL_u16 #2: KL15 ignition / solenoid supply voltage ADC \
+linearization curve."""
+note = """
+Region DAC14933, dtype kl_u16, size 26 B. Stock: 0..976 ADC -> 0..24000 mV \
+(n=6)."""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+cols = 26
+rows = 1
+storage = "uint8"
+unit = "mV"
+scale = "x: 10-bit ADC; y: mV"
+
+[[symbol]]
+layout = "jk04c"
+address = "000602d6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000602d6"
+value = "00060000010a018301fb029903d00000"

@@ -1,0 +1,19 @@
+summary = """
+32-bit big-endian TCC flex/slip-only inhibit bitmask word (low byte at \
+003fb397); non-zero inhibits slip PI mode in 000353d0 and stages overheat \
+escalation in 00036f6c."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 32
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb394"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00026358"

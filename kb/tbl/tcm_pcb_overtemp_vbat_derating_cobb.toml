@@ -1,0 +1,23 @@
+summary = """
+COBB0202 mirror of GS19 ceramic PCB over-temperature vs VBAT derating step \
+table."""
+note = """
+Region COBB0202, dtype struct_array, size 20 B. Stock: 16.46..24.97 V -> \
+140..60 degC, >=25.00 V -> -40 degC."""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+cols = 20
+rows = 1
+storage = "uint8"
+unit = "degC"
+scale = "mV -> degC (raw - 40)"
+
+[[symbol]]
+layout = "jk04c"
+address = "00053472"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00053472"
+value = "404c00b4484e00a04c540096618a0064"

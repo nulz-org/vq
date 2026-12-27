@@ -1,0 +1,16 @@
+summary = """
+Called by 0003d3f4 on offgoing phase 0x10 entry. Searches 8-pt torque axis \
+M+0x0998 against max(0, 003fb7ce) and calls 000493cc(shift * 4, bin + 1) to \
+load offgoing phase-0x10 ramp duration ticks into 003fb7e0."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003c7b8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003c7b8"

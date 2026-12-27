@@ -1,0 +1,15 @@
+summary = """
+Check if K-Line link is idle before flash erase; swap SCI1 callbacks to SRAM \
+idle stubs 0x00F910."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00005874"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00005874"

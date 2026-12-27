@@ -1,0 +1,18 @@
+summary = """
+Last SPI EEPROM status register byte returned by 0x0001E08C (RDSR) and \
+inspected for WIP bit 0 in 0x0001E4E0."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "bit0=WIP"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9da7"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001e520"

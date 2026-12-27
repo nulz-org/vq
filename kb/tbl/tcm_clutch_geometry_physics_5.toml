@@ -1,0 +1,25 @@
+summary = """
+RE5R05A 5-clutch torque-to-pressure physics table (gain, piston \
+return-spring pressure, oncoming/offgoing pressure offsets) used by \
+0x00028C3C/0x00028D0C."""
+note = """
+Region COBB0202, dtype struct_array, size 40 B. Stock: C0(19.8,252kPa), \
+C1(47.5,104kPa), C2(21.4,121kPa), C3(52.1,127kPa), C4(10.8,150kPa); all \
+offsets=0.0 kPa."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 40
+rows = 1
+storage = "uint8"
+unit = "Nm/bar,kPa"
+scale = "gain 0.1 Nm/bar; spring & offsets 0.1 kPa/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "00056c14"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056c14"
+value = "00c609d80000000001db041000000000"

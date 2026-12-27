@@ -1,0 +1,15 @@
+summary = """
+Application SID 0x27 key verifier (NOT/ROR3/ROL3 + 0x14/0x1C -> 0F 13 12 \
+D3)"""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00026a40"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00026a40"

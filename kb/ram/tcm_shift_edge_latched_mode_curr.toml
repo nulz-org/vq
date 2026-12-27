@@ -1,0 +1,19 @@
+summary = """
+Current shift-mode snapshot written by 00043694 (inlined 00043068) and \
+compared with 003fbf0a by 00043098/00043100 to detect mid-shift Manual \
+entry/exit."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "shift_mode"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbf09"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00043090"

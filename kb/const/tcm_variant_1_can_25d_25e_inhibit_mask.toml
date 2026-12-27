@@ -1,0 +1,22 @@
+summary = """
+Active Variant 1 V1+0x49: Engineering CAN 0x25D/0x25E 100 Hz live telemetry \
+TX inhibit mask (solenoid currents, turbine torque, gear ratios, shift \
+phases)."""
+note = """
+Region COBB0202, dtype u8, size 1 B. Stock: 0x03 (muted in stock; 0x00 \
+unlocks native 100 Hz CAN 0x25D/0x25E)."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054ec5"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054ec5"
+value = "03"

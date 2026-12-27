@@ -1,0 +1,15 @@
+summary = """
+Poll background checksum result (SID 0x33 0x01): 0=match, 1=busy, 2=idle, \
+3=mismatch."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000043b8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000043b8"

@@ -1,0 +1,13 @@
+summary = "ShutdownOS(): invokes shutdown hook and calls 0x000128D8(0)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00012a6c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00012a6c"

@@ -1,0 +1,15 @@
+summary = """
+KWP2000 SID 0x10 StartDiagnosticSession: handles 0x81, 0x84, 0x85 with \
+optional baud switch via 0x0039A8 and thermal check 0x003AD8."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000374c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000374c"

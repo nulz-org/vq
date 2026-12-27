@@ -1,0 +1,17 @@
+title = "MPC555 CMF CMFMCR_B"
+summary = """
+CMF Array B Module Configuration Register (192 KiB flash 0x040000..0x06FFFF; \
+referenced in bootloader flash timing table 0x00ebbc)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "002fc840"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000eccc"

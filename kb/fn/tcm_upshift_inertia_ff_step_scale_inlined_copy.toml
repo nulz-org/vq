@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler copy (0 callers; inlined into 0004bc58). \
+Scales upshift inertia feedforward pressure step 003fb6aa = min((003fb6a8 * \
+003fb760) >> 10, 65535)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003ce08"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003ce08"

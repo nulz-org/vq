@@ -1,0 +1,15 @@
+summary = """
+8-state N->D Anti-Squat state machine driving I/C (role 3, 003fb83c) with \
+400 kPa fill / 350 kPa cap (M+0x8af..8d5)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00041798"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00041798"

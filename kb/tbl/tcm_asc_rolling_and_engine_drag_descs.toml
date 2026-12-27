@@ -1,0 +1,23 @@
+summary = """
+Descriptors for ASC Stage 2 vehicle rolling-resistance (0x05F0A8) and engine \
+speed drag (0x05F0B4) curves."""
+note = """
+Region COBB0202, dtype struct_array, size 24 B. Stock: Feeds Newtonian \
+road-grade estimator in 0x00059CBC."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+cols = 24
+rows = 1
+storage = "uint8"
+unit = "N"
+scale = "1D descriptors"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005f0a8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005f0a8"
+value = "080000000005f06e0005edae10000000"

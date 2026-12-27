@@ -1,0 +1,13 @@
+summary = "Returns true if Mode init process cursor 0x003F9824 != 0."
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000124a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000124a4"

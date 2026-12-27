@@ -1,0 +1,18 @@
+summary = """
+Expected/maximum RX buffer length staged by 00015f6c, checked by 00015f14, \
+and passed to SCI RX by 00015dc0."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 16
+signed = false
+unit = "bytes"
+scale = "1 byte/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc2e8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015df4"

@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler copy (zero callers and zero ROM pointers) of \
+bitwise 2-sample majority debouncer (*s = (*s & s[1]) | ((*s | s[1]) & in); \
+s[1] = in), inlined into 000479d8 (app_switch_debounce_10ms)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00047510"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00047510"

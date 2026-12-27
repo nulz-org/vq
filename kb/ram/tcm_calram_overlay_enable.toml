@@ -1,0 +1,17 @@
+summary = """
+Toggled by SID 0x80 0x90; controls MPC555 USIU DMBR (0x002FC140); 0=flash, \
+1=enable DMBR overlay."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "0=flash, 1=enable DMBR overlay"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa198"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001ce38"

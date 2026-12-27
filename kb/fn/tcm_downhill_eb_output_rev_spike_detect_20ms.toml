@@ -1,0 +1,15 @@
+summary = """
+20 ms task (disp_tt2/3/4_20ms_s0) computing positive output_rev rise \
+(003fb5a0 - prev 003fb5c6)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000318a0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000318a0"

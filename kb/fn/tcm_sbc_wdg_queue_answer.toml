@@ -1,0 +1,13 @@
+summary = "Queues Slot 6 high-priority Q&A answer transfer."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001e020"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001e020"

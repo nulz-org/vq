@@ -1,0 +1,15 @@
+summary = """
+Loads EEPROM learned TCC touch-point pressure offset (003fc014/16 -> \
+003fb9cc)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00037088"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00037088"

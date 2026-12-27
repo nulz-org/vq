@@ -1,0 +1,16 @@
+summary = """
+KWP transport vtable +0x14 (DAT_003fc298): returns default K-Line baudrate \
+*(u32*)(*(DAT_003fc338 + 0x0c) + 0x0c) = 10400 bps (0x28A0 at ROM \
+0x0151bc)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001566c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001566c"

@@ -1,0 +1,13 @@
+summary = "TX builder: 0x3FB3F4 flag LUT (0x0546B8) -> 0x3FBBE0."
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000275b8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000275b8"

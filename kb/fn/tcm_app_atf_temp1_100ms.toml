@@ -1,0 +1,13 @@
+summary = "100 ms ATF TEMP 1 IIR filter & NTC table lookup @0x000535B8."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000499b4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000499b4"

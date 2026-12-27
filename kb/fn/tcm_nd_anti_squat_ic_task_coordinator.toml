@@ -1,0 +1,16 @@
+summary = """
+20 ms / TT4 10 ms N->D Anti-Squat I/C task coordinator: runs 8-state FSM \
+(00041798), inlined primary timer 003fb83e, secondary delay timer \
+(000419b4), and I/C pressure ramp executor (00041ae0)."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00041d04"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00041d04"

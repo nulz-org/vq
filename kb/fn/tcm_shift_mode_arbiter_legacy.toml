@@ -1,0 +1,15 @@
+summary = """
+Alternate legacy shift-mode arbiter (unused in Variant 1 JK04C since \
+0x054E7C.b0 = 1)"""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00040210"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00040210"

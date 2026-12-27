@@ -1,0 +1,15 @@
+summary = """
+Dispatches LID descriptor type 0x21 (NVRAM block) vs 0x22 (0xAC dynamic \
+list)"""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000256d4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000256d4"

@@ -1,0 +1,15 @@
+summary = """
+Copies current-trip DTC flags to 003FB4DC..EC shadow and clears current-trip \
+flags at boot."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00024164"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00024164"

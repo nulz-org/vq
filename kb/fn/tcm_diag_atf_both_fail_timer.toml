@@ -1,0 +1,13 @@
+summary = "24,000-tick timer stepping dual-ATF-fail substitute from -20 C to -10 C."
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002ef98"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002ef98"

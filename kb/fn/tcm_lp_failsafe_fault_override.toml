@@ -1,0 +1,15 @@
+summary = """
+Priority 1 line pressure override (003fbd5e); compiled out in stock JK04C \
+because ROM[0x053736..38]=0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003d79c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003d79c"

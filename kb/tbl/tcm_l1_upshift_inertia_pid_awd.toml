@@ -1,0 +1,17 @@
+summary = "L1 pointer array [4] for AWD upshift inertia PID tables (M+0x24E0)."
+note = "Region DAC14933, dtype ptr[4], size 16 B. Stock: 4 ROM pointers."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 4
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "00065f3c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00065f3c"
+value = "0006181c0006183c0006185c0006187c"

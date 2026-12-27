@@ -1,0 +1,20 @@
+summary = """
+FF TC SLIP SPEED; Populated on first DTC by FUN_00025cd4 from 0x003FA6A4 -> \
+clamp(s16(0x003FB5B8)/2); 2 * raw."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = true
+unit = "rpm"
+scale = "2 * raw"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa6e6"
+
+[[symbol.evidence]]
+kind = "spec"
+note = """
+Indirect struct/array member at 0x003FA6E6 in Bosch GS19 MPC555 SRAM; see \
+defs/analysis/tcm/JK04C.architecture.md."""

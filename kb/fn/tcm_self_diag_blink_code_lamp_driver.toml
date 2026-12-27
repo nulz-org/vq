@@ -1,0 +1,15 @@
+summary = """
+50 ms self-diagnostic AT CHECK blink-code waveform generator (called by \
+0002ab94 when 003fb437.bit1 == 1)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002a988"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002a988"

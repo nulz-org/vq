@@ -1,0 +1,17 @@
+summary = """
+Previous oncoming_shift_phase (003fbaf9) tracked by 000441dc to re-snapshot \
+baseline torque 003fb846 on phase changes."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "enum"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb2e"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000441ec"

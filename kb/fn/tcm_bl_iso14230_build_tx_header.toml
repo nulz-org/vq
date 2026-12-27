@@ -1,0 +1,15 @@
+summary = """
+Build ISO 14230-2 K-Line TX header (format byte, optional target/source, \
+length byte for >63B payloads)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000ce10"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000ce10"

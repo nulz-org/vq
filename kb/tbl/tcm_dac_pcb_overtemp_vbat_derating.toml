@@ -1,0 +1,23 @@
+summary = """
+DAC14933 KL_u16 #1: GS19 ceramic PCB over-temperature vs VBAT derating curve \
+(mirrors 0x053472)."""
+note = """
+Region DAC14933, dtype kl_u16, size 22 B. Stock: 16.46..25.00 V -> 140..-40 \
+degC (n=5)."""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+cols = 22
+rows = 1
+storage = "uint8"
+unit = "degC"
+scale = "x: mV; y: raw - 40 degC"
+
+[[symbol]]
+layout = "jk04c"
+address = "000602bc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000602bc"
+value = "0005404c484e4c54618a61a800b400a0"

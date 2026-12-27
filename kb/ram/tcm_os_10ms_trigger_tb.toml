@@ -1,0 +1,16 @@
+summary = """
+TBLr timestamp captured on every 10 ms task trigger (used to phase-align \
+Mode 2 TimeTable)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa250"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006034"

@@ -1,0 +1,13 @@
+summary = "Nissan all-5-group failsafe shadow payload reload (0x04F328)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00021e90"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021e90"

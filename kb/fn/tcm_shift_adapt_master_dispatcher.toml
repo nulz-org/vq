@@ -1,0 +1,15 @@
+summary = """
+Master shift learning dispatcher calling fill-time (000338D8) and \
+inertia-phase (00033E9C) learners."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00034e00"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00034e00"

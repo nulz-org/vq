@@ -1,0 +1,20 @@
+summary = """
+Default 1st-order IIR smoothing coefficient (210/256 = 0.8203) for TCC, LPC, \
+and fallback solenoid channels in 000294c4 & 00029584."""
+note = """
+Region COBB0202, dtype u8, size 1 B. Stock: 0.8203 (tau ~= 45 ms @ 10 ms)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005727e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005727e"
+value = "d2"

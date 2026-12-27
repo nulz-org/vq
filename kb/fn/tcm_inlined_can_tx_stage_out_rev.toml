@@ -1,0 +1,15 @@
+summary = """
+Uncalled out-of-line helper (inlined by compiler into 0x00027848) copying \
+0x003fb5a0 (output_rev, 1 rpm/LSB) into staged telemetry word 0x003fba70."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00027608"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00027608"

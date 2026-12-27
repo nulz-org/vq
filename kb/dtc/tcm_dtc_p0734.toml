@@ -1,0 +1,25 @@
+title = "TCM 4GR INCORRECT RATIO (P0734)"
+summary = """
+TCM P0734 (4GR INCORRECT RATIO): status=active, 2-trip (nibble shift \
+register 003FBB99[3]). Gate: OBD MIL active (0x054613=0xDF). CAN 0x560 MIL \
+mux 0x43 (0x003FB50F bit 4)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P0734"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051de6"
+index = 37
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051de6"
+value = "0734"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d90"
+value = "00000000"

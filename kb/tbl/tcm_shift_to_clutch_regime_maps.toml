@@ -1,0 +1,23 @@
+summary = """
+3 x 14-shift LUTs mapping shift_id (0..13) to oncoming, primary offgoing, \
+and secondary offgoing clutch index (0..4) for M+0x1CE0 geometry."""
+note = """
+Region COBB0202, dtype u8[3][14], size 42 B. Stock: Maps all 14 RE5R05A \
+shifts to clutch indices 0..4 or 0xFF."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 14
+rows = 3
+storage = "uint8"
+unit = "raw"
+scale = "clutch_idx (0..4, 0xFF=none)"
+
+[[symbol]]
+layout = "jk04c"
+address = "000547e0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000547e0"
+value = "0102030402ff04ff0404ff01010002ff"

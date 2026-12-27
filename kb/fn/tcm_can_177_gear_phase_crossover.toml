@@ -1,0 +1,15 @@
+summary = """
+Shift gear-phase crossover evaluator (@0x069244) writing 003fbde3 (CAN 0x177 \
+byte 2 bits 0..2)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002d040"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002d040"

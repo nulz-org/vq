@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line KWP2000/DDL2 helper (inlined into 0x00025dc4, \
+0x00026550, 0x000265e0, 0x000267d4) writing NRC 0x12 \
+(subFunctionNotSupported) to *param_1[0], length 1, and status 2."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00024fbc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00024fbc"

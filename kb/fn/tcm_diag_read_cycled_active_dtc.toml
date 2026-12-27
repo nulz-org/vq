@@ -1,0 +1,17 @@
+summary = """
+Custom diagnostic op 0x82 returning 0 when active_dtc_count (003fafe0) is 0, \
+otherwise widening the 16-bit active DTC at 003fafe2 + \
+realtime_dtc_cycle_idx * 2 into a 32-bit word via diag_typed_copy (0004cd0c, \
+type 0x26)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004d7bc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004d7bc"

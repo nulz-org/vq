@@ -1,0 +1,19 @@
+summary = """
+Unsigned magnitude abs(0x003fb7ce) of instantaneous turbine torque computed \
+by 0x0002de6c; drives upshift oncoming target torque in 0x00028974 and \
+inertia-entry offset in 0x00028a38."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "Nm"
+scale = "0.1 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb62e"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028978"

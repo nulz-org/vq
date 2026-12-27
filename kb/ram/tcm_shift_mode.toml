@@ -1,0 +1,17 @@
+summary = """
+SHIFT MODE; Shift mode state; enum: active shift mode (7=DS when \
+DAT_003fc3d9 bit1 set)"""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+scale = "enum: active shift mode (7=DS when DAT_003fc3d9 bit1 set)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbad5"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025c2c"

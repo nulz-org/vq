@@ -1,0 +1,24 @@
+summary = """
+Packed VSS breakpoint arrays for all 5 SynchroRev ceiling curves (3->2, \
+4->2, 4->3, 5->2, 5->3)."""
+note = """
+Region COBB0202, dtype u8[18], size 18 B. Stock: 3->2:[0,60,80,255], \
+4->2:[0,40,60,255], 4->3:[0,80,100,255], 5->2:[0,255], 5->3:[0,60,80,255] \
+km/h."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+quantity = "speed"
+points = 18
+storage = "uint8"
+unit = "km/h"
+scale = "1 km/h/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005f316"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005f316"
+value = "003c50ff00283cff005064ff00ff003c"

@@ -1,0 +1,17 @@
+summary = """
+SHIFT PATTERN; Snapshot packed from 0x003FBB03 via raw in FUN_000257bc; raw \
+enum."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "raw enum"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa6d7"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025a7c"

@@ -1,0 +1,41 @@
+title = "TCM SID 0x22 DID 0x1311 (P074)"
+summary = """
+TCM SID 0x22 DID 0x1311 (P074, P075, P076, P077, 1B_bitfield_plus_mask, 2 \
+B). Snapshot RAM 0x003FA78D, core RAM 0x003FB4D8. Formula: {\"bit7 (0x80 / \
+b0)\": \"CAN diag bit (inverted DAT_003fb4db bit 9 -> ~bit 9)\", \"bit6 \
+(0x40 / b1)\": \"MM_AT_CAN_CIRC_6 (~DAT_003fb4db bit 8)\", \"bit4 (0x10 / \
+b3)\": \"MM_AT_CAN_CIRC_4 (~DAT_003fb4db bit 4)\", \"bit3 (0x08 / b4)\": \
+\"MM_AT_CAN_CIRC_3 (~DAT_003fb4db bit 3)\", \"bit2 (0x04 / b5)\": \
+\"MM_AT_CAN_CIRC_2 (~DAT_003fb4db bit 2)\", \"bit1 (0x02 / b6)\": \
+\"MM_AT_CAN_CIRC_1 (~DAT_003fb4db bit 1)\", \"bit0 (0x01 / b7)\": \
+\"MM_AT_CAN_COMM (~DAT_003fb4db bit 0; mask 0xDF)\"}. Note: MATCH (inverted \
+CAN comm flags)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1311
+width = 2
+
+[[symbol]]
+layout = "jk04c"
+address = "00052c9c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052c9c"
+value = "003fb4d8027f000004000000"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:00052c9c"
+value = "003fb4d8"
+
+[[link]]
+type = "source"
+to = "tcm_can_comm_fault_flags/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:00052c9c"
+value = "003fb4d8"

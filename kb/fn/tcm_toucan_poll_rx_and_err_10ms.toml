@@ -1,0 +1,15 @@
+summary = """
+10 ms CAN RX poller for all 22 RX mailboxes + TouCAN A/B ESTAT Bus-Off/error \
+decoder."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00019224"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00019224"

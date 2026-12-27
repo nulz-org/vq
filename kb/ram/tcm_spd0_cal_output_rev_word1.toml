@@ -1,0 +1,16 @@
+summary = """
+Application speed-sensor 0 calibration word 1 initialized in 0x00018914 \
+(overlaid by bootloader post-TX action flags)."""
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f98a0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000a50"

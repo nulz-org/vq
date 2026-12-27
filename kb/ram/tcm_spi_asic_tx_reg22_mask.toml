@@ -1,0 +1,19 @@
+summary = """
+Byte 3 of spi_asic_tx_shadow (0x003FA0E5..0x003FA0EE), packed into QSPI Slot \
+1 TX word 3 (reg 0x22, .data init 0xFF). Modified only by uncalled HAL bit \
+setters 0x00020580..0x00020738 (paired with 0x003FA0E6)."""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa0e8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020588"

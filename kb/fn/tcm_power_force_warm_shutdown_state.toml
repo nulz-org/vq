@@ -1,0 +1,16 @@
+summary = """
+Forces immediate warm-shutdown/reset state: sets power_afterrun_fsm_state \
+(003fa23a)=3, clears main relay hold hal_main_pwr_hold_cmd (003fa184)=0, and \
+writes warm-reset sentinel app_warm_reset_marker (003ff922)=0xF0AC."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000195a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000195a4"

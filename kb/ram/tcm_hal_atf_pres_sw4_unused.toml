@@ -1,0 +1,14 @@
+summary = "Spare ATF PRES SW 4 (QADC64_B AN52 <1500 mV; unused on RE5R05A)"
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa18c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000184a0"

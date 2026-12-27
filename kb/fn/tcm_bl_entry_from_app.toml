@@ -1,0 +1,15 @@
+summary = """
+Target of jump table 0x000118 (app SID 0x10 0x85 handoff): resets r1/r13/r2, \
+zeroes SRAM 0x3F9800..0x3FDDD3, copies .data (0x6DB4), enters 0x009DFC."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000a110"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000a110"

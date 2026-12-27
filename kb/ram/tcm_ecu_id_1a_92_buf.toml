@@ -1,0 +1,19 @@
+summary = """
+Bosch Supplier HW ID; Loaded by init table 0x011F88; 10-byte ASCII/raw from \
+EEPROM off 0x3D."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "10-byte ASCII/raw from EEPROM off 0x3D"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9ba3"
+
+[[symbol.evidence]]
+kind = "spec"
+note = """
+Indirect struct/array member at 0x003F9BA3 in Bosch GS19 MPC555 SRAM; see \
+defs/analysis/tcm/JK04C.architecture.md."""

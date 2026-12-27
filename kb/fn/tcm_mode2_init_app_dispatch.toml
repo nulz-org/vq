@@ -1,0 +1,13 @@
+summary = "Mode2_Init application initializer: calls 0x0004E4F0..0x0004E530."
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001cb10"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001cb10"

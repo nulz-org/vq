@@ -1,0 +1,15 @@
+summary = "Active DTC flag P0700; Evaluated by FUN_00025400; bit1=P0700."
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 32
+signed = false
+scale = "bit1=P0700"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb568"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000241f0"

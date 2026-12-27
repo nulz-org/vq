@@ -1,0 +1,18 @@
+summary = """
+TRGT PRES L/P; Snapshot packed from 0x003FB9DC via core / 100 in \
+FUN_000257bc; 10 * raw kPa."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+unit = "kPa"
+scale = "10 * raw kPa"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa6c6"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025a44"

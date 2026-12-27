@@ -1,0 +1,13 @@
+summary = "LVL4 ISR wrapper (sets prio=12, calls 0x00017B0C QSPI)"
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001de08"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001de08"

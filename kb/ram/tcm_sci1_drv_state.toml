@@ -1,0 +1,16 @@
+summary = """
+SCI1 (K-Line) driver state struct (pointers, byte counts, TBLr timestamps, \
+callbacks)"""
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9bb4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000008a4"

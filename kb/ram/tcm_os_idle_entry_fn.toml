@@ -1,0 +1,14 @@
+summary = "Idle loop entry pointer (0x00012D74, checks mode switch request)"
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9814"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000220"

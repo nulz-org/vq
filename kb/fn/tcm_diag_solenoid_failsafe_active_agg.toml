@@ -1,0 +1,16 @@
+summary = """
+Called by 00031588 (50 ms): sets aggregate solenoid/hydraulic failsafe flag \
+003fbb8c = 1 if any of failsafe_limp_req_flags[2:0] (003fb49c), \
+003fb498.bit2, or interlock/failsafe latch 003fbb71 is nonzero, else 0."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00030e84"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00030e84"

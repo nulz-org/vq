@@ -1,0 +1,19 @@
+summary = """
+Gear-vs-LC/B interlock fault code looked up from 0x054796 in 00032518; \
+drives P1730 monitor 00032554 and solenoid failsafe gear selection in \
+00026f08."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "0=ok, 1=R_lcb_failsafe4, 2=345_lcb_failsafe2"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb6d"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00026f48"

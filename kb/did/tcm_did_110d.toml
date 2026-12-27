@@ -1,0 +1,34 @@
+title = "TCM SID 0x22 DID 0x110D (ATF TEMP SE 1)"
+summary = """
+TCM SID 0x22 DID 0x110D (ATF TEMP SE 1, 1B_live, 1 B). Snapshot RAM \
+0x003FA6A9, core RAM 0x003FBA95. Formula: DID: 0.02 * raw V; core u8: 5.0 / \
+256 * raw V."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x110d
+width = 1
+
+[[symbol]]
+layout = "jk04c"
+address = "0005284c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005284c"
+value = "003fba950105000000051568"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:0005284c"
+value = "003fba95"
+
+[[link]]
+type = "source"
+to = "tcm_atf_temp_se_1/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:0005284c"
+value = "003fba95"

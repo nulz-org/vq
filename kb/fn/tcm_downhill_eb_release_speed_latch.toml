@@ -1,0 +1,17 @@
+summary = """
+Called by 00029f2c: holds release-check reference speed 003fbae0 steady \
+while downhill_od_cut_range_override != 0, no output-speed spike \
+(003fb3cf.bit0 == 0), closed-throttle without brake, substate 003fbae1 in \
+{0,1}, and uninhibited."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00029c98"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029c98"

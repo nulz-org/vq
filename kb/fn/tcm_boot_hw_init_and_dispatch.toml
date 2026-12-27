@@ -1,0 +1,16 @@
+summary = """
+Main reset init: USIU/PLL (32 MHz, 2 MHz TB), SYPCR (SWE=0), BBCMCR \
+(ETRE/OERC), TPU3 stop, RAM/DPTRAM selftest, TPU3 BSL check, CBBB check -> \
+app or bootloader."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00006a3c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006a3c"

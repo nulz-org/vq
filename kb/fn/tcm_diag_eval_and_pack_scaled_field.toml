@@ -1,0 +1,16 @@
+summary = """
+Dispatches descriptor-driven scalar evaluation and saturating packing based \
+on source signedness bit (*(param_1 + 4) & 0x08): routes signed fields to \
+0004d600 + 0004d30c and unsigned fields to 0004d818 + 0004d468."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004d9a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004d9a4"

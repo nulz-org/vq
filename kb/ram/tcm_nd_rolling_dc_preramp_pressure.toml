@@ -1,0 +1,15 @@
+summary = "Role 9 rolling N->D D/C pre-ramp pressure (000411cc)."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "0.1 kPa"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb87a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000413c0"

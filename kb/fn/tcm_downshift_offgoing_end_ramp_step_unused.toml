@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line copy (inlined inside 0002b708 downshift offgoing phase \
+0x30/subphase 0xb0) that adds linear ramp increments 003fb80a and 003fb80c \
+to offgoing torques 003fb704 and 003fb706."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002b664"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002b664"

@@ -1,0 +1,14 @@
+summary = """
+Compressed decrementer exception handler (0x0900 -> 0x0048): immediate rfi."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000048"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000048"

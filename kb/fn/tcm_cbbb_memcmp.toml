@@ -1,0 +1,15 @@
+summary = """
+Compare param_3 bytes between param_1 and param_2 (COBB0202 and DAC14933 tag \
+verification)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001015c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001015c"

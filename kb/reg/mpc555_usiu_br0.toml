@@ -1,0 +1,17 @@
+title = "MPC555 USIU BR0"
+summary = """
+Memory Controller Base Register 0 (boot: 0x0; app 0x01d1a8: 0x00500003 -> \
+CS0 @0x00500000, 32-bit, valid)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "002fc100"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006a5c"

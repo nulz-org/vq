@@ -1,0 +1,18 @@
+summary = """
+Auto-Power internal flags: bit 0 = pedal-rate quadrant freeze latch \
+(00040940, disabled in stock), bit 1 = ECM CAN sport/kickdown override \
+active (00040b2c, suppresses 000408d8 exit in 00040c2c)."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb3d3"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000409a4"

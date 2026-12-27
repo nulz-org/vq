@@ -1,0 +1,24 @@
+title = "TCM FLUID TEMP SENSOR A (P1710)"
+summary = """
+TCM P1710 (FLUID TEMP SENSOR A): status=active, 1-trip. Gate: ROM thresholds \
+0x053832=10 km/h, 0x053833=0x35, 0x053834=0x35."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P1710"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051db4"
+index = 12
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051db4"
+value = "1710"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d2c"
+value = "02000027"

@@ -1,0 +1,17 @@
+summary = """
+Previous-tick edge memory for 003fb3d7.b1 (bit 1), read and written solely \
+by uncalled 00043c68."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb3eb"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00043db4"

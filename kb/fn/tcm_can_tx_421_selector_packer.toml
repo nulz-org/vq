@@ -1,0 +1,13 @@
+summary = "Nissan TX 0x421 packer (5-bit selector enum + 3 lamp bits)"
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00022864"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00022864"

@@ -1,0 +1,13 @@
+summary = "Cubic mod-58 hash computing variant index 0..2 from 6-byte SID 0x3B key."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00026c68"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00026c68"

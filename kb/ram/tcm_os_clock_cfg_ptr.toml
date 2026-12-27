@@ -1,0 +1,16 @@
+summary = """
+Pointer to TAG=0x02 clock block (0x00011E68: 32000 kHz, div 16, 2000 \
+ticks/ms, 500 ns)"""
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f984c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000634"

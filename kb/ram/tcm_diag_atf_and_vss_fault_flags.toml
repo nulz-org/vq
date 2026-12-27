@@ -1,0 +1,19 @@
+summary = """
+Byte 2 of 003fb4f0 diagnostic flag word: b0=ATF both-fail step timer \
+elapsed, b2=ATF1 fault, b3=ATF2 fault (read by 000333d4 to inhibit shift \
+adaptation), b5=VSS glitch hold, b7=prev 003fb3ef.bit0."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb4f2"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002e29c"

@@ -1,0 +1,14 @@
+summary = "ASC Stage 1 pedal tip-in rate input to sportiness jump."
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc38d"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000593e0"

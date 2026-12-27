@@ -1,0 +1,35 @@
+title = "TCM SID 0x22 DID 0x1127 (1B_live)"
+summary = """
+TCM SID 0x22 DID 0x1127 (DID 0x1127, 1B_live, 1 B). Snapshot RAM 0x003FA6C3, \
+core RAM 0x003FB7CE. Formula: s8: 6.4 * s8(raw) Nm (EV 512 unsigned bug on \
+negative torque). Note: EV 512 MISMATCH on negative torque (unsigned \
+'6.4*raw'); absent in EV 107."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1127
+width = 1
+
+[[symbol]]
+layout = "jk04c"
+address = "00052978"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052978"
+value = "003fb7ce0a04000000051560"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:00052978"
+value = "003fb7ce"
+
+[[link]]
+type = "source"
+to = "tcm_input_trq_s/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:00052978"
+value = "003fb7ce"

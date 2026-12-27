@@ -1,0 +1,15 @@
+summary = """
+KWP2000 SID 0x31 0x02 StartRoutine: validate security (mask 6) and \
+start>=0x010000, initiate async 32 KiB CMF flash erase."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000268c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000268c"

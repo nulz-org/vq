@@ -1,0 +1,15 @@
+summary = """
+Clears SPSR[SPIF], invokes slot callback (0x0001DE7C or 0x0001E844), \
+launches next queued slot."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001ca50"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001ca50"

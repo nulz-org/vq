@@ -1,0 +1,15 @@
+summary = """
+Compute raw vehicle longitudinal acceleration 003fb5f4 from output speed \
+derivative."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_speed_sensors/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002dcf8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002dcf8"

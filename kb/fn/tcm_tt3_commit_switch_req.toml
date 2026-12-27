@@ -1,0 +1,13 @@
+summary = "In TT3 10 ms: forwards 0x003F9870 (2 or 4) to 0x003FA1D6."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00017720"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017720"

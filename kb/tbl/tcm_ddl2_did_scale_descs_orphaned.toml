@@ -1,0 +1,23 @@
+summary = """
+Orphaned 66-entry DDL2 SID 0x22 scaling descriptor table (runtime inlined in \
+0x000257BC)."""
+note = """
+Region COBB0202, dtype struct_array, size 792 B. Stock: 66 scaled DID \
+descriptors mapping RAM 0x003FA69D..0x003FA79E."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+cols = 792
+rows = 1
+storage = "uint8"
+unit = "raw"
+scale = "12 B/desc"
+
+[[symbol]]
+layout = "jk04c"
+address = "000527bc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000527bc"
+value = "003fbab00100000000000000003fbab2"

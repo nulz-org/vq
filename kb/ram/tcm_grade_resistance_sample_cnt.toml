@@ -1,0 +1,16 @@
+summary = "16-sample averaging counter in 00031f34."
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+unit = "samples"
+scale = "0..15 @ 50 ms"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbadd"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00031fc4"

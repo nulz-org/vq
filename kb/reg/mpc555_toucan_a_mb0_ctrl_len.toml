@@ -1,0 +1,15 @@
+title = "MPC555 TouCAN_A TouCAN_A_MB0_CTRL_LEN"
+summary = "TouCAN_A Message Buffer 0 field +1 (used as indexed base for MB0..15)"
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00307101"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00018ce8"

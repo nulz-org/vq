@@ -1,0 +1,24 @@
+summary = """
+Post-release piston-drain memory timers (all 25 ticks = 500 ms) reloaded in \
+00043788; while non-zero, remembers a clutch is still wet/filled on rapid \
+shift reversal."""
+note = """
+Region COBB0202, dtype u16_array, size 8 B. Stock: D/C=500 ms (25), \
+HLR/C=500 ms (25), I/C=500 ms (25), FR/B=500 ms (25)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 4
+rows = 1
+storage = "uint16"
+unit = "ticks"
+scale = "20 ms/LSB (u16[4]: D/C, HLR/C, I/C, FR/B)"
+
+[[symbol]]
+layout = "jk04c"
+address = "000558ba"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000558ba"
+value = "0019001900190019"

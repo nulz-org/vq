@@ -1,0 +1,16 @@
+summary = """
+Uncalled dead Bosch math library routine (0 callers in ROM). Divides split \
+unsigned 32-bit dividend ((r3 << 16) + r4) by uint16 r5, saturating > 0xFFFF \
+or r5 == 0 to 0xFFFF."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001b3c4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001b3c4"

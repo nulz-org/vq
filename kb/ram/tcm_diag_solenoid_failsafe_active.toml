@@ -1,0 +1,18 @@
+summary = """
+Aggregate solenoid/hydraulic failsafe active flag written by 00030e84, \
+returned by uncalled 00030ec0, and read by 00030ec8."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "bool"
+scale = "0=normal, 1=failsafe active"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb8c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00030eb8"

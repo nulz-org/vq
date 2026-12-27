@@ -1,0 +1,21 @@
+summary = "16-point engine RPM X-axis for DN_STAGE2 3->2 torque-cut 2D map."
+note = """
+Region DAC14933, dtype u16[16], size 32 B. Stock: 800..6400 RPM (step 400 \
+RPM, sentinel 65535)."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+quantity = "rpm"
+points = 16
+storage = "uint16"
+unit = "RPM"
+scale = "1 RPM/LSB (0xFFFF sentinel)"
+
+[[symbol]]
+layout = "jk04c"
+address = "00067ae8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00067ae8"
+value = "032004b0064007d009600af00c800e10"

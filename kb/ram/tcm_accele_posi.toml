@@ -1,0 +1,16 @@
+summary = "ACCELE POSI; Accelerator pedal position (8/8 scale); 8 * raw / 255."
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 8
+signed = false
+unit = "/8"
+scale = "8 * raw / 255"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fba80"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025854"

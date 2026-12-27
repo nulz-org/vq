@@ -1,0 +1,16 @@
+summary = """
+0x569A if SPR DER == 0x2082400F at boot (disables watchdog/output lock); raw \
+DER stored @0x003FA1F0."""
+level = "code"
+home = "jk04c"
+block = "tcm_flash_driver/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa1ec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00005ba4"

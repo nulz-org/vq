@@ -1,0 +1,15 @@
+summary = """
+SCI1 timer callback: kick off deferred TX after P2min or handle inter-frame \
+timeout."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00001218"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00001218"

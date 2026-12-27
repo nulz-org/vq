@@ -1,0 +1,18 @@
+summary = """
+4-byte nested profiler stopwatch for 10 ms app slice 2 \
+(0001989c..000198e4)."""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+unit = "ticks"
+scale = "4.0 us/tick (TBLr >> 3)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9910"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001989c"

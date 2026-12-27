@@ -1,0 +1,18 @@
+summary = """
+Current signed output y[k] of the 7.3 Hz TCC shudder bandpass filter \
+000331b4, rectified by 00033270."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = true
+unit = "rpm_filtered"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbaba"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003325c"

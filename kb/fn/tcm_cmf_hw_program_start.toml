@@ -1,0 +1,15 @@
+summary = """
+Initialize CMF 64-byte programming operation: check locks (0xE074), enter \
+SES mode (0xD85C), latch page data (0xDF80)."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000e23c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000e23c"

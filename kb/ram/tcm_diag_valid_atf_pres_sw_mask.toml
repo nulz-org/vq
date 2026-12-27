@@ -1,0 +1,18 @@
+summary = """
+Fault-masked ATF pressure switch bitmask built by 000323cc and tested for \
+LC/B state (bit 3) by 00032518."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "b7=HLRC, b6=DC, b5=PSW5, b4=IC, b3=LCB, b1=FRB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fba8c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000323d0"

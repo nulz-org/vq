@@ -1,0 +1,13 @@
+summary = "TT4 trigger (100 ms, phase 15 ms): activates TT4_T100ms (0x00011034)"
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001742c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001742c"

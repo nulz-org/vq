@@ -1,0 +1,16 @@
+summary = """
+Interrupt-safe (000150b8/000150f8) QSMCM SCI channel ownership arbiter; \
+acquires an unowned or preemptible channel (invoking the prior owner's \
+revoke callback at rt+0x1c), rejects non-preemptible conflicts (returns 0)."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00016a0c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00016a0c"

@@ -1,0 +1,19 @@
+summary = """
+HLR/C 1st-gear & special-sync condition bitfield: bit 0 = low VSS \
+(0004479c), bit 1 = cold ATF (000447e8), bit 2 = active DTC failsafe \
+(00044834), bit 3 = prior HLR/C active state (00045168); read by \
+000414c4..000415bc and 000450f8."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb53b"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000414f8"

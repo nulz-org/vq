@@ -1,0 +1,14 @@
+summary = "BACK-UP LAMP command (-> MDASM14SCR EDPOL 0x00306076 bit 3)"
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa181"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000187ec"

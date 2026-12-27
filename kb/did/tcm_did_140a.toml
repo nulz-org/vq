@@ -1,0 +1,18 @@
+title = "TCM SID 0x22 FF DID 0x140A (P089)"
+summary = """
+TCM SID 0x22 freeze-frame DID 0x140A (P089): snapshot RAM 0x003FA6E6, \
+captured by 0x00025CD4 into NVRAM block 0x23."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x140a
+width = 1
+
+[[symbol]]
+layout = "jk04c"
+address = "00053418"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00053418"
+value = "003fa6e6003fa6a401000001"

@@ -1,0 +1,18 @@
+summary = """
+Working ISO 14230-2 header/frame descriptor passed to parse/check/build \
+vtable routines by 00015e74, 00015f6c, 000160e4, and 000162a4."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = """
+20-byte struct (+0x04 raw_ptr, +0x0c hdr_len, +0x0d pay_len, +0x10 pay_ptr)"""
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc230"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015e8c"

@@ -1,0 +1,15 @@
+summary = """
+Validates address range against Flash 0x000000..0x06FFFF and SRAM \
+0x003F9800..0x003FFFFF."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000147e8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000147e8"

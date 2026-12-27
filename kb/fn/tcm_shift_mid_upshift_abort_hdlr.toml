@@ -1,0 +1,15 @@
+summary = """
+Mid-upshift abort/reversal handler when protection gear 003fbb01 < \
+003fbafe."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00048844"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00048844"

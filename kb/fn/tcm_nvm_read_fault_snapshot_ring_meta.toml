@@ -1,0 +1,16 @@
+summary = """
+Called by 0x00024a10 (nvram_fault_snapshot_ring_push); reads 3-slot \
+fault-snapshot ring-buffer metadata (u8 count 0x003fa37a, u16 head tag 1 \
+0x003fa37c."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000248e0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000248e0"

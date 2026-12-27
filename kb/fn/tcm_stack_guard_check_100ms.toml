@@ -1,0 +1,15 @@
+summary = """
+100 ms stack integrity & watermark check; traps via 0x000174DC if sentinel \
+corrupted or <4 free words."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001dca8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001dca8"

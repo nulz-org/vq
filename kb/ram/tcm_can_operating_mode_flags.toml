@@ -1,0 +1,16 @@
+summary = """
+bit 0 = 1 enables standard Nissan vehicle CAN mode (loaded from Variant 1 \
++0x4A = 0x01)"""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb553"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020d64"

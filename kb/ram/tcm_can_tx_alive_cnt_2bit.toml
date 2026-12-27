@@ -1,0 +1,18 @@
+summary = """
+2-bit rolling CAN TX alive counter incremented every 10 ms in 0x00027848 \
+(inlined 0x000271bc) and packed into 0x003fbbe1[7:6] and 0x003fbbe2[1:0] by \
+0x000277d0."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 8
+signed = false
+scale = "0..3 rolling counter"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbe8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000271bc"

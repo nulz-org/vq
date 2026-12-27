@@ -1,0 +1,15 @@
+summary = """
+LVL5 ISR body: invokes 0x00014CA4 for SCI1 (0x000144D8) and SCI2 \
+(0x000144E4)"""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001d150"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001d150"

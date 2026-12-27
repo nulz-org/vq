@@ -1,0 +1,16 @@
+summary = """
+Active MPC555 CMF timing & base struct (33 u32s copied by 0x00EBBC from \
+0x00EEA4 for f_sys=32 MHz, CMF-A 0x2FC800, CMF-B 0x2FC840)."""
+level = "code"
+home = "jk04c"
+block = "tcm_flash_driver/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9c54"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006dc0"

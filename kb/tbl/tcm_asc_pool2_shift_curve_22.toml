@@ -1,0 +1,23 @@
+summary = """
+ASC/DS Pool 2 dynamic shift schedule curve #22 (referenced by Cube #5 \
+0x06E614)."""
+note = """
+Region DAC14933, dtype q4_u8_curve, size 13 B. Stock: 4 segs, max bp=0 km/h, \
+refs=5."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+cols = 13
+rows = 1
+storage = "uint8"
+unit = "km/h,%"
+scale = "x: 1 km/h/LSB (vss <= next_x); y: raw/255 pedal; slope Q4"
+
+[[symbol]]
+layout = "jk04c"
+address = "0006e5f9"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0006e5f9"
+value = "0000005cb02173e0007eff00ff"

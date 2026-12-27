@@ -1,0 +1,19 @@
+summary = """
+Byte 2 of 003fb4f4 diagnostic fault word: b0=input speed sensor 1 fault \
+(P0717), b1=input speed sensor 2 fault (P0717) (read by 000333d4), b4=P1731 \
+1st-gear engine braking fault, b5=P0615 starter relay fault."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb4f6"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002f840"

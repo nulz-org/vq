@@ -1,0 +1,19 @@
+summary = """
+Read exclusively by upshift_offgoing_ratio_pid_update (0004c2c0); bit0 \
+forces PID torque delta 003fb6ee=0. No writers exist in stock ROM (remains 0 \
+unless patched or written via bench/ETK)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "bitfield"
+scale = "bit0=1 inhibits 0004c2c0"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb413"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004c2cc"

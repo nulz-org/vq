@@ -1,0 +1,16 @@
+summary = """
+Top-level hydraulic output dispatcher invoked from 20 ms s3 (TT2/TT3/TT4) \
+and 10 ms s3 (TT4 0004ec48). Calls FR/B hold-sync pressure calculator \
+(00046450), LC/B solenoid sync gate (000461fc)."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000464c4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000464c4"

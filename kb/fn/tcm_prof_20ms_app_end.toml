@@ -1,0 +1,13 @@
+summary = "20 ms app dispatcher block profiler end (-> 0x003FA276)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00019a70"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00019a70"

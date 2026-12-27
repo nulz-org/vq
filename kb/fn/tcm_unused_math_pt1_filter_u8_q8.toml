@@ -1,0 +1,16 @@
+summary = """
+Uncalled dead Bosch PT1 first-order low-pass filter (0 callers in ROM). \
+Updates unsigned Q8.8 state r5 toward ((r4 & 0xFF) << 8) by (+/-)(|diff| * \
+r3 >> 16), returning uint16."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001b5f4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001b5f4"

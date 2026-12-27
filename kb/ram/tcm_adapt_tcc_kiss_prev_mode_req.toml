@@ -1,0 +1,18 @@
+summary = """
+Previous-tick copy of 003fbb49 saved by 00035008 and checked in 000342d0 to \
+reset unlocked dwell timer 003fb9b6 on mode change."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "0..2"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbb7"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000342dc"

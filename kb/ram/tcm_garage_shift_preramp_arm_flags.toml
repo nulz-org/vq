@@ -1,0 +1,19 @@
+summary = """
+Garage-shift hydraulic arming flags: bit 2 cleared on P/N/R by 00041220, bit \
+3 = rolling N->D D/C & I/C pre-ramp armed (set by 00041220, read by \
+00044be8/00044cdc); other bits driven by 00045560/000457a0 for N->D \
+Anti-Squat."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb4bb"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004123c"

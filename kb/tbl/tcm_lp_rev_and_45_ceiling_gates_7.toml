@@ -1,0 +1,25 @@
+summary = """
+Gate thresholds for 3 max-line-pressure ceiling TPTs *(M+0x258C/2590/2594) \
+in 0003ebf8 (all 3 ceiling gates disabled in stock JK04C via 0xFF/0x00)."""
+note = """
+Region COBB0202, dtype u8_array, size 7 B. Stock: 4->5_vss=(255,255) [OFF], \
+1st_vss=(0,0), rev_t=255 [OFF], 1st_t=255 [OFF], fail_atf=200C."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 7
+rows = 1
+storage = "uint8"
+unit = "km/h / ticks / degC"
+scale = """
+u8[7]: 4->5_lo_vss, 4->5_hi_vss, 1st_lo_vss, 1st_hi_vss, rev_ticks, \
+1st_ticks, fail_atf"""
+
+[[symbol]]
+layout = "jk04c"
+address = "00056fe4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056fe4"
+value = "ffff0000ffffff"

@@ -1,0 +1,14 @@
+summary = "Battery voltage mV injected into Bosch 0x23E byte 7 by 0002328c."
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 16
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb070"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000234f0"

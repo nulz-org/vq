@@ -1,0 +1,15 @@
+summary = """
+Idle/Mode-switch handler: polls 0x003F9820 != 0x003F981C to execute mode \
+transition cleanly."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00012d74"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00012d74"

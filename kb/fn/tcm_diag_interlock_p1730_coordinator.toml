@@ -1,0 +1,17 @@
+summary = """
+20 ms P1730 mechanical interlock diagnostic coordinator invoked from \
+TT2/TT3/TT4 20ms_s3: updates enable timer (000327b0) and, when armed \
+(003fb4a3.bit0==1) with pressure-switch all-ON fault clear \
+(003fb523.bit0==0)."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00032858"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032858"

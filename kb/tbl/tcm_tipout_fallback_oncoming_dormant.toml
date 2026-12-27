@@ -1,0 +1,24 @@
+summary = """
+Dormant tip-out/coast-upshift oncoming duration matrix gated on \
+0x003FB3D7.b0 (sole writer 0x00043C68 unlinked); stock readers have +2 B \
+off-by-one column bug."""
+note = """
+Region COBB0202, dtype u16[16][8], size 256 B. Stock: Dormant (0x00043C68 \
+unlinked); bin 7 overflows +2 B into next row."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 8
+rows = 16
+storage = "uint16"
+unit = "ms"
+scale = "20 ms/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005689c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005689c"
+value = "00000000000000000000000000000000"

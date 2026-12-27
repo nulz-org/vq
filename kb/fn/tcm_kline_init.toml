@@ -1,0 +1,15 @@
+summary = """
+Initialize K-Line transport state machine (calls 0x00088C and resets link \
+state variables)."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000008b4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000008b4"

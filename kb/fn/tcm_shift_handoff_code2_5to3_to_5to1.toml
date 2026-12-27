@@ -1,0 +1,15 @@
+summary = """
+Mid-shift skip handoff code 2 (5->3 to 5->1, called by 0004260c): sets \
+003fbe04 bit 1 (0x02), resets downshift oncoming 003fb6a0/003fb7da to 0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00042390"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00042390"

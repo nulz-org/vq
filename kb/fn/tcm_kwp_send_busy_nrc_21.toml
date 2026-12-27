@@ -1,0 +1,15 @@
+summary = """
+Transmit NRC 0x21 (busyRepeatRequest, from DAT_003F9996) while async service \
+runs."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004a3c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004a3c"

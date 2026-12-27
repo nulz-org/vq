@@ -1,0 +1,17 @@
+title = "MPC555 QADC64_A QADC64_A_RJURR[1]"
+summary = """
+AN0 -> Digital/Monitor Input (0x003fa292 mV, <1500 mV -> 0x003fa17e -> \
+0x003fb55f bit 2)"""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 16
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00304a82"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017c6c"

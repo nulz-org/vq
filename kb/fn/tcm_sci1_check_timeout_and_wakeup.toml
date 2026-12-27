@@ -1,0 +1,15 @@
+summary = """
+Poll SCI1 idle/timeout counter and RXD pin wakeup edge monitors (Fast-Init \
+24-26 ms low detector)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000bbf0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000bbf0"

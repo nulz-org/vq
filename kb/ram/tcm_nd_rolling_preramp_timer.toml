@@ -1,0 +1,18 @@
+summary = """
+Rolling N->D elapsed 20 ms timer (0xFF inactive) managed by 00041220 and \
+read by 0004134c/00044be8/00044cdc."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "20 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb38"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00041238"

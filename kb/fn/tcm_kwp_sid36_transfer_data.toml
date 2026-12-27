@@ -1,0 +1,15 @@
+summary = """
+KWP2000 SID 0x36 TransferData: programs up to 0xFE bytes per call into flash \
+via 0x006904; replies 76 or NRC 0xFE/0x43/0x40."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00002a04"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00002a04"

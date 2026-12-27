@@ -1,0 +1,17 @@
+summary = """
+Converts a signed hydraulic pressure increment (0.1 kPa/LSB) for the active \
+shift clutch role via 00028c3c gain (003fb79a) into a saturated signed \
+16-bit torque delta (dP * gain / 1000, 0.1 Nm/LSB) for shift init and \
+skip-shift handoff."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00028f34"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028f34"

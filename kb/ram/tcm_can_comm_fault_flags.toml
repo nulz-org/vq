@@ -1,0 +1,17 @@
+summary = """
+MM_AT_CAN_COMM / CIRC_1..6; Cleared by SID 0x14; inverted bits -> DID 0x1311 \
+(MM_AT_CAN_COMM, CAN_CIRC_1..6)"""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 32
+signed = false
+scale = "inverted bits -> DID 0x1311 (MM_AT_CAN_COMM, CAN_CIRC_1..6)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb4d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025c58"

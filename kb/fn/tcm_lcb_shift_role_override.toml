@@ -1,0 +1,14 @@
+summary = """
+Computes active LC/B role 003fbb0f from steady 003fbb09 or M+0x978[shift]."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00044dc8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00044dc8"

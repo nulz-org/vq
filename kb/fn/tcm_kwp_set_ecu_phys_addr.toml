@@ -1,0 +1,13 @@
+summary = "Sets DAT_003fc1fc = 0x18."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00014388"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00014388"

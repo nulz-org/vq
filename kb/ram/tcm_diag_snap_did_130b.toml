@@ -1,0 +1,18 @@
+summary = """
+enum=GEAR: Current engaged gear position (0=N/P, 1..5=1st..5th, 0xFF/R); \
+Packed from 0x003FBB12 via DAT_003fbb12; bitfield/enum (ROM support mask \
+0xFF)"""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "bitfield/enum (ROM support mask 0xFF)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa787"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025c18"

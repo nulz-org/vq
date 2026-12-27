@@ -1,0 +1,13 @@
+summary = "Nissan-mode TX suppression wrapper for Bosch 0x251/0x253."
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00022174"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00022174"

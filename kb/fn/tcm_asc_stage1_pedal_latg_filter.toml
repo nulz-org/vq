@@ -1,0 +1,16 @@
+summary = """
+ASC Stage 1: pedal linearization (0x05EC78), tip-in/tip-out rates \
+(003fc38d/8c), inhibit flags (ATF<10C, DTCs), 2nd-order IIR lateral-G filter \
+(003fc384) & bias monitor."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00059380"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00059380"

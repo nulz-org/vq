@@ -1,0 +1,13 @@
+summary = "Returns solenoid power enable feedback (0x003FA17C)"
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_solenoid_pwm/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002045c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002045c"

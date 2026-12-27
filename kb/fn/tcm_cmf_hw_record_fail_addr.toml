@@ -1,0 +1,15 @@
+summary = """
+Compute failing block/offset address into DAT_003FA260 when pulse limit is \
+exceeded."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000e034"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000e034"

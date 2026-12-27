@@ -1,0 +1,18 @@
+summary = """
+Diagnostic shadow of selected CAN 0x182 garage-shift edge-detect window \
+(M+0x2140 or M+0x2142 = 14 ticks) written by 0003dc04."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "ticks"
+scale = "10 ms/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbf0c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003dc34"

@@ -1,0 +1,16 @@
+summary = """
+ASC Stage 4: DS mode & Paddle-in-D temporary manual FSM (003fc3d9), DS \
+sportiness boost (0x05F1D8), upshift/downshift level hysteresis -> \
+003fc3d2."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005b990"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0005b990"

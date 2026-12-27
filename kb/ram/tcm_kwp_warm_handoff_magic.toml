@@ -1,0 +1,18 @@
+summary = """
+Warm-boot KWP handoff validity marker checked == 0x55 by \
+kwp_session_layer_init (0x013e98) and written 0x55 by unused \
+kwp_app_save_warm_state_unused (0x014334)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "0x55 = valid warm state"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc20c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013ed4"

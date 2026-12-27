@@ -1,0 +1,15 @@
+summary = """
+Wait for SCI1 TX idle and configure QSMCM SCI1 registers (0x305000..0C) for \
+Bosch Factory BSL."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000074b4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000074b4"

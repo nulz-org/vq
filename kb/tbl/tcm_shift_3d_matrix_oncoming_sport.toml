@@ -1,0 +1,23 @@
+summary = """
+Sport/Manual 3D oncoming shift phase ratio thresholds (col 0) and phase \
+durations (cols 1..8)."""
+note = """
+Region COBB0202, dtype u16[56][9], size 1008 B. Stock: Differs from Normal \
+in 112/504 cells; cuts 1->2 ph0 to 0 ms and ph3 to 100 ms above 250 Nm."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 9
+rows = 56
+storage = "uint16"
+unit = "ratio,ms"
+scale = "col0: Q10 ratio; cols1..8: 20 ms/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "00055ccc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00055ccc"
+value = "0000001b001b001b001b001b000c0000"

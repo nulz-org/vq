@@ -1,0 +1,14 @@
+summary = "Raw target gear from active curve set (003fbc78/8c)"
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb00"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032fdc"

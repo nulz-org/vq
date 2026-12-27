@@ -1,0 +1,17 @@
+summary = """
+TCC 8-state machine: 0=CoastUnlk, 1=CoastSlip, 2=CoastLock, 3=DrvUnlk, \
+4=DrvSlip, 5=DrvLock, 6=ApplyRamp, 7=RelRamp."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "0..7"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb44"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002cac0"

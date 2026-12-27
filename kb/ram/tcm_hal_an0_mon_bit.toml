@@ -1,0 +1,14 @@
+summary = "QADC64_A AN0 <1500 mV digital monitor bit (-> 0x003FB55F bit 2)"
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa17e"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017c9c"

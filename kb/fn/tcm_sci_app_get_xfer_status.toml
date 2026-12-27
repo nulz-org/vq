@@ -1,0 +1,16 @@
+summary = """
+Atomically snapshots QSMCM SCI transfer progress inside critical section \
+(0x0150b8/0x0150f8), copying RX byte count (+0x3e), TX byte count (+0x40), \
+and mode/status (+0x42) as three u16 words into param_2[0..2]."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00015020"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015020"

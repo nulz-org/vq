@@ -1,0 +1,18 @@
+summary = """
+Running 32-bit additive checksum accumulated by \
+bosch_eeprom_dual_copy_reader (0001a8c0) over payload bytes and compared \
+against 003f9e14."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 32
+signed = false
+scale = "u32 additive byte sum"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9e10"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001a8f8"

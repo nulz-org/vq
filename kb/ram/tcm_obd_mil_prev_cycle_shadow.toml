@@ -1,0 +1,16 @@
+summary = """
+Previous-cycle snapshot of 003FB503/507/50B/50F used for upstream fault \
+suppression in 0003AE60."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbc04"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003a678"

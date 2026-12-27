@@ -1,0 +1,14 @@
+summary = """
+Finds next highest-priority ready task in 0x003F9CFC after TerminateTask."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001326c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001326c"

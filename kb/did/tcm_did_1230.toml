@@ -1,0 +1,33 @@
+title = "TCM SID 0x22 DID 0x1230 (2B_live)"
+summary = """
+TCM SID 0x22 DID 0x1230 (DID 0x1230, 2B_live, 2 B). Snapshot RAM 0x003FA75C, \
+core RAM 0x003FBF1E. Formula: 0..38 map index."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1230
+width = 2
+
+[[symbol]]
+layout = "jk04c"
+address = "00052a50"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052a50"
+value = "003fbf1e0200000000000000"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:00052a50"
+value = "003fbf1e"
+
+[[link]]
+type = "source"
+to = "tcm_map_no_pl/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:00052a50"
+value = "003fbf1e"

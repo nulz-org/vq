@@ -1,0 +1,16 @@
+summary = """
+Debounced hydraulic ATF pressure switches: bit1=SW1(FR/B), bit3=SW2(LC/B), \
+bit4=SW3(I/C), bit6=SW5(D/C), bit7=SW6(HLR/C)"""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb473"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00027634"

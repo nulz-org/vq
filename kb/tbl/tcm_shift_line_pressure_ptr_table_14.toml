@@ -1,0 +1,21 @@
+summary = """
+14-shift pointer directory selecting active shift line pressure curve in \
+0x0003D894."""
+note = """
+Region COBB0202, dtype ptr[14], size 56 B. Stock: 5 unique curves across 14 \
+shifts."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 14
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "000588c0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000588c0"
+value = "0005876c00058e78000587b6000587b6"

@@ -1,0 +1,14 @@
+summary = "Saved process cursor in dispatcher loop 0x00013014."
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f982c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000052c"

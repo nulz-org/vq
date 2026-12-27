@@ -1,0 +1,18 @@
+summary = """
+Count of ticks with engine torque drop >= M+0x2178 (10.0 Nm) during \
+kiss-point run (00034648 -> abort at M+0x2160=5 in 000345e0)."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "20 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbb4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00034524"

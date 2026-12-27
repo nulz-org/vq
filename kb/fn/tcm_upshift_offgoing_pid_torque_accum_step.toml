@@ -1,0 +1,15 @@
+summary = """
+Accumulates signed upshift offgoing PID torque delta 003fb6ee into 003fb6ec \
+(0.1 Nm/LSB) with signed 16-bit saturation [-32768, 32767]."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004c3b0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004c3b0"

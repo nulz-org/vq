@@ -1,0 +1,17 @@
+summary = """
+Called by 000427cc on shift initiation to set 003fb41b.b1 = 1 when the shift \
+direction stayed identical (003fbb02 == 003fbb15) while the shift pattern \
+changed (003fbb03 != 003fbb16), flagging a mid-shift same-direction \
+retarget."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000426e4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000426e4"

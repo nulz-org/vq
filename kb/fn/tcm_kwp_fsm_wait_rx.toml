@@ -1,0 +1,15 @@
+summary = """
+Idle KWP FSM state: wait for complete RX frame, unpack SID/subfn/len into \
+DAT_003F9978, dispatch via 0x004B98."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004f00"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004f00"

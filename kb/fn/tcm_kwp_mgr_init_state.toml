@@ -1,0 +1,15 @@
+summary = """
+Initialize KWP2000 response buffer pointer (DAT_003F999D), NRC codes, and \
+warm-resume flags."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000051b4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000051b4"

@@ -1,0 +1,15 @@
+summary = """
+Initialize linear 64-byte page buffer for RequestDownload dataFormat \
+0x00/0x02."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00005cc0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00005cc0"

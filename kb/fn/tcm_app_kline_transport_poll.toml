@@ -1,0 +1,13 @@
+summary = "Top-level K-Line transport vtable setup and Fast Init poller."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00015970"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015970"

@@ -1,0 +1,16 @@
+summary = """
+Core Motorola/Freescale MPC555 CMF GMD state machine: drives HV pulses, \
+stepped pulse widths, program verify (0-check), erase verify (0xFF-check), \
+and margin/shadow checks."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000e3dc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000e3dc"

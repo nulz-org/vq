@@ -1,0 +1,19 @@
+summary = """
+AT CHECK / self-diagnosis / auxiliary indicator lamp state byte initialized \
+by 00029f5c, driven by 00029fb4/0002a988/0002aaf8/0002ab6c, and packed to \
+CAN 0x421 in 00027408."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "b0=bulb_chk, b1=self_diag, b4=AT_CHECK_ON, b5=boot_range_ok, b6=aux_lamp"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb437"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000274f4"

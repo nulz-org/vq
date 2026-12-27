@@ -1,0 +1,14 @@
+summary = "RANGE SW 4 (Inhibitor bit 3; SPI 0x003FA0D9 bit 3 debounced)"
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa197"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000182e0"

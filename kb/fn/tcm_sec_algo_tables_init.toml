@@ -1,0 +1,15 @@
+summary = """
+Install SID 0x27 seed-gen and key-verify function tables (0x00F764 / \
+0x00F76C)."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004448"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004448"

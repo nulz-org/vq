@@ -1,0 +1,15 @@
+summary = """
+Computes RPM from TPU3 func 0xB pulse count & 24-bit TCR1 timestamp with \
+zero-speed timeout reset."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_speed_sensors/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000189c4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000189c4"

@@ -1,0 +1,14 @@
+summary = "ASC Stage 2 uphill steepness score (0..153 via 0x05F138)"
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc3b2"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0005a7f4"

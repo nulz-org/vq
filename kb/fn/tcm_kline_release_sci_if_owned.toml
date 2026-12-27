@@ -1,0 +1,15 @@
+summary = """
+Release SCI1 hardware ownership if currently owned by this K-Line transport \
+instance."""
+level = "code"
+home = "jk04c"
+role = "finisher"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000944"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000944"

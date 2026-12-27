@@ -1,0 +1,16 @@
+summary = """
+Sets 003fb533.bit0 = 1 when effective range is D4/OD-cut (003fbafc==0x85), \
+current gear is 4th (003fbb12==3), downhill OD-cut override is active \
+(003fbade==1), and closed-throttle switch is ON (003fb3bb.bit4==1)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000354a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000354a4"

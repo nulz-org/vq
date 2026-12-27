@@ -1,0 +1,16 @@
+summary = "THROTTLE POSI; Throttle valve position (8/8 scale); 8 * raw / 255."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "/8"
+scale = "8 * raw / 255"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbdb2"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002585c"

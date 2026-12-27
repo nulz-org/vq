@@ -1,0 +1,17 @@
+summary = """
+Traverses Manual/Sport A upshift torque-ramp duration TPT \
+M+0x254C[shift_pattern] (0x0661DC) by (max(0, input_trq_s 003fb7ce), \
+vehicle_speed 003fbab1) and writes secondary target ramp duration ticks into \
+003fbefe."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004b268"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004b268"

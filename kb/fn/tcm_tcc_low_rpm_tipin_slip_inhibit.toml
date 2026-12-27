@@ -1,0 +1,16 @@
+summary = """
+Detects rapid throttle tip-in at low turbine RPM during Slip PI (003fbb44 in \
+{1, 4}) via 4x6-byte parameter rows at M+0x1fda..0x1ff1 indexed by \
+(prev_overheat 003fbb54, curr_overheat 003fbb4c)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00035ce8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00035ce8"

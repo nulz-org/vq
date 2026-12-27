@@ -1,0 +1,15 @@
+summary = """
+Main K-Line transport entry registered at 0x00F598: binds transport vtable \
+and drives init/active state machine."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000013ac"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000013ac"

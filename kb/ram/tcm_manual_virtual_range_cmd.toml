@@ -1,0 +1,15 @@
+summary = """
+Commanded Manual range code: 0x80=M5, 0x85=M4, 0x81=M3, 0x82=M2, 0x83=M1."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fba92"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00027468"

@@ -1,0 +1,15 @@
+summary = """
+oem_desc_1d: s16 desc_interp1d_u8_s16(const Desc1D *d, int x_in); clamped to \
+y[0] / y[n-1]."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005a800"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0005a800"

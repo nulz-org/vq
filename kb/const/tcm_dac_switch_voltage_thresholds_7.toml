@@ -1,0 +1,21 @@
+summary = """
+7 digital switch input comparator thresholds read by HAL input task \
+0x00017C00."""
+note = """
+Region DAC14933, dtype u16[7], size 14 B. Stock: All 7 thresholds = 1500 \
+mV."""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 16
+count = 7
+storage = "uint16"
+
+[[symbol]]
+layout = "jk04c"
+address = "000602fe"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000602fe"
+value = "05dc05dc05dc05dc05dc05dc05dc"

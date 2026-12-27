@@ -1,0 +1,15 @@
+summary = """
+Empty 4-byte blr stub occupying ERCOSEK TT2 100 ms slot 3 (called directly \
+by tt2_100ms_ign_gated 0001cc18)."""
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004e844"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004e844"

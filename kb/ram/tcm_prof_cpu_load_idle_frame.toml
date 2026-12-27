@@ -1,0 +1,19 @@
+summary = """
+8-byte nested profiler stack frame ({u16 start_tbl_shr3, u16 \
+preempted_ticks, void* prev}) popped and re-pushed every 100 ms by 00019718 \
+to measure idle/background time."""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "4.0 us/tick (TBLr >> 3)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f98fc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00019734"

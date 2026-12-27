@@ -1,0 +1,13 @@
+summary = "Maps clutch OFF state on NH solenoids to 0x639C full-vent sentinel."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_solenoid_pwm/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003f0e8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003f0e8"

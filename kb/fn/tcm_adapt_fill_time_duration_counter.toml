@@ -1,0 +1,16 @@
+summary = """
+Measures oncoming clutch fill-to-inertia duration in 003fb982: zeroes \
+counter if 003fb457.bit0 is set, else increments while gear ratio 003fb5bc > \
+003fb9bc (fetched via 00048dac(shift*4+1."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00033764"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033764"

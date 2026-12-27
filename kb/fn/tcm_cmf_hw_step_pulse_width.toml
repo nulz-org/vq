@@ -1,0 +1,15 @@
+summary = """
+Advance MPC555 GMD stepped pulse-width schedule (CMFTST + CMFCTL timing \
+fields) as pulse count DAT_003F9D38 hits thresholds."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000dc90"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000dc90"

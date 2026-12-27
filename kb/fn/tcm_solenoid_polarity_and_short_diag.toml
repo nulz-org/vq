@@ -1,0 +1,13 @@
+summary = "Monitors solenoid electrical short-to-GND/VBAT and polarity diagnostics."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_solenoid_pwm/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00023b90"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00023b90"

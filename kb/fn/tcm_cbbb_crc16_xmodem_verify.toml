@@ -1,0 +1,15 @@
+summary = """
+Compute CRC-16-XMODEM (init 0) over param_2 bytes at param_1 and compare \
+against expected u16 param_3."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000101f0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000101f0"

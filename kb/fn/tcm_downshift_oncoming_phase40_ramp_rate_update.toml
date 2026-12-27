@@ -1,0 +1,16 @@
+summary = """
+Called by 0002b708 during downshift oncoming phase 0x40. Recomputes \
+u16-clamped lock-up ramp step 003fb6a4 = (((003fb7dc * 0x133) >> 8) - \
+003fb7da) / ((003fb76c - 003fb770) + 1) when remaining ticks > 0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003d2d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003d2d8"

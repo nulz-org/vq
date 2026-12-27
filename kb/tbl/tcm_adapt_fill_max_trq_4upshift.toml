@@ -1,0 +1,23 @@
+summary = """
+Per-upshift maximum turbine torque permitting fill-time adaptation in \
+000333d4 (1->2, 2->3, 3->4: 100 Nm; 4->5: 0 Nm = disabled)."""
+note = """
+Region COBB0202, dtype s16_array, size 8 B. Stock: 1->2=100 Nm, 2->3=100 Nm, \
+3->4=100 Nm, 4->5=0 Nm."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+cols = 4
+rows = 1
+storage = "int16"
+unit = "Nm"
+scale = "0.1 Nm/LSB (4 upshifts)"
+
+[[symbol]]
+layout = "jk04c"
+address = "00057108"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00057108"
+value = "03e803e803e80000"

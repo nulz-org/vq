@@ -1,0 +1,16 @@
+summary = """
+Copies the 2-byte SCI channel ownership token ({owner_id, preemptible} at \
+*(param_1+4)+0x3a..0x3b) into param_2[0..1]; called by 0001556c before \
+releasing SCI1."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000169ec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000169ec"

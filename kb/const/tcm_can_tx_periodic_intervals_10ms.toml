@@ -1,0 +1,17 @@
+summary = "Periodic CAN TX frame intervals (0x174, 0x177, 0x560, engineering)."
+note = "Region COBB0202, dtype u8[4], size 4 B. Stock: raw=[50, 50, 6, 10]."
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+count = 4
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004f340"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0004f340"
+value = "3232060a"

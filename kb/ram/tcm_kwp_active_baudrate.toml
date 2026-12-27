@@ -1,0 +1,17 @@
+summary = """
+Updated after baud switch in FUN_0001578c; Achieved SCI baudrate in bps \
+(default 10400)"""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 32
+signed = false
+scale = "Achieved SCI baudrate in bps (default 10400)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc224"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000157c8"

@@ -1,0 +1,13 @@
+summary = "Evaluates closed-throttle coast lock-up VSS windows from M+0x1f0c..47."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000359ac"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000359ac"

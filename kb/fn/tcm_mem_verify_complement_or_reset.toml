@@ -1,0 +1,13 @@
+summary = "Verify param_2 == ~param_1; trigger hardware reset 0x006F44 on mismatch."
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00005af4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00005af4"

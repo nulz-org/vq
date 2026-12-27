@@ -1,0 +1,15 @@
+summary = """
+Poll SCI1 RX byte progress, enforce P1/P3/S3 inter-byte and session \
+timeouts, and re-arm RX."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000ea8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000ea8"

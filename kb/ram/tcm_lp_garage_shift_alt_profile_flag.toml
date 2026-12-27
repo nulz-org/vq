@@ -1,0 +1,18 @@
+summary = """
+Garage-shift alternate line-pressure profile request flag (bit 0 set by \
+0003dc04/0003dc78 on CAN 0x182 byte 6 bit 5, read by 0003dd78 to select \
+profiles M+0x2144=8 [N->R] and M+0x2146=7 [N->D])."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb58f"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003dc68"

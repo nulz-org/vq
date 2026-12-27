@@ -1,0 +1,19 @@
+title = "TCM SID 0x22 FF DID 0x1501 (ATF PRES SW 1)"
+summary = """
+TCM SID 0x22 freeze-frame DID 0x1501 (ATF PRES SW 1, ATF PRES SW 2, ATF PRES \
+SW 3, ATF PRES SW 4): snapshot RAM 0x003FA7BD, captured by 0x00025CD4 into \
+NVRAM block 0x23."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1501
+width = 2
+
+[[symbol]]
+layout = "jk04c"
+address = "00053424"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00053424"
+value = "003fa7bd003fa77e01000001"

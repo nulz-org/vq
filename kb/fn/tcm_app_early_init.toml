@@ -1,0 +1,17 @@
+summary = """
+Disables SYPCR watchdog (0xFFFFFF03), sets \
+MSR/BBCMCR(ETRE=1)/COLIR/VSRMCR/UMCR/SIUMCR, calls MEMC init 0x0001D1A8, \
+zeros 5 .bss regions (@0x01088C, 10,648 B), copies 2 .data regions \
+(@0x0108CC, 600 B), inits crash buffer 0x00017438."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00016d94"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00016d94"

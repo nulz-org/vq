@@ -1,0 +1,16 @@
+summary = """
+Vehicle speed latched at shift initiation (used by rev-match delay & \
+0005eb4c ceiling tables)"""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb3f"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002d318"

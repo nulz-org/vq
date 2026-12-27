@@ -1,0 +1,13 @@
+summary = "Initializes ERCOSEK ISR save stack pointer 0x003F980C = 0x003F9CAC."
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00012ac4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00012ac4"

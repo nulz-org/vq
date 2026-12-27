@@ -1,0 +1,18 @@
+summary = """
+Staged copy of 0x003fb5a0 (output_rev) written every 10 ms in 0x00027848 \
+(inlined 0x00027608)."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 16
+signed = false
+unit = "rpm"
+scale = "1 rpm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fba70"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002760c"

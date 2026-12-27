@@ -1,0 +1,15 @@
+summary = """
+Configure QSMCM QDSCI/SCI1 (0x305004=2) and initialize SCI1 descriptor \
+0x00F578 to default 10,400 bps."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00001f24"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00001f24"

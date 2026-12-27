@@ -1,0 +1,18 @@
+summary = """
+8-state N->D Anti-Squat I/C FSM state written by 00041798 and read by \
+00041d04/00041980/00041ae0."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "0..7"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb2c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00041798"

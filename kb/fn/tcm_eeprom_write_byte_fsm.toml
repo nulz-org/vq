@@ -1,0 +1,17 @@
+summary = """
+Non-blocking 3-stage SPI EEPROM byte write FSM (state 0x003F9DA1, retry \
+counter 0x003F9DA4 max 0xF0=240): waits WIP clear (0x0001E4E0), sends WREN \
+(0x0001E110), writes byte (0x0001E18C); sets 0x003FA175=1 and returns 4 on \
+error."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001e5c4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001e5c4"

@@ -1,0 +1,15 @@
+summary = """
+Synchronous wrapper calling 0x009B8C(..., blocking=1) (registered at \
+0x00F594)."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00009cb8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00009cb8"

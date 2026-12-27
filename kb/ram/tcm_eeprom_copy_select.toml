@@ -1,0 +1,17 @@
+summary = """
+Active dual-copy bank selector for adaptive EEPROM block 0x00011ffc; read by \
+0001a470 and toggled by 0001a4c4/0001a8c0."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+scale = "0=Copy A, 1=Copy B (+0x0206)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f99d0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001a494"

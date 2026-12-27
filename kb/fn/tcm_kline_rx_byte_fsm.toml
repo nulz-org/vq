@@ -1,0 +1,15 @@
+summary = """
+K-Line byte-by-byte RX state machine with P1_max / P3_max (S3) timeout \
+enforcement."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000160e4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000160e4"

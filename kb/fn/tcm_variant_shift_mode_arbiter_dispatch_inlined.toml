@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler copy (0 callers; inlined verbatim at end of \
+00040f24). Tests variant header ROM[0x054E20 + var*0x5C] & 1 and invokes \
+000401b8 (active Variant 1) or fallback 00040210."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00040264"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00040264"

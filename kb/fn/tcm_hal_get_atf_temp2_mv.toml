@@ -1,0 +1,13 @@
+summary = "Returns ATF TEMP SE 2 mV (0x003FA2A0 <- QADC_B AN53)"
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002044c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002044c"

@@ -1,0 +1,26 @@
+summary = """
+Per-mode x per-gear tip-in TCC unlock hold parameters in 000360e8 (Normal \
+@+0x1FF2, Manual @+0x2006, DS/ASC @+0x201A)."""
+note = """
+Region COBB0202, dtype struct_array, size 60 B. Stock: 3x5x4 tip-in hold \
+params (000360e8): Normal 3rd=(2t, 1/255, 40ms), Norm other=(10t, 32/255, \
+500ms); Manual/DS=(5t, 32/255, 500ms)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 60
+rows = 1
+storage = "uint8"
+unit = "ticks, thr, ticks"
+scale = """
+struct{u8 rise_win_ticks, u8 min_thr, u16 hold_ticks_20ms}[3 modes: Norm, \
+Manual, DS/ASC][5 gears]"""
+
+[[symbol]]
+layout = "jk04c"
+address = "00056f26"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056f26"
+value = "0a2000190a200019020100020a200019"

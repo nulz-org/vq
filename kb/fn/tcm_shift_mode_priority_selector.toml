@@ -1,0 +1,16 @@
+summary = """
+Priority shift-mode selector writing 003fbad5 (4=M, 7=M-Hot, 3=Hot-D, \
+2=TCS-1, 6=TCS-2, 8=4L, 1=Pwr, 5=AutoPwr, 0=Normal/ASC) and exit mode \
+003fbad6."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003faf0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003faf0"

@@ -1,0 +1,14 @@
+summary = "Snapshot of 0x3FB464..0x3FB467 mapped via ROM[0x0546B8] -> 0x3FBBE0."
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb3f4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000275c8"

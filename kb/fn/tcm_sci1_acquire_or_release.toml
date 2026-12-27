@@ -1,0 +1,15 @@
+summary = """
+Atomically acquire or release SCI1 channel ownership with interrupt \
+disable/restore (0xCA0C/0xCA4C)."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000217c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000217c"

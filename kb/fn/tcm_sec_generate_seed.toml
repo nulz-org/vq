@@ -1,0 +1,15 @@
+summary = """
+Generate param_1 random seed bytes via 0x004808, copy to DAT_003F995C, \
+return 0 if identical to previous seed."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004470"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004470"

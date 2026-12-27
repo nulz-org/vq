@@ -1,0 +1,18 @@
+summary = """
+State byte for low-level SPI EEPROM WRITE byte (opcode 0x02, QSPI Slot 3) \
+driver 0x0001E18C; reset to 0 by 0x0001E074."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "0=idle, 1=wait_qspi"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9d9a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001e080"

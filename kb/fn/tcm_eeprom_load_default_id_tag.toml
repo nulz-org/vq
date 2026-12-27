@@ -1,0 +1,16 @@
+summary = """
+Copies the 6-byte ROM EEPROM layout ID tag '149C33' from 0x00011f38 into RAM \
+003f9e1f..003f9e24; called by eeprom_boot_load_fsm (00019ed8 case 8) before \
+re-initializing blank or corrupted EEPROM."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001ad5c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001ad5c"

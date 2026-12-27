@@ -1,0 +1,15 @@
+summary = "Set by FUN_0001ef24 -> FUN_00014388(0x18); 0x18."
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "0x18"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc1fc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00014388"

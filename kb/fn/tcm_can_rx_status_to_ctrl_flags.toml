@@ -1,0 +1,15 @@
+summary = """
+CAN RX unpacked status bytes -> internal control flags \
+(0x3FB423/27/2B/2F/BF)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00028138"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028138"

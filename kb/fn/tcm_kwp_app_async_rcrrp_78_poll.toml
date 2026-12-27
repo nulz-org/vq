@@ -1,0 +1,17 @@
+summary = """
+Async RCRRP sub-FSM state (table 0x014058): clears DAT_003fc1e8 if \
+DAT_003fc1d0 == 0; otherwise queries remaining P2_max via \
+kwp_transport_ops[2] (0x015608) and transmits NRC 0x78 (0x013704) when <= \
+0x5e88 (24,200 ticks = 12.1 ms at 2.0."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00013ae4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013ae4"

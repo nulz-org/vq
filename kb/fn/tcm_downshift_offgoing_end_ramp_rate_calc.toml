@@ -1,0 +1,17 @@
+summary = """
+Called by 0002b708 in downshift offgoing phase 0x30/subphase 0xb0: computes \
+per-tick ramp increments (003fb80a, 003fb80c) = ((003fb700 - 003fb704), \
+(003fb702 - 003fb706)) / (003fb80e - 003fb772 + 1) across remaining \
+end-phase ticks."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002b688"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002b688"

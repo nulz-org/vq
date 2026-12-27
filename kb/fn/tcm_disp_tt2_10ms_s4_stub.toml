@@ -1,0 +1,15 @@
+summary = """
+Empty 4-byte blr stub occupying ERCOSEK TT2 10 ms slot 4 (called by \
+tt2_10ms_ign_gated 0001cb3c between slice profilers 000199ac and 000199ec)."""
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004e650"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004e650"

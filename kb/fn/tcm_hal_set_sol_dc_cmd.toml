@@ -1,0 +1,13 @@
+summary = "Sets D/C target current 0x003FA1C0 (clamped <=0x3214)"
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_solenoid_pwm/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002052c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002052c"

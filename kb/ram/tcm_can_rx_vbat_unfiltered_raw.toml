@@ -1,0 +1,19 @@
+summary = """
+Unfiltered battery voltage byte decoded from 0x003fbbea[7:4] via \
+(nibble*5)+125 in 0x00028648/0x0002862c (range 125..200 -> 10.0..16.0 V); \
+IIR-filtered into 0x003fbaaf (battery_volt) by 0x0004c6ac."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+unit = "V"
+scale = "0.08 V/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbd2"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028640"

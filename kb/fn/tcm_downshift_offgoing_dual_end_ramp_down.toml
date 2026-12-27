@@ -1,0 +1,16 @@
+summary = """
+Called by 0004ab44 during downshift offgoing end phase 0x40: linearly ramps \
+both 003fb782 (step 003fb736) and 003fb784 (step 003fb738) toward 0 kPa, \
+snapping each to 0 once remaining pressure <= step + 200 (20.0 kPa)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004a824"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004a824"

@@ -1,0 +1,18 @@
+summary = """
+Previous 20 ms TCC FSM state saved by 00037380 and read by 00037164 and \
+00037240 to detect lock entry and slip exit edges."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "0..7"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbc3"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00037170"

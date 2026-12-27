@@ -1,0 +1,17 @@
+summary = "ASC sportiness level escalation/de-escalation hysteresis thresholds."
+note = "Region COBB0202, dtype u8[4], size 4 B. Stock: raw=[77, 51, 153, 217]."
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+count = 4
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005f1e4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005f1e4"
+value = "4d3399d9"

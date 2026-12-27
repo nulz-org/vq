@@ -1,0 +1,18 @@
+summary = """
+20 ms debounce counter incremented by 00044274 after leaving coast in G1..G3 \
+until reaching 003fbb30 (40 ticks = 800 ms) before clearing 003fb4c3.b0."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "20 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb31"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00044294"

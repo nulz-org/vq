@@ -1,0 +1,14 @@
+summary = "ATF Temp 1 (degC + 40) sent in 0x560 byte 0."
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbd90"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021518"

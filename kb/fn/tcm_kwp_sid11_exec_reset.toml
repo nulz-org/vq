@@ -1,0 +1,15 @@
+summary = """
+Post-TX reset executor: waits 4000 ticks (2 ms) if link active, then \
+triggers external QSPI watchdog reset 0x006F44."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000031b4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000031b4"

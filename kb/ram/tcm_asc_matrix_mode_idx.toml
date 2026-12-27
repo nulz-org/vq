@@ -1,0 +1,16 @@
+summary = """
+Active index into ASC shift matrix 0x06E614: 0xFF (Normal D), 0..8 for \
+003fc3d2 = {1,2,3,5,6,7,10,11,15}."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc0b4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002d5a4"

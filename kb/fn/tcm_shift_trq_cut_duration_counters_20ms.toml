@@ -1,0 +1,17 @@
+summary = """
+Called every 20 ms by 0x00029300; while a shift is active (0x003fbb02 != 0), \
+increments saturating u16 counter 0x003fb73e (20 ms/LSB) when CAN 0x177 \
+torque reduction 0x003fbbbc != 0 or 0x003fb740 when == 0 (clearing the \
+opposite."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002868c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002868c"

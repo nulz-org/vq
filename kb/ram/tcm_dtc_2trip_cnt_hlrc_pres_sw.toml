@@ -1,0 +1,18 @@
+summary = """
+Persisted BLK 0x0C 2-trip occurrence counter for HLR/C pressure switch \
+(checked lo nibble == 0 in 000323cc)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "nibble_cnt"
+scale = "hi=prev_trip, lo=curr_trip"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc021"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000323e4"

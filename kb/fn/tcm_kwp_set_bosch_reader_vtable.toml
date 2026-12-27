@@ -1,0 +1,16 @@
+summary = """
+Stores pointer to the 3-entry Bosch SID 0x1A / 0x21 0xF0 reader vtable at \
+0x00012334 (0x0001FA88, 0x0001FF60, 0x0002005C) into 0x003F9E6C. Called by \
+0x0001D5B0 (kwp_service_table_init)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001ef10"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001ef10"

@@ -1,0 +1,17 @@
+summary = "Maximum TCC full lock-up hydraulic pressure ceiling."
+note = "Region COBB0202, dtype u16, size 2 B. Stock: 1600.0 kPa (raw 16000)."
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 16
+count = 1
+storage = "uint16"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005372c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005372c"
+value = "3e80"

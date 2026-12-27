@@ -1,0 +1,16 @@
+summary = """
+Every 4 ticks (003fbbb1==4), updates peak |003fb7ce - 003fb994| in 003fbd82 \
+and compares against 003fbd88 = M+0x21be[shift*4] ([1000, 1000, 1000, 0] 0.1 \
+Nm)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003359c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003359c"

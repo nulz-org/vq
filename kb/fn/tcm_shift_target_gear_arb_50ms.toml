@@ -1,0 +1,15 @@
+summary = """
+Top-level 50 ms target-gear selection & arbitration orchestrator writing \
+003fbafe (NEXT GR POSI)"""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00043694"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00043694"

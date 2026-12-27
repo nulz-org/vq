@@ -1,0 +1,15 @@
+summary = """
+TT3 10 ms slot 2 (21 callees, identical to TT2 s2 except calls 0x00020C94(2) \
+for TT3->TT2)"""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004e8d4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004e8d4"

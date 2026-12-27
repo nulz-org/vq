@@ -1,0 +1,19 @@
+summary = """
+Previous/slew-reference offgoing #1 clutch output pressure snapshotted at \
+phase 0x20 entry (003fb780/003fb782 by 0003d3f4/0003c9d4/0003cc1c) and \
+slew-filtered in 00049d08/00049d98."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "kPa"
+scale = "0.1 kPa/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb866"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003c9d8"

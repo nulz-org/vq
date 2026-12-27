@@ -1,0 +1,21 @@
+summary = "ASC Stage 1 throttle pedal linearization lookup descriptor."
+note = """
+Region COBB0202, dtype struct_array, size 12 B. Stock: Linearizes CAN pedal \
+input for ASC sportiness & MLP inference."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+cols = 12
+rows = 1
+storage = "uint8"
+unit = "raw"
+scale = "descriptor {n, px, py}"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005ec78"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005ec78"
+value = "100000000005ec640005ec4e"

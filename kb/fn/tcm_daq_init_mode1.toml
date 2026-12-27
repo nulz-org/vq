@@ -1,0 +1,13 @@
+summary = "Triggers initial ETK/calibration DAQ raster 0 copy at end of Mode1_Init."
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00019b30"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00019b30"

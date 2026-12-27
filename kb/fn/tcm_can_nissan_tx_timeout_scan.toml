@@ -1,0 +1,15 @@
+summary = """
+Nissan TX timeout table scanner (0x04F10C, 5 Nissan x 200 ms + 2 Bosch x 20 \
+ms)"""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00021dc0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021dc0"

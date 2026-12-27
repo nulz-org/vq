@@ -1,0 +1,15 @@
+summary = """
+20 ms power-off (lift-foot) upshift evaluator (called by 00044494): sets \
+003fb3df.b3 via throttle hysteresis (003fbb33/34)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00043f48"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00043f48"

@@ -1,0 +1,15 @@
+summary = """
+Check QSCI1 FIFO status/error flags (0x30502A) and handle overrun/framing \
+recovery."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000c820"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000c820"

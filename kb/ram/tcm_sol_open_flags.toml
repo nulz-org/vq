@@ -1,0 +1,16 @@
+summary = """
+Linear solenoid open-circuit flags (low byte 003FB493: b2=TCC, b3=LineP, \
+b4=I/C, b5=Fr/B, b6=D/C, b7=H&LR/C)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb490"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002e934"

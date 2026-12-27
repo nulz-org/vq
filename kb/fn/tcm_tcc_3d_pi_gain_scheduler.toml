@@ -1,0 +1,15 @@
+summary = """
+Selects coarse/fine (Kp1=20,Ki1=70 / Kp2=16,Ki2=6) gains from 3D table \
+0x057cbe (**(M+0x2680)) vs ATF/load/Nt with deadband hysteresis."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00037b70"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00037b70"

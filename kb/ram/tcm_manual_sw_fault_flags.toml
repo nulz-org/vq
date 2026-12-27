@@ -1,0 +1,16 @@
+summary = """
+bit 7 = invalid 6-bit manual/paddle switch combination (0xFF from 0x05470f \
+-> P0826/P1815)"""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb453"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00030530"

@@ -1,0 +1,18 @@
+summary = """
+Simultaneous multi-clutch pressure-switch interlock pattern classification \
+written by 000323cc."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "0=ok, 1=0x9a, 2=0xc8, 3=0x52"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb6c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032510"

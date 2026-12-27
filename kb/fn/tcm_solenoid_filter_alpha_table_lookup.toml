@@ -1,0 +1,17 @@
+summary = """
+Looks up the Q8 IIR smoothing coefficient alpha (u8) from 4x4 phase-by-role \
+pointer tables 0x054530 (normal) or 0x054570 (alt/AWD selected via variant \
+flag 0x054e68.bit0, awd_1a5_mode_flag.bit1, and \
+shift_control_aux_flags.bit2)."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000294c4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000294c4"

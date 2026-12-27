@@ -1,0 +1,18 @@
+summary = """
+K-Line transport-layer poll state machine variable: 0 = uninitialized (set \
+by 0x0154f0/0x0155dc/0x015b98), 1 = scanning init protocol table (0x015970), \
+2 = connected/Fast-Init active; checked == 1 or 3 by 0x015c64."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 32
+signed = false
+scale = "enum (0=uninit, 1=wait_init, 2=connected)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc348"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000154fc"

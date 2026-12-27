@@ -1,0 +1,16 @@
+summary = """
+Uncalled GS19 HAL power-stage diagnostic getter decoding Bosch valve-body \
+SPI ASIC RX byte 0x003fa0da[3:2] via 4-entry fault LUT 0x000123fc combined \
+with (~0x003fa0de & 8) << 1 | 0x1e00."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00020940"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020940"

@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line KWP2000/DDL2 negative-response helper (inlined across \
+SID handlers) writing NRC param_2 to *param_1[0], response length 1 to \
+*(u16*)(param_1+8), and negative-response status 2 to *(u8*)(param_1+10)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00024fa0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00024fa0"

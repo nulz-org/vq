@@ -1,0 +1,16 @@
+summary = """
+Called by 00031588 (50 ms): clears nvm_checksum_error_flags (003fbf50 = 0) \
+whenever any stored DTC bit across the 5 active DTC words \
+(003fbf64/68/6c/fc030/fc034, low byte) is nonzero."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00030e4c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00030e4c"

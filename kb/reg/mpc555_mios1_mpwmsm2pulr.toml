@@ -1,0 +1,17 @@
+title = "MPC555 MIOS1 MPWMSM2PULR"
+summary = """
+D/C Solenoid (Direct Clutch) 800 Hz PWM (PERR=10000, SCR=0x44FE, PULR <- \
+0x003fa1c0)"""
+level = "code"
+home = "jk04c"
+block = "tcm_solenoid_pwm/block"
+width = 16
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00306012"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00018794"

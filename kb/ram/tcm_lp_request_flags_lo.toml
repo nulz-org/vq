@@ -1,0 +1,17 @@
+summary = """
+Line pressure priority flags: bit0=fault, bit1=cold/ATF fault, bit3=garage \
+init, bit4=garage ramp, bit5=manual boost, bit6=shift floor."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb443"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003d808"

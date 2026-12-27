@@ -1,0 +1,16 @@
+summary = """
+Upshift offgoing phase 0x10 subphase selector (called by 00042c60): writes \
+003fbb13 = 0x12 when extreme-cold ATF shift flag 003fb3db.b4 is set (<= -20 \
+degC), else 0x10."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00042830"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00042830"

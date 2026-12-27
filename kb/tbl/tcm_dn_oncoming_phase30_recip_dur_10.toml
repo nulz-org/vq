@@ -1,0 +1,25 @@
+summary = """
+Per-downshift Q16 reciprocal ramp duration for oncoming clutch phase 0x30 \
+loaded by 0003d0d0 (4368=15 ticks/300 ms for 2->1, 13108=5 ticks/100 ms for \
+4->2/4->3/5->2/5->3/5->4, 65535=1 tick/20 ms)."""
+note = """
+Region COBB0202, dtype u16_array, size 20 B. Stock: 2->1=4368 (~15.0 ticks), \
+3->1=65535 (~1.0 ticks), 3->2=65535 (~1.0 ticks), 4->1=65535 (~1.0 ticks), \
+4->2=13108 (~5.0 ticks), 4->3=13108 (~5.."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 10
+rows = 1
+storage = "uint16"
+unit = "Q16 (1/ticks)"
+scale = "1/65536 (10 downshifts pat 4..13)"
+
+[[symbol]]
+layout = "jk04c"
+address = "00056a9c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056a9c"
+value = "1110ffffffffffff33343334ffff3334"

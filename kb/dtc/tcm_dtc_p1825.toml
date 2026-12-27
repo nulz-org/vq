@@ -1,0 +1,25 @@
+title = "TCM OD CONT SW/CIRC (P1825)"
+summary = """
+TCM P1825 (OD CONT SW/CIRC): status=cal_disabled, 1-trip (if enabled). Gate: \
+DISABLED in stock ROM by 0x05383A = 0x00 (bit 0 == 0 skips entire check in \
+PPC at 0x030754!)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P1825"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051ddc"
+index = 32
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051ddc"
+value = "1825"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d7c"
+value = "0004f3e0"

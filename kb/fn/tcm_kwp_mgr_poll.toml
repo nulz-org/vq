@@ -1,0 +1,15 @@
+summary = """
+Top-level KWP2000 protocol manager called from bootloader main loop \
+0x009EC4."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00005244"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00005244"

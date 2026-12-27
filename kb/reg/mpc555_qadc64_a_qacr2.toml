@@ -1,0 +1,17 @@
+title = "MPC555 QADC64_A QADC64_A_QACR2"
+summary = """
+QADC64 Control Register 2 (A=0x1306 ETRIG2 falling continuous BQ2=6; \
+B=0x0009 disabled BQ2=9)"""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 16
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "0030480e"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001d21c"

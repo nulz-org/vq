@@ -1,0 +1,15 @@
+summary = """
+Transmit buffered deferred response (DAT_003F9891..) left across a \
+session/reset transition."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004aa4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004aa4"

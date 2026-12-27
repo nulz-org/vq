@@ -1,0 +1,15 @@
+summary = """
+OS lifecycle state (0=boot, 1=shutdown, 2=running, bit 12=ErrorHook active)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9844"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000e8c"

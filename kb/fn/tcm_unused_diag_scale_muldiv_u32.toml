@@ -1,0 +1,16 @@
+summary = """
+Truly uncalled dead library helper (zero ROM branches or pointer references) \
+executing mullw + unsigned divwu ((param_1 * param_2[0]) / param_2[1]). \
+Unsigned rational-scale counterpart of op 5 inlined inside 0004d818."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004d5d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004d5d8"

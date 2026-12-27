@@ -1,0 +1,17 @@
+summary = """
+Called by 0002b708 in downshift offgoing subphases 0x12/0x21/0x31: loads \
+pattern-indexed standby/hold torques into 003fb704 and 003fb706 from Master \
+Hub u16[14][4] table M+0x1b7c using ROM clutch-slot maps 0x054874 and \
+0x054882 (zeroing."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002ac90"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002ac90"

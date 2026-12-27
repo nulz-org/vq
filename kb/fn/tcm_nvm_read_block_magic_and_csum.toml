@@ -1,0 +1,17 @@
+summary = """
+Reads stored u16 valid marker (*param_3) and u8 XOR checksum (*param_2) for \
+NVRAM block param_1 from metadata table 0x051170[ROM[0x05136d + param_1]] \
+via 0x0004cd0c(..., dir=2). Called by 0x000241f8 \
+(nissan_nvm_boot_validator)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000240e8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000240e8"

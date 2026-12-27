@@ -1,0 +1,15 @@
+summary = """
+Reset failed-key attempt counter DAT_003F98CB=0 and clear lockout timer via \
+0x0035C4(0)."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00003264"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00003264"

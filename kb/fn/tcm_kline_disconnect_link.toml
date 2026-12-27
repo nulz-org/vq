@@ -1,0 +1,14 @@
+summary = """
+Reset K-Line link state (DAT_003F9AD0=0) and clear active init/mode flags."""
+level = "code"
+home = "jk04c"
+role = "finisher"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000998"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000998"

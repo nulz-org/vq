@@ -1,0 +1,13 @@
+summary = "Bosch legacy RX timeout table scanner (0x04EEDC)"
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00021c30"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021c30"

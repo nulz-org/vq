@@ -1,0 +1,16 @@
+summary = """
+SRAM-executed parallel multi-block 64B programmer (0x003FBE38; \
+r2=0x0040476C): blank-checks and programs same page offset across multiple \
+32 KiB blocks."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000d6cc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000d6cc"

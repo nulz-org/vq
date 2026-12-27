@@ -1,0 +1,13 @@
+summary = "8-bit rotate-left/rotate-right helper for SID 0x27 key computation."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000269a8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000269a8"

@@ -1,0 +1,18 @@
+summary = """
+Base hold torque for downshift offgoing clutch #2 loaded into 003fb706 by \
+0002ad28 when vehicle_speed >= M+0x1e86[gear]."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "Nm"
+scale = "0.1 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb750"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002ad68"

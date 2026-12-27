@@ -1,0 +1,16 @@
+summary = """
+Packed TouCAN A ESTAT/IFLAG status bits (0x80=BOFF, 0x40=EPASS, 0x20=WARN, \
+0x10=SILENT, 0x0F=bus errs)"""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f98c8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00003294"

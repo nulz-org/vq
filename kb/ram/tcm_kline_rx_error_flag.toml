@@ -1,0 +1,18 @@
+summary = """
+K-Line RX error/abort flag checked == 0 by 0x013b80 before reading \
+*DAT_003fc200 (mirrors bootloader DAT_003f9847; remains 0 in application \
+build)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "bool (0/1)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc207"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013b80"

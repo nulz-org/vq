@@ -1,0 +1,18 @@
+summary = """
+ATF TEMP 1; Snapshot packed from 0x003FBAAE via max(0, core - 15) in \
+FUN_000257bc; raw - 40 degC."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+unit = "degC"
+scale = "raw - 40 degC"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa6a7"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002587c"

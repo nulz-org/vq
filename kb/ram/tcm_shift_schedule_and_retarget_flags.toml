@@ -1,0 +1,17 @@
+summary = """
+Shift flags: bit 0 = cold-ATF shift schedule latch (00039658), bit 1 = \
+mid-shift same-direction pattern retarget flag (000426e4)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb41b"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000399d8"

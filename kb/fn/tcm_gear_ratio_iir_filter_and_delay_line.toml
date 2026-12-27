@@ -1,0 +1,16 @@
+summary = """
+10 ms recursive IIR filter smoothing raw gear ratio 003fb5ba (Q10) into \
+003fb5bc with divisor ROM[0x053591]=2 (50/50 weight, clamped 0..65535) and \
+shifting a 5-sample 10 ms history delay line across 003fb5bc..003fb5c4."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_speed_sensors/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00041158"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00041158"

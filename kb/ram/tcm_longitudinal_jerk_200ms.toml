@@ -1,0 +1,18 @@
+summary = """
+Current 200 ms longitudinal acceleration delta (003fb5f4 - 003fb608) \
+computed every 4th 50 ms tick in 000299d0."""
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+width = 16
+signed = true
+unit = "raw/200ms"
+scale = "s16 saturated"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb60a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000299ec"

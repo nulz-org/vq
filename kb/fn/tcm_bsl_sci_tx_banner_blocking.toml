@@ -1,0 +1,15 @@
+summary = """
+Set SCI1 to SC1BR=0x68 (9615 bps), TX-enable, and transmit 9-byte BSL \
+startup status frame from DAT_003FDCA6."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00007408"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00007408"

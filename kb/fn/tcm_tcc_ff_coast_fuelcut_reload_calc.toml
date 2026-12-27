@@ -1,0 +1,17 @@
+summary = """
+On rising edge of ECM decel fuel cut (003fb42b.bit5==1 while prev \
+003fb4f1.bit1==0) with reload armed (003fb4f1.bit2==1), looks up coast \
+feed-forward pressure vs turbine RPM 003fb5b2 via 0004dd00 from **(M+0x2678) \
+(0x057a16."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000376e8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000376e8"

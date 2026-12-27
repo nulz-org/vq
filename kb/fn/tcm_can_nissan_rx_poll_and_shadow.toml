@@ -1,0 +1,13 @@
+summary = "Nissan 12-frame RX poll + 5-group timeout/failsafe shadow replacement."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00022c60"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00022c60"

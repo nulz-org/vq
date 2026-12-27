@@ -1,0 +1,17 @@
+title = "TCM analog temperature and switch inputs"
+direction = "input"
+block = "tcm_hw_io_qspi/block"
+peripheral = "MPC555 QADC64 A/B converters"
+summary = """
+Samples dual ATF thermistors, PCB thermal sensor (bootloader 80.1 C / 140.3 \
+C flash cutoffs on QADC64-B AN50), battery/KL15/VSOL voltages, inhibitor \
+range switches, and hydraulic ATF pressure switches."""
+registers = ["mpc555_qadc64_b_qacr0/reg", "mpc555_qadc64_b_qacr1/reg"]
+functions = ["tcm_app_hal_ingest_10ms/fn"]
+specs = [
+    "defs/analysis/tcm/JK04C.architecture.md",
+    "defs/analysis/tcm/JK04C.flashing.md",
+]
+home = "jk04c"
+layouts = ["jk04c"]
+order = 106

@@ -1,0 +1,47 @@
+title = "TCM torque converter clutch lock-up control"
+summary = """
+Closes the 8-state Flex/Full TCC slip PI loop from measured converter slip \
+RPM through internal pressure command clamping, EEPROM pressure trimming, \
+and P-to-I conversion to final TCC solenoid current."""
+quantity = "TCC solenoid current"
+output = "tcm_tcc_solenoid/ram"
+specs = ["defs/analysis/tcm/JK04C.calibrations.md"]
+home = "jk04c"
+layouts = ["jk04c"]
+order = 204
+
+[[step]]
+from = "tcm_tc_slip_rpm/ram"
+to = "tcm_tcc_internal_pressure_cmd/ram"
+effect = "integrates"
+sign = "positive"
+via = [
+    "tcm_tcc_target_slip_and_error_calc/fn",
+    "tcm_tcc_slip_pi_controller/fn",
+    "tcm_tcc_pressure_command_clamper/fn",
+]
+
+[[step]]
+from = "tcm_tcc_internal_pressure_cmd/ram"
+to = "tcm_trgt_pres_tcc/ram"
+effect = "scales"
+sign = "positive"
+via = ["tcm_tcc_hydraulic_executor/fn"]
+
+[[step]]
+from = "tcm_trgt_pres_tcc/ram"
+to = "tcm_tcc_eeprom_trimmed_pres/ram"
+effect = "adds"
+sign = "positive"
+via = ["tcm_solenoid_pressure_trim_and_active_test/fn"]
+
+[[step]]
+from = "tcm_tcc_eeprom_trimmed_pres/ram"
+to = "tcm_tcc_solenoid/ram"
+effect = "drives"
+sign = "positive"
+via = [
+    "tcm_all_solenoids_p_to_i_dispatcher/fn",
+    "tcm_solenoid_current_smoothing_filter/fn",
+    "tcm_app_solenoid_output_10ms/fn",
+]

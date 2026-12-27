@@ -1,0 +1,15 @@
+summary = """
+CAN Bus-Off / Silent status check (returns DAT_003F98C2 != 0; TouCAN A \
+only)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00020b14"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020b14"

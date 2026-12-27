@@ -1,0 +1,19 @@
+summary = """
+Diagnostic/calibration trace capture enable flag checked by 0004d224, \
+0004d600, and 0004d818; cleared to 0 every 10 ms by app_kwp_dm_pack_10ms \
+(000257bc) unless forced to 1 via ETK/bench write."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+unit = "bool"
+scale = "1=capture enabled"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb0ac"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000257d4"

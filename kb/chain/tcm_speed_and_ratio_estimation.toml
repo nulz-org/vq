@@ -1,0 +1,66 @@
+title = "TCM speed, TC slip, and gear ratio estimation"
+summary = """
+Converts CAN 0x180 engine speed and TPU3 shaft speed measurements into \
+filtered engine RPM, signed torque-converter slip speed, and filtered Q10 \
+transmission gear ratio (Nt / No)."""
+quantity = "Transmission gear ratio and torque converter slip"
+output = "tcm_gear_ratio/ram"
+specs = [
+    "defs/analysis/tcm/JK04C.architecture.md",
+    "defs/analysis/tcm/JK04C.calibrations.md",
+]
+home = "jk04c"
+layouts = ["jk04c"]
+order = 201
+
+[[step]]
+from = "tcm_can_rpm_div25/ram"
+to = "tcm_engine_speed/ram"
+effect = "scales"
+sign = "positive"
+via = ["tcm_can_rx_signal_unpack_dispatcher/fn"]
+note = "003fb5a2 = uint16((uint32(003fa4b0) * 25) >> 3)"
+
+[[step]]
+from = "tcm_engine_speed/ram"
+to = "tcm_engine_rpm_filtered/ram"
+effect = "filters"
+sign = "positive"
+via = ["tcm_engine_rpm_iir_filter_and_history_shift/fn"]
+
+[[step]]
+from = "tcm_engine_rpm_filtered/ram"
+to = "tcm_tc_slip_rpm/ram"
+effect = "subtracts"
+sign = "positive"
+via = ["tcm_tc_slip_rpm_calc_10ms/fn"]
+note = "003fb5b4 = int16(uint16(003fb5a4) - uint16(003fb5b2))"
+
+[[step]]
+from = "tcm_input_speed/ram"
+to = "tcm_tc_slip_rpm/ram"
+effect = "subtracts"
+sign = "negative"
+via = ["tcm_tc_slip_rpm_calc_10ms/fn"]
+note = "003fb5b4 = int16(uint16(003fb5a4) - uint16(003fb5b2))"
+
+[[step]]
+from = "tcm_input_speed/ram"
+to = "tcm_gear_ratio_raw_q10/ram"
+effect = "scales"
+sign = "positive"
+via = ["tcm_substitute_nominal_gear_ratio/fn"]
+
+[[step]]
+from = "tcm_output_rev/ram"
+to = "tcm_gear_ratio_raw_q10/ram"
+effect = "scales"
+sign = "negative"
+via = ["tcm_substitute_nominal_gear_ratio/fn"]
+
+[[step]]
+from = "tcm_gear_ratio_raw_q10/ram"
+to = "tcm_gear_ratio/ram"
+effect = "filters"
+sign = "positive"
+via = ["tcm_gear_ratio_iir_filter_and_delay_line/fn"]

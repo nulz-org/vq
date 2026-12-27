@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line copy (inlined twice inside 00029300) that loads the \
+shift-pattern end-phase ramp duration (ticks) from Master Hub u16[14] table \
+M+0x1d94[shift_pattern] into 003fb80e."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00029044"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029044"

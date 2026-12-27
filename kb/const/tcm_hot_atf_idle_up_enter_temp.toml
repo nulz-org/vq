@@ -1,0 +1,19 @@
+summary = """
+ATF1 threshold (155 = +100 degC) above which stationary Drive asserts ECM \
+cooling idle-up request on CAN 0x177 B1[2] in 0002cb44."""
+note = "Region COBB0202, dtype u8, size 1 B. Stock: 100 degC."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+width = 8
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "00057122"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00057122"
+value = "9b"

@@ -1,0 +1,23 @@
+summary = """
+Unreferenced orphaned base line-pressure Q4 u16 curve (0..1000 Nm -> \
+370..3270 kPa)."""
+note = """
+Region COBB0202, dtype q4_u16_curve, size 74 B. Stock: 0..1000 Nm -> \
+370.0..3270.0 kPa (12 pts, unreferenced)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 74
+rows = 1
+storage = "uint8"
+unit = "kPa"
+scale = "x: 0.1 Nm/LSB; y: 0.1 kPa/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "00058530"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00058530"
+value = "00000e74002001f4125c002303e816a8"

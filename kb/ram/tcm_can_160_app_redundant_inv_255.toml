@@ -1,0 +1,16 @@
+summary = """
+0x160 inverted redundant APP (~0..255), cross-checked vs 0x3FBBD3 in \
+0002e5b0."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbe7"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020ea0"

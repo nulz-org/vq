@@ -1,0 +1,15 @@
+summary = """
+SID 0x11 subfn 0x01 helper (0x00F62C): returns struct pointing to post-TX \
+reset executor 0x0031B4."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00003190"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00003190"

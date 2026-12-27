@@ -1,0 +1,15 @@
+summary = """
+100 Hz coordinator calling all 13 line pressure subfunctions \
+(0003d79c..0003ef50)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003f020"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003f020"

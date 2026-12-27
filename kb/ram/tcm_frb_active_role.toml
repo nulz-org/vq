@@ -1,0 +1,15 @@
+summary = "Active FR/B hydraulic role code fed to 00046294."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "role_code"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb0d"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029980"

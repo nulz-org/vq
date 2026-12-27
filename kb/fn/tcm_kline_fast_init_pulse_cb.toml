@@ -1,0 +1,14 @@
+summary = """
+Records TBLr timestamp when valid 24..26 ms Fast Init low pulse completes."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000166bc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000166bc"

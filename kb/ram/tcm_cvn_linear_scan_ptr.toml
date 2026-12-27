@@ -1,0 +1,18 @@
+summary = """
+Current linear flash read pointer for background CVN computation \
+(initialized from ROM[0x0545F0] = 0 by 0003bed0, advanced 2 bytes/iter in \
+0003bf6c)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 32
+signed = false
+unit = "addr"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbe40"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003bef4"

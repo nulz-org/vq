@@ -1,0 +1,19 @@
+summary = """
+L1 pointer array [4] for Auto & AWD (aliased) inertia FF slope scale Q10 \
+(M+0x2540/24C0)."""
+note = "Region DAC14933, dtype ptr[4], size 16 B. Stock: 4 ROM pointers."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 4
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "000661ac"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000661ac"
+value = "00065ae000065b1000065b3800065b70"

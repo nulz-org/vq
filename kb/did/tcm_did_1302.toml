@@ -1,0 +1,25 @@
+title = "TCM SID 0x22 DID 0x1302 (ATF PRES SW 6)"
+summary = """
+TCM SID 0x22 DID 0x1302 (ATF PRES SW 6, ATF PRES SW 5, ATF PRES SW 3, ATF \
+PRES SW 2, 1B_bitfield_plus_mask, 2 B). Snapshot RAM 0x003FA77E, core RAM \
+0x003FBA86. Formula: {\"bit5 (0x20 / b2)\": \"ATF PRES SW 6 (DAT_003fba86 \
+bit 7)\", \"bit4 (0x10 / b3)\": \"ATF PRES SW 5 (DAT_003fba86 bit 6)\", \
+\"bit3 (0x08 / b4)\": \"ATF PRES SW 4 (DAT_003fba86 bit 5)\", \"bit2 (0x04 / \
+b5)\": \"ATF PRES SW 3 (DAT_003fba86 bit 4)\", \"bit1 (0x02 / b6)\": \"ATF \
+PRES SW 2 (DAT_003fba86 bit 3)\", \"bit0 (0x01 / b7)\": \"ATF PRES SW 1 \
+(DAT_003fba86 bit 1)\"}. Note: MATCH (note EV 107/512 omit SW 4 from live \
+list though mask=0x3F; FF 0x1501 lists all 6)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1302
+width = 2
+
+[[symbol]]
+layout = "jk04c"
+address = "00052aec"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052aec"
+value = "003fb4700102000104000000"

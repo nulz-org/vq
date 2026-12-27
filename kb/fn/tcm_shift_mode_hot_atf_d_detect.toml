@@ -1,0 +1,15 @@
+summary = """
+Hot ATF D-mode detector (+0x64=180 -> >125 C enter, +0x63=175 -> <=120 C \
+exit -> Mode 3)"""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000402ac"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000402ac"

@@ -1,0 +1,16 @@
+summary = """
+Unsigned 16-bit saturating addition returning (u16)min((u32)param_1 + \
+(u32)param_2, 0xFFFF); actively called 14 times by the task-slice profiler \
+end/pause helpers (000197ac..00019af4)."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001af78"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001af78"

@@ -1,0 +1,21 @@
+summary = "P0731..P0735 incorrect-gear-ratio DTC Q10 ratio verification windows."
+note = """
+Region COBB0202, dtype u16[40], size 80 B. Stock: Q10 min/max gear-ratio \
+tolerance windows for 1st..5th gears."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+cols = 40
+rows = 1
+storage = "uint16"
+unit = "ratio"
+scale = "raw / 1024"
+
+[[symbol]]
+layout = "jk04c"
+address = "00053988"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00053988"
+value = "102309e2066c043303860e9908f105cf"

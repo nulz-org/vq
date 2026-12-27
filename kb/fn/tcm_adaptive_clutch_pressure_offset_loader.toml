@@ -1,0 +1,15 @@
+summary = """
+Loads per-shift learned adaptive pressure offset from EEPROM/RAM for modes \
+4, 8, 16, 32, 64 and Anti-Squat (shift=0xFE, mode=4)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00033b54"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033b54"

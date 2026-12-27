@@ -1,0 +1,15 @@
+summary = """
+Wait for NRC 0x21 TX completion before checking incoming preemptive \
+requests."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004e24"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004e24"

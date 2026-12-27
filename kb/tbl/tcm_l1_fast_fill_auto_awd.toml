@@ -1,0 +1,21 @@
+summary = """
+L1 pointer array [14] for Auto & AWD (aliased) oncoming fast-fill pulses \
+(M+0x263C/265C)."""
+note = """
+Region DAC14933, dtype ptr[14], size 56 B. Stock: 14 pointers into fast-fill \
+leaves (7 ticks = 140 ms warm)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 14
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "00066a6c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00066a6c"
+value = "000614040006141c000614340006144c"

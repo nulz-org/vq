@@ -1,0 +1,14 @@
+summary = """
+Wait for response TX completion, then transition KWP FSM back to 0x004F00."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004f68"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004f68"

@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler copy (0 callers; inlined verbatim at entry of \
+00040ca0). Decrements Auto-Power mode hold countdown timer 003fbad9 by 1 per \
+50 ms cycle while non-zero."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00040928"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00040928"

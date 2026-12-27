@@ -1,0 +1,16 @@
+summary = """
+RAM/DPTRAM self-test code (0x40=OK, 0xA0=DPTRAM fail, 0x02=SRAM fail) + 4B \
+failing address."""
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fddcc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00007f7c"

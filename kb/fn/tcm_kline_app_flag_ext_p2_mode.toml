@@ -1,0 +1,17 @@
+summary = """
+Stores extended P2*_max toggle DAT_003fc304 = param_1 (1 = switch active \
+P2_max to P3_max for NRC 0x78 RCRRP, 0 = restore normal P2_max) and sets \
+deferred-update bit 0x10 in DAT_003fc2f8; called by kline_tx_frame \
+(0x015f6c)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00015778"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015778"

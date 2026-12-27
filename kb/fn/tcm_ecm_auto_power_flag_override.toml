@@ -1,0 +1,17 @@
+summary = """
+When variant feature byte 0x054e24 bit 5 is set (active in Variant 1: 0x35), \
+mirrors ECM CAN 0x160/0x180 sport/kickdown bit 003fb423.b2 into 003fb3d3.b1 \
+and asserts Auto-Power mode request 003fb3b7.b5 while clearing indicator \
+latch."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00040b2c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00040b2c"

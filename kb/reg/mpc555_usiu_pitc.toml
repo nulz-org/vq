@@ -1,0 +1,17 @@
+title = "MPC555 USIU PITC"
+summary = """
+Periodic Interrupt Timer Count Register (written 0 by ERCOSEK StartOS \
+0x0128d8; PIT unused)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "002fc244"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00012910"

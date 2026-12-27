@@ -1,0 +1,19 @@
+summary = """
+Total |003fb988 - 003fb9b4| shift-start-to-inertia torque change computed by \
+000336cc and checked against M+0x21c0 (fill-time) and M+0x21b0 (inertia, in \
+00033c94)."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 16
+signed = true
+unit = "Nm"
+scale = "0.1 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbd84"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033718"

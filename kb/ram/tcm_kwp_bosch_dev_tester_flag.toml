@@ -1,0 +1,17 @@
+summary = """
+Set in FUN_00016bf4; shifted by +5 into dispatcher state_mask; 1 if tester \
+SRC == 0xDD else 0."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "1 if tester SRC == 0xDD else 0"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc20a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000140ac"

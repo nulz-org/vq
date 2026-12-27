@@ -1,0 +1,15 @@
+summary = """
+Abort/reset all non-active transport drivers once an active channel locks \
+in."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000394"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000394"

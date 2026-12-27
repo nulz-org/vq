@@ -1,0 +1,18 @@
+summary = """
+LCB OBD-II monitor (P1774) readiness dwell counter in 0003ac94 (reaches 0xAA \
+= 170 ticks = 8.5 s to mark 003fbbf2 = 2 passed)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "50 ms/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbc0c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003adc8"

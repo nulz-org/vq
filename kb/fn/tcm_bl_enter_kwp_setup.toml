@@ -1,0 +1,13 @@
+summary = "Set bus mode 0, bind service table 0x00F7C0, call 0x009D50."
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00009dcc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00009dcc"

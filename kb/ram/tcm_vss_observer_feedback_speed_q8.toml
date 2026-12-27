@@ -1,0 +1,18 @@
+summary = """
+Delayed feedback speed (003fb640 >> 8) subtracted from raw Q8 speed 003fb5ec \
+in 000328bc observer error loop."""
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+width = 16
+signed = true
+unit = "km/h"
+scale = "1/256 km/h/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb5e2"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000328fc"

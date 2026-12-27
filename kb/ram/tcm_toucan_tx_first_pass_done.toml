@@ -1,0 +1,14 @@
+summary = "Skips first 00019288 TX flush after reset."
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa088"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00019298"

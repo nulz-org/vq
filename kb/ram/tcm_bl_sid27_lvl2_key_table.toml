@@ -1,0 +1,18 @@
+summary = """
+Copied from ROM 0x00A57C..0x00A5CB by 0x006DB4: idx_bits[4], cnt_bits[7], 16 \
+x u32 LFSR polynomials for SID 0x27 0x01/0x02."""
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9ce8"
+
+[[symbol.evidence]]
+kind = "spec"
+note = """
+Indirect struct/array member at 0x003F9CE8 in Bosch GS19 MPC555 SRAM; see \
+defs/analysis/tcm/JK04C.architecture.md."""

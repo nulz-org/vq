@@ -1,0 +1,15 @@
+summary = "Active LC/B on/off role code."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "role_code"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb0f"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032e1c"

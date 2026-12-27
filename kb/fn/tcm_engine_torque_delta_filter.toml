@@ -1,0 +1,13 @@
+summary = "Computes engine torque rate/delta term from 003fb5d0."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002dd2c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002dd2c"

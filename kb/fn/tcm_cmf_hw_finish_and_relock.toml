@@ -1,0 +1,15 @@
+summary = """
+Clear EHV, wait for HVS=0 (max 100 loops, else 0x92), clear SES (0xDBE0), \
+and re-lock all CMFMCR[LOCK] bits (|=0xFF) on CMF-A/B."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000eafc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000eafc"

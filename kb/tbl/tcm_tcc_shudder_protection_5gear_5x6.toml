@@ -1,0 +1,27 @@
+summary = """
+5-gear TCC shudder protection table in 00036cbc: active ONLY in 3rd gear \
+(thr=1, p1=5, inhibit=1500 ticks = 30.0 s); gears 1/2/4/5 disabled via \
+thr=127 / p1=255 / inh=300 s."""
+note = """
+Region COBB0202, dtype struct_array, size 30 B. Stock: 1st=(thr=127, p1=255, \
+inh=300.0s, maxcnt=65535), 2nd=(thr=127, p1=255, inh=300.0s, maxcnt=65535), \
+3rd=(thr=1, p1=5, inh=30.0s, maxcnt=65535)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 30
+rows = 1
+storage = "uint8"
+unit = "s8, u8, ticks, count"
+scale = """
+struct{s8 metric_thr, u8 max_vss_or_cnt, u16 inhibit_ticks_20ms, u16 \
+eeprom_max_cnt}[5 gears]"""
+
+[[symbol]]
+layout = "jk04c"
+address = "00056e22"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056e22"
+value = "7fff3a98ffff7fff3a98ffff010505dc"

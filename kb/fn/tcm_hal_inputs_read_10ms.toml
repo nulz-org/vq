@@ -1,0 +1,16 @@
+summary = """
+10 ms master hardware input acquisition: reads all 16 QADC64 A/B channels, 6 \
+TPU3_A solenoid PWM feedbacks, 3 TPU3 speed sensors, K-Line RXD1 pin, and \
+3x-debounces 6 SPI ASIC switch bits."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00017c00"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017c00"

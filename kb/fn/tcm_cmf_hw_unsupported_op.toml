@@ -1,0 +1,13 @@
+summary = "Unused CMF driver stub returning 0x93 (unsupported operation)."
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000e3c4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000e3c4"

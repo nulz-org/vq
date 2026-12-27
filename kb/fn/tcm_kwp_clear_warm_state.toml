@@ -1,0 +1,14 @@
+summary = """
+Clear saved warm-resume session and security level bytes DAT_003F9879/7A."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00005764"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00005764"

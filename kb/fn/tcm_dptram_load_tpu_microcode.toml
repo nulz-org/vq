@@ -1,0 +1,15 @@
+summary = """
+Copies 2,048 bytes of custom Bosch TPU3 microcode from ROM \
+0x000115D0..0x00011DCF into DPTRAM 0x00302000..0x003027FF."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001dbe8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001dbe8"

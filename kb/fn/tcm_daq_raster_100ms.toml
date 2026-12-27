@@ -1,0 +1,13 @@
+summary = "100 ms ETK DAQ copy (list 2 -> external CS1 0x005800DC)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00019bc0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00019bc0"

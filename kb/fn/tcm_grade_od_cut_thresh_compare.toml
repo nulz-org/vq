@@ -1,0 +1,13 @@
+summary = "Legacy grade OD-cut threshold comparator writing 003fb3cb."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00031ba4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00031ba4"

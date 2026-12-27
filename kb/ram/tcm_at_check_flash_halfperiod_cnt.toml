@@ -1,0 +1,18 @@
+summary = """
+250 ms half-period toggle counter for the 2 Hz previous-DTC startup flash in \
+00029fb4."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "50 ms/tick (0..5 = 250 ms)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbdc9"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002a110"

@@ -1,0 +1,16 @@
+summary = """
+Forces normal upshift completion (0xFF) if phases are in 0x40/0xFF with \
+next_gear < prot_curve_gear, then executes master shift epilogue whenever \
+both offgoing (003fbaf8) and oncoming (003fbaf9) phases equal 0xFF."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00048c38"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00048c38"

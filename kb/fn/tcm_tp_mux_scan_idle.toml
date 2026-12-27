@@ -1,0 +1,15 @@
+summary = """
+Poll registered transport drivers while idle until one reports \
+active/connected session."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000228"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000228"

@@ -1,0 +1,15 @@
+summary = """
+Linear programming write dispatcher (dataFormat 0x00): splits writes across \
+CMF memory ranges and calls 0x005DF4."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00005f50"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00005f50"

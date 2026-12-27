@@ -1,0 +1,13 @@
+summary = "10 ms app slice 4 profiler end (-> 0x003FA274)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000199ec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000199ec"

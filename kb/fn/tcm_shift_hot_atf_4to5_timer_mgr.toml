@@ -1,0 +1,13 @@
+summary = "Hot-ATF 30s post-downshift 4->5 timer manager (003fbae4)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00038da8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00038da8"

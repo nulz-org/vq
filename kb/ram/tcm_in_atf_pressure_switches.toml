@@ -1,0 +1,17 @@
+summary = """
+ATF PRES SW 1..6; ATF pressure switch inputs; bits 7,6,5,4,3,1 = ATF PRES SW \
+6,5,4,3,2,1."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+scale = "bits 7,6,5,4,3,1 = ATF PRES SW 6,5,4,3,2,1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fba86"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025b4c"

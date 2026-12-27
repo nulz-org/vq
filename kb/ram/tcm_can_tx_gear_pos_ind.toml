@@ -1,0 +1,17 @@
+summary = """
+P/R/N/D/4/3/2/1 POSI IND; Copied from DAT_003fba8f by FUN_00027848; \
+bit7=1ST, bit6=2ND, bit5=3RD, bit4=4TH, bit3=D, bit2=N, bit1=R, bit0=P."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+scale = "bit7=1ST, bit6=2ND, bit5=3RD, bit4=4TH, bit3=D, bit2=N, bit1=R, bit0=P"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbdf"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021488"

@@ -1,0 +1,15 @@
+summary = """
+10 ms SBC Q&A Watchdog handler: initializes window (slot 7) then answers \
+4-bit challenge from 16-entry LUT @0x00011118 (slot 6)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00017a5c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017a5c"

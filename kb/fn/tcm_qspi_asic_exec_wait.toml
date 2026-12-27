@@ -1,0 +1,15 @@
+summary = """
+Set QSPI SPE bit (0x8000 in 0x30501A) and poll SPIF completion flag (bit 7 \
+of 0x30501F, max 20,000 loops)."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00006eb8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006eb8"

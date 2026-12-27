@@ -1,0 +1,14 @@
+summary = "Bit 7 = latched U1000 DTC 0xD000 (descriptor 0x051DEC)"
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbf6b"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00027cec"

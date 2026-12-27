@@ -1,0 +1,15 @@
+summary = """
+jatco_axis_search_unused: s8 axis_search_s16_strided(const s16 *tbl, int \
+val, int stride_elems); sentinel >= val required; 0 callers."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004e1c4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004e1c4"

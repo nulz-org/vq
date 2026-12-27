@@ -1,0 +1,15 @@
+summary = """
+Checks Mode transition matrix @0x00010947 (Mode 1 -> Mode 2) and calls \
+0x00012498."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00017068"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017068"

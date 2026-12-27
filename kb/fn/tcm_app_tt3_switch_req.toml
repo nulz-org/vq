@@ -1,0 +1,15 @@
+summary = """
+Called in TT3 10 ms (0x0004E8D4) with param 2 to return TT3 -> TT2 when \
+stopped & KL15 OFF."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00020c94"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020c94"

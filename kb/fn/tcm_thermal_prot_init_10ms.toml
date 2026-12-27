@@ -1,0 +1,15 @@
+summary = """
+Mode 1 thermal check: compares PCB temp 0x003FA174 against VBAT derating LUT \
+@0x000602BC."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00019388"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00019388"

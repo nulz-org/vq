@@ -1,0 +1,15 @@
+summary = """
+Return true if target byte equals configured physical ECU address \
+(DAT_003F9876 = 0x18)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000538"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000538"

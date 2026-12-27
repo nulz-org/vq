@@ -1,0 +1,10 @@
+title = "TCM driver mode and ASC neural nets"
+stage = "estimation/stage"
+summary = """
+Adaptive Shift Control (ASC) driver sportiness estimator, two 4-4-1 MLP \
+neural networks (braking downshift and corner hold), hill/grade load \
+estimation, and mode-flag arbitration (Normal, DS, Snow, AWD, Manual, hot \
+ATF)."""
+specs = ["defs/analysis/tcm/JK04C.calibrations.md"]
+home = "jk04c"
+order = 108

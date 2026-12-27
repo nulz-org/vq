@@ -1,0 +1,18 @@
+summary = """
+Shadow copy of M+0x1de0[current_gear] coast-exit debounce threshold written \
+by 00044274."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "20 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb30"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000442cc"

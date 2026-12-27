@@ -1,0 +1,16 @@
+summary = """
+Fixed-address 4-byte branch thunk (b 0x000107ec) invoked by CBBB0202 \
+secondary bootloader 0001009c (cbbb_validate_and_launch_app) after COBB+DAC \
+integrity validation to enter cobb_app_crt0."""
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00016cf0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00016cf0"

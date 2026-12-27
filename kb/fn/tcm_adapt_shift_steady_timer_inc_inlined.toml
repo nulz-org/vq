@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler-inlined copy (0 callers; logic inlined in \
+00034e00): saturating-increments steady-state dwell timer 003fb986 while \
+003fbb02 == 0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00033570"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033570"

@@ -1,0 +1,23 @@
+summary = """
+14x14 mid-shift change-of-mind transition matrix governing abort/retarget \
+handoffs."""
+note = """
+Region COBB0202, dtype u8[14][14], size 196 B. Stock: 7 non-zero/non-0xFF \
+transitions out of 196 cells."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 14
+rows = 14
+storage = "uint8"
+unit = "raw"
+scale = "handoff_code"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054ca0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054ca0"
+value = "00000000000000000000000000000000"

@@ -1,0 +1,14 @@
+summary = "3-sample debounced Brake/ASCD/OD/Power/Snow switches."
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbaca"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00047a70"

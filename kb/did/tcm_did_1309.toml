@@ -1,0 +1,38 @@
+title = "TCM SID 0x22 DID 0x1309 (ON OFF SOL MON)"
+summary = """
+TCM SID 0x22 DID 0x1309 (ON OFF SOL MON, START RLY MON, BACK-UP LAMP, \
+STARTER RELAY, 1B_bitfield_plus_mask, 2 B). Snapshot RAM 0x003FA785, core \
+RAM 0x003FB43C / 0x003FB55C. Formula: {\"bit7 (0x80 / b0)\": \"ON OFF SOL \
+MON (DAT_003fb55f bit 0)\", \"bit6 (0x40 / b1)\": \"START RLY MON \
+(DAT_003fb55f bit 1)\", \"bit2 (0x04 / b5)\": \"BACK-UP LAMP (DAT_003fb43f \
+bit 2)\", \"bit1 (0x02 / b6)\": \"STARTER RELAY (DAT_003fb43f bit 1)\", \
+\"bit0 (0x01 / b7)\": \"ON OFF SOL (DAT_003fb43f bit 0)\"}."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1309
+width = 2
+
+[[symbol]]
+layout = "jk04c"
+address = "00052bdc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052bdc"
+value = "003fb43c0107000004000000"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:00052bdc"
+value = "003fb43c"
+
+[[link]]
+type = "source"
+to = "tcm_discrete_outputs_cmd/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:00052bdc"
+value = "003fb43c"

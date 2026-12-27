@@ -1,0 +1,15 @@
+summary = """
+Startup hook[1]: installs 0x000135A0 into 0x003F9868 and sets TBSCR \
+TBIRQ=LVL7."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00013554"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013554"

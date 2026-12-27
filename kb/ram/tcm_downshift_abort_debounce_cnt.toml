@@ -1,0 +1,16 @@
+summary = """
+20 ms counter debouncing downshift abort against +0x1E1E..+0x1E2B (50 \
+ticks=1.0s; 5->4 = 10 ticks=200ms)"""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbe0c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00042338"

@@ -1,0 +1,18 @@
+summary = """
+Snapshot of filtered slip 003fb66c at moment of coast fuel-cut TCC \
+adaptation commit in 00034cb0 (0 readers)."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 16
+signed = true
+unit = "rpm"
+scale = "1 rpm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb9c6"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00034d1c"

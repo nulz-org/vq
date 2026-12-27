@@ -1,0 +1,15 @@
+summary = """
+Evaluates steady-gear (003fbb02==0) and moving (003fbab1 > ROM[0x053835]=0 \
+km/h) preconditions for P1730 interlock diagnosis."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000327b0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000327b0"

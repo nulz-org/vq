@@ -1,0 +1,15 @@
+summary = """
+Send QSPI command 0x1E00 (PCS=0x4A) to Bosch watchdog ASIC to service/kick \
+external watchdog during PLL startup."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000711c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000711c"

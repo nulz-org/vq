@@ -1,0 +1,15 @@
+summary = """
+Called by 000427cc on shift start/restart: fetches learned pressure offsets \
+via 00033b54 (adapt_fill_time_applier) for active shift roles (4/8 upshift."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00042720"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00042720"

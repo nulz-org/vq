@@ -1,0 +1,16 @@
+summary = """
+Reads an unsigned RAM variable via diag_typed_copy (0004cd0c), applies \
+descriptor scaling op (1=add, 2=sub, 3=mul, 4=divwu, 5=mul/divwu, 0x81 -> \
+0004d760, 0x82 -> 0004d7bc), stores *param_2."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004d818"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004d818"

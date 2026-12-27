@@ -1,0 +1,21 @@
+summary = """
+Solenoid closed-loop current fault monitor high/low thresholds (12.82 LSB/mA \
+Bosch GS19 current domain)."""
+note = """
+Region COBB0202, dtype u16[4], size 8 B. Stock: raw=[7692, 10256, 2564, 641] \
+([600.0, 800.0, 200.0, 50.0] mA)."""
+level = "code"
+home = "jk04c"
+block = "tcm_solenoid_pwm/block"
+width = 16
+count = 4
+storage = "uint16"
+
+[[symbol]]
+layout = "jk04c"
+address = "00053840"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00053840"
+value = "1e0c28100a040281"

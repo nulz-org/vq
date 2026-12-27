@@ -1,0 +1,13 @@
+summary = "Verifies achieved SCI baud rate is within +-1.9% of requested baud."
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000158bc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000158bc"

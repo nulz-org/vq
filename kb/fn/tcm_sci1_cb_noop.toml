@@ -1,0 +1,13 @@
+summary = "Empty callback stub (single blr) for unused SCI1 event slots."
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000c9e8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000c9e8"

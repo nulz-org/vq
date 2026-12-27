@@ -1,0 +1,15 @@
+summary = """
+Execute post-TX deferred actions from DAT_003F98A0: apply timings, switch \
+SCI1 baud, invoke reset callback, or disconnect."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000b80"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000b80"

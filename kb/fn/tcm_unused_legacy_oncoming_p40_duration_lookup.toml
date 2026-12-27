@@ -1,0 +1,16 @@
+summary = """
+Truly uncalled dead legacy function (0 callers, not inlined). Searches \
+torque axis M+0x0998 and calls 00048dac(shift * 4 + 3, bin + 1) -> 003fb76c \
+without the 003fb3d7 coast/fallback matrix branch; superseded by 0003cf04."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003d1d4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003d1d4"

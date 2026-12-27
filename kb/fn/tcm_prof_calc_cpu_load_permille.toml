@@ -1,0 +1,16 @@
+summary = """
+Computes 100 ms CPU utilization in permille (0..1000 = 0.0..100.0%, 0xFFFF \
+on overflow) into 003fa1a6 by popping idle self-ticks via 0001e304, \
+re-pushing background frame 003f98fc via 0001e2b0 for total period ticks."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00019718"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00019718"

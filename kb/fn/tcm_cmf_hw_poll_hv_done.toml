@@ -1,0 +1,15 @@
+summary = """
+Poll CMFCTL[HVS] (bit 0 = 0x80000000) on CMF-A/B; clear EHV (bit 31 = 1) \
+once HV pulse completes."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000db8c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000db8c"

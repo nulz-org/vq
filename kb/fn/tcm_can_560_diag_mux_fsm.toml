@@ -1,0 +1,15 @@
+summary = """
+10 ms / 100 ms 0x560 diagnostic multiplexor state machine (CALID, CVN, \
+OBD-II)"""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003bd9c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003bd9c"

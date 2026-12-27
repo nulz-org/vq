@@ -1,0 +1,23 @@
+summary = """
+3 TPU speed-sensor reluctor geometry configs (1 MHz TPU timebase, 60,000,000 \
+us/min): OSS 20T, FCARR 60T, FSUN 60T."""
+note = """
+Region DAC14933, dtype struct_array, size 12 B. Stock: OSS(10000RPM,3,20T), \
+FCARR(10000RPM,10,60T), FSUN(10000RPM,10,60T)."""
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+cols = 12
+rows = 1
+storage = "uint8"
+unit = "RPM,raw"
+scale = "u16 max_rpm, u8 min_edges, u8 teeth"
+
+[[symbol]]
+layout = "jk04c"
+address = "000602f2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000602f2"
+value = "2710031427100a3c27100a3c"

@@ -1,0 +1,18 @@
+summary = """
+8-level hysteretic throttle band (0..7) computed by 0004af84 from 003fbaa5 \
+against 8 (lo, hi) pairs at ROM[0x05474F..0x05475E]."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+width = 8
+signed = false
+unit = "band"
+scale = "0..7 (1/8 steps)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbaa7"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004afb0"

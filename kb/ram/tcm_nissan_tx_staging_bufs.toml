@@ -1,0 +1,14 @@
+summary = "0x174 (4E0), 0x176 (4E8), 0x177 (4F0), 0x421 (4F8), 0x560 (500)"
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa4e0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000224cc"

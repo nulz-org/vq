@@ -1,0 +1,19 @@
+summary = """
+Maximum vehicle speed (13 km/h) permitting post-N->D/N->R line-pressure \
+torque boost multiplier M+0x0016 in 0002de6c."""
+note = "Region COBB0202, dtype u8, size 1 B. Stock: 13 km/h."
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 8
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054f48"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054f48"
+value = "0d"

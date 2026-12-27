@@ -1,0 +1,16 @@
+summary = """
+Current-trip fault flags bank 0 (low byte 003FBF5B: b0=P0705, b1=P0720, \
+b2=P1721, b3=P0717_in1, b4=P0717_in2, b5=P1764_int, b6=P1762, b7=P1769_int)"""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbf58"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000241a0"

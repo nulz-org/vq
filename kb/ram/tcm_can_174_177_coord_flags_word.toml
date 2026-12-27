@@ -1,0 +1,19 @@
+summary = """
+32-bit ECM torque/shift coordination flag word assembled by \
+0002cab4..0002d040 and snapshotted into tx_174_177_flag_snapshot (003fb3f4) \
+in 0002db08/0002cd90."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 32
+signed = false
+unit = "bitmask"
+scale = "u32 BE word (bytes 003fb464..003fb467)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb464"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002cd90"

@@ -1,0 +1,13 @@
+summary = "End of Mode2_Bg: calls ChainTask(Mode2_Bg 0x00010BEC)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001733c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001733c"

@@ -1,0 +1,20 @@
+summary = """
+Low byte of 003fb3a0 immediate-unlock word (bypasses state-7 smooth release \
+in 0003668c): b0=tip-in (000360e8), b1=low Nt anti-stall (000364e0), \
+b2/b6=coast slip (00036344), b3=brake+ABS (0003662c), b4=state-7 brake+low \
+Nt (000364e0)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb3a3"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00036328"

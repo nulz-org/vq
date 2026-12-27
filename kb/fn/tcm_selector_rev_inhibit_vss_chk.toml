@@ -1,0 +1,15 @@
+summary = """
+Reverse-inhibit forward-speed check (blocks R above +0x32..+0x34 = 8..10 \
+km/h)"""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00047290"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00047290"

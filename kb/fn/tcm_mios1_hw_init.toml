@@ -1,0 +1,16 @@
+summary = """
+Initializes MIOS1: MCPSMSCR=0x8002 (16 MHz), MMCSM6 (1 kHz) & MMCSM22 (800 \
+Hz), MDASM11..15 & 27..31, MPWMSM0..3 & 16..17 (800 Hz, PERR=10000), \
+MPIOS32DR=0x203F/DDR=0."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_solenoid_pwm/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001d358"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001d358"

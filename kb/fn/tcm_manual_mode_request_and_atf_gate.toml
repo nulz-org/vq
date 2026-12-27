@@ -1,0 +1,15 @@
+summary = """
+50 ms Manual-mode request evaluator (called by 00040f24): decrements \
+post-P/N delay timer 003fbadb (loaded from 0x0536c0=0 on 0x84)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00040a38"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00040a38"

@@ -1,0 +1,16 @@
+summary = """
+Uncalled deadband/hysteresis tracker (continuation of 000322e4): stores \
+delta (*param_4 = param_1 - *param_2), updates *param_2 and *param_3 using \
+deadband ROM[0x0539fc](=128) and offset ROM[0x0539fe](=0) clamped to [0 .."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000322e8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000322e8"

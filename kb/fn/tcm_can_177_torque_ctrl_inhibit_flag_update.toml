@@ -1,0 +1,17 @@
+summary = """
+Called by 0002db08: aggregates 19 major TCM/interlock DTC flags \
+(003fbf5b/5f/63/fc02b) into 003fb46b.bit4, checks ECM fault (003fb42f.bit3), \
+range/shift_mode validity, and ATF temperature window [ROM 0x0539e4=35 (-20 \
+degC) .."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002cd9c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002cd9c"

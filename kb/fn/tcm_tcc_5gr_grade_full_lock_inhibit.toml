@@ -1,0 +1,16 @@
+summary = """
+Sets full-lockup-only inhibit 003fb39f.bit1 = 1 when in 5th gear \
+(003fbb12==4) and legacy grade-load flag 003fb3cb.bit0 (from 00031ba4) is \
+asserted."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00035cb4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00035cb4"

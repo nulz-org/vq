@@ -1,0 +1,19 @@
+summary = """
+Integral anti-windup freeze flag for upshift offgoing PID; set on delta \
+overflow in 0004c2c0 or 4->5 torque floor hit in 0004c4ec, cleared on shift \
+init in 0004260c."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "bool"
+scale = "1=freeze Ki term in 00028bec"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb23"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000422e8"

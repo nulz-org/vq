@@ -1,0 +1,13 @@
+summary = "Manages K-Line physical link startup/teardown."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00014a60"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00014a60"

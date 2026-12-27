@@ -1,0 +1,15 @@
+summary = """
+Shift SCI1 callback/buffer pointers in RAM 0x003F9C00..1C by DAT_003FA2E4 \
+(+/-0x003EE76C)."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000d2a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000d2a4"

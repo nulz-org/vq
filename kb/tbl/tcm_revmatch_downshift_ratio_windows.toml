@@ -1,0 +1,23 @@
+summary = """
+Per-downshift (10 downshifts, pat 4..13) rev-match start, target, and stop \
+gear-ratio window table."""
+note = """
+Region COBB0202, dtype struct_array, size 60 B. Stock: 5->4 window at \
+M+0x2326 (0x05725A) disabled in stock; 3->2, 4->2, 4->3, 5->3 active."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 60
+rows = 1
+storage = "uint8"
+unit = "ratio"
+scale = "Q10 gear ratio"
+
+[[symbol]]
+layout = "jk04c"
+address = "00057224"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00057224"
+value = "097e4b000e9c06324b000e9c06324b00"

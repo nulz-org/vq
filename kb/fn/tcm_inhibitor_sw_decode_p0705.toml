@@ -1,0 +1,13 @@
+summary = "Inhibitor switch decoder (ROM 0x0546EF -> 0x3FBA8E/8F, P0705 fault)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00046cf8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00046cf8"

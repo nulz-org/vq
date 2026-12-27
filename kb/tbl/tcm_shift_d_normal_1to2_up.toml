@@ -1,0 +1,23 @@
+summary = """
+Normal D/DS 1->2 upshift curve (Cube #1 M0); triggers WOT upshift at >=45 \
+km/h (5518 RPM)."""
+note = """
+Region DAC14933, dtype q4_u8_curve, size 22 B. Stock: bp 12..44 km/h (WOT \
+>=45 km/h = 5518 RPM; 7 segs)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+cols = 22
+rows = 1
+storage = "uint8"
+unit = "km/h,%"
+scale = "x: 1 km/h/LSB (vss <= next_x); y: raw/255 pedal; slope Q4"
+
+[[symbol]]
+layout = "jk04c"
+address = "0006a9e4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0006a9e4"
+value = "0000000c40331150401d808021a08029"

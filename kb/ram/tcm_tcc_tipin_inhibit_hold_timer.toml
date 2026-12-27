@@ -1,0 +1,18 @@
+summary = """
+Duration timer while low-RPM tip-in TCC unlock latch (003fb3a7.bit6) is \
+active in 00035ce8; caps inhibit at M+0x1ec0 (250 ticks) during overheat."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 16
+signed = false
+unit = "ticks"
+scale = "20 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb8f4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00035e14"

@@ -1,0 +1,19 @@
+summary = """
+Lower clamp limit on NVM coast fuel-cut TCC pressure adaptation offset \
+(0x003FC016)."""
+note = "Region COBB0202, dtype s16, size 2 B. Stock: -140.0 kPa (raw -3584)."
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 16
+count = 1
+storage = "int16"
+
+[[symbol]]
+layout = "jk04c"
+address = "000570a4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000570a4"
+value = "f200"

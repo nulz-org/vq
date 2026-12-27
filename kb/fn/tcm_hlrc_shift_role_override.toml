@@ -1,0 +1,15 @@
+summary = """
+Computes active HLR/C role 003fbb0a from steady 003fbb08 or M+0x94e[shift]; \
+handles 2->1 engine-brake/manual-1 transitions."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00044a48"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00044a48"

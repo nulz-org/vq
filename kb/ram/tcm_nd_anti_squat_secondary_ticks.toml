@@ -1,0 +1,18 @@
+summary = """
+Secondary N->D Anti-Squat hold timer incremented by 000419b4 once 003fb83e \
+>= M+0x08ba (10 ticks), read by 00041798."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "ticks"
+scale = "20 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbe0a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00041870"

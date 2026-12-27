@@ -1,0 +1,13 @@
+summary = "CAN bitfield packer (u16 little-endian)"
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00020bec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020bec"

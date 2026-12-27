@@ -1,0 +1,14 @@
+summary = """
+Initializes single/counted (0x04) or continuous (0x06) response streaming."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000264a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000264a4"

@@ -1,0 +1,16 @@
+summary = """
+20 ms selector-transition FSM (tracking previous selector 003fbb39) managing \
+rolling N->D pre-ramp timer 003fbb38 (20 ms ticks, 0xFF inactive) and arm \
+bit 003fb4bb.b3."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00041220"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00041220"

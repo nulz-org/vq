@@ -1,0 +1,15 @@
+summary = """
+Bosch RB-Werk BSL KWP handler: SID 0x81 (KB D6 8F), 0x82, 0x83, 0x80 (baud), \
+0x1A (8A/8B/8C), 0x27 (09/0A via 0x4524 + FB/FC backdoor)."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00007518"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00007518"

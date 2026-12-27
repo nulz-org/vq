@@ -1,0 +1,15 @@
+summary = """
+ASC Stage-5 neural-network override injector: 003fc3df.b0 -> INHIBIT_UP, .b1 \
+-> INHIBIT_DOWN, .b3 -> ALWAYS_DOWN."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003a1fc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003a1fc"

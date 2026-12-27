@@ -1,0 +1,21 @@
+summary = """
+Cube #2: TCC Full Lock-Up 4D Pointer Cube [9 modes][5 ranges][5 gears][2 \
+on/off] (M+0x260C)."""
+note = """
+Region DAC14933, dtype ptr_cube, size 1800 B. Stock: 450 pointers; D5 Full \
+ON @0x06B7FB, Hot D4 @0x06BB06, Manual M2..M5 Full ON @0x06BB57..0x06BC02."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 450
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "0006d00c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0006d00c"
+value = "0006be920006be920006b7cb0006b7c7"

@@ -1,0 +1,34 @@
+title = "TCM SID 0x22 DID 0x1128 (1B_live)"
+summary = """
+TCM SID 0x22 DID 0x1128 (DID 0x1128, 1B_live, 1 B). Snapshot RAM 0x003FA6C4, \
+core RAM 0x003FB5E4. Formula: DID: 6.4 * raw Nm; core u16: 0.1 Nm/LSB. Note: \
+EV 512 matches unsigned 6.4*raw; absent in EV 107."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1128
+width = 1
+
+[[symbol]]
+layout = "jk04c"
+address = "00052984"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052984"
+value = "003fb5e40a04000000051560"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:00052984"
+value = "003fb5e4"
+
+[[link]]
+type = "source"
+to = "tcm_input_trq_l_p/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:00052984"
+value = "003fb5e4"

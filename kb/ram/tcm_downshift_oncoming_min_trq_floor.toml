@@ -1,0 +1,19 @@
+summary = """
+Minimum downshift oncoming clutch target torque floor (also used directly in \
+coast mode 0x003fb3db[2]==1), loaded from Master Hub M+0x1ca8 by 0x00028930 \
+and enforced in 0x00028b74."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 32
+signed = false
+unit = "Nm"
+scale = "0.1 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb7f8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00009374"

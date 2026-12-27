@@ -1,0 +1,18 @@
+summary = """
+bits7..6=Clutch/solenoid diagnostic status (DAT_003fbbf5); \
+bits5..4=Clutch/solenoid diagnostic status (DAT_003fbbf6); \
+bits3..2=Clutch/solenoid diagnostic status (DAT_003fbbf7)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "bitfield/enum (ROM support mask 0xFF)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa79f"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025cb8"

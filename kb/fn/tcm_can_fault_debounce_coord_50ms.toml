@@ -1,0 +1,13 @@
+summary = "50 ms CAN fault debounce coordinator."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000280e4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000280e4"

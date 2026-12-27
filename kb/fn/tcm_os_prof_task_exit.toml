@@ -1,0 +1,17 @@
+summary = """
+Pops the current task profiling frame from 0x003F9D9C, charges gross elapsed \
+4 us ticks (TBLr >> 3) to the preempted parent frame (+0x02, saturating at \
+0xFFFF), and returns net self-execution ticks (or 0xFFFF on \
+empty/underflow)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001e304"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001e304"

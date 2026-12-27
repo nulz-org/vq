@@ -1,0 +1,16 @@
+summary = """
+Clears K-Line channel active state DAT_003fc280 = 0, protocol mode \
+DAT_003fc1f9 = 0, and link-active flag DAT_003fc1fa = 0; registered as SCI \
+preemption callback by 0x015c64 and called by 0x0155dc."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000155c4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000155c4"

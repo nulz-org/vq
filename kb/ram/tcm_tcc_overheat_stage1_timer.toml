@@ -1,0 +1,18 @@
+summary = """
+ATF2 overheat stage-1 dwell counter in 00036f6c compared against M+0x1ecc \
+before escalating 003fbb4c from 1 to 2."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 16
+signed = false
+unit = "ticks"
+scale = "20 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb8ee"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00037004"

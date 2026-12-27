@@ -1,0 +1,15 @@
+summary = """
+Flex-slip fault monitor: actual slip >= target + 65 RPM (0x0537c2) for 600 \
+ticks (6.0 s)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00030044"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00030044"

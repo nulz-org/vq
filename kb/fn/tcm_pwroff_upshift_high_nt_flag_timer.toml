@@ -1,0 +1,16 @@
+summary = """
+Called by 00043f48 during early upshift phases: asserts power-off \
+high-turbine-speed upshift flag 003fb3db.b5 while pedal-below-threshold \
+003fb3df.b3 == 1 and input_speed 003fb5b2 > synchronous threshold 003fb7d2."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00043ec8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00043ec8"

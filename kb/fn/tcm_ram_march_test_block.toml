@@ -1,0 +1,13 @@
+summary = "Non-destructive 0x55555555 / 0xAAAAAAAA march test over word range."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001780c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001780c"

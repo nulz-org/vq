@@ -1,0 +1,18 @@
+summary = """
+Post-P/N entry delay timer in 00040a38 (loaded from ROM[0x0536c0]=0 when \
+selector==0x84) gating Manual mode acceptance."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "50 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbadb"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00040a50"

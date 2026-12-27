@@ -1,0 +1,19 @@
+summary = """
+20 ms negative pedal-release delta (003fbaa9 - 003fba80) computed by \
+0002bbbc and checked against 003fbe28 in 00045918 to abort LC/B launch \
+assist on lift-off."""
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+width = 8
+signed = false
+unit = "/8 per 20ms"
+scale = "raw / 255"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbe21"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002bc08"

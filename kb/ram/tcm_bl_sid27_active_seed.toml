@@ -1,0 +1,14 @@
+summary = "Most recently generated 4-byte SecurityAccess challenge seed."
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f995c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000034fc"

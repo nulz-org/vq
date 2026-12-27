@@ -1,0 +1,18 @@
+summary = """
+Manual-mode mid-shift transition flags read by 00043188 and torque-cut \
+0002c190: bit 0 = entered Manual mode during active shift (00043098), bit 1 \
+= exited Manual mode during active upshift (00043100)."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb58b"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002c230"

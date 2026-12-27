@@ -1,0 +1,15 @@
+summary = """
+Remaining uncompressed bytes expected across SID 0x36 TransferData frames."""
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9d50"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000295c"

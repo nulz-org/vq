@@ -1,0 +1,16 @@
+summary = """
+Interrupt-safe (000150b8/000150f8) manager for the SCI channel \
+break/low-pulse detector linked list at *(param_1+4) serviced by SCI ISR \
+00014ca4."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00016904"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00016904"

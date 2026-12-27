@@ -1,0 +1,16 @@
+summary = """
+Updates NVM BLK 0x10 TCC full-lockup event counters (003fc064 < 100 C, \
+003fc062 100..109 C, 003fc060 >= 110 C per ROM[0x0539ec]=155 and \
+ROM[0x0539ed]=165)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00037164"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00037164"

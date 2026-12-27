@@ -1,0 +1,13 @@
+summary = "Main 100 Hz shift phase state machine coordinator."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00049910"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00049910"

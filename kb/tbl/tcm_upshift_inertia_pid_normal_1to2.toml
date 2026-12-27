@@ -1,0 +1,23 @@
+summary = """
+Normal 1->2 upshift inertia-phase gear-ratio PID gain table (4 ATF bands; \
+torque-capacity domain clamped +/-140.0 Nm)."""
+note = """
+Region DAC14933, dtype struct_array, size 32 B. Stock: Warm (>+40 C) row3: \
+Kp=672, Ki=14, Kd=0 (separate ROM copy for independent tuning)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 32
+rows = 1
+storage = "uint8"
+unit = "Nm"
+scale = "u8 atf-55, u16 Kp/Ki/Kd (output 0.1 Nm/LSB)"
+
+[[symbol]]
+layout = "jk04c"
+address = "0006171c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0006171c"
+value = "2d000000000000003700015000000000"

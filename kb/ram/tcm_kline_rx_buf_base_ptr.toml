@@ -1,0 +1,17 @@
+summary = """
+Receive buffer base address staged by kline_tx_frame (00015f6c) and passed \
+to SCI RX by kline_start_rx_frame (00015dc0)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 32
+signed = false
+scale = "RAM pointer"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc2e4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015de4"

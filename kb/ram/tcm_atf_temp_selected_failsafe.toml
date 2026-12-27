@@ -1,0 +1,16 @@
+summary = """
+Selected/substituted ATF temp (degC = raw - 55; fallback sensor 2 or -20 C / \
+-10 C)"""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb8b"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002f0f8"

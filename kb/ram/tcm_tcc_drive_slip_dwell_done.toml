@@ -1,0 +1,19 @@
+summary = """
+Set to 1 by 0003668c once Drive Slip (state 4) dwell counter 003fbdda \
+exceeds M+0x1ee2 (200 ticks = 4.0 s); gates coast-slip hold ramp (000353a8) \
+and initial-apply FF reload (000375d8/00038690)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "bool"
+scale = "0/1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbddc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000353a8"

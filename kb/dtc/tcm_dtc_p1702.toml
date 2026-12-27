@@ -1,0 +1,24 @@
+title = "TCM TCM-RAM (P1702)"
+summary = """
+TCM P1702 (TCM-RAM): status=unmapped_empty_expr, n/a. Gate: Empty \
+bit-expression in 0x052158 (0x051E58); never returned by SID 0xA2."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P1702"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051da6"
+index = 5
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051da6"
+value = "1702"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d10"
+value = "0004f3c4"

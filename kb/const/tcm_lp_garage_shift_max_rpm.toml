@@ -1,0 +1,19 @@
+summary = """
+Maximum engine RPM (2325 RPM) permitting garage-shift (N->D / N->R) soft \
+line-pressure ramp in 0003dd78."""
+note = "Region COBB0202, dtype u16, size 2 B. Stock: 2325 RPM."
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 16
+count = 1
+storage = "uint16"
+
+[[symbol]]
+layout = "jk04c"
+address = "00056f74"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056f74"
+value = "0915"

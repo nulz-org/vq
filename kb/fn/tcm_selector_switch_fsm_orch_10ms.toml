@@ -1,0 +1,13 @@
+summary = "Top-level 10 ms selector & switch FSM orchestrator."
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000474e0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000474e0"

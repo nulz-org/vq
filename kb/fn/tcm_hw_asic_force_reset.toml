@@ -1,0 +1,15 @@
+summary = """
+Trigger immediate hardware MCU reset via Bosch QSPI watchdog ASIC (cmd \
+0x1440 + nine 0x1800 words, PCS=0x4A) and spin forever."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00006f44"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006f44"

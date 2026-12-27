@@ -1,0 +1,15 @@
+summary = """
+Validate incoming K-Line target/source address pair against physical (0x18) \
+and functional (0x33) filters."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000550"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000550"

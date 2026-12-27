@@ -1,0 +1,19 @@
+summary = """
+Shift-control / adaptive-learning ATF temperature byte used as outer \
+breakpoint axis for Master Hub M+0x250c torque-scale TPT lookup in \
+0x00028834 and fill-time adaptation."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "degC"
+scale = "raw - 55 degC"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb21"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028870"

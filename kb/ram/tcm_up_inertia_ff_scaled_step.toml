@@ -1,0 +1,18 @@
+summary = """
+Scaled upshift inertia-phase feedforward step (003fb6a8 * 003fb760 >> 10, \
+written by 0004bc58 and inlined copy 0003ce08; diagnostic/monitor output)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "kPa/tick"
+scale = "0.1 kPa/20ms"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb6aa"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003ce28"

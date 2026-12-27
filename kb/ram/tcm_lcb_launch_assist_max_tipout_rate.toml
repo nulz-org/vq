@@ -1,0 +1,18 @@
+summary = """
+Throttle-indexed maximum pedal tip-out rate permitting LC/B launch assist, \
+looked up from **(M+0x2668) by 00045918 (255 in stock)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "/8 per 20ms"
+scale = "raw / 255"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbe28"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00045984"

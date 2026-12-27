@@ -1,0 +1,13 @@
+summary = "Invoke active programming mode flush/close handler via DAT_003FA25C+8."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00006600"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006600"

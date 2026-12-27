@@ -1,0 +1,15 @@
+summary = """
+Computes torsional TCC shudder amplitude 003fbabd from turbine/engine speed \
+oscillation."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000332ac"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000332ac"

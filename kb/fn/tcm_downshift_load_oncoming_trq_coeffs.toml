@@ -1,0 +1,15 @@
+summary = """
+Called by 0x00028b74; loads 3 downshift oncoming target-torque coefficients \
+for (shift_pattern - 4) (0..9) from Master Hub M+0x1ca4..0x1cdf (stride 6)."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00028930"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028930"

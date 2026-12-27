@@ -1,0 +1,17 @@
+summary = """
+Clears KWP warm-boot handoff state bytes DAT_003fc22b (saved session), \
+DAT_003fc22c (saved Bosch security level), DAT_003fc1f9 (protocol mode), and \
+DAT_003fc1fa (link active) to 0 on cold boot; called by \
+kwp_session_layer_init (0x013e98)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001431c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001431c"

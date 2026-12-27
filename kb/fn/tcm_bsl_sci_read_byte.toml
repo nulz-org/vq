@@ -1,0 +1,15 @@
+summary = """
+Check SCI1 RDRF (bit 6 of 0x30500C) and read byte from 0x30500E if \
+available."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000722c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000722c"

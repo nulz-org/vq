@@ -1,0 +1,14 @@
+summary = "ATF PRES SW 1 (FR/B; SPI 0x003FA0D9 bit 6 debounced)"
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa189"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00018388"

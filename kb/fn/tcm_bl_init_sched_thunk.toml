@@ -1,0 +1,15 @@
+summary = """
+Bootloader jump table slot 1: ba 0x00009E88 (initialize main loop timebase \
+and SRAM relocation offset)."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000011c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000011c"

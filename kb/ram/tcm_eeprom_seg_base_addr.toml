@@ -1,0 +1,18 @@
+summary = """
+SPI EEPROM byte base address for the active segment computed by 0001a470 \
+(seg_off + 003f9e0c + copy_b_offset)."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 16
+signed = false
+unit = "bytes"
+scale = "1 byte/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f99d2"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001a490"

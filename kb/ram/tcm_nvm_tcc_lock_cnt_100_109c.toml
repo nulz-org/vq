@@ -1,0 +1,18 @@
+summary = """
+NVM BLK 0x10 durability counter of TCC full-lockup engagements with ATF2 in \
+[100, 109] C (ROM[0x0539ec..ed]=155..164), incremented by 00037164."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 16
+signed = false
+unit = "count"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc062"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00037220"

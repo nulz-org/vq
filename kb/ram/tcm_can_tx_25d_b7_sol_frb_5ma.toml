@@ -1,0 +1,19 @@
+summary = """
+Bosch CAN 0x25D byte 7 (FR/B solenoid current): written from monitored \
+current >> 6 by 0x000276f0, then overwritten with target current 0x003fba04 \
+>> 6 in 0x00021334."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+unit = "mA"
+scale = "5 mA/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbd95"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021620"

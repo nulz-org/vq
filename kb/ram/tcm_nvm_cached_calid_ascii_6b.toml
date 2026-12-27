@@ -1,0 +1,18 @@
+summary = """
+6-byte NVM-cached ASCII calibration ID (003fc0ab..003fc0b0, BLK 0x27) \
+compared against active variant CALID at 0x054E71 + var*0x5C ('RX2339') by \
+0003bed0 and updated by 0003bf6c."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "ASCII[6]"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc0ab"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003bf10"

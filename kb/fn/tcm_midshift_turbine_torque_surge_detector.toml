@@ -1,0 +1,17 @@
+summary = """
+20 ms mid-shift torque-surge detector (called by 00044494): snapshots \
+input_trq_s 003fb7ce into 003fb846 at each oncoming_shift_phase 003fbaf9 \
+transition and updates 003fb3df.b1 (read by inertia pressure summers \
+0004bc58/0004bf60) using."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000441dc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000441dc"

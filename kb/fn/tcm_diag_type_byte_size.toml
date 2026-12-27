@@ -1,0 +1,13 @@
+summary = "Returns byte length for typed copy descriptors."
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004d130"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004d130"

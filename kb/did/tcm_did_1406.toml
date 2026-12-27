@@ -1,0 +1,18 @@
+title = "TCM SID 0x22 FF DID 0x1406 (ACCELE POSI)"
+summary = """
+TCM SID 0x22 freeze-frame DID 0x1406 (ACCELE POSI): snapshot RAM 0x003FA6E2, \
+captured by 0x00025CD4 into NVRAM block 0x23."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1406
+width = 1
+
+[[symbol]]
+layout = "jk04c"
+address = "000533e8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000533e8"
+value = "003fa6e2003fa6a501000001"

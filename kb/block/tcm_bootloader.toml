@@ -1,0 +1,13 @@
+title = "TCM bootloader and security"
+stage = "platform/stage"
+summary = """
+Bosch GS19 resident bootloader (0x000000..0x00FFFF): startup CRC and \
+commit-sentinel integrity checks, KWP2000 reprogramming session 0x10 0x85, \
+dual SID 0x27 security access (levels 0x09/0x0A and 0x01/0x02), and Feistel \
+block decryption."""
+specs = [
+    "defs/analysis/tcm/JK04C.flashing.md",
+    "defs/analysis/tcm/JK04C.architecture.md",
+]
+home = "jk04c"
+order = 101

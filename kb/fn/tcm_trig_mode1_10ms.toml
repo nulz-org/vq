@@ -1,0 +1,15 @@
+summary = """
+TT1 trigger: timestamps 0x003FA250 = TBLr, activates Mode1_T10ms \
+(0x000109E8)"""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000171f8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000171f8"

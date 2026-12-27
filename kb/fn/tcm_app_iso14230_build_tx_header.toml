@@ -1,0 +1,13 @@
+summary = "Builds ISO 14230-2 format, address, and optional length byte."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000151f4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000151f4"

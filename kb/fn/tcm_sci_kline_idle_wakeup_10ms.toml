@@ -1,0 +1,15 @@
+summary = """
+10 ms K-Line SCI1/SCI2 wakeup and RX idle-timeout monitor; checks QSMCM port \
+bits 0x305014/0x30502C against TBLr timeouts."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00014410"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00014410"

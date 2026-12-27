@@ -1,0 +1,21 @@
+summary = "ASC Stage 2 4th-gear gearbox friction torque-loss 2D map."
+note = """
+Region COBB0202, dtype map2d_u16, size 70 B. Stock: 0.0 Nm at 0 RPM; \
+5.6..20.0 Nm at 1000..6000 RPM."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+cols = 70
+rows = 1
+storage = "uint8"
+unit = "Nm"
+scale = "0.1 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005ef58"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005ef58"
+value = "00000000000000000000003800680069"

@@ -1,0 +1,17 @@
+summary = """
+Updates upshift offgoing gear-ratio error history (003fb7fc = 003fb7fe - \
+gear_ratio; prev1/prev2 in 003fb7c4/003fb7c6) and invokes \
+velocity_form_pid_core (00028bec) to compute signed torque delta 003fb6ee \
+(0.1 Nm/LSB)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004c2c0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004c2c0"

@@ -1,0 +1,19 @@
+summary = """
+IDDTC_LO; Populated on first DTC by FUN_00025cd4 from 0x003FB031 (lo byte); \
+Freeze-frame DTC low byte (IDDTC = 0x1401*256 + 0x1402)"""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "Freeze-frame DTC low byte (IDDTC = 0x1401*256 + 0x1402)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa6de"
+
+[[symbol.evidence]]
+kind = "spec"
+note = """
+Indirect struct/array member at 0x003FA6DE in Bosch GS19 MPC555 SRAM; see \
+defs/analysis/tcm/JK04C.architecture.md."""

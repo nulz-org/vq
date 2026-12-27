@@ -1,0 +1,15 @@
+summary = """
+Single-instruction thunk (b 0x00017C00) invoked by 10 ms tasks to sample \
+QADC64 A/B, TPU3 speed sensors, and TPU3_A solenoid current feedbacks."""
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00017bf8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017bf8"

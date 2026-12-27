@@ -1,0 +1,13 @@
+summary = "Monitors 6 hydraulic pressure switch inputs (003FB473 -> 003FB517/51B)"
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003082c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003082c"

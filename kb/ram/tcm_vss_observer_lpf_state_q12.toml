@@ -1,0 +1,18 @@
+summary = """
+1st-order Q8 IIR low-pass filtered state of 003fb5e0 (alpha=29/256) in \
+000328bc used as the slow branch of the phase-lead compensator."""
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+width = 32
+signed = true
+unit = "km/h"
+scale = "1/4096 km/h/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb620"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032908"

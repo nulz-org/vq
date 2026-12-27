@@ -1,0 +1,16 @@
+summary = """
+Called by 000450f8 to evaluate baseline column-0 HLR/C role into shadow \
+003fbe18 using Reverse inhibit check (003fbe11==0x84 -> OFF else ON), ROM \
+table 0x05485a[next_gear], and 00044e24(003fbe18, 0) in 1st gear."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00045088"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00045088"

@@ -1,0 +1,15 @@
+summary = """
+Wakeup pulse rising-edge callback (0x00F9EC): advances Fast-Init state from \
+1 to 2 and records TBLr timestamp."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00001d8c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00001d8c"

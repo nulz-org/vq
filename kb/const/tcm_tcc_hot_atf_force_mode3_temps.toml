@@ -1,0 +1,21 @@
+summary = """
+Hot-ATF forced TCC Mode-3/Mode-4 lock-up enter (M+0x08AD) and exit \
+(M+0x08AE) thresholds (unlocks D-range 4th TCC lock-up)."""
+note = """
+Region COBB0202, dtype u8[2], size 2 B. Stock: enter > 125 degC, exit <= 120 \
+degC."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+count = 2
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "000557e1"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000557e1"
+value = "b4af"

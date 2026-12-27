@@ -1,0 +1,13 @@
+summary = "Piecewise-linear 3-byte (x_u8, y_u8, slope_u8_Q4) table lookup."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004dc6c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004dc6c"

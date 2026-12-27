@@ -1,0 +1,17 @@
+summary = """
+bit4=0 enables predictive torque-phase upshift torque-down (0002beec); \
+cleared in Manual non-AWD by 0002bd74."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb583"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002bd90"

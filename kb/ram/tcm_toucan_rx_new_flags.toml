@@ -1,0 +1,14 @@
+summary = "22 TouCAN RX fresh-frame flags (0x3F9AC0..0x3F9B17)"
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9ac0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000008ac"

@@ -1,0 +1,16 @@
+summary = """
+Flushes live application RAM variables into EEPROM shadow RAM (0x003fa2b0..) \
+for NVRAM block param_1 using 12-byte descriptor list 0x04fa60[param_1] and \
+0x0004cd0c(..., dir=1) (inverse of 0x00023a5c)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00023b30"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00023b30"

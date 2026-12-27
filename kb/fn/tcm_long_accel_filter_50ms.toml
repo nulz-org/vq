@@ -1,0 +1,13 @@
+summary = "Filter longitudinal acceleration for grade/downhill/ASC consumers."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_speed_sensors/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002dba8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002dba8"

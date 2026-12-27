@@ -1,0 +1,17 @@
+summary = """
+Promotes validated staged NVRAM calibration and solenoid-trim blocks \
+(0x003fbf72..0x003fbfb2) into active runtime RAM (0x003fbda6..0x003fbdbe C/V \
+& unit IDs and 0x003fbf16..0x003fbf4a trims) by iterating 12-byte \
+descriptors at."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000239fc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000239fc"

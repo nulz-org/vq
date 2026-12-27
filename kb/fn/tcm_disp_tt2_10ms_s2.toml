@@ -1,0 +1,15 @@
+summary = """
+TT2 10 ms slot 2 (21 callees: torque/clutch/solenoid control, output \
+arbiter, CAN TX, KWP DM, TT2->TT3 switch)"""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004e5c0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004e5c0"

@@ -1,0 +1,19 @@
+summary = """
+Byte length of the received KWP2000 service payload (excluding ISO 14230 \
+header and checksum); written by 00015e74/000160e4/000162a4 and read by \
+00013c30."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+unit = "bytes"
+scale = "1 byte/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc204"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013c64"

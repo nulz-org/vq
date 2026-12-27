@@ -1,0 +1,15 @@
+summary = """
+Non-blocking SPI EEPROM block reader FSM (003f99c8 states 0..4) called by \
+00019ed8; reads single-copy blocks (00011f60 ID tag."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001a8c0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001a8c0"

@@ -1,0 +1,13 @@
+summary = "Release SCI1 and reset K-Line transport and init state machines to idle."
+level = "code"
+home = "jk04c"
+role = "finisher"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000009c4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000009c4"

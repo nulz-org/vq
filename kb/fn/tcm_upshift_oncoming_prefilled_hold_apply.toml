@@ -1,0 +1,16 @@
+summary = """
+Applies upshift oncoming subphase-0x90 (abbreviated pre-filled clutch) \
+standby pressure 003fb6b0 = clamp(003fb786 + 003fb7b8 + 003fb82e, 0, 0xFFFF) \
+(0 if base 003fb786 == 0) without per-tick ramp."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004a450"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004a450"

@@ -1,0 +1,16 @@
+summary = """
+Stores target memory address param_1 into 0x003F9F88 and tail-calls \
+0x0001FAC4 (kwp_aligned_memcpy(buf=param_3, len=param_2, mode=param_4: \
+0=write, 0x11=read, 0x22=RMW))."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001fdf4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001fdf4"

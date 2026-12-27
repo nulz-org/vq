@@ -1,0 +1,13 @@
+summary = "Sets 0x003FA23D=1 and 0x003F9930=1 near end of Mode1_Init."
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001cc54"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001cc54"

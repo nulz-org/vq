@@ -1,0 +1,17 @@
+summary = "Cold-ATF shift-control latch temperature threshold (0x003FB3DB.b4)."
+note = "Region COBB0202, dtype u8, size 1 B. Stock: -20 degC (raw 35)."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "000557e0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000557e0"
+value = "23"

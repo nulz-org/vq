@@ -1,0 +1,13 @@
+summary = "Wrapper calling 0x00C820 and 0x00BBF0 for SCI1 descriptor 0x00F578."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000d170"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000d170"

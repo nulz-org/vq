@@ -1,0 +1,15 @@
+summary = """
+jatco_axis_search_unused: s16 grid_fetch_s16_2d(const s16 *tbl, int col, int \
+row, int stride_cols); no bounds check; 0 callers."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004e178"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004e178"

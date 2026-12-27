@@ -1,0 +1,19 @@
+summary = """
+Effective signed turbine/input torque for shift hydraulics: equals \
+input_trq_s (003fb7ce) normally or substitute 003fb666 during rev-match \
+blips (0002de6c); read by 00029134, 0002b1c8, 0002b3f4."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = true
+unit = "Nm"
+scale = "0.1 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb664"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029134"

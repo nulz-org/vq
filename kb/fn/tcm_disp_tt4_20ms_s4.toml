@@ -1,0 +1,13 @@
+summary = "TT4 20 ms slot 4 (10 callees: omits 0x00023EAC & 0x0003BF6C vs TT2/TT3)"
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004ed6c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004ed6c"

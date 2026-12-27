@@ -1,0 +1,19 @@
+summary = """
+Primary N->D Anti-Squat active elapsed timer incremented in 00041d04 (and \
+uncalled 00041980) while 003fbb2c != 0; gates secondary timer 003fbe0a in \
+000419b4."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "ticks"
+scale = "20 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb83e"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00041848"

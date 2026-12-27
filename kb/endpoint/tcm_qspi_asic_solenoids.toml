@@ -1,0 +1,21 @@
+title = "TCM QSPI solenoid driver ASICs and EEPROM"
+direction = "bidirectional"
+block = "tcm_solenoid_pwm/block"
+peripheral = "MPC555 QSMCM QSPI and MIOS1"
+summary = """
+Drives 6 closed-loop proportional solenoid current channels (TCC, Line, I/C, \
+FR/B, D/C, HLR/C), LC/B on/off solenoid, starter/backup relays, and external \
+QSPI EEPROM via Bosch driver ASICs."""
+registers = ["mpc555_qsmcmmcr/reg", "mpc555_qsmcm_qilr_qspi/reg"]
+functions = [
+    "tcm_app_solenoid_output_10ms/fn",
+    "tcm_all_solenoids_p_to_i_dispatcher/fn",
+    "tcm_solenoid_pressure_trim_and_active_test/fn",
+]
+specs = [
+    "defs/analysis/tcm/JK04C.architecture.md",
+    "defs/analysis/tcm/JK04C.calibrations.md",
+]
+home = "jk04c"
+layouts = ["jk04c"]
+order = 105

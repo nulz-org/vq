@@ -1,0 +1,19 @@
+summary = """
+L1 pointer array [14] for Manual oncoming pre-charge standby pressure \
+(M+0x2514)."""
+note = "Region DAC14933, dtype ptr[14], size 56 B. Stock: 14 ROM pointers."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 14
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "00066094"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00066094"
+value = "00065068000650700006507800065080"

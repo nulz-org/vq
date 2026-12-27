@@ -1,0 +1,13 @@
+summary = "Nissan DDL2 Application SID 0x27 SecurityAccess handler (0x81/0x82)"
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00026b74"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00026b74"

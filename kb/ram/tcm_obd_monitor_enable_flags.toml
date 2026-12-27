@@ -1,0 +1,18 @@
+summary = """
+OBD-II monitor enable/condition flags: bit 0 = TCC verification armed \
+(0003aaf4), bit 1 = steady non-shifting confirmed (0003ac94), bit 3 = \
+gear-ratio monitor active (0002f7f0, read by 0003a63c)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb513"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002fae8"

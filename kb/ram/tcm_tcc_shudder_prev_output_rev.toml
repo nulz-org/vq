@@ -1,0 +1,18 @@
+summary = """
+Previous 20 ms sample of output shaft speed 003fb5a0 used by 000331b4 to \
+compute speed delta 003fbab7."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 16
+signed = false
+unit = "rpm"
+scale = "1 rpm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb5dc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000331b8"

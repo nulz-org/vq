@@ -1,0 +1,16 @@
+summary = """
+SRAM-executed flash erase loop (0x003FD574 via 0x00A4B4): steps CMF erase \
+(0xED1C), polls SCI1 (0xD19C/0xD170), runs KWP auto-responder (0xCB4C) until \
+erase & TX finish."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000ee08"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000ee08"

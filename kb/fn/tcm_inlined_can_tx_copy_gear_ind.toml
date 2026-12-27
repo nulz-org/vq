@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line helper (inlined by compiler into 0x00027848) copying \
+selector indicator bitmask 0x003fba8f into CAN TX gear position byte \
+0x003fbbdf (can_tx_gear_pos_ind)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000275ac"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000275ac"

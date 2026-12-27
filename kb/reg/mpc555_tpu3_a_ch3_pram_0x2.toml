@@ -1,0 +1,17 @@
+title = "MPC555 TPU3_A TPU3_A_CH3_PRAM_0x2"
+summary = """
+Ch3 Param +2: L/P Solenoid (Line Pressure) PWM current-sense feedback (func \
+0xC, +0x08 period/high)"""
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+width = 16
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00304132"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001d93c"

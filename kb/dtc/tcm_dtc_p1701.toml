@@ -1,0 +1,24 @@
+title = "TCM TCM (P1701)"
+summary = """
+TCM P1701 (TCM): status=unmapped_empty_expr, n/a. Gate: Empty bit-expression \
+in 0x052158 (0x051E4C); never returned by SID 0xA2."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P1701"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051da4"
+index = 4
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051da4"
+value = "1701"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d0c"
+value = "003fafe0"

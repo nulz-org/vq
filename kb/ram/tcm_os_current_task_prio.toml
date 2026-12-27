@@ -1,0 +1,14 @@
+summary = "Current running task or ISR priority (1..5 tasks; 10 LVL5; 12 LVL4)"
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9830"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000530"

@@ -1,0 +1,20 @@
+summary = """
+TCC runtime state flags: b0/b3=apply ramp slip-threshold crossed (00037fbc), \
+b1=shift-during-apply freeze, b2=ATF2 overheat active (00036f6c), \
+b6/b7=shudder detected current/prev (00036cbc; b6 selects 00037604 shudder \
+release curves)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb3f3"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00036de0"

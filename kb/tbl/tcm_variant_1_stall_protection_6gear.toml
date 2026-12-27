@@ -1,0 +1,23 @@
+summary = """
+Active Variant 1 V1+0x12..V1+0x47: 6-gear ([1st..5th, R]) VSS and Engine RPM \
+stall/drivetrain protection thresholds feeding CAN 0x177 B3[3:0]."""
+note = """
+Region COBB0202, dtype struct_array, size 54 B. Stock: Active in 3rd gear \
+only: VSS < 26..29 km/h, enter >= 2369 RPM, exit < 2148 RPM."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 54
+rows = 1
+storage = "uint8"
+unit = "km/h,RPM"
+scale = "u8[3][6] km/h + u16[3][6] RPM"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054e8e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054e8e"
+value = "00001a00000000001a00000000001d00"

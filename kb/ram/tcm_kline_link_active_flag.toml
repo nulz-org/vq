@@ -1,0 +1,17 @@
+summary = """
+K-Line physical link active flag set to 1 (ROM 0x015138) when SCI1 is \
+claimed in 0x015c64 and cleared by 0x01431c/0x0155c4."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "bool (0/1)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc1fa"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001432c"

@@ -1,0 +1,15 @@
+summary = """
+Auto-Power mode detector (pedal rate vs +0x75..+0x84 = all 255 -> disabled \
+in JK04C)"""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000409cc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000409cc"

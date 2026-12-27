@@ -1,0 +1,16 @@
+summary = """
+4-byte tail-call thunk (b 0x00023b30) called in TT2/TT3/TT4 20 ms (blocks \
+0x10 TCC and 0x11 shift counts) and 100 ms (block 0x0F ATF temperature \
+histogram) dispatchers to flush histogram counters into EEPROM shadow RAM."""
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00024f64"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00024f64"

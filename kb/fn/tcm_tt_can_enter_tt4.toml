@@ -1,0 +1,13 @@
+summary = "Always returns 1 (unconditional emergency TT4 entry)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000176e8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000176e8"

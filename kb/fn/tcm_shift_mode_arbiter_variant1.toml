@@ -1,0 +1,15 @@
+summary = """
+Variant-1 active shift-mode arbiter (selected by 0x054E7C bit 0 = 1); runs \
+mode detectors & calls 0003faf0."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000401b8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000401b8"

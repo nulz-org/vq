@@ -1,0 +1,13 @@
+summary = "Detects P1731 1st-gear engine braking fault."
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000302dc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000302dc"

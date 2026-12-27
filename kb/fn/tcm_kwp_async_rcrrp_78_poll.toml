@@ -1,0 +1,15 @@
+summary = """
+Poll P2max window while async service runs and emit NRC 0x78 ResponsePending \
+when due."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004d9c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004d9c"

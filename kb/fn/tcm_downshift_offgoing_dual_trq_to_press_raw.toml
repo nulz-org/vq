@@ -1,0 +1,16 @@
+summary = """
+Converts both downshift offgoing #1 (003fb704, role 0x20) and offgoing #2 \
+(003fb706, role 0x40) torque targets (0.1 Nm/LSB) to raw hydraulic pressures \
+003fb782 and 003fb784 (0.1 kPa/LSB."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00049d98"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00049d98"

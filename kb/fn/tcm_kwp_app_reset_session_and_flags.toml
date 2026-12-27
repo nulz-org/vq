@@ -1,0 +1,16 @@
+summary = """
+Resets active KWP session index DAT_003fc244 = 0 and extended dispatcher \
+state bitmask DAT_003fc248 = 0; called by kwp_reset_all_services \
+(0x014294)."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00014390"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00014390"

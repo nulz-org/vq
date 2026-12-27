@@ -1,0 +1,16 @@
+summary = """
+Empty 4-byte blr stub called by 0x00013F18 (kwp2000_service_dispatch_10ms) \
+after invoking the active diagnostic session teardown callback on K-Line \
+disconnect."""
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001d578"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001d578"

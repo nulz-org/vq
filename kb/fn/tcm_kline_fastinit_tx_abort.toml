@@ -1,0 +1,13 @@
+summary = "Fast-Init error callback: resets Fast-Init state and channel."
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00001db0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00001db0"

@@ -1,0 +1,13 @@
+summary = "Set or clear bits in session flags word DAT_003F9850."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000670"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000670"

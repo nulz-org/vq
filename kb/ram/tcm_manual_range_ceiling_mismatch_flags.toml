@@ -1,0 +1,17 @@
+summary = """
+Manual-mode range-ceiling mismatch flag byte: bit 4 set by 000440f8 when \
+next_gear != selector ceiling in modes 4/7 (unread externally in stock)."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb41f"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000441b8"

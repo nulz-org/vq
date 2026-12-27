@@ -1,0 +1,25 @@
+title = "TCM OUTPUT SPEED SENSOR (P0720)"
+summary = """
+TCM P0720 (OUTPUT SPEED SENSOR): status=active, 1-trip (self-heals if both \
+speeds 5..20 km/h). Gate: ROM thresholds 0x053770..0x053785, 0x05383C/3E. \
+CAN 0x560 MIL mux 0x41 (0x003FB507 bit 6)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P0720"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051d9e"
+index = 1
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d9e"
+value = "0720"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d00"
+value = "003fb44c"

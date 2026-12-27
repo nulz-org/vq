@@ -1,0 +1,15 @@
+summary = """
+ISO 14230 Fast Init state machine (24..26 ms low pulse, 49..51.96 ms Twup, \
+0x81/0xA0 wakeup)"""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000162a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000162a4"

@@ -1,0 +1,13 @@
+summary = "50 ms Bosch-mode RX ECU group timeout debouncer."
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000278d0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000278d0"

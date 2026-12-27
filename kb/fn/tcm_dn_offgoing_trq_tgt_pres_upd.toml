@@ -1,0 +1,16 @@
+summary = """
+Called by 0002b708 (downshift phase 0x10/0x13) and 0003d3f4 (phase 0x20 \
+entry). Recomputes downshift offgoing #1 (003fb764) and #2 (003fb750) target \
+pressures as max(min_p, clamp((gain * abs_trq_003fb62e) / 1024, 0, 65535))."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003c6f0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003c6f0"

@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler-inlined copy (0 callers; inlined in 00038898 \
+states 0/3): sets internal TCC pressure command 003fb8a0 = ROM[0x05372a] \
+(-7530, clamped to 0 kPa) and executor substate 003fbb46 = 0."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00037800"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00037800"

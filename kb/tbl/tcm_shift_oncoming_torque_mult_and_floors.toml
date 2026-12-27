@@ -1,0 +1,23 @@
+summary = """
+Per-shift oncoming clutch torque multipliers and minimum torque-capacity \
+floor tables."""
+note = """
+Region COBB0202, dtype struct_array, size 100 B. Stock: Controls oncoming \
+base capacity multipliers across all shift types."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 100
+rows = 1
+storage = "uint8"
+unit = "Nm"
+scale = "Q8/Q10 mult & 0.1 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "00056bb0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056bb0"
+value = "05300000035200000834032b0000021b"

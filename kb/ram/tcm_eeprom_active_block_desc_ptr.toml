@@ -1,0 +1,17 @@
+summary = """
+Pointer to the active ROM EEPROM block descriptor processed by 0001a380, \
+0001a3f0, 0001a470, 0001a4c4, and 0001a8c0."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 32
+signed = false
+scale = "ROM ptr (0x00011f60 | 0x00011f98 | 0x00011ffc)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f99cc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001a380"

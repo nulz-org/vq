@@ -1,0 +1,18 @@
+summary = """
+Warm-handoff default/saved Bosch security level passed to \
+kwp_set_bosch_sec_level by 0x014294, cleared by 0x01431c, and written by \
+unused 0x014334."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "enum (security level)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc22c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000142ac"

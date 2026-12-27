@@ -1,0 +1,15 @@
+summary = """
+Called by 0002b708 in downshift offgoing phases 0x20/0x30: scales downshift \
+offgoing base PID gains (003fb71e, 003fb720."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002ae80"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002ae80"

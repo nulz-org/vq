@@ -1,0 +1,16 @@
+summary = """
+Called by 0002b708 and 0003d3f4. Scans 6-byte VSS step table \
+*(M+0x2534)[shift] (0x066154) against vehicle_speed 003fbab1 for \
+shift_pattern < 14."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003c470"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003c470"

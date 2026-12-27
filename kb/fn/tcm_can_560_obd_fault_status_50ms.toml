@@ -1,0 +1,15 @@
+summary = """
+50 ms OBD-II TCM emission/fault status builder (0x3FB500..0x3FB50C -> 0x560 \
+mux 0x40..0x43)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003ae60"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003ae60"

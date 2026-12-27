@@ -1,0 +1,22 @@
+summary = """
+Active Variant 1 ('JK04CRX2339') option flags V1+0x00..V1+0x11: +/-1 manual \
+clamp (b0.1), ECM sport->Auto-Power (b4.5), M5 grade (b6.2), CAN 0x182 \
+garage coord (bA.3), DS TCC override inhibit (bD.0)."""
+note = """
+Region COBB0202, dtype u8[18], size 18 B. Stock: b0=0x03, b4=0x35, b6=0x04, \
+bA=0x0F, bD=0x01."""
+level = "code"
+home = "jk04c"
+block = "tcm_solenoid_pwm/block"
+width = 8
+count = 18
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054e7c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054e7c"
+value = "030003023500040100000f033f010004"

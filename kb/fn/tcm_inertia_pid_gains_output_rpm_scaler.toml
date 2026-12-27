@@ -1,0 +1,17 @@
+summary = """
+Schedules inertia-phase gear-ratio PID gains (003fb6cc Kp, 003fb6ce Ki, \
+003fb6d0 Kd) linearly with output shaft speed output_rev (003fb5a0) via \
+(gain * output_rev * ROM[0x0536FE]) / 65536 (ROM[0x0536FE] = 66, ~= \
+output_rev / 993."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004b924"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004b924"

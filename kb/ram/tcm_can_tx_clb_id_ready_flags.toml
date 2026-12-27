@@ -1,0 +1,18 @@
+summary = """
+Calibration-ID/EOL status flag byte: bit 1 (0x02) set by 0x00027784 after \
+packing C/V & unit IDs; copied into 0x003fbbe5 by 0x000479d8/0x00047560 when \
+0x25B EOL strobe 0x003fbda3[5] is active."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+scale = "bitfield"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbe6"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000277b4"

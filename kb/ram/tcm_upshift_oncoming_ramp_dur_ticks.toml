@@ -1,0 +1,18 @@
+summary = """
+Primary upshift oncoming torque-ramp duration ticks looked up from \
+M+0x24BC/2548/254C/2550 TPT by 0004b1a8; divisor in 0004b2e0."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "ticks"
+scale = "10 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb6b6"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004b260"

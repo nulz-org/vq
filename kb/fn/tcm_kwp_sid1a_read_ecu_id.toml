@@ -1,0 +1,15 @@
+summary = """
+KWP2000 SID 0x1A ReadEcuIdentification: serves LIDs 0x8A (BB020209), 0x8B \
+(BOSCH GS19...), 0x8C (BDM_RBWERK...), 0x80, 0x81."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00002c30"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00002c30"

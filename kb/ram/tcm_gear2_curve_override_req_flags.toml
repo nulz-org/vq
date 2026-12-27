@@ -1,0 +1,17 @@
+summary = """
+Dead/unwritten flag byte whose bit 0 is read solely by uncalled 00042ddc to \
+gate a legacy 3rd-gear shift-curve override."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb3c7"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00042de8"

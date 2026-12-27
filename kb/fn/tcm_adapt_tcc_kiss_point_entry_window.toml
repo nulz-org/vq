@@ -1,0 +1,16 @@
+summary = """
+Validates initial window for TCC kiss-point adaptation: VSS < M+0x21ce[gear] \
+([0, 0, 27, 0, 0] km/h -> 3rd gear only < 27 km/h), M+0x2159 (60 C) <= ATF < \
+M+0x2158 (110 C), and TC slip 003fb5b8 >= M+0x215a (250 rpm)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003448c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003448c"

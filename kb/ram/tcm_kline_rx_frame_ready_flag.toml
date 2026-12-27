@@ -1,0 +1,18 @@
+summary = """
+Indicates a complete checksum-verified KWP2000 RX frame (or RX-less TX \
+completion) ready for kwp_rx_complete_entry (00013c30); set by \
+00015f14/000160e4/000162a4."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "0=not ready, 1=frame ready"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc205"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013c3c"

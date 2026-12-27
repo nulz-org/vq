@@ -1,0 +1,14 @@
+summary = "Next TBREFA alarm match value in 2.000 MHz Timebase ticks."
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9860"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000091c"

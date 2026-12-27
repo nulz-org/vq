@@ -1,0 +1,15 @@
+summary = """
+Phase-preserving Time Table switch (updates 0x003F9858 offset to parallel \
+step in new Time Table)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00012cb4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00012cb4"

@@ -1,0 +1,15 @@
+summary = """
+Write active KWP2000 keybytes (0xDF, 0x8F from 0x00F9B9..BA) into \
+StartCommunication response buffer."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00001758"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00001758"

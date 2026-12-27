@@ -1,0 +1,13 @@
+summary = "QSMCM SCI RX/TX/idle-line interrupt handler with TBLr timestamping."
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00014ca4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00014ca4"

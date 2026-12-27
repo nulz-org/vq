@@ -1,0 +1,17 @@
+summary = """
+Installs three event callback pointers (TX complete +0x04, RX complete \
++0x08, timeout +0x0c) from param_2[0..2] into QSMCM SCI channel runtime \
+state *(param_1 + 4); called by 0x015d50 and kline_fast_init_fsm \
+(0x0162a4)."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00014c70"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00014c70"

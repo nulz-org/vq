@@ -1,0 +1,19 @@
+summary = """
+Low byte of 003fb394 TCC flex/slip inhibit flags: b0=ATF out of [50,110] C \
+(00035734), b2=coast slip inhibit (00036344), b3=shudder inhibit (00036cbc), \
+plus P0744 flex fault (00030044)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb397"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00030114"

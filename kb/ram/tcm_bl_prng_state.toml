@@ -1,0 +1,14 @@
+summary = "32-bit PRNG state initialized from TBLr."
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9970"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000047f4"

@@ -1,0 +1,15 @@
+summary = """
+Called in TT2 10 ms (0x0004E5C0) with param 3 to transition TT2 -> TT3 when \
+VBAT 9.5..16.0 V."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00020c38"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020c38"

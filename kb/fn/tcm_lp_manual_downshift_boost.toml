@@ -1,0 +1,15 @@
+summary = """
+Priority 6 manual-range downshift/overrun line boost (003fbd64) via 5x5 \
+index 0x0548a0 -> *(M+0x2580) = 0x058898."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003e54c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003e54c"

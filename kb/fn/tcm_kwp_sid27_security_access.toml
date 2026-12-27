@@ -1,0 +1,15 @@
+summary = """
+KWP2000 SID 0x27 SecurityAccess: handles 27 01/02 (lvl 2) & 27 09/0A (lvl \
+1), seed gen, key check, 2-fail 10s lockout, 10-fail max."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000329c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000329c"

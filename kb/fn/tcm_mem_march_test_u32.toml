@@ -1,0 +1,15 @@
+summary = """
+Destructive walking-pattern (0x55555555/0xAAAAAAAA) SRAM/DPTRAM memory test; \
+returns 0 on pass or failing address."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000059a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000059a4"

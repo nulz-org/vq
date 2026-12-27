@@ -1,0 +1,15 @@
+summary = """
+Pad final partial 64-byte page with 0xFF and program via SRAM trampoline \
+0x003FBBC0 (0x00D454)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00005d60"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00005d60"

@@ -1,0 +1,17 @@
+title = "MPC555 USIU BR3"
+summary = """
+Memory Controller Base Register 3 (boot: 0x0; app 0x01d1a8: 0x00400803 -> \
+CS3 @0x00400000 external cal RAM, 16-bit, valid)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "002fc118"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006c2c"

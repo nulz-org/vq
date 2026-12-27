@@ -1,0 +1,15 @@
+summary = """
+Wrapper calling 0x007844 to service Bosch RB-Werk BSL SCI1 protocol state \
+machine."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000071c4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000071c4"

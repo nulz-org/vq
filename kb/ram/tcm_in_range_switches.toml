@@ -1,0 +1,17 @@
+summary = """
+RANGE SW 1..4/3M; Raw inhibitor / range switch bitmask; bits 4..0 = RANGE SW \
+3M, 4, 3, 2, 1."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+scale = "bits 4..0 = RANGE SW 3M, 4, 3, 2, 1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fba88"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025b40"

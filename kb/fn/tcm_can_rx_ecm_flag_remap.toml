@@ -1,0 +1,13 @@
+summary = "CAN RX ECM core flag remapper (0x3FBBE9/EA -> 0x3FBBD4)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000284cc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000284cc"

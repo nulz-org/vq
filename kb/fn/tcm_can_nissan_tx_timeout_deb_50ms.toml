@@ -1,0 +1,14 @@
+summary = """
+50 ms Nissan-mode TX timeout debouncer (40 ticks = 2000 ms -> 0x3FB4DB[1])"""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00027cfc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00027cfc"

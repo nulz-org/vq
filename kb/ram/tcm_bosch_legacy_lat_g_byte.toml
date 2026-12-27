@@ -1,0 +1,14 @@
+summary = "Scaled 8-bit lateral G: clamp((raw * 2063) / 10000, -128..127)"
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = true
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc389"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000210cc"

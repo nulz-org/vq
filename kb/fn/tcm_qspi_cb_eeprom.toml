@@ -1,0 +1,15 @@
+summary = """
+QSPI callback for EEPROM slots 2..5: extracts low byte of each REC_RAM \
+word."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001e844"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001e844"

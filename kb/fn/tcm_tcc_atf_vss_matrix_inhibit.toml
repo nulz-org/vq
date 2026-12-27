@@ -1,0 +1,16 @@
+summary = """
+Looks up a 3x5 ATF-vs-VSS lockup inhibit matrix at ROM[0x0547a0..0x0547ae] \
+(0=clear, 1=set, 0xff=hold) into 003fb39b.bit1 using band thresholds \
+M+0x1eb8..0x1ebd."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000358cc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000358cc"

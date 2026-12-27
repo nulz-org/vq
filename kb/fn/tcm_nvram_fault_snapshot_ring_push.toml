@@ -1,0 +1,15 @@
+summary = """
+Captures 35-byte fault snapshot into ring blocks 0x15/0x16/0x17 (read via \
+LID 0x34..0x36)"""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00024a10"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00024a10"

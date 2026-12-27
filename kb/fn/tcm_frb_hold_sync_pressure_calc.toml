@@ -1,0 +1,13 @@
+summary = "Computes FR/B hold-sync pressure 003fb748 (role 128)."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00046450"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00046450"

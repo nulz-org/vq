@@ -1,0 +1,17 @@
+title = "MPC555 QADC64_A QADC64_A_RJURR[3]"
+summary = """
+AN10 -> Supply Rail Sense 2 (0..25.250 V, *25250/1023 -> 0x003fa286, 5-tap \
+IIR -> 0x003fa282)"""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 16
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00304a86"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00018034"

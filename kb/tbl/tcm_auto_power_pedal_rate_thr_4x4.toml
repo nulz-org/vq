@@ -1,0 +1,24 @@
+summary = """
+4x4 matrix (indexed by 4 VSS bands M+0x0087..0x0089 x 4 pedal bands \
+003fbaa6) of pedal-rate thresholds entering Auto-Power mode 5 in 000409cc -> \
+00040b8c."""
+note = """
+Region COBB0202, dtype u8_array, size 16 B. Stock: all 255 (16 bytes -> \
+Auto-Power pedal-rate trigger disabled in stock JK04C)."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+cols = 4
+rows = 4
+storage = "uint8"
+unit = "counts/tick"
+scale = "u8[4 vss_bins][4 pedal_bins]"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054fa9"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054fa9"
+value = "ffffffffffffffffffffffffffffffff"

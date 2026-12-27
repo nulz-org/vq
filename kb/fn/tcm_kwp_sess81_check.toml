@@ -1,0 +1,13 @@
+summary = "Session 0x81 (Default) entry guard: unconditionally returns 0 (allowed)."
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00003ad0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00003ad0"

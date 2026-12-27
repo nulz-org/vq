@@ -1,0 +1,16 @@
+summary = "VHCL/S SE-MTR; Vehicle speed from meter / ABS CAN; 1 km/h/LSB."
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "km/h"
+scale = "1 km/h/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbab2"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000257e0"

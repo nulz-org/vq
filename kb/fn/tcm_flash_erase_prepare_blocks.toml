@@ -1,0 +1,15 @@
+summary = """
+Validate 32 KiB (0x8000) alignment of [start..end] across CMF-A/B and \
+populate block list DAT_003FA0EC.."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00005b80"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00005b80"

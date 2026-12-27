@@ -1,0 +1,13 @@
+summary = "Read param_2-byte big-endian unsigned integer from buffer param_1."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004788"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004788"

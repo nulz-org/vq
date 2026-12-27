@@ -1,0 +1,16 @@
+summary = """
+Writes valid marker 0x5555 (from ROM 0x04f3cc) and 8-bit XOR checksum \
+param_2 into the header metadata block 0x051170[ROM[0x05136d + param_1]] \
+entries [0] and [1] via 0x0004cd0c."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00023e2c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00023e2c"

@@ -1,0 +1,13 @@
+summary = "Computes 8-bit additive ISO 14230 frame checksum."
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000154bc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000154bc"

@@ -1,0 +1,16 @@
+summary = """
+Called by 0x00028ad0; computes upshift base oncoming clutch target torque \
+0x003fb742 = clamp((((0x003fb7ee * 0x003fb62e) >> 10) * 0x003fb798) >> 10 + \
+((0x003fb7f0 * 0x003fb6e6) >> 10), 0, 0xFFFF) (0.1 Nm/LSB)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00028974"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028974"

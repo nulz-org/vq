@@ -1,0 +1,16 @@
+summary = """
+Uncalled dead Bosch 32-bit saturating signed MAC/integrator step (0 callers \
+in ROM). Adds trunc0((r3 * r4) / 65536) to split int32 accumulator (r5:r6) \
+with int32 overflow saturation and clamps to [(r7:r8), (r9:r10)]."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001b6e4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001b6e4"

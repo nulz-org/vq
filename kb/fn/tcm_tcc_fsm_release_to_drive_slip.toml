@@ -1,0 +1,17 @@
+summary = """
+State-7 (Smooth Release) -> state-4 (Drive Slip) transition handler called \
+by 0003668c: if release executor is active (003fbb45==3) and pressure \
+003fb8d8 <= clamp(M+0x1ee8 [-1280] + 003fb9cc), arms pre-charge ramp \
+(003fb3ef.bit1=1."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003521c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003521c"

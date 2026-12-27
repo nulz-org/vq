@@ -1,0 +1,23 @@
+summary = """
+Per-upshift (1->2..4->5) torque-cut oncoming-clutch compensation gain \
+(M+0x1C60/68/70/78) and ceiling cap (M+0x1C62/6A/72/7A)."""
+note = """
+Region COBB0202, dtype struct_array, size 32 B. Stock: Gains=[0, 0, 0, 0] \
+(disabled); caps=[143.0, 71.0, 146.0, 24.0] Nm."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 32
+rows = 1
+storage = "uint8"
+unit = "Nm"
+scale = "gain Q10; cap 0.1 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "00056b90"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056b90"
+value = "000000000000059600000000000002c6"

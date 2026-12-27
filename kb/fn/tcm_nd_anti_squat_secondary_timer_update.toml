@@ -1,0 +1,16 @@
+summary = """
+Updates secondary N->D Anti-Squat hold timer 003fbe0a: clears to 0 while \
+primary timer 003fb83e < M+0x08ba (10 ticks), then increments saturating at \
+0xFFFF."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000419b4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000419b4"

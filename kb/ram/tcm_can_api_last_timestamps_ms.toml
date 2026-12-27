@@ -1,0 +1,14 @@
+summary = "32 x 1 ms TPU3_B timestamps for TX[0..9] and RX[10..31]."
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9f98"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020a4c"

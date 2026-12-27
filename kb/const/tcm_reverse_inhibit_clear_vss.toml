@@ -1,0 +1,19 @@
+summary = """
+Lower forward vehicle speed threshold (8 km/h) clearing Reverse-inhibit \
+arming flag 003fb52f.b0 (00047290) and permitting R engagement (0004737c)."""
+note = "Region COBB0202, dtype u8, size 1 B. Stock: 8 km/h."
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054f66"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054f66"
+value = "08"

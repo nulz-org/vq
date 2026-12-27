@@ -1,0 +1,16 @@
+summary = """
+10 ms thermal monitor + Key-OFF Afterrun FSM (1 s delay on TPU3_B Ch0 -> \
+waits for EEPROM save -> writes 0xF0AC -> drops main power relay \
+0x003FA184=0)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00019418"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00019418"

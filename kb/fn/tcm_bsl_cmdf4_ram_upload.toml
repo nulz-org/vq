@@ -1,0 +1,15 @@
+summary = """
+BSL command 0xF4 handler (table 0x00FB4D): uploads arbitrary PPC code/data \
+into SRAM 0x003F9800..0x003FD7F7 (with 8B header at 0x003FD7F8)."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00008734"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00008734"

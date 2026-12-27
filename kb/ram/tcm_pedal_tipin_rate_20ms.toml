@@ -1,0 +1,15 @@
+summary = """
+20 ms positive pedal delta used for kickdown / rev-match tip-in detection."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbaaa"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002bbec"

@@ -1,0 +1,10 @@
+title = "TCM clutch shift hydraulics and inertia PID"
+stage = "control/stage"
+summary = """
+20 ms shift hydraulic state machine across all 14 gear transitions: \
+fast-fill precharge, 56x9 3D oncoming/offgoing phase matrices, upshift \
+inertia-phase gear-ratio PID (+/-140 Nm), 5-clutch torque-to-pressure \
+physics, and N->D anti-squat."""
+specs = ["defs/analysis/tcm/JK04C.calibrations.md"]
+home = "jk04c"
+order = 110

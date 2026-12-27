@@ -1,0 +1,15 @@
+summary = """
+Convert internal range code (0x80/0x85/0x81/0x82/0x83) to 0-based gear index \
+(4/3/2/1/0)"""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00046678"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00046678"

@@ -1,0 +1,18 @@
+summary = """
+Byte 1 of 003fb4a4 word tested by 0002a988 bits 6..7 to select 4 Hz rapid \
+blink mode instead of standard judgement pulse train."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "bits 6..7 = rapid 4 Hz blink mode"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb4a5"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002a840"

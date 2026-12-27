@@ -1,0 +1,15 @@
+title = "MPC555 DPTRAM DPTRAM[0x0001]"
+summary = "DPTRAM Array byte +1 (microcode byte-copy loop address ref in 0x01dbe8)"
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00302001"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001dc04"

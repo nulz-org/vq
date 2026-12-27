@@ -1,0 +1,18 @@
+summary = """
+Previous-gear FR/B steady-state role snapshotted from 003fbb0b at shift end \
+(00048c38/00048844/000489c8) for 00044950 special role-0 resolution."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "1=ON,2=OFF"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb0c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032df8"

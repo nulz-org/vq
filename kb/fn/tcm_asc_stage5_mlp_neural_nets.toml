@@ -1,0 +1,16 @@
+summary = """
+ASC Stage 5: dual fixed-point 4-4-1 MLP neural networks (MLP #1 braking \
+force-downshift 003fc3e5 -> 003fc3df.b3; MLP #2 corner/tip-out upshift hold \
+003fc3eb -> 003fc3df.b0) + DS 5->4 entry downshift."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005cccc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0005cccc"

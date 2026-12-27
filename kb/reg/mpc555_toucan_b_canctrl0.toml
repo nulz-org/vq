@@ -1,0 +1,15 @@
+title = "MPC555 TouCAN_B TouCAN_B_CANCTRL0"
+summary = "TouCAN Control Register 0 (0x03: TXMODE/RXMODE)"
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00307486"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00018cac"

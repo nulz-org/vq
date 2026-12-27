@@ -1,0 +1,17 @@
+title = "MPC555 USIU DMBR"
+summary = """
+Dual-Mapping Base Register (app: 0x18000000 -> PBA=0x060000; toggled for ETK \
+CS0 / external RAM CS3 cal overlay)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "002fc140"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006c38"

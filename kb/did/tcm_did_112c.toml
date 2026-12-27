@@ -1,0 +1,34 @@
+title = "TCM SID 0x22 DID 0x112C (TRGT PRE FR/B)"
+summary = """
+TCM SID 0x22 DID 0x112C (TRGT PRE FR/B, 1B_live, 1 B). Snapshot RAM \
+0x003FA6C8, core RAM 0x003FB9E0. Formula: DID: 10 * raw kPa; core u16: 0.1 \
+kPa/LSB. Note: MATCH (10*raw kPa)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x112c
+width = 1
+
+[[symbol]]
+layout = "jk04c"
+address = "000529b4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000529b4"
+value = "003fb9e00a04000000051578"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:000529b4"
+value = "003fb9e0"
+
+[[link]]
+type = "source"
+to = "tcm_trgt_pre_fr_b/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:000529b4"
+value = "003fb9e0"

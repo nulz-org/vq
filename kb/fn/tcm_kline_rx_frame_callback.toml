@@ -1,0 +1,15 @@
+summary = """
+Validate received ISO 14230-2 frame header, address, length, and additive \
+checksum; promote valid PDU to KWP dispatcher."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000e0c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000e0c"

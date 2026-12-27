@@ -1,0 +1,16 @@
+summary = """
+Writes 1-byte NVRAM checksum/boot error mask param_1 into EEPROM shadow byte \
+0x003fa2b0 via ROM descriptor pointer 0x050c7c -> 0x0534e8 and 0x0004cd0c \
+(diag_typed_copy). Called by 0x00023abc, 0x00023f24, and 0x000241f8."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000238e8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000238e8"

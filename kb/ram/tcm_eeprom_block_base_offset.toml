@@ -1,0 +1,18 @@
+summary = """
+Base EEPROM byte offset for the active block (0 for 00011f60/00011f98, 100 \
+from 0001e7f8 for adaptive block 00011ffc); added by 0001a470."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 16
+signed = false
+unit = "bytes"
+scale = "0=header/VIN blocks, 100=adaptive block"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9e0c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001a05c"

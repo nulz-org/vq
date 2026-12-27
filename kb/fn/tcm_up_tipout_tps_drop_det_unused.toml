@@ -1,0 +1,15 @@
+summary = """
+Truly uncalled dead detector (sole writer of 003fb3d7.b0/b1, also calibrated \
+off via ROM[0x0536d7..0536db]=[0,0,255,0,0] and M+0x1d90=[0,0,0])."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00043c68"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00043c68"

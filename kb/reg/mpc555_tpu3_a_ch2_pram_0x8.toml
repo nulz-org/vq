@@ -1,0 +1,17 @@
+title = "MPC555 TPU3_A TPU3_A_CH2_PRAM_0x8"
+summary = """
+Ch2 Param +8: D/C Solenoid (Direct Clutch) PWM current-sense feedback (func \
+0xC, +0x08 period/high)"""
+level = "code"
+home = "jk04c"
+block = "tcm_speed_sensors/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00304128"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017e34"

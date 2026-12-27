@@ -1,0 +1,17 @@
+summary = """
+Applies upshift oncoming phase-0x10 fast-fill pulse pressure 003fb6b0 = \
+clamp(003fb78a + 003fb7b8 + 003fb82c, 0, 0xFFFF) (0 if base 003fb78a == 0), \
+combining fast-fill base (00049e0c), upshift oncoming adaptive pressure trim \
+(003fb7b8)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00049f78"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00049f78"

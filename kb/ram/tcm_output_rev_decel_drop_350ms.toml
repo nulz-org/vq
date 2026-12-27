@@ -1,0 +1,18 @@
+summary = """
+Positive output-shaft RPM drop over 350 ms computed by 0002dc98 and compared \
+against ROM[0x0539e2]=111 RPM in 0002cd20."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 16
+signed = false
+unit = "rpm"
+scale = "1 rpm / 350 ms"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbdf8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002cd2c"

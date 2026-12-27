@@ -1,0 +1,21 @@
+summary = """
+Pointer table to active-DTC bit-expression evaluation lists for all 39 \
+DTCs."""
+note = """
+Region COBB0202, dtype ptr[39], size 156 B. Stock: 39 active DTC \
+bit-expression pointers."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+cols = 39
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "00052158"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052158"
+value = "00051dec00051e0400051e1c00051e34"

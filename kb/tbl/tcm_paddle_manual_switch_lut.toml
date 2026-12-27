@@ -1,0 +1,21 @@
+summary = "64-byte manual gate and paddle shift switch state decoder LUT."
+note = """
+Region COBB0202, dtype u8[64], size 64 B. Stock: Maps 6-bit switch bitmask \
+to manual shift command enum."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+cols = 64
+rows = 1
+storage = "uint8"
+unit = "raw"
+scale = "enum"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005470f"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005470f"
+value = "ffffffff0ba5a5a50da5a5a5ffffffff"

@@ -1,0 +1,16 @@
+summary = """
+Advances inertia-phase target gear ratio 003fb6ba (Q10) along a 3-segment \
+piecewise-linear trajectory (R0=003fb6c4 -> R1=003fb6c6 -> R2=003fb6c8 -> \
+R3=003fb6ca across tick durations T1=003fb6be, T2=003fb6c0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004b9b8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004b9b8"

@@ -1,0 +1,15 @@
+summary = """
+Configure K-Line target/source address filter table pointers and entry count \
+(DAT_003F9828..30)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000528"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000528"

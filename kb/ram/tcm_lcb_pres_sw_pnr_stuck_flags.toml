@@ -1,0 +1,18 @@
+summary = """
+Updated at 10 ms by 00030d24: bit 0 flags LC/B pressure switch stuck ON in \
+P/N/R (>= 305 RPM for 100 ms), suppressing false P1774 in 00030ec8."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "bit0=lcb_sw_stuck_on_in_pnr, bit1=left_pnr_once"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb56f"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00030d80"

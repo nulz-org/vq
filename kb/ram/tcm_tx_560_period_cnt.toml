@@ -1,0 +1,14 @@
+summary = "10 ms counter for 0x560 100 ms period (threshold ROM[0x04F343]=10)"
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa67b"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00022a2c"

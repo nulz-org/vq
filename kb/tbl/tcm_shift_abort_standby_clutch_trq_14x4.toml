@@ -1,0 +1,24 @@
+summary = """
+14x4 clutch standby/abort holding torque floor matrix loaded by 0002ac90, \
+0004b160, 0004c19c, 0004deb4 during shift abort or downshift fallback."""
+note = """
+Region COBB0202, dtype u16_array, size 112 B. Stock: 14x4 u16 (112 B); \
+non-zero entries: 1->2 D/C=567.0 Nm, 2->3 HLR/C=342.0 Nm, 3->4 I/C=637.0 Nm, \
+4->5 FR/B=107.0 Nm, 4->2 HLR/C=61.0 Nm, 4->3."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 4
+rows = 14
+storage = "uint16"
+unit = "Nm"
+scale = "0.1 Nm/LSB (14 shifts x 4 clutches: D/C, HLR/C, I/C, FR/B)"
+
+[[symbol]]
+layout = "jk04c"
+address = "00056ab0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056ab0"
+value = "162600000000000000000d5c00000000"

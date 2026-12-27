@@ -1,0 +1,15 @@
+summary = "Learned adaptive phase-0x20 timing trim (00034030)."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = true
+unit = "ticks (10 ms)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb81e"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003409c"

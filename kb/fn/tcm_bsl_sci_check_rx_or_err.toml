@@ -1,0 +1,15 @@
+summary = """
+Check SCI1 RDRF and framing/noise/overrun error flags in 0x30500C and read \
+0x30500E."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00007368"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00007368"

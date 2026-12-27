@@ -1,0 +1,16 @@
+summary = """
+Populates safe fallback values into CAN-derived working RAM (003fbbe7=0xbf, \
+003fbabe=0x40, 003fbbd3=0, 003fbbd2=ROM[0x0546b5]=175 [14.0 V], \
+003fba7e=ROM[0x0546b6]=50 [5.0 km/h], 003fb5c8/5ca=0x7fff, 003fbbd5=0x08."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00033158"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00033158"

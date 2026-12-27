@@ -1,0 +1,16 @@
+summary = """
+Returns constant 100 (0x0064), the starting SPI EEPROM byte address of the \
+dual-copy application NVRAM area (Copy A 0x0064..0x0269, Copy B +0x206 = \
+0x026A..0x046F). Stored into 0x003F9E0C by 0x00019ED8 and 0x0001AC20."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001e7f8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001e7f8"

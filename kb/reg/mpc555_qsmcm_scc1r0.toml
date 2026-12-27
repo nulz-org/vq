@@ -1,0 +1,17 @@
+title = "MPC555 QSMCM SCC1R0"
+summary = """
+SCI1 Control Register 0 (13-bit baud divisor: 0x0060=96 -> 10,416.7 bps \
+K-Line; 0x0068=104 -> 9,615.4 bps)"""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 16
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00305008"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00007400"

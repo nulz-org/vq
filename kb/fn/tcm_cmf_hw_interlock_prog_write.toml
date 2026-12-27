@@ -1,0 +1,15 @@
+summary = """
+Write up to 16 32-bit words (64-byte page buffer) per selected block to \
+latch CMF programming interlock data."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000df80"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000df80"

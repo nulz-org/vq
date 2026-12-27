@@ -1,0 +1,17 @@
+summary = "AWD/alternate shift-speed VSS scaling factor Q8 (unity 256 in stock)."
+note = "Region COBB0202, dtype u16, size 2 B. Stock: raw 256 (1.0000x)."
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 16
+count = 1
+storage = "uint16"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054f4e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054f4e"
+value = "0100"

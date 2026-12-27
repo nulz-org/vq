@@ -1,0 +1,15 @@
+summary = """
+Initialize multi-block striped download (dataFormat 0x01/0x03): enforces \
+64-byte alignment of [start..end]."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00006234"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006234"

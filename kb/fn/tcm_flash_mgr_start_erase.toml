@@ -1,0 +1,15 @@
+summary = """
+High-level erase starter called by SID 0x31 0x02: validates idle state & \
+range <0x70000, arms async erase (DAT_003FA2B4=3)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00006634"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006634"

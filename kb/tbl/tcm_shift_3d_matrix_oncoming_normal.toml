@@ -1,0 +1,23 @@
+summary = """
+Normal D 3D oncoming shift phase ratio thresholds (col 0) and phase \
+durations (cols 1..8)."""
+note = """
+Region COBB0202, dtype u16[56][9], size 1008 B. Stock: 1->2 ph1/ph2 \
+ratio=3.792/2.373; ph0 >=250Nm 600/500 ms, ph3 800/800 ms."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 9
+rows = 56
+storage = "uint16"
+unit = "ratio,ms"
+scale = "col0: Q10 ratio; cols1..8: 20 ms/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "000558dc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000558dc"
+value = "0000001e001e001e001e001e001e001e"

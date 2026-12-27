@@ -1,0 +1,36 @@
+title = "TCM SID 0x22 DID 0x123A (2B_live)"
+summary = """
+TCM SID 0x22 DID 0x123A (DID 0x123A, 2B_live, 2 B). Snapshot RAM 0x003FA770, \
+core RAM 0x003FBF3A. Formula: s16: 10 * s16(raw) kPa (EV 512 lacks explicit \
+s16 sign handling). Note: EV 512 scale matches (10*raw kPa) for non-negative \
+values, but EV 512 formula lacks explicit s16 sign-extension for negative \
+trim offsets! Absent in EV 107."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x123a
+width = 2
+
+[[symbol]]
+layout = "jk04c"
+address = "00052ac8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052ac8"
+value = "003fbf3a0a04000000051580"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:00052ac8"
+value = "003fbf3a"
+
+[[link]]
+type = "source"
+to = "tcm_offset_hlrc/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:00052ac8"
+value = "003fbf3a"

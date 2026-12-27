@@ -1,0 +1,18 @@
+summary = """
+Pre-release decrement step for downshift offgoing clutch #1 computed by \
+0003c904 and applied by 0002ac14."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = true
+unit = "Nm/20ms"
+scale = "0.1 Nm/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb6e0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002ac18"

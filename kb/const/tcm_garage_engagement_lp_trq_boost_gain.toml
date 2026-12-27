@@ -1,0 +1,17 @@
+summary = "Garage-shift engagement line-pressure torque boost multiplier Q8."
+note = "Region COBB0202, dtype u16, size 2 B. Stock: raw 614 (2.398x)."
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 16
+count = 1
+storage = "uint16"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054f4a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054f4a"
+value = "0266"

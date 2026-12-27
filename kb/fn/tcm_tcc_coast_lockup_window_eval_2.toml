@@ -1,0 +1,13 @@
+summary = "Evaluates secondary coast lock-up release/apply bands from M+0x1f48..97."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00035b34"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00035b34"

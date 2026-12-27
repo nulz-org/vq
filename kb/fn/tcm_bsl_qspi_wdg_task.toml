@@ -1,0 +1,15 @@
+summary = """
+Bosch RB-Werk BSL periodic QSPI external watchdog/ASIC communication state \
+machine (uses 0x009AE0/0x009B8C)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00007fbc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00007fbc"

@@ -1,0 +1,18 @@
+summary = """
+Elapsed ticks since throttle exceeded low threshold M+0x1fda in 00035ce8; \
+rapid crossing (< M+0x1fdc) triggers low-RPM tip-in slip unlock."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 16
+signed = false
+unit = "ticks"
+scale = "20 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb8f2"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00035da0"

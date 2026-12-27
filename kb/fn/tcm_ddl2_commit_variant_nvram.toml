@@ -1,0 +1,13 @@
+summary = "Persists computed variant index DAT_003fb389 to NVRAM block 0x25."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00026d0c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00026d0c"

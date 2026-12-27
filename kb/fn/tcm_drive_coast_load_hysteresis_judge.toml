@@ -1,0 +1,16 @@
+summary = """
+20 ms drive/coast judge (called by 00044494): looks up 3 engine-RPM-indexed \
+(engine_rpm_filtered >> 5) throttle curves via 0004dc6c from \
+**(M+0x2640/44/48) (0x063a6c drive, 0x063a7f coast."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00043b6c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00043b6c"

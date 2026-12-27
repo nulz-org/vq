@@ -1,0 +1,39 @@
+title = "TCM SID 0x22 DID 0x1308 (F-SAFE IND/L)"
+summary = """
+TCM SID 0x22 DID 0x1308 (F-SAFE IND/L, POWER M LAMP, ATF WARN LAMP, MANU \
+MODE IND, 1B_bitfield_plus_mask, 2 B). Snapshot RAM 0x003FA784, core RAM \
+0x003FBBDE. Formula: {\"bit7 (0x80 / b0)\": \"F-SAFE IND/L (masked to 0 in \
+pack; mask 0xE2)\", \"bit6 (0x40 / b1)\": \"POWER M LAMP (DAT_003fbbde bit \
+6)\", \"bit5 (0x20 / b2)\": \"ATF WARN LAMP (DAT_003fbbde bit 5)\", \"bit1 \
+(0x02 / b6)\": \"MANU MODE IND (DAT_003fbbde bit 1)\"}. Note: SILICON vs \
+MASK MISMATCH: ROM support mask 0x0524E0 is 0xE2 (advertising bit 7 F-SAFE \
+IND/L), but live 0x000257BC masks with 0x62, forcing F-SAFE IND/L to 0!"""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1308
+width = 2
+
+[[symbol]]
+layout = "jk04c"
+address = "00052bc4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052bc4"
+value = "003fbbde0162000001000000"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:00052bc4"
+value = "003fbbde"
+
+[[link]]
+type = "source"
+to = "tcm_lamps_and_manual_gear/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:00052bc4"
+value = "003fbbde"

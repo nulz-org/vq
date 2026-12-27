@@ -1,0 +1,15 @@
+summary = """
+Load 5 UP + 5 DN curve pointers for active/exit/protection sets from ASC \
+matrix 0x06E614 or Std matrix 0x06C9CC."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00038ab8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00038ab8"

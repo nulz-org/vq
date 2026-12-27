@@ -1,0 +1,13 @@
+summary = "Loads learned adaptive phase-0x20 timing offset into 003fb81e."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00034030"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00034030"

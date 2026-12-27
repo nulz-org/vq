@@ -1,0 +1,13 @@
+summary = "Evaluates rev-match prerequisites into 003fb547.bit6."
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002d508"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002d508"

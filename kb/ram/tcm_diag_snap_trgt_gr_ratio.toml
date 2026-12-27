@@ -1,0 +1,18 @@
+summary = """
+TRGT GR RATIO; Snapshot packed from 0x003FB7FE / 0x003FB75E / 0x003FB6BA via \
+(core * 50) >> 8 in FUN_000257bc; raw / 64 (muxed by \
+DAT_003fbaf8/DAT_003fbb02)"""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "raw / 64 (muxed by DAT_003fbaf8/DAT_003fbb02)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa6c0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000259ec"

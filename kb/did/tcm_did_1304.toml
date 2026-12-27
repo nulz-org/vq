@@ -1,0 +1,41 @@
+title = "TCM SID 0x22 DID 0x1304 (1 POSITION SW)"
+summary = """
+TCM SID 0x22 DID 0x1304 (1 POSITION SW, OD CONT SW, HOLD SW, BRAKESW, \
+1B_bitfield_plus_mask, 2 B). Snapshot RAM 0x003FA780, core RAM 0x003FBBD9 / \
+0x003FC3D9. Formula: {\"bit7 (0x80 / b0)\": \"DS RANGE (DAT_003fc3d9 bit \
+1)\", \"bit6 (0x40 / b1)\": \"1 POSITION SW (DAT_003fbbd9 bit 6)\", \"bit5 \
+(0x20 / b2)\": \"OD CONT SW (DAT_003fbbd9 bit 5)\", \"bit4 (0x10 / b3)\": \
+\"HOLD SW (DAT_003fbbd9 bit 4)\", \"bit3 (0x08 / b4)\": \"BRAKE SW \
+(DAT_003fbbd9 bit 3)\", \"bit2 (0x04 / b5)\": \"POWERSHIFT SW (DAT_003fbbd9 \
+bit 2)\", \"bit1 (0x02 / b6)\": \"ASCD-OD CUT (DAT_003fbbd9 bit 1)\", \"bit0 \
+(0x01 / b7)\": \"ASCD-CRUISE (DAT_003fbbd9 bit 0)\"}. Note: MATCH (EV 512 \
+E_DSMODE at b0=0x80)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1304
+width = 2
+
+[[symbol]]
+layout = "jk04c"
+address = "00052b40"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052b40"
+value = "003fbbd9017f000001000000"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:00052b40"
+value = "003fbbd9"
+
+[[link]]
+type = "source"
+to = "tcm_can_rx_switches_a/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:00052b40"
+value = "003fbbd9"

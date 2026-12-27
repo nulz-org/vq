@@ -1,0 +1,14 @@
+summary = "0xFF when P1730 interlock detected (cuts LCB in 0003C174)"
+level = "code"
+home = "jk04c"
+block = "tcm_solenoid_pwm/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb6e"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00026f3c"

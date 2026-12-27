@@ -1,0 +1,15 @@
+summary = """
+Install 3-entry callback table (tx_done, rx_event, timer_cb) into SCI1 RAM \
+state struct."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00001fb8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00001fb8"

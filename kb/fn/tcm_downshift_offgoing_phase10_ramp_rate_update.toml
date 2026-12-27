@@ -1,0 +1,17 @@
+summary = """
+Called by 0002b708 during downshift offgoing phase 0x10. Dynamically \
+recalculates s16-clamped ramp steps 003fb6e0 = (003fb704 - 003fb764) / \
+remaining and 003fb730 = (003fb706 - 003fb750) / remaining over remaining = \
+(003fb7e0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003c904"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003c904"

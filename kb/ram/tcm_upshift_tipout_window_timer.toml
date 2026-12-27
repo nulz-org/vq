@@ -1,0 +1,17 @@
+summary = """
+Post-entry evaluation window counter in uncalled 00043c68 compared against \
+ROM[0x0536d8]=0."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_scheduling/block"
+width = 8
+signed = false
+unit = "ticks"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb1b"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00043df4"

@@ -1,0 +1,17 @@
+summary = """
+Shift spark-retard torque reduction fraction staged from 003fbbbc -> CAN \
+0x177 Byte 4."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+unit = "Q8 (1/256)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa4c3"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00022824"

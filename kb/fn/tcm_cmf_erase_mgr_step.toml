@@ -1,0 +1,15 @@
+summary = """
+Advance async erase manager (DAT_003FA2B4=3/4) by calling SRAM erase step \
+0x003FBA94 (0x00D328) and latching completion status in DAT_003FA2B8."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000ed1c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000ed1c"

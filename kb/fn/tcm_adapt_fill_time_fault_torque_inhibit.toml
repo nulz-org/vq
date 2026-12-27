@@ -1,0 +1,16 @@
+summary = """
+Sets fill-time learning inhibit 003fb457.bit0 if output/input speed, ATF, or \
+line-pressure faults are active (003fb4f7/4f6/4f2/bf63), shift-level \
+inhibits 003fb457.bit1/2 are set."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000333d4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000333d4"

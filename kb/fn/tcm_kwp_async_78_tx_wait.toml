@@ -1,0 +1,13 @@
+summary = "Wait for NRC 0x78 TX completion before re-arming periodic 0x78 timer."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004df8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004df8"

@@ -1,0 +1,15 @@
+summary = """
+Clears 003fb583.bit4 to enable predictive torque-phase torque-down in Manual \
+non-AWD mode; inhibits when AWD bit1==1."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002bd74"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002bd74"

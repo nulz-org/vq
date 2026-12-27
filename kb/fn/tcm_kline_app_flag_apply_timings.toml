@@ -1,0 +1,17 @@
+summary = """
+KWP transport vtable +0x1c (DAT_003fc2a0, called by SID 0x83 0x01f114 and \
+SID 0x20 0x01fe78): sets deferred-update bit 0x01 in DAT_003fc2f8 so \
+kline_apply_deferred_updates (0x01578c) commits staged P2/P3/P4 timings \
+after TX completes."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00015754"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015754"

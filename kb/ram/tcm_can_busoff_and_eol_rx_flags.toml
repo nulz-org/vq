@@ -1,0 +1,16 @@
+summary = """
+Bit 7 = 00020b14() bus-off/silent state; bits 2..0 = fresh \
+0x25A/0x25B/0x25C."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb562"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020d4c"

@@ -1,0 +1,15 @@
+summary = """
+Gear/shift phase index (0..7) from 0002d040 -> CAN 0x177 byte 2 bits 0..2."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbde3"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00027820"

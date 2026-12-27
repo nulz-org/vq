@@ -1,0 +1,16 @@
+summary = """
+Computes uint16-saturated (r3 * r4) / (uint16)r5 via 0x0001B43C. Called by \
+0x00019718 (CPU load per-mille calculation) and 0x0001E49C (profiler ticks * \
+8 / 20 -> 10 us)."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001b464"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001b464"

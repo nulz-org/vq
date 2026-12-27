@@ -1,0 +1,20 @@
+summary = """
+W/O THL / CLSD THL / BRAKE; Also gates SID 0x14 hidden Self-Learn Clear \
+(bits 5,4,2); low byte (0x3FB3BB): bit5=W/O_THL_POS, bit4=CLSD_THL_POS, \
+bit3=OD_CONT_GATED, bit2=BRAKE_SW."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 32
+signed = false
+scale = """
+low byte (0x3FB3BB): bit5=W/O_THL_POS, bit4=CLSD_THL_POS, \
+bit3=OD_CONT_GATED, bit2=BRAKE_SW"""
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb3b8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025ba8"

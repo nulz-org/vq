@@ -1,0 +1,13 @@
+summary = "Stops TPU3 A & B (TPUMCR |= 0x8000) and pulses TPUMCR2 soft-reset bit 7."
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_speed_sensors/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001d7ac"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001d7ac"

@@ -1,0 +1,17 @@
+summary = """
+10 ms torque-converter slip calculator (called by disp_tt2/3/4_10ms_s0): \
+computes signed TC slip 003fb5b8 = engine_rpm_filtered (003fb5a4) - \
+input_speed (003fb5b2) and absolute magnitude 003fb5b6 = |slip| (1 \
+RPM/LSB)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_speed_sensors/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00044684"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00044684"

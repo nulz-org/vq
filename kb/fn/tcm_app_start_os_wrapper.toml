@@ -1,0 +1,15 @@
+summary = """
+Validates mode index (1..4), checks stack guard 0x003FFF3C, launches StartOS \
+0x000128D8(mode_table[param])"""
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00016f18"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00016f18"

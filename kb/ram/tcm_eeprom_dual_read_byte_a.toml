@@ -1,0 +1,17 @@
+summary = """
+Temporary byte read from adaptive EEPROM Copy A during dual-copy bitwise-OR \
+recovery in 0001a8c0 state 3."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+scale = "raw byte"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f99d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001aab8"

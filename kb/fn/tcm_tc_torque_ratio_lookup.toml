@@ -1,0 +1,15 @@
+summary = """
+Looks up torque converter torque ratio tr(e) (003fb5d2, Q10) from table \
+0x0576b8 via **(M+0x261C) using speed ratio 003fb592."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002ddf8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002ddf8"

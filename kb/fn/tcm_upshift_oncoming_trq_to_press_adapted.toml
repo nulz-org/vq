@@ -1,0 +1,16 @@
+summary = """
+Converts upshift oncoming torque target 003fb7d6 (0.1 Nm) to raw pressure \
+via 00028d0c(..., role=4) (caching raw pressure in 003fb860 and prev torque \
+in 003fb862), then adds adaptive offset 003fb7b8 (0 if raw <= 0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004a870"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004a870"

@@ -1,0 +1,14 @@
+summary = "12 raw RX scratch buffers read by 00022c60 before timeout gating."
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa618"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00022c6c"

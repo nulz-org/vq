@@ -1,0 +1,18 @@
+summary = """
+RPM-indexed lower throttle threshold (coast entry) looked up from \
+**(M+0x2644) (0x063a7f) by 00043b6c."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "/8"
+scale = "raw / 255"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb35"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032cf8"

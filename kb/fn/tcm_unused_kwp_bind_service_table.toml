@@ -1,0 +1,16 @@
+summary = """
+Uncalled dead KWP2000 setup wrapper (0 callers in ROM). Tail-calls \
+0x0001406C (kwp_set_dispatcher_cfg) with &0x0001454C (29-service KWP table); \
+superseded by 0x0001D5B0 calling 0x0001406C directly."""
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001d5e4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001d5e4"

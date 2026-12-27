@@ -1,0 +1,14 @@
+summary = """
+Time Table end-of-hyperperiod wrap action: resets 0x003F9858 = 0x003F985C."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00012ca8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00012ca8"

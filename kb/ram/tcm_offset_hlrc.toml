@@ -1,0 +1,16 @@
+summary = "OFFSET HLRC; HLR/C solenoid trim offset; 10 * raw kPa."
+level = "code"
+home = "jk04c"
+block = "tcm_solenoid_pwm/block"
+width = 16
+signed = true
+unit = "kPa"
+scale = "10 * raw kPa"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbf3a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025b38"

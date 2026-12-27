@@ -1,0 +1,14 @@
+summary = "Number of configured TX mailboxes (10)"
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 16
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa1de"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00018b1c"

@@ -1,0 +1,19 @@
+summary = """
+Saturating 20 ms counter of consecutive ticks with CAN 0x177 torque \
+reduction inactive (0x003fbbbc == 0) during a shift; maintained by \
+0x0002868c and compared against off-delay 0x003fb792 in 0x0002879c."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "ms"
+scale = "20 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb740"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000286a4"

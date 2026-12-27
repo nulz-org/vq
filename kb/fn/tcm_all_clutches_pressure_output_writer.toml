@@ -1,0 +1,15 @@
+summary = """
+Writes final I/C (003fb9de), FR/B (003fb9e0), D/C (003fb9e2), HLR/C \
+(003fb9e4) targets via 00046294."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00046404"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00046404"

@@ -1,0 +1,17 @@
+summary = """
+GAIN IC; Copied from 0x003FBF26 in FUN_000257bc; raw / 256 (0.00390625 * \
+raw)"""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 16
+signed = false
+scale = "raw / 256 (0.00390625 * raw)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa704"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025ac4"

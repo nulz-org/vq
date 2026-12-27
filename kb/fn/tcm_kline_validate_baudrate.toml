@@ -1,0 +1,15 @@
+summary = """
+Compute SCI1 SC1BR divisor via 0x001FD0 and check against 1.9% tolerance \
+(0x00F97C); rejects 57600 and 115200 bps."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000d08"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000d08"

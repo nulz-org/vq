@@ -1,0 +1,16 @@
+summary = """
+Pointer to active OS mode descriptor (Mode 1: 0x00010978; Mode 2: \
+0x00010ABC)"""
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f981c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000294"

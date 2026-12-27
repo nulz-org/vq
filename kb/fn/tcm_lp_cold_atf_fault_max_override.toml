@@ -1,0 +1,15 @@
+summary = """
+Priority 2 line pressure override: forces 1372.0 kPa (0x3598) in 003fbd60 if \
+ATF raw 003fbaae == 0 (-55 C / sensor fault)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003d84c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003d84c"

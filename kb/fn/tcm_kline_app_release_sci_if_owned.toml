@@ -1,0 +1,16 @@
+summary = """
+Queries SCI1 owner via 0x0169ec; if owned by K-Line client ID *(DAT_003fc26c \
++ 4) (1), releases SCI1 by calling 0x016a0c with client ID 0 (restoring idle \
+baud/mode). Called by 0x0155dc and 0x015b98."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001556c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001556c"

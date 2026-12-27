@@ -1,0 +1,18 @@
+summary = """
+Minimum initial oncoming clutch torque floor (stock 1.0 Nm) looked up from \
+M+0x24D4 col 1 by 0004b568 and enforced at entry of 0004b620."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "Nm"
+scale = "0.1 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb6b8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004b5d0"

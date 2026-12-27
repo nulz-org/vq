@@ -1,0 +1,18 @@
+summary = """
+Arbitrated TCC target mode (0=unlocked, 1=flex/slip, 2=full lock) produced \
+by 000353d0 and consumed by 000354f4, 0003668c, 00036f6c, and 000342d0."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "0=off, 1=slip, 2=full_lock"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb49"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000342d0"

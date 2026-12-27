@@ -1,0 +1,15 @@
+summary = """
+Generates target gear-ratio trajectory 003fb6ba (M+0x24E4/E8/EC) and loads \
+PID gains (M+0x24D8/DC/E0)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004b6cc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004b6cc"

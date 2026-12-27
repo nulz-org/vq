@@ -1,0 +1,18 @@
+summary = """
+Previous-tick copy of 003fbb44 saved by 000350b8 and checked in 0003495c to \
+detect 4 -> 1 Coast Slip entry."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "0..7"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbb8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00034a30"

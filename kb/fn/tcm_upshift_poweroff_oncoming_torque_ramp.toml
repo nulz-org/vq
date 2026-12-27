@@ -1,0 +1,17 @@
+summary = """
+Executes upshift oncoming subphase-0x23 torque ramp: on first tick \
+(003fb40f.bit2 == 0) converts current oncoming pressure 003fb6b0 to torque \
+via 00028e74(..., 4), clamps into [003fb6b8, 003fb7d8], and latches \
+003fb40f.bit2 = 1."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004b620"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004b620"

@@ -1,0 +1,18 @@
+summary = """
+Bosch valve-body SPI ASIC QSPI slot 0 RX fault status byte: [5:4]=D/C \
+solenoid diag (0x00020820), [3:2] & [1:0]=unused power-stage diag channels \
+(0x00020940, 0x00020910)."""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+scale = "2-bit fault fields"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa0da"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020824"

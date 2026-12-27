@@ -1,0 +1,17 @@
+title = "MPC555 USIU TBREFA"
+summary = """
+Timebase Reference Register A (next ERCOSEK Time Table alarm compare match \
+in 2 MHz TB ticks)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "002fc204"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00012bfc"

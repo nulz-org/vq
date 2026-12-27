@@ -1,0 +1,16 @@
+summary = """
+Bosch SID 0x1A / 0x21 0xF0 reader vtable entry 0 (at 0x00012334, dispatched \
+via 0x0001E884). Selects direct-address segment copy mode (0x003F9F84 = 0) \
+and calls 0x0001F89C (kwp_bosch_segment_copy)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001fa88"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001fa88"

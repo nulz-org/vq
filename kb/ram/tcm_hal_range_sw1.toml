@@ -1,0 +1,14 @@
+summary = "RANGE SW 1 (Inhibitor bit 0; QADC64_B AN55 <1500 mV)"
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa194"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000180e8"

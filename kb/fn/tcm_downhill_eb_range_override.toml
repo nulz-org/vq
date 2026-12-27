@@ -1,0 +1,13 @@
+summary = "Legacy downhill range-override output writing 003fbade (0/1/2)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00029e74"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029e74"

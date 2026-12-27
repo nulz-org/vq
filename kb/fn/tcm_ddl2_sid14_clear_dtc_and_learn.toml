@@ -1,0 +1,15 @@
+summary = """
+Nissan DDL2 SID 0x14 ClearDiagnosticInformation (with hidden Reverse+Pedal \
+self-learn erase!)"""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00026200"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00026200"

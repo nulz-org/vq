@@ -1,0 +1,13 @@
+summary = "Atomically read SCI1 status/count words from RAM state +0x3E..45."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000c99c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000c99c"

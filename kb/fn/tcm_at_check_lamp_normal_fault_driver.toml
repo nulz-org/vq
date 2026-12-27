@@ -1,0 +1,15 @@
+summary = """
+50 ms normal-mode AT CHECK lamp driver (called by 0002ab94 when neither \
+bulb-check nor self-diag is active)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002aaf8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002aaf8"

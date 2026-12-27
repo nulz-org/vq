@@ -1,0 +1,15 @@
+summary = """
+Transmit NRC 0x78 (ResponsePending, from DAT_003F9995) for current active \
+SID."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000499c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000499c"

@@ -1,0 +1,15 @@
+summary = """
+Detects brake+closed-throttle+range-lever entry into A/T blink-code \
+self-diagnosis."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002a1f8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002a1f8"

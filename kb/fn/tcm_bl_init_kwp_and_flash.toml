@@ -1,0 +1,16 @@
+summary = """
+Clear BSS 0x3F9D38..0x3FA2EB, init SID \
+0x1A/security/mem/K-Line/KWP/flash/CMF clock (20 MHz XTAL -> 32 MHz), copy \
+SRAM driver (0xA038), register transport."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00009d50"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00009d50"

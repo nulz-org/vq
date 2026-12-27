@@ -1,0 +1,13 @@
+summary = "Initializes 0x003F9C48 buffer, NRC 0x78/0x21 defaults, warm-boot flag."
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00013e98"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013e98"

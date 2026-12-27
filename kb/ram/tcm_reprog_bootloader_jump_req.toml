@@ -1,0 +1,17 @@
+summary = """
+Set by FUN_00016cf4; consumed by FUN_00016d1c -> FUN_000100e8; 0=normal, \
+1=jump to bootloader pending."""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 8
+signed = false
+scale = "0=normal, 1=jump to bootloader pending"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa179"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00016d08"

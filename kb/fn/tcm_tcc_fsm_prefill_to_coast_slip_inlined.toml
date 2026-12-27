@@ -1,0 +1,17 @@
+summary = """
+Uncalled out-of-line compiler-inlined copy (0 callers; inlined in 0003668c \
+unlocked->state 1): sets TCC pre-fill pulse flag 003fb3ef.bit0=1, sets \
+003fbb43 = 1, and zeroes ramp counter 003fb8fe if executor substate 003fbb45 \
+== 0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000351c0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000351c0"

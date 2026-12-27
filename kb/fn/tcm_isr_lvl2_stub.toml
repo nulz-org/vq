@@ -1,0 +1,15 @@
+summary = """
+Empty 4-byte blr stub at ERCOSEK USIU vector table slot 5 (0x00010860, \
+SIPEND bit 5 = LVL2, masked off in base SIMASK 0x00550000)."""
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001de64"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001de64"

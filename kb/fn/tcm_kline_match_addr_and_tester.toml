@@ -1,0 +1,13 @@
+summary = "Matches target address 0x18 and sets DAT_003fc20a = (src == 0xDD)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00016bf4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00016bf4"

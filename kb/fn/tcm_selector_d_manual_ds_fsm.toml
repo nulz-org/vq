@@ -1,0 +1,15 @@
+summary = """
+D-gate / Manual / DS / Paddle-in-D virtual range state machine updating \
+003fba92/003fba93 across M1..M5."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00046744"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00046744"

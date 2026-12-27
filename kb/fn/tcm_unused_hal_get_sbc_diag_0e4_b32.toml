@@ -1,0 +1,15 @@
+summary = """
+Uncalled GS19 HAL diagnostic getter decoding Bosch SBC SPI RX byte \
+0x003fa0e4[3:2] (QSPI slot 0 COMD=0x4A) via fault LUT 0x000123fc OR 0x0e00."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00020970"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020970"

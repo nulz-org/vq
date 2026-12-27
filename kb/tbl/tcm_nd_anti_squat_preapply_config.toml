@@ -1,0 +1,23 @@
+summary = """
+N->D Anti-Squat Input Clutch (I/C) pre-apply parameter suite (fill 400 kPa, \
+cap 350 kPa, clamp 300 kPa, 0..103 degC, <=4 km/h)."""
+note = """
+Region COBB0202, dtype struct_array, size 53 B. Stock: Max VSS 4 km/h, ATF \
+0..+103 degC, fill 400 kPa, cap 350 kPa."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 53
+rows = 1
+storage = "uint8"
+unit = "kPa"
+scale = "mixed kPa/degC/km/h/20ms"
+
+[[symbol]]
+layout = "jk04c"
+address = "000557e3"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000557e3"
+value = "0410000124ffff9e37ff37000a000a01"

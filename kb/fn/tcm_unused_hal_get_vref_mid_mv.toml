@@ -1,0 +1,16 @@
+summary = """
+Uncalled HAL getter (0 callers in ROM) returning mid-range voltage sense \
+hal_vref_mid_mv (0x003FA28A, QADC64_B AN0, 0..15150 mV computed in \
+0x00017C00)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002043c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002043c"

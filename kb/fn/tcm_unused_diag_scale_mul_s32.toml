@@ -1,0 +1,16 @@
+summary = """
+Truly uncalled dead library helper (zero ROM branches or pointer references) \
+returning param_1 * *param_2. Signed multiply counterpart of scaling op 3 \
+inlined inside 0004d600."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004d5b4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004d5b4"

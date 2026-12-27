@@ -1,0 +1,23 @@
+summary = """
+Per-shift Manual-range torque-cut master enable flags for all 14 shift \
+patterns."""
+note = """
+Region COBB0202, dtype u8[14], size 14 B. Stock: raw=[1, 2, 3, 4, 5, 6, 7, \
+8, 9, 10, 11, 12, 13, 14] (all 14 enabled)."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 14
+rows = 1
+storage = "uint8"
+unit = "raw"
+scale = "non-zero=enable"
+
+[[symbol]]
+layout = "jk04c"
+address = "00057169"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00057169"
+value = "0102030405060708090a0b0c0d0e"

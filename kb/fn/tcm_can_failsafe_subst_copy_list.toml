@@ -1,0 +1,16 @@
+summary = """
+Descriptor-driven CAN timeout/bus-off substitute-value copier (body \
+0x00021b30..0x00021bb4, entered at loop test 0x00021ba8 via thunk 0x00021b2c \
+from 0x00021bb8/0x00021c30/0x00021e90/0x00022c60)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00021ba8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021ba8"

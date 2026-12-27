@@ -1,0 +1,16 @@
+summary = """
+Per-sensor last pulse count, 24-bit TCR1 timestamp, and computed RPM (3 x 8 \
+B)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa070"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00011160"

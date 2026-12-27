@@ -1,0 +1,15 @@
+summary = """
+10 ms application HAL ingestion: pulls speeds, switches, temps, voltages, 6 \
+solenoid feedbacks & SPI fault overrides."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000244a8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000244a8"

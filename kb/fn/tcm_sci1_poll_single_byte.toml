@@ -1,0 +1,15 @@
+summary = """
+Single-byte (non-FIFO) SCI1 RX/TX polling state machine with timestamping \
+via 0x00D250."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000bca4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000bca4"

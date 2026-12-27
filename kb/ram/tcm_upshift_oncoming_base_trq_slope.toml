@@ -1,0 +1,18 @@
+summary = """
+Unadapted primary upshift oncoming torque ramp slope (003fb7d8 - 003fb6ae) / \
+003fb6b6 written by 0004b2e0 and scaled by 0004b3c8."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "Nm/tick"
+scale = "0.1 Nm/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb6b4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004b30c"

@@ -1,0 +1,15 @@
+summary = """
+SID 0x1A LID 0x80 handler (table 0x00F718): concatenates all non-special ECU \
+ID strings into response."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00002e44"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00002e44"

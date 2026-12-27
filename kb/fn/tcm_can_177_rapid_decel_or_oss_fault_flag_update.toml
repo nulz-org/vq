@@ -1,0 +1,17 @@
+summary = """
+Called by 0002db08: sets CAN 0x177 B2[4] source flag 003fb467.bit3 = 1 when \
+P0720 OSS fault (003fbf5b.bit1) is active or 350 ms output-speed drop \
+003fbdf8 >= ROM[0x0539e2](=111 RPM) with vhcl_s_se-a_t above hysteresis \
+ROM."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002cd20"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002cd20"

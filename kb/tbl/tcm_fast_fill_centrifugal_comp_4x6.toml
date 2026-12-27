@@ -1,0 +1,26 @@
+summary = """
+Fast-fill input-RPM centrifugal hydraulic pressure compensation table in \
+0004a6cc (stock all 0 across all 4 clutches = disabled)."""
+note = """
+Region COBB0202, dtype struct_array, size 24 B. Stock: D/C=(max=0.0 kPa, \
+slp=0, rpm=0), HLR/C=(max=0.0 kPa, slp=0, rpm=0), I/C=(max=0.0 kPa, slp=0, \
+rpm=0), FR/B=(max=0.0 kPa, slp=0, rpm=0)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 24
+rows = 1
+storage = "uint8"
+unit = "kPa, Q10, RPM"
+scale = """
+struct{u16 max_0p1kPa, u16 slope_q10, u16 rpm_thr}[4 clutches: D/C, HLR/C, \
+I/C, FR/B]"""
+
+[[symbol]]
+layout = "jk04c"
+address = "00056ce4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00056ce4"
+value = "00000000000000000000000000000000"

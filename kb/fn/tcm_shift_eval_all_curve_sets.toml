@@ -1,0 +1,15 @@
+summary = """
+Evaluate all 3 curve pointer sets in parallel: Active -> 003fbb00, Exit -> \
+003fbaff, Protection -> 003fbb01."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00042f38"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00042f38"

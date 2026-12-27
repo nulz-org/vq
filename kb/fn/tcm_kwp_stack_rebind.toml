@@ -1,0 +1,15 @@
+summary = """
+Rebind service table 0x00F7C0 and manager config 0x00F7B0 without resetting \
+state."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00005494"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00005494"

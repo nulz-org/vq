@@ -1,0 +1,18 @@
+summary = """
+INPUT SPEED; Snapshot packed from 0x003FB5B2 via core >> 5 in FUN_000257bc; \
+32 rpm/LSB."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+unit = "rpm"
+scale = "32 rpm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa6a0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000257fc"

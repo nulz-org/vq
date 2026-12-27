@@ -1,0 +1,17 @@
+summary = """
+Truly uncalled profiler macro helper (zero callers or table references in \
+ROM); reads elapsed ticks from 10 ms app slice 2 stopwatch 003f9910 via \
+0001e41c and saturating-adds them into 003f9914 via 0001af78 without \
+publishing to."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000198b4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000198b4"

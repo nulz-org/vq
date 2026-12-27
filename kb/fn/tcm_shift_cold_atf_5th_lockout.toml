@@ -1,0 +1,15 @@
+summary = """
+Shift-busy freeze, TCS latch, and Cold ATF (< 0 C, 003fbaae < 0x37) 5th-gear \
+lockout (INHIBIT_UP + ALWAYS_DOWN)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000390bc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000390bc"

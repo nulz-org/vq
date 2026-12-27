@@ -1,0 +1,17 @@
+summary = """
+FF IDDTC; First freeze-frame-eligible DTC stored by FUN_00025cd4 / \
+FUN_0002572c; 2-byte big-endian DTC code."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 16
+signed = false
+scale = "2-byte big-endian DTC code"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb030"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025d00"

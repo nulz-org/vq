@@ -1,0 +1,14 @@
+summary = "Solenoid power stage enable feedback (0x003FA0E0 bit 1)"
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa17c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017c68"

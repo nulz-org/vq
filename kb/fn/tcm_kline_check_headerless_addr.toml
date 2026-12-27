@@ -1,0 +1,16 @@
+summary = """
+Validates addressless (format 0x00) ISO 14230 frames for 000152c0; returns 1 \
+iff physical addressing is active (003fc209==0) and either kwp_ecu_phys_addr \
+(003fc1fc) matches 003fc378[003fc381] or wildcard config byte 003fc22a==0."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00016b98"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00016b98"

@@ -1,0 +1,18 @@
+summary = """
+Switch diagnostic inhibit flags read by 000323cc (bits 1..2 invalidate LC/B \
+pressure switch bit 3) and 00032858 (bit 0 inhibits interlock monitor)."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "b0=interlock_inhibit, b1..2=lcb_sw_invalid"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb523"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002f3bc"

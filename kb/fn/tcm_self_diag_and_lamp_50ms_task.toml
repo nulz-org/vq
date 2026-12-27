@@ -1,0 +1,16 @@
+summary = """
+50 ms task entry (disp_tt2/3/4_50ms_s1) running self-diagnosis pedal-dance \
+detection (0002a1f8) followed by AT CHECK and indicator lamp dispatch \
+(0002ab94)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002abe0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002abe0"

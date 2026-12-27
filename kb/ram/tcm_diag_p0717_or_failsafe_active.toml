@@ -1,0 +1,18 @@
+summary = """
+Combined failsafe/P0717 diagnostic suppression flag written by 00031588, \
+read by 000313d8, and returned by uncalled 000313d0."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "bool"
+scale = "0=normal, 1=active"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbba3"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000313c8"

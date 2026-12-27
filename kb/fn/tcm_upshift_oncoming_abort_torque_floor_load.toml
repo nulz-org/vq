@@ -1,0 +1,16 @@
+summary = """
+During upshift oncoming subphases 0x13/0x22/0x33, loads standby/holding \
+clutch torque (0.1 Nm/LSB) from M+0x1B7C[shift_pattern][003fbb17] \
+(0x056AB0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004b160"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004b160"

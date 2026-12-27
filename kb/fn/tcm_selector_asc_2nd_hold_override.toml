@@ -1,0 +1,13 @@
+summary = "ASC 2nd-gear hold override handler driven by 003fc3df bit 2."
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000471bc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000471bc"

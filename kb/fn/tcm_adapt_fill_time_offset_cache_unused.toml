@@ -1,0 +1,16 @@
+summary = """
+Truly uncalled dead wrapper (0 callers; destination RAM 003fb7b6 has 0 \
+readers): calls 0003385c and stores the learned fill-time offset into \
+003fb7b6."""
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000338b4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000338b4"

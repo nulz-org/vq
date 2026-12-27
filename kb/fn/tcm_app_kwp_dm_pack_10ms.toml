@@ -1,0 +1,15 @@
+summary = """
+10 ms CONSULT Data Monitor snapshot builder (packs DIDs 0x1101..0x1128 \
+@0x003FA69D & 0x1301..0x1311 @0x003FA77D)"""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000257bc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000257bc"

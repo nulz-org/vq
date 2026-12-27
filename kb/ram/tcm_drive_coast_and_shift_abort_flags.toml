@@ -1,0 +1,20 @@
+summary = """
+Low byte of 32-bit flag word 0x003fb3d8: bit 2 = DRV CST JUDGE \
+(0=drive/power-on, 1=coast/closed-throttle, gates floor fallback in \
+0x00028ad0 & 0x00028b74), bit 4 = shift hold/abort, bit 5 = upshift mid-fill \
+abort."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "bitfield (low byte of 0x003fb3d8)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb3db"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00027338"

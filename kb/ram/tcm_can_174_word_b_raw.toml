@@ -1,0 +1,17 @@
+summary = """
+Rev-match target torque staged from 003fbbbf; packed as min(raw*4+800, \
+0xFFE) into CAN 0x174 Word B."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+unit = "2.0 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa4c2"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000224e4"

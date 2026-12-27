@@ -1,0 +1,15 @@
+summary = """
+Reset KWP2000 manager state machine pointer to idle RX handler 0x004F00 and \
+clear pending flags."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004b50"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004b50"

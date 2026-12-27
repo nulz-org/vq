@@ -1,0 +1,15 @@
+summary = """
+Packs CAN 0x177: Byte2 gear phase, Byte4=003fa4c3 (003fbbbc Q8 torque \
+reduction), Byte5=(shift_id&0xF)<<3."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00022764"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00022764"

@@ -1,0 +1,13 @@
+summary = "[dead_epilogue_artifact] Unused 20-byte stub."
+level = "code"
+home = "jk04c"
+role = "finisher"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000097ec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000097ec"

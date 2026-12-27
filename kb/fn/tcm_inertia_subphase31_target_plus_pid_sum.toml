@@ -1,0 +1,16 @@
+summary = """
+Executes upshift oncoming inertia subphase-0x31 torque summation: mirrors \
+target 003fb7d8 to feed-forward 003fb7ec, sums 003fb7d8 + (s16)003fb7ac \
+(PID) + 003fb6b2 (delta-torque feed-forward) clamped 0..0xFFFF."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004bd78"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004bd78"

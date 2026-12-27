@@ -1,0 +1,23 @@
+summary = """
+Positive excess-slip TCC PI gain curves (Kp_pos=0, Ki_pos=6 primary / 8 \
+alt)."""
+note = """
+Region COBB0202, dtype q4_u16_curve, size 44 B. Stock: Kp_pos=0, Ki_pos=6 (8 \
+alt)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+cols = 44
+rows = 1
+storage = "uint8"
+unit = "raw"
+scale = "raw - 0x8000"
+
+[[symbol]]
+layout = "jk04c"
+address = "00057d1e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00057d1e"
+value = "000080000000ff000000000000008006"

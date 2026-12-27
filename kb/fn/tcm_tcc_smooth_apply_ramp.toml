@@ -1,0 +1,13 @@
+summary = "Executes state-6 smooth TCC apply pressure ramp."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00037fbc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00037fbc"

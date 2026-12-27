@@ -1,0 +1,18 @@
+summary = """
+Previous-tick garage-shift transition code copied from 003fbb5b by 000457a0; \
+compared against 003fbb5b in 0003dc78 to distinguish transition entry vs \
+ongoing N->R (1) / N->D (2)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "enum"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb40"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003dc90"

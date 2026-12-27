@@ -1,0 +1,15 @@
+summary = """
+Manual-mode button protection evaluator (+0x2618 -> 0x06E45C): sets \
+003fb52b.b0 (low-speed block UP) & .b1 (over-rev block DN)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003a104"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003a104"

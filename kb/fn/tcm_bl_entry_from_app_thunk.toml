@@ -1,0 +1,15 @@
+summary = """
+Bootloader jump table slot 0: ba 0x0000A110 (application-to-bootloader \
+programming handoff)."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000118"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000118"

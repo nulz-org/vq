@@ -1,0 +1,17 @@
+summary = """
+Manages ATF Sensor 2 (003fbabf) overheat TCC escalation state 003fbb4c \
+(0=normal, 1=stage-1 alt slip, 2=stage-2 forced full lock) via thresholds \
+M+0x1ece/1ecf/1ee4/1ee5 and dwell timers 003fb8ec/003fb8ee against \
+M+0x1eca/1ecc."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00036f6c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00036f6c"

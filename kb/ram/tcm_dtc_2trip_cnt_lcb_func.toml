@@ -1,0 +1,19 @@
+summary = """
+Persisted BLK 0x0C 2-trip occurrence counter for LC/B function/P1774 \
+(checked lo nibble == 0 in 0002c8cc; hi nibble cleared in 00030ec8 when \
+003fb56f.bit0 == 1)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "nibble_cnt"
+scale = "hi=prev_trip, lo=curr_trip"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc01a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002c8e8"

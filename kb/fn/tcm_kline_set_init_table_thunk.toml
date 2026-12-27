@@ -1,0 +1,16 @@
+summary = """
+1-instruction tail-call thunk (b 0x0001EF7C) called by 0x0001D5B0 \
+(kwp_service_table_init) to register the K-Line ISO 14230 Fast Init protocol \
+descriptor table."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001ef20"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001ef20"

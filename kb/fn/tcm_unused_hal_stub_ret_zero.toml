@@ -1,0 +1,13 @@
+summary = "Uncalled 8-byte GS19 HAL library stub returning constant 0."
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000205ec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000205ec"

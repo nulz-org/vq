@@ -1,0 +1,15 @@
+summary = "MAP NO IC; Copied from 0x003FBF24 in FUN_000257bc; 0..38 map index."
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 16
+signed = false
+scale = "0..38 map index"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa75e"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025af4"

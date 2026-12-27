@@ -1,0 +1,19 @@
+summary = """
+Raw shadow byte 6 of ECM CAN 0x182 (shadow buf 003fa588..003fa58f). Bit 5 \
+(0x20, driven by ECM 7mfk:ffff2465 bit 7 idle-gate status) is read directly \
+by 0003dc04/0003dc78/0003dd10 to select alternate N->D/N->R garage-shift \
+line-pressure."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa58e"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003dc38"

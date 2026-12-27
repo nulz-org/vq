@@ -1,0 +1,25 @@
+title = "TCM TCM-EEPROM (P1704)"
+summary = """
+TCM P1704 (TCM-EEPROM): status=unmapped_empty_expr, n/a. Gate: Empty \
+bit-expression in 0x052158 (0x051E70); EEPROM fault exposed internally via \
+0x003FA175 and NVM error byte 0x003FBF50."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P1704"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051daa"
+index = 7
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051daa"
+value = "1704"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d18"
+value = "003fafe1"

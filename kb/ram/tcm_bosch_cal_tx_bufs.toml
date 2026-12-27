@@ -1,0 +1,14 @@
+summary = "0x25D (0x3FA4C8), 0x25E (0x3FA4D0), 0x25F (0x3FA4D8) staging buffers."
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa4c8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021628"

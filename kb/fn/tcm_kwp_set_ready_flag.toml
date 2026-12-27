@@ -1,0 +1,13 @@
+summary = "Set KWP FSM continuation readiness flag DAT_003F9ABE."
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004d94"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004d94"

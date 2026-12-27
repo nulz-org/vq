@@ -1,0 +1,16 @@
+summary = """
+10 ms task (disp_tt2/3/4_10ms_s0) evaluating downshift speed hysteresis \
+(M+0x0044..0x0057 folded as M+0x003c+pat*2 for pat 4..13) and throttle \
+hysteresis (M+0x003b=2."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002da18"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002da18"

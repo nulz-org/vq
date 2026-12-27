@@ -1,0 +1,19 @@
+summary = """
+Previous-tick TCC hydraulic executor substate (copied from 003fbb46 in \
+00038898: 0=unlocked, 1=apply ramp, 2=slip PI, 3=release ramp, 4=full lock, \
+5=pre-charge, 6=pre-fill, 7=coast hold)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "0..7 substate"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb45"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000351a8"

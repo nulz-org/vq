@@ -1,0 +1,15 @@
+summary = """
+On new KWP connection, restore default session/security level and call every \
+service's init/reset callback."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000056dc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000056dc"

@@ -1,0 +1,19 @@
+summary = """
+TCC state-transition feed-forward base pressure written by \
+000373b8/7478/74e8/7604/76e8 and consumed by slip PI 00037890, release ramp \
+00038158, and hold ramp 00038318."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 16
+signed = true
+unit = "internal_tcc_pressure"
+scale = "100/2560 kPa/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb8a8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00037464"

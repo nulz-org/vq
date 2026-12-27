@@ -1,0 +1,18 @@
+summary = """
+Baseline column-0 HLR/C steady role computed by 00045088 and tested != 2 in \
+000450f8 to govern role-11 special sync ramp completion."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "role_code"
+scale = "1=ON, 2=OFF"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbe18"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032e14"

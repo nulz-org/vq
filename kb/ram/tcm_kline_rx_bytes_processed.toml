@@ -1,0 +1,18 @@
+summary = """
+Count of K-Line RX bytes processed in the active frame; cleared by 00015dc0, \
+updated by 000160e4, and passed to parse_rx_header in 00015e74."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 16
+signed = false
+unit = "bytes"
+scale = "1 byte/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc2f2"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015dd8"

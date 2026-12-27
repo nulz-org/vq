@@ -1,0 +1,17 @@
+summary = """
+Iterates an 0xFF-terminated 8-byte snapshot descriptor list (called by \
+nvram_fault_snapshot_ring_push 00024a10 with 35-item ROM table 0x0516c0), \
+evaluating type-1 bitfield rules via 0004d224 and type-2 scaled scalars via \
+0004d9a4."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004da1c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004da1c"

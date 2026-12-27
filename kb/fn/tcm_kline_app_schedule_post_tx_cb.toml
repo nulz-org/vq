@@ -1,0 +1,16 @@
+summary = """
+KWP transport vtable +0x24 (DAT_003fc2a8, called by SID 0x11 0x01efa0 and \
+SID 0x10 0x85 0x01ff28 with 0x016cf4): registers post-TX callback \
+DAT_003fc300 = param_1 and sets deferred-update bit 0x04 in DAT_003fc2f8."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00015764"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015764"

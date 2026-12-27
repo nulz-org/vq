@@ -1,0 +1,17 @@
+summary = """
+bits1..0=Clutch/solenoid diagnostic status (DAT_003fbbf9 bits 1..0); Packed \
+from 0x003FBBF9 via DAT_003fbbf9 & 3; bitfield/enum (ROM support mask 0x03)"""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "bitfield/enum (ROM support mask 0x03)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa7a0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025cc4"

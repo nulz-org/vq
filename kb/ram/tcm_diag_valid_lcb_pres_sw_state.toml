@@ -1,0 +1,18 @@
+summary = """
+Validated LC/B pressure switch state extracted from 003fba8c.bit3 in \
+00032518."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "bool"
+scale = "0=OFF, 1=ON"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb90"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00032530"

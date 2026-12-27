@@ -1,0 +1,13 @@
+summary = "Starts 10 ms task execution & period timing measurement via 0x0001E2B0."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000195c4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000195c4"

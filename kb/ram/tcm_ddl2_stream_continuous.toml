@@ -1,0 +1,17 @@
+summary = """
+Multi-response streaming flag; 0=counted (mode 0x04), 1=continuous (mode \
+0x06)"""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "0=counted (mode 0x04), 1=continuous (mode 0x06)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb033"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025db8"

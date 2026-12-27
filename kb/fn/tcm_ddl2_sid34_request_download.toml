@@ -1,0 +1,15 @@
+summary = """
+Nissan DDL2 SID 0x34 handler (CRC16-CCITT + Feistel decrypt into unused \
+DAT_003fb043)"""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00024fdc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00024fdc"

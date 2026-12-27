@@ -1,0 +1,17 @@
+summary = """
+1-instruction branch thunk (b 0x00014F14) starting QSMCM SCI buffered TX \
+(loads first byte to SCxDR at base+0x0E, sets state mode=2, writes SCCxR1 at \
+base+0x0A under IRQ guard). Called by K-Line TX handlers 0x00015E0C and \
+0x00015F6C."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001d188"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001d188"

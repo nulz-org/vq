@@ -1,0 +1,13 @@
+summary = "Returns filtered VBAT/KL30 mV (0x003FA280 <- QADC_A AN12)"
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002041c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002041c"

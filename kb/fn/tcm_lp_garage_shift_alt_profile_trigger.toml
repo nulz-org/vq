@@ -1,0 +1,17 @@
+summary = """
+Called by 0003dd10. For N->R (003fbb5b == 1) or N->D (2), invokes 0003dc04 \
+when garage shift is already active (003fbb40 == 003fbb5b), or sets 003fb58f \
+b0 = 1 immediately on entry if raw CAN 0x182 byte 6 bit 5 (003fa58e & 0x20) \
+is set."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003dc78"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003dc78"

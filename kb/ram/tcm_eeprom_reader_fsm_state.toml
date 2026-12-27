@@ -1,0 +1,19 @@
+summary = """
+State variable for bosch_eeprom_dual_copy_reader (0001a8c0); cleared by \
+0001ad90."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+scale = """
+0=idle, 1=select_copy, 2=single_read, 3=dual_read_a, 4=dual_read_b_or, \
+0xFF=err"""
+
+[[symbol]]
+layout = "jk04c"
+address = "003f99c8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001a8dc"

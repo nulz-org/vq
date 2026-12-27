@@ -1,0 +1,15 @@
+summary = """
+ActivateTask(tcb): enqueues TCB at priority slot, updates highest ready \
+priority 0x003F9834, increments activation counter."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000130ec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000130ec"

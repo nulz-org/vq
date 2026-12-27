@@ -1,0 +1,15 @@
+summary = """
+ChainTask(): chains next TCB at same priority (used by Mode1_Bg & Mode2_Bg \
+cooperative loops)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000124c0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000124c0"

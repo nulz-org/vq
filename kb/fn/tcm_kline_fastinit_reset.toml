@@ -1,0 +1,13 @@
+summary = "Reset ISO 14230 Fast-Init state variable DAT_003F9BB8 to 0."
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00001968"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00001968"

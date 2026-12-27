@@ -1,0 +1,17 @@
+summary = """
+Uncalled out-of-line KWP2000/DDL2 helper (inlined into 0x000265e0 \
+ddl2_sid22_read_did) setting flag bit 7 (0x80) on *param_2 when requested \
+DID bytes are 0x12 0x01 to trigger real-time DTC index cycling in \
+0x000254c8."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000254a0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000254a0"

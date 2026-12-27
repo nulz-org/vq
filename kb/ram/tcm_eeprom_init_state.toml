@@ -1,0 +1,14 @@
+summary = "SPI EEPROM boot load state (0->1->2 in 0x00019E9C)"
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f99b8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00019ea8"

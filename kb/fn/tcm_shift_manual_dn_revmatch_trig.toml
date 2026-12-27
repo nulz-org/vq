@@ -1,0 +1,15 @@
+summary = """
+Detect Manual/range-initiated downshift -> latches 003fb3e7 bit 2 (rev-match \
+Manual trigger)"""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00043188"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00043188"

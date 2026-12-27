@@ -1,0 +1,18 @@
+summary = """
+100-byte staging buffer holding a snapshot of the active RAM segment (up to \
+86 B adaptive chunks) copied by 0001a380 before SPI EEPROM programming in \
+0001a4c4."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+scale = "raw bytes (003f9da8..003f9e0b)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9da8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001a3b8"

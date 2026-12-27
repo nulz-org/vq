@@ -1,0 +1,17 @@
+summary = """
+Compares two byte buffers for equality over param_3 bytes (8-bit loop \
+counter, returns 1 if all bytes match, 0 on mismatch); called by \
+eeprom_boot_load_fsm (00019ed8) to verify the 6-byte EEPROM ID tag '149C33' \
+(00011f38 vs 003f9e1f)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001a33c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001a33c"

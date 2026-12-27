@@ -1,0 +1,15 @@
+summary = """
+Looks up fast-fill duration & pressure (400.0 kPa) vs ATF from M+0x263C \
+(Auto), M+0x2654 (Manual), or M+0x265C (AWD)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00049e0c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00049e0c"

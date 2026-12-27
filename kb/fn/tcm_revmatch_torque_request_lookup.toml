@@ -1,0 +1,15 @@
+summary = """
+Computes downshift rev-match target torque 003fc3ed (2.0 Nm/LSB) for shifts \
+3->2, 4->2, 4->3, 5->2 (disabled), 5->3 from 0x05f328..58."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005eb4c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0005eb4c"

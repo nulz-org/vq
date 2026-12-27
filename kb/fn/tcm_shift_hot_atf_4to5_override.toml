@@ -1,0 +1,15 @@
+summary = """
+Hot-ATF 4->5 curve override: replaces 4->5 curve with 0x06B729 (+0x26A8) \
+when 003fbae4 > 0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_scheduling/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00038e20"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00038e20"

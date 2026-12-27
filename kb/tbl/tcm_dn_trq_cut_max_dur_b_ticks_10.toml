@@ -1,0 +1,24 @@
+summary = """
+Per-downshift secondary maximum torque-cut duration B (all 5 ticks = 100 ms) \
+in 0002c534 (compiler-folded as M+0x22CC + pat*2 for pat 4..13)."""
+note = """
+Region COBB0202, dtype u16_array, size 20 B. Stock: 2->1=100 ms (5), \
+3->1=100 ms (5), 3->2=100 ms (5), 4->1=100 ms (5), 4->2=100 ms (5), 4->3=100 \
+ms (5), 5->1=100 ms (5), 5->2=100 ms (5), 5->3."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 10
+rows = 1
+storage = "uint16"
+unit = "ticks"
+scale = "20 ms/LSB (10 downshifts pat 4..13)"
+
+[[symbol]]
+layout = "jk04c"
+address = "00057208"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00057208"
+value = "00050005000500050005000500050005"

@@ -1,0 +1,15 @@
+title = "MPC555 TouCAN_B TouCAN_B_RXGMSK"
+summary = "TouCAN Receive Global Mask (0xFFEFFFFE: exact 11-bit ID match)"
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00307490"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00018cd0"

@@ -1,0 +1,16 @@
+summary = """
+Asserts both all-lockup inhibit 003fb39a.bit3 and immediate fast-unlock \
+003fb3a3.bit3 whenever Brake SW (003fb3bb.bit2) and ABS active \
+(003fb427.bit6, CAN 0x354 B6b6) are both set, holding latched until brake."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003662c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003662c"

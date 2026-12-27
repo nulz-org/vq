@@ -1,0 +1,16 @@
+summary = """
+Arms interrupt-driven QSMCM SCI reception inside critical section \
+(0x0150b8/0x0150f8): stores RX buffer (+0x14) and expected length (+0x2e), \
+zeroes RX count (+0x3e), sets mode +0x42 = 1 (RX)."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00014fac"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00014fac"

@@ -1,0 +1,21 @@
+summary = """
+Master engine-running RPM threshold (305 RPM) shared across 5 functions: \
+P0725 engine-speed fault (00030218), dual-ATF-sensor fail timer (0002ef98), \
+cold 4th-gear timer (00039658), OBD readiness/ratio diag (0003ae60), and OBD \
+MIL precondition (0003bcc0)."""
+note = "Region COBB0202, dtype u16, size 2 B. Stock: 305 RPM."
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 16
+count = 1
+storage = "uint16"
+
+[[symbol]]
+layout = "jk04c"
+address = "000557de"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000557de"
+value = "0131"

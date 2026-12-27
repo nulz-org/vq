@@ -1,0 +1,18 @@
+summary = """
+Snapshot of 003fbb49 captured while 003fbb4c==0 in 00036f6c to keep overheat \
+mode latched until requested TCC mode changes."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "0..2"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb4d"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00036ff4"

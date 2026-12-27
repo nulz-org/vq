@@ -1,0 +1,16 @@
+summary = """
+SBC Q&A Watchdog state struct (question nibble 0..15, timestamp, window \
+ticks, error count)"""
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f987c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000e24"

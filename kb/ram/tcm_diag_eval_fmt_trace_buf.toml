@@ -1,0 +1,18 @@
+summary = """
+70-byte diagnostic trace ring recording descriptor source-format bytes in \
+0004d600 and 0004d818 when 003fb0ac==1."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+unit = "raw"
+scale = "u8[70] (0x003fb2fa..0x003fb33f)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb2fa"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004d650"

@@ -1,0 +1,19 @@
+summary = """
+L1 pointer array [4] for Manual oncoming torque ramp duration divisors \
+(M+0x254C)."""
+note = "Region DAC14933, dtype ptr[4], size 16 B. Stock: 4 ROM pointers."
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 4
+rows = 1
+storage = "uint32"
+
+[[symbol]]
+layout = "jk04c"
+address = "000661dc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000661dc"
+value = "00065cd800065d2000065d5800065d80"

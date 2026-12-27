@@ -1,0 +1,15 @@
+summary = """
+High-level download closer called by SID 0x37: flushes active programmer and \
+resets DAT_003FA2B4=0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000068a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000068a4"

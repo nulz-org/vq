@@ -1,0 +1,15 @@
+summary = """
+Latches 003fb527.bit1 (AWD shift calibration mode) when 003fb527.bit0==1, \
+feature flag 0x054e22.bit0==1, not shifting, and VSS < 5 km/h (M+0x18)."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00047218"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00047218"

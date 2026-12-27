@@ -1,0 +1,15 @@
+summary = """
+Dequeues completed task (or promotes chained task) in ready table \
+0x003F9CFC."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00013394"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013394"

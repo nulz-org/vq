@@ -1,0 +1,18 @@
+summary = """
+Current gear-ratio error (trgt_gr_ratio_src_b7fe - gear_ratio) for upshift \
+offgoing PID (0004c2c0); cleared on shift init in 0004260c."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 32
+signed = true
+unit = "ratio"
+scale = "raw / 1024 (Q10)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb7fc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000936c"

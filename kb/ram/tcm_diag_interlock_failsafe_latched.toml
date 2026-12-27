@@ -1,0 +1,18 @@
+summary = """
+Latched in 00026f08 when interlock trigger (003fbb6d/003fbb6e) activates; \
+read by 00030e84 and 00031588 to assert failsafe status."""
+level = "code"
+home = "jk04c"
+block = "tcm_solenoid_pwm/block"
+width = 8
+signed = false
+unit = "bool"
+scale = "0=none, 1=latched"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb71"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00026f30"

@@ -1,0 +1,24 @@
+summary = """
+28 oncoming clutch fast-fill (Phase 0x10) pulse duration & direct hydraulic \
+pressure leaves (Auto/AWD + Manual across 14 shifts)."""
+note = """
+Region DAC14933, dtype struct_array, size 672 B. Stock: Uniform 400.0 kPa; \
+warm 1->2..3->4: Auto/AWD 7 ticks (140 ms) vs Manual 5 ticks (100 ms); cold \
+<=-10 C: 15/12 ticks."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 672
+rows = 1
+storage = "uint8"
+unit = "ms,kPa"
+scale = "u8 atf-55, u8 * 20 ms/tick, u16 * 0.1 kPa"
+
+[[symbol]]
+layout = "jk04c"
+address = "00061404"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00061404"
+value = "2d00000f0fa03700000a0fa05f000007"

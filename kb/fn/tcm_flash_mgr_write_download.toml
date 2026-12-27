@@ -1,0 +1,15 @@
+summary = """
+High-level download writer called by SID 0x36: writes chunks via active \
+descriptor 0x00F4CC, aborts on error."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00006904"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006904"

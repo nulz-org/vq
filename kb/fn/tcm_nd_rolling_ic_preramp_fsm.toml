@@ -1,0 +1,13 @@
+summary = "Manages rolling N->D I/C pre-ramp pressure 003fb87c (role 10)."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004134c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004134c"

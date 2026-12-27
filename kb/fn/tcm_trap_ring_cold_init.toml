@@ -1,0 +1,15 @@
+summary = """
+Initializes non-volatile 10-entry trap ring buffer @0x003FF800 only if \
+0x003FF924 != ~0x003FF925."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00017438"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017438"

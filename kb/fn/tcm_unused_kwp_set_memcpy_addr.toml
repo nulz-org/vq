@@ -1,0 +1,16 @@
+summary = """
+Uncalled dead KWP memory-copy setter (0 callers in ROM). Writes param_1 into \
+kwp_memcpy_target_addr (0x003F9F88); superseded by combined wrapper \
+0x0001FDF4."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001fab0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001fab0"

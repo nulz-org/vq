@@ -1,0 +1,16 @@
+summary = """
+Computes start-to-inertia turbine torque delta 003fbd84 = |003fb988 - \
+003fb9b4| and compares against 003fbd8a = M+0x21c0[shift*4] ([600, 600, 600, \
+0] 0.1 Nm), setting fill-time inhibit 003fb45f.bit5 if exceeded."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000336cc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000336cc"

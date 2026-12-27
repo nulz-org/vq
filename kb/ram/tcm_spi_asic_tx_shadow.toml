@@ -1,0 +1,16 @@
+summary = """
+10-byte command buffer to Bosch I/O & power-stage ASIC (Slot 1: \
+0x003FA0E6..E8 enables, 0x003FA0E9 starter relay, 0x003FA0ED/EE relays)"""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa0e5"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001c708"

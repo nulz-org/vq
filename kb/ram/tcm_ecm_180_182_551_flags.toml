@@ -1,0 +1,15 @@
+summary = """
+Bit 4=0x551 ~B3[7] diag gate, bit 5=0x182 B1[7], bit 7=0x180 B7==3 fault."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb42b"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028150"

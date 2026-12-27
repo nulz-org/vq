@@ -1,0 +1,15 @@
+summary = """
+Manual Up/Down single-step range transition helper checking inhibit bits \
+003fb52b.b0/b1 and 5x5 matrix 0x054c14."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004668c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004668c"

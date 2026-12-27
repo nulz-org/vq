@@ -1,0 +1,18 @@
+summary = """
+One-shot latch ensuring 0002a554 is invoked once upon entering self-diag \
+blink output in 0002a988."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "bool"
+scale = "0=uninit, 1=loaded"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbdcc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002a994"

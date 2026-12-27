@@ -1,0 +1,14 @@
+summary = "Bit 7 = active U1000 CAN comm fault (set by 00027bf4)"
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbf5f"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00027ce0"

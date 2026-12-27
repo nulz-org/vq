@@ -1,0 +1,17 @@
+summary = """
+Increments intra-segment byte offset (003f99d4) and staging offset \
+(003f99d6), returning 1 while bytes remain in the current segment or \
+advancing segment index 003f99d1 past zero-length entries, resetting both \
+offsets to 0."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001a3f0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001a3f0"

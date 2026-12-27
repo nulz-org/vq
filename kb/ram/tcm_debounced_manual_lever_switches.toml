@@ -1,0 +1,14 @@
+summary = "Debounced 0x2DE manual/paddle switches + 0x160 status bits."
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb3af"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002a3d8"

@@ -1,0 +1,15 @@
+summary = """
+10 ms KWP2000 diagnostic session state machine and service dispatcher over \
+SCI1."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00013f18"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013f18"

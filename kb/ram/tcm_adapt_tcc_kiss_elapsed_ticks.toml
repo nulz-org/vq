@@ -1,0 +1,18 @@
+summary = """
+Elapsed time since armed TCC kiss-point apply start (reset in 00034518, \
+incremented in 000342d0, compared against [lo, hi] window in 000347a0)."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 16
+signed = false
+unit = "ticks"
+scale = "20 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb9b8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003431c"

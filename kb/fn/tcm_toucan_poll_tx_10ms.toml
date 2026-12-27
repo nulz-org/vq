@@ -1,0 +1,13 @@
+summary = "10 ms CAN TX flusher for all 10 TX mailboxes."
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00019288"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00019288"

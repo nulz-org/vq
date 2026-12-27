@@ -1,0 +1,13 @@
+summary = "Configures QSMCM SCI1 control register SCC1R1."
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00014b4c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00014b4c"

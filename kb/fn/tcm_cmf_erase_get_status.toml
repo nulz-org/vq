@@ -1,0 +1,15 @@
+summary = """
+Return latched erase status halfword DAT_003FA2B8 (0=OK, 0x100=busy, \
+0x40=fail, 0x04=idle)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000edd8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000edd8"

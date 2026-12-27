@@ -1,0 +1,15 @@
+summary = """
+SRAM-resident KWP auto-responder during CMF erase: matches RX against \
+0x00F434 (3E->7E, 33->7F 33 FB, *->7F <sid> FB) and replies."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000cb4c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000cb4c"

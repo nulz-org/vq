@@ -1,0 +1,18 @@
+summary = """
+2D step-table Q10 multiplier for upshift oncoming clutch torque looked up \
+from Master Hub M+0x250c by 0x00028834 and applied in 0x00028974 (1024 for \
+1->2, 1536 for 2->3/3->4/4->5)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+scale = "1/1024 (Q10)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb798"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000288dc"

@@ -1,0 +1,16 @@
+summary = """
+ERCOSEK startup hook[0]: writes 0xAA995566 sentinels (0x003F9CA8, \
+0x003F9CF8, 0x003FFF3C) and fills main stack 0x003FFA00..SP with \
+0x96A5A596."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001dc38"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001dc38"

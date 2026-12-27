@@ -1,0 +1,20 @@
+summary = """
+Non-executable ROM data: 5-byte KWP2000 SID 0x10 session ID array \
+(0x81,0x84..0x87) plus five 0xFFFFFFFF session masks pointed to by \
+descriptor 0x000123E4."""
+note = "ROM constant table (disassembled as data_not_code in Ghidra), size 28 B."
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+count = 28
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "000123b4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000123b4"
+value = "8184858687000000ffffffffffffffff"

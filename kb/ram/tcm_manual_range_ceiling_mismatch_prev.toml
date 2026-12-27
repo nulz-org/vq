@@ -1,0 +1,17 @@
+summary = """
+Previous-tick shadow of 003fb41f.b4 in bit 0, maintained solely by \
+000440f8."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb487"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000441a0"

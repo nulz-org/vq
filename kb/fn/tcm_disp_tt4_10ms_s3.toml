@@ -1,0 +1,14 @@
+summary = """
+TT4 10 ms slot 3 (7 callees: promotes 7 20 ms control functions to 10 ms)"""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004ec48"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004ec48"

@@ -1,0 +1,15 @@
+summary = """
+Alternate checksum starter supporting result export pointer (unused in \
+current SID table)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00004368"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004368"

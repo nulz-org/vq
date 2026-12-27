@@ -1,0 +1,16 @@
+summary = """
+Called by 0003dd78 (lp_garage_shift_ramp_controller). Gates 0003dc78 on \
+variant header flags ROM[0x054E2A + var*0x5C] & 8 and ROM[0x054E6A + \
+var*0x5C] & 1 (both enabled only in active Variant 1 JK04CRX2339)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003dd10"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003dd10"

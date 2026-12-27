@@ -1,0 +1,15 @@
+summary = """
+Computes torque converter speed ratio e = min((Nt << 10) / Ne, 0xFFFF) into \
+003fb592 (Q10)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004816c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004816c"

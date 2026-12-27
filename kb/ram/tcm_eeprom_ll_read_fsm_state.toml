@@ -1,0 +1,18 @@
+summary = """
+Low-level SPI EEPROM single-byte read FSM state in 0001e70c; reset by \
+0001ad90."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "0=idle, 1=reading, 0xFF=err"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9da0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001adc4"

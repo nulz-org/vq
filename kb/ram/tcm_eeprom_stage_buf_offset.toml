@@ -1,0 +1,18 @@
+summary = """
+Current byte offset inside the 100-byte EEPROM write staging buffer \
+003f9da8; maintained by 0001a3f0 and 0001a4c4."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 16
+signed = false
+unit = "bytes"
+scale = "1 byte/LSB (0..99)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f99d6"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001a3fc"

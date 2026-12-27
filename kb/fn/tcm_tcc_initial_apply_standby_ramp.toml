@@ -1,0 +1,17 @@
+summary = """
+Called by 00038898 when 003fb3ef b0 == 0 and b1 == 1 (sets 003fbb46 = 5). \
+Commands 003fb8a0 = clamp(base_003fb900 + learned_003fb9cc + slope_003fb902 \
+* step_003fb8fe, s16) via 000384dc and 0003855c for M+0x1EEA (1 tick \
+stock)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000385b4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000385b4"

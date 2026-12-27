@@ -1,0 +1,15 @@
+summary = "Input to FUN_00026c68; 6-byte variant coding key."
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "6-byte variant coding key"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb38a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000268b0"

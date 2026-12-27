@@ -1,0 +1,15 @@
+summary = """
+Called by 00045d38 with &003fbb09 (LC/B steady role); invokes post-P/N/R \
+throttle delay check (00045b28) and OFF->ON VSS delay check (00045be0)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00045cc4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00045cc4"

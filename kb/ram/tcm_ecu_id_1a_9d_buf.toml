@@ -1,0 +1,19 @@
+summary = """
+Programming date/tester ID; Loaded by init table 0x011F78; 4-byte date/ID \
+from EEPROM off 0x30."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "4-byte date/ID from EEPROM off 0x30"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9bae"
+
+[[symbol.evidence]]
+kind = "spec"
+note = """
+Indirect struct/array member at 0x003F9BAE in Bosch GS19 MPC555 SRAM; see \
+defs/analysis/tcm/JK04C.architecture.md."""

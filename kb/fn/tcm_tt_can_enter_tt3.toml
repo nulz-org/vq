@@ -1,0 +1,15 @@
+summary = """
+Returns 1 iff 9501 mV <= VBAT (0x003FA280) <= 15999 mV (allows TT2 -> TT3 \
+Active Drive)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00017694"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00017694"

@@ -1,0 +1,14 @@
+summary = """
+Loads default timings (0x01514C) and address table on Fast Init completion."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00015bc4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015bc4"

@@ -1,0 +1,15 @@
+summary = """
+Mode2_Bg Afterrun FSM: writes dirty adaptive RAM 0x003FA2B0..0x003FA4AF to \
+SPI EEPROM when KL15 turns OFF."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001ac20"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001ac20"

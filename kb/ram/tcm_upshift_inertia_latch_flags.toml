@@ -1,0 +1,19 @@
+summary = """
+Upshift inertia-phase one-shot latch flags: bit 1 = inertia start torque \
+initialized (0x0004bf60), bit 4 = inertia-entry continuity offset 0x003fb744 \
+latched on phase 0x30 entry (0x00028a38, 0x00028ad0)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+unit = "bitfield"
+scale = "bitfield"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb40f"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028a20"

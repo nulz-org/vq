@@ -1,0 +1,16 @@
+summary = """
+Compute f_sys from PLPRCR/SCCR and XTAL param (20 MHz -> 32 MHz), match \
+(IMMR_hi, f_sys) in 10-entry table 0x00EEA4, copy 33 u32 timing params to \
+0x003F9C54."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000ebbc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000ebbc"

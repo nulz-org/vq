@@ -1,0 +1,15 @@
+summary = """
+Evaluates Full/Flex ON/OFF curves (003fbc18..24) via 0004dc6c(curve,0,VSS) \
+against throttle 003fbb1d -> 003fb3b3."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000354f4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000354f4"

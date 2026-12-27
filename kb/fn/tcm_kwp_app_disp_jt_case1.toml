@@ -1,0 +1,16 @@
+summary = """
+[switch_jump_table_slot] Switch jump-table trampoline inside \
+kwp_dispatch_and_route_status (0x013904) for status 1 (positive response); \
+branches unconditionally to 0x01397c."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00013958"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00013958"

@@ -1,0 +1,15 @@
+summary = """
+bosch_intpol_2d_core: s8 ipo_map_s8(const s8 *z, const s8 *x, const s8 *y, \
+int nx, int ny, s8 vx, s8 vy); clamped independently on x and y."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001be50"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001be50"

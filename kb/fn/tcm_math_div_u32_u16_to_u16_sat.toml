@@ -1,0 +1,15 @@
+summary = """
+Divides uint32 r3 by uint16 r4 (divwu), saturating results > 0xFFFF or r4 == \
+0 to 0xFFFF. Called by 0x0001B464 (math_muldiv_u32_u16_to_u16_sat)."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001b43c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001b43c"

@@ -1,0 +1,16 @@
+summary = """
+Enters K-Line RX state (003fc280=2), resets RX byte counter (003fc2f2=0) and \
+payload length (003fc23d=0), binds raw buffer pointer (003fc234=003fc2e4), \
+and arms QSMCM SCI1 receive via thunk 0001d190 (00014fac)."""
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00015dc0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015dc0"

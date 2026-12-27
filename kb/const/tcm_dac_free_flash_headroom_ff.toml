@@ -1,0 +1,22 @@
+summary = """
+Pure 0xFF erased flash headroom inside DAC14933 CRC16 span \
+(0x060080..0x06FFFB) available for custom curves/tables without relocating \
+existing pools."""
+note = """
+Region DAC14933, dtype u8[4816], size 4816 B. Stock: 4,816 bytes 100% 0xFF \
+before 20 B DAC14933 footer at 0x06FFEC."""
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 8
+count = 4816
+storage = "uint8"
+
+[[symbol]]
+layout = "jk04c"
+address = "0006ed1c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0006ed1c"
+value = "ffffffffffffffffffffffffffffffff"

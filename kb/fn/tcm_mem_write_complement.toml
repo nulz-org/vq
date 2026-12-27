@@ -1,0 +1,15 @@
+summary = """
+Store bitwise complement of param_1 into param_2 (redundant storage \
+helper)."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00005ab0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00005ab0"

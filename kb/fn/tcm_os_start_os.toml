@@ -1,0 +1,15 @@
+summary = """
+StartOS(): stops PIT/TB, loads initial mode, starts TB, runs Mode_Init \
+process list until 0x000130A8."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000128d8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000128d8"

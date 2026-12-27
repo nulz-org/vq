@@ -1,0 +1,15 @@
+summary = """
+Starts active mode Time Table on TBREFA with relative start delay (checks \
+TBSCR bit 3 REFAIE)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00012b00"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00012b00"

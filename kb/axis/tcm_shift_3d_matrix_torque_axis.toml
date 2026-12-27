@@ -1,0 +1,23 @@
+summary = """
+Shared 8-bin turbine torque axis for all six 56x9 3D shift phase matrices \
+and dormant tip-out fallback matrices."""
+note = """
+Region COBB0202, dtype u16[8], size 16 B. Stock: [10.0, 20.0, 30.0, 31.0, \
+51.0, 101.0, 250.0, 3276.7] Nm."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+quantity = "torque"
+points = 8
+storage = "uint16"
+unit = "Nm"
+scale = "0.1 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "000558cc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000558cc"
+value = "006400c8012c013601fe03f209c47fff"

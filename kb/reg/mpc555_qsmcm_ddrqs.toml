@@ -1,0 +1,17 @@
+title = "MPC555 QSMCM DDRQS"
+summary = """
+QSMCM Port QS Data Direction Register (0x7E: PCS3..PCS0, MOSI, SCK outputs; \
+MISO input)"""
+level = "code"
+home = "jk04c"
+block = "tcm_hw_io_qspi/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "00305017"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006e90"

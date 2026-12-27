@@ -1,0 +1,15 @@
+summary = """
+Session activation callback (ROM 0x0151a8, called by \
+kline_activate_session_params 0x015bc4 after Fast-Init)."""
+level = "code"
+home = "jk04c"
+role = "monitor"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00015d50"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00015d50"

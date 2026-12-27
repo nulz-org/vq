@@ -1,0 +1,18 @@
+summary = """
+6-channel 1st-order IIR smoothing filter state array updated per linear \
+solenoid channel (0..5) by 00029584."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "current_q5"
+scale = "u16[6], 5/64 mA/LSB (003fba5e..003fba69)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fba5e"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002984c"

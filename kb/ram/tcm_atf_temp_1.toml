@@ -1,0 +1,16 @@
+summary = "ATF TEMP 1; ATF temperature sensor 1; core u8: raw - 55 degC."
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "degC"
+scale = "core u8: raw - 55 degC"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbaae"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025864"

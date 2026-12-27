@@ -1,0 +1,19 @@
+summary = """
+Target next TCC FSM state written by 0003668c/0003521c/5298/5314 (and \
+inlined 00035130..53a8), consumed by 00038690/00038898 and latched to \
+003fbb44."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "0..7 TCC state"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb43"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00035134"

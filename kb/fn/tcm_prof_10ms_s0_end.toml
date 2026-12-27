@@ -1,0 +1,13 @@
+summary = "10 ms app slice 0 profiler end (tracks max slice duration -> 0x003FA26C)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000197dc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000197dc"

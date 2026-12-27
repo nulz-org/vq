@@ -1,0 +1,16 @@
+summary = """
+Called by 0002b708 in downshift offgoing subphase 0x13: compares \
+vehicle_speed (003fbab1) against Master Hub u8[8] gear threshold \
+M+0x1e86[current_gear], zeroing offgoing torques (003fb704."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002ad28"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002ad28"

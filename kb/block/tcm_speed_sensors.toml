@@ -1,0 +1,13 @@
+title = "TCM speed, slip, and acceleration sensors"
+stage = "acquisition/stage"
+summary = """
+TPU3 A/B turbine/output speed capture, planetary turbine speed \
+reconstruction, 3.9167:1 FD OSS-to-VSS scaling, low-speed phase-lead \
+observer, TC slip, gear ratio, and longitudinal acceleration/jerk \
+estimation."""
+specs = [
+    "defs/analysis/tcm/JK04C.architecture.md",
+    "defs/analysis/tcm/JK04C.calibrations.md",
+]
+home = "jk04c"
+order = 107

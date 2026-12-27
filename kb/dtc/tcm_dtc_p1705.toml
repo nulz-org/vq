@@ -1,0 +1,24 @@
+title = "TCM TP SENSOR (P1705)"
+summary = """
+TCM P1705 (TP SENSOR): status=active, 1-trip. Gate: Variant flag byte \
+0x054E21 bit 1 (var[1] JK04C 0x054E7D = 0x00)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P1705"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051dca"
+index = 23
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051dca"
+value = "1705"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d58"
+value = "00000000"

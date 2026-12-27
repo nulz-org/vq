@@ -1,0 +1,25 @@
+title = "TCM L C BRAKE SOLENOID (P1772)"
+summary = """
+TCM P1772 (L C BRAKE SOLENOID): status=active, 1-trip. Gate: OBD MIL gated \
+by 0x0545E7 bits 3 & 2 (stock 0xFA -> short ENABLED, open DISABLED). CAN \
+0x560 MIL mux 0x42 (0x003FB503 bit 5)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P1772"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051dc4"
+index = 20
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051dc4"
+value = "1772"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d4c"
+value = "0004f3c8"

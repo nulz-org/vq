@@ -1,0 +1,18 @@
+summary = """
+Active gear upper VSS bound M+0x21dd[gear*2] cached by 00034ac4 (0 \
+readers)."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+unit = "km/h"
+scale = "1 km/h/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbba"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00034bc0"

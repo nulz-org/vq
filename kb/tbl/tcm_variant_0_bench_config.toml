@@ -1,0 +1,24 @@
+summary = """
+Master Variant Table Entry 0 ('62323RX2338'): Bosch/JATCO bench coding \
+fallback (V+0x00.b6=1 solenoid mute, V+0x49=0x00 CAN 0x25D/0x25E TX \
+active)."""
+note = """
+Region COBB0202, dtype struct_array, size 92 B. Stock: V0 b0=0x41, b4=0x15, \
+bA=0x07, V+0x49=0x00, V+0x4A=0x00, cal='62323RX2338', hub=0x054F34."""
+level = "code"
+home = "jk04c"
+block = "tcm_can_bus/block"
+cols = 92
+rows = 1
+storage = "uint8"
+unit = "raw"
+scale = "raw struct"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054e20"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054e20"
+value = "4100030215000001000007033f000004"

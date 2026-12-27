@@ -1,0 +1,13 @@
+summary = "LVL5 ISR wrapper (sets prio=10, calls 0x0001D150 SCI1/2)"
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001ddb4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001ddb4"

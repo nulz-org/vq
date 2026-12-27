@@ -1,0 +1,13 @@
+summary = "Returns QADC_A AN0 monitor bit (0x003FA17E)"
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002046c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002046c"

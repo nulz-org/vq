@@ -1,0 +1,15 @@
+summary = """
+Looks up 14x14 mid-shift/skip-shift handoff matrix @0x054ca0 and dispatches \
+seamless handoffs (codes 1..5) or full reset (0004252c)."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004260c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004260c"

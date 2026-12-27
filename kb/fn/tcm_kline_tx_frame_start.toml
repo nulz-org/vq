@@ -1,0 +1,15 @@
+summary = """
+Build ISO 14230-2 response frame header and checksum, enforce P2min delay, \
+and queue SCI1 transmission."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000010a0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000010a0"

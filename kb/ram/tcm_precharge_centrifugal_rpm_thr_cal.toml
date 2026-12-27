@@ -1,0 +1,18 @@
+summary = """
+Cached M+0x1DCC pre-charge centrifugal RPM threshold parameter written by \
+0004a764 (stock 2500 RPM for I/C)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "RPM"
+scale = "1 RPM/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb83a"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004a7a0"

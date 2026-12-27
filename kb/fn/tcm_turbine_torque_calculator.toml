@@ -1,0 +1,16 @@
+summary = """
+Computes gross turbine torque 003fb7ce = (003fb5d0 * tr(e)) >> 10 and \
+net/delta turbine torque 003fb7e4 = ((003fb5d0 - 003fb5ce) * tr(e)) >> 10 in \
+0.1 Nm/LSB."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002dd8c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002dd8c"

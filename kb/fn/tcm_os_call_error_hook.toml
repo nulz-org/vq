@@ -1,0 +1,13 @@
+summary = "Invokes ErrorHook if configured in TAG=0x04 table (non-reentrant)"
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00012530"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00012530"

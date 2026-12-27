@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler copy (zero callers and zero ROM pointers) of \
+saturating shift-elapsed counter increment on 003fb76e while 003fbb02 != 0, \
+inlined directly into 00049910."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000481a8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000481a8"

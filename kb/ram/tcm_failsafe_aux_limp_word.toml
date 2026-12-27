@@ -1,0 +1,18 @@
+summary = """
+Auxiliary failsafe flag word read by 00030e84 and 00031588 (low byte \
+003fb49b also read in 0003ae60)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 32
+signed = false
+unit = "bitmask"
+scale = "bit2=aux_failsafe_active"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb498"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00030e8c"

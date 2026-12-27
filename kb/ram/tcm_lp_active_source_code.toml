@@ -1,0 +1,15 @@
+summary = "Active winning line-pressure source selected by 0003eae4."
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 32
+signed = false
+unit = "bitmask"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb448"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003ebf0"

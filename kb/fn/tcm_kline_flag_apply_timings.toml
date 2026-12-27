@@ -1,0 +1,15 @@
+summary = """
+Set bit 0 in DAT_003F98A0 to commit staged SID 0x83 timing parameters after \
+TX."""
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000b48"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000b48"

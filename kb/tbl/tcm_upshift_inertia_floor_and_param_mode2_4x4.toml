@@ -1,0 +1,26 @@
+summary = """
+AWD/Mode-2 (003fb527.b1==1) per-upshift oncoming inertia minimum torque \
+floor (003fb6bc: 40.7, 4.9, 19.3, 4.7 Nm) and control byte (003fbb1c: all \
+255) loaded by 0004b6cc (counterpart to Normal M+0x1BEC and Sport \
+M+0x1BFC)."""
+note = """
+Region COBB0202, dtype struct_array, size 16 B. Stock: 1->2=(floor=40.7 Nm, \
+p2=255), 2->3=(floor=4.9 Nm, p2=255), 3->4=(floor=19.3 Nm, p2=255), \
+4->5=(floor=4.7 Nm, p2=255)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 16
+rows = 1
+storage = "uint8"
+unit = "Nm / u8"
+scale = "struct{u16 trq_floor_0p1Nm, u8 param_u8, u8 pad}[4 upshifts]"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054fec"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054fec"
+value = "0197ff000031ff0000c1ff00002fff00"

@@ -1,0 +1,15 @@
+summary = """
+ISO 14230-2 Fast-Init state machine (0x00F9C4): detects 24-26 ms low / \
+49-51.96 ms wakeup and validates SID 0x81/0xA0."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00001974"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00001974"

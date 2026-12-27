@@ -1,0 +1,15 @@
+summary = """
+Application entry (start of COBB0202 code, target of 0x016CF0): sets \
+r1=0x400000, r13=0x4017F0, r2=0x0187DC, branches to 0x00016D94."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000107ec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000107ec"

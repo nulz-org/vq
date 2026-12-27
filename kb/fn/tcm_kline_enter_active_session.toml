@@ -1,0 +1,15 @@
+summary = """
+Install active KWP2000 RX/TX callbacks (0x00134C, 0x000E0C, 0x001218) on \
+SCI1 and enter active link state."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00000d84"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000d84"

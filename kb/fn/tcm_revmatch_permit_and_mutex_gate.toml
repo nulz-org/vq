@@ -1,0 +1,16 @@
+summary = """
+Permits downshift rev-match (ATF >= +10 C M[0x21f2], \
+Manual/DS/brake-downshift, torque <= M+0x25e8) and clears 003fb546.bit0 \
+mutex."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_torque_revmatch/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002d634"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002d634"

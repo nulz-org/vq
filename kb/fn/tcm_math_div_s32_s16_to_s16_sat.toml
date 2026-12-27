@@ -1,0 +1,16 @@
+summary = """
+Divides int32 r3 by int16 r4 (divw), saturating to [-32768, 32767] (and \
++/-0x7FFF/-0x8000 when r4 == 0). Called by 0x00017C00 (hal_inputs_read_10ms \
+for PCB temp (mV-1375)*10/225) and unused 0x0001B4DC."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_math_calibration/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001b48c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001b48c"

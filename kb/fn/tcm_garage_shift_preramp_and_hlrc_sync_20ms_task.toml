@@ -1,0 +1,17 @@
+summary = """
+20 ms garage-shift hydraulic dispatcher (called by disp_tt2/3/4_20ms_s0) \
+invoking D/C rolling pre-ramp (000411cc), rolling N->D arm/timer FSM \
+(00041220), I/C rolling pre-ramp (0004134c), and HLR/C special sync ramp \
+(0004163c)."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00041770"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00041770"

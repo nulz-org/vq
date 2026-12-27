@@ -1,0 +1,16 @@
+summary = """
+Called by 0002b708 after 0002b044: accumulates the velocity-form downshift \
+offgoing PID delta 003fb7b4 into saturated s16 total PID torque correction \
+003fb7b2."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002b198"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002b198"

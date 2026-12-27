@@ -1,0 +1,15 @@
+summary = """
+Resets session/security and invokes all non-null +0x0C service reset \
+callbacks."""
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00014294"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00014294"

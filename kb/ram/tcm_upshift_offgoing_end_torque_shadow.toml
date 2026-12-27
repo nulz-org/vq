@@ -1,0 +1,18 @@
+summary = """
+Unfiltered lookup copy of upshift offgoing end-target torque written \
+alongside 003fb6f2 in 00029070."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "Nm"
+scale = "0.1 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb810"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00029118"

@@ -1,0 +1,15 @@
+summary = """
+SRAM-executed CMF-A/B erase driver (0x003FBA94): builds 32 KiB block bitmask \
+in DAT_003FA240, calls 0xE0D8/0xE2E4/0xE3DC/0xEAFC."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000d328"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000d328"

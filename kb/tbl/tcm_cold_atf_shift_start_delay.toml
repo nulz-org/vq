@@ -1,0 +1,23 @@
+summary = """
+Cold-ATF pre-shift start delay (M+0x24C8): 50 ticks (1000 ms) at <= -20 degC \
+on 1->2, 2->3, 3->4."""
+note = """
+Region DAC14933, dtype struct_array, size 12 B. Stock: <=-20 degC: 50 ticks \
+(1000 ms); >-20 degC: 0 ms."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 12
+rows = 1
+storage = "uint8"
+unit = "ms"
+scale = "u8 atf-55 -> u16 * 20 ms/tick"
+
+[[symbol]]
+layout = "jk04c"
+address = "0006033c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0006033c"
+value = "23000032ff000000ff000000"

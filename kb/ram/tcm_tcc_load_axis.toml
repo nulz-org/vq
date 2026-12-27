@@ -1,0 +1,17 @@
+summary = """
+TCC target-slip & PI gain load axis (pedal 003fbdb2 or torque substitute \
+003fbad0)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "1/255"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbace"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000373d8"

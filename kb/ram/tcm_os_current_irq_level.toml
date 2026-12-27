@@ -1,0 +1,16 @@
+summary = """
+Active hardware interrupt priority level computed in 0x00012E3C (22 - \
+LZCOUNT - 1)"""
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9804"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000001d0"

@@ -1,0 +1,16 @@
+summary = """
+Main stack guard sentinel (0xAA995566; checked by 0x00016F18 and \
+0x0001DCA8)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fff3c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00011e04"

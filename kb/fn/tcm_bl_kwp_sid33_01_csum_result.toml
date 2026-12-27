@@ -1,0 +1,15 @@
+summary = """
+KWP2000 SID 0x33 0x01 RequestRoutineResults: poll checksum routine (73 \
+01=OK, NRC 0x23=busy, 0xFA=mismatch, 0x22=idle)."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000025e4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000025e4"

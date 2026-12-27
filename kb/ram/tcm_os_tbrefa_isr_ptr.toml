@@ -1,0 +1,15 @@
+summary = """
+Timebase Reference A callback pointer (0x000135A0 installed by 0x00013554)"""
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9868"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000092c"

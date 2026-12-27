@@ -1,0 +1,43 @@
+title = "TCM SID 0x22 DID 0x1305 (4L SW)"
+summary = """
+TCM SID 0x22 DID 0x1305 (4L SW, ABS SIGNAL, ACC OD CUT, ACC SIGNAL, \
+1B_bitfield_plus_mask, 2 B). Snapshot RAM 0x003FA781, core RAM 0x003FB424 / \
+0x003FB3B8. Formula: b7=ABS(masked off), b6=ACC_OD_CUT(masked off), \
+b5=ACC_SIG, b4=TCS_GRP_KEEP, b3=TCS_SIG2, b2=TCS_SIG1, b1=W/O_THL_POS, \
+b0=CLSD_THL_POS (shifted 2 bits left vs CONSULT EV 107/512!). Note: CRITICAL \
+SILICON vs CONSULT 2-BIT SHIFT BUG: Silicon packs b7=ABS_SIG (0x3FB427[6], \
+MASKED OFF by ROM mask 0x3F!), b6=ACC_OD_CUT (0x3FB427[5], MASKED OFF!), \
+b5=ACC_SIG (0x3FB427[4]), b4=TCS_GRP_KEEP (0x3FB427[2]), b3=TCS_SIG2 \
+(0x3FB427[1]), b2=TCS_SIG1 (0x3FB427[0]), b1=W/O_THL_POS (0x3FB3BB[5]), \
+b0=CLSD_THL_POS (0x3FB3BB[4]). CONSULT EV 107/512 expect b6=4L_SW, b5=ABS, \
+b4=ACC_OD_CUT, b3=ACC_SIG, b2=TCS_GRP_KEEP, b1=TCS_SIG2, b0=TCS_SIG1 \
+(shifted 2 bits right!)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1305
+width = 2
+
+[[symbol]]
+layout = "jk04c"
+address = "00052b58"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052b58"
+value = "003fb4240170010004000000"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:00052b58"
+value = "003fb424"
+
+[[link]]
+type = "source"
+to = "tcm_can_rx_vdc_acc_flags/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:00052b58"
+value = "003fb424"

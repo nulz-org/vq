@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line copy of helper inlined twice into 00045d38: sets \
+*param_1 (LC/B role 003fbb09) = 2 (OFF) and reloads LC/B launch-assist \
+release delay timer 003fbe24 from M+0x1e2e (0 ticks in stock)."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000458f0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000458f0"

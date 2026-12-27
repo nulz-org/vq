@@ -1,0 +1,16 @@
+summary = """
+Failed key verification counter: >=2 triggers 10s delay (NRC 0x37); >=10 \
+locks out (NRC 0x36)."""
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f98cb"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00003274"

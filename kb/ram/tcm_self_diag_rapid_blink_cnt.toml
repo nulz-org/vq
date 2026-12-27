@@ -1,0 +1,18 @@
+summary = """
+5-tick (4 Hz) rapid-blink counter used when 003fb4a5 bit 6 or 7 is set in \
+0002a988."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "50 ms/tick (0..4 = 250 ms)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbdca"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002aaa4"

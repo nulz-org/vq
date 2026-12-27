@@ -1,0 +1,15 @@
+summary = """
+ASC mode index mapper: maps 003fc3d2 {0,1,2,3,5,6,7,10,11,15} -> 003fc0b4 \
+{0xFF,0..8} and exit index 003fc0b5."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003fdec"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003fdec"

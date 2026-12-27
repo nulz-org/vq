@@ -1,0 +1,14 @@
+summary = "Highest ready task priority index in task ready table (0x003F9CFC)"
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9834"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000560"

@@ -1,0 +1,16 @@
+summary = """
+Uncalled out-of-line compiler copy (zero callers and zero ROM pointers) of \
+selector range LUT ROM[0x05478E + idx] ([0x80, 0x85, 0x81, 0x82, 0x83] = \
+D/4/3/2/1), inlined directly into 00046744 (selector_fsm)."""
+level = "code"
+home = "jk04c"
+role = "kernel"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00046734"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00046734"

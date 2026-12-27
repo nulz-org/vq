@@ -1,0 +1,19 @@
+summary = """
+Current-tick TCC hydraulic executor substate set by 00038898 and helpers \
+(0=unlocked, 1=apply, 2=PI, 3=release, 4=lock, 5=pre-charge, 6=pre-fill, \
+7=coast hold)."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 8
+signed = false
+unit = "enum"
+scale = "0..7 substate"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbb46"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00037810"

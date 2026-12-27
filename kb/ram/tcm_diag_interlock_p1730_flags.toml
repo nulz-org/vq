@@ -1,0 +1,18 @@
+summary = """
+P1730 interlock diagnostic flags: b0=enable timer elapsed (000327b0, gates \
+00032858), b2=brake applied without brake-switch fault (00032554)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb4a3"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003257c"

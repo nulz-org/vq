@@ -1,0 +1,13 @@
+summary = "Clears TBL/TBU to 0 and enables Timebase (TBSCR |= 0x0003)"
+level = "code"
+home = "jk04c"
+role = "init"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00012404"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00012404"

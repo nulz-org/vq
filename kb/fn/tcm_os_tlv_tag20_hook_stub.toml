@@ -1,0 +1,15 @@
+summary = """
+Empty ERCOSEK V3.0.11 TLV configuration callback stub (single blr) invoked \
+by os_parse_tlv_config (0x012668) when parsing TLV tag 0x20."""
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00012d70"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00012d70"

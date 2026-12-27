@@ -1,0 +1,15 @@
+summary = """
+Load up to 32 TX/CMD entries into QSPI RAM (0x305180/0x3051C0), execute \
+transfer, optionally poll SPIF and read RX RAM (0x305140)."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00009b8c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00009b8c"

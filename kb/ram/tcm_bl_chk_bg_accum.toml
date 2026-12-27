@@ -1,0 +1,14 @@
+summary = "Running 16-bit byte-sum accumulator for SID 0x31 0x01."
+level = "code"
+home = "jk04c"
+block = "tcm_bootloader/block"
+width = 16
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9946"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00004308"

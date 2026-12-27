@@ -1,0 +1,16 @@
+summary = """
+Non-blocking SPI EEPROM WIP-poll FSM (state 0x003F9DA2): polls RDSR via \
+0x0001E08C into 0x003F9DA7 until bit 0 (WIP) clears (max 0xF0=240 SPI busy \
+retries in 0x003F9DA5, max 0x50=80 WIP polls in 0x003F9DA6)."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_eeprom_adaptation/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001e4e0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001e4e0"

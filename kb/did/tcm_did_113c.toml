@@ -1,0 +1,33 @@
+title = "TCM SID 0x22 DID 0x113C (VEHICLE SPEED)"
+summary = """
+TCM SID 0x22 DID 0x113C (VEHICLE SPEED, Legacy_E600, 1B_live, 1 B). Snapshot \
+RAM 0x003FA6D8, core RAM 0x003FBAB1. Formula: 1 km/h/LSB."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x113c
+width = 1
+
+[[symbol]]
+layout = "jk04c"
+address = "000529e4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000529e4"
+value = "003fbab10100000000000000"
+
+[[symbol.evidence]]
+kind = "did-table"
+at = "jk04c:000529e4"
+value = "003fbab1"
+
+[[link]]
+type = "source"
+to = "tcm_vehicle_speed/ram"
+layouts = ["jk04c"]
+
+[[link.evidence]]
+kind = "did-table"
+at = "jk04c:000529e4"
+value = "003fbab1"

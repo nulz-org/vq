@@ -1,0 +1,13 @@
+summary = "Shift-mode transition hysteresis & latch helper."
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003f950"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003f950"

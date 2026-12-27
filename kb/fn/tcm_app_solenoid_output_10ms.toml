@@ -1,0 +1,15 @@
+summary = """
+10 ms solenoid & fail-safe arbiter (4th/2nd/5th limp overrides, writes all 6 \
+proportional + 3 digital outputs)"""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_solenoid_pwm/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00026f08"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00026f08"

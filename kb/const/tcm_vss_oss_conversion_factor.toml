@@ -1,0 +1,22 @@
+summary = """
+Master output-shaft-speed (OSS) to vehicle-speed (VSS) conversion factor \
+(also inverse ABS fallback); encodes FD/r_dyn = 12.032 m^-1 for NV36 3.916:1 \
+(47/12) FD + 225/55R17 r_dyn=0.3255 m."""
+note = """
+Region COBB0202, dtype u16, size 2 B. Stock: 3129 -> 0.0313325 km/h per OSS \
+RPM (31.91575 OSS RPM per km/h)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 16
+count = 1
+storage = "uint16"
+
+[[symbol]]
+layout = "jk04c"
+address = "00054f34"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054f34"
+value = "0c39"

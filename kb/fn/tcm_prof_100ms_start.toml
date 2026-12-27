@@ -1,0 +1,15 @@
+summary = """
+100 ms task runtime profiler start (0x003F98F4 -> 0x003FA262) and invokes \
+0x00019718 CPU-load aggregator."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000196c0"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000196c0"

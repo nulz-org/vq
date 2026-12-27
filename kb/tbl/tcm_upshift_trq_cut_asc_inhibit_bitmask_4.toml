@@ -1,0 +1,23 @@
+summary = """
+Per-upshift bitmask inhibiting standard upshift torque-cut timing in \
+0002c190 (2->3 = 0x01F6 = bits 1,2,4,5,6,7,8; others 0)."""
+note = """
+Region COBB0202, dtype u16_array, size 8 B. Stock: 1->2=0x0000, 2->3=0x01F6, \
+3->4=0x0000, 4->5=0x0000."""
+level = "code"
+home = "jk04c"
+block = "tcm_torque_revmatch/block"
+cols = 4
+rows = 1
+storage = "uint16"
+unit = "bitmask"
+scale = "u16[4 upshifts]: bit k inhibits torque cut when 003fbed8==k"
+
+[[symbol]]
+layout = "jk04c"
+address = "00057260"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00057260"
+value = "000001f600000000"

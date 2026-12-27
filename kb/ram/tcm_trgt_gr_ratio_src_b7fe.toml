@@ -1,0 +1,17 @@
+summary = """
+TRGT GR RATIO; Target gear ratio source when DAT_003fbaf8==0x20 & \
+DAT_003fbb02==1; ((core * 50) >> 8) / 64."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 16
+signed = true
+scale = "((core * 50) >> 8) / 64"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb7fe"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000259b0"

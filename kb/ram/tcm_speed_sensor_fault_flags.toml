@@ -1,0 +1,16 @@
+summary = """
+bit 0 & bit 1 = dual output/turbine speed-sensor fault (both set -> 4th-gear \
+failsafe lock in 00039c04)"""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb4f7"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000270dc"

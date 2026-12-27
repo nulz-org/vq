@@ -1,0 +1,25 @@
+title = "TCM 5GR INCORRECT RATIO (P0735)"
+summary = """
+TCM P0735 (5GR INCORRECT RATIO): status=active, 2-trip (nibble shift \
+register 003FBB99[4]). Gate: OBD MIL active (0x054614=0xDF). CAN 0x560 MIL \
+mux 0x43 (0x003FB50F bit 3)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P0735"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051de8"
+index = 38
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051de8"
+value = "0735"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d94"
+value = "00000000"

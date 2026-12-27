@@ -1,0 +1,15 @@
+summary = """
+Bit 4 = live 6-solenoid override enable, bit 5 = 0x25A NVRAM reset trigger."""
+level = "code"
+home = "jk04c"
+block = "tcm_solenoid_pwm/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbda"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00021238"

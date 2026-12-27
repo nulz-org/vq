@@ -1,0 +1,16 @@
+summary = """
+Unpacks CAN RX mailboxes into RAM: engine RPM (003fa4b0*25>>3 -> 003fb5a2), \
+actual torque (003fb5ca), parallel torque (003fb5c8), throttle (003fbbd3), \
+pedal (003fbabe), switches (003fbbd9), ATTESA 0x1A5 (003fbbdb)."""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00020d3c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020d3c"

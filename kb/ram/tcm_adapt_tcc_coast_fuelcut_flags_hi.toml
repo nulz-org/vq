@@ -1,0 +1,19 @@
+summary = """
+Coast fuel-cut TCC adaptation flags: b0=update committed this cycle \
+(00034cb0), b1=state-4 dwell > 13 s met (0003495c), b2=ECM 0x1F9 inhibit \
+active (00034ac4)."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+unit = "bitmask"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb462"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000349f8"

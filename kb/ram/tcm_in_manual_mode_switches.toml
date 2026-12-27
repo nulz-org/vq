@@ -1,0 +1,19 @@
+summary = """
+MANU/PADDLE/LEVER SW; Manual shift & paddle switches; low byte (0x3FB3AF) \
+bits 5..0 = SFT_DWN_ST, SFT_UP_ST, DOWN_LVR, UP_LVR, MANU_MODE, NON_M_MODE."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 32
+signed = false
+scale = """
+low byte (0x3FB3AF) bits 5..0 = SFT_DWN_ST, SFT_UP_ST, DOWN_LVR, UP_LVR, \
+MANU_MODE, NON_M_MODE"""
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb3ac"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025b60"

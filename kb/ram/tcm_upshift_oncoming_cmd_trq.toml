@@ -1,0 +1,19 @@
+summary = """
+Active commanded upshift oncoming clutch torque capacity (updated by \
+0x0004bc58/0x0004bf60, converted to pressure 0x003fb6b0 via 0x00028d0c role \
+0x04, and latched into 0x003fb746 on phase 0x30 entry in 0x00028ad0)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 16
+signed = false
+unit = "Nm"
+scale = "0.1 Nm/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb7d6"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00028a2c"

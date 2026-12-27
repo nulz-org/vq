@@ -1,0 +1,24 @@
+summary = """
+Primary oncoming pre-charge standby pressure and slope leaves (Phase \
+0x11/0x90, M+0x2510/14/24B0)."""
+note = """
+Region DAC14933, dtype struct_array, size 738 B. Stock: Auto warm 144..208 \
+kPa vs Manual WOT up to 450 kPa; C2C downshift 2->1 100 kPa Auto / 140 kPa \
+Manual."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+cols = 738
+rows = 1
+storage = "uint8"
+unit = "kPa"
+scale = "0.1 kPa/LSB direct hydraulic pressure"
+
+[[symbol]]
+layout = "jk04c"
+address = "00063026"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00063026"
+value = "09c409b600000a8c09b600067fff09b6"

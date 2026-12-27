@@ -1,0 +1,20 @@
+summary = """
+Head pointer of the ERCOSEK nested execution-time profiler frame stack \
+(8-byte frames: +0x00 u16 start_tb_div8, +0x02 u16 preempt_ticks, +0x04 \
+prev_ptr), pushed/popped by 0x0001E2B0/0x0001E304 and read by \
+0x0001E3A8/0x0001E41C."""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+unit = "ptr"
+scale = "1"
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9d9c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001e2c4"

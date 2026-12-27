@@ -1,0 +1,16 @@
+summary = """
+Empty 4-byte blr stub occupying ERCOSEK TT3 (active drive) 10 ms slot 4 \
+(registered in TT3 10 ms process table at ROM 0x010d0c; TT4 populates this \
+slot with 0004ec7c)."""
+level = "code"
+home = "jk04c"
+role = "wrapper"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004e964"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004e964"

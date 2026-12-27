@@ -1,0 +1,16 @@
+summary = """
+LCB fault bits (low byte 003FB48F: b0=open, b1=short, b2=stuck-OFF, \
+b3=stuck-ON)"""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb48c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003c18c"

@@ -1,0 +1,13 @@
+summary = "Empty callback hook called on Fast-Init wakeup edge (single blr)."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00005944"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00005944"

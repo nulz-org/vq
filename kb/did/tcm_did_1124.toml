@@ -1,0 +1,25 @@
+title = "TCM SID 0x22 DID 0x1124 (TRGT GR RATIO)"
+summary = """
+TCM SID 0x22 DID 0x1124 (TRGT GR RATIO, 1B_live, 1 B). Snapshot RAM \
+0x003FA6C0, core RAM 0x003FB7FE / 0x003FB75E / 0x003FB6BA. Formula: ACTUAL \
+SILICON: (Q10_core * 50) >> 8 = ratio * 200 (0.005/LSB, u8 wraps > 1.275); \
+CONSULT expects raw/64 (3.125x firmware bug!). Note: GENUINE BOSCH FIRMWARE \
+SCALE BUG: Core targets are Q10 (proven in 0x0004C2C0, 0x0004BACC, \
+0x0002AEF4: subtracted directly from Q10 0x003FB5BC; \
+0x05370C=0x040A=1.0098). (core*50)>>8 emits ratio*200 (0.005/LSB, wraps u8 \
+above 1.275), whereas CONSULT EV 107/512 divide by 64 (3.125x mismatch; \
+ratio 1.0098 reads 201/64 = 3.141!)."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+number = 0x1124
+width = 1
+
+[[symbol]]
+layout = "jk04c"
+address = "00052954"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00052954"
+value = "003fa6980181000000000000"

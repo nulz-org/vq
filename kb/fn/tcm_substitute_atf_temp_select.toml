@@ -1,0 +1,15 @@
+summary = """
+Selects Sensor 1 -> Sensor 2 fallback -> -20 C / -10 C substitute ATF \
+temperature."""
+level = "code"
+home = "jk04c"
+role = "selector"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0002f06c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002f06c"

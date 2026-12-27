@@ -1,0 +1,16 @@
+summary = """
+SRAM-executed single-block 64B page programmer (0x003FBBC0; r2=0x0040476C): \
+blank-checks 64B page (0x200 if dirty), skips all-0xFF, pulses via \
+0xE23C/0xE3DC."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000d454"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000d454"

@@ -1,0 +1,17 @@
+summary = """
+Actual torque converter slip speed (Ne - Nt) used by TCC slip PI and P0741 \
+monitor."""
+level = "code"
+home = "jk04c"
+block = "tcm_line_pressure_tcc/block"
+width = 16
+signed = true
+unit = "RPM"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb5b6"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002ffbc"

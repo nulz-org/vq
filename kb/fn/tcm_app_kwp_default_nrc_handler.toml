@@ -1,0 +1,13 @@
+summary = "Emits default dispatcher NRC (0x11 / 0x22 / 0x80)"
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00014844"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00014844"

@@ -1,0 +1,16 @@
+summary = """
+Copies inertia-phase target offgoing torque capacity 003fb6f2 (0.1 Nm/LSB, \
+looked up by 00029070) directly into commanded torque capacity 003fb6e6. \
+Called from 0002b708 during upshift offgoing phase 0x30 subphase 0x30."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_shift_hydraulics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004c620"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004c620"

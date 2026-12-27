@@ -1,0 +1,13 @@
+summary = "TT4 10 ms slot 4 (6 callees: second pass of 6 core 10 ms functions)"
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004ec7c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004ec7c"

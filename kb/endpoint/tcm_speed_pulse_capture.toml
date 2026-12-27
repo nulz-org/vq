@@ -1,0 +1,21 @@
+title = "TCM shaft speed pulse capture"
+direction = "input"
+block = "tcm_speed_sensors/block"
+peripheral = "MPC555 TPU3 A/B capture channels"
+summary = """
+Captures RE5R05A turbine, input, and output shaft speed pulses and maintains \
+the 1.000 ms/tick TPU3_B CH0 system timebase used for after-run and timeout \
+gating."""
+registers = ["mpc555_tpu3_a_tpumcr/reg", "mpc555_tpu3_b_tpumcr/reg"]
+functions = [
+    "tcm_app_hal_ingest_10ms/fn",
+    "tcm_planetary_turbine_speed_calc/fn",
+    "tcm_substitute_vss_from_abs/fn",
+]
+specs = [
+    "defs/analysis/tcm/JK04C.architecture.md",
+    "defs/analysis/tcm/JK04C.calibrations.md",
+]
+home = "jk04c"
+layouts = ["jk04c"]
+order = 104

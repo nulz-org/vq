@@ -1,0 +1,13 @@
+summary = "ASC Stage 4 DS sportiness sub-state latch helper."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_driver_mode_asc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004e314"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004e314"

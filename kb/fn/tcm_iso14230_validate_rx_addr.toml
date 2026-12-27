@@ -1,0 +1,15 @@
+summary = """
+Validate ISO 14230-2 RX frame addressing mode and target/source bytes via \
+0x000550."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_bootloader/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0000ced8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0000ced8"

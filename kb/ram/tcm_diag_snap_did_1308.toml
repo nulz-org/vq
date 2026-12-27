@@ -1,0 +1,18 @@
+summary = """
+bit7 (0x80 / b0)=F-SAFE IND/L (masked to 0 in pack; mask 0xE2); bit6 (0x40 / \
+b1)=POWER M LAMP (DAT_003fbbde bit 6); bit5 (0x20 / b2)=ATF WARN LAMP \
+(DAT_003fbbde bit 5); Packed from 0x003FBBDE via DAT_003fbbde & 0x62."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "bitfield/enum (ROM support mask 0xE2)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa784"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025be8"

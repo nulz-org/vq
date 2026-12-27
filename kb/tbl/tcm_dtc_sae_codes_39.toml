@@ -1,0 +1,23 @@
+summary = """
+39 OBD-II and Nissan TCM diagnostic trouble codes (U1000=0xD000, \
+P0720..P0735)."""
+note = """
+Region COBB0202, dtype u16[39], size 78 B. Stock: first 4: ['0xd000', \
+'0x720', '0x725', '0x744']; 39 total."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+cols = 39
+rows = 1
+storage = "uint16"
+unit = "raw"
+scale = "SAE/Nissan DTC hex"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051d9c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d9c"
+value = "d0000720072507441701170217031704"

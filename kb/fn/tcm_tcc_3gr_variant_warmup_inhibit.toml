@@ -1,0 +1,17 @@
+summary = """
+Evaluates variant-coded 3rd-gear (003fbafe==2) D/3-range (0x80/0x81) TCC \
+lockup inhibit into 003fb39b.bit4 using variant flag ROM[0x054e2e+var*0x5c] \
+bits 0..3, ATF threshold M+0x1ee6 (95 = +40 C), and ECM warm-up flag \
+003fb423.bit3."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_line_pressure_tcc/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "000357cc"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000357cc"

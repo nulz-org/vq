@@ -1,0 +1,25 @@
+title = "TCM PC SOLENOID A (P0745)"
+summary = """
+TCM P0745 (PC SOLENOID A): status=active, 1-trip. Gate: OBD MIL gated by \
+0x0545E7 bits 7 & 6 (stock 0xFA -> both ENABLED). CAN 0x560 MIL mux 0x42 \
+(0x003FB503 bit 3)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P0745"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051dba"
+index = 15
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051dba"
+value = "0745"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d38"
+value = "01000001"

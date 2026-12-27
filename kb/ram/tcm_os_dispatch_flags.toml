@@ -1,0 +1,16 @@
+summary = """
+Dispatcher state/preemption flags (0xFF00 triggers return from dispatch \
+loop)"""
+level = "code"
+home = "jk04c"
+block = "tcm_rtos_scheduler/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003f9840"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00000e84"

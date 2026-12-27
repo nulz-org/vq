@@ -1,0 +1,24 @@
+summary = """
+4-4-1 MLP #2 neural network weights & biases (output layer first [5] + 4 \
+hidden neurons [20]); active-low cornering/tip-out upshift-hold ridge (bit \
+0)."""
+note = """
+Region COBB0202, dtype s16[25], size 50 B. Stock: b_out=8.9258, \
+w_out=[-4.793, -10.195, -5.508, -4.852]; 25 s16 Q8."""
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+cols = 25
+rows = 1
+storage = "int16"
+unit = "ratio"
+scale = "raw / 256.0 (Q8 -> Q10 via b<<2, 2*w*x/127)"
+
+[[symbol]]
+layout = "jk04c"
+address = "0005f244"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:0005f244"
+value = "08edfb35f5cefa7efb26ff9e039a0313"

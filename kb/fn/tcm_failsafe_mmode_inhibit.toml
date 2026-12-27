@@ -1,0 +1,15 @@
+summary = """
+Decode 6-bit M-gate/Non-M/Lever-Up/Lever-Down/Paddle-Up/Paddle-Down via 64B \
+ROM LUT 0x05470f -> 003fb3c0 (bits 0..3) & P0826/P1815 fault flag."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_dtc_failsafe/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00046f28"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00046f28"

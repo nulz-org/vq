@@ -1,0 +1,17 @@
+summary = """
+Active K-Line protocol mode ID set from session table offset +8 by 0x015bc4 \
+and cleared by 0x01431c/0x0155c4."""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "enum (0=inactive, 1=ISO14230)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fc1f9"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00014328"

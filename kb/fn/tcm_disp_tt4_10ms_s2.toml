@@ -1,0 +1,15 @@
+summary = """
+TT4 10 ms slot 2 (16 callees: forces Solenoid Power Relay OFF via \
+0x000204AC(0), omits CAN bus-off reset, calls 0x00020CF0(2))"""
+level = "code"
+home = "jk04c"
+role = "dispatch"
+block = "tcm_rtos_scheduler/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004ebe8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004ebe8"

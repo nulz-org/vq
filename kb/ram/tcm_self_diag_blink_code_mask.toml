@@ -1,0 +1,18 @@
+summary = """
+32-bit blink-code fault bitmask built by 0002a554 and shifted out bit-by-bit \
+by 0002a988 on the AT CHECK lamp."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+width = 32
+signed = false
+unit = "bitmask"
+scale = "1 bit per self-diag blink slot"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb4a4"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0002aa34"

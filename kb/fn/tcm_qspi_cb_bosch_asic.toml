@@ -1,0 +1,15 @@
+summary = """
+QSPI callback for slots 0/1/6/7: validates (word & 0xF900)==0xA800 and \
+unpacks low byte."""
+level = "code"
+home = "jk04c"
+role = "driver"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0001de7c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0001de7c"

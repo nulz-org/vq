@@ -1,0 +1,15 @@
+summary = """
+Finalize multi-block striped download (dataFormat 0x01/0x03): returns 0 if \
+all stripes completed else 0x800."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_flash_driver/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00006004"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00006004"

@@ -1,0 +1,19 @@
+summary = """
+bit4 (0x10 / b3)=RANGE SW 3M (DAT_003fba88 bit 4); bit3 (0x08 / b4)=RANGE SW \
+4 (DAT_003fba88 bit 3); bit2 (0x04 / b5)=RANGE SW 3 (DAT_003fba88 bit 2); \
+Packed from 0x003FBA88 via DAT_003fba88 & 0x1F; bitfield/enum (ROM support \
+mask 0x1F)"""
+level = "code"
+home = "jk04c"
+block = "tcm_kwp_diagnostics/block"
+width = 8
+signed = false
+scale = "bitfield/enum (ROM support mask 0x1F)"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa77d"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00025b48"

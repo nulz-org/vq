@@ -1,0 +1,18 @@
+summary = """
+Shift torque-reduction compensation status flags: bit 0 = upshift \
+torque-reduction clutch capacity compensation active latch (set/cleared by \
+0x0002879c, cleared on shift init 0x0004260c)."""
+level = "code"
+home = "jk04c"
+block = "tcm_shift_hydraulics/block"
+width = 8
+signed = false
+scale = "bitfield"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fb4af"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:000287f0"

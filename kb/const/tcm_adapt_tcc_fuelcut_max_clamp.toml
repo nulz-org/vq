@@ -1,0 +1,19 @@
+summary = """
+Upper clamp (+2048 = +80.0 kPa) for NVM coast fuel-cut TCC offset 003fc016 \
+in 00034cb0."""
+note = "Region COBB0202, dtype s16, size 2 B. Stock: 80.0 kPa (raw 2048)."
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 16
+count = 1
+storage = "int16"
+
+[[symbol]]
+layout = "jk04c"
+address = "000570a6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:000570a6"
+value = "0800"

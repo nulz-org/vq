@@ -1,0 +1,18 @@
+summary = """
+Count of ticks with throttle >= M+0x215e (32) during kiss-point run \
+(00034648 -> abort at M+0x2161=5 in 000345e0)."""
+level = "code"
+home = "jk04c"
+block = "tcm_eeprom_adaptation/block"
+width = 8
+signed = false
+unit = "ticks"
+scale = "20 ms/LSB"
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbb5"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00034528"

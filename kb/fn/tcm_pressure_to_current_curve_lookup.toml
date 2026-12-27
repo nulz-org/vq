@@ -1,0 +1,16 @@
+summary = """
+Looks up P->I curve from 39-entry table @0x054494 (0x053a00..0x05438a); \
+applies 900 mA (0x168) cold (<0 C) overdrive on NH clutches for 0x639C vent \
+sentinel."""
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_solenoid_pwm/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0003f6e8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0003f6e8"

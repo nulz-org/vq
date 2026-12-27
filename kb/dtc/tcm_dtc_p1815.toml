@@ -1,0 +1,24 @@
+title = "TCM M-MODE SWITCH (P1815)"
+summary = """
+TCM P1815 (M-MODE SWITCH): status=active, 1-trip. Gate: Variant flag byte \
+0x054E23 bit 1 (var[1] JK04C 0x054E7F = 0x02 -> bit 1 SET, M-mode active)."""
+level = "code"
+home = "jk04c"
+block = "tcm_dtc_failsafe/block"
+code = "P1815"
+group = "transmission"
+
+[[symbol]]
+layout = "jk04c"
+address = "00051db2"
+index = 11
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051db2"
+value = "1815"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00051d28"
+value = "0004f3c8"

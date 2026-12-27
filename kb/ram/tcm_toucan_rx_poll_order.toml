@@ -1,0 +1,14 @@
+summary = "Active RX descriptor indices polled by 00019224."
+level = "code"
+home = "jk04c"
+block = "tcm_flash_driver/block"
+width = 32
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fa1f8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00005d30"

@@ -1,0 +1,13 @@
+summary = "Returns LUT-calibrated KL15/V_SOL mV (0x003FA288 <- QADC_A AN14)"
+level = "code"
+home = "jk04c"
+role = "accessor"
+block = "tcm_hw_io_qspi/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00020424"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020424"

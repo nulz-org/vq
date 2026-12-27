@@ -1,0 +1,16 @@
+summary = """
+Called every 10 ms by 0x00027848; copies low bytes of the 6 NVRAM C/V and \
+unit calibration IDs (0x003fbda6..0x003fbdb0) into 0x003fbd98..0x003fbd9d \
+for Bosch CAN 0x25E bytes 2..7 and sets status bit 1 (0x02) of 0x003fbbe6."""
+level = "code"
+home = "jk04c"
+role = "handler"
+block = "tcm_can_bus/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "00027784"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00027784"

@@ -1,0 +1,13 @@
+summary = "16-bit rotate helper for SID 0x34 Feistel cipher."
+level = "code"
+home = "jk04c"
+role = "service"
+block = "tcm_kwp_diagnostics/block"
+
+[[symbol]]
+layout = "jk04c"
+address = "0004e270"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:0004e270"

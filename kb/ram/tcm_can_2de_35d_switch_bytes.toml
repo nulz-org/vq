@@ -1,0 +1,14 @@
+summary = "CAN 0x2DE byte 0 bits 0..5 (M-gate, Non-M, Lever UP/DN, Paddle UP/DN)"
+level = "code"
+home = "jk04c"
+block = "tcm_driver_mode_asc/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk04c"
+address = "003fbbd8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk04c:00020fb4"
