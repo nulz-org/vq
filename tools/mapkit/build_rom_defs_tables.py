@@ -364,20 +364,26 @@ def _build_json_dtc_bitwise_switches(
     for entry in dtc_switches:
         address = int(str(entry["address"]), 0)
         name = str(entry["name"]).strip()
-        bits = [
-            {
+        bits: list[dict[str, Any]] = []
+        for bit in entry["bit"]:
+            bit_entry: dict[str, Any] = {
                 "name": str(bit["name"]),
                 "position": int(bit["position"]),
             }
-            for bit in entry["bit"]
-        ]
+            if bit.get("address") is not None:
+                bit_entry["address"] = int(str(bit["address"]), 0)
+            if bit.get("description"):
+                bit_entry["description"] = str(bit["description"])
+            bits.append(bit_entry)
+        bit_addrs = {bit_entry["address"] for bit_entry in bits if "address" in bit_entry}
+        is_multi_address = len(bit_addrs) > 1 or any(a != address for a in bit_addrs)
         bitwise_entry: dict[str, Any] = {
             "id": next_id(address, name),
             "type": "BitwiseSwitch",
             "name": name,
             "category": _normalize_category(entry.get("category") or definition_model.DTC_CATEGORY),
             "description": str(entry.get("description") or ""),
-            "address": address,
+            **({} if is_multi_address else {"address": address}),
             "storage_type": str(entry.get("storage") or "uint8"),
             "endian": str(entry.get("endian") or "big"),
             "size_x": 1,

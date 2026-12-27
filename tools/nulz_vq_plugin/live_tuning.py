@@ -144,11 +144,13 @@ class VqLiveTuningManager(
         self._slot_gen_cache: dict[int, int] = {}
         self._cell_states: dict[int, LiveSyncState] = {}
         self._rejected_offsets: set[int] = set()
+        self._failed_bit_masks: dict[int, int] = {}
         # Map (scalar_id, wire_sub_off) -> (rom_offset, width) for readback verification.
         self._synced_scalars: dict[tuple[int, int], tuple[int, int]] = {}
         self._state_listeners: list[LiveTuningStateListener] = []
 
         self._region_by_rom_addr: dict[int, _OwnedRegion] = {}
+        self._bitwise_owners_by_addr: dict[int, list[tuple[_OwnedRegion, int]]] = {}
         self._sorted_regions: list[_OwnedRegion] = []
         self._sorted_starts: list[int] = []
         self._ms_limiter_offsets: frozenset[int] = frozenset()
@@ -257,18 +259,97 @@ class VqLiveTuningManager(
         return self._cell_states.get(addr, LiveSyncState.IDLE)
 
     @staticmethod
+    def _expand_word_mask_bytes(
+        base: int,
+        word_mask: int,
+        width: int,
+        endian: str,
+    ) -> tuple[tuple[int, int], ...]:
+        if width == 1:
+            byte_mask = word_mask & 0xFF
+            return ((base, byte_mask),) if byte_mask else ()
+        out: list[tuple[int, int]] = []
+        for byte_idx in range(width):
+            shift = (width - 1 - byte_idx) * 8 if endian == "big" else byte_idx * 8
+            byte_mask = (word_mask >> shift) & 0xFF
+            if byte_mask:
+                out.append((base + byte_idx, byte_mask))
+        return tuple(out)
+
+    @staticmethod
+    def _bitwise_table_byte_masks(tbl: TableDef) -> tuple[tuple[int, int], ...]:
+        raw = getattr(tbl, "bitwise_address_masks", None)
+        merged: dict[int, int] = {}
+        if raw:
+            width = max(1, int(getattr(tbl, "element_width", 1) or 1))
+            endian = str(getattr(tbl, "endian", "big") or "big").lower()
+            for addr, word_mask in raw:
+                for pos, byte_mask in VqLiveTuningManager._expand_word_mask_bytes(
+                    int(addr), int(word_mask), width, endian
+                ):
+                    merged[pos] = merged.get(pos, 0) | byte_mask
+        elif getattr(tbl, "is_multi_address_bitwise", False):
+            for addr, length in getattr(tbl, "bitwise_regions", None) or ():
+                for byte_idx in range(max(1, int(length))):
+                    pos = int(addr) + byte_idx
+                    merged[pos] = merged.get(pos, 0) | 0xFF
+        if merged and not getattr(tbl, "is_multi_address_bitwise", False) and tbl.mirrors:
+            primary_items = tuple(merged.items())
+            for m_base in tbl.mirrors:
+                for pos, byte_mask in primary_items:
+                    m_pos = int(m_base) + (pos - tbl.address)
+                    merged[m_pos] = merged.get(m_pos, 0) | byte_mask
+        return tuple(merged.items())
+
+    @staticmethod
+    def _bitwise_regions(tbl: TableDef) -> tuple[tuple[int, int], ...]:
+        bw_masks = VqLiveTuningManager._bitwise_table_byte_masks(tbl)
+        if not bw_masks:
+            return ()
+        return tuple((addr, 1) for addr, _mask in bw_masks)
+
+    @staticmethod
     def _table_spans(tbl: TableDef) -> list[tuple[int, int]]:
-        spans: list[tuple[int, int]] = [(base, tbl.byte_length) for base in tbl.all_addresses]
+        if getattr(tbl, "is_multi_segment_switch", False) and getattr(tbl, "switch_regions", None):
+            spans = list(tbl.switch_regions)
+        elif bw_regions := VqLiveTuningManager._bitwise_regions(tbl):
+            spans = list(bw_regions)
+        else:
+            spans = [(base, tbl.byte_length) for base in tbl.all_addresses]
         for ax in (tbl.x_axis, tbl.y_axis):
             if ax is not None and ax.kind == "rom" and ax.byte_length > 0:
                 spans.extend((ax_base, ax.byte_length) for ax_base in ax.all_addresses)
         return spans
+
+    def _bitwise_table_state(
+        self,
+        bw_masks: tuple[tuple[int, int], ...],
+    ) -> LiveSyncState:
+        has_pending = False
+        has_synced = False
+        for pos, mask in bw_masks:
+            st = self._cell_states.get(pos, LiveSyncState.IDLE)
+            if st == LiveSyncState.FAILED:
+                failed_mask = self._failed_bit_masks.get(pos)
+                if failed_mask is None or (failed_mask & mask) != 0:
+                    return LiveSyncState.FAILED
+            elif st == LiveSyncState.PENDING:
+                has_pending = True
+            elif st == LiveSyncState.SYNCED:
+                has_synced = True
+        if has_pending:
+            return LiveSyncState.PENDING
+        if has_synced:
+            return LiveSyncState.SYNCED
+        return LiveSyncState.IDLE
 
     def table_state(self, table_or_id: str | TableDef) -> LiveSyncState:
         """Aggregate sync state across every byte of a table and its ROM axes."""
         tbl: TableDef = (
             self._session.table(table_or_id) if isinstance(table_or_id, str) else table_or_id
         )
+        if bw_masks := self._bitwise_table_byte_masks(tbl):
+            return self._bitwise_table_state(bw_masks)
         has_pending = False
         has_synced = False
         for base, length in self._table_spans(tbl):
@@ -291,7 +372,13 @@ class VqLiveTuningManager(
         tbl: TableDef = (
             self._session.table(table_or_id) if isinstance(table_or_id, str) else table_or_id
         )
-        return all(addr in self._slot_by_rom_addr for addr in tbl.all_addresses)
+        if getattr(tbl, "is_multi_segment_switch", False) and getattr(tbl, "switch_regions", None):
+            addrs = tuple(addr for addr, _length in tbl.switch_regions)
+        elif bw_regions := self._bitwise_regions(tbl):
+            addrs = tuple(addr for addr, _length in bw_regions)
+        else:
+            addrs = tbl.all_addresses
+        return bool(addrs) and all(addr in self._slot_by_rom_addr for addr in addrs)
 
     def close(self) -> None:
         """Unsubscribe from ``RomSession`` transaction listeners and release owned transport."""
@@ -378,6 +465,7 @@ class VqLiveTuningManager(
         self,
         tbl: TableDef,
         by_addr: dict[int, _OwnedRegion],
+        bw_owners_by_addr: dict[int, list[tuple[_OwnedRegion, int]]],
         ms_offsets: set[int],
         ms_by_key: dict[tuple[int, int], _OwnedRegion],
     ) -> None:
@@ -404,6 +492,25 @@ class VqLiveTuningManager(
                     element_width=1,
                 )
                 self._register_region(by_addr, reg, prefer=prefer)
+            return
+        if bw_masks := self._bitwise_table_byte_masks(tbl):
+            for seg_addr, byte_mask in bw_masks:
+                reg = _OwnedRegion(
+                    rom_addr=seg_addr,
+                    byte_length=1,
+                    table_id=tbl.id,
+                    table_name=tbl.name,
+                    capability=cap,
+                    scalar_id=scalar_id,
+                    sub_off=sub_off,
+                    linked_addresses=linked_addresses,
+                    mirror_addresses=(),
+                    axis_mono=axis_mono,
+                    map_slot=map_slot,
+                    element_width=1,
+                )
+                self._register_region(by_addr, reg, prefer=False)
+                bw_owners_by_addr.setdefault(seg_addr, []).append((reg, byte_mask))
             return
         tbl_addrs = tbl.all_addresses
         for base_addr in tbl_addrs:
@@ -435,12 +542,14 @@ class VqLiveTuningManager(
 
     def _build_ownership_index(self) -> None:
         by_addr: dict[int, _OwnedRegion] = {}
+        bw_owners_by_addr: dict[int, list[tuple[_OwnedRegion, int]]] = {}
         ms_offsets: set[int] = set()
         ms_by_key: dict[tuple[int, int], _OwnedRegion] = {}
         for tbl in self._session.definition.tables:
-            self._register_table_regions(tbl, by_addr, ms_offsets, ms_by_key)
+            self._register_table_regions(tbl, by_addr, bw_owners_by_addr, ms_offsets, ms_by_key)
 
         self._region_by_rom_addr = by_addr
+        self._bitwise_owners_by_addr = bw_owners_by_addr
         self._sorted_regions = sorted(by_addr.values(), key=lambda r: r.rom_addr)
         self._sorted_starts = [r.rom_addr for r in self._sorted_regions]
         self._ms_limiter_offsets = frozenset(ms_offsets)
@@ -488,18 +597,36 @@ class VqLiveTuningManager(
             return raw
         return _LTCF_CONFIG_ADDR_BY_ROM.get(self._rom_xmlid(), LTCF_CONFIG_ADDR)
 
+    def _prune_failed_bits(self, pos: int) -> bool:
+        """Drop failed bits at ``pos`` that returned to stock; return True if any remain."""
+        diff = self._session.working[pos] ^ self._session.stock_bytes[pos]
+        failed = self._failed_bit_masks.get(pos, 0) & diff
+        if failed:
+            self._failed_bit_masks[pos] = failed
+            return True
+        self._failed_bit_masks.pop(pos, None)
+        self._rejected_offsets.discard(pos)
+        if self._cell_states.get(pos) == LiveSyncState.FAILED:
+            self._cell_states.pop(pos, None)
+        return False
+
     def _has_active_rejected_divergence(self) -> bool:
         work = self._session.working
         stock = self._session.stock_bytes
-        stale = [pos for pos in self._rejected_offsets if work[pos] == stock[pos]]
-        for pos in stale:
-            self._rejected_offsets.discard(pos)
+        for pos in list(self._rejected_offsets):
+            if pos in self._failed_bit_masks:
+                self._prune_failed_bits(pos)
+            elif work[pos] == stock[pos]:
+                self._rejected_offsets.discard(pos)
+                if self._cell_states.get(pos) == LiveSyncState.FAILED:
+                    self._cell_states.pop(pos, None)
         return bool(self._rejected_offsets)
 
     def _recompute_ram_diverged(self) -> None:
+        has_rejected = self._has_active_rejected_divergence()
         self._ram_diverged = (
             self._transport_ram_diverged
-            or self._has_active_rejected_divergence()
+            or has_rejected
             or any(st == LiveSyncState.FAILED for st in self._cell_states.values())
         )
 

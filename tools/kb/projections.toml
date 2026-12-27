@@ -802,6 +802,7 @@ inputs = [
     "defs/definition-projections.toml",
     "defs/registries/JK08A-*.definition-addresses.csv",
     "defs/diagnostics/dtc-group-enable-policy.toml",
+    "defs/diagnostics/dtc-semantic-groups.toml",
     "defs/diagnostics/vq-dtc-catalog.json",
     "defs/registries/factory-config-switches.toml",
     "defs/registries/stock-calibrations-34.toml",

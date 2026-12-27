@@ -48,7 +48,11 @@ def _validate_map_switching_tables(
     if projection.slot_editor_view_count != 70:
         raise ValueError("runtime does not expose 70 slot-specific editor views")
 
-    json_tables = {(t["name"], t["address"], t["category"]) for t in rom_json["tables"]}
+    json_tables = {
+        (t["name"], t["address"], t["category"])
+        for t in rom_json["tables"]
+        if t.get("address") is not None
+    }
     for family in layout.families:
         for address in family.all_slot_addresses:
             key = f"{address:08x}"

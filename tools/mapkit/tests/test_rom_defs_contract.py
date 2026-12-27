@@ -81,20 +81,31 @@ def test_json_dtc_switches_are_native_group_enable_bitwise_switches(rom, rom_def
         for table in rom_defs_resolved[rom]["tables"]
         if table["type"] == "BitwiseSwitch" and table["category"] == "Diagnostics / DTC"
     ]
-    assert dtc_tables, f"{rom}: expected native group_enable DTC BitwiseSwitch entries"
+    assert dtc_tables, f"{rom}: expected semantic group_enable DTC BitwiseSwitch entries"
     names = [table["name"] for table in dtc_tables]
     assert len(names) == len(set(names)), f"{rom}: duplicate DTC BitwiseSwitch titles"
+    seen_coords: set[tuple[int, int]] = set()
     for table in dtc_tables:
-        assert table["name"].startswith("DTC Monitor Enable +0x")
+        assert "+0x" not in table["name"], f"{rom}: raw byte offset in {table['name']}"
         assert table["storage_type"] == "uint8"
         assert table["size_x"] == 1 and table["size_y"] == 1
         assert table["bit_mask"] is None
         bits = table["bits"]
         assert isinstance(bits, (list, tuple)) and bits
+        distinct_addrs = {b["address"] for b in bits}
+        if len(distinct_addrs) > 1:
+            assert "address" not in table, (
+                f"{rom}: multi-address BitwiseSwitch {table['name']!r} must omit top-level address"
+            )
+        else:
+            assert table.get("address") == next(iter(distinct_addrs))
         bit_names = [b["name"] for b in bits]
-        bit_positions = [b["position"] for b in bits]
         assert len(bit_names) == len(set(bit_names)), f"{rom}: duplicate bit in {table['name']}"
-        assert len(bit_positions) == len(set(bit_positions))
-        for name in bit_names:
-            if name.startswith("P1217 "):
-                assert "CAUTION: disables overheat fuel-cut" in name
+        for bit in bits:
+            assert isinstance(bit.get("address"), int), f"{rom}: missing bit address in {bit}"
+            assert isinstance(bit.get("description"), str) and bit["description"]
+            coord = (bit["address"], bit["position"])
+            assert coord not in seen_coords, f"{rom}: duplicate DTC bit coord {coord}"
+            seen_coords.add(coord)
+            if bit["name"].startswith("P1217 "):
+                assert "CAUTION: disables overheat fuel-cut" in bit["name"]

@@ -190,6 +190,27 @@ def _require_axis_coverage(
             )
 
 
+def _require_bitwise_coverage(
+    rom: str,
+    ranges: Sequence[tuple[int, int]],
+    table: Mapping[str, Any],
+) -> None:
+    size = STORAGE_BYTES[table["storage_type"]]
+    name = f"JSON {table.get('name')}"
+    seen: set[int] = set()
+    address = table.get("address")
+    if address is not None:
+        seen.add(int(address))
+        _require_range(rom, ranges, int(address), size, name)
+        for mirror_addr in table.get("mirrors", ()):
+            _require_range(rom, ranges, int(mirror_addr), size, f"{name} mirror")
+    for bit in table.get("bits") or ():
+        bit_addr = bit.get("address")
+        if bit_addr is not None and int(bit_addr) not in seen:
+            seen.add(int(bit_addr))
+            _require_range(rom, ranges, int(bit_addr), size, f"{name} ({bit.get('name')})")
+
+
 def require_json_coverage(
     rom: str,
     rom_entry: Mapping[str, Any],
@@ -201,6 +222,8 @@ def require_json_coverage(
         address = table.get("address")
         if table.get("type") == "Switch":
             _require_switch_coverage(rom, resolved_ranges, table)
+        elif table.get("type") == "BitwiseSwitch":
+            _require_bitwise_coverage(rom, resolved_ranges, table)
         elif address is not None:
             size = (
                 STORAGE_BYTES[table["storage_type"]]

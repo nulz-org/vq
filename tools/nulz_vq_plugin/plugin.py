@@ -44,7 +44,7 @@ from .watch import NissanNcsDynamicWatchProvider, VqDynamicWatchProvider
 
 VQ_PLUGIN_ID = "nulz.vq"
 VQ_PLUGIN_NAME = "Nissan VQ HR / Hitachi Platform"
-VQ_PLUGIN_VERSION = "1.7.1"
+VQ_PLUGIN_VERSION = "1.8.0"
 
 VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
     "protocol",
@@ -64,13 +64,13 @@ VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
 
 
 class VqPlatformPlugin:
-    """Self-contained Nissan VQ HR / Hitachi platform plugin for ``nulz`` Plugin API v1.0+."""
+    """Self-contained Nissan VQ HR / Hitachi platform plugin for ``nulz`` Plugin API v1.1."""
 
     manifest = PluginManifest(
         plugin_id=VQ_PLUGIN_ID,
         name=VQ_PLUGIN_NAME,
         version=VQ_PLUGIN_VERSION,
-        api_version="1.0",
+        api_version="1.1",
         description=(
             "Hitachi SH7058/SH7059 ECU support for Nissan/Infiniti VQ25HR, VQ35HR, "
             "and VQ37VHR engines: CAN Telemetry v3 (0x6F0..0x6F9 + stock CAN), "

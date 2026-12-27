@@ -14,7 +14,7 @@ bit = 0
 code = "P1217"
 scope = "all"
 tag = "CAUTION: disables overheat fuel-cut"
-reason = "Clearing P1217 (group 0x01 bit 0) also bypasses engine overtemperature fuel inhibit, disabling emergency overheat fuel-cut protection."
+reason = "Clearing P1217 also bypasses engine overtemperature fuel inhibit, disabling emergency overheat fuel-cut protection."
 
 # Category C3: disables catalyst-coupled rear-O2 sub-feedback A/F trim where
 # stock=1; allowed with explicit warning.
@@ -23,16 +23,16 @@ byte_offset = 0x06
 bit = 6
 code = "P0420"
 scope = "all"
-tag = "CAUTION: rear-O2 A/F trim"
-reason = "Clearing P0420 (group 0x06 bit 6) disables Bank 1 catalyst-coupled rear-O2 sub-feedback A/F trim on calibrations where it is enabled in stock."
+tag = "CAUTION: disables rear-O2 A/F trim"
+reason = "Clearing P0420 disables Bank 1 catalyst-coupled rear-O2 sub-feedback A/F trim on calibrations where it is enabled in stock."
 
 [[warn]]
 byte_offset = 0x06
 bit = 5
 code = "P0430"
 scope = "all"
-tag = "CAUTION: rear-O2 A/F trim"
-reason = "Clearing P0430 (group 0x06 bit 5) disables Bank 2 catalyst-coupled rear-O2 sub-feedback A/F trim on calibrations where it is enabled in stock."
+tag = "CAUTION: disables rear-O2 A/F trim"
+reason = "Clearing P0430 disables Bank 2 catalyst-coupled rear-O2 sub-feedback A/F trim on calibrations where it is enabled in stock."
 
 # Category C2: on the 16 post-1nd SH7059 layouts, clearing BOTH P0011 and
 # P0021 shifts the VVEL bank-diff / LTFT threshold from 428 to 367.
@@ -42,7 +42,7 @@ bit = 3
 code = "P0011"
 scope = "cat_c2_vvel_ltft"
 tag = "CAUTION: VVEL/LTFT shift if both P0011 & P0021 off"
-reason = "Clearing BOTH P0011 (group 0x37 bit 3) and P0021 (group 0x37 bit 2) shifts the VVEL bank-diff and LTFT threshold from 428 to 367."
+reason = "Clearing BOTH P0011 and P0021 shifts the VVEL bank-difference and LTFT threshold from 428 to 367."
 
 [[warn]]
 byte_offset = 0x37
@@ -50,7 +50,7 @@ bit = 2
 code = "P0021"
 scope = "cat_c2_vvel_ltft"
 tag = "CAUTION: VVEL/LTFT shift if both P0011 & P0021 off"
-reason = "Clearing BOTH P0011 (group 0x37 bit 3) and P0021 (group 0x37 bit 2) shifts the VVEL bank-diff and LTFT threshold from 428 to 367."
+reason = "Clearing BOTH P0011 and P0021 shifts the VVEL bank-difference and LTFT threshold from 428 to 367."
 
 # Partial suppression note on 22 layouts where unlisted group 0x26 bit 7 is 1
 # and OR-ed with group 0x25 bit 7 in ROM checksum/CVN verifiers.
@@ -59,8 +59,8 @@ byte_offset = 0x25
 bit = 7
 code = "P0605"
 scope = "unlisted_0x26_bit7"
-tag = "NOTE: OR-ed with unlisted group 0x26 bit 7"
-reason = "Unlisted group 0x26 bit 7 is enabled in stock and OR-ed with group 0x25 bit 7 in periodic ROM checksum and CVN verifiers (preserved untouched); clearing group 0x25 bit 7 alone does not disable periodic checksum verification."
+tag = "NOTE: secondary checksum flag remains active"
+reason = "On this calibration an unlisted secondary ROM checksum flag is OR-ed with this monitor and preserved untouched; clearing this bit alone does not disable periodic ROM checksum verification."
 
 # Category B: universal untested bits (0 runtime monitor reads outside Mode 07)
 # excluded from BitwiseSwitch; master-bit notes attach to the controlling bit.

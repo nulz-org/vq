@@ -17,6 +17,7 @@ Editor outputs and top-level configuration files live directly in `defs/`.
 | `JK08A.tuning-signals.toml` | Tuning-observation coverage and gaps | no, `kb` projection |
 | `JK08A.dtc.csv` | Canonical `7mfk` KB DTC descriptor ledger | no, `kb` projection |
 | `../diagnostics/dtc-group-enable-policy.toml` | Silicon-verified 34-layout OEM `group_enable` `BitwiseSwitch` policy | yes |
+| `../diagnostics/dtc-semantic-groups.toml` | Semantic DTC subsystem groups, multi-slot role labels, and calibrator descriptions | yes |
 | `../diagnostics/vq-dtc-catalog.json` | Single-source 306/306 ECM + adjacent-module DTC description catalog | yes |
 | `JK08A.overrides.toml` | Editor presentation, visibility, categories, views, switches, and checksum declarations | no, `kb` projection |
 | `calibrator-descriptions.toml` | Calibrator-oriented table, parameter, switch, and axis descriptions | yes |
@@ -126,13 +127,15 @@ flashing until it also passes the builder and checksum gates in
 
 ## DTC controls
 
-`defs/diagnostics/dtc-group-enable-policy.toml` and
+`defs/diagnostics/dtc-group-enable-policy.toml`,
+`defs/diagnostics/dtc-semantic-groups.toml`, and
 `defs/diagnostics/vq-dtc-catalog.json` own DTC publication for all 34 layouts
 (187 active ROMs). `tools/mapkit/dtc_group_enable.py` reads each layout's
 twelve-byte descriptor table and factory `group_enable` bitmap directly from
-the stock ROM and publishes pure native OEM `group_enable` `BitwiseSwitch`
-entries into `defs/rom-defs/`, preserving exact-code sibling deduplication
-across all 34 layout bases.
+the stock ROM and publishes semantic multi-address OEM `group_enable`
+`BitwiseSwitch` entries (grouped by vehicle subsystem with per-bit ROM
+addresses and calibrator descriptions) into `defs/rom-defs/`, preserving
+exact-code sibling deduplication across all 34 layout bases.
 
 - **Safety policy:** `P1217` (`+0x01.bit0`, emergency overtemperature fuel-cut
   inhibit) is published on all 34 layouts with an explicit warning;

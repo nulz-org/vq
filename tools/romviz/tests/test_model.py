@@ -291,6 +291,18 @@ def test_definition_pack_objects_handles_mirrors_static_axes_switches_and_bitwis
                                     {"name": "Map 2", "position": 1},
                                 ],
                             },
+                            {
+                                "name": "Catalyst & Rear O2 Sensors",
+                                "category": "Diagnostics / DTC",
+                                "type": "BitwiseSwitch",
+                                "storage_type": "uint8",
+                                "size_x": 1,
+                                "size_y": 1,
+                                "bits": [
+                                    {"name": "P0420", "position": 6, "address": 0x4100},
+                                    {"name": "P0138", "position": 1, "address": 0x4102},
+                                ],
+                            },
                         ],
                     }
                 ],
@@ -317,7 +329,17 @@ def test_definition_pack_objects_handles_mirrors_static_axes_switches_and_bitwis
         (0x3000, 0x3004, "DTC P0420 - Catalyst"),
         (0x3200, 0x3202, "DTC P0420 - Catalyst"),
         (0x4000, 0x4001, "Enable Bits"),
+        (0x4100, 0x4101, "Catalyst & Rear O2 Sensors"),
+        (0x4102, 0x4103, "Catalyst & Rear O2 Sensors"),
     ]
+    from tools.romviz import patch_layer_common
+
+    _disp, published = patch_layer_common._published_definition_entries(
+        {"rom": "SYN1", "definition_pack": str(path)}, root
+    )
+    pub_spans = [(e.start, e.end, e.name) for e in published]
+    assert (0x4100, 0x4101, "Catalyst & Rear O2 Sensors") in pub_spans
+    assert (0x4102, 0x4103, "Catalyst & Rear O2 Sensors") in pub_spans
 
 
 @pytest.mark.parametrize(

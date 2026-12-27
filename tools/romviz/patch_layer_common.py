@@ -465,6 +465,38 @@ def _table_definition_entry(table: Mapping[str, object]) -> PublishedEntry | Non
     )
 
 
+def _bitwise_definition_entries(table: Mapping[str, object]) -> list[PublishedEntry]:
+    name = _as_str(table.get("name")).strip()
+    category = _as_str(table.get("category")).strip()
+    table_type = _as_str(table.get("type")).strip()
+    storage = _as_str(table.get("storage_type")).strip()
+    size = STORAGE_BYTES.get(storage, 1)
+    default_addr = _as_opt_int(table.get("address"))
+    seen: set[int] = set()
+    addrs: list[int] = []
+    if default_addr is not None:
+        seen.add(default_addr)
+        addrs.append(default_addr)
+    for bit in _as_mappings(table.get("bits")):
+        baddr = _as_opt_int(bit.get("address"))
+        resolved = baddr if baddr is not None else default_addr
+        if resolved is not None and resolved not in seen:
+            seen.add(resolved)
+            addrs.append(resolved)
+    return [
+        PublishedEntry(
+            start=addr,
+            end=addr + size,
+            name=name,
+            category=category,
+            table_type=table_type,
+            storage=storage,
+            axes=(),
+        )
+        for addr in addrs
+    ]
+
+
 def _published_definition_entries(
     manifest: Mapping[str, object],
     root: Path,
@@ -475,8 +507,12 @@ def _published_definition_entries(
         return None, []
     entries: list[PublishedEntry] = []
     for table in _as_mappings(rom_entry.get("tables")):
-        if _as_str(table.get("type")).strip() == "Switch":
+        table_type = _as_str(table.get("type")).strip()
+        if table_type == "Switch":
             entries.extend(_switch_definition_entries(table))
+            continue
+        if table_type == "BitwiseSwitch":
+            entries.extend(_bitwise_definition_entries(table))
             continue
         entry = _table_definition_entry(table)
         if entry is not None:

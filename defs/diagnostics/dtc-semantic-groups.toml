@@ -1,0 +1,1753 @@
+# Semantic DTC grouping, multi-slot role labels, and calibrator descriptions
+# for native OEM group_enable BitwiseSwitch controls across all 34 layouts.
+#
+# Owned alongside defs/diagnostics/dtc-group-enable-policy.toml and
+# defs/diagnostics/vq-dtc-catalog.json. All text here is user-facing calibrator
+# prose and must stay free of hex addresses, byte offsets, and descriptor indices.
+schema_version = 1
+
+[[group]]
+id = "catalyst_rear_o2"
+name = "Catalyst & Rear O2 Sensors"
+category = "Diagnostics / DTC"
+description = "Three-way catalyst efficiency monitors, downstream heated oxygen (HO2S2) sensor voltage and heater checks, and post-catalyst fuel trim diagnostics. Disabling P0420 or P0430 also turns off catalyst-coupled rear-O2 sub-feedback A/F trim on calibrations where it is active in stock."
+codes = [
+  "P0420",
+  "P0430",
+  "P0036",
+  "P0037",
+  "P0038",
+  "P0057",
+  "P0058",
+  "P00D2",
+  "P00D4",
+  "P0137",
+  "P0138",
+  "P0139",
+  "P0157",
+  "P0158",
+  "P0159",
+  "P2096",
+  "P2097",
+  "P2098",
+  "P2099",
+]
+
+[[group]]
+id = "af_sensors_fuel_trims"
+name = "A/F Sensors & Fuel Trims"
+category = "Diagnostics / DTC"
+description = "Upstream wideband air-fuel ratio (A/F Sensor 1) circuits, heaters, response checks, closed-loop monitors, and bank fuel-trim lean/rich diagnostics."
+codes = [
+  "P0030",
+  "P0031",
+  "P0032",
+  "P0050",
+  "P0051",
+  "P0052",
+  "P0053",
+  "P0059",
+  "P0130",
+  "P0131",
+  "P0132",
+  "P0133",
+  "P014C",
+  "P014D",
+  "P014E",
+  "P014F",
+  "P0150",
+  "P0151",
+  "P0152",
+  "P0153",
+  "P015A",
+  "P015B",
+  "P015C",
+  "P015D",
+  "P0170",
+  "P0171",
+  "P0172",
+  "P0173",
+  "P0174",
+  "P0175",
+  "P1148",
+  "P1168",
+  "P117A",
+  "P117B",
+  "P219A",
+  "P219B",
+  "P2A00",
+  "P2A03",
+]
+
+[[group]]
+id = "misfire_ignition"
+name = "Misfire & Ignition"
+category = "Diagnostics / DTC"
+description = "Combustion misfire detection and primary ignition coil circuit monitors. P0300 is the master misfire switch and also controls individual cylinder misfire faults (P0301-P0306)."
+codes = [
+  "P0300",
+  "P0301",
+  "P0302",
+  "P0303",
+  "P0304",
+  "P0305",
+  "P0306",
+  "P0350",
+]
+
+[[group]]
+id = "knock_sensors"
+name = "Knock Sensors"
+category = "Diagnostics / DTC"
+description = "Piezoelectric knock sensor open/short circuit monitors for Bank 1 and Bank 2. Single-knock-sensor VQ25HR calibrations leave Bank 2 (P0332/P0333) disabled in stock; dual-knock-sensor VQ35HR and VQ37VHR calibrations enable both banks."
+codes = [
+  "P0327",
+  "P0328",
+  "P0332",
+  "P0333",
+]
+
+[[group]]
+id = "valve_timing"
+name = "Valve Timing (CVTC & VVEL)"
+category = "Diagnostics / DTC"
+description = "Intake and exhaust variable valve timing (CVTC/eVTC) solenoids, position sensors, and performance monitors, plus VVEL variable valve lift actuators, sensors, and control module diagnostics."
+codes = [
+  "P0011",
+  "P0012",
+  "P0014",
+  "P0021",
+  "P0022",
+  "P0024",
+  "P0075",
+  "P0078",
+  "P0081",
+  "P0084",
+  "P100A",
+  "P100B",
+  "P1078",
+  "P1080",
+  "P1084",
+  "P1086",
+  "P1087",
+  "P1088",
+  "P1089",
+  "P1090",
+  "P1091",
+  "P1092",
+  "P1093",
+  "P1606",
+  "P1607",
+  "P1608",
+  "U1024",
+]
+
+[[group]]
+id = "maf_map_intake"
+name = "MAF, MAP & Intake Air"
+category = "Diagnostics / DTC"
+description = "Mass airflow (MAF) sensors, manifold and barometric pressure (MAP/BARO) sensors, intake air temperature (IAT) sensors, and intake manifold runner (VIAS) solenoid diagnostics."
+codes = [
+  "P006A",
+  "P0096",
+  "P0097",
+  "P0098",
+  "P0101",
+  "P0102",
+  "P0103",
+  "P0106",
+  "P010A",
+  "P010B",
+  "P010C",
+  "P010D",
+  "P0111",
+  "P0112",
+  "P0113",
+  "P0127",
+  "P1800",
+  "P222F",
+]
+
+[[group]]
+id = "throttle_pedal"
+name = "Electronic Throttle & Pedal"
+category = "Diagnostics / DTC"
+description = "Dual electronic throttle control (ETC) actuators, throttle motor power and relay circuits, throttle position sensors (TPS), closed-throttle learning, and accelerator pedal position (APP) sensor diagnostics."
+codes = [
+  "P0120",
+  "P0121",
+  "P0122",
+  "P0123",
+  "P0222",
+  "P0223",
+  "P0225",
+  "P0227",
+  "P0228",
+  "P1123",
+  "P1127",
+  "P1129",
+  "P1225",
+  "P1226",
+  "P1233",
+  "P1234",
+  "P1235",
+  "P1236",
+  "P1238",
+  "P1239",
+  "P1290",
+  "P2100",
+  "P2101",
+  "P2103",
+  "P2118",
+  "P2119",
+  "P2122",
+  "P2123",
+  "P2127",
+  "P2128",
+  "P2132",
+  "P2133",
+  "P2135",
+  "P2138",
+]
+
+[[group]]
+id = "evap_fuel"
+name = "EVAP & Fuel System"
+category = "Diagnostics / DTC"
+description = "Evaporative emission (EVAP) purge and vent valves, leak and vapor pressure monitors, fuel tank temperature and level sensors, and fuel pump control module (FPCM) diagnostics. Commonly disabled in stock on non-USDM calibrations without full OBD-II EVAP hardware."
+codes = [
+  "P00FE",
+  "P0181",
+  "P0182",
+  "P0183",
+  "P0441",
+  "P0442",
+  "P0443",
+  "P0444",
+  "P0445",
+  "P0447",
+  "P0448",
+  "P0451",
+  "P0452",
+  "P0453",
+  "P0455",
+  "P0456",
+  "P0460",
+  "P0461",
+  "P0462",
+  "P0463",
+  "P1220",
+  "P1442",
+  "P1451",
+  "P1456",
+]
+
+[[group]]
+id = "cooling_oil_cold_start"
+name = "Cooling, Oil & Cold Start"
+category = "Diagnostics / DTC"
+description = "Engine coolant temperature, thermostat regulation, overheat protection, engine oil temperature and pressure, and cold-start warm-up monitors. Caution: disabling P1217 also bypasses emergency engine overtemperature fuel-cut protection."
+codes = [
+  "P0116",
+  "P0117",
+  "P0118",
+  "P0125",
+  "P0128",
+  "P0196",
+  "P0197",
+  "P0198",
+  "P050A",
+  "P050B",
+  "P050E",
+  "P0524",
+  "P1217",
+  "P1421",
+  "P1422",
+]
+
+[[group]]
+id = "crank_cam_sensors"
+name = "Crank & Cam Position Sensors"
+category = "Diagnostics / DTC"
+description = "Crankshaft position (POS) sensor, camshaft position (PHASE) sensors, and crank-to-cam timing correlation monitors."
+codes = [
+  "P0016",
+  "P0018",
+  "P0335",
+  "P0340",
+  "P0345",
+]
+
+[[group]]
+id = "idle_speed_chassis"
+name = "Idle, Speed & Chassis Inputs"
+category = "Diagnostics / DTC"
+description = "Idle speed control, vehicle speed sensor, brake switches and vacuum sensor, power steering pressure sensor, clutch and shifter switches, and park/neutral position (PNP) switch monitors."
+codes = [
+  "P0500",
+  "P0505",
+  "P0506",
+  "P0507",
+  "P0550",
+  "P0555",
+  "P0820",
+  "P0830",
+  "P0833",
+  "P0850",
+  "P1575",
+  "P1805",
+  "P1806",
+  "P1807",
+  "P1808",
+]
+
+[[group]]
+id = "transmission"
+name = "Transmission (A/T & CVT)"
+category = "Diagnostics / DTC"
+description = "Automatic transmission (4AT/5AT/7AT) and CVT shift solenoids, line pressure, torque converter clutch, speed sensors, gear ratio plausibility, and TCM MIL-request monitors. Often disabled in stock on JDM ECM calibrations where TCM diagnostics remain standalone."
+codes = [
+  "P0700",
+  "P0705",
+  "P0710",
+  "P0711",
+  "P0715",
+  "P0717",
+  "P0720",
+  "P0722",
+  "P0725",
+  "P0726",
+  "P0729",
+  "P0730",
+  "P0731",
+  "P0732",
+  "P0733",
+  "P0734",
+  "P0735",
+  "P0736",
+  "P0740",
+  "P0744",
+  "P0745",
+  "P0746",
+  "P0750",
+  "P0755",
+  "P0760",
+  "P0762",
+  "P0765",
+  "P0770",
+  "P0775",
+  "P0776",
+  "P0778",
+  "P0780",
+  "P0795",
+  "P0797",
+  "P0840",
+  "P0841",
+  "P0845",
+  "P0882",
+  "P1700",
+  "P1705",
+  "P1715",
+  "P1720",
+  "P1730",
+  "P1734",
+  "P1740",
+  "P1752",
+  "P1754",
+  "P1757",
+  "P1759",
+  "P1760",
+  "P1762",
+  "P1764",
+  "P1767",
+  "P1769",
+  "P1772",
+  "P1774",
+  "P1777",
+  "P1778",
+  "P1780",
+  "P1791",
+  "P2713",
+  "P2722",
+  "P2731",
+  "P2765",
+  "P2807",
+]
+
+[[group]]
+id = "cruise_vdc_can"
+name = "Cruise Control, VDC & CAN"
+category = "Diagnostics / DTC"
+description = "Cruise control (ASCD/ICC) steering switches and command signals, traction and stability control (TCS/VDC) communication, and inter-module CAN bus communication monitors."
+codes = [
+  "P1211",
+  "P1212",
+  "P1564",
+  "P1568",
+  "P1572",
+  "P1574",
+  "U0100",
+  "U0101",
+  "U0113",
+  "U0140",
+  "U0146",
+  "U0164",
+  "U1000",
+  "U1001",
+  "U1003",
+  "U1010",
+  "U1011",
+]
+
+[[group]]
+id = "nats_immobilizer"
+name = "NATS / Immobilizer"
+category = "Diagnostics / DTC"
+description = "Nissan Anti-Theft System (NATS) immobilizer lock mode, ECM-IMMU authentication chain, and transponder key monitors. Disabling these flags only suppresses fault reporting and does not bypass startup immobilizer authentication."
+codes = [
+  "P1610",
+  "P1611",
+  "P1612",
+  "P1613",
+  "P1614",
+  "P1615",
+]
+
+[[group]]
+id = "ecm_internal_power"
+name = "ECM Internal, Power & Battery"
+category = "Diagnostics / DTC"
+description = "ECM internal ROM, RAM, and watchdog self-tests (P0605), ECM performance and backup power monitors, 5V sensor power supply checks, and battery current/temperature sensor monitors."
+codes = [
+  "P0603",
+  "P0605",
+  "P0607",
+  "P0643",
+  "P1550",
+  "P1551",
+  "P1552",
+  "P1553",
+  "P1554",
+  "P1556",
+  "P1557",
+]
+
+# Stable cross-layout role labels for DTC codes that occupy multiple independent
+# monitor bits. Every multi-slot coordinate across all 34 layouts must declare a
+# unique, readable role so bit names stay free of descriptor indices and match
+# 1-to-1 during cross-ROM comparison and copying.
+
+# Coolant, Thermostat, Fuel Tank Temp, Oil Temp
+[[slot_role]]
+byte_offset = 0x53
+bit = 3
+code = "P0116"
+role = "Primary"
+description = "Primary engine coolant temperature sensor range/performance check."
+
+[[slot_role]]
+byte_offset = 0x68
+bit = 4
+code = "P0116"
+role = "Cold-Soak"
+description = "Secondary engine coolant temperature range/performance check used on later calibrations."
+
+[[slot_role]]
+byte_offset = 0x36
+bit = 0
+code = "P0128"
+role = "Primary"
+description = "Primary thermostat warm-up monitor verifying coolant temperature reaches regulating range."
+
+[[slot_role]]
+byte_offset = 0x66
+bit = 0
+code = "P0128"
+role = "Secondary"
+description = "Secondary thermostat warm-up monitor used on later calibrations."
+
+[[slot_role]]
+byte_offset = 0x36
+bit = 7
+code = "P0181"
+role = "Primary"
+description = "Primary fuel tank temperature sensor range/performance check."
+
+[[slot_role]]
+byte_offset = 0x68
+bit = 6
+code = "P0181"
+role = "Secondary"
+description = "Secondary fuel tank temperature sensor range/performance check."
+
+[[slot_role]]
+byte_offset = 0x3A
+bit = 2
+code = "P0196"
+role = "Primary"
+description = "Primary engine oil temperature sensor range/performance check."
+
+[[slot_role]]
+byte_offset = 0x68
+bit = 7
+code = "P0196"
+role = "Secondary"
+description = "Secondary engine oil temperature sensor range/performance check."
+
+[[slot_role]]
+byte_offset = 0x55
+bit = 7
+code = "P0524"
+role = "High-Speed Path"
+description = "Engine oil pressure low monitor along the high-RPM diagnostic path."
+
+[[slot_role]]
+byte_offset = 0x55
+bit = 6
+code = "P0524"
+role = "Low-Speed Path"
+description = "Engine oil pressure low monitor along the low-RPM diagnostic path."
+
+# Throttle & Pedal multi-slot codes
+[[slot_role]]
+byte_offset = 0x1E
+bit = 0
+code = "P0120"
+role = "Legacy Check 1"
+description = "Legacy Bank 1 throttle position sensor circuit slot (disabled in stock on dual-ETC VQ HR calibrations)."
+
+[[slot_role]]
+byte_offset = 0x1F
+bit = 0
+code = "P0120"
+role = "Legacy Check 2"
+description = "Legacy Bank 1 throttle position sensor circuit slot (disabled in stock on dual-ETC VQ HR calibrations)."
+
+[[slot_role]]
+byte_offset = 0x1F
+bit = 1
+code = "P0120"
+role = "Legacy Check 3"
+description = "Legacy Bank 1 throttle position sensor circuit slot (disabled in stock on dual-ETC VQ HR calibrations)."
+
+[[slot_role]]
+byte_offset = 0x3B
+bit = 4
+code = "P0122"
+role = "ETC Active"
+description = "Active Bank 1 throttle position sensor 2 low-voltage monitor for electronic throttle control."
+
+[[slot_role]]
+byte_offset = 0x34
+bit = 6
+code = "P0122"
+role = "Legacy Slot"
+description = "Legacy Bank 1 throttle position sensor 2 low-voltage slot (disabled in stock on dual-ETC calibrations)."
+
+[[slot_role]]
+byte_offset = 0x3B
+bit = 5
+code = "P0123"
+role = "ETC Active"
+description = "Active Bank 1 throttle position sensor 2 high-voltage monitor for electronic throttle control."
+
+[[slot_role]]
+byte_offset = 0x34
+bit = 5
+code = "P0123"
+role = "Legacy Slot"
+description = "Legacy Bank 1 throttle position sensor 2 high-voltage slot (disabled in stock on dual-ETC calibrations)."
+
+[[slot_role]]
+byte_offset = 0x1F
+bit = 2
+code = "P0225"
+role = "Legacy Check 1"
+description = "Legacy throttle/pedal sensor C circuit slot (disabled in stock on dual-ETC VQ HR calibrations)."
+
+[[slot_role]]
+byte_offset = 0x1F
+bit = 3
+code = "P0225"
+role = "Legacy Check 2"
+description = "Legacy throttle/pedal sensor C circuit slot (disabled in stock on dual-ETC VQ HR calibrations)."
+
+[[slot_role]]
+byte_offset = 0x22
+bit = 6
+code = "P1123"
+role = "Check 1"
+description = "Electric throttle control motor relay circuit check (path 1)."
+
+[[slot_role]]
+byte_offset = 0x22
+bit = 7
+code = "P1123"
+role = "Check 2"
+description = "Electric throttle control motor relay circuit check (path 2)."
+
+[[slot_role]]
+byte_offset = 0x2F
+bit = 0
+code = "P1233"
+role = "Check 1"
+description = "Bank 2 electronic throttle control function monitor (path 1)."
+
+[[slot_role]]
+byte_offset = 0x45
+bit = 6
+code = "P1233"
+role = "Check 2"
+description = "Bank 2 electronic throttle control function monitor (path 2)."
+
+[[slot_role]]
+byte_offset = 0x46
+bit = 5
+code = "P1238"
+role = "Check 1"
+description = "Bank 2 electronic throttle actuator monitor (path 1)."
+
+[[slot_role]]
+byte_offset = 0x46
+bit = 6
+code = "P1238"
+role = "Check 2"
+description = "Bank 2 electronic throttle actuator monitor (path 2)."
+
+[[slot_role]]
+byte_offset = 0x46
+bit = 7
+code = "P1238"
+role = "Check 3"
+description = "Bank 2 electronic throttle actuator monitor (path 3)."
+
+[[slot_role]]
+byte_offset = 0x20
+bit = 1
+code = "P2101"
+role = "Check 1"
+description = "Bank 1 electronic throttle control function monitor (path 1)."
+
+[[slot_role]]
+byte_offset = 0x20
+bit = 7
+code = "P2101"
+role = "Check 2"
+description = "Bank 1 electronic throttle control function monitor (path 2)."
+
+[[slot_role]]
+byte_offset = 0x24
+bit = 5
+code = "P2119"
+role = "Check 1"
+description = "Bank 1 electronic throttle actuator monitor (path 1)."
+
+[[slot_role]]
+byte_offset = 0x24
+bit = 6
+code = "P2119"
+role = "Check 2"
+description = "Bank 1 electronic throttle actuator monitor (path 2)."
+
+[[slot_role]]
+byte_offset = 0x24
+bit = 7
+code = "P2119"
+role = "Check 3"
+description = "Bank 1 electronic throttle actuator monitor (path 3)."
+
+# A/F Sensor 1 & Rear O2 multi-slot codes
+[[slot_role]]
+byte_offset = 0x2B
+bit = 2
+code = "P0130"
+role = "Primary"
+description = "Primary Bank 1 upstream A/F sensor circuit monitor."
+
+[[slot_role]]
+byte_offset = 0x4B
+bit = 2
+code = "P0130"
+role = "Secondary"
+description = "Secondary Bank 1 upstream A/F sensor circuit monitor."
+
+[[slot_role]]
+byte_offset = 0xA1
+bit = 0
+code = "P0130"
+role = "Extended Check 1"
+description = "Extended Bank 1 upstream A/F sensor circuit check 1 on late calibrations."
+
+[[slot_role]]
+byte_offset = 0xA1
+bit = 1
+code = "P0130"
+role = "Extended Check 2"
+description = "Extended Bank 1 upstream A/F sensor circuit check 2 on late calibrations."
+
+[[slot_role]]
+byte_offset = 0xA1
+bit = 2
+code = "P0130"
+role = "Extended Check 3"
+description = "Extended Bank 1 upstream A/F sensor circuit check 3 on late calibrations."
+
+[[slot_role]]
+byte_offset = 0xA1
+bit = 3
+code = "P0130"
+role = "Extended Check 4"
+description = "Extended Bank 1 upstream A/F sensor circuit check 4 on late calibrations."
+
+[[slot_role]]
+byte_offset = 0xA1
+bit = 4
+code = "P0130"
+role = "Extended Check 5"
+description = "Extended Bank 1 upstream A/F sensor circuit check 5 on late calibrations."
+
+[[slot_role]]
+byte_offset = 0xA1
+bit = 5
+code = "P0130"
+role = "Extended Check 6"
+description = "Extended Bank 1 upstream A/F sensor circuit check 6 on late calibrations."
+
+[[slot_role]]
+byte_offset = 0x2C
+bit = 2
+code = "P0150"
+role = "Primary"
+description = "Primary Bank 2 upstream A/F sensor circuit monitor."
+
+[[slot_role]]
+byte_offset = 0x4B
+bit = 3
+code = "P0150"
+role = "Secondary"
+description = "Secondary Bank 2 upstream A/F sensor circuit monitor."
+
+[[slot_role]]
+byte_offset = 0xA2
+bit = 0
+code = "P0150"
+role = "Extended Check 1"
+description = "Extended Bank 2 upstream A/F sensor circuit check 1 on late calibrations."
+
+[[slot_role]]
+byte_offset = 0xA2
+bit = 1
+code = "P0150"
+role = "Extended Check 2"
+description = "Extended Bank 2 upstream A/F sensor circuit check 2 on late calibrations."
+
+[[slot_role]]
+byte_offset = 0xA2
+bit = 2
+code = "P0150"
+role = "Extended Check 3"
+description = "Extended Bank 2 upstream A/F sensor circuit check 3 on late calibrations."
+
+[[slot_role]]
+byte_offset = 0xA2
+bit = 3
+code = "P0150"
+role = "Extended Check 4"
+description = "Extended Bank 2 upstream A/F sensor circuit check 4 on late calibrations."
+
+[[slot_role]]
+byte_offset = 0xA2
+bit = 4
+code = "P0150"
+role = "Extended Check 5"
+description = "Extended Bank 2 upstream A/F sensor circuit check 5 on late calibrations."
+
+[[slot_role]]
+byte_offset = 0xA2
+bit = 5
+code = "P0150"
+role = "Extended Check 6"
+description = "Extended Bank 2 upstream A/F sensor circuit check 6 on late calibrations."
+
+[[slot_role]]
+byte_offset = 0x3E
+bit = 7
+code = "P0133"
+role = "Active Check A"
+description = "Primary Bank 1 upstream A/F sensor slow-response monitor (check A)."
+
+[[slot_role]]
+byte_offset = 0x3E
+bit = 6
+code = "P0133"
+role = "Active Check B"
+description = "Primary Bank 1 upstream A/F sensor slow-response monitor (check B)."
+
+[[slot_role]]
+byte_offset = 0x3D
+bit = 7
+code = "P0133"
+role = "Alternate Check A"
+description = "Alternate Bank 1 upstream A/F sensor slow-response slot (disabled in stock)."
+
+[[slot_role]]
+byte_offset = 0x3D
+bit = 6
+code = "P0133"
+role = "Alternate Check B"
+description = "Alternate Bank 1 upstream A/F sensor slow-response slot (disabled in stock)."
+
+[[slot_role]]
+byte_offset = 0x3E
+bit = 5
+code = "P0153"
+role = "Active Check A"
+description = "Primary Bank 2 upstream A/F sensor slow-response monitor (check A)."
+
+[[slot_role]]
+byte_offset = 0x3E
+bit = 4
+code = "P0153"
+role = "Active Check B"
+description = "Primary Bank 2 upstream A/F sensor slow-response monitor (check B)."
+
+[[slot_role]]
+byte_offset = 0x3D
+bit = 5
+code = "P0153"
+role = "Alternate Check A"
+description = "Alternate Bank 2 upstream A/F sensor slow-response slot (disabled in stock)."
+
+[[slot_role]]
+byte_offset = 0x3D
+bit = 4
+code = "P0153"
+role = "Alternate Check B"
+description = "Alternate Bank 2 upstream A/F sensor slow-response slot (disabled in stock)."
+
+[[slot_role]]
+byte_offset = 0x2B
+bit = 5
+code = "P2A00"
+role = "Check A"
+description = "Bank 1 upstream A/F sensor range/performance monitor (check A)."
+
+[[slot_role]]
+byte_offset = 0x2B
+bit = 4
+code = "P2A00"
+role = "Check B"
+description = "Bank 1 upstream A/F sensor range/performance monitor (check B)."
+
+[[slot_role]]
+byte_offset = 0x2C
+bit = 5
+code = "P2A03"
+role = "Check A"
+description = "Bank 2 upstream A/F sensor range/performance monitor (check A)."
+
+[[slot_role]]
+byte_offset = 0x2C
+bit = 4
+code = "P2A03"
+role = "Check B"
+description = "Bank 2 upstream A/F sensor range/performance monitor (check B)."
+
+[[slot_role]]
+byte_offset = 0x32
+bit = 3
+code = "P0137"
+role = "Primary"
+description = "Primary Bank 1 downstream O2 sensor low-voltage circuit monitor."
+
+[[slot_role]]
+byte_offset = 0x9D
+bit = 3
+code = "P0137"
+role = "Secondary"
+description = "Secondary Bank 1 downstream O2 sensor low-voltage monitor on late calibrations."
+
+[[slot_role]]
+byte_offset = 0x32
+bit = 2
+code = "P0157"
+role = "Primary"
+description = "Primary Bank 2 downstream O2 sensor low-voltage circuit monitor."
+
+[[slot_role]]
+byte_offset = 0x9D
+bit = 2
+code = "P0157"
+role = "Secondary"
+description = "Secondary Bank 2 downstream O2 sensor low-voltage monitor on late calibrations."
+
+[[slot_role]]
+byte_offset = 0x32
+bit = 1
+code = "P0138"
+role = "Primary"
+description = "Primary Bank 1 downstream O2 sensor high-voltage monitor."
+
+[[slot_role]]
+byte_offset = 0x32
+bit = 5
+code = "P0138"
+role = "Secondary"
+description = "Secondary Bank 1 downstream O2 sensor high-voltage monitor (disabled in stock on some JDM calibrations)."
+
+[[slot_role]]
+byte_offset = 0x9D
+bit = 5
+code = "P0138"
+role = "Extended Check A"
+description = "Extended Bank 1 downstream O2 high-voltage monitor (check A) on late calibrations."
+
+[[slot_role]]
+byte_offset = 0x9D
+bit = 7
+code = "P0138"
+role = "Extended Check B"
+description = "Extended Bank 1 downstream O2 high-voltage monitor (check B) on late calibrations."
+
+[[slot_role]]
+byte_offset = 0x32
+bit = 0
+code = "P0158"
+role = "Primary"
+description = "Primary Bank 2 downstream O2 sensor high-voltage monitor."
+
+[[slot_role]]
+byte_offset = 0x32
+bit = 4
+code = "P0158"
+role = "Secondary"
+description = "Secondary Bank 2 downstream O2 sensor high-voltage monitor (disabled in stock on some JDM calibrations)."
+
+[[slot_role]]
+byte_offset = 0x9D
+bit = 4
+code = "P0158"
+role = "Extended Check A"
+description = "Extended Bank 2 downstream O2 high-voltage monitor (check A) on late calibrations."
+
+[[slot_role]]
+byte_offset = 0x9D
+bit = 6
+code = "P0158"
+role = "Extended Check B"
+description = "Extended Bank 2 downstream O2 high-voltage monitor (check B) on late calibrations."
+
+[[slot_role]]
+byte_offset = 0x32
+bit = 7
+code = "P0139"
+role = "Primary"
+description = "Primary Bank 1 downstream O2 sensor slow-response monitor."
+
+[[slot_role]]
+byte_offset = 0x57
+bit = 1
+code = "P0139"
+role = "Secondary"
+description = "Secondary Bank 1 downstream O2 sensor slow-response monitor."
+
+[[slot_role]]
+byte_offset = 0x32
+bit = 6
+code = "P0159"
+role = "Primary"
+description = "Primary Bank 2 downstream O2 sensor slow-response monitor."
+
+[[slot_role]]
+byte_offset = 0x57
+bit = 0
+code = "P0159"
+role = "Secondary"
+description = "Secondary Bank 2 downstream O2 sensor slow-response monitor."
+
+# Crank & Cam Position Sensors (silicon-verified roles)
+[[slot_role]]
+byte_offset = 0x18
+bit = 2
+code = "P0335"
+role = "Signal Absence"
+description = "Crankshaft position (POS) sensor missing-signal monitor."
+
+[[slot_role]]
+byte_offset = 0x18
+bit = 1
+code = "P0335"
+role = "Signal State"
+description = "Crankshaft position (POS) sensor signal-state plausibility monitor."
+
+[[slot_role]]
+byte_offset = 0x18
+bit = 0
+code = "P0335"
+role = "Event Count"
+description = "Crankshaft position (POS) sensor capture event-count monitor."
+
+[[slot_role]]
+byte_offset = 0x18
+bit = 5
+code = "P0340"
+role = "Signal Absence"
+description = "Bank 1 camshaft position (PHASE) sensor missing-signal monitor."
+
+[[slot_role]]
+byte_offset = 0x18
+bit = 4
+code = "P0340"
+role = "Signal State"
+description = "Bank 1 camshaft position (PHASE) sensor signal-state plausibility monitor."
+
+[[slot_role]]
+byte_offset = 0x18
+bit = 3
+code = "P0340"
+role = "Event Count"
+description = "Bank 1 camshaft position (PHASE) sensor capture event-count monitor."
+
+[[slot_role]]
+byte_offset = 0x2A
+bit = 2
+code = "P0345"
+role = "Signal Absence"
+description = "Bank 2 camshaft position (PHASE) sensor missing-signal monitor."
+
+[[slot_role]]
+byte_offset = 0x2A
+bit = 1
+code = "P0345"
+role = "Signal State"
+description = "Bank 2 camshaft position (PHASE) sensor signal-state plausibility monitor."
+
+[[slot_role]]
+byte_offset = 0x2A
+bit = 0
+code = "P0345"
+role = "Event Count"
+description = "Bank 2 camshaft position (PHASE) sensor capture event-count monitor."
+
+# EVAP multi-slot codes
+[[slot_role]]
+byte_offset = 0x0F
+bit = 2
+code = "P0443"
+role = "Primary"
+description = "Primary EVAP canister purge volume control solenoid valve circuit monitor."
+
+[[slot_role]]
+byte_offset = 0x09
+bit = 1
+code = "P0443"
+role = "Alternate"
+description = "Alternate EVAP canister purge solenoid circuit slot (disabled in stock)."
+
+[[slot_role]]
+byte_offset = 0x38
+bit = 0
+code = "P0447"
+role = "Primary"
+description = "Primary EVAP canister vent control valve open-circuit monitor."
+
+[[slot_role]]
+byte_offset = 0x10
+bit = 7
+code = "P0447"
+role = "Alternate"
+description = "Alternate EVAP canister vent valve open-circuit slot (disabled in stock)."
+
+[[slot_role]]
+byte_offset = 0x35
+bit = 0
+code = "P0451"
+role = "Primary"
+description = "Primary EVAP system pressure sensor range/performance monitor."
+
+[[slot_role]]
+byte_offset = 0x43
+bit = 2
+code = "P0451"
+role = "Secondary"
+description = "Secondary EVAP pressure sensor range/performance check."
+
+[[slot_role]]
+byte_offset = 0x5B
+bit = 7
+code = "P0451"
+role = "Extended"
+description = "Extended EVAP pressure sensor range/performance check on later calibrations."
+
+[[slot_role]]
+byte_offset = 0x39
+bit = 7
+code = "P0456"
+role = "Primary"
+description = "Primary EVAP very small leak monitor (0.020 in)."
+
+[[slot_role]]
+byte_offset = 0x3A
+bit = 1
+code = "P0456"
+role = "Secondary"
+description = "Secondary EVAP very small leak monitor on later calibrations."
+
+[[slot_role]]
+byte_offset = 0xAE
+bit = 0
+code = "P1451"
+role = "Check 1"
+description = "EVAP / boost pressure sensor correlation check 1."
+
+[[slot_role]]
+byte_offset = 0xAE
+bit = 2
+code = "P1451"
+role = "Check 2"
+description = "EVAP / boost pressure sensor correlation check 2."
+
+[[slot_role]]
+byte_offset = 0xAE
+bit = 3
+code = "P1451"
+role = "Check 3"
+description = "EVAP / boost pressure sensor correlation check 3."
+
+# Transmission & Chassis multi-slot codes
+[[slot_role]]
+byte_offset = 0x2E
+bit = 7
+code = "P0717"
+role = "5AT (RE5R05A)"
+description = "RE5R05A 5-speed automatic transmission input/turbine speed sensor no-signal monitor."
+
+[[slot_role]]
+byte_offset = 0x3F
+bit = 1
+code = "P0717"
+role = "Alternate A/T"
+description = "Alternate automatic transmission input/turbine speed sensor no-signal slot."
+
+[[slot_role]]
+byte_offset = 0x0B
+bit = 4
+code = "P0740"
+role = "A/T"
+description = "Automatic transmission torque converter clutch solenoid valve circuit monitor."
+
+[[slot_role]]
+byte_offset = 0x14
+bit = 1
+code = "P0740"
+role = "CVT"
+description = "CVT torque converter clutch solenoid valve circuit slot (disabled in stock on stepped A/T vehicles)."
+
+[[slot_role]]
+byte_offset = 0x0A
+bit = 1
+code = "P0744"
+role = "A/T"
+description = "Automatic transmission torque converter clutch solenoid valve function monitor."
+
+[[slot_role]]
+byte_offset = 0x15
+bit = 5
+code = "P0744"
+role = "CVT"
+description = "CVT torque converter clutch solenoid valve function slot (disabled in stock on stepped A/T vehicles)."
+
+[[slot_role]]
+byte_offset = 0x0B
+bit = 3
+code = "P0745"
+role = "A/T"
+description = "Automatic transmission line pressure control solenoid A circuit monitor."
+
+[[slot_role]]
+byte_offset = 0x14
+bit = 0
+code = "P0745"
+role = "CVT"
+description = "CVT line pressure control solenoid A circuit slot (disabled in stock on stepped A/T vehicles)."
+
+[[slot_role]]
+byte_offset = 0x58
+bit = 4
+code = "P0820"
+role = "Check 1"
+description = "Manual-transmission gear lever X-Y position sensor monitor (path 1)."
+
+[[slot_role]]
+byte_offset = 0x58
+bit = 5
+code = "P0820"
+role = "Check 2"
+description = "Manual-transmission gear lever X-Y position sensor monitor (path 2)."
+
+[[slot_role]]
+byte_offset = 0x58
+bit = 1
+code = "P0830"
+role = "Check 1"
+description = "Clutch pedal interlock switch monitor (path 1)."
+
+[[slot_role]]
+byte_offset = 0x58
+bit = 2
+code = "P0830"
+role = "Check 2"
+description = "Clutch pedal interlock switch monitor (path 2)."
+
+[[slot_role]]
+byte_offset = 0x23
+bit = 5
+code = "P1805"
+role = "Primary"
+description = "Primary brake switch plausibility monitor."
+
+[[slot_role]]
+byte_offset = 0x77
+bit = 4
+code = "P1805"
+role = "Secondary"
+description = "Secondary brake switch circuit monitor on late calibrations."
+
+[[slot_role]]
+byte_offset = 0x1B
+bit = 3
+code = "U1001"
+role = "Primary CAN"
+description = "Primary CAN communication circuit fault monitor."
+
+[[slot_role]]
+byte_offset = 0x28
+bit = 0
+code = "U1001"
+role = "ASCD/ICC CAN"
+description = "Cruise control (ASCD/ICC) CAN communication line monitor."
+
+# Exhaust VTC & VVEL multi-slot codes
+[[slot_role]]
+byte_offset = 0x29
+bit = 7
+code = "P1078"
+role = "Check 1"
+description = "Bank 1 exhaust VTC position sensor circuit check (path 1)."
+
+[[slot_role]]
+byte_offset = 0x29
+bit = 5
+code = "P1078"
+role = "Check 2"
+description = "Bank 1 exhaust VTC position sensor circuit check (path 2)."
+
+[[slot_role]]
+byte_offset = 0x29
+bit = 6
+code = "P1084"
+role = "Check 1"
+description = "Bank 2 exhaust VTC position sensor circuit check (path 1)."
+
+[[slot_role]]
+byte_offset = 0x29
+bit = 4
+code = "P1084"
+role = "Check 2"
+description = "Bank 2 exhaust VTC position sensor circuit check (path 2)."
+
+[[slot_role]]
+byte_offset = 0x49
+bit = 0
+code = "P1089"
+role = "Check 1"
+description = "Bank 1 VVEL position sensor circuit check 1."
+
+[[slot_role]]
+byte_offset = 0x49
+bit = 2
+code = "P1089"
+role = "Check 2"
+description = "Bank 1 VVEL position sensor circuit check 2."
+
+[[slot_role]]
+byte_offset = 0x49
+bit = 4
+code = "P1089"
+role = "Check 3"
+description = "Bank 1 VVEL position sensor circuit check 3."
+
+[[slot_role]]
+byte_offset = 0x49
+bit = 6
+code = "P1089"
+role = "Check 4"
+description = "Bank 1 VVEL position sensor circuit check 4."
+
+[[slot_role]]
+byte_offset = 0x4A
+bit = 0
+code = "P1089"
+role = "Check 5"
+description = "Bank 1 VVEL position sensor circuit check 5."
+
+[[slot_role]]
+byte_offset = 0x49
+bit = 1
+code = "P1092"
+role = "Check 1"
+description = "Bank 2 VVEL position sensor circuit check 1."
+
+[[slot_role]]
+byte_offset = 0x49
+bit = 3
+code = "P1092"
+role = "Check 2"
+description = "Bank 2 VVEL position sensor circuit check 2."
+
+[[slot_role]]
+byte_offset = 0x49
+bit = 5
+code = "P1092"
+role = "Check 3"
+description = "Bank 2 VVEL position sensor circuit check 3."
+
+[[slot_role]]
+byte_offset = 0x49
+bit = 7
+code = "P1092"
+role = "Check 4"
+description = "Bank 2 VVEL position sensor circuit check 4."
+
+[[slot_role]]
+byte_offset = 0x4A
+bit = 1
+code = "P1092"
+role = "Check 5"
+description = "Bank 2 VVEL position sensor circuit check 5."
+
+[[slot_role]]
+byte_offset = 0x4A
+bit = 3
+code = "P1090"
+role = "Check 1"
+description = "Bank 1 VVEL actuator motor monitor (check 1)."
+
+[[slot_role]]
+byte_offset = 0x4A
+bit = 5
+code = "P1090"
+role = "Check 2"
+description = "Bank 1 VVEL actuator motor monitor (check 2)."
+
+[[slot_role]]
+byte_offset = 0x4A
+bit = 4
+code = "P1093"
+role = "Check 1"
+description = "Bank 2 VVEL actuator motor monitor (check 1)."
+
+[[slot_role]]
+byte_offset = 0x4A
+bit = 6
+code = "P1093"
+role = "Check 2"
+description = "Bank 2 VVEL actuator motor monitor (check 2)."
+
+[[slot_role]]
+byte_offset = 0x4B
+bit = 0
+code = "P1091"
+role = "Check 1"
+description = "VVEL actuator motor power supply monitor (check 1)."
+
+[[slot_role]]
+byte_offset = 0x4B
+bit = 1
+code = "P1091"
+role = "Check 2"
+description = "VVEL actuator motor power supply monitor (check 2)."
+
+[[slot_role]]
+byte_offset = 0x48
+bit = 2
+code = "P1606"
+role = "Check 1"
+description = "Primary VVEL control module internal diagnostic check 1."
+
+[[slot_role]]
+byte_offset = 0x48
+bit = 3
+code = "P1606"
+role = "Check 2"
+description = "Primary VVEL control module internal diagnostic check 2."
+
+[[slot_role]]
+byte_offset = 0x48
+bit = 4
+code = "P1606"
+role = "Check 3"
+description = "Primary VVEL control module internal diagnostic check 3."
+
+[[slot_role]]
+byte_offset = 0x48
+bit = 5
+code = "P1606"
+role = "Check 4"
+description = "Primary VVEL control module internal diagnostic check 4."
+
+[[slot_role]]
+byte_offset = 0x48
+bit = 6
+code = "P1606"
+role = "Check 5"
+description = "Primary VVEL control module internal diagnostic check 5."
+
+[[slot_role]]
+byte_offset = 0x48
+bit = 7
+code = "P1606"
+role = "Check 6"
+description = "Primary VVEL control module internal diagnostic check 6."
+
+[[slot_role]]
+byte_offset = 0x4B
+bit = 4
+code = "P1606"
+role = "Check 7"
+description = "Primary VVEL control module internal diagnostic check 7."
+
+[[slot_role]]
+byte_offset = 0x55
+bit = 0
+code = "P1606"
+role = "Check 8"
+description = "Primary VVEL control module internal diagnostic check 8."
+
+[[slot_role]]
+byte_offset = 0x55
+bit = 1
+code = "P1606"
+role = "Check 9"
+description = "Primary VVEL control module internal diagnostic check 9."
+
+[[slot_role]]
+byte_offset = 0x4B
+bit = 6
+code = "P1607"
+role = "Check 1"
+description = "Secondary VVEL control module diagnostic check 1."
+
+[[slot_role]]
+byte_offset = 0x4B
+bit = 7
+code = "P1607"
+role = "Check 2"
+description = "Secondary VVEL control module diagnostic check 2."
+
+# ECM Internal & Power multi-slot codes
+[[slot_role]]
+byte_offset = 0x24
+bit = 4
+code = "P0603"
+role = "Primary"
+description = "Primary ECM backup power supply (keep-alive memory) circuit monitor."
+
+[[slot_role]]
+byte_offset = 0x95
+bit = 0
+code = "P0603"
+role = "Secondary"
+description = "Secondary ECM backup power supply monitor on late calibrations."
+
+[[slot_role]]
+byte_offset = 0x43
+bit = 0
+code = "P0607"
+role = "Check 1"
+description = "ECM internal performance / calculation watchdog check 1."
+
+[[slot_role]]
+byte_offset = 0x43
+bit = 1
+code = "P0607"
+role = "Check 2"
+description = "ECM internal performance / calculation watchdog check 2."
+
+# P0605 internal ROM / self-test checks (33 stable coordinates across 34 layouts)
+[[slot_role]]
+byte_offset = 0x25
+bit = 7
+code = "P0605"
+role = "Periodic ROM Checksum / CVN"
+description = "Periodic internal ROM checksum and calibration verification number (CVN) integrity monitor."
+
+[[slot_role]]
+byte_offset = 0x25
+bit = 6
+code = "P0605"
+role = "ROM Integrity (Master)"
+description = "Master internal ROM integrity self-test."
+
+[[slot_role]]
+byte_offset = 0x1B
+bit = 6
+code = "P0605"
+role = "ECM Core Self-Test (Master)"
+description = "Master ECM internal core self-test."
+
+[[slot_role]]
+byte_offset = 0x28
+bit = 1
+code = "P0605"
+role = "ASCD/ICC Self-Test 1"
+description = "Internal cruise control (ASCD/ICC) integrity check 1."
+
+[[slot_role]]
+byte_offset = 0x28
+bit = 6
+code = "P0605"
+role = "ASCD/ICC Self-Test 2"
+description = "Internal cruise control (ASCD/ICC) integrity check 2."
+
+[[slot_role]]
+byte_offset = 0x28
+bit = 7
+code = "P0605"
+role = "ASCD/ICC Self-Test 3"
+description = "Internal cruise control (ASCD/ICC) integrity check 3."
+
+[[slot_role]]
+byte_offset = 0x02
+bit = 7
+code = "P0605"
+role = "Legacy Self-Test"
+description = "Legacy ECM ROM self-test slot (disabled in stock across VQ HR/VHR calibrations)."
+
+[[slot_role]]
+byte_offset = 0x1B
+bit = 2
+code = "P0605"
+role = "Internal Check 1"
+description = "ECM internal memory/hardware integrity self-test 1."
+
+[[slot_role]]
+byte_offset = 0x1B
+bit = 4
+code = "P0605"
+role = "Internal Check 2"
+description = "ECM internal memory/hardware integrity self-test 2."
+
+[[slot_role]]
+byte_offset = 0x1B
+bit = 5
+code = "P0605"
+role = "Internal Check 3"
+description = "ECM internal memory/hardware integrity self-test 3."
+
+[[slot_role]]
+byte_offset = 0x1B
+bit = 7
+code = "P0605"
+role = "Internal Check 4"
+description = "ECM internal memory/hardware integrity self-test 4."
+
+[[slot_role]]
+byte_offset = 0x1F
+bit = 4
+code = "P0605"
+role = "Internal Check 5"
+description = "ECM internal memory/hardware integrity self-test 5."
+
+[[slot_role]]
+byte_offset = 0x20
+bit = 0
+code = "P0605"
+role = "Internal Check 6"
+description = "ECM internal memory/hardware integrity self-test 6."
+
+[[slot_role]]
+byte_offset = 0x20
+bit = 2
+code = "P0605"
+role = "Internal Check 7"
+description = "ECM internal memory/hardware integrity self-test 7."
+
+[[slot_role]]
+byte_offset = 0x20
+bit = 3
+code = "P0605"
+role = "Internal Check 8"
+description = "ECM internal memory/hardware integrity self-test 8."
+
+[[slot_role]]
+byte_offset = 0x20
+bit = 4
+code = "P0605"
+role = "Internal Check 9"
+description = "ECM internal memory/hardware integrity self-test 9."
+
+[[slot_role]]
+byte_offset = 0x20
+bit = 5
+code = "P0605"
+role = "Internal Check 10"
+description = "ECM internal memory/hardware integrity self-test 10."
+
+[[slot_role]]
+byte_offset = 0x21
+bit = 0
+code = "P0605"
+role = "Internal Check 11"
+description = "ECM internal memory/hardware integrity self-test 11."
+
+[[slot_role]]
+byte_offset = 0x21
+bit = 1
+code = "P0605"
+role = "Internal Check 12"
+description = "ECM internal memory/hardware integrity self-test 12."
+
+[[slot_role]]
+byte_offset = 0x21
+bit = 2
+code = "P0605"
+role = "Internal Check 13"
+description = "ECM internal memory/hardware integrity self-test 13."
+
+[[slot_role]]
+byte_offset = 0x21
+bit = 3
+code = "P0605"
+role = "Internal Check 14"
+description = "ECM internal memory/hardware integrity self-test 14."
+
+[[slot_role]]
+byte_offset = 0x22
+bit = 5
+code = "P0605"
+role = "Internal Check 15"
+description = "ECM internal memory/hardware integrity self-test 15."
+
+[[slot_role]]
+byte_offset = 0x24
+bit = 1
+code = "P0605"
+role = "Internal Check 16"
+description = "ECM internal memory/hardware integrity self-test 16."
+
+[[slot_role]]
+byte_offset = 0x24
+bit = 2
+code = "P0605"
+role = "Internal Check 17"
+description = "ECM internal memory/hardware integrity self-test 17."
+
+[[slot_role]]
+byte_offset = 0x25
+bit = 0
+code = "P0605"
+role = "Internal Check 18"
+description = "ECM internal memory/hardware integrity self-test 18."
+
+[[slot_role]]
+byte_offset = 0x25
+bit = 1
+code = "P0605"
+role = "Internal Check 19"
+description = "ECM internal memory/hardware integrity self-test 19."
+
+[[slot_role]]
+byte_offset = 0x25
+bit = 2
+code = "P0605"
+role = "Internal Check 20"
+description = "ECM internal memory/hardware integrity self-test 20."
+
+[[slot_role]]
+byte_offset = 0x25
+bit = 3
+code = "P0605"
+role = "Internal Check 21"
+description = "ECM internal memory/hardware integrity self-test 21."
+
+[[slot_role]]
+byte_offset = 0x25
+bit = 5
+code = "P0605"
+role = "Internal Check 22"
+description = "ECM internal memory/hardware integrity self-test 22."
+
+[[slot_role]]
+byte_offset = 0x45
+bit = 5
+code = "P0605"
+role = "Internal Check 23"
+description = "ECM internal memory/hardware integrity self-test 23."
+
+[[slot_role]]
+byte_offset = 0x46
+bit = 4
+code = "P0605"
+role = "Internal Check 24"
+description = "ECM internal memory/hardware integrity self-test 24."
+
+[[slot_role]]
+byte_offset = 0x58
+bit = 6
+code = "P0605"
+role = "Internal Check 25"
+description = "ECM internal memory/hardware integrity self-test 25."
+
+[[slot_role]]
+byte_offset = 0x58
+bit = 7
+code = "P0605"
+role = "Internal Check 26"
+description = "ECM internal memory/hardware integrity self-test 26."
+
+# Curated calibrator descriptions for key single-slot DTCs (supplemented by
+# automatic plain-English fallback descriptions for standard circuit/range codes
+# and by policy warnings/master-bit guidance from dtc-group-enable-policy.toml).
+[code_description]
+P0011 = "Monitors Bank 1 intake camshaft phase tracking against target advance."
+P0014 = "Monitors Bank 1 exhaust camshaft phase tracking against target retard."
+P0021 = "Monitors Bank 2 intake camshaft phase tracking against target advance."
+P0024 = "Monitors Bank 2 exhaust camshaft phase tracking against target retard."
+P0037 = "Monitors Bank 1 downstream O2 sensor heater control circuit for low voltage / short to ground."
+P0038 = "Monitors Bank 1 downstream O2 sensor heater control circuit for high voltage / open circuit."
+P0057 = "Monitors Bank 2 downstream O2 sensor heater control circuit for low voltage / short to ground."
+P0058 = "Monitors Bank 2 downstream O2 sensor heater control circuit for high voltage / open circuit."
+P0101 = "Monitors Bank 1 mass airflow (MAF) sensor plausibility against engine speed and throttle angle."
+P010B = "Monitors Bank 2 mass airflow (MAF) sensor plausibility against engine speed and throttle angle."
+P0125 = "Checks whether coolant temperature rises fast enough to enter closed-loop fuel control."
+P0171 = "Detects Bank 1 sustained lean fuel-trim correction exceeding the factory diagnostic threshold."
+P0172 = "Detects Bank 1 sustained rich fuel-trim correction exceeding the factory diagnostic threshold."
+P0174 = "Detects Bank 2 sustained lean fuel-trim correction exceeding the factory diagnostic threshold."
+P0175 = "Detects Bank 2 sustained rich fuel-trim correction exceeding the factory diagnostic threshold."
+P0300 = "Detects combustion misfires from crankshaft angular-velocity fluctuations across cylinders."
+P0327 = "Monitors Bank 1 knock sensor circuit for open or low-voltage fault."
+P0328 = "Monitors Bank 1 knock sensor circuit for short or high-voltage fault."
+P0332 = "Monitors Bank 2 knock sensor circuit for open or low-voltage fault (disabled in stock on single-sensor VQ25HR)."
+P0333 = "Monitors Bank 2 knock sensor circuit for short or high-voltage fault (disabled in stock on single-sensor VQ25HR)."
+P0350 = "Monitors primary ignition coil control signal continuity."
+P0420 = "Monitors Bank 1 three-way catalyst oxygen-storage efficiency via downstream O2 sensor response."
+P0430 = "Monitors Bank 2 three-way catalyst oxygen-storage efficiency via downstream O2 sensor response."
+P0500 = "Monitors vehicle speed sensor / CAN vehicle speed plausibility."
+P0506 = "Detects idle engine speed remaining below target RPM."
+P0507 = "Detects idle engine speed remaining above target RPM."
+P0850 = "Monitors park/neutral position (PNP) switch input plausibility."
+P1212 = "Monitors CAN communication with the TCS/VDC stability control unit."
+P1217 = "Monitors critical engine coolant overtemperature conditions."
+P1564 = "Monitors steering-wheel cruise control (ASCD) switch resistor ladder."
+P1568 = "Monitors intelligent cruise control (ICC) command value signal."
+P1572 = "Monitors cruise control (ASCD) brake switch input."
+P1574 = "Monitors vehicle speed signal consistency for cruise control (ASCD)."
+P1610 = "Detects NATS immobilizer lock mode after repeated failed authentication attempts."
+P1611 = "Detects ECM-to-IMMU immobilizer ID mismatch."
+P1612 = "Detects interrupted ECM-to-IMMU immobilizer communication."
+P1613 = "Detects ECM internal NATS immobilizer circuit fault."
+P1614 = "Detects failed IMMU-to-transponder key communication."
+P1615 = "Detects unrecognized transponder key ID."
+U1000 = "Monitors general CAN bus communication circuit faults."
+U1010 = "Monitors ECM internal CAN controller initial self-diagnosis."

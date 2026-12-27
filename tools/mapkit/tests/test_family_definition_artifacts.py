@@ -21,7 +21,13 @@ def _json_signature(rom_entry):
         "cal_tables": sum(1 for t in tables if t["type"] in {"1D", "2D", "3D"}),
         "switches": sum(1 for t in tables if t["type"] == "Switch"),
         "bitwise": sum(1 for t in tables if t["type"] == "BitwiseSwitch"),
-        "table_addresses": sorted(t["address"] for t in tables),
+        "table_addresses": sorted(t["address"] for t in tables if t.get("address") is not None),
+        "bitwise_bit_coords": sorted(
+            (t["name"], b.get("address"), b["position"])
+            for t in tables
+            if t["type"] == "BitwiseSwitch"
+            for b in (t.get("bits") or ())
+        ),
         "checksum_layout": rom_entry["checksum_layout"],
     }
 
@@ -38,6 +44,7 @@ def test_exact_family_editor_artifacts_share_structure_and_keep_identity():
         assert json_sigs[rom]["switches"] == canonical_json["switches"]
         assert json_sigs[rom]["bitwise"] == canonical_json["bitwise"]
         assert json_sigs[rom]["table_addresses"] == canonical_json["table_addresses"]
+        assert json_sigs[rom]["bitwise_bit_coords"] == canonical_json["bitwise_bit_coords"]
         assert json_sigs[rom]["checksum_layout"] == canonical_json["checksum_layout"]
 
 
