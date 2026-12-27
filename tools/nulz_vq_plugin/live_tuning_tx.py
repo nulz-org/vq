@@ -14,6 +14,8 @@ from .live_tuning_types import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from nulz_studio_sdk import (
         LiveTuningRomMeta,
         Transaction,
@@ -42,12 +44,15 @@ class _VqLiveTuningTxMixin:
         _slot_by_rom_addr: dict[int, int]
         _cell_states: dict[int, LiveSyncState]
         _rejected_offsets: set[int]
+        _failed_bit_masks: dict[int, int]
         _synced_scalars: dict[tuple[int, int], tuple[int, int]]
         _region_by_rom_addr: dict[int, _OwnedRegion]
+        _bitwise_owners_by_addr: dict[int, list[tuple[_OwnedRegion, int]]]
 
         @property
         def pool_used(self) -> int: ...
         def _find_owner(self, offset: int) -> _OwnedRegion | None: ...
+        def _prune_failed_bits(self, pos: int) -> bool: ...
         def _scalar_spec(self, scalar_id: int) -> VqDirectScalarMeta | None: ...
         def _find_pool_span_in(self, spans: list[tuple[int, int]], length: int) -> int | None: ...
         def _sync_scalar_region(self, owner: _OwnedRegion, offsets: list[int]) -> None: ...
@@ -116,21 +121,35 @@ class _VqLiveTuningTxMixin:
             return self._is_scalar_offset_unsynced_stock(owner, pos)
         return False
 
-    def _collect_changed_offsets(self, tx: Transaction, kind: str) -> list[int]:
+    def _collect_changed_offsets(
+        self, tx: Transaction, kind: str
+    ) -> tuple[list[int], dict[int, int]]:
         checksum_offsets = self._session.checksum_offsets()
         changed_offsets: list[int] = []
+        changed_bit_masks: dict[int, int] = {}
         for ch in tx.changes:
             length = len(ch.after) if kind != "undo" else len(ch.before)
-            changed_offsets.extend(
-                pos for pos in range(ch.offset, ch.offset + length) if pos not in checksum_offsets
-            )
-        return changed_offsets
+            for i in range(length):
+                pos = ch.offset + i
+                if pos in checksum_offsets:
+                    continue
+                changed_offsets.append(pos)
+                bit_diff = (
+                    (ch.before[i] ^ ch.after[i])
+                    if (i < len(ch.before) and i < len(ch.after))
+                    else 0xFF
+                )
+                changed_bit_masks[pos] = changed_bit_masks.get(pos, 0) | bit_diff
+        return changed_offsets, changed_bit_masks
 
     def _finish_noop_offsets(self, offsets: list[int]) -> None:
         for pos in offsets:
-            self._rejected_offsets.discard(pos)
-            if self._cell_states.get(pos) == LiveSyncState.FAILED:
-                self._cell_states.pop(pos, None)
+            if pos in self._bitwise_owners_by_addr:
+                self._prune_failed_bits(pos)
+            else:
+                self._rejected_offsets.discard(pos)
+                if self._cell_states.get(pos) == LiveSyncState.FAILED:
+                    self._cell_states.pop(pos, None)
         self._recompute_ram_diverged()
         if not self._ram_diverged and not any(
             st == LiveSyncState.FAILED for st in self._cell_states.values()
@@ -138,18 +157,44 @@ class _VqLiveTuningTxMixin:
             self._last_error = ""
         self._notify_state_listeners()
 
+    def _flash_only_owner_label(
+        self,
+        pos: int,
+        owner: _OwnedRegion | None,
+        changed_mask: int,
+    ) -> str:
+        bw_owners = self._bitwise_owners_by_addr.get(pos)
+        if bw_owners is not None and bw_owners:
+            diff = self._session.working[pos] ^ self._session.stock_bytes[pos]
+            eff_mask = (changed_mask & diff) or changed_mask or diff
+            matched: list[str] = []
+            seen: set[str] = set()
+            for reg, mask in bw_owners:
+                if (mask & eff_mask) != 0 and reg.table_name not in seen:
+                    seen.add(reg.table_name)
+                    matched.append(reg.table_name)
+            if matched:
+                return ", ".join(matched)
+            bw_ids = {reg.table_id for reg, _mask in bw_owners}
+            if owner is not None and owner.table_id not in bw_ids:
+                return owner.table_name
+            return "unknown ROM range"
+        return owner.table_name if owner is not None else "unknown ROM range"
+
     def _group_and_validate_owners(
         self,
         active_offsets: list[int],
+        changed_bit_masks: Mapping[int, int],
     ) -> dict[int, tuple[_OwnedRegion, list[int]]] | None:
         grouped: dict[int, tuple[_OwnedRegion, list[int]]] = {}
         for pos in active_offsets:
             owner = self._find_owner(pos)
             if owner is None or owner.capability == "flash_only":
-                label = owner.table_name if owner is not None else "unknown ROM range"
+                label = self._flash_only_owner_label(pos, owner, changed_bit_masks.get(pos, 0))
                 self._reject_transaction(
                     active_offsets,
                     f"Refused live edit on flash_only / unmapped region: {label} (0x{pos:05X}).",
+                    changed_bit_masks=changed_bit_masks,
                 )
                 return None
             if owner.capability in _POOL_CAPABILITIES:
@@ -362,15 +407,30 @@ class _VqLiveTuningTxMixin:
             sim_spans.append((sim_off, reg.byte_length))
         return True
 
-    def _partition_active_offsets(self, changed_offsets: list[int]) -> list[int]:
+    def _partition_active_offsets(
+        self,
+        changed_offsets: list[int],
+        changed_bit_masks: Mapping[int, int],
+    ) -> list[int]:
         """Clear unsynced stock offsets in place and return offsets needing sync."""
+        work = self._session.working
+        stock = self._session.stock_bytes
         active_offsets: list[int] = []
         for pos in changed_offsets:
             owner = self._find_owner(pos)
             if self._is_offset_unsynced_stock(owner, pos):
+                self._failed_bit_masks.pop(pos, None)
                 self._rejected_offsets.discard(pos)
                 if self._cell_states.get(pos) == LiveSyncState.FAILED:
                     self._cell_states.pop(pos, None)
+            elif (
+                owner is not None
+                and owner.capability == "flash_only"
+                and pos in self._bitwise_owners_by_addr
+                and (changed_mask := changed_bit_masks.get(pos, 0)) != 0
+                and (changed_mask & (work[pos] ^ stock[pos])) == 0
+            ):
+                self._prune_failed_bits(pos)
             else:
                 active_offsets.append(pos)
         return active_offsets
@@ -412,12 +472,13 @@ class _VqLiveTuningTxMixin:
     def _on_transaction(self, tx: Transaction, kind: str) -> None:
         if not self._armed:
             return
-        changed_offsets = self._collect_changed_offsets(tx, kind)
+        changed_offsets, changed_bit_masks = self._collect_changed_offsets(tx, kind)
         if not changed_offsets:
             return
 
         active_offsets = self._partition_active_offsets(
-            self._expand_element_offsets(changed_offsets)
+            self._expand_element_offsets(changed_offsets),
+            changed_bit_masks,
         )
         if not active_offsets:
             self._finish_noop_offsets([])
@@ -431,7 +492,7 @@ class _VqLiveTuningTxMixin:
             return
 
         # Phase 1: Fail-closed allowlist and pre-flight validation (zero ECU traffic on reject).
-        grouped = self._group_and_validate_owners(active_offsets)
+        grouped = self._group_and_validate_owners(active_offsets, changed_bit_masks)
         if (
             grouped is None
             or not self._validate_grouped_regions(grouped, active_offsets)
@@ -442,13 +503,24 @@ class _VqLiveTuningTxMixin:
         # Phase 2: Mark PENDING and synchronize to ECU with readback verification.
         self._execute_grouped_sync(grouped, active_offsets)
 
-    def _reject_transaction(self, offsets: list[int], reason: str) -> None:
+    def _reject_transaction(
+        self,
+        offsets: list[int],
+        reason: str,
+        *,
+        changed_bit_masks: Mapping[int, int] | None = None,
+    ) -> None:
         self._last_error = reason
         work = self._session.working
         stock = self._session.stock_bytes
         for pos in offsets:
             self._cell_states[pos] = LiveSyncState.FAILED
-            if work[pos] != stock[pos]:
+            diff = work[pos] ^ stock[pos]
+            if diff != 0:
                 self._rejected_offsets.add(pos)
+            if pos in self._bitwise_owners_by_addr:
+                raw_mask = changed_bit_masks.get(pos, 0) if changed_bit_masks is not None else 0
+                eff_mask = (raw_mask & diff) or raw_mask or diff or 0xFF
+                self._failed_bit_masks[pos] = self._failed_bit_masks.get(pos, 0) | eff_mask
         self._recompute_ram_diverged()
         self._notify_state_listeners()

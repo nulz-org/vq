@@ -8,6 +8,8 @@ Machine-owned data and validation gates:
 
 - 34-layout geometry and safety policy:
   `defs/diagnostics/dtc-group-enable-policy.toml`
+- Semantic subsystem groups, multi-slot role labels, and calibrator descriptions:
+  `defs/diagnostics/dtc-semantic-groups.toml`
 - 306/306 ECM and 6 adjacent-module English descriptions:
   `defs/diagnostics/vq-dtc-catalog.json`
 - Extracted 35-ROM descriptor corpus (11,348 descriptors):
@@ -49,9 +51,13 @@ state array `rt[i]` in ECU RAM:
 
 Clearing a bit in `group_enable[]` disables the corresponding monitor natively
 through the factory calibration bitmap without corrupting descriptor bytes or
-creating phantom `P0000` entries. Because `BitwiseSwitch` computes an effective
-mask from listed bit positions only, any unlisted bit in a byte is preserved
-untouched across read, write, dirty tracking, and revert.
+creating phantom `P0000` entries. Published switches are organized into semantic
+vehicle subsystem groups (`defs/diagnostics/dtc-semantic-groups.toml`) using
+per-bit ROM addresses and per-bit calibrator descriptions. Because each
+`BitwiseSwitch` computes an effective bit mask per ROM address from listed bit
+positions only, any unlisted bit or bit owned by another semantic group in a
+shared byte is preserved untouched across read, write, dirty tracking, and
+revert.
 
 SH-2E reader dataflow across all 34 layouts partitions every descriptor bit into
 four safety classes enforced fail-closed by `tools/mapkit/dtc_group_enable.py`:

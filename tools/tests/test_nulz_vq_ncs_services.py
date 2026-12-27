@@ -426,7 +426,7 @@ def test_session_transitions_ram_window_retry_keepalive_and_cache_invalidation()
     assert sim.session == 0x81
 
 
-def test_plugin_zip_v170_bundles_new_modules_self_contained(tmp_path: Path) -> None:
+def test_plugin_zip_bundles_new_modules_self_contained(tmp_path: Path) -> None:
     summary = build_plugin_zip.build_plugin_archive(output_dir=tmp_path / "dist", repo_root=ROOT)
     assert summary.version == plugin.VQ_PLUGIN_VERSION
     assert summary.file_count <= build_plugin_zip.MAX_ZIP_MEMBERS

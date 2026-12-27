@@ -6,11 +6,14 @@ import struct
 import types
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import nulz_studio_sdk as sdk
 import pytest
 from romcore import rom_defs_pack
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 from patches.live_tuning import live_tuning as lt_patch
 from tools.nulz_vq_plugin import live_tuning as plugin_lt
@@ -47,13 +50,20 @@ class _FakeTableDef:
     live_tuning: object
     mirrors: tuple[int, ...] = ()
     bit_mask: int | None = None
+    endian: str = "big"
     x_axis: object = None
     y_axis: object = None
     switch_regions: tuple[tuple[int, int], ...] = ()
+    bitwise_regions: tuple[tuple[int, int], ...] = ()
+    bitwise_address_masks: tuple[tuple[int, int], ...] = ()
 
     @property
     def is_multi_segment_switch(self) -> bool:
         return bool(self.switch_regions)
+
+    @property
+    def is_multi_address_bitwise(self) -> bool:
+        return len(self.bitwise_regions) > 1
 
     @property
     def all_addresses(self) -> tuple[int, ...]:
@@ -114,15 +124,18 @@ class _FakeRomSession:
     def write(self, offset: int, data: bytes) -> None:
         self.write_multi([(offset, data)])
 
-    def write_multi(self, writes: list[tuple[int, bytes]]) -> None:
+    def write_multi(self, writes: list[tuple[int, bytes]], *, kind: str = "edit") -> None:
         changes = []
         for offset, data in writes:
-            before = bytes(self.working[offset : offset + len(data)])
+            prev = bytes(self.working[offset : offset + len(data)])
             self.working[offset : offset + len(data)] = data
-            changes.append(_FakeByteChange(offset, before, bytes(data)))
+            if kind == "undo":
+                changes.append(_FakeByteChange(offset, bytes(data), prev))
+            else:
+                changes.append(_FakeByteChange(offset, prev, bytes(data)))
         tx = _FakeTransaction(tuple(changes))
         for listener in tuple(self._listeners):
-            listener(tx, "edit")
+            listener(tx, kind)
 
 
 class _ModelTransport:
@@ -287,7 +300,9 @@ def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
     assert pm["direct_scalars"][8]["name"] == "rev_limit_throttle_cut"
     assert pm["direct_scalars"][9]["name"] == "rev_limit_fuel_cut_curves"
 
-    by_addr = {tbl["address"]: tbl for tbl in me3b_entry["tables"]}
+    by_addr = {
+        tbl["address"]: tbl for tbl in me3b_entry["tables"] if tbl.get("address") is not None
+    }
 
     # Dual MAF linked pair on 1ME3B.
     assert by_addr[0x00015996]["live_tuning"] == {
@@ -382,7 +397,9 @@ def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
                     assert ax["live_tuning"] == {"live_tunable": False, "mode": "flash_only"}
 
     # Symmetric JK08A counterparts: direct-read ETCS/DBW tables & Ignition Load axis.
-    jk_by_addr = {tbl["address"]: tbl for tbl in jk_entry["tables"]}
+    jk_by_addr = {
+        tbl["address"]: tbl for tbl in jk_entry["tables"] if tbl.get("address") is not None
+    }
     for jk_flash_addr in (0x0000E98E, 0x00013202):
         tbl = jk_by_addr[jk_flash_addr]
         assert tbl["live_tuning"] == {"live_tunable": False, "mode": "flash_only"}
@@ -428,29 +445,47 @@ def test_vq_rom_defs_unifies_paired_dtc_switches_with_short_descriptions():
         for tbl in by_rom["JK08A"]["tables"]
         if tbl["type"] == "BitwiseSwitch" and tbl["category"] == "Diagnostics / DTC"
     }
-    assert len(jk_dtcs) >= 50
+    assert len(jk_dtcs) == 15
     for tbl in jk_dtcs.values():
         assert tbl["storage_type"] == "uint8"
         assert tbl["size_x"] == 1 and tbl["size_y"] == 1
         assert tbl["live_tuning"]["mode"] == "flash_only"
         assert len(tbl["bits"]) >= 1
 
-    by_addr = {tbl["address"]: tbl for tbl in jk_dtcs.values()}
-    byte_01 = by_addr[0x186C8 + 0x01]
-    bits_01 = {bit["position"]: bit["name"] for bit in byte_01["bits"]}
-    assert "P1217" in bits_01[0] and "CAUTION: disables overheat fuel-cut" in bits_01[0]
-    assert "WARNING:" in byte_01["description"]
+    by_coord = {
+        (bit["address"], bit["position"]): (tbl, bit)
+        for tbl in jk_dtcs.values()
+        for bit in tbl["bits"]
+    }
+    cool_tbl, p1217_bit = by_coord[(0x186C8 + 0x01, 0)]
+    assert cool_tbl["name"] == "Cooling, Oil & Cold Start"
+    assert (
+        "P1217" in p1217_bit["name"] and "CAUTION: disables overheat fuel-cut" in p1217_bit["name"]
+    )
+    assert "WARNING:" in p1217_bit["description"]
     # Byte +0x05 (P0301..P0306) is excluded as untested; P0300 (+0x06 bit 7) is master.
-    assert 0x186C8 + 0x05 not in by_addr
-    byte_06 = by_addr[0x186C8 + 0x06]
-    assert "P0301" in byte_06["description"] and "P0306" in byte_06["description"]
-    bits_06 = {bit["position"]: bit["name"] for bit in byte_06["bits"]}
-    assert "P0420" in bits_06[6] and "CAUTION: rear-O2 A/F trim" in bits_06[6]
-    assert "P0430" in bits_06[5] and "CAUTION: rear-O2 A/F trim" in bits_06[5]
+    for pos in range(6):
+        assert (0x186C8 + 0x05, pos) not in by_coord
+    mis_tbl, p0300_bit = by_coord[(0x186C8 + 0x06, 7)]
+    assert mis_tbl["name"] == "Misfire & Ignition"
+    assert "P0301" in p0300_bit["description"] and "P0306" in p0300_bit["description"]
+    cat_tbl1, p0420_bit = by_coord[(0x186C8 + 0x06, 6)]
+    cat_tbl2, p0430_bit = by_coord[(0x186C8 + 0x06, 5)]
+    assert cat_tbl1["name"] == "Catalyst & Rear O2 Sensors"
+    assert cat_tbl2["name"] == "Catalyst & Rear O2 Sensors"
+    assert (
+        "P0420" in p0420_bit["name"] and "CAUTION: disables rear-O2 A/F trim" in p0420_bit["name"]
+    )
+    assert (
+        "P0430" in p0430_bit["name"] and "CAUTION: disables rear-O2 A/F trim" in p0430_bit["name"]
+    )
 
-    # NATS P1610 lives in group_enable +0x0D.
-    byte_0d = by_addr[0x186C8 + 0x0D]
-    assert any(bit["name"].startswith("P1610 - ") for bit in byte_0d["bits"])
+    # NATS P1610 lives in NATS / Immobilizer (+0x0D).
+    nats_tbl = jk_dtcs["NATS / Immobilizer"]
+    assert any(
+        bit["address"] == 0x186C8 + 0x0D and bit["name"].startswith("P1610 - ")
+        for bit in nats_tbl["bits"]
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -935,3 +970,267 @@ def test_live_tuning_calm_flash_only_vs_strict_fail_closed_rejections():
     assert mgr.cell_state(0x0013B4F4) == sdk.LiveSyncState.FAILED
     assert mgr.ram_diverged is True
     assert "active ECU map slot" in mgr.last_error
+
+
+def _rom_entry_to_fake_def(rom_entry: Mapping[str, Any]) -> _FakeRomDef:
+    width_map = {"uint8": 1, "int8": 1, "uint16": 2, "int16": 2, "uint32": 4, "int32": 4}
+
+    def _mk_meta(raw_meta: Mapping[str, Any] | None) -> sdk.LiveTuningTableMeta:
+        if raw_meta is None:
+            return sdk.LiveTuningTableMeta()
+        return sdk.LiveTuningTableMeta(
+            live_tunable=bool(raw_meta.get("live_tunable", False)),
+            mode=str(raw_meta.get("mode") or "flash_only"),
+            protocol_meta=dict(raw_meta.get("protocol_meta") or {}),
+            context_selector=dict(raw_meta.get("context_selector") or {}),
+        )
+
+    def _mk_axis(raw_ax: Mapping[str, Any] | None) -> _FakeAxisDef | None:
+        if raw_ax is None or raw_ax.get("kind") != "rom" or raw_ax.get("address") is None:
+            return None
+        aw = width_map.get(str(raw_ax.get("storage_type")), 1)
+        alen = int(raw_ax.get("length") or 1)
+        return _FakeAxisDef(
+            kind="rom",
+            name=str(raw_ax.get("name") or ""),
+            address=int(raw_ax["address"]),
+            byte_length=aw * alen,
+            element_width=aw,
+            live_tuning=_mk_meta(raw_ax.get("live_tuning")),
+            mirrors=tuple(int(m) for m in (raw_ax.get("mirrors") or ())),
+        )
+
+    tables: list[_FakeTableDef] = []
+    for tbl in rom_entry["tables"]:
+        ttype = tbl["type"]
+        ew = width_map.get(str(tbl.get("storage_type")), 1)
+        bitwise_regions: tuple[tuple[int, int], ...] = ()
+        bitwise_address_masks: tuple[tuple[int, int], ...] = ()
+        switch_regions: tuple[tuple[int, int], ...] = ()
+        if ttype == "BitwiseSwitch":
+            mask_by_addr: dict[int, int] = {}
+            for bit in tbl.get("bits") or ():
+                raw_baddr = bit.get("address")
+                baddr = int(raw_baddr) if raw_baddr is not None else int(tbl["address"])
+                pos = int(bit["position"])
+                mask_by_addr[baddr] = mask_by_addr.get(baddr, 0) | (1 << pos)
+            bitwise_address_masks = tuple(mask_by_addr.items())
+            bitwise_regions = tuple((addr, ew) for addr in mask_by_addr)
+            anchor = (
+                int(tbl["address"]) if tbl.get("address") is not None else next(iter(mask_by_addr))
+            )
+            blen = len(bitwise_regions) * ew
+        elif ttype == "Switch" and any(st.get("segments") for st in (tbl.get("states") or ())):
+            segs = tbl["states"][0]["segments"]
+            switch_regions = tuple(
+                (int(s["address"]), len(bytes.fromhex(s["data_hex"]))) for s in segs
+            )
+            anchor = switch_regions[0][0]
+            blen = sum(length for _a, length in switch_regions)
+        else:
+            anchor = int(tbl["address"])
+            blen = ew * int(tbl.get("size_x", 1)) * int(tbl.get("size_y", 1))
+        tables.append(
+            _FakeTableDef(
+                id=str(tbl["id"]),
+                name=str(tbl["name"]),
+                address=anchor,
+                byte_length=blen,
+                element_width=ew,
+                live_tuning=_mk_meta(tbl.get("live_tuning")),
+                mirrors=tuple(int(m) for m in (tbl.get("mirrors") or ())),
+                bit_mask=tbl.get("bit_mask"),
+                endian=str(tbl.get("endian") or "big"),
+                x_axis=_mk_axis(tbl.get("x_axis")),
+                y_axis=_mk_axis(tbl.get("y_axis")),
+                switch_regions=switch_regions,
+                bitwise_regions=bitwise_regions,
+                bitwise_address_masks=bitwise_address_masks,
+            )
+        )
+    raw_rom_lt = rom_entry.get("live_tuning")
+    rom_lt = (
+        sdk.LiveTuningRomMeta(
+            protocol=str(raw_rom_lt["protocol"]),
+            allowed_windows=tuple(
+                (int(lo), int(hi)) for lo, hi in (raw_rom_lt.get("allowed_windows") or ())
+            ),
+            capabilities=frozenset(raw_rom_lt.get("capabilities") or ()),
+            protocol_meta=dict(raw_rom_lt.get("protocol_meta") or {}),
+        )
+        if raw_rom_lt
+        else None
+    )
+    return _FakeRomDef(
+        rom_id=types.SimpleNamespace(xmlid=rom_entry["rom_id"]["xmlid"]),
+        live_tuning=rom_lt,
+        tables=tables,
+    )
+
+
+@pytest.mark.parametrize("rom_id", ("JK08A", "6GC0B"))
+def test_live_tuning_ownership_index_handles_multi_address_dtc_without_phantom_overlaps(
+    rom_id: str,
+) -> None:
+    """Every BitwiseSwitch byte must be owned as 1-byte flash_only with disjoint bit masks."""
+    by_rom = rom_defs_pack.load_resolved_pack(ROM_DEFS_PATH)
+    rom_entry = by_rom[rom_id]
+    rom_def = _rom_entry_to_fake_def(rom_entry)
+    sess: Any = _FakeRomSession(rom_def, bytes(0x180000))
+    provider: Any = types.SimpleNamespace()
+    mgr = plugin_lt.VqLiveTuningManager(sess, provider)
+
+    bw_tables = [tbl for tbl in rom_def.tables if tbl.bitwise_address_masks]
+    dtc_tables = [tbl for tbl in bw_tables if tbl.is_multi_address_bitwise]
+    assert len(dtc_tables) >= 13
+
+    for tbl in bw_tables:
+        tbl_any: Any = tbl
+        assert mgr._table_spans(tbl_any) == list(tbl.bitwise_regions)
+        assert mgr.is_table_mapped(tbl.id) is False
+        for addr, mask in tbl.bitwise_address_masks:
+            owner = mgr._find_owner(addr)
+            assert owner is not None, f"{rom_id}: DTC byte 0x{addr:05X} ({tbl.name}) unowned"
+            assert owner.capability == "flash_only"
+            assert owner.rom_addr == addr
+            assert owner.byte_length == 1
+            bw_entries = mgr._bitwise_owners_by_addr[addr]
+            assert any(reg.table_id == tbl.id and m == mask for reg, m in bw_entries)
+
+    # Disjoint bit masks across all shared BitwiseSwitch bytes.
+    for addr, bw_entries in mgr._bitwise_owners_by_addr.items():
+        seen_mask = 0
+        for _reg, mask in bw_entries:
+            assert (seen_mask & mask) == 0, f"{rom_id}: overlapping bitwise mask at 0x{addr:05X}"
+            seen_mask |= mask
+
+    # Single-address Knock Sensors must NOT overwrite its neighbor on JK08A 0x186FB via prefer=True.
+    if rom_id == "JK08A":
+        fb_owners = [reg.table_name for reg, _m in mgr._bitwise_owners_by_addr[0x186FB]]
+        assert "Knock Sensors" in fb_owners
+        assert len(fb_owners) >= 2
+        fb_owner = mgr._find_owner(0x186FB)
+        assert fb_owner is not None
+        assert fb_owner.table_name == fb_owners[0]
+
+    # No DTC ownership region may exceed 1 byte or overlap a ROM axis (e.g. 6GC0B 0x1C346).
+    dtc_ids = {tbl.id for tbl in bw_tables}
+    for reg in mgr._sorted_regions:
+        if reg.table_id in dtc_ids:
+            assert reg.byte_length == 1
+    if rom_id == "6GC0B":
+        axis_owner = mgr._find_owner(0x1C346)
+        assert axis_owner is not None
+        assert axis_owner.table_id not in dtc_ids
+        assert not any(
+            reg.table_id in dtc_ids and reg.rom_addr <= 0x1C346 < reg.rom_addr + reg.byte_length
+            for reg in mgr._sorted_regions
+        )
+
+
+def test_live_tuning_shared_dtc_byte_bit_level_rejection_and_recovery() -> None:
+    """Shared DTC bytes must attribute rejections and FAILED state strictly by bit mask."""
+    by_rom = rom_defs_pack.load_resolved_pack(ROM_DEFS_PATH)
+    rom_def = _rom_entry_to_fake_def(by_rom["JK08A"])
+    image = bytearray(0x100000)
+    image[0x00009284:0x00009286] = struct.pack(">H", 0x1234)  # Direct scalar 0 (live)
+    image[0x000186CE] = 0xFF
+    image[0x000186FB] = 0xFF
+
+    cfg = lt_patch.default_jk08a_config()
+    image[lt_patch.JK08A_CONFIG_ADDR : lt_patch.JK08A_CONFIG_ADDR + lt_patch.CONFIG_SIZE] = (
+        lt_patch.encode_config(cfg)
+    )
+    model = lt_patch.LiveTuningModel(rom="JK08A", config=cfg, rom_bytes=bytes(image))
+    tp = _ModelTransport(model)
+    sess: Any = _FakeRomSession(rom_def, bytes(image))
+    mgr = plugin_lt.VqLiveTuningManager(sess, tp)
+    mgr.arm()
+
+    by_name = {tbl.name: tbl for tbl in rom_def.tables}
+    catalyst = by_name["Catalyst & Rear O2 Sensors"]
+    misfire = by_name["Misfire & Ignition"]
+    knock = by_name["Knock Sensors"]
+
+    cat_ce_mask = dict(catalyst.bitwise_address_masks)[0x186CE]
+    mis_ce_mask = dict(misfire.bitwise_address_masks)[0x186CE]
+    assert (cat_ce_mask & 0x40) != 0  # P0420 (bit 6)
+    assert mis_ce_mask == 0x80  # P0300 (bit 7)
+    assert (cat_ce_mask & mis_ce_mask) == 0
+    p0420_bit = 0x40
+
+    # 1. Mixed live + Misfire P0300 Undo (Revert All -> arm -> Undo):
+    #    must name ONLY Misfire & Ignition and mark ONLY Misfire FAILED (Catalyst stays IDLE).
+    before_frames = tp.frames_sent
+    sess.write_multi(
+        [
+            (0x00009284, struct.pack(">H", 0x1250)),
+            (0x000186CE, bytes([0xFF ^ mis_ce_mask])),
+        ],
+        kind="undo",
+    )
+    assert tp.frames_sent == before_frames
+    assert "Misfire & Ignition" in mgr.last_error
+    assert "Catalyst" not in mgr.last_error
+    assert mgr.table_state(misfire.id) == sdk.LiveSyncState.FAILED
+    assert mgr.table_state(catalyst.id) == sdk.LiveSyncState.IDLE
+    assert mgr.ram_diverged is True
+
+    # 2. Calmly toggling Catalyst P0420 on the SAME byte must keep Misfire FAILED and Catalyst IDLE.
+    sess.write(0x000186CE, bytes([0xFF ^ mis_ce_mask ^ p0420_bit]))
+    assert tp.frames_sent == before_frames
+    assert mgr.table_state(misfire.id) == sdk.LiveSyncState.FAILED
+    assert mgr.table_state(catalyst.id) == sdk.LiveSyncState.IDLE
+
+    # 3. Reverting Misfire P0300 back to stock while Catalyst P0420 stays modified
+    #    clears Misfire's FAILED state without error.
+    sess.write(0x000186CE, bytes([0xFF ^ p0420_bit]))
+    assert mgr.table_state(misfire.id) == sdk.LiveSyncState.IDLE
+    assert mgr.table_state(catalyst.id) == sdk.LiveSyncState.IDLE
+    # Revert the live scalar back to stock -> ram_diverged and last_error clear completely.
+    sess.write(0x00009284, struct.pack(">H", 0x1234))
+    assert mgr.ram_diverged is False
+    assert mgr.last_error == ""
+
+    # 4. Single-address Knock Sensors sharing 0x186FB with neighbor:
+    #    editing Knock Sensors bit names Knock Sensors and leaves neighbor IDLE, and vice versa.
+    knock_fb_mask = dict(knock.bitwise_address_masks)[0x186FB]
+    fb_neighbor = next(
+        tbl
+        for tbl in rom_def.tables
+        if tbl.id != knock.id and 0x186FB in dict(tbl.bitwise_address_masks)
+    )
+    neighbor_fb_mask = dict(fb_neighbor.bitwise_address_masks)[0x186FB]
+    assert (knock_fb_mask & neighbor_fb_mask) == 0
+
+    sess.write_multi(
+        [
+            (0x00009284, struct.pack(">H", 0x1260)),
+            (0x000186FB, bytes([0xFF ^ knock_fb_mask])),
+        ]
+    )
+    assert "Knock Sensors" in mgr.last_error
+    assert fb_neighbor.name not in mgr.last_error
+    assert mgr.table_state(knock.id) == sdk.LiveSyncState.FAILED
+    assert mgr.table_state(fb_neighbor.id) == sdk.LiveSyncState.IDLE
+
+    # Revert both and test neighbor bit on 0x186FB.
+    sess.write_multi(
+        [
+            (0x00009284, struct.pack(">H", 0x1234)),
+            (0x000186FB, bytes([0xFF])),
+        ]
+    )
+    assert mgr.table_state(knock.id) == sdk.LiveSyncState.IDLE
+    assert mgr.ram_diverged is False
+
+    sess.write_multi(
+        [
+            (0x00009284, struct.pack(">H", 0x1270)),
+            (0x000186FB, bytes([0xFF ^ neighbor_fb_mask])),
+        ]
+    )
+    assert fb_neighbor.name in mgr.last_error
+    assert "Knock Sensors" not in mgr.last_error
+    assert mgr.table_state(fb_neighbor.id) == sdk.LiveSyncState.FAILED
+    assert mgr.table_state(knock.id) == sdk.LiveSyncState.IDLE

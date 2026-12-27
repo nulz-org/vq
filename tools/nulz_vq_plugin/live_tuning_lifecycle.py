@@ -67,6 +67,7 @@ class _VqLiveTuningLifecycleMixin:
         _slot_gen_cache: dict[int, int]
         _cell_states: dict[int, LiveSyncState]
         _rejected_offsets: set[int]
+        _failed_bit_masks: dict[int, int]
         _synced_scalars: dict[tuple[int, int], tuple[int, int]]
         _region_by_rom_addr: dict[int, _OwnedRegion]
         _ms_limiter_offsets: frozenset[int]
@@ -449,6 +450,7 @@ class _VqLiveTuningLifecycleMixin:
         self._slot_gen_cache.clear()
         self._cell_states.clear()
         self._rejected_offsets.clear()
+        self._failed_bit_masks.clear()
         self._synced_scalars.clear()
         self._armed = False
         self._locked_keep_ram = False
@@ -519,6 +521,7 @@ class _VqLiveTuningLifecycleMixin:
             for pos in range(alloc.rom_addr, alloc.rom_addr + alloc.length):
                 self._cell_states.pop(pos, None)
                 self._rejected_offsets.discard(pos)
+                self._failed_bit_masks.pop(pos, None)
         self._recompute_ram_diverged()
         self._notify_state_listeners()
         return self.status()

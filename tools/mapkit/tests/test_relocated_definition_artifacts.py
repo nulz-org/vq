@@ -198,12 +198,13 @@ def test_relocated_json_artifacts_keep_target_addresses_and_checksums():
         assert rt["runtime_b"]["end"] == expected["runtime_b_end"]
         assert rt["runtime_a"]["sum_field"] == expected["checksum_sum"]
         assert rt["runtime_a"]["xor_field"] == expected["checksum_xor"]
-        dtc_count = sum(
-            1
+        dtc_tables = [
+            t
             for t in jtables.values()
             if t["type"] == "BitwiseSwitch" and t["category"] == "Diagnostics / DTC"
-        )
-        assert dtc_count > 50
+        ]
+        assert len(dtc_tables) == 15
+        assert sum(len(t["bits"]) for t in dtc_tables) > 250
         non_dtc_bitwise = {
             name
             for name, t in jtables.items()
@@ -313,8 +314,8 @@ def test_jk78c_artifacts_expose_reviewed_runtime_capabilities():
     )
     assert not any("Knock-State Path Enable" in name for name in jtables)
     assert any(
-        name.startswith("DTC Monitor Enable ") and table["type"] == "BitwiseSwitch"
-        for name, table in jtables.items()
+        table["category"] == "Diagnostics / DTC" and table["type"] == "BitwiseSwitch"
+        for table in jtables.values()
     )
     assert not any("Rolling Launch" in name for name in jtables)
     assert any(name.startswith("Map 2 -") for name in jtables)
@@ -325,7 +326,12 @@ def test_jk78c_artifacts_expose_reviewed_runtime_capabilities():
     assert "Map 2 - Fuel Compensation - Main - Default" in jtables
     assert "Map 2 - Fuel Compensation - Main - Alternate" in jtables
     assert "CAN Telemetry at Startup" not in jtables
-    assert all(table["address"] != 0x099DB0 for table in jtables.values())
+    assert all(table.get("address") != 0x099DB0 for table in jtables.values())
+    assert all(
+        bit.get("address") != 0x099DB0
+        for table in jtables.values()
+        for bit in (table.get("bits") or ())
+    )
     non_dtc_switches = {
         name
         for name, table in jtables.items()
@@ -400,8 +406,8 @@ def test_1nd_artifacts_use_shared_sh7059_definition_projection():
             == 0x135540
         )
         assert any(
-            name.startswith("DTC Monitor Enable ") and table["type"] == "BitwiseSwitch"
-            for name, table in jtables.items()
+            table["category"] == "Diagnostics / DTC" and table["type"] == "BitwiseSwitch"
+            for table in jtables.values()
         )
         assert not any("Rolling Launch" in name for name in jtables)
         assert any(name.startswith("Map 2 -") for name in jtables)
@@ -460,7 +466,10 @@ def test_1me3b_artifacts_publish_the_correspondence_and_runtime_allocation():
     assert rt["runtime_b"]["xor_field"] == 0x20408
     assert len(rom_entry["tables"]) == len(jtables) > 0
     assert "Engine Speed Limit - Throttle Request - Oil Temperature" in jtables
-    assert any(name.startswith("DTC ") for name in jtables)
+    assert any(
+        table["category"] == "Diagnostics / DTC" and table["type"] == "BitwiseSwitch"
+        for table in jtables.values()
+    )
     assert jtables["MAF Factor"]["address"] == 0x08965
     assert jtables["MAF Factor"]["type"] == "1D"
     assert jtables["MAF Factor"]["x_axis"] is None

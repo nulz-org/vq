@@ -496,19 +496,24 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
         self.assertEqual({switch["category"] for switch in switches}, {"Diagnostics / DTC"})
         self.assertEqual({switch["type"] for switch in switches}, {"BitwiseSwitch"})
 
-        byte_06 = next(
-            switch for switch in switches if switch["name"].startswith("DTC Monitor Enable +0x06 ")
+        catalyst = next(
+            switch for switch in switches if switch["name"] == "Catalyst & Rear O2 Sensors"
         )
-        self.assertEqual(byte_06["address"], 0x186CE)
-        self.assertEqual(byte_06["storage_type"], "uint8")
-        self.assertEqual(byte_06["size_x"], 1)
-        self.assertEqual(byte_06["size_y"], 1)
-        self.assertIn("P0420", byte_06["name"])
+        misfire = next(switch for switch in switches if switch["name"] == "Misfire & Ignition")
+        self.assertEqual(catalyst["storage_type"], "uint8")
+        self.assertEqual(catalyst["size_x"], 1)
+        self.assertEqual(catalyst["size_y"], 1)
         self.assertTrue(
-            any(bit["position"] == 6 and "P0420" in bit["name"] for bit in byte_06["bits"])
+            any(
+                bit["address"] == 0x186CE and bit["position"] == 6 and "P0420" in bit["name"]
+                for bit in catalyst["bits"]
+            )
         )
         self.assertTrue(
-            any(bit["position"] == 7 and "P0300" in bit["name"] for bit in byte_06["bits"])
+            any(
+                bit["address"] == 0x186CE and bit["position"] == 7 and "P0300" in bit["name"]
+                for bit in misfire["bits"]
+            )
         )
 
     def test_p1217_is_published_with_warning_in_dtc_bitwise_switches(self):
@@ -542,13 +547,13 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
             "JK08A", romkit.load("JK08A")
         )
         self.assertEqual(len(dtc_actual), len(expected))
-        byte_06 = next(
-            table
-            for name, table in dtc_actual.items()
-            if name.startswith("DTC Monitor Enable +0x06 ")
+        catalyst = dtc_actual["Catalyst & Rear O2 Sensors"]
+        self.assertTrue(
+            any(
+                bit["address"] == 0x186CE and bit["position"] == 6 and "P0420" in bit["name"]
+                for bit in catalyst["bits"]
+            )
         )
-        self.assertEqual(byte_06["address"], 0x186CE)
-        self.assertIn("P0420", byte_06["name"])
         self.assertEqual(
             [
                 table["name"]
@@ -707,7 +712,11 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
                 self.assertEqual(scale["coarse"], 1.0)
 
     def test_internal_tables_remain_outside_the_working_definition(self):
-        addresses = {table["address"] for table in self.tables if table["type"] != "Switch"}
+        addresses = {
+            table["address"]
+            for table in self.tables
+            if table["type"] != "Switch" and table.get("address") is not None
+        }
         self.assertTrue(
             {
                 0xAB0A,
@@ -720,7 +729,11 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
         )
 
     def test_timing_state_addends_reach_the_working_definition(self):
-        by_address = {table["address"]: table for table in self.tables if table["type"] != "Switch"}
+        by_address = {
+            table["address"]: table
+            for table in self.tables
+            if table["type"] != "Switch" and table.get("address") is not None
+        }
         expected = {
             0x12196: slot_name(
                 1,
@@ -754,7 +767,11 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
         self.assertNotIn(0x121A6, by_address)
 
     def test_default_visible_tables_reach_the_working_definition(self):
-        addresses = {table["address"] for table in self.tables if table["type"] != "Switch"}
+        addresses = {
+            table["address"]
+            for table in self.tables
+            if table["type"] != "Switch" and table.get("address") is not None
+        }
         self.assertTrue(
             {
                 0x08FDC,

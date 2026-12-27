@@ -1,7 +1,7 @@
 # `nulz.vq` - Nissan VQ HR / Hitachi Platform Plugin
 
 Self-contained external platform plugin (`id = "nulz.vq"`) implementing the
-`nulz` Plugin API v1.0 contract (`nulz-studio-sdk` + `nulz-telemetry`) for
+`nulz` Plugin API v1.1 contract (`nulz-studio-sdk` + `nulz-telemetry`) for
 Nissan/Infiniti VQ25HR, VQ35HR, and VQ37VHR vehicles (Hitachi SH7058/SH7059
 ECUs and RE5R05A Bosch MPC555 5AT TCMs).
 

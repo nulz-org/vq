@@ -12,6 +12,7 @@ projections and must not be edited by hand.
 | `defs/registries/JK08A.interp.csv` | Registered interpolation families and resolver census contract |
 | `defs/registries/JK08A.dtc.csv` | Generated canonical `7mfk` DTC descriptor and attribute ledger from `kb/dtc/` |
 | `defs/diagnostics/dtc-group-enable-policy.toml` | 34-layout native OEM `group_enable` `BitwiseSwitch` DTC geometry and safety policy |
+| `defs/diagnostics/dtc-semantic-groups.toml` | Semantic DTC subsystem groups, multi-slot role labels, and calibrator descriptions |
 | `defs/diagnostics/vq-dtc-catalog.json` | Single-source 306/306 ECM and 6 adjacent-module English DTC description catalog |
 | `defs/JK08A.overrides.toml` | Editor names, categories, visibility, layout, scaling presentation, native switches, and telemetry axis channel bindings of lookup operands: the `kb` projection of `[editor]` and `[channel]` of the `7mfk` meanings and of `kb/feature/definitions.toml` |
 | `defs/calibrator-descriptions.toml` | Calibrator-oriented table, parameter, switch, and axis descriptions separated from KB reverse-engineering proof notes |

@@ -47,12 +47,37 @@ def _switch_spans(table: Mapping[str, Any]) -> list[tuple[int, int, str]]:
     return spans
 
 
+def _bitwise_spans(table: Mapping[str, Any]) -> list[tuple[int, int, str]]:
+    name = str(table["name"])
+    size = editor_ranges.STORAGE_BYTES[str(table["storage_type"])]
+    seen: set[int] = set()
+    spans: list[tuple[int, int, str]] = []
+    address = table.get("address")
+    if address is not None:
+        addr = int(address)
+        seen.add(addr)
+        spans.append((addr, addr + size, name))
+        spans.extend(
+            (int(mirror_addr), int(mirror_addr) + size, f"{name} [mirror]")
+            for mirror_addr in (table.get("mirrors") or ())
+        )
+    for bit in table.get("bits") or ():
+        bit_addr = bit.get("address")
+        if bit_addr is not None and int(bit_addr) not in seen:
+            addr = int(bit_addr)
+            seen.add(addr)
+            spans.append((addr, addr + size, name))
+    return spans
+
+
 def collect_table_spans(tables: Sequence[Mapping[str, Any]]) -> list[tuple[int, int, str]]:
     """Return all occupied ``(start, end, name)`` spans (tables, mirrors, switches, ROM axes)."""
     spans: list[tuple[int, int, str]] = []
     for table in tables:
         if table.get("type") == "Switch":
             spans.extend(_switch_spans(table))
+        elif table.get("type") == "BitwiseSwitch":
+            spans.extend(_bitwise_spans(table))
         else:
             address = table.get("address")
             if address is not None:
@@ -134,6 +159,9 @@ def _record_table_body_invariants(
     tname = str(table["name"])
     if table.get("type") == "Switch":
         body_spans.extend(_switch_spans(table))
+        return
+    if table.get("type") == "BitwiseSwitch":
+        body_spans.extend(_bitwise_spans(table))
         return
     addr = table.get("address")
     if addr is not None:

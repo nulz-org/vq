@@ -367,6 +367,59 @@ def _definition_axis_objects(
     return axis_objects
 
 
+def _collect_bitwise_addrs(
+    ctx: _PackContext,
+    table: Mapping[str, Any],
+    element_bytes: int,
+    default_start: int | None,
+) -> dict[int, list[str]]:
+    name = table.get("name") or ""
+    by_addr: dict[int, list[str]] = {}
+    for bit in table.get("bits") or ():
+        bname = str(bit.get("name") or "")
+        raw_baddr = bit.get("address")
+        if raw_baddr is not None:
+            baddr = _parse_address(raw_baddr, f"{ctx.path}: {name} bit {bname!r}")
+        elif default_start is not None:
+            baddr = default_start
+        else:
+            raise ModelError(f"{ctx.path}: bitwise switch {name!r} bit {bname!r} missing address")
+        if baddr + element_bytes > ctx.rom_size:
+            raise ModelError(f"{ctx.path}: bitwise switch {name!r} exceeds ROM")
+        by_addr.setdefault(baddr, [])
+        if bname:
+            by_addr[baddr].append(bname)
+    return by_addr
+
+
+def _bitwise_table_objects(
+    ctx: _PackContext, table: Mapping[str, Any], switch_index: int
+) -> list[dict[str, Any]]:
+    name = table.get("name") or ""
+    element_bytes = _storage_width(table.get("storage_type"))
+    if element_bytes is None:
+        raise ModelError(f"{ctx.path}: unsupported storage {table.get('storage_type')!r}")
+    raw_start = table.get("address")
+    default_start = (
+        _parse_address(raw_start, f"{ctx.path}: {name or 'BitwiseSwitch'}")
+        if raw_start is not None
+        else None
+    )
+    by_addr = _collect_bitwise_addrs(ctx, table, element_bytes, default_start)
+    if not by_addr:
+        if default_start is None:
+            raise ModelError(f"{ctx.path}: bitwise switch {name!r} has no address or bits")
+        if default_start + element_bytes > ctx.rom_size:
+            raise ModelError(f"{ctx.path}: bitwise switch {name!r} exceeds ROM")
+        by_addr[default_start] = []
+    return [
+        _definition_switch_object(
+            ctx, table, (baddr, baddr + element_bytes), switch_index + offset, ", ".join(bit_names)
+        )
+        for offset, (baddr, bit_names) in enumerate(by_addr.items())
+    ]
+
+
 def _definition_pack_objects(
     manifest: Mapping[str, Any], rom_size: int
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
@@ -384,20 +437,12 @@ def _definition_pack_objects(
         if table_type == "Switch":
             switch_objects.extend(_switch_table_objects(ctx, table, len(switch_objects)))
             continue
+        if table_type == "BitwiseSwitch":
+            switch_objects.extend(_bitwise_table_objects(ctx, table, len(switch_objects)))
+            continue
         if table.get("address") is None:
             continue
         geometry = _table_geometry(ctx, table)
-        if table_type == "BitwiseSwitch":
-            start, _width, _height, size = geometry
-            bit_names = [
-                str(bit.get("name") or "") for bit in (table.get("bits") or ()) if bit.get("name")
-            ]
-            switch_objects.append(
-                _definition_switch_object(
-                    ctx, table, (start, start + size), len(switch_objects), ", ".join(bit_names)
-                )
-            )
-            continue
         map_objects.extend(_definition_map_objects(ctx, table, geometry, axes, len(map_objects)))
 
     return map_objects, _definition_axis_objects(ctx.source_name, axes), switch_objects
