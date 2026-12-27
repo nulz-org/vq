@@ -134,6 +134,7 @@ L0_CODE = (
     "l0.py",
     "l0_store.py",
     "l0graph.py",
+    "ppc.py",
     "sh2.py",
     "sites.py",
     "values.py",

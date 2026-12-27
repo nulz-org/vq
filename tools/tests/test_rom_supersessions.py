@@ -366,7 +366,15 @@ def test_rejects_same_key_different_bootloader_pair_1mb6a_to_1nh0c(stock_images)
 
 
 def test_extract_embedded_rom_id_matches_every_tracked_stock_image(stock_images):
+    _, families, _ = rom_homology.load_homology()
+    ecm_roms: set[str] = set()
+    for family in families.values():
+        members = family.get("members")
+        if family.get("module", "ecm") == "ecm" and isinstance(members, (list, tuple)):
+            ecm_roms.update(str(member) for member in members)
     for rom, image in sorted(stock_images.items()):
+        if rom not in ecm_roms:
+            continue
         assert rom_supersessions.extract_embedded_rom_id(image.data) == rom
     with pytest.raises(rom_supersessions.SupersessionError, match="too short"):
         rom_supersessions.extract_embedded_rom_id(b"\x00" * 0x100)

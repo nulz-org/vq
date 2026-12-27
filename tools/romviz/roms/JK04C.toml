@@ -1,0 +1,13 @@
+schema_version = 2
+rom = "JK04C"
+label = "31000-JK04C"
+annotation_source = "JK04C MPC555 structural export and jk04c kb bindings"
+image_registry = "rom-images/roms.csv"
+
+[architecture]
+layout = "jk04c"
+
+[metadata]
+submodel = "RE5R05A 5AT (VQ25HR AWD)"
+memmodel = "MPC555"
+endian = "big"

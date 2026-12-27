@@ -344,14 +344,19 @@ class LayoutArchitecture(schema.ArchitectureBase):
         self._add_access_edges()
         self._add_link_edges()
 
+    def _is_tcm_layout(self, layout: str) -> bool:
+        return str(self.knowledge.layouts.get(layout, {}).get("family", "")).startswith("mpc555_")
+
     def _blocks(self) -> list[schema.Block]:
         found: list[schema.Block] = []
         endpoint_blocks = {endpoint.block for endpoint in self.endpoints}
+        self_is_tcm = self._is_tcm_layout(self.rom)
         for item in self._entities("block"):
             block = identifier(item["key"])
             members = [node for node in self.nodes.values() if node.block == block]
+            home = item.get("home", "7mfk")
             if (
-                item.get("home", "7mfk") not in ("7mfk", self.rom)
+                (home not in ("7mfk", self.rom) or self._is_tcm_layout(home) != self_is_tcm)
                 and not members
                 and block not in endpoint_blocks
             ):
@@ -404,6 +409,9 @@ class LayoutArchitecture(schema.ArchitectureBase):
     def _chain_applicable(
         self, item: Mapping[str, Any], chain_id: str, local_ids: set[str]
     ) -> bool:
+        home = item.get("home", "7mfk")
+        if self._is_tcm_layout(home) != self._is_tcm_layout(self.rom):
+            return False
         if self.rom in NON_VVEL_LAYOUTS and "vvel" in chain_id.split("-"):
             return False
         if "layouts" in item and self.rom not in item["layouts"]:

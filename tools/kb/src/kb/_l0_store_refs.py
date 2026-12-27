@@ -8,13 +8,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from kb import repo, sh2
+from kb import ppc, repo, sh2
 from kb._l0_store_ranges import (
     _ADDR_RE,
     REFERENCE_FIELDS_V2,
     ROM_HI,
     L0StoreError,
     Reference,
+    _export_mcu,
     _opcode_tables,
     _parse_addr,
     _RangeIndex,
@@ -336,7 +337,39 @@ def _iter_synthesized_refs(
             yield from emitted
 
 
-def _build_func_ordinals(ranges: RangesMap, image_data: bytes) -> dict[int, dict[int, int]]:
+def _build_ref_ppc(
+    quad: tuple[int, int, int, str],
+    image_data: bytes,
+    *,
+    ordinal: int | None,
+) -> Reference:
+    fa, ia, ra, rt = quad
+    data_len = len(image_data)
+    if ia < 0 or ia + 4 > data_len:
+        raise L0StoreError(f"reference ins_addr {ia:08x} exceeds image size 0x{data_len:x}")
+    word = ppc.word_at(image_data, ia)
+    mn = ppc.mnemonic(word)
+    width = ppc.reference_width(mn) if ra < data_len else 0
+    if width and ra + width <= data_len:
+        value_hex = image_data[ra : ra + width].hex()
+    else:
+        width = 0
+        value_hex = ""
+    return Reference(
+        func_addr=f"{fa:08x}",
+        ins_addr=f"{ia:08x}",
+        ordinal=ordinal,
+        mnemonic=mn,
+        ref_addr=f"{ra:08x}",
+        width=width,
+        value_hex=value_hex,
+        ref_type=rt,
+    )
+
+
+def _build_func_ordinals(
+    ranges: RangesMap, image_data: bytes, *, mcu: str = "SH7058"
+) -> dict[int, dict[int, int]]:
     func_ord: dict[int, dict[int, int]] = {}
     for fa, spans in ranges.items():
         ord_map: dict[int, int] = {}
@@ -346,10 +379,35 @@ def _build_func_ordinals(ranges: RangesMap, image_data: bytes) -> dict[int, dict
             pc = start
             while pc < end:
                 ord_map[pc] = ordinal
-                pc += _step_at(image_data, pc, end)
+                pc += _step_at(image_data, pc, end, mcu=mcu)
                 ordinal += 1
         func_ord[fa] = ord_map
     return func_ord
+
+
+def _expand_references_ppc(
+    compacted_rows: Iterable[object],
+    ranges: RangesMap,
+    image_data: bytes,
+    *,
+    need_ordinal: bool,
+) -> tuple[Reference, ...]:
+    func_ord = _build_func_ordinals(ranges, image_data, mcu="MPC555") if need_ordinal else {}
+    rebuilt_ppc: set[Reference] = set()
+    for row in compacted_rows:
+        fa, ia, ra, rt = _extract_raw_ref_quad(row)
+        if not rt or rt[0] == "-":
+            raise L0StoreError(f"invalid MPC555 ref_type {rt!r} at {fa:08x}:{ia:08x}")
+        ordinal: int | None = None
+        if need_ordinal:
+            ord_map = func_ord.get(fa)
+            if ord_map is None or ia not in ord_map:
+                raise L0StoreError(
+                    f"reference ins_addr {ia:08x} is outside body of function {fa:08x}"
+                )
+            ordinal = ord_map[ia]
+        rebuilt_ppc.add(_build_ref_ppc((fa, ia, ra, rt), image_data, ordinal=ordinal))
+    return tuple(sorted(rebuilt_ppc, key=_reference_sort_key))
 
 
 def expand_references_4col(  # noqa: PLR0913
@@ -360,9 +418,13 @@ def expand_references_4col(  # noqa: PLR0913
     need_ordinal: bool = True,
     include_pool_reads: bool = True,
     include_flow_refs: bool = True,
+    mcu: str = "SH7058",
 ) -> tuple[Reference, ...]:
     """Expand 4-column compacted references back into sorted 8-column `Reference` rows."""
     _validate_ranges_bounds(ranges, len(image_data))
+    if mcu == "MPC555":
+        return _expand_references_ppc(compacted_rows, ranges, image_data, need_ordinal=need_ordinal)
+
     opcodes = _load_opcodes()
     range_index = _RangeIndex(ranges)
     func_ord = _build_func_ordinals(ranges, image_data) if need_ordinal else {}
@@ -475,6 +537,25 @@ def _stream_explicit_v2_rows(
         raise L0StoreError(f"{ref_path}: error reading v2 references") from error
 
 
+def _iter_references_ppc(
+    reader: Iterator[list[str]],
+    ref_path: Path,
+    rng: RangesMap,
+    img: bytes,
+    *,
+    need_ordinal: bool,
+) -> Iterator[Reference]:
+    if need_ordinal:
+        raw_v2 = _read_raw_v2_rows(reader, ref_path)
+        yield from _expand_references_ppc(raw_v2, rng, img, need_ordinal=True)
+        return
+    for row_num, raw in enumerate(reader, 2):
+        fa, ia, ra, rt = _parse_stream_row(raw, ref_path, row_num)
+        if rt[0] == "-":
+            raise L0StoreError(f"{ref_path}:{row_num}: invalid MPC555 tombstone {rt!r}")
+        yield _build_ref_ppc((fa, ia, ra, rt), img, ordinal=None)
+
+
 def iter_references_from_dir(  # noqa: PLR0913
     export_dir: str | Path,
     *,
@@ -509,7 +590,22 @@ def iter_references_from_dir(  # noqa: PLR0913
 
         img = data if data is not None else resolve_image_bytes(export_dir, root)
         rng = ranges if ranges is not None else read_ranges(export_dir)
+        mcu = _export_mcu(export_dir, root)
         _validate_ranges_bounds(rng, len(img), str(export_dir))
+
+        if mcu == "MPC555":
+            if sorted_output:
+                raw_v2 = _read_raw_v2_rows(reader, ref_path)
+                yield from _expand_references_ppc(raw_v2, rng, img, need_ordinal=need_ordinal)
+            else:
+                yield from _iter_references_ppc(
+                    reader,
+                    ref_path,
+                    rng,
+                    img,
+                    need_ordinal=need_ordinal,
+                )
+            return
 
         if sorted_output or need_ordinal:
             raw_v2 = _read_raw_v2_rows(reader, ref_path)
@@ -608,12 +704,14 @@ def _check_compact_synth(
     return None
 
 
-def _check_compact_row(
+def _check_compact_row(  # noqa: PLR0913
     raw: list[str],
     context: str,
     seen: set[tuple[int, int, int, str]],
     range_index: _RangeIndex,
     image_data: bytes,
+    *,
+    mcu: str = "SH7058",
 ) -> str | None:
     if len(raw) != 4:
         return f"{context}: expected 4 columns, got {len(raw)}"
@@ -630,12 +728,16 @@ def _check_compact_row(
     if key in seen:
         return f"{context}: duplicate reference row {fa_s}:{ia_s} -> {ra_s} ({rt})"
     seen.add(key)
-    data_len = len(image_data)
-    if ia + 2 > data_len:
-        return f"{context}: ins_addr {ia_s} exceeds image size 0x{data_len:x}"
-    if not range_index.contains_func_insn(fa, ia, image_data):
+    min_width = 4 if mcu == "MPC555" else 2
+    if ia + min_width > len(image_data):
+        return f"{context}: ins_addr {ia_s} exceeds image size 0x{len(image_data):x}"
+    if not range_index.contains_func_insn(fa, ia, image_data, mcu=mcu):
         return f"{context}: ins_addr {ia_s} is outside body of function {fa_s}"
-    return _check_compact_synth((fa_s, ia_s, ra_s, rt), ia, ra, image_data, context)
+    return (
+        (f"{context}: unexpected tombstone {rt!r} in MPC555 references" if rt[0] == "-" else None)
+        if mcu == "MPC555"
+        else _check_compact_synth((fa_s, ia_s, ra_s, rt), ia, ra, image_data, context)
+    )
 
 
 def check_compact_references(
@@ -644,6 +746,7 @@ def check_compact_references(
     image_data: bytes,
     *,
     limit: int = 10,
+    mcu: str | None = None,
 ) -> list[str]:
     """Validate that 4-column `function_references.csv` is compact v2.
 
@@ -656,6 +759,7 @@ def check_compact_references(
       at an instruction inside `ranges[func_addr]`.
     """
     export_dir = Path(export_dir)
+    resolved_mcu = mcu if mcu is not None else _export_mcu(export_dir)
     ref_path = export_dir / "function_references.csv"
     _validate_ranges_bounds(ranges, len(image_data), str(export_dir))
     range_index = _RangeIndex(ranges)
@@ -671,7 +775,12 @@ def check_compact_references(
                 return [f"{ref_path}: header {header!r}; expected {list(REFERENCE_FIELDS_V2)}"]
             for row_num, raw in enumerate(reader, 2):
                 err = _check_compact_row(
-                    raw, f"{ref_path}:{row_num}", seen, range_index, image_data
+                    raw,
+                    f"{ref_path}:{row_num}",
+                    seen,
+                    range_index,
+                    image_data,
+                    mcu=resolved_mcu,
                 )
                 if err is not None:
                     if len(errors) < limit:

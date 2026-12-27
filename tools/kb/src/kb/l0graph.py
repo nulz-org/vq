@@ -17,7 +17,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
-from kb import bitmasks, derive, fingerprint, l0, l0_store, lock, repo, sites
+from kb import bitmasks, derive, fingerprint, l0, l0_store, lock, ppc, repo, sites
 from kb import compile as kb_compile
 from kb.values import properties
 
@@ -73,7 +73,9 @@ def space_of(spaces: Spaces, address: int) -> str | None:
 
 def width_of(mnemonic: str) -> int | None:
     match = SUFFIX.search(mnemonic)
-    return WIDTH[match.group(1)] if match else None
+    if match:
+        return WIDTH[match.group(1)]
+    return ppc.reference_width(mnemonic) or None
 
 
 def graph_functions(rows: Sequence[Mapping[str, object]]) -> list[dict[str, object]]:

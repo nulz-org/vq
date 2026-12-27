@@ -19,7 +19,7 @@ SH705828N_HR_TARGETS = native_targets.expand_layouts(native_targets.SH705828N_LA
 VQ37_TARGETS = native_targets.fuel_cut_targets()
 TARGETS = tuple(
     rom
-    for layout, members in native_targets.layout_members().items()
+    for layout, members in native_targets.layout_members(module="ecm").items()
     if layout != "7mfk"
     for rom in members
 )

@@ -552,11 +552,13 @@ def build_json_tables(  # noqa: PLR0913
 def check_all_roms() -> tuple[int, int, int, int]:
     """Validate stock calibration registry, mirrors, bounds, and VMAX safety on all active ROMs."""
     reg = load_registry()
-    rom_to_layout = build_rom_defs_sharding.load_rom_layout_map()
+    rom_to_layout = build_rom_defs_sharding.load_rom_layout_map(module="ecm")
     active_roms = sorted(
         str(row["rom"])
         for row in romkit.registry()
-        if bool(row.get("rom")) and ((row.get("stage") or "").strip() or "active") != "parked"
+        if bool(row.get("rom"))
+        and str(row["rom"]) in rom_to_layout
+        and ((row.get("stage") or "").strip() or "active") != "parked"
     )
     active_layouts = {rom_to_layout[rom] for rom in active_roms}
     if set(reg.by_layout) != active_layouts:

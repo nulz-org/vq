@@ -165,9 +165,15 @@ def sessions(
     stage: str | Path,
     prepared: Plan | None = None,
     root: Path = repo.ROOT,
+    *,
+    mcu: str | None = None,
 ) -> list[list[str]]:
     """Headless script arguments of every independently prepared session."""
     stage_str = str(stage)
+    xrefs_script = "ExportMpc555Xrefs.java" if mcu == "MPC555" else "ExportXrefs.java"
+    sig_script = (
+        "ExportMpc555Signatures.java" if mcu == "MPC555" else "ExportFunctionSignatures.java"
+    )
     runs = [
         [
             "-postScript",
@@ -177,10 +183,10 @@ def sessions(
             "ExportGraph.java",
             stage_str,
             "-postScript",
-            "ExportXrefs.java",
+            xrefs_script,
             stage_str,
             "-postScript",
-            "ExportFunctionSignatures.java",
+            sig_script,
             stage_str,
         ]
     ]
@@ -274,7 +280,9 @@ def stage_jobs(
     prepared = preparation.plan(layout.id, root, plan.source, layout=layout)
     return [
         (program, arguments, stage_dir / f"session-{number}.log")
-        for number, arguments in enumerate(sessions(plan, stage_dir, prepared, root), 1)
+        for number, arguments in enumerate(
+            sessions(plan, stage_dir, prepared, root, mcu=layout.mcu), 1
+        )
     ]
 
 
@@ -327,23 +335,30 @@ def build(
     raw_ref_text, _ = normalize(
         "function_references.csv", ref_source.read_text(encoding="utf-8"), str(ref_source)
     )
-    raw_rows = [tuple(row) for row in list(csv.reader(io.StringIO(raw_ref_text)))[1:]]
-    compacted = l0_store.compact_references(raw_rows, ranges, image_data)
-    expanded = l0_store.expand_references_4col(
-        compacted,
-        ranges,
-        image_data,
-        need_ordinal=True,
-        include_pool_reads=True,
-        include_flow_refs=True,
-    )
-    rebuilt_quads = {(r.func_addr, r.ins_addr, r.ref_addr, r.ref_type) for r in expanded}
-    raw_quads = set(raw_rows)
-    if rebuilt_quads != raw_quads:
-        raise KbError(
-            f"{ref_source}: compacted function_references.csv failed round-trip verification "
-            f"(missing={len(raw_quads - rebuilt_quads)}, extra={len(rebuilt_quads - raw_quads)})"
+    raw_rows: list[tuple[str, str, str, str]] = [
+        (row[0], row[1], row[2], row[3]) for row in list(csv.reader(io.StringIO(raw_ref_text)))[1:]
+    ]
+    if layout.mcu == "MPC555":
+        compacted = sorted(set(raw_rows))
+    else:
+        compacted = l0_store.compact_references(raw_rows, ranges, image_data)
+        expanded = l0_store.expand_references_4col(
+            compacted,
+            ranges,
+            image_data,
+            need_ordinal=True,
+            include_pool_reads=True,
+            include_flow_refs=True,
         )
+        rebuilt_quads = {(r.func_addr, r.ins_addr, r.ref_addr, r.ref_type) for r in expanded}
+        raw_quads = set(raw_rows)
+        if rebuilt_quads != raw_quads:
+            missing = len(raw_quads - rebuilt_quads)
+            extra = len(rebuilt_quads - raw_quads)
+            raise KbError(
+                f"{ref_source}: compacted function_references.csv failed round-trip verification "
+                f"(missing={missing}, extra={extra})"
+            )
     ref_text, ref_rows = normalize(
         "function_references.csv",
         l0_store.render_references_v2_csv(compacted),
@@ -365,7 +380,7 @@ def build(
             "fused": list(plan.fused),
             "copy_helpers": list(plan.copy_helpers),
         },
-        "scripts": scripts(root),
+        "scripts": scripts(root, layout.mcu),
         "files": files,
     }
     if prepared is not None:

@@ -1011,6 +1011,7 @@ def test_non_vvel_layouts_cover_all_non_vq37_registered_layouts():
     expected_non_vvel = {
         layout_id
         for row in homology.values()
+        if row.get("module", "ecm") == "ecm"
         for layout_id, image in row["layouts"].items()
         if "VQ37" not in identities[image].get("submodel", "")
     }

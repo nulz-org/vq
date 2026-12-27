@@ -368,6 +368,7 @@ def _image_reference(
         return True
     if (
         own_pool
+        and getattr(repo.layout(layout, ctx.model.root), "mcu", "SH7058") != "MPC555"
         and site in sites.owners(layout, ctx.model.root)
         and site >= 0
         and site + 2 <= len(data)

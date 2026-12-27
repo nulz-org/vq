@@ -86,7 +86,7 @@ def census(config: Mapping[str, object]) -> dict[str, list[str]]:
     for layout, settings in sorted(census_cfg.items()):
         if isinstance(layout, str) and isinstance(settings, dict):
             interp_path = settings.get("interp")
-            if isinstance(interp_path, str):
+            if isinstance(interp_path, str) and interp_path:
                 found[interp_path].append(layout)
     return dict(found)
 

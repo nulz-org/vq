@@ -25,10 +25,18 @@ def _load_registered_roms():
         for rom in family.get("members", ())
         if rom in active
     }
-    return tuple(active), sh7059
+    mpc555 = {
+        rom
+        for family in homology["family"].values()
+        if family.get("mcu") == "MPC555"
+        for rom in family.get("members", ())
+        if rom in active
+    }
+    ecm = tuple(rom for rom in active if rom not in mpc555)
+    return tuple(active), sh7059, mpc555, ecm
 
 
-REGISTERED_ROMS, SH7059_ROMS = _load_registered_roms()
+REGISTERED_ROMS, SH7059_ROMS, MPC555_ROMS, ECM_ROMS = _load_registered_roms()
 
 
 def test_dimension_contract():
@@ -431,7 +439,10 @@ def test_all_models_build_with_exact_registered_identities(atlas):
 
     assert tuple(by_id) == REGISTERED_ROMS
     assert all(by_id[rom]["size"] == 0x180000 for rom in SH7059_ROMS)
-    assert all(by_id[rom]["size"] == 0x100000 for rom in set(REGISTERED_ROMS) - SH7059_ROMS)
+    assert all(by_id[rom]["size"] == 0x70000 for rom in MPC555_ROMS)
+    assert all(
+        by_id[rom]["size"] == 0x100000 for rom in set(REGISTERED_ROMS) - SH7059_ROMS - MPC555_ROMS
+    )
     assert by_id["JK78C"]["warnings"]
     assert by_id["JK78C"]["structuralFunctions"] > by_id["JK78C"]["reviewedFunctions"] > 0
 
@@ -594,7 +605,7 @@ def test_1me3b_model_carries_definition_structure_and_checksum_layers(rom_models
 
 @pytest.mark.slow
 @pytest.mark.graph
-@pytest.mark.parametrize("rom_id", REGISTERED_ROMS)
+@pytest.mark.parametrize("rom_id", ECM_ROMS)
 def test_every_registered_rom_carries_its_dtc_registry(rom_id, rom_models):
     """The DTC layer precedes analysis, so no target leaves it undeclared."""
     manifest = model._load_manifest(model.resolve_manifest(rom_id))

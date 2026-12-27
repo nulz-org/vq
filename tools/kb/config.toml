@@ -7,6 +7,17 @@ scripts = [
     "ResolveAccessors.java",
 ]
 
+[l0.scripts_by_mcu]
+MPC555 = [
+    "ExportGraph.java",
+    "ExportMpc555Signatures.java",
+    "ExportMpc555Xrefs.java",
+    "ProgramSha256.java",
+]
+
+[l0.census.jk04c]
+interp = ""
+
 [l0.census.1ba0a]
 interp = "defs/registries/1BA0A.interp.csv"
 copy_helpers = ["00022530"]
@@ -174,6 +185,11 @@ rom = ["00000000", "00180000"]
 ram = ["fffe8000", "ffffc000"]
 io = ["ffffc000", "100000000"]
 
+[mcu.MPC555]
+rom = ["00000000", "00070000"]
+ram = ["003f9800", "00400000"]
+io = ["002fc000", "00381000"]
+
 # Legacy evidence tokens `spec:<id>` whose id starts with one of these
 # prefixes cite a vehicle or MCU manual of the source packs.
 [tokens]
@@ -188,8 +204,8 @@ mcu = ["sh7058-hw-", "sh7058-hardware-manual", "SH7058S-HW-"]
 vectors = "SH7058S-HW-7.2.6"
 
 [vocab]
-quantity = ["angle", "count", "load", "percent", "pressure", "raw", "rpm", "speed",
-            "temp", "time", "voltage"]
+quantity = ["angle", "count", "current", "load", "percent", "pressure", "ratio", "raw", "rpm",
+            "speed", "temp", "time", "torque", "voltage"]
 # Engineering units that the scale of a telemetry field may state after its
 # arithmetic in `raw`.
 unit = ["AFR", "cm2", "deg", "degBTDC", "degC", "degCA", "g/s", "ms", "Nm", "percent", "ratio", "V"]

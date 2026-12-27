@@ -65,6 +65,7 @@ required meanings without a symbol there, each by the state of its status.
 | `ey00e` | 1A45A, 1A46A, 1A46B, 1EH0D, 1EH1D, 1JT0E, 1JT1E, 1JT2E, 1JT3E, 1JT4E, 1JT5E, 1JT6E, 1TH0D, 1TH1D, 1VZ4E, EY00E, EY01E, EY02E, EY03E, EY04E, EY05E, EY06E, JJ78A, JJ78B, JJ79A, JJ79B | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `jk00c` | JK00C | supported; ROM `0xDE808..0xE2700`, RAM `0xFFFF6000..0xFFFF6300` | supported; 13 switched families | planned | planned; mailbox 26; every field available | no target | no target | supported; 2 meanings without a symbol (2 absent) |
 | `jk00d` | JK00D | supported; ROM `0xDE808..0xE2700`, RAM `0xFFFF6000..0xFFFF6300` | supported; 13 switched families | planned | planned; mailbox 26; every field available | no target | no target | supported; 2 meanings without a symbol (2 absent) |
+| `jk04c` | JK04C | no target | no target | no target | no target | no target | no target | no target |
 | `jk71b` | JK71B | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `jk75c` | JK75C | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `jk78c` | JK78C | supported; ROM `0x1CB08..0x20000`, RAM `0xFFFF0C00..0xFFFF0F00` | supported; 14 switched families, 4 unsupported | planned | planned; mailbox 26; 3 fields unavailable (3 absent) | no target | no target | supported; 13 meanings without a symbol (13 absent) |

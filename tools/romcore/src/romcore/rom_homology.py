@@ -408,13 +408,15 @@ def _validate_family_metadata(
         "layouts",
         "evidence",
     }
-    optional = {"calibration_region", "exact_ranges", "l0", "homology_anchor"}
+    optional = {"calibration_region", "exact_ranges", "l0", "homology_anchor", "module"}
     unknown = set(row) - required - optional
     missing = required - set(row)
     if missing or unknown:
         raise HomologyError(
             f"{context}: fields differ; missing={sorted(missing)}; extra={sorted(unknown)}"
         )
+    if "module" in row and row["module"] not in ("ecm", "tcm"):
+        raise HomologyError(f"{context}: module must be 'ecm' or 'tcm'")
     if "l0" in row and type(row["l0"]) is not bool:
         raise HomologyError(f"{context}: l0 must be a boolean")
     if "homology_anchor" in row and type(row["homology_anchor"]) is not bool:
@@ -571,10 +573,22 @@ def validate_software_ids(
         if not isinstance(declared, list) or not declared or not isinstance(members, list):
             raise HomologyError(f"{context}: software_ids must name at least one identifier")
         declared_ids = [str(value) for value in declared]
-        carried = {
-            str(member): {block for block in read_identity(images[str(member)].data)[1] if block}
-            for member in members
-        }
+        if row.get("mcu") == "MPC555":
+            carried = {
+                str(member): {
+                    value
+                    for value in declared_ids
+                    if value.encode("ascii") in images[str(member)].data
+                }
+                for member in members
+            }
+        else:
+            carried = {
+                str(member): {
+                    block for block in read_identity(images[str(member)].data)[1] if block
+                }
+                for member in members
+            }
         unseen = sorted(
             value for value in declared_ids if not any(value in found for found in carried.values())
         )

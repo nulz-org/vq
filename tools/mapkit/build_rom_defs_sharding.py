@@ -87,7 +87,11 @@ def _deduplicate_exact_code_siblings(
     return deduped
 
 
-def load_rom_layout_map(homology_path: Path | None = None) -> dict[str, str]:
+def load_rom_layout_map(
+    homology_path: Path | None = None,
+    *,
+    module: str | None = None,
+) -> dict[str, str]:
     """Map each ROM xmlid to its layout id from ``rom-images/homology.toml``."""
     path = ROOT / "rom-images" / "homology.toml" if homology_path is None else Path(homology_path)
     if not path.is_file():
@@ -95,6 +99,8 @@ def load_rom_layout_map(homology_path: Path | None = None) -> dict[str, str]:
     doc = tomllib.loads(path.read_text(encoding="utf-8"))
     mapping: dict[str, str] = {}
     for family in (doc.get("family") or {}).values():
+        if module is not None and str(family.get("module") or "ecm") != module:
+            continue
         layouts = family.get("layouts") or {}
         if not isinstance(layouts, dict) or not layouts:
             continue

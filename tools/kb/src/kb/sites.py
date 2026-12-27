@@ -66,6 +66,7 @@ SOURCES = (
     "derive.py",
     "sh2.py",
     "_sh2_disasm.py",
+    "ppc.py",
     "l0.py",
     "_l0_core.py",
     "_l0_check.py",
@@ -260,6 +261,7 @@ def _bodies_cache_key(layout_id: str, root: Path) -> str:
             "_l0_store_refs.py",
             "sh2.py",
             "_sh2_disasm.py",
+            "ppc.py",
             "repo.py",
         )
     )
@@ -275,7 +277,7 @@ def _sites_cache_key(layout: repo.Layout, root: Path) -> str:
     image = repo.images(root)[layout.image]
     paths = (
         image.path.relative_to(root),
-        Path(plan.interp),
+        *((Path(plan.interp),) if plan.interp else ()),
         base / "function_ranges.csv",
         base / "function_references.csv",
         *(base / l0.Census.file(kernel) for kernel in plan.kernels),
@@ -366,6 +368,26 @@ _Bundle: TypeAlias = tuple[
 ]
 
 
+def _collect_literal_pairs(
+    pairs: tuple[derive.Pair, ...],
+    refs: tuple[dict[int, set[int]], dict[int, set[int]]],
+    pools: tuple[dict[int, int], dict[int, int]],
+    *,
+    is_ppc: bool,
+) -> None:
+    refs_all, refs_eff = refs
+    pools_all, pools_eff = pools
+    for pair in pairs:
+        if is_ppc:
+            refs_all[pair.ins].add(pair.address)
+            refs_eff[pair.ins].add(pair.address)
+        else:
+            refs_all[pair.ins].update((pair.address, pair.literal, pair.pool))
+            pools_all[pair.pool] = pair.literal
+            refs_eff[pair.ins].add(pair.address)
+            pools_eff[pair.pool] = pair.literal
+
+
 def _build_bundle(layout_id: str, root: Path) -> _Bundle:
     layout = repo.layout(layout_id, root)
     if not repo.has_l0(layout):
@@ -380,6 +402,7 @@ def _build_bundle(layout_id: str, root: Path) -> _Bundle:
     pools_eff: dict[int, int] = {}
     slots: list[tuple[int, Any]] = []
 
+    is_ppc = getattr(layout, "mcu", "SH7058") == "MPC555"
     for ref in l0_store.iter_references(
         layout_id,
         root,
@@ -390,16 +413,18 @@ def _build_bundle(layout_id: str, root: Path) -> _Bundle:
     ):
         site = int(ref.ins_addr, 16)
         _add_l0_ref(refs_all, pools_all, site, ref)
-        if forwards_in_slot(data, site, owned):
+        if not is_ppc and forwards_in_slot(data, site, owned):
             slots.append((site, ref))
         else:
             _add_l0_ref(refs_eff, pools_eff, site, ref)
-    for pair in derive.literal_pairs(layout_id, root):
-        refs_all[pair.ins].update((pair.address, pair.literal, pair.pool))
-        pools_all[pair.pool] = pair.literal
-        refs_eff[pair.ins].add(pair.address)
-        pools_eff[pair.pool] = pair.literal
-    _collect_pool_loads(data, found_bodies, refs_all, refs_eff, pools_all, pools_eff)
+    _collect_literal_pairs(
+        derive.literal_pairs(layout_id, root),
+        (refs_all, refs_eff),
+        (pools_all, pools_eff),
+        is_ppc=is_ppc,
+    )
+    if not is_ppc:
+        _collect_pool_loads(data, found_bodies, refs_all, refs_eff, pools_all, pools_eff)
     link_set: set[tuple[int, int]] = set()
     _collect_census_refs(layout_id, root, base, data, owned, refs_all, refs_eff, link_set)
     produced = [

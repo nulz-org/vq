@@ -159,6 +159,7 @@ class _CompletenessSources:
     pack_roms: Mapping[str, Any]
     layout_by_rom: Mapping[str, str]
     exact_family_by_rom: Mapping[str, str]
+    module_by_rom: Mapping[str, str]
 
 
 def _current_root() -> Path:
@@ -340,16 +341,16 @@ def resolve_manifest(value: str | Path) -> Path:
 
 
 def registered_roms(registry: str | Path = DEFAULT_IMAGE_REGISTRY) -> tuple[str, ...]:
-    """Return every active registered flash ROM in deterministic registry order."""
-    roms = tuple(
+    """Return every active registered flash ROM in deterministic sorted ROM order."""
+    roms = [
         str(row.get("rom", "")).strip()
         for row in _read_csv(registry)
         if str(row.get("rom", "")).strip()
         and (str(row.get("stage", "")).strip() or "active") != "parked"
-    )
+    ]
     if len(roms) != len(set(roms)):
         raise ModelError(f"{registry}: duplicate ROM labels")
-    return roms
+    return tuple(sorted(roms))
 
 
 def registered_manifests(registry: str | Path = DEFAULT_IMAGE_REGISTRY) -> tuple[Path, ...]:
@@ -367,19 +368,25 @@ def registered_manifests(registry: str | Path = DEFAULT_IMAGE_REGISTRY) -> tuple
 
 def _index_homology_families(
     families: Mapping[str, Mapping[str, Any]],
-) -> tuple[dict[str, str], dict[str, str]]:
+) -> tuple[dict[str, str], dict[str, str], dict[str, str]]:
     layout_by_rom: dict[str, str] = {}
     exact_family_by_rom: dict[str, str] = {}
+    module_by_rom: dict[str, str] = {}
     for family in families.values():
+        module = str(family.get("module") or "ecm")
         layouts = family.get("layouts")
         if isinstance(layouts, dict):
             for layout_key, layout_roms in layouts.items():
                 members = (layout_roms,) if isinstance(layout_roms, str) else tuple(layout_roms)
                 for member in members:
                     layout_by_rom[str(member)] = str(layout_key)
+                    module_by_rom[str(member)] = module
+        family_members = family.get("members")
+        if isinstance(family_members, (list, tuple)):
+            for member in family_members:
+                module_by_rom[str(member)] = module
         if family.get("same_address_inheritance"):
             canonical = family.get("canonical")
-            family_members = family.get("members")
             if (
                 isinstance(canonical, str)
                 and canonical
@@ -387,7 +394,7 @@ def _index_homology_families(
             ):
                 for member in family_members:
                     exact_family_by_rom[str(member)] = canonical
-    return layout_by_rom, exact_family_by_rom
+    return layout_by_rom, exact_family_by_rom, module_by_rom
 
 
 def _load_completeness_sources() -> _CompletenessSources:
@@ -408,7 +415,7 @@ def _load_completeness_sources() -> _CompletenessSources:
         except (OSError, json.JSONDecodeError, ValueError) as error:
             raise ModelError(f"definition pack cannot be loaded: {pack_path}: {error}") from error
 
-    layout_by_rom, exact_family_by_rom = _index_homology_families(families)
+    layout_by_rom, exact_family_by_rom, module_by_rom = _index_homology_families(families)
     return _CompletenessSources(
         root=root,
         profiles_by_rom=profiles_by_rom,
@@ -417,6 +424,7 @@ def _load_completeness_sources() -> _CompletenessSources:
         pack_roms=pack_roms,
         layout_by_rom=layout_by_rom,
         exact_family_by_rom=exact_family_by_rom,
+        module_by_rom=module_by_rom,
     )
 
 
@@ -483,7 +491,11 @@ def _check_manifest_completeness(
                 "but neither definition_pack nor published_definition is declared"
             )
     dtc_policy = sources.root / "defs" / "diagnostics" / "dtc-group-enable-policy.toml"
-    if dtc_policy.is_file() and "dtc" not in manifest:
+    if (
+        sources.module_by_rom.get(rom, "ecm") == "ecm"
+        and dtc_policy.is_file()
+        and "dtc" not in manifest
+    ):
         errors.append(f"{rel}: dtc-group-enable-policy.toml exists but dtc is not declared")
     if rom in sources.identities and "identity_registry" not in manifest:
         errors.append(
