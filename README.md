@@ -21,7 +21,7 @@ Calibrate factory maps, switch maps in-vehicle, tune live in RAM, log high-rate 
 > the engine, or make the car unsafe to drive. Have all calibration work performed
 > by a qualified tuner. Validate the exact image and ECU on a bench before road use.
 
-**Contents:** [Features](#features) · [ECU and vehicle support](#ecu-and-vehicle-support) · [Engineering platform](#engineering-platform) · [Quick start](#quick-start) · [Build and verify](#build-and-verify) · [Continuous verification](#continuous-verification) · [Release artifacts](#release-artifacts) · [Repository map](#repository-map) · [Contributing](#contributing) · [License](#license)
+**Contents:** [Features](#features) · [ECU and vehicle support](#ecu-and-vehicle-support) · [Engineering platform](#engineering-platform) · [Getting started](#getting-started) · [Repository map](#repository-map) · [Contributing](#contributing) · [License](#license)
 
 ## Features
 
@@ -75,9 +75,67 @@ vehicle test evidence.
 | **ROM builder & calibration transfer** | Deterministic [ROM builder](patches/rom-builder.md) with SH-2E patch composition, calibration extraction/transfer, checksum verification, runtime profiles, and reproducible build manifests |
 | **GNU SH-2E firmware simulator** | Instruction-level [GNU SH-2E simulator](tools/sh_elf_run/README.md) binding exact ROM patch bytes to independently assembled fixtures across branch outcomes, delay slots, and call/return paths |
 
-## Quick start
+## Getting started
 
-### 0. Use a coding agent (recommended)
+Choose the path that matches your goal:
+
+- [**Patching, calibrating, and flashing a vehicle**](#patching-calibrating-and-flashing-a-vehicle) – edit factory maps, log stock data, diagnose faults, flash or clone ECUs, and build custom patched ROMs.
+- [**Developing and reverse-engineering**](#developing-and-reverse-engineering) – investigate firmware, onboard stock ROMs, update definitions or patches, and run the repository verification suite.
+
+### Patching, calibrating, and flashing a vehicle
+
+#### 1. Stock calibration, diagnostics, logging, and flashing (`nulz studio`)
+
+For editing factory maps, stock CAN and diagnostic logging, multi-module
+diagnostics, factory service functions, and ECU/TCM flashing or cloning, you do
+not need to clone this repository:
+
+1. Install [`nulz studio`](https://github.com/nulz-org/studio).
+2. Open **Tools -> Plugins... -> Catalog** and install
+   **Nissan VQ HR / VHR ECU Suite (`nulz.vq`)** (see
+   [plugin installation](tools/nulz_vq_plugin/README.md#installing-in-nulz)).
+   The plugin bundles the ROM definitions, native Hitachi CAN flasher, DTC
+   catalog, service actions, and the clients for Live Tuning and CAN Telemetry
+   v3 (once a patched ROM is flashed).
+3. Connect a [supported CAN/OBD interface](docs/interfaces.md), read and back
+   up your stock ECU ROM (and 4 KiB Serial EEPROM when cloning), and match the
+   exact ECU part number and ROM ID against the
+   [support matrix](rom-images/support-matrix.md#feature-targets).
+
+#### 2. Custom patched ROMs (Map Switching, Launch Control, CAN Telemetry v3, Rotational Idle, Live Tuning)
+
+In-app Custom ROM Builder integration in `nulz studio` is coming soon; until
+then, patched ROMs are built from this repository using the CLI builder.
+
+**Prerequisites:** Git, Make, and [`uv`](https://docs.astral.sh/uv/) (Docker,
+Memgraph, Node.js, and Poppler are not required for ROM builds).
+
+```sh
+git clone https://github.com/nulz-org/vq.git
+cd vq
+uv sync --frozen
+```
+
+Use a registered stock ROM matching your ECU identity (if your stock read is
+not registered yet, see [ROM intake](rom-images/new-rom-intake.md)):
+
+```sh
+# Build a patched ROM from stock (add PROFILE=tmp/profile.toml for custom settings)
+make rom-build INPUT=STOCK.bin OUTPUT=tmp/output.bin
+
+# Upgrade an existing tuned image onto a newer runtime while preserving calibrations
+make rom-build INPUT=tmp/tuned.bin OUTPUT=tmp/upgraded.bin UPGRADE=1
+```
+
+Edit maps and parameters in `nulz studio` (`nulz.vq`) and flash the resulting
+ROM over a [supported CAN/OBD interface](docs/interfaces.md). See the
+[builder guide](patches/rom-builder.md) for runtime profiles, manual
+calibration transfer, ROM supersessions, and pre-flash verification. Keep tuned
+images and profiles outside Git.
+
+### Developing and reverse-engineering
+
+#### 1. Use a coding agent (recommended)
 
 The repository is built around an agent-first workflow. The fastest way to
 investigate a firmware routine, onboard a new stock ROM, trace a calculation
@@ -86,58 +144,37 @@ it at your task. The agent reads [`AGENTS.md`](AGENTS.md), queries the
 structured knowledge base via `uv run kb`, and runs the repository checks and
 generators automatically.
 
-### 1. Prerequisites
+#### 2. Prerequisites
 
-Install Git, Make, [`uv`](https://docs.astral.sh/uv/), and Docker with Compose
-for the analysis workspace. Install Node.js and npm for the atlas and pin-tracer
-checks and Poppler (`pdftotext` and `pdfinfo`) for the diagnostic source checks.
+Install:
 
-### 2. Initialize the workspace
+- Git, Make, and [`uv`](https://docs.astral.sh/uv/) for the locked Python
+  environment
+- Docker with Compose for the local Memgraph knowledge-graph index and the
+  GNU SH-2E firmware simulator gate (`tools/sh_elf_run/`)
+- Node.js and npm for the ROM atlas and pin-tracer checks
+- Poppler (`pdftotext` and `pdfinfo`) for the diagnostic source checks
+
+The [tool index](tools/README.md#local-deployment) lists task-specific
+dependencies, including Ghidra with JDK 21 for new structure exports and the
+PEAK driver for live PCAN-USB capture.
+
+#### 3. Initialize the workspace
 
 ```sh
 make setup
 uv run kb brief
+make hooks-install
 ```
 
 `make setup` installs the locked Python environment and builds the local
-Memgraph index. The
-[tool index](tools/README.md#local-deployment) lists task-specific dependencies,
-including Ghidra with JDK 21 for new structure exports and the PEAK driver for
-live PCAN-USB capture.
-
-## Build and verify
-
-Use a registered stock ROM and the definition for its exact identity.
-[ROM intake](rom-images/new-rom-intake.md) describes how to register a new
-stock read. [Definition generation](tools/mapkit/README.md) and the
+Memgraph index. `make hooks-install` enables the local pre-commit checks.
+[ROM intake](rom-images/new-rom-intake.md),
+[definition generation](tools/mapkit/README.md), and the
 [analysis pipeline](tools/map-analysis-pipeline.md) describe where to record
 reviewed findings and how to regenerate their projections.
 
-```sh
-make rom-verify INPUT=STOCK.bin
-make rom-build INPUT=STOCK.bin OUTPUT=tmp/output.bin
-make rom-extract INPUT=tmp/tuned.bin \
-  CALIBRATION=tmp/tuned-calibration.toml PROFILE=tmp/tuned-profile.toml
-make rom-calibrate INPUT=tmp/output.bin \
-  CALIBRATION=tmp/tuned-calibration.toml OUTPUT=tmp/calibrated.bin
-make preflash INPUT=tmp/calibrated.bin ROM=JK08A
-make flash-kit ROM=JK08A PROFILE=tmp/profile.toml FROM_IMAGE=tmp/prev.bin \
-  OUTPUT_DIR=tmp/jk08a-flash-kit NAME=1JK08A-tune RELEASE=latest
-```
-
-The [builder guide](patches/rom-builder.md) covers runtime profiles, calibration
-transfer, and supported targets. Keep tuned images and profiles outside Git.
-
-Before flashing, run `make preflash` (or build directly with `make flash-kit`).
-It rebuilds the image byte for byte in memory from the matching stock ROM and
-verifies that tracked firmware paths (`patches/`, `defs/telemetry/`,
-`defs/rom-supersessions.toml`, `defs/registries/vq37-native-fuel-cut.toml`,
-`tools/romcore/`, `tools/protocols/`, `tools/rom_supersessions.py`,
-`tools/sh_elf_run/`, `rom-images/`) are clean. Pass `PREFLASH_ARGS=--local-gates` to run the ROM
-patch tests and SH-2E simulator gate locally, or `PREFLASH_ARGS=--image-only`
-for the offline binary check alone (by default, `preflash` checks the latest
-green `Verify` CI run via `gh` when authenticated). Actual flashing uses a
-separate tool and its supported OBD interface.
+#### 4. Check, test, and verify
 
 ```sh
 make check
@@ -152,58 +189,19 @@ make verify
 - `make test` runs the fast offline Python tests (excluding `slow` and `graph`)
   and the pin-tracer tests. `make test-full` adds the slow and Memgraph-backed
   Python tests.
-- `make verify` runs the firmware gate, checks, and full tests.
+- `make verify` runs the GNU SH-2E firmware gate (`make verify-firmware`),
+  `make check`, and `make test-full`.
 
-Run `make help` for targets and options, including definition generation and
-the ROM atlas.
-
-## Continuous verification
-
-The [Verify workflow](.github/workflows/verify.yml) runs on pull requests
-targeting `master`, on pushes to `master`, and on manual dispatch. Pull
-requests always run `Static analysis` (`make static-check`) and `Source checks`
-(`make source-check`), and route `Firmware gate`, `Graph checks and tests`,
-offline test shards (excluding `@pytest.mark.slow`), and `Pin-tracer JS tests`
-based on changed paths. Pushes to `master` and manual dispatch run the complete
-verification contract across all shards, slow tests, firmware gate, and ROM
-atlas publication. Select `full` on manual dispatch to rebuild the graph from
-an empty instance. Run `make hooks-install` to enable the local pre-commit
-checks.
-
-| Check outside the standard CI run | Where to run it |
-| --- | --- |
-| Tests that use local road captures or images | Local `make verify` with the matching inputs |
-| `uv run python -m tools.check_projection_contract --run` | Manual run with all registered sources, including `VQ_OBD2TOOLS_SOURCE` |
-
-## Release artifacts
-
-The [Release artifacts workflow](.github/workflows/release-artifacts.yml)
-publishes the editor definitions archive (`vq-defs-<sha8>.zip`), the external
-`nulz.vq` plugin archive (`nulz-plugin-vq-v<version>.zip`), and
-`SHA256SUMS.txt` for a successful `Verify` run at the current `master` commit.
-Manual dispatch on `master` requires a successful `Verify` run for the same
-commit. The tag uses the commit's UTC timestamp and first eight SHA characters
-in `build-YYYYMMDD-HHMMSS-<sha8>` format. The release notes include the changes
-since the previous build tag and the download checksums.
-
-The definitions ZIP preserves the `defs/` directory and includes its README and
-the sharded `defs/rom-defs/` pack (`index.json`, `<layout>.romdef.json`, and
-`supersessions.romdef.json`).
-`VERSION.txt` records the source commit and `MANIFEST.json` lists the SHA-256
-of each archived payload. Build the same ZIP locally with
-`uv run python -m tools.ci.package_defs --output tmp/defs.zip`.
-
-The `nulz.vq` plugin archive packages VQ HR telemetry, the Hitachi CAN flasher,
-ROM checksums, Live Tuning, workspace presets, and the bundled VQ data pack for
-the standalone [`nulz studio`](https://github.com/nulz-org/studio) workbench.
-Build the same archive and checksum manifest locally with
-`uv run python -m tools.nulz_vq_plugin.build_plugin_zip --output tmp/nulz-plugin`.
+Run `make help` for all targets and options, including definition generation
+(`make defs-generate`), payload lock regeneration
+(`make runtime-targets-generate`), and the ROM atlas (`make romviz`).
 
 ## Repository map
 
 | Path | Contents |
 | --- | --- |
 | [`defs/`](defs/README.md) | Generated sharded editor definitions (`rom-defs/`), reviewed registries, and architecture maps |
+| [`docs/interfaces.md`](docs/interfaces.md) | Supported CAN, ISO-TP, and K-Line hardware adapters for Hitachi ECUs and 5AT TCMs |
 | [`patches/`](patches/rom-builder.md) | SH-2E patch specifications, Map Switching, Launch Control, Live Tuning, Rotational Idle, CAN telemetry, ROM builder, and hardware test records |
 | [`rom-images/`](rom-images/README.md) | Stock ROM catalog (`roms.csv`), provenance records, support matrix, intake guide, and homology data |
 | [`refs/`](refs/README.md) | Reference manuals, diagnostic cross-checks, and extraction provenance |
