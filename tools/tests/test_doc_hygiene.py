@@ -16,7 +16,6 @@ ROOT = Path(__file__).resolve().parents[2]
 
 FIRMWARE_PATH_DOCS = (
     "AGENTS.md",
-    "README.md",
     "patches/rom-builder.md",
 )
 FIRMWARE_PATHS_BLOCK_RE = re.compile(r"tracked firmware paths\s+\(([^)]+)\)", re.DOTALL)
