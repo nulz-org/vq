@@ -41,9 +41,11 @@ uv run python -m tools.romviz.build --check
 
 `all` cannot be combined with explicit ROM labels. Full builds and `--check`
 run `model.validate_manifest_completeness()`, which fails if any registered
-flash ROM lacks a manifest or omits a tracked `defs/rom-defs/` entry, DTC
-registry, identity entry, checksum layout, homology layout, or runtime address
-profile (including `composed` status parity with `patches/runtime_targets.py`).
+flash ROM lacks a manifest or, for `module = "ecm"` layouts, omits a tracked
+`defs/rom-defs/` entry, DTC registry, identity entry, checksum layout, homology
+layout, or runtime address profile (including `composed` status parity with
+`patches/runtime_targets.py`). Layouts with `module = "tcm"` (such as `JK04C`)
+validate against their `l0/<layout>/` export and native `kb` bindings.
 
 The interface supports system/light/dark themes, mouse-wheel and trackpad-pinch
 zoom, pointer dragging, trackpad horizontal panning, whole-ROM navigation,
@@ -185,17 +187,22 @@ remains absent and produces a visible warning in the atlas.
 
 See `../../rom-images/support-matrix.md#feature-targets` for the complete
 generated per-layout coverage table across all registered families and ROMs.
-Every registered ROM manifest uses `definition_pack` (`defs/rom-defs/`) and
-native `kb` annotations:
+Every registered ECM ROM manifest uses `definition_pack` (`defs/rom-defs/`) and
+native `kb` annotations, while registered TCM manifests use `l0/` and native
+`kb` annotations:
 
-- **Runtime-composed families** (`7mfk`, `jk00c`, `jk00d`, `jk78c`, `1nd`
+- **Runtime-composed ECM families** (`7mfk`, `jk00c`, `jk00d`, `jk78c`, `1nd`
   including `JU66B`, `1me3b` including Live Tuning, and `1ek7a`): L0 structure,
   `kb` function/table/axis/diagnostic bindings, `defs/rom-defs/` addresses,
   DTC registry, composed runtime profiles, checksum layouts, and architecture
   blocks/chains.
-- **Definition-only families** (all remaining registered SH7058 and SH7059
+- **Definition-only ECM families** (all remaining registered SH7058 and SH7059
   layouts): L0 structure, `kb` bindings, `defs/rom-defs/` addresses, DTC
   registry, checksum layouts, and stock-image metrics.
+- **TCM families (`module = "tcm"`)** (`jk04c` / `31000-JK04C`): MPC555 L0
+  structure, native `kb` function/table/axis/RAM/register/DTC/DID bindings,
+  and `tcm_*` architecture blocks, endpoints, and chains, without SH705x
+  `defs/rom-defs/` or ECM DTC projections.
 
 A manifest without `reviewed_functions` and `map_ledger` takes its annotations
 from the `kb` symbols of its layout that apply to the image. A bound function
@@ -214,17 +221,18 @@ them it is one byte with an unknown extent. Related addresses come from the
 geometry differs from the extent of the published definition object of its
 kind, or from the dimension or element width of the census entry of the image
 at that address. A `kb` table of R rows can instead group R adjacent census
-curves of its columns that share one census axis set. Every registered ROM,
+curves of its columns that share one census axis set. Every registered ECM ROM,
 including the exact JK08A family, uses `definition_pack` and native `kb`
 annotations.
 
-Every registered image declares its DTC registry, so the diagnostics layer is
+Every registered ECM image declares its DTC registry, so the diagnostics layer is
 populated independently of how much structure a target carries. When a manifest
 declares no `diagnostic_bindings` CSV, `diagnostic-binding` objects are loaded
 from the native `kb` graph (`:Kb:DiagnosticBinding`).
 
 The JSON definition pack (`defs/rom-defs/`) that the editor loads is the
-published definition of a ROM. `definition_pack` names it for every manifest.
+published definition of an ECM ROM. `definition_pack` names it for every ECM
+manifest.
 The architecture view frames and tags every table that the published definition
 names, lists the published tables of the view by editor category on the system
 map, and lists the editable tables of a calculation chain in step order. A node

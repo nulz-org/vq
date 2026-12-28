@@ -2,8 +2,8 @@
 
 Stock 448 KiB (`0x70000`) internal flash image dumped via K-Line `SID 0x23`
 (`ReadMemoryByAddress`, unauthenticated) from an owned JDM Nissan Skyline V36
-250GT FOUR (`NV36`, VQ25HR, ATTESA E-TS AWD, 5AT `RE5R05A`, `3.916:1` final
-drive) Bosch GS19 Motorola/Freescale `MPC555` TCM.
+250GT FOUR (`NV36`, VQ25HR, ATTESA E-TS AWD, 5AT `RE5R05A`, `3.9167:1` (`47/12`)
+final drive) Bosch GS19 Motorola/Freescale `MPC555` TCM.
 
 ## Identity
 
@@ -19,6 +19,7 @@ drive) Bosch GS19 Motorola/Freescale `MPC555` TCM.
 
 ## Specifications
 
+- [RE5R05A 5AT TCM Analysis Overview](../../defs/analysis/tcm/README.md)
 - [Architecture, RTOS, Hardware I/O, and 16-Block Map](../../defs/analysis/tcm/JK04C.architecture.md)
 - [Calibrations, Physical Units, and Tuning Levers](../../defs/analysis/tcm/JK04C.calibrations.md)
 - [TouCAN A/B and K-Line KWP2000 Protocols](../../defs/analysis/tcm/JK04C.protocols.md)

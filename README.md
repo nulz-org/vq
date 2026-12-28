@@ -38,7 +38,7 @@ Platform capabilities for Nissan and Infiniti VQ25HR, VQ35HR, and VQ37VHR Hitach
 | [**ECU Flashing, Cloning & Immobilizer**](tools/hitachi_flasher/README.md) | ✅ | Read, write, and recover full ECU ROMs and 4 KiB Serial EEPROM over CAN for ECU cloning, plus toggle the factory [Developer Immobilizer](patches/immo-off-developer-flag.md) flag. |
 | [**nulz studio integration**](tools/nulz_vq_plugin/README.md) | ✅ | Edit maps, tune live, log telemetry, diagnose faults across vehicle modules, and flash the ECU in one app via [`nulz studio`](https://github.com/nulz-org/studio). |
 | [**Service Functions (Work Support & Active Tests)**](defs/analysis/diagnostics/service-procedures-34-layouts.md) | ✅ | Factory CAN `0x3B` Work Support (idle air volume learn, self-learn reset, VIN write), `0x30` Active Tests (power balance, cooling fan, CVTC), and `0x31`/`0x32` Routine Control protocol layer and 34-layout specification. |
-| [**5AT TCM Read**](tools/nulz_vq_plugin/README.md) | 🛠️ | Read RE5R05A Bosch MPC555 5AT transmission control module flash and diagnostics over K-Line. |
+| [**TCM Support**](defs/analysis/tcm/README.md) | 🛠️ | Read, flash, calibrate, and diagnose Nissan 5AT (RE5R05A) transmission control modules over K-Line. |
 | **ECU Logic Builder** | ⏳ | Build custom ECU functions by connecting available signals, conditions, maps, and actions. |
 | **Custom ROM Builder** | ⏳ | Choose firmware features and build a custom ROM directly in `nulz studio`. |
 | **Configurable ECU I/O** | ⏳ | Assign spare ECU pins or repurpose existing inputs and outputs for external sensors and actuators. |
@@ -54,12 +54,13 @@ Match the exact ECU part number and ROM identity. Vehicle applications describe
 the registered images. See [ROM provenance](rom-images/README.md#provenance-and-confidence)
 for the evidence behind each application.
 
-| Engine family | MCU & flash | Vehicles covered | Software support |
+| Module / family | MCU & flash | Vehicles covered | Software support |
 | --- | --- | --- | --- |
 | **VQ25HR** | SH7058 (1 MiB) | Nissan Skyline V36 250GT; Infiniti G25 (V36), EX25 (J50), M25 (Y51) | ✅ (`7mfk`: full 5-layer runtime; facelift `1nh0c`/`1nh0d`/`1nf2d`/`1mb6a`/`jl20a`: editor definitions only) |
 | **VQ35HR** | SH7058 (1 MiB) | Nissan Skyline V36 / PV36 350GT; Infiniti G35 / G35x (V36), EX35 (J50), FX35 (S51) | ✅ (`8mfk`: Map Switching + editor defs; other SH7058 HR layouts: editor definitions only) |
 | **VQ37VHR** (early) | SH7058 (1 MiB) | Infiniti G37 Coupe (CV36, 2008-2009) | ✅ (`jk78c`: Map Switching + editor defs; `jk71b`/`jk75c`: editor definitions only) |
 | **VQ37VHR** (late) | SH7059 (1.5 MiB) | Nissan 370Z (Z34 / NISMO), Skyline Coupe CKV36, Fuga KY51; Infiniti G37 / Q40 / Q60 (V36 / CV36 / HV36 / IPL), EX37 (J50), FX37 / QX70 (S51), M37 / M37x (Y51) | ✅ (`1me3b`: Map Switching + Live Tuning; `1nd`/`1ek7a`: Map Switching; other 14 SH7059 layouts: editor definitions only) |
+| **RE5R05A 5AT TCM** | Bosch GS19 MPC555 (448 KiB) | Nissan Skyline V36 250GT FOUR (`NV36`, VQ25HR AWD, `31000-JK04C`) | 🛠️ (`jk04c`: K-Line flash read, full KB, ROM atlas, and [TCM specifications](defs/analysis/tcm/README.md); K-Line diagnostics, editor definitions, and flashing in development) |
 
 The full list of registered layouts, ROM IDs, and per-feature target statuses is
 generated from `kb/` in the [full support matrix](rom-images/support-matrix.md#feature-targets).
@@ -200,7 +201,7 @@ Run `make help` for all targets and options, including definition generation
 
 | Path | Contents |
 | --- | --- |
-| [`defs/`](defs/README.md) | Generated sharded editor definitions (`rom-defs/`), reviewed registries, and architecture maps |
+| [`defs/`](defs/README.md) | Generated sharded editor definitions (`rom-defs/`), reviewed registries, and ECM/TCM subsystem specifications ([`analysis/tcm/`](defs/analysis/tcm/README.md)) |
 | [`docs/interfaces.md`](docs/interfaces.md) | Supported CAN, ISO-TP, and K-Line hardware adapters for Hitachi ECUs and 5AT TCMs |
 | [`patches/`](patches/rom-builder.md) | SH-2E patch specifications, Map Switching, Launch Control, Live Tuning, Rotational Idle, CAN telemetry, ROM builder, and hardware test records |
 | [`rom-images/`](rom-images/README.md) | Stock ROM catalog (`roms.csv`), provenance records, support matrix, intake guide, and homology data |

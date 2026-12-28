@@ -31,13 +31,23 @@ runtime; the selected Ghidra JDK is exported as `JAVA_HOME` to its child process
 
 ## Import
 
-Import an exact ROM as a raw, big-endian SH-2E program using Ghidra's SH-2A FPU
-language:
+Import an exact Hitachi SH7058/SH7059 ECM ROM as a raw, big-endian SH-2E
+program using Ghidra's SH-2A FPU language:
 
 ```bash
 tools/ghidra/headless-analyze.sh ~/tools/ghidra-projects vq-hr \
   -import rom-images/23710-JK08A/1JK08A-20260726-stock.bin \
   -processor "SuperH:BE:32:SH-2A" \
+  -loader BinaryLoader -loader-baseAddr 0x0
+```
+
+Import an exact Bosch GS19 `MPC555` 5AT TCM ROM as a raw 32-bit big-endian
+PowerPC program:
+
+```bash
+tools/ghidra/headless-analyze.sh ~/tools/ghidra-projects vq-hr \
+  -import rom-images/31000-JK04C/1JK04C-20261227-stock.bin \
+  -processor "PowerPC:BE:32:default" \
   -loader BinaryLoader -loader-baseAddr 0x0
 ```
 
@@ -275,12 +285,21 @@ against the current inputs; it does not relabel an old stage with current
 preparation hashes.
 
 The logical input `tools/kb/config.toml#l0` binds canonical JSON of the shared
-`[l0]` settings together with `[l0.census.<layout>]`. Each session stores that
-projection beside its wire as a `.l0.json` snapshot. Ghidra verifies the
-snapshot bytes as a sealed input, and stage acceptance checks them against the
-current export configuration. Changes to `[guard]`, `[budget]`, another
-layout's `[l0.census.<other>]`, or TOML formatting do not invalidate
-preparation.
+`[l0]` settings (with `[l0.scripts_by_mcu]` scoped to the layout's MCU) together
+with `[l0.census.<layout>]`. Each session stores that projection beside its wire
+as a `.l0.json` snapshot. Ghidra verifies the snapshot bytes as a sealed input,
+and stage acceptance checks them against the current export configuration.
+Changes to `[guard]`, `[budget]`, another MCU's `[l0.scripts_by_mcu]`,
+`[mpc555.<layout>]`, another layout's `[l0.census.<other>]`, or TOML formatting
+do not invalidate SH705x preparation.
+
+For `MPC555` TCM layouts (such as `jk04c`), `export-l0.sh` selects the script
+list from `[l0.scripts_by_mcu].MPC555` (`PrepareMpc555.java`,
+`ExportGraph.java`, `ExportMpc555Xrefs.java`, `ExportMpc555Signatures.java`,
+`ProgramSha256.java`) with `interp = ""` in `[l0.census.<layout>]`.
+`PrepareMpc555.java` reads per-layout flash/boot/calibration bounds, EABI
+SDA/SDA2 bases (`r13`, `r2`), excluded data ranges, and entry points from
+`[mpc555.<layout>]` in `tools/kb/config.toml`.
 
 The manifest records configured preparation inputs in a per-layout table,
 separate from the shared export-script table. The L0 check reconstructs the
@@ -329,6 +348,7 @@ the pending census is refused.
 | Group | Scripts | Purpose |
 |---|---|---|
 | Structure | `ExportGraph`, `ExportXrefs`, `ExportFunctionSignatures`, `RecoverFuncs`, `AnalyzeFuncs`, `MergeFuncs`, `RenameFuncs` | Maintain and export function, call, range, reference, and cross-ROM signature structure |
+| MPC555 TCM | `PrepareMpc555`, `ExportMpc555Xrefs`, `ExportMpc555Signatures`, `DecompileAllMpc555` | Prepare MPC555 PowerPC memory blocks, SDA bases (`[mpc555.<layout>]`), xrefs, signatures, and bulk decompilation for Bosch GS19 TCM images |
 | Map discovery | `FindInterpCore`, `MapInventory`, `DirectLookupInventory`, `ResolveAccessors`, `ScanFlags` | Discover interpolation families, operands, accessors, axes, and local selectors |
 | Diagnostics | `ExportDiagnosticRefs`, `TraceRamAccesses`, `InventoryGbrAccesses`, `InventoryPointerArgs` | Produce semantic-free review inputs for diagnostic and RAM binding analysis |
 | Inspection | `InspectAddress`, `DumpListing`, `DumpFuncListing`, `DecompileFuncs`, `FindTableRefs`, `FindPoolWords` | Inspect ownership, references, functions, listings, pools, and decompilation |

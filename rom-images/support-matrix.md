@@ -103,3 +103,7 @@ hardware status rather than duplicating them here:
   (exhaust-CVTC removal, VVEL DID tables, state-code ignition surfaces, and
   alternate timing/compensation selectors):
   [`../defs/analysis/correspondence/JK78C-1ME3B.homology.md`](../defs/analysis/correspondence/JK78C-1ME3B.homology.md).
+- **Bosch GS19 `MPC555` 5AT (`RE5R05A`) TCM specifications (`31000-JK04C` /
+  `jk04c`, `module = "tcm"`):**
+  [`../defs/analysis/tcm/README.md`](../defs/analysis/tcm/README.md) (ECM-only
+  feature columns above remain `no target` for `module = "tcm"` layouts).

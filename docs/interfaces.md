@@ -13,7 +13,7 @@ For OS driver installation and transport configuration details, see the
 | Target | Bus & protocol | OBD-II pins | Capabilities in `nulz.vq` |
 | --- | --- | --- | --- |
 | **Hitachi CAN ECM** (SH7058 / SH7059) and CAN modules (7AT TCM, ABS/VDC, Meter, BCM, IPDM) | 500 kbps CAN / ISO-TP (`0x7E0`/`0x7E8` ECM) | Pins 6 (CAN-H) / 14 (CAN-L) | ROM read, write, and recovery; 4 KiB Serial EEPROM read/write; stock CAN and `0x22`/`0x2C` logging; multi-module DTCs; service functions (`0x30`/`0x31`/`0x32`/`0x3B`); CAN Telemetry v3 and Live Tuning (with patched ROM) |
-| **RE5R05A 5AT TCM** (Bosch MPC555) | K-Line ISO 14230 / KWP2000 (target `0x18`, 10,400 bps init, up to 115,200 bps read) | Pin 7 (K-Line) | Read-only 448 KiB flash dump and K-Line DTC diagnostics |
+| **RE5R05A 5AT TCM** (Bosch MPC555) | K-Line ISO 14230 / KWP2000 (target `0x18`, 10,400 bps Fast-Init; 38,400 bps standard high-speed) | Pin 7 (K-Line) | Read-only 448 KiB flash dump (verified on `31000-JK04C`) and K-Line diagnostics; see [TCM specifications](../defs/analysis/tcm/README.md) |
 
 ## Why hardware ISO-TP matters for ROM read/write speed
 
