@@ -170,11 +170,24 @@ ROM descriptors.
   `P0711` (CAN `0x560` mux `0x42` b0 only, 10 min @ `+180 degC`), and
   `4GR/5GR_FUNC` (`0x003FC034[2:1]`).
 - **Hidden `SID 0x14` Work Supports (`0x00026200`):**
-  - Preconditions for **Level 11 (Adaptation Reset)** and **Level 12 (Full
-    Factory Init)**: **REVERSE (`0x003FBA8E == 0x8C`, NOT Park `0x84`)**,
-    **Brake pressed (`0x35D B4[5:4]`)**, **WOT pressed (`0x160 B4[5]`)**,
-    `0 RPM`, and `0 VSS`.
-  - Level 12 clears 14 NVM block entries (`0x051A1C`, including adaptation
-    blocks while preserving valve-body trims `BLK 0x00..0x06`; NVM Block `0x0C`
-    at `0x04FD68` is 135 bytes across 15 fields), 66 RAM descriptors
-    (`0x051A3C`), and 4 bitmask words (`0x051D60`).
+  - `SID 0x14` takes no level selector byte in its request payload and performs
+    no RPM or VSS check inside `0x00026200` (diagnostic tools must enforce
+    KOEO, `0 RPM`, and `0 VSS`). Level selection is evaluated purely from live
+    selector, throttle, and brake state:
+    - **REVERSE (`0x003FBA8E == 0x8C`, NOT Park `0x84`)** with **accelerator
+      pedal depressed (`0x003FB3BB` bit 5 `W/O_THL_POS == 1` or bit 4
+      `CLSD_THL_POS == 0`, partial or WOT)**:
+      - **`BRAKE_SW == 0` (`0x003FB3BB` bit 2 from `0x35D B4[5:4]`) ->
+        Level 11 (`0x0B`, Adaptation/History Reset):** clears 13 NVM block
+        entries (`0x0E`, `0x0B`, `0x21`, `0x0F`, `0x10`, `0x11`, `0x13`,
+        `0x15..0x19`, `0x23`), preserving valve-body trims `BLK 0x00..0x06`
+        and adaptation `BLK 0x0C`.
+      - **`BRAKE_SW == 1` -> Level 12 (`0x0C`, Full Factory Init):** clears
+        all 14 NVM block entries (`0x051A1C`, including 135-byte adaptation
+        `BLK 0x0C` at `0x04FD68` across 15 fields), preserving valve-body
+        trims `BLK 0x00..0x06`.
+    - **All other states (including P/N/D or closed throttle in R) ->
+      Level 2 (`0x02`, DTC Clear):** clears only DTC NVM blocks `0x0E` and
+      `0x0B`.
+  - Every `SID 0x14` invocation also clears the 66 RAM descriptors
+    (`0x051A3C`) and 4 bitmask words (`0x051D60`).
