@@ -1,4 +1,8 @@
-"""Composable `make check` runner keeps `.kb/lock` checks serialized and isolates lanes."""
+"""Composable `make check` runner isolates lanes and bounds read-only graph concurrency."""
+
+import threading
+
+import pytest
 
 from tools import run_checks
 
@@ -74,7 +78,7 @@ def test_main_runs_all_lanes_and_returns_nonzero_on_failure(monkeypatch, capsys)
     assert "1 check(s) failed" in captured.err
 
 
-def test_source_and_graph_lanes_run_independently_without_static_or_docker(monkeypatch):
+def test_source_and_graph_lanes_run_independently_without_static_or_docker(monkeypatch, capsys):
     seen_source = []
     seen_graph = []
 
@@ -94,10 +98,68 @@ def test_source_and_graph_lanes_run_independently_without_static_or_docker(monke
         return label, argv, 0, "", ""
 
     monkeypatch.setattr(run_checks, "_run_command", fake_graph)
+    capsys.readouterr()
     assert run_checks.main(["--lane", "graph"]) == 0
-    assert seen_graph == [
+    assert set(seen_graph) == {
+        "kb-check",
+        "rom-defs",
+        "validate-map-switching",
+        "romviz-build",
+    }
+    emitted = [
+        line.split("]:", 1)[0].removeprefix("check[")
+        for line in capsys.readouterr().out.splitlines()
+        if line.startswith("check[")
+    ]
+    assert emitted == [
         "kb-check",
         "rom-defs",
         "validate-map-switching",
         "romviz-build",
     ]
+
+
+def test_graph_lane_overlaps_kb_check_with_memgraph_and_serializes_heavy_atlas_steps(monkeypatch):
+    barrier = threading.Barrier(3, timeout=5)
+    heavy_active = 0
+    heavy_overlap = False
+    heavy_order: list[str] = []
+    guard = threading.Lock()
+
+    def fake_run(label, argv):
+        nonlocal heavy_active, heavy_overlap
+        if label in ("kb-check", "rom-defs", "romviz-build"):
+            barrier.wait()
+        if label in ("romviz-build", "graph-tests"):
+            with guard:
+                heavy_active += 1
+                if heavy_active > 1:
+                    heavy_overlap = True
+                heavy_order.append(label)
+            try:
+                return label, argv, 0, "", ""
+            finally:
+                with guard:
+                    heavy_active -= 1
+        return label, argv, 0, "", ""
+
+    monkeypatch.setattr(run_checks, "_run_command", fake_run)
+    assert run_checks.main(["--lane", "graph", "--with-graph-tests"]) == 0
+    assert not heavy_overlap
+    assert heavy_order == ["romviz-build", "graph-tests"]
+
+
+def test_graph_lane_skip_romviz_and_with_graph_tests_flags(monkeypatch):
+    seen: list[str] = []
+
+    def fake_run(label, argv):
+        seen.append(label)
+        return label, argv, 0, "", ""
+
+    monkeypatch.setattr(run_checks, "_run_command", fake_run)
+    assert run_checks.main(["--lane", "graph", "--skip-romviz", "--with-graph-tests"]) == 0
+    assert set(seen) == {"kb-check", "rom-defs", "validate-map-switching", "graph-tests"}
+    assert "romviz-build" not in seen
+
+    with pytest.raises(SystemExit):
+        run_checks.main(["--lane", "source", "--skip-romviz"])
