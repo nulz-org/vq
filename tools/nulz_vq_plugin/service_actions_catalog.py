@@ -17,9 +17,10 @@ from .protocols_ncs_codec import (
 from .protocols_ncs_services import NISSAN_IO_CONCURRENT_GROUP1_LIDS
 
 VQ_ECM_TARGET_ID = "nissan.vq.ecm"
+VQ_TCM_KLINE_TARGET_ID = "nissan.vq.tcm_kline"
 
 ActionKind = Literal["active_test", "work_support", "routine"]
-WireKind = Literal["io_control", "routine", "work_support", "vin_write"]
+WireKind = Literal["io_control", "routine", "work_support", "vin_write", "tcm_sid14_reset"]
 
 
 @dataclass(frozen=True)
@@ -77,6 +78,7 @@ class VqActionDef:
     supports_poll: bool = False
     exclusive_target: bool = True
     order: int = 100
+    target_id: str = VQ_ECM_TARGET_ID
 
 
 WS_MODE_CHOICES: tuple[ChoiceDef, ...] = (
@@ -583,6 +585,110 @@ VQ_SERVICE_ACTION_DEFS: tuple[VqActionDef, ...] = (
         exclusive_target=True,
         order=210,
     ),
+    # --- RE5R05A 5AT TCM K-Line SID 0x14 Work Supports (31000-JK04C 0x00026200) ---
+    VqActionDef(
+        action_id="nissan.vq.tcm.ws.adaptation_reset",
+        name="TCM Adaptation & History Reset (Level 11)",
+        category="work_support",
+        wire_kind="tcm_sid14_reset",
+        lid=11,
+        target_id=VQ_TCM_KLINE_TARGET_ID,
+        group="TCM K-Line Work Support (0x14)",
+        description=(
+            "Execute RE5R05A Level 11 NVM adaptation/history reset (13 blocks; preserves "
+            "135-byte adaptation BLK 0x0C and valve-body trims BLK 0x00..0x06)."
+        ),
+        preconditions=(
+            PrecondDef(
+                precondition_id="tcm_koeo_rpm_zero",
+                label="Ignition ON, engine OFF (0 RPM)",
+                channel_key="tcm:engine_speed",
+                max_value=0.0,
+                blocking=True,
+            ),
+            PrecondDef(
+                precondition_id="tcm_vss_zero",
+                label="Vehicle stationary (0 km/h)",
+                channel_key="tcm:vehicle_speed",
+                max_value=0.0,
+                blocking=True,
+            ),
+            PrecondDef(
+                precondition_id="tcm_selector_reverse",
+                label="Selector lever in Reverse (R / 0x8C)",
+                blocking=True,
+            ),
+            PrecondDef(
+                precondition_id="tcm_throttle_depressed",
+                label="Accelerator pedal depressed (W/O_THL_POS=1 or CLSD_THL_POS=0)",
+                blocking=True,
+            ),
+            PrecondDef(
+                precondition_id="tcm_brake_released",
+                label="Brake pedal RELEASED (BRAKE_SW=0)",
+                blocking=True,
+            ),
+        ),
+        safety_warning=(
+            "Clears 13 TCM NVM adaptation/history blocks via SID 0x14. Requires KOEO, "
+            "0 RPM, 0 VSS, Reverse, accelerator depressed, and brake pedal RELEASED."
+        ),
+        commits_nvm=True,
+        exclusive_target=True,
+        order=300,
+    ),
+    VqActionDef(
+        action_id="nissan.vq.tcm.ws.factory_init",
+        name="TCM Full Factory Init (Level 12)",
+        category="work_support",
+        wire_kind="tcm_sid14_reset",
+        lid=12,
+        target_id=VQ_TCM_KLINE_TARGET_ID,
+        group="TCM K-Line Work Support (0x14)",
+        description=(
+            "Execute RE5R05A Level 12 full factory NVM init (all 14 blocks including "
+            "135-byte shift/TCC adaptation BLK 0x0C; preserves valve-body trims BLK 0x00..0x06)."
+        ),
+        preconditions=(
+            PrecondDef(
+                precondition_id="tcm_koeo_rpm_zero",
+                label="Ignition ON, engine OFF (0 RPM)",
+                channel_key="tcm:engine_speed",
+                max_value=0.0,
+                blocking=True,
+            ),
+            PrecondDef(
+                precondition_id="tcm_vss_zero",
+                label="Vehicle stationary (0 km/h)",
+                channel_key="tcm:vehicle_speed",
+                max_value=0.0,
+                blocking=True,
+            ),
+            PrecondDef(
+                precondition_id="tcm_selector_reverse",
+                label="Selector lever in Reverse (R / 0x8C)",
+                blocking=True,
+            ),
+            PrecondDef(
+                precondition_id="tcm_throttle_depressed",
+                label="Accelerator pedal depressed (W/O_THL_POS=1 or CLSD_THL_POS=0)",
+                blocking=True,
+            ),
+            PrecondDef(
+                precondition_id="tcm_brake_depressed",
+                label="Brake pedal DEPRESSED (BRAKE_SW=1)",
+                blocking=True,
+            ),
+        ),
+        safety_warning=(
+            "Clears all 14 TCM NVM adaptation/history blocks including 135-byte BLK 0x0C "
+            "via SID 0x14. Requires KOEO, 0 RPM, 0 VSS, Reverse, accelerator depressed, "
+            "and brake pedal DEPRESSED."
+        ),
+        commits_nvm=True,
+        exclusive_target=True,
+        order=305,
+    ),
 )
 
 VQ_ACTIONS_BY_ID: dict[str, VqActionDef] = {item.action_id: item for item in VQ_SERVICE_ACTION_DEFS}
@@ -591,6 +697,7 @@ __all__ = [
     "VQ_ACTIONS_BY_ID",
     "VQ_ECM_TARGET_ID",
     "VQ_SERVICE_ACTION_DEFS",
+    "VQ_TCM_KLINE_TARGET_ID",
     "WS_MODE_CHOICES",
     "WS_MODE_MAP",
     "ActionKind",

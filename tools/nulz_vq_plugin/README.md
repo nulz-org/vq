@@ -15,9 +15,14 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
     (`0xE0..0xEF`) across 9 SH7058/SH7059 layouts, `0x30` Active Tests,
     `0x31`/`0x32` Routine Control, `0x3B` Work Support incl. `3B 81` VIN
     write, `0x17`/`0x18`/`0x19`/`0x14` DTCs).
-  - `nissan-tcm-kline` - Nissan RE5R05A Bosch MPC555 5AT TCM K-Line KWP2000
-    diagnostics (`target 0x18`, `0x18`/`0x17` Read DTC, `0x14` Clear DTC,
-    `0x1A` ECU ID).
+  - `nissan-tcm-kline` - Nissan RE5R05A Bosch MPC555 5AT TCM K-Line KWP2000 /
+    DDL2 diagnostics (`target 0x18`, `0xA2 0x00` Read DTC with `0x18`/`0x17`
+    fallback, `0x12` / `0x1401..0x140A` + `0x1501` freeze frame, DDL2
+    `0x22` live polling preferring portable Nissan `0xAC`+`0x21 0x81..0x83`
+    batching with verified-`JK04C/RX2339` Bosch `0x2C`+`0x21 0xF0` fallback,
+    opt-in `0x21` LID reads, Nissan + Bosch `0x1A` ECU IDs, KWP2000 S3
+    re-init recovery, preflight-guarded `0x14` DTC clear, and live-checked
+    KOEO-gated Level 11/12 NVM resets).
 - **CAN Frame Decoder (`can_decoder`)**:
   - `nulz.vq.can_v3` - Schema-driven `0x6F0..0x6F8` telemetry, `0x6F9` Dynamic
     Watch, and stock Nissan CAN frame decoding (`0x002`, `0x160`, `0x174`,
@@ -71,9 +76,11 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
     manufacturer DTC description catalog (`dtc_descriptions_for_target()`,
     306/306 ECM + 6 adjacent modules).
   - Declarative `ServiceActionProvider` (`service_actions.py`, activated
-    automatically on Plugin API v1.1+ hosts) exposing 18 silicon-verified
+    automatically on Plugin API v1.1+ hosts) exposing 18 silicon-verified ECM
     Active Tests (`0x30`), Work Support Routines (`0x31`/`0x32`), and Write
-    Work Support (`0x3B`, including `3B 81` VIN with CRC-16/X-25 LE).
+    Work Support (`0x3B`, including `3B 81` VIN with CRC-16/X-25 LE), plus 2
+    KOEO/state-gated RE5R05A TCM K-Line `0x14` NVM reset actions (Level 11
+    adaptation/history reset and Level 12 full factory init).
 - **Bundled Data Pack & ROM Definitions (`rom_definition_source`)**:
   - `data/pack.toml` declares the bundled data-pack metadata (`id`, `name`,
     `rom_defs_name`, `version`) and asset paths alongside the sharded

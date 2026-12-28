@@ -76,8 +76,15 @@ from .protocols_ncs import (
 )
 from .protocols_tcm import (
     NISSAN_TCM_KLINE_PROTOCOL_ID,
+    NISSAN_TCM_STANDARD_DIDS,
     NissanTcmKlineProtocol,
     NissanTcmKlineSession,
+    TcmDiagnosticCapabilities,
+    TcmDidSpec,
+    TcmFreezeFrame,
+    TcmLidSpec,
+    TcmResetPreconditions,
+    TcmResetResult,
 )
 
 if TYPE_CHECKING:
@@ -717,6 +724,7 @@ __all__ = [
     "NISSAN_SH7058_RAM_WINDOW",
     "NISSAN_SH7059_RAM_WINDOW",
     "NISSAN_TCM_KLINE_PROTOCOL_ID",
+    "NISSAN_TCM_STANDARD_DIDS",
     "NISSAN_WORK_SUPPORT_APPLY",
     "NISSAN_WORK_SUPPORT_FINISH",
     "NISSAN_WORK_SUPPORT_STORE",
@@ -734,6 +742,12 @@ __all__ = [
     "NissanNcsSession",
     "NissanTcmKlineProtocol",
     "NissanTcmKlineSession",
+    "TcmDiagnosticCapabilities",
+    "TcmDidSpec",
+    "TcmFreezeFrame",
+    "TcmLidSpec",
+    "TcmResetPreconditions",
+    "TcmResetResult",
     "VqCanFrameDecoder",
     "VqTelemetryV3Protocol",
     "VqTelemetryV3Session",

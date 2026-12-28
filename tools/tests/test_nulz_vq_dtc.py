@@ -71,15 +71,14 @@ class _FakeKlineConnection(TransportConnection):
         del timeout_s
         assert request is not None
         self.fast_init_calls += 1
-        # Parse payload from KWP2000 frame: [fmt, tgt, src, payload..., csum]
-        payload = request[3:-1]
+        payload = self._extract_payload(request)
         self.sent_payloads.append(payload)
         resp_payload = self._handler(payload)
         return self._wrap_response(resp_payload)
 
     def write_bytes(self, data: bytes, *, strip_echo: bool = True) -> int:
         del strip_echo
-        payload = data[3:-1]
+        payload = self._extract_payload(data)
         self.sent_payloads.append(payload)
         resp_payload = self._handler(payload)
         if resp_payload is not None:
@@ -91,8 +90,18 @@ class _FakeKlineConnection(TransportConnection):
         return self._rx_queue.pop(0) if self._rx_queue else b""
 
     @staticmethod
+    def _extract_payload(frame: bytes) -> bytes:
+        fmt_len = frame[0] & 0x3F
+        return frame[3:-1] if fmt_len else frame[4:-1]
+
+    @staticmethod
     def _wrap_response(payload: bytes) -> bytes:
-        hdr = bytes((0x80 | len(payload), 0xF1, 0x18)) + payload
+        if not payload:
+            return b""
+        if len(payload) <= 63:
+            hdr = bytes((0x80 | len(payload), 0xF1, 0x18)) + payload
+        else:
+            hdr = bytes((0x80, 0xF1, 0x18, len(payload))) + payload
         return hdr + bytes((sum(hdr) & 0xFF,))
 
 
@@ -325,6 +334,7 @@ def test_vq_diagnostics_provider_declares_all_vq_hr_targets_and_descriptions() -
     assert by_id["nissan.vq.ipdm"].protocol_options == {"tx_id": 0x74D, "rx_id": 0x76D}
     assert by_id["nissan.vq.tcm_kline"].protocol_id == protocols_mod.NISSAN_TCM_KLINE_PROTOCOL_ID
     assert by_id["nissan.vq.tcm_kline"].transport_hint == "kline"
+    assert by_id["nissan.vq.tcm_kline"].supports_freeze_frame is True
     assert by_id["nissan.vq.tcm_kline"].protocol_options["target_addr"] == 0x18
 
     descs = prov.dtc_descriptions()
