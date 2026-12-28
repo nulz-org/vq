@@ -1496,17 +1496,19 @@
           "bit_length": 12,
           "bit_offset": 0,
           "channel": {
-            "digits": 0,
+            "description": "ECM limited torque request from frame 0x160 bytes 0..1[7:4] (0.5 Nm/LSB, offset -400.0 Nm; 0xFFE upper clamp 1647.0 Nm, 0xFFF invalid).",
+            "digits": 1,
             "group": "Torque",
-            "label": "CAN limited request word",
-            "unit": "cnt"
+            "label": "CAN limited request",
+            "unit": "Nm"
           },
           "codec": {
-            "factor": 1.0,
+            "factor": 0.5,
             "invalid_raw": [
               4095
             ],
-            "kind": "linear"
+            "kind": "linear",
+            "offset": -400.0
           },
           "key": "can_limited_request"
         },
@@ -1514,19 +1516,158 @@
           "bit_length": 12,
           "bit_offset": 12,
           "channel": {
-            "digits": 0,
+            "description": "ECM parallel engine torque from frame 0x160 bytes 1[3:0]..2 (0.5 Nm/LSB, offset -400.0 Nm; 0xFFE upper clamp 1647.0 Nm, 0xFFF invalid).",
+            "digits": 1,
             "group": "Torque",
-            "label": "CAN parallel torque word",
-            "unit": "cnt"
+            "label": "CAN parallel torque",
+            "unit": "Nm"
           },
           "codec": {
-            "factor": 1.0,
+            "factor": 0.5,
             "invalid_raw": [
               4095
             ],
-            "kind": "linear"
+            "kind": "linear",
+            "offset": -400.0
           },
           "key": "can_parallel_torque"
+        },
+        {
+          "bit_length": 10,
+          "bit_offset": 24,
+          "channel": {
+            "description": "Primary 10-bit accelerator pedal position from ECM frame 0x160 bytes 3..4[7:6] (raw / 8 %).",
+            "digits": 1,
+            "group": "Throttle",
+            "label": "Accelerator pedal 0x160",
+            "unit": "%"
+          },
+          "codec": {
+            "factor": 0.125,
+            "kind": "linear"
+          },
+          "dlc_min": 5,
+          "key": "app_160_pct"
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 34,
+          "channel": {
+            "description": "Wide-open throttle flag (W/O THL POS) from ECM frame 0x160 byte 4 bit 5.",
+            "digits": 0,
+            "group": "Throttle",
+            "label": "WOT flag 0x160",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "dlc_min": 5,
+          "key": "wot_160"
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 35,
+          "channel": {
+            "description": "Accelerator pedal sensor fault flag from ECM frame 0x160 byte 4 bit 4.",
+            "digits": 0,
+            "group": "Diagnostics",
+            "label": "APP fault 0x160",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "dlc_min": 5,
+          "key": "app_fault_160"
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 36,
+          "channel": {
+            "description": "Closed throttle position switch (CLSD THL POS) from ECM frame 0x160 byte 4 bit 3.",
+            "digits": 0,
+            "group": "Throttle",
+            "label": "Closed throttle 0x160",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "dlc_min": 5,
+          "key": "closed_throttle_160"
+        },
+        {
+          "bit_length": 2,
+          "bit_offset": 38,
+          "channel": {
+            "description": "Two-bit ECM status code from frame 0x160 byte 4 bits 1..0.",
+            "digits": 0,
+            "group": "Torque",
+            "label": "ECM 0x160 B4 status",
+            "unit": "code"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "dlc_min": 5,
+          "key": "app_160_status_b4"
+        },
+        {
+          "bit_length": 10,
+          "bit_offset": 40,
+          "channel": {
+            "description": "Redundant inverted 10-bit accelerator pedal from ECM frame 0x160 bytes 5..6[7:6] ((1023 - raw) / 8 %; P1705 cross-check).",
+            "digits": 1,
+            "group": "Throttle",
+            "label": "Accelerator pedal 0x160 inv",
+            "unit": "%"
+          },
+          "codec": {
+            "factor": -0.125,
+            "kind": "linear",
+            "offset": 127.875
+          },
+          "dlc_min": 7,
+          "key": "app_160_redundant_pct"
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 51,
+          "channel": {
+            "description": "ECM torque-reduction enable flag from frame 0x160 byte 6 bit 4.",
+            "digits": 0,
+            "group": "Torque",
+            "label": "Torque cut enable 0x160",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "dlc_min": 7,
+          "key": "torque_cut_enable_160"
+        },
+        {
+          "bit_length": 4,
+          "bit_offset": 52,
+          "channel": {
+            "description": "Four-bit ECM status nibble from frame 0x160 byte 6 bits 3..0.",
+            "digits": 0,
+            "group": "Torque",
+            "label": "ECM 0x160 B6 status",
+            "unit": "code"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "dlc_min": 7,
+          "key": "ecm_160_status_b6"
         }
       ]
     },
@@ -1540,14 +1681,20 @@
           "bit_length": 12,
           "bit_offset": 0,
           "channel": {
-            "digits": 0,
+            "description": "TCM torque word A from frame 0x174 bytes 0..1[7:4] (0.5 Nm/LSB, offset -400.0 Nm; 0xFFE inactive in stock JK04C, 0xFFF invalid).",
+            "digits": 1,
             "group": "Transmission",
-            "label": "TCM word A",
-            "unit": "cnt"
+            "label": "TCM torque word A",
+            "unit": "Nm"
           },
           "codec": {
-            "factor": 1.0,
-            "kind": "linear"
+            "factor": 0.5,
+            "invalid_raw": [
+              4094,
+              4095
+            ],
+            "kind": "linear",
+            "offset": -400.0
           },
           "key": "tcm_word_a"
         },
@@ -1555,14 +1702,19 @@
           "bit_length": 12,
           "bit_offset": 12,
           "channel": {
-            "digits": 0,
+            "description": "TCM rev-match torque ceiling from frame 0x174 bytes 1[3:0]..2 (0.5 Nm/LSB, offset -400.0 Nm; 0xFFE upper clamp 1647.0 Nm, 0xFFF invalid).",
+            "digits": 1,
             "group": "Transmission",
-            "label": "TCM word B",
-            "unit": "cnt"
+            "label": "TCM rev-match torque limit",
+            "unit": "Nm"
           },
           "codec": {
-            "factor": 1.0,
-            "kind": "linear"
+            "factor": 0.5,
+            "invalid_raw": [
+              4095
+            ],
+            "kind": "linear",
+            "offset": -400.0
           },
           "key": "tcm_word_b"
         },
@@ -1613,9 +1765,68 @@
           "key": "tcm_gear"
         },
         {
+          "bit_length": 4,
+          "bit_offset": 24,
+          "channel": {
+            "description": "Full TCM target gear state from frame 0x174 byte 3 high nibble (1..7, 9=R, 10=P/N, 15=PNP fault).",
+            "digits": 0,
+            "group": "Transmission",
+            "kind": "enum",
+            "label": "TCM target gear state",
+            "unit": ""
+          },
+          "codec": {
+            "default": "0x{raw:X}",
+            "kind": "enum",
+            "values": {
+              "1": "1",
+              "10": "P/N",
+              "15": "PNP_FAULT",
+              "2": "2",
+              "3": "3",
+              "4": "4",
+              "5": "5",
+              "6": "6",
+              "7": "7",
+              "9": "R"
+            }
+          },
+          "key": "tcm_target_gear_state"
+        },
+        {
+          "bit_length": 4,
+          "bit_offset": 28,
+          "channel": {
+            "description": "Full TCM current gear state from frame 0x174 byte 3 low nibble (1..7, 9=R, 10=P/N, 15=PNP fault).",
+            "digits": 0,
+            "group": "Transmission",
+            "kind": "enum",
+            "label": "TCM gear state",
+            "unit": ""
+          },
+          "codec": {
+            "default": "0x{raw:X}",
+            "kind": "enum",
+            "values": {
+              "1": "1",
+              "10": "P/N",
+              "15": "PNP_FAULT",
+              "2": "2",
+              "3": "3",
+              "4": "4",
+              "5": "5",
+              "6": "6",
+              "7": "7",
+              "9": "R"
+            }
+          },
+          "key": "tcm_gear_state"
+        },
+        {
           "bit_length": 3,
           "bit_offset": 32,
           "channel": {
+            "description": "TCM torque-control status from frame 0x174 byte 4 bits 7..5 (0=off, 3=rev-match active).",
             "digits": 0,
             "group": "Transmission",
             "label": "TCM status",
@@ -1627,6 +1838,40 @@
           },
           "dlc_min": 5,
           "key": "tcm_status"
+        },
+        {
+          "bit_length": 4,
+          "bit_offset": 36,
+          "channel": {
+            "description": "4-bit rolling alive counter from TCM frame 0x174 byte 4 bits 3..0.",
+            "digits": 0,
+            "group": "Transmission",
+            "label": "TCM 0x174 alive",
+            "unit": "cnt"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "dlc_min": 5,
+          "key": "tcm_174_alive"
+        },
+        {
+          "bit_length": 2,
+          "bit_offset": 40,
+          "channel": {
+            "description": "TCM drive-load state from frame 0x174 byte 5 bits 7..6 (0=P/N or unloaded, 2=drive load).",
+            "digits": 0,
+            "group": "Transmission",
+            "label": "TCM drive load",
+            "unit": "code"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "dlc_min": 6,
+          "key": "tcm_drive_load"
         }
       ]
     },
@@ -1638,10 +1883,11 @@
       "signals": [
         {
           "channel": {
+            "description": "TCM output shaft speed from frame 0x176 bytes 0..1 (1.0 RPM/LSB).",
             "digits": 0,
             "group": "Transmission",
             "label": "TCM output speed",
-            "unit": "cnt"
+            "unit": "RPM"
           },
           "codec": {
             "factor": 1.0,
@@ -1653,10 +1899,11 @@
         },
         {
           "channel": {
+            "description": "TCM turbine (input shaft) speed from frame 0x176 bytes 2..3 (1.0 RPM/LSB; 600 RPM failsafe).",
             "digits": 0,
             "group": "Transmission",
             "label": "TCM turbine speed",
-            "unit": "cnt"
+            "unit": "RPM"
           },
           "codec": {
             "factor": 1.0,
@@ -1665,6 +1912,23 @@
           "key": "tcm_turbine_speed",
           "offset": 2,
           "width": 2
+        },
+        {
+          "bit_length": 4,
+          "bit_offset": 52,
+          "channel": {
+            "description": "4-bit rolling alive counter from TCM frame 0x176 byte 6 bits 3..0.",
+            "digits": 0,
+            "group": "Transmission",
+            "label": "TCM 0x176 alive",
+            "unit": "cnt"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "dlc_min": 7,
+          "key": "tcm_176_alive"
         }
       ]
     },
@@ -1794,17 +2058,19 @@
           "bit_length": 12,
           "bit_offset": 16,
           "channel": {
-            "digits": 0,
+            "description": "ECM net actual engine torque from frame 0x180 bytes 2..3[7:4] (0.5 Nm/LSB, offset -400.0 Nm; 0xFFE upper clamp 1647.0 Nm, 0xFFF invalid).",
+            "digits": 1,
             "group": "Torque",
-            "label": "CAN actual torque word",
-            "unit": "cnt"
+            "label": "CAN actual torque",
+            "unit": "Nm"
           },
           "codec": {
-            "factor": 1.0,
+            "factor": 0.5,
             "invalid_raw": [
               4095
             ],
-            "kind": "linear"
+            "kind": "linear",
+            "offset": -400.0
           },
           "dlc_min": 5,
           "key": "can_actual_torque"
@@ -1813,17 +2079,19 @@
           "bit_length": 12,
           "bit_offset": 28,
           "channel": {
-            "digits": 0,
+            "description": "ECM pre-limiter torque request from frame 0x180 bytes 3[3:0]..4 (0.5 Nm/LSB, offset -400.0 Nm; 0xFFE upper clamp 1647.0 Nm, 0xFFF invalid).",
+            "digits": 1,
             "group": "Torque",
-            "label": "CAN pre-limiter request word",
-            "unit": "cnt"
+            "label": "CAN pre-limiter request",
+            "unit": "Nm"
           },
           "codec": {
-            "factor": 1.0,
+            "factor": 0.5,
             "invalid_raw": [
               4095
             ],
-            "kind": "linear"
+            "kind": "linear",
+            "offset": -400.0
           },
           "dlc_min": 5,
           "key": "can_request"
@@ -1848,6 +2116,23 @@
           },
           "dlc_min": 7,
           "key": "app_180_pct"
+        },
+        {
+          "bit_length": 3,
+          "bit_offset": 56,
+          "channel": {
+            "description": "ECM torque control status from frame 0x180 byte 7 bits 7..5 (1=inhibit, 2=active, 3=fault).",
+            "digits": 0,
+            "group": "Torque",
+            "label": "ECM torque ctrl status",
+            "unit": "code"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "dlc_min": 8,
+          "key": "ecm_180_torque_ctrl_status"
         }
       ]
     },
@@ -1857,6 +2142,22 @@
       "group": "stock_bus",
       "id": "stock_0x182_throttle_monitor",
       "signals": [
+        {
+          "bit_length": 1,
+          "bit_offset": 8,
+          "channel": {
+            "description": "Engine running status flag from ECM frame 0x182 byte 1 bit 7.",
+            "digits": 0,
+            "group": "Engine",
+            "label": "ECM engine running 0x182",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "ecm_182_engine_running"
+        },
         {
           "channel": {
             "description": "Throttle monitor byte from stock CAN frame 0x182 byte 4.",
@@ -1872,6 +2173,88 @@
           "key": "throttle_monitor_182",
           "offset": 4,
           "width": 1
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 43,
+          "channel": {
+            "description": "ECM downshift and TCC lock-up inhibit flag from frame 0x182 byte 5 bit 4.",
+            "digits": 0,
+            "group": "Transmission",
+            "label": "Shift/TCC inhibit 0x182",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "dlc_min": 6,
+          "key": "ecm_182_shift_tcc_inhibit"
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 50,
+          "channel": {
+            "description": "Cold fast-idle garage-shift gate from ECM frame 0x182 byte 6 bit 5 (0x20; consumed by JK04C for soft N->D/N->R engagement).",
+            "digits": 0,
+            "group": "Transmission",
+            "label": "Cold fast-idle gate 0x182",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "dlc_min": 7,
+          "key": "cold_fast_idle_garage_gate"
+        }
+      ]
+    },
+    {
+      "can_id": "0x1A5",
+      "dlc_min": 4,
+      "group": "stock_bus",
+      "id": "stock_0x1a5_attesa_awd",
+      "signals": [
+        {
+          "bit_length": 2,
+          "bit_offset": 26,
+          "channel": {
+            "description": "ATTESA E-TS 4WD snow-lock mode from frame 0x1A5 byte 3 bits 5..4 (1 when raw == 3).",
+            "digits": 0,
+            "group": "Vehicle dynamics",
+            "label": "ATTESA snow lock",
+            "unit": ""
+          },
+          "codec": {
+            "expr": "max(0, raw - 2)",
+            "kind": "expr"
+          },
+          "key": "attesa_snow_lock"
+        }
+      ]
+    },
+    {
+      "can_id": "0x1F9",
+      "dlc_min": 1,
+      "group": "stock_bus",
+      "id": "stock_0x1f9_ecm_status",
+      "signals": [
+        {
+          "bit_length": 1,
+          "bit_offset": 4,
+          "channel": {
+            "description": "ECM status flag from frame 0x1F9 byte 0 bit 3 (consumed by JK04C TCC coast fuel-cut logic).",
+            "digits": 0,
+            "group": "Engine",
+            "label": "ECM status 0x1F9",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "ecm_1f9_status"
         }
       ]
     },
@@ -1904,6 +2287,94 @@
           "key": "ascd_button",
           "offset": 3,
           "width": 1
+        }
+      ]
+    },
+    {
+      "can_id": "0x245",
+      "dlc_min": 6,
+      "group": "stock_bus",
+      "id": "stock_0x245_vdc_tcs",
+      "signals": [
+        {
+          "bit_length": 2,
+          "bit_offset": 27,
+          "channel": {
+            "description": "TCS gear-keep active flag from VDC frame 0x245 byte 3 bits 4..3 (1 when raw != 3).",
+            "digits": 0,
+            "group": "Vehicle dynamics",
+            "label": "TCS gear keep",
+            "unit": ""
+          },
+          "codec": {
+            "expr": "min(1, 3 - raw)",
+            "kind": "expr"
+          },
+          "key": "tcs_gear_keep"
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 30,
+          "channel": {
+            "description": "VDC/TCS intervention active flag from frame 0x245 byte 3 bit 1.",
+            "digits": 0,
+            "group": "Vehicle dynamics",
+            "label": "VDC/TCS active B3",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "vdc_tcs_active_b3"
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 41,
+          "channel": {
+            "description": "VDC/TCS active flag from frame 0x245 byte 5 bit 6.",
+            "digits": 0,
+            "group": "Vehicle dynamics",
+            "label": "VDC/TCS active B5",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "vdc_tcs_active_b5"
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 45,
+          "channel": {
+            "description": "TCS shift-mode signal 2 from VDC frame 0x245 byte 5 bit 2.",
+            "digits": 0,
+            "group": "Vehicle dynamics",
+            "label": "TCS signal 2",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "tcs_signal_2"
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 46,
+          "channel": {
+            "description": "TCS shift-mode signal 1 from VDC frame 0x245 byte 5 bit 1.",
+            "digits": 0,
+            "group": "Vehicle dynamics",
+            "label": "TCS signal 1",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "tcs_signal_1"
         }
       ]
     },
@@ -2074,7 +2545,7 @@
         {
           "channel": {
             "alias": "lat_g",
-            "description": "Lateral acceleration from VDC G-sensor frame 0x2A0 bytes 1..2 (g).",
+            "description": "Lateral acceleration from VDC G-sensor frame 0x2A0 bytes 1..2 (-0.005 * (raw - 0x7FFF) g).",
             "digits": 3,
             "group": "Vehicle dynamics",
             "label": "Lateral G",
@@ -2086,7 +2557,7 @@
           "codec": {
             "factor": -0.005,
             "kind": "linear",
-            "offset": 163.84
+            "offset": 163.835
           },
           "key": "lateral_g",
           "offset": 1,
@@ -2095,7 +2566,7 @@
         {
           "channel": {
             "alias": "yaw",
-            "description": "Yaw rate from VDC gyro frame 0x2A0 bytes 3..4 (deg/s).",
+            "description": "Yaw rate from VDC gyro frame 0x2A0 bytes 3..4 (-0.20 * (raw - 0x7FFF) deg/s).",
             "digits": 2,
             "group": "Vehicle dynamics",
             "label": "Yaw rate",
@@ -2107,7 +2578,7 @@
           "codec": {
             "factor": -0.2,
             "kind": "linear",
-            "offset": 6553.6
+            "offset": 6553.4
           },
           "key": "yaw_rate_deg_s",
           "offset": 3,
@@ -2140,6 +2611,158 @@
       ]
     },
     {
+      "can_id": "0x2DE",
+      "dlc_min": 2,
+      "group": "stock_bus",
+      "id": "stock_0x2de_shift_switches",
+      "signals": [
+        {
+          "bit_length": 1,
+          "bit_offset": 7,
+          "channel": {
+            "description": "Manual shift gate active switch from Combination Meter frame 0x2DE byte 0 bit 0.",
+            "digits": 0,
+            "group": "Transmission",
+            "label": "Manual mode switch",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "manual_mode_sw"
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 6,
+          "channel": {
+            "description": "Non-manual shift gate switch from Combination Meter frame 0x2DE byte 0 bit 1.",
+            "digits": 0,
+            "group": "Transmission",
+            "label": "Non-manual mode switch",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "non_manual_mode_sw"
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 5,
+          "channel": {
+            "description": "Console lever upshift switch from Combination Meter frame 0x2DE byte 0 bit 2.",
+            "digits": 0,
+            "group": "Transmission",
+            "label": "Lever upshift switch",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "lever_upshift_sw"
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 4,
+          "channel": {
+            "description": "Console lever downshift switch from Combination Meter frame 0x2DE byte 0 bit 3.",
+            "digits": 0,
+            "group": "Transmission",
+            "label": "Lever downshift switch",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "lever_downshift_sw"
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 3,
+          "channel": {
+            "description": "Steering wheel upshift paddle switch from Combination Meter frame 0x2DE byte 0 bit 4.",
+            "digits": 0,
+            "group": "Transmission",
+            "label": "Paddle upshift switch",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "paddle_upshift_sw"
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 2,
+          "channel": {
+            "description": "Steering wheel downshift paddle switch from Combination Meter frame 0x2DE byte 0 bit 5.",
+            "digits": 0,
+            "group": "Transmission",
+            "label": "Paddle downshift switch",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "paddle_downshift_sw"
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 13,
+          "channel": {
+            "description": "Power/Sport shift switch (POWERSHIFT SW) from Combination Meter frame 0x2DE byte 1 bit 2.",
+            "digits": 0,
+            "group": "Transmission",
+            "label": "Power shift switch",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "powershift_sw"
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 10,
+          "channel": {
+            "description": "Overdrive control switch (OD CONT SW) from Combination Meter frame 0x2DE byte 1 bit 5.",
+            "digits": 0,
+            "group": "Transmission",
+            "label": "O/D control switch",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "od_cancel_sw"
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 9,
+          "channel": {
+            "description": "1st-gear range position switch (1 POSITION SW) from Combination Meter frame 0x2DE byte 1 bit 6.",
+            "digits": 0,
+            "group": "Transmission",
+            "label": "1-position switch",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "first_pos_sw"
+        }
+      ]
+    },
+    {
       "can_id": "0x354",
       "dlc_min": 7,
       "group": "stock_bus",
@@ -2163,6 +2786,22 @@
         },
         {
           "bit_length": 1,
+          "bit_offset": 49,
+          "channel": {
+            "description": "ABS active flag from VDC frame 0x354 byte 6 bit 6 (0x40).",
+            "digits": 0,
+            "group": "Vehicle dynamics",
+            "label": "ABS active",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "abs_active"
+        },
+        {
+          "bit_length": 1,
           "bit_offset": 51,
           "channel": {
             "description": "Brake pedal switch bit from VDC frame 0x354 byte 6 bit 4.",
@@ -2183,15 +2822,42 @@
       ]
     },
     {
+      "can_id": "0x35D",
+      "dlc_min": 5,
+      "group": "stock_bus",
+      "id": "stock_0x35d_bcm_brake",
+      "signals": [
+        {
+          "bit_length": 2,
+          "bit_offset": 34,
+          "channel": {
+            "alias": "bcm_brk",
+            "description": "BCM brake switch from frame 0x35D byte 4 bits 5..4 (!= 0; brake input consumed by JK04C TCM).",
+            "digits": 0,
+            "group": "Vehicle dynamics",
+            "label": "BCM/TCM brake switch",
+            "unit": ""
+          },
+          "codec": {
+            "expr": "min(raw, 1)",
+            "kind": "expr"
+          },
+          "key": "bcm_brake_switch"
+        }
+      ]
+    },
+    {
       "can_id": "0x421",
       "dlc_min": 1,
       "group": "stock_bus",
       "id": "stock_0x421_selector",
       "signals": [
         {
+          "bit_length": 5,
+          "bit_offset": 0,
           "channel": {
             "alias": "selector",
-            "description": "Selector lever position from frame 0x421: P, R, N, D, DS, or manual gears M1..M5.",
+            "description": "5-bit selector lever position from frame 0x421 byte 0 bits 7..3: P, R, N, D, DS, 1/L..4, or manual M1..M5.",
             "digits": 0,
             "group": "Transmission",
             "kind": "enum",
@@ -2206,21 +2872,71 @@
             "kind": "enum",
             "values": {
               "0": "TRANSITION",
-              "128": "M1",
-              "136": "M2",
-              "144": "M3",
-              "152": "M4",
-              "16": "R",
-              "160": "M5",
-              "24": "N",
-              "32": "D",
-              "40": "DS",
-              "8": "P"
+              "1": "P",
+              "10": "3",
+              "11": "4",
+              "16": "M1",
+              "17": "M2",
+              "18": "M3",
+              "19": "M4",
+              "2": "R",
+              "20": "M5",
+              "3": "N",
+              "4": "D",
+              "5": "DS",
+              "8": "1/L",
+              "9": "2"
             }
           },
-          "key": "gear",
-          "offset": 0,
-          "width": 1
+          "key": "gear"
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 5,
+          "channel": {
+            "description": "Transmission AT CHECK indicator lamp from frame 0x421 byte 0 bit 2.",
+            "digits": 0,
+            "group": "Diagnostics",
+            "label": "AT CHECK lamp",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "at_check_lamp"
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 6,
+          "channel": {
+            "description": "ATF over-temperature warning lamp from frame 0x421 byte 0 bit 1 (disabled in stock JK04C).",
+            "digits": 0,
+            "group": "Diagnostics",
+            "label": "ATF WARN lamp",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "atf_warn_lamp"
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 7,
+          "channel": {
+            "description": "Overdrive OFF indicator lamp from frame 0x421 byte 0 bit 0.",
+            "digits": 0,
+            "group": "Transmission",
+            "label": "O/D OFF lamp",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "od_off_lamp"
         }
       ]
     },
@@ -2313,6 +3029,80 @@
           "dlc_min": 6,
           "key": "dashboard_state",
           "offset": 5,
+          "width": 1
+        }
+      ]
+    },
+    {
+      "can_id": "0x560",
+      "dlc_min": 3,
+      "group": "stock_bus",
+      "id": "stock_0x560_tcm_atf_diag",
+      "signals": [
+        {
+          "channel": {
+            "alias": "atf_t",
+            "description": "Automatic transmission fluid temperature from TCM frame 0x560 byte 0 (raw - 40 degC).",
+            "digits": 0,
+            "group": "Temperatures",
+            "label": "ATF temperature",
+            "unit": "degC"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": -40.0
+          },
+          "key": "atf_temp_c",
+          "offset": 0,
+          "width": 1
+        },
+        {
+          "channel": {
+            "description": "TCM 0x560 byte 1 12-tag diagnostic multiplexer selector (0x10..0x15 CALID, 0x16..0x17 CVN, 0x40..0x43 OBD MIL bytes).",
+            "digits": 0,
+            "group": "Diagnostics",
+            "kind": "enum",
+            "label": "TCM 0x560 mux tag",
+            "unit": ""
+          },
+          "codec": {
+            "default": "0x{raw:02X}",
+            "kind": "enum",
+            "values": {
+              "16": "CALID_0",
+              "17": "CALID_1",
+              "18": "CALID_2",
+              "19": "CALID_3",
+              "20": "CALID_4",
+              "21": "CALID_5",
+              "22": "CVN_0",
+              "23": "CVN_1",
+              "64": "MIL_0",
+              "65": "MIL_1",
+              "66": "MIL_2",
+              "67": "MIL_3"
+            }
+          },
+          "key": "tcm_diag_mux_tag",
+          "offset": 1,
+          "width": 1
+        },
+        {
+          "channel": {
+            "description": "TCM 0x560 byte 2 multiplexed diagnostic payload byte selected by byte 1.",
+            "digits": 0,
+            "group": "Diagnostics",
+            "hexadecimal": true,
+            "label": "TCM 0x560 mux data",
+            "unit": "raw"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "tcm_diag_mux_data",
+          "offset": 2,
           "width": 1
         }
       ]

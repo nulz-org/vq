@@ -63,7 +63,7 @@ def _build_stock_fields(tdef: TelemetryDef) -> tuple[StockField, ...]:
         if frame.group != "stock_bus":
             continue
         for sig in frame.signals:
-            if sig.key in _PRIMARY_CONTEXT_KEYS or sig.key in seen:
+            if sig.key in _PRIMARY_CONTEXT_KEYS or sig.key in seen or not sig.channel.is_numeric:
                 continue
             seen.add(sig.key)
             ch = sig.channel
@@ -78,7 +78,11 @@ def _build_stock_fields(tdef: TelemetryDef) -> tuple[StockField, ...]:
             )
     # Include stock-derived TCM channels (tcm_speed_ratio, tcm_shift_code).
     for drv in tdef.derived:
-        if drv.key in ("tcm_speed_ratio", "tcm_shift_code") and drv.key not in seen:
+        if (
+            drv.key in ("tcm_speed_ratio", "tcm_shift_code")
+            and drv.key not in seen
+            and drv.channel.is_numeric
+        ):
             seen.add(drv.key)
             ch = drv.channel
             out.append(

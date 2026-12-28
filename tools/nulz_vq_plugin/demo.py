@@ -1,7 +1,7 @@
 """Synthetic CAN Telemetry v3 and stock Nissan CAN demo source for ``nulz.vq``.
 
 Emits RX-only ``FrameRecord`` batches for ``0x6F0..0x6F8`` (or configured base
-CAN ID) and all 16 stock Nissan powertrain/chassis CAN frames through the
+CAN ID) and all 22 stock Nissan powertrain/chassis CAN frames through the
 standard ``TelemetryModel.ingest_frame() -> VqCanFrameDecoder`` pipeline.
 """
 
@@ -30,8 +30,22 @@ _DEFAULT_SCHEMA_CRC16 = 0x94E7
 _THROTTLE_TARGET_SCALE = 0.030773387235753676
 
 _STOCK_FAST_IDS: tuple[int, ...] = (0x180, 0x280, 0x284, 0x285, 0x2A0, 0x002)
-_STOCK_MED_EVEN_IDS: tuple[int, ...] = (0x160, 0x174, 0x176, 0x182, 0x2B4)
-_STOCK_MED_ODD_IDS: tuple[int, ...] = (0x177, 0x239, 0x354, 0x421, 0x551)
+_STOCK_MED_EVEN_IDS: tuple[int, ...] = (0x160, 0x174, 0x176, 0x182, 0x1A5, 0x1F9, 0x245, 0x2B4)
+_STOCK_MED_ODD_IDS: tuple[int, ...] = (0x177, 0x239, 0x2DE, 0x354, 0x35D, 0x421, 0x551, 0x560)
+_TCM_560_MUX_SEQUENCE: tuple[tuple[int, int], ...] = (
+    (0x10, ord("R")),
+    (0x11, ord("X")),
+    (0x12, ord("2")),
+    (0x13, ord("3")),
+    (0x14, ord("3")),
+    (0x15, ord("9")),
+    (0x16, 0x85),
+    (0x17, 0xE6),
+    (0x40, 0x00),
+    (0x41, 0x00),
+    (0x42, 0x00),
+    (0x43, 0x00),
+)
 
 
 def _pack_msb0(buf: bytearray, bit_offset: int, bit_length: int, value: int) -> None:
@@ -192,20 +206,21 @@ def _encode_ecu_frames(
     }
 
 
-def _encode_stock_powertrain_frames(st: DriveState) -> dict[int, bytes]:
+def _encode_stock_tcm_and_meter_frames(st: DriveState, *, tick: int) -> dict[int, bytes]:
     kin = st.kin
-    b160 = bytearray(8)
-    _pack_msb0(b160, 0, 12, st.can_limited_request)
-    _pack_msb0(b160, 12, 12, st.can_parallel_torque)
+    alive = tick & 0x0F
 
     b174 = bytearray(8)
-    _pack_msb0(b174, 0, 12, clamp_int(st.can_actual_torque * 0.5, 0, 4094))
-    _pack_msb0(b174, 12, 12, clamp_int(st.can_limited_request * 0.5, 0, 4094))
+    _pack_msb0(b174, 0, 12, clamp_int(st.can_actual_torque, 0, 4093))
+    _pack_msb0(b174, 12, 12, clamp_int(st.can_limited_request, 0, 4094))
     _pack_msb0(b174, 24, 4, kin.tcm_target_gear)
     _pack_msb0(b174, 28, 4, kin.tcm_gear)
-    _pack_msb0(b174, 32, 3, 1 if kin.tcm_shift_flag else 0)
+    _pack_msb0(b174, 32, 3, 3 if kin.tcm_shift_flag else 0)
+    _pack_msb0(b174, 36, 4, alive)
+    _pack_msb0(b174, 40, 2, 0 if kin.selector_raw == 1 else 2)
 
-    b176 = struct.pack(">HHHH", st.tcm_output_speed, st.tcm_turbine_speed, 0, 0)
+    b176 = bytearray(struct.pack(">HHHH", st.tcm_output_speed, st.tcm_turbine_speed, 0, 0))
+    _pack_msb0(b176, 52, 4, alive)
 
     b177 = bytearray(8)
     _pack_msb0(b177, 21, 3, kin.tcm_gear & 0x07)
@@ -213,20 +228,68 @@ def _encode_stock_powertrain_frames(st: DriveState) -> dict[int, bytes]:
     _pack_msb0(b177, 40, 1, kin.tcm_shift_flag)
     _pack_msb0(b177, 41, 4, kin.tcm_shift_raw)
 
+    b2de = bytearray(8)
+    _pack_msb0(b2de, 6, 1, 1)  # B0[1] non-manual gate
+    _pack_msb0(b2de, 13, 1, 1 if kin.selector_raw == 5 else 0)  # B1[2] POWERSHIFT (DS)
+
+    b421 = bytearray(8)
+    _pack_msb0(b421, 0, 5, kin.selector_raw)
+    _pack_msb0(b421, 5, 1, 0)  # AT CHECK lamp
+    _pack_msb0(b421, 6, 1, 0)  # ATF WARN lamp
+    _pack_msb0(b421, 7, 1, 0)  # O/D OFF lamp
+
+    mux_tag, mux_data = _TCM_560_MUX_SEQUENCE[(tick // 5) % len(_TCM_560_MUX_SEQUENCE)]
+    b560 = bytearray(8)
+    b560[0] = clamp_int((st.coolant_c - 6.0) + 40.0, 0, 255)
+    b560[1] = mux_tag
+    b560[2] = mux_data
+
+    return {
+        0x174: bytes(b174),
+        0x176: bytes(b176),
+        0x177: bytes(b177),
+        0x2DE: bytes(b2de),
+        0x421: bytes(b421),
+        0x560: bytes(b560),
+    }
+
+
+def _encode_stock_powertrain_frames(st: DriveState, *, tick: int) -> dict[int, bytes]:
+    kin = st.kin
+    rpm_raw = clamp_int(kin.rpm * 8.0, 0, 65534)
+    app_160_raw = clamp_int(kin.app_pct * 8.0, 0, 800)
+
+    b160 = bytearray(8)
+    _pack_msb0(b160, 0, 12, st.can_limited_request)
+    _pack_msb0(b160, 12, 12, st.can_parallel_torque)
+    _pack_msb0(b160, 24, 10, app_160_raw)
+    _pack_msb0(b160, 34, 1, 1 if kin.app_pct >= 90.0 else 0)
+    _pack_msb0(b160, 35, 1, 0)
+    _pack_msb0(b160, 36, 1, 1 if kin.app_pct <= 0.5 else 0)
+    _pack_msb0(b160, 38, 2, 0)
+    _pack_msb0(b160, 40, 10, 1023 - app_160_raw)
+    _pack_msb0(b160, 51, 1, 1)
+    _pack_msb0(b160, 52, 4, 0)
+
     b180 = bytearray(8)
-    b180[0:2] = struct.pack(">H", clamp_int(kin.rpm * 8.0, 0, 65534))
+    b180[0:2] = struct.pack(">H", rpm_raw)
     _pack_msb0(b180, 16, 12, st.can_actual_torque)
     _pack_msb0(b180, 28, 12, st.can_request)
     _pack_msb0(b180, 40, 10, clamp_int(kin.app_pct * 8.0, 0, 1023))
+    _pack_msb0(b180, 56, 3, 2)
 
     b182 = bytearray(8)
+    _pack_msb0(b182, 8, 1, 1)
     b182[4] = clamp_int(kin.tps_pct * 2.55, 0, 255)
+    _pack_msb0(b182, 43, 1, 0)
+    _pack_msb0(b182, 50, 1, 0)
+
+    b1f9 = bytearray(8)
+    _pack_msb0(b1f9, 4, 1, 0)
+    b1f9[2:4] = struct.pack(">H", rpm_raw)
 
     b239 = bytearray(8)
     b239[3] = kin.ascd_button & 0xFF
-
-    b421 = bytearray(8)
-    b421[0] = kin.selector_raw & 0xFF
 
     b551 = bytearray(8)
     b551[0] = clamp_int(st.coolant_c + 40.0, 0, 255)
@@ -235,14 +298,12 @@ def _encode_stock_powertrain_frames(st: DriveState) -> dict[int, bytes]:
 
     return {
         0x160: bytes(b160),
-        0x174: bytes(b174),
-        0x176: b176,
-        0x177: bytes(b177),
         0x180: bytes(b180),
         0x182: bytes(b182),
+        0x1F9: bytes(b1f9),
         0x239: bytes(b239),
-        0x421: bytes(b421),
         0x551: bytes(b551),
+        **_encode_stock_tcm_and_meter_frames(st, tick=tick),
     }
 
 
@@ -251,6 +312,11 @@ def _encode_stock_chassis_frames(st: DriveState) -> dict[int, bytes]:
     b002 = bytearray(8)
     b002[0:2] = struct.pack("<h", clamp_int(st.steering_deg * 10.0, -32768, 32767))
     b002[2] = st.steering_rate_raw & 0xFF
+
+    b1a5 = bytearray(8)
+
+    b245 = bytearray(8)
+    _pack_msb0(b245, 27, 2, 3)  # B3[4:3] == 3 -> TCS gear-keep inactive
 
     b280 = bytearray(8)
     b280[4:6] = struct.pack(">H", clamp_int(kin.vss_kmh * 100.0, 0, 65534))
@@ -270,23 +336,30 @@ def _encode_stock_chassis_frames(st: DriveState) -> dict[int, bytes]:
         0,
     )
 
-    lat_raw = clamp_int((163.84 - st.lateral_g) / 0.005, 0, 65535)
-    yaw_raw = clamp_int((6553.6 - st.yaw_rate_deg_s) / 0.2, 0, 65535)
+    lat_raw = clamp_int((163.835 - st.lateral_g) / 0.005, 0, 65535)
+    yaw_raw = clamp_int((6553.4 - st.yaw_rate_deg_s) / 0.2, 0, 65535)
     b2a0 = struct.pack(">BHHBBB", 0, lat_raw, yaw_raw, 0, 0, 0)
     b2b4 = struct.pack(">HHHH", kin.brake_pressure_raw & 0xFFFF, 0, 0, 0)
 
     b354 = bytearray(8)
     b354[5] = kin.vdc_status_raw & 0xFF
+    _pack_msb0(b354, 49, 1, 1 if kin.brake_pressure_raw > 580 else 0)
     _pack_msb0(b354, 51, 1, kin.brake_switch)
+
+    b35d = bytearray(8)
+    _pack_msb0(b35d, 34, 2, 1 if kin.brake_switch else 0)
 
     return {
         0x002: bytes(b002),
+        0x1A5: bytes(b1a5),
+        0x245: bytes(b245),
         0x280: bytes(b280),
         0x284: b284,
         0x285: b285,
         0x2A0: b2a0,
         0x2B4: b2b4,
         0x354: bytes(b354),
+        0x35D: bytes(b35d),
     }
 
 
@@ -301,7 +374,7 @@ class VqDemoSourceProvider:
     default_scenario: str = VQ_DEMO_DEFAULT_SCENARIO
     description: str = (
         "Deterministic 32-second VQ HR drive cycle emitting CAN Telemetry v3 frames "
-        "(0x6F0..0x6F8) and all 16 stock Nissan powertrain/chassis CAN IDs."
+        "(0x6F0..0x6F8) and all 22 stock Nissan powertrain/chassis CAN IDs."
     )
 
     def __init__(
@@ -389,7 +462,9 @@ class VqDemoSourceProvider:
             protocol_version=self._protocol_version,
             schema_crc16=self._schema_crc16,
         )
-        stock_payloads = _encode_stock_powertrain_frames(st) | _encode_stock_chassis_frames(st)
+        stock_payloads = _encode_stock_powertrain_frames(
+            st, tick=tick
+        ) | _encode_stock_chassis_frames(st)
         return (
             *(_make_frame(base_id + off, ecu_payloads[off], ts) for off in ecu_offsets),
             *(_make_frame(cid, stock_payloads[cid], ts) for cid in stock_ids),

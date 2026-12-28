@@ -16,7 +16,7 @@ modules (TCMs) paired with Hitachi SH7058/SH7059 VQ HR ECMs.
 | --- | --- |
 | [`JK04C.architecture.md`](JK04C.architecture.md) | MPC555 memory map, `BB020209`/`CBBB0202`/`COBB0202`/`DAC14933` partitions, `32 MHz` clock tree, ERCOSEK V3.0.11 OAK RTOS (`TT1..TT4`, `TBREFA`), custom TPU3 microcode, QSPI peripherals (SBC watchdog, valve-body ASIC, SPI EEPROM/NVM), and 16-block subsystem taxonomy |
 | [`JK04C.calibrations.md`](JK04C.calibrations.md) | Calibration partition accounting across `COBB0202` and `DAC14933`, driveline kinematics (`3.9167:1` final drive, RE5R05A ratios), Bosch curve/map codecs, shift schedules (`20.0 ms/tick`), lockup, line pressure, torque-cut/rev-match, ASC + dual MLPs, stock anomalies, and tuning levers (`4,816 B` free calibration flash) |
-| [`JK04C.protocols.md`](JK04C.protocols.md) | TouCAN A/B 500 kbps RX/TX matrices, ECM/TCM CAN scaling discrepancies, `0x6F0..0x6F9` CAN Telemetry v3 coexistence proof, Bosch engineering/EOL frames (`0x25A..0x25F`), K-Line ISO 14230 / KWP2000 & DDL2 services (`SID 0x22` DIDs, `SID 0x21` LIDs, `SID 0xA2` DTCs, `0x2C`/`0xAC` logging, no `SID 0x30` active tests), and hidden `SID 0x14` (`0x00026200`) reset levels `2`/`11`/`12` |
+| [`JK04C.protocols.md`](JK04C.protocols.md) | TouCAN A/B 500 kbps RX/TX matrices, stock CAN telemetry mapping (`defs/telemetry/nissan-stock-can.toml`), `0x6F0..0x6F9` CAN Telemetry v3 coexistence proof, Bosch engineering/EOL frames (`0x25A..0x25F`), K-Line ISO 14230 / KWP2000 & DDL2 services (`SID 0x22` DIDs, `SID 0x21` LIDs, `SID 0xA2` DTCs, `0x2C`/`0xAC` logging, no `SID 0x30` active tests), and hidden `SID 0x14` (`0x00026200`) reset levels `2`/`11`/`12` |
 | [`JK04C.flashing.md`](JK04C.flashing.md) | CMF-A/B 32 KiB erase geometry, `CRC-16/XMODEM` partition descriptors and 64-byte commit sentinels, `SID 0x31 0x01` `sum16`, `SID 0x27` security algorithms (`27 09/0A`, `27 01/02`, `27 81/82`) with test vectors, K-Line baud rates (`10,400`/`38,400`/`62,500`/`100,000`/`125,000` bps), independent 64 KiB `DAC14933` calibration flashing, Feistel `0xB443F44C`, unauthenticated `SID 0x3D` SRAM write, and RB-Werk TPU3 BSL / BDM bench recovery |
 
 ## Inspecting TCM knowledge
@@ -48,11 +48,12 @@ L0 extraction (`l0/jk04c/`), see [`tools/ghidra/README.md`](../../../tools/ghidr
 ## Current capabilities and active track
 
 - **Implemented:** Read-only 448 KiB K-Line flash dump via `nulz.vq`
-  (`nissan.tcm.re5r05a_mpc555`, verified on `31000-JK04C`), native `MPC555`
+  (`nissan.tcm.re5r05a_mpc555`, verified on `31000-JK04C`), silicon-verified
+  `JK04C`/`JK08A` stock CAN telemetry decoding across 22 CAN IDs in
+  `defs/telemetry/nissan-stock-can.toml` and `nulz.vq`, native `MPC555`
   `kb`/Memgraph/`romviz` platform support, full `jk04c` firmware ingest, and
   tracked specifications above.
 - **In progress ([issue #336](https://github.com/nulz-org/vq/issues/336)):**
-  - Stock CAN TCM/ECM decoder fixes (`#337`)
   - RE5R05A K-Line diagnostics (`SID 0xA2` DTCs, `SID 0x21`/`0x22`, `SID 0x14`
     preconditions) in `nulz.vq` (`#338`)
   - Native K-Line flasher and checksum/sentinel validator (`#339`)
