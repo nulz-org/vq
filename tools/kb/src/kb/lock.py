@@ -435,6 +435,55 @@ def _held_exclusive(
 
 
 @contextmanager
+def try_exclusive(root: Path | str = repo.ROOT) -> Generator[bool, None, None]:
+    """Try to acquire `.kb/lock` exclusively without blocking.
+
+    Yields True while holding LOCK_EX on `.kb/lock.queue` and `.kb/lock`, or
+    False immediately if this context or another process holds any lock on
+    `root`. Used by idle instance pruning so active readers or syncs are never
+    interrupted.
+    """
+    from kb import publication  # noqa: PLC0415
+
+    root_path = Path(root)
+    resolved = root_path.resolve()
+    if resolved in _current_holders() or _current_shared().get(resolved, 0) > 0:
+        yield False
+        return
+
+    publication._no_links(resolved, resolved / PATH)  # noqa: SLF001
+    publication._no_links(resolved, resolved / QUEUE_PATH)  # noqa: SLF001
+    path = root_path / PATH
+    queue_path = root_path / QUEUE_PATH
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with queue_path.open("a+", encoding="utf-8") as queue_handle:
+        try:
+            fcntl.flock(queue_handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            yield False
+            return
+        try:
+            with path.open("a+", encoding="utf-8") as handle:
+                try:
+                    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    yield False
+                    return
+                state = _Holder(handle, timeout=0)
+                token = _holders.set({**_current_holders(), resolved: state})
+                try:
+                    yield True
+                finally:
+                    _holders.reset(token)
+                    handle.seek(0)
+                    handle.truncate()
+                    handle.flush()
+                    fcntl.flock(handle, fcntl.LOCK_UN)
+        finally:
+            fcntl.flock(queue_handle, fcntl.LOCK_UN)
+
+
+@contextmanager
 def held(
     root: Path | str = repo.ROOT,
     timeout: float | None = None,

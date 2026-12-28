@@ -19,9 +19,25 @@ The main working tree uses `bolt://127.0.0.1:7687` with empty local authenticati
 Linked working trees use the instance and port selected by `kb instance`.
 The port comes from `[instances].ports` in `../kb/config.toml`, with an
 exclusive upper bound, and is recorded in that tree's `.kb/instance.toml`.
-The main Compose instance also publishes Lab at `http://127.0.0.1:3100` and
-the log-stream port. Linked working-tree instances publish their Bolt port.
-The service and port index is in [`../README.md`](../README.md#local-services-and-ports).
+Both `memgraph` and `lab` use `restart: "no"`. Default startup (`kb instance up`
+or `docker compose -f tools/memgraph/docker-compose.yml up -d`) runs only
+`vq-memgraph-mage`; Memgraph Lab (`http://127.0.0.1:3100`) is opt-in behind
+the Compose `lab` profile:
+
+```bash
+docker compose -f tools/memgraph/docker-compose.yml --profile lab up -d
+```
+
+Graph entry points (`kb` CLI, `kb.api` / `reader.session`, and `kb mcp`) start
+a stopped working-tree instance automatically on demand, wait until Bolt is
+ready, record `last_used` in `.kb/instance.toml`, and launch a lightweight
+self-terminating background watchdog that stops idle main and linked worktree
+containers cleanly (`--storage-snapshot-on-exit=true`) per
+`[instances].main_idle_minutes` and `[instances].worktree_idle_hours` in
+`../kb/config.toml` when no lock or backup is active. `kb instance down` stops
+`lab` as well when started (`--profile lab down`). Linked working-tree instances
+publish their Bolt port. The service and port index is in
+[`../README.md`](../README.md#local-services-and-ports).
 
 `kb instance` invokes Docker through the caller's daemon selection. The local
 macOS deployment uses the `desktop-linux` context; Linux can use its configured
@@ -82,7 +98,9 @@ projection but do not create durable facts.
 `backup.example.toml` as its schema. It validates an SMB mount, obtains a
 project lock, creates a gzip-compressed `DUMP DATABASE` and native snapshot,
 writes a manifest and SHA-256 files directly to temporary NAS paths, validates
-the bundle, and publishes it atomically.
+the bundle, and publishes it atomically. `backup.py` does not auto-start a
+stopped Memgraph container; if the main instance has stopped after idling,
+start it first with `uv run kb instance up`.
 
 After a task changes graph data or schema, check the interval:
 

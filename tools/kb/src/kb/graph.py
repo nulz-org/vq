@@ -21,15 +21,18 @@ their tracked loaders under the same writer lock.
 
 from __future__ import annotations
 
+import os
 import re
+import sys
 import time
 from collections.abc import Mapping
+from contextlib import suppress
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Self, cast
 
 from neo4j import Driver, GraphDatabase
-from neo4j.exceptions import DriverError
+from neo4j.exceptions import DriverError, ServiceUnavailable
 
 import kb
 from kb import (
@@ -141,23 +144,65 @@ L0_CODE = (
 )
 
 
+def _log_stderr(text: str) -> None:
+    sys.stderr.write(f"{text}\n")
+
+
 class Graph:
     """A session factory over the working tree's instance."""
 
-    def __init__(self, root: Path = repo.ROOT) -> None:
-        self.uri = instance.uri(root)
+    @staticmethod
+    def _connect(uri: str, *, raise_on_unavailable: bool) -> Driver | None:
         driver: Driver | None = None
         try:
-            driver = GraphDatabase.driver(self.uri, auth=("", ""))
+            driver = GraphDatabase.driver(uri, auth=("", ""))
             driver.verify_connectivity()
-        except (DriverError, OSError) as error:
+        except (ServiceUnavailable, OSError) as error:
+            if driver is not None:
+                driver.close()
+            if raise_on_unavailable:
+                raise repo.KbError(
+                    f"no graph answers at {uri} ({error}); start it with `uv run kb instance up`",
+                    code=6,
+                ) from None
+            return None
+        except DriverError as error:
             if driver is not None:
                 driver.close()
             raise repo.KbError(
-                f"no graph answers at {self.uri} ({error}); start it with `uv run kb instance up`",
+                f"no graph answers at {uri} ({error}); start it with `uv run kb instance up`",
                 code=6,
             ) from None
+        return driver
+
+    def __init__(self, root: Path = repo.ROOT, *, auto_start: bool = True) -> None:
+        bolt_override = bool(os.environ.get("KB_BOLT"))
+        can_auto_start = auto_start and not bolt_override
+        started = False
+        try:
+            self.uri = instance.uri(root)
+        except repo.KbError:
+            if not can_auto_start:
+                raise
+            self.uri = instance.ensure_running(root, log=_log_stderr)
+            started = True
+
+        driver = self._connect(self.uri, raise_on_unavailable=started or not can_auto_start)
+        if driver is None:
+            self.uri = instance.ensure_running(root, log=_log_stderr)
+            started = True
+            driver = self._connect(self.uri, raise_on_unavailable=True)
+        if driver is None:
+            raise repo.KbError(
+                f"no graph answers at {self.uri}; start it with `uv run kb instance up`",
+                code=6,
+            )
+        self._root = root
+        self._bolt_override = bolt_override
         self.driver: Driver = driver
+        if not started and not bolt_override:
+            with suppress(OSError, repo.KbError, ValueError):
+                instance.record_activity(root)
 
     def run(self, query: str, **params: object) -> list[dict[str, object]]:
         with self.driver.session() as session:
@@ -188,7 +233,12 @@ class Graph:
                 return total
 
     def close(self) -> None:
-        self.driver.close()
+        try:
+            self.driver.close()
+        finally:
+            if not self._bolt_override:
+                with suppress(OSError, repo.KbError, ValueError):
+                    instance.touch(self._root)
 
     def __enter__(self) -> Self:
         return self

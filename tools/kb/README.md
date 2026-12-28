@@ -37,8 +37,12 @@ issue with:
 uv run kb coverage
 ```
 
-Ordinary graph reads check freshness and synchronize stale derived data unless
-`--no-sync` requests a refusal. The graph is an index of tracked knowledge.
+Ordinary graph reads start the working tree's Memgraph instance on demand when
+stopped, update `.kb/instance.toml`, check freshness, and synchronize stale
+derived data unless `--no-sync` requests a refusal. Idle containers stop
+cleanly in the background per `[instances]` in `config.toml` (`main_idle_minutes`
+and `worktree_idle_hours`), while Memgraph Lab stays opt-in (`--profile lab`).
+The graph is an index of tracked knowledge.
 A successful synchronization does not establish new firmware semantics.
 The read announces an automatic synchronization. Commands waiting on its lock
 show the current stage; new progress from the same synchronization renews the

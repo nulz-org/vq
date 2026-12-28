@@ -7,9 +7,12 @@
 #   captures localhost over IPv4/IPv6 and splits the data. Verify with:
 #   docker context show  ->  desktop-linux
 #
-# Start:  docker compose -f tools/memgraph/docker-compose.yml up -d
-# Stop:   docker compose -f tools/memgraph/docker-compose.yml down
-# Lab UI: http://localhost:3100   Bolt: bolt://localhost:7687 (empty authentication)
+# Start (DB only):   docker compose -f tools/memgraph/docker-compose.yml up -d
+# Start (with Lab):  docker compose -f tools/memgraph/docker-compose.yml --profile lab up -d
+# Stop (all):        docker compose -f tools/memgraph/docker-compose.yml --profile lab down
+# On-demand:         kb CLI / reader / kb mcp auto-start Memgraph when stopped and stop idle
+#                    containers automatically per [instances] in tools/kb/config.toml.
+# Lab UI (opt-in):   http://localhost:3100   Bolt: bolt://localhost:7687 (empty authentication)
 #
 # Persistence: data (snapshots + WAL) lives in bind mount ./data
 #   (= tools/memgraph/data, ignored by git). It survives container recreation and does not
@@ -35,11 +38,13 @@ services:
     volumes:
       - ./data/lib:/var/lib/memgraph   # snapshots + WAL (graph persistence)
       - ./data/log:/var/log/memgraph
-    restart: unless-stopped
+    restart: "no"
 
   lab:
     image: memgraph/lab:3.11.0   # pinned to the database release
     container_name: vq-memgraph-lab
+    profiles:
+      - lab
     ports:
       - "127.0.0.1:3100:3000"   # web UI: http://localhost:3100
     depends_on:
@@ -47,4 +52,4 @@ services:
     environment:
       - QUICK_CONNECT_MG_HOST=memgraph   # service name in the Docker network
       - QUICK_CONNECT_MG_PORT=7687
-    restart: unless-stopped
+    restart: "no"

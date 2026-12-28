@@ -465,6 +465,47 @@ class BundleTest(unittest.TestCase):
                 (bundle / "SHA256SUMS").read_text(encoding="ascii"),
             )
 
+    def test_container_image_suggests_kb_instance_up_when_stopped(self):
+        config = backup.Config(
+            smb_url="smb://Junkyard/Backup",
+            mount_point=Path("/Volumes/Backup"),
+            backup_subdir=backup.PurePosixPath("vq-memgraph"),
+            minimum_interval_hours=24,
+            container_name="vq-memgraph-mage",
+            mount_timeout_seconds=30,
+            command_timeout_seconds=900,
+        )
+        with (
+            mock.patch.object(backup, "run_capture", return_value="false\n"),
+            self.assertRaisesRegex(backup.BackupError, "uv run kb instance up"),
+        ):
+            backup.container_image(config)
+
+    def test_create_bundle_checks_container_before_creating_partial_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = backup.Config(
+                smb_url="smb://Junkyard/Backup",
+                mount_point=root,
+                backup_subdir=backup.PurePosixPath("vq-memgraph"),
+                minimum_interval_hours=24,
+                container_name="vq-memgraph-mage",
+                mount_timeout_seconds=30,
+                command_timeout_seconds=900,
+            )
+            with (
+                mock.patch.object(backup, "require_smb_mount", return_value="//server/share"),
+                mock.patch.object(
+                    backup,
+                    "container_image",
+                    side_effect=backup.BackupError("container is not running"),
+                ),
+                self.assertRaisesRegex(backup.BackupError, "not running"),
+            ):
+                backup.create_bundle(config, NOW)
+
+            self.assertEqual(list(config.destination.iterdir()), [])
+
 
 if __name__ == "__main__":
     unittest.main()

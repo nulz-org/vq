@@ -142,10 +142,11 @@ copy_helpers = ["00022558"]
 [instances]
 max_running = 3
 # Loopback host ports of the linked working trees' instances, start inclusive
-# and end exclusive, and the idle time after which `kb instance prune` stops
-# an instance.
+# and end exclusive, and the idle limits after which idle containers stop
+# cleanly (`0` disables idle auto-stop for that scope).
 ports = [17687, 17787]
-idle_days = 7
+main_idle_minutes = 45
+worktree_idle_hours = 4
 
 # Seconds a command waits for `.kb/lock` without new graph-sync progress
 # before it exits with code 7; ordinary holders retain the total wait limit.

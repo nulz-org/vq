@@ -385,7 +385,8 @@ def container_image(config: Config) -> str:
         env=docker_environment(),
     ).strip()
     if running != "true":
-        raise BackupError(f"container {config.container_name} is not running")
+        msg = f"container {config.container_name} is not running; run `uv run kb instance up`"
+        raise BackupError(msg)
     return run_capture(
         ["docker", "inspect", "--format={{.Config.Image}}", config.container_name],
         timeout=30,
@@ -619,9 +620,9 @@ def create_bundle(
     if partial.exists():
         raise BackupError(f"temporary backup set already exists: {partial}")
 
+    image = container_image(config)
     partial.mkdir()
     try:
-        image = container_image(config)
         snapshot = create_snapshot(config)
         require_smb_mount(config)
 
