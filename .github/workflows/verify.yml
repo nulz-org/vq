@@ -185,11 +185,21 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           PYTEST_ADDOPTS: -rs --durations=15 --durations-min=2.0
         run: |
+          status_file="$RUNNER_TEMP/graph-check-status.json"
+          set +e
           if [ "$EVENT_NAME" = "pull_request" ]; then
-            uv run python -m tools.run_checks --lane graph --skip-romviz --with-graph-tests
+            uv run python -m tools.run_checks --lane graph --assume-synced --skip-romviz --with-graph-tests --status-file "$status_file"
           else
-            uv run python -m tools.run_checks --lane graph --with-graph-tests
+            uv run python -m tools.run_checks --lane graph --assume-synced --with-graph-tests --status-file "$status_file"
           fi
+          rc=$?
+          set -e
+          if [ -f "$status_file" ] && python3 -c 'import json, sys; sys.exit(0 if json.load(open(sys.argv[1], encoding="utf-8")).get("kb-check") == 0 else 1)' "$status_file"; then
+            echo "kb_check_passed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "kb_check_passed=false" >> "$GITHUB_OUTPUT"
+          fi
+          exit "$rc"
       - name: Upload ROM atlas
         if: github.ref == 'refs/heads/master'
         continue-on-error: true
@@ -218,13 +228,13 @@ jobs:
           path: tools/memgraph/data/lib
           key: ${{ steps.graph-key.outputs.key }}
       - name: Cache KB match index
-        if: ${{ !cancelled() && steps.check.outcome == 'success' && steps.match-cache.outputs.cache-hit != 'true' }}
+        if: ${{ !cancelled() && steps.check.outputs.kb_check_passed == 'true' && steps.match-cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v6
         with:
           path: .kb/cache/match
           key: kb-match-v2-${{ hashFiles('l0/**', 'defs/registries/*.interp.csv', 'tools/kb/config.toml', 'tools/romcore/src/romcore/*.py', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/_match_*.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/_sh2_disasm.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/_sites_ledger.py', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/_l0_*.py', 'tools/kb/src/kb/l0_store.py', 'tools/kb/src/kb/_l0_store_*.py', 'tools/kb/src/kb/repo.py', 'tools/kb/src/kb/reconciliation.py', 'tools/kb/src/kb/l0graph.py', 'tools/kb/src/kb/values.py', 'tools/kb/src/kb/bitmasks.py') }}
       - name: Cache L0 normal-form cache
-        if: ${{ !cancelled() && steps.check.outcome == 'success' && steps.l0-normal-cache.outputs.cache-hit != 'true' }}
+        if: ${{ !cancelled() && steps.check.outputs.kb_check_passed == 'true' && steps.l0-normal-cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v6
         with:
           path: .kb/cache/l0-normal.json
