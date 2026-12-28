@@ -16,6 +16,7 @@ Run commands from the repository root or `tools/kb`:
 uv run kb brief
 uv run kb find knock threshold
 uv run kb at jk00d:ffff1034
+uv run kb at jk04c:00026200
 uv run kb where normalized_load/ram
 uv run kb raw normalized_load/ram --json --full
 uv run kb code jk78c:000564a4 --listing --full
@@ -106,7 +107,9 @@ the previous snapshot without establishing source consistency.
 
 This contract covers native writer batches and the
 file phase of standalone store writes such as formatting or generated names.
-`kb family new --draft` supplies the proposed layout to the L0 exporter.
+`kb family new --draft` supplies the proposed layout to the L0 exporter
+(pass `--module tcm` for non-ECM targets so ECM-only parity, gap, and DTC
+projections remain scoped to `module = "ecm"`).
 `kb family new/add` prepares the family registry and homology CSV before
 publication. An initial batch also prepares the native bindings and their
 interpolation registry. The dry run previews these files after the L0 and
@@ -242,10 +245,12 @@ returns a deliberate denial):
 | `cli`, `mcp`, `read`, `refs` | Supported entry points and reference resolution |
 | `compile`, `model`, `store`, `vocab` | Native data, schema and model construction |
 | `levels`, `checks`, `match` | Confidence, invariants and structural matching |
+| `sh2`, `ppc` | 32-bit SH-2E (SH7058/SH7059 ECM) and PowerPC (MPC555 TCM) instruction decoding, disassembly, and address-pair derivation |
 | `graph`, `project`, `targets` | Derived queries and owned projections |
 | `spec`, `evidence_ref` | Machine contracts and passive historical references |
 
-`config.toml` owns export, layout, matcher, instance, guard and output settings.
+`config.toml` owns export, layout, `[mpc555.<layout>]` PowerPC parameters,
+matcher, instance, guard and output settings.
 `owners.toml` retains name ownership and reconciliation reviews. `.kb/` holds
 per-worktree state and is ignored by Git.
 

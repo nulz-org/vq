@@ -1,9 +1,9 @@
 # Map analysis pipeline
 
 This guide summarizes the reproducible path from exact stock Hitachi SH7058 /
-SH7059 ROMs to reviewed firmware semantics in `kb/`, the rebuildable Memgraph
-query index, editor definitions in `defs/rom-defs/`, and the interactive ROM
-atlas in `tools/romviz/`.
+SH7059 ECM and Bosch GS19 MPC555 TCM ROMs to reviewed firmware semantics in
+`kb/`, the rebuildable Memgraph query index, editor definitions in
+`defs/rom-defs/`, and the interactive ROM atlas in `tools/romviz/`.
 
 Memgraph is a rebuildable derived index, never the durable authority for a
 claim. Ground truth lives in exact stock ROM bytes, normalized L0 exports in
@@ -25,7 +25,7 @@ stock ROM (rom-images/) + Ghidra headless scripts (tools/ghidra/)
 | Layer | Owner | Contract |
 | --- | --- | --- |
 | Stock images & digests | `rom-images/roms.csv` | Exact SHA-256 locks and active/parked stages |
-| Families & layouts | `rom-images/homology.toml` | Exact-code inheritance ranges and per-family layouts |
+| Families & layouts | `rom-images/homology.toml` | Exact-code inheritance ranges, MCU/module (`ecm`/`tcm`), and per-family layouts |
 | ROM identities & supersessions | `defs/rom-identities.toml`, `defs/rom-supersessions.toml` | Target metadata and single-hop factory upgrade paths |
 | Disassembly structure & census | `l0/<layout>/` | Normalized Ghidra functions, calls, xrefs, tokens, and interpolation accessor censuses |
 | Firmware semantics & architecture | `kb/` | Meanings, per-layout symbols, links, evidence, statuses, stages, blocks, endpoints, chains, and feature targets |

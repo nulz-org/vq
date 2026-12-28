@@ -17,8 +17,8 @@ scenario branch, and states what that branch inherits and must recover.
 
 ## Layout and naming
 
-The top level contains only ECM part-number directories in `23710-XXXXX` format,
-the shared manifest, and the machine-readable registry:
+The top level contains ECM (`23710-XXXXX`) and TCM (`31000-XXXXX`) part-number
+directories, the shared manifest, and the machine-readable registry:
 
 ```text
 rom-images/
@@ -27,6 +27,10 @@ rom-images/
     <rom-id>-<YYYYMMDD>-stock.bin
     <rom-id>-<YYYYMMDD>-stock.bin.md5
     <other artifacts>
+  31000-XXXXX/
+    README.md                 # TCM provenance, partition CRCs, and spec links
+    <rom-id>-<YYYYMMDD>-stock.bin
+    <rom-id>-<YYYYMMDD>-stock.bin.md5
   README.md
   homology.toml             # declared code families and comparison method
   homology.csv              # generated pairwise measurements
@@ -73,10 +77,16 @@ owned ROMs from physical **VQ35HR**-class bench ECUs. They form a near-code
 family with extensive exact content but nonuniform address relocations and are
 distinct from the shared `7MFKAVN86` exact-code family.
 
-The MCU core is **SH-2E** (SH-2 plus a single-precision FPU), as confirmed by the
-Renesas datasheet
+The Hitachi ECM MCU core is **SH-2E** (SH-2 plus a single-precision FPU), as
+confirmed by the Renesas datasheet
 (`../refs/renesas-sh7059-sh7058s-hardware-manual.pdf`). In Ghidra, load it as
 `SuperH:BE:32:SH-2A`, the only built-in variant with an FPU.
+
+Bosch GS19 5AT (`RE5R05A`) TCM images (`31000-XXXXX`, `module = "tcm"` in
+`homology.toml`) use the Motorola/Freescale **MPC555** (32-bit big-endian
+PowerPC RCPU with 448 KiB internal CMF flash and 26 KiB SRAM; see
+`../defs/analysis/tcm/README.md`). In Ghidra, load them as
+`PowerPC:BE:32:default`.
 
 ## Dumps
 
@@ -84,8 +94,9 @@ Renesas datasheet
 The README beside each image records the evidence behind its provenance,
 physical labels and application assignment.
 
-The `23710` prefix is the Nissan/Infiniti part-number prefix for an ECM, according
-to the parts.nissanusa catalog.
+The `23710` prefix is the Nissan/Infiniti part-number prefix for an ECM, and
+the `31000` prefix is the Nissan/Infiniti part-number prefix for an automatic
+transmission control module (TCM), according to the parts.nissanusa catalog.
 
 Flash sizes (1.0 / 1.5 MiB) and the **SH-2E** core are confirmed by the
 Renesas datasheet. The specific on-board chip model (SH7058 vs SH7059) and CAN
@@ -114,11 +125,18 @@ registry; immutable hardware-tested identities are recorded in
 
 ### Identity strings
 
-Every image carries two fixed identity blocks starting at `0x006F00` and
-`0x007000`. A populated block holds an eleven-byte software field nine bytes
-in. The block headers use the legacy literals `12345` and `000000` or a part
-suffix followed by `01 41 06 04`. The calibration string is at `0x008204`.
-The MCU string resides in the boot area.
+Every Hitachi SH705x ECM image (`module = "ecm"`) carries two fixed identity
+blocks starting at `0x006F00` and `0x007000`. A populated block holds an
+eleven-byte software field nine bytes in. The block headers use the legacy
+literals `12345` and `000000` or a part suffix followed by `01 41 06 04`. The
+calibration string is at `0x008204`. The MCU string resides in the boot area.
+
+Bosch GS19 `MPC555` TCM images (`module = "tcm"`, e.g. `31000-JK04C`) do not
+use the SH705x `0x006F00`/`0x007000` blocks; instead they carry four
+`CRC-16/XMODEM`-checked Bosch partition descriptor pairs (`BB020209`,
+`CBBB0202`, `COBB0202`, `DAC14933`) plus ASCII software and calibration IDs
+(`1270H00242`, `JK04CRX2339`). See `31000-JK04C/README.md` and
+`../defs/analysis/tcm/JK04C.flashing.md`.
 
 Image bytes own the calibration and software strings. `read_identity()` in
 `../tools/romcore/src/romcore/rom_homology.py` reads those fields; `homology.toml` owns the family
@@ -151,6 +169,7 @@ images captured directly from owned hardware or archival packages; see
 | 1ND0A | forum package | source thread | forum-grade |
 | 1ND3B | forum package | source thread | forum-grade |
 | JK78C | part-number catalogs | `23710-JK7xC` series and the `23710-JK78B` replacement list | catalog-grade |
+| JK04C | owned target TCM K-Line read (`31000-JK04C`) | the NV36 vehicle the TCM is installed in (paired with `23710-JK08A`) | high |
 
 A grade qualifies the application only. The calibration string, the MCU type
 string, and the flash size are read from the image itself for every entry and

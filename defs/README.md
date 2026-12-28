@@ -92,7 +92,8 @@ directly from the native `kb` graph via `kb.api`.
 
 Mechanism specifications and claim manifests live under [analysis/](analysis/),
 grouped by subsystem (`arithmetic/`, `calibration/`, `can/`, `diagnostics/`,
-`fuel/`, `ignition/`, `runtime/`, `throttle/`, `valve-timing/`).
+`fuel/`, `ignition/`, `runtime/`, [`tcm/`](analysis/tcm/README.md),
+`throttle/`, `valve-timing/`).
 Run `uv run kb coverage` for current research coverage by ROM image and
 subsystem.
 
@@ -129,8 +130,9 @@ flashing until it also passes the builder and checksum gates in
 
 `defs/diagnostics/dtc-group-enable-policy.toml`,
 `defs/diagnostics/dtc-semantic-groups.toml`, and
-`defs/diagnostics/vq-dtc-catalog.json` own DTC publication for all 34 layouts
-(187 active ROMs). `tools/mapkit/dtc_group_enable.py` reads each layout's
+`defs/diagnostics/vq-dtc-catalog.json` own DTC publication for all 34 ECM
+layouts (187 active ECM ROMs; `module = "tcm"` layouts such as `jk04c` remain
+isolated from SH705x ECM DTC projection). `tools/mapkit/dtc_group_enable.py` reads each layout's
 twelve-byte descriptor table and factory `group_enable` bitmap directly from
 the stock ROM and publishes semantic multi-address OEM `group_enable`
 `BitwiseSwitch` entries (grouped by vehicle subsystem with per-bit ROM
