@@ -9,7 +9,7 @@ VQ_DEMO_CYCLE_SECONDS = 32.0
 _KNOCK_MARGIN_IDLE_RAW = 0x7FFF
 
 _ASCD_MAIN, _ASCD_CANCEL, _ASCD_SET, _ASCD_RES, _ASCD_RELEASE = 1, 2, 8, 16, 32
-_SEL_P, _SEL_D, _SEL_DS = 8, 32, 40
+_SEL_P, _SEL_D, _SEL_DS = 1, 4, 5
 _DASH_STOCK, _DASH_ASCD_4, _DASH_ASCD_5, _DASH_ASCD_6 = 2, 66, 82, 98
 _LAUNCH_IDLE, _LAUNCH_ACTIVE, _LAUNCH_COOLDOWN = 0, 1, 2
 _ABORT_NONE, _ABORT_BUTTON_RELEASED, _ABORT_SPEED_LOW, _ABORT_PEDAL_LOW = 0, 7, 9, 11
@@ -529,7 +529,12 @@ def build_drive_state(elapsed_s: float, *, initial_tick: bool) -> DriveState:
     ratio = _GEAR_RATIOS.get(kin.tcm_gear, 1.0)
     tcm_out = clamp_int(kin.vss_kmh * 26.5, 0, 65000)
     tcm_turb = clamp_int(max(kin.rpm * 0.92, tcm_out * ratio), 400, 65000)
-    torque_base = clamp_int(140.0 + 22.0 * load_pct, 100, 3800)
+    torque_nm = (
+        -35.0
+        if kin.fuel_inhibit_mask == _FUEL_CUT_ALL
+        else clamp(-25.0 + 2.85 * load_pct, -40.0, 310.0)
+    )
+    torque_base = clamp_int((torque_nm + 400.0) * 2.0, 0, 4093)
     angle, steer_rate, lat_g, yaw, ws_fl, ws_fr, ws_rl, ws_rr = _compute_dynamics(
         c, kin.vss_kmh, is_wot_low_gear=(6.2 <= c < 9.6)
     )
@@ -559,11 +564,9 @@ def build_drive_state(elapsed_s: float, *, initial_tick: bool) -> DriveState:
         tcm_output_speed=tcm_out,
         tcm_turbine_speed=tcm_turb,
         can_actual_torque=torque_base,
-        can_request=clamp_int(torque_base + 80.0, 120, 3900),
-        can_limited_request=clamp_int(
-            torque_base - (260.0 if kin.tcm_shift_flag else 0.0), 80, 3850
-        ),
-        can_parallel_torque=clamp_int(torque_base * 0.88, 80, 3700),
+        can_request=clamp_int(torque_base + 20.0, 0, 4093),
+        can_limited_request=clamp_int(torque_base - (60.0 if kin.tcm_shift_flag else 0.0), 0, 4093),
+        can_parallel_torque=clamp_int(torque_base + (40.0 if kin.tcm_shift_flag else 0.0), 0, 4093),
         steering_deg=angle,
         steering_rate_raw=steer_rate,
         lateral_g=lat_g,

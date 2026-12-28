@@ -21,6 +21,8 @@ from tools.protocols.can_telemetry import load_watch_sidecar, watch_sidecar_path
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
+    from nulz_telemetry import SignalPlacement
+
     from tools.protocols.can_telemetry_schema import WatchSlotSpec
 
 __all__ = [
@@ -45,9 +47,6 @@ MAX_GAP_SECONDS = 0.3
 SYNC_RECORD_INTERVAL = 500
 LOG = logging.getLogger(__name__)
 
-_STOCK_RPM_ID, _TCM_GEAR_ID, _ASCD_BUTTON_ID = 0x180, 0x174, 0x239
-_VEHICLE_SPEED_ID, _PRND_ID, _DASHBOARD_STATE_ID = 0x280, 0x421, 0x551
-_TCM_GEARS = range(1, 8)
 _HIGH_DETONATION_MASK = 0x40
 _STOICH_AFR = 14.7
 _GRAVITY_M_S2 = 9.80665
@@ -61,6 +60,29 @@ _KNOCK_MARGIN_FIELDS = frozenset(
     }
 )
 _STOCK_FIELD_KEYS = frozenset(field.key for field in stock_def.STOCK_FIELDS)
+_RAW_CONTEXT_SIGNALS: dict[int, tuple[str, str]] = {
+    0x239: ("ascd_button", "ascd_button_raw"),
+    0x421: ("gear", "gear_raw"),
+    0x551: ("dashboard_state", "dashboard_state_raw"),
+}
+
+
+def _build_raw_context_extractors() -> dict[int, tuple[str, int, SignalPlacement]]:
+    tdef = stock_def.load_vq_telemetry_def()
+    out: dict[int, tuple[str, int, SignalPlacement]] = {}
+    for frame in tdef.frames:
+        if frame.group != "stock_bus" or frame.can_id not in _RAW_CONTEXT_SIGNALS:
+            continue
+        sig_key, attr_name = _RAW_CONTEXT_SIGNALS[frame.can_id]
+        for sig in frame.signals:
+            if sig.key == sig_key:
+                min_dlc = max(frame.dlc_min, sig.dlc_min or 0)
+                out[frame.can_id] = (attr_name, min_dlc, sig.placement)
+                break
+    return out
+
+
+_RAW_CONTEXT_EXTRACTORS = _build_raw_context_extractors()
 
 _DERIVED_SPECS = (
     ("injection_average_ms", "Injection pulse avg", "ms", 2, "Injection"),
@@ -339,19 +361,21 @@ class TelemetryStreamTracker:
         if decoded:
             for key in _STOCK_FIELD_KEYS & decoded.keys():
                 self.stock[key] = decoded[key]
-        if can_id == _STOCK_RPM_ID and len(data) >= 2:
-            self.stock_rpm = ((data[0] << 8) | data[1]) / 8.0
-        elif can_id == _TCM_GEAR_ID and len(data) >= 4:
-            self.tcm_gear = gear if (gear := data[3] & 0x0F) in _TCM_GEARS else None
-        elif can_id == _VEHICLE_SPEED_ID and len(data) >= 6:
-            self.vehicle_speed_kmh = ((data[4] << 8) | data[5]) / 100.0
-            self._update_longitudinal_g(timestamp, self.vehicle_speed_kmh)
-        elif can_id == _ASCD_BUTTON_ID and len(data) >= 4:
-            self.ascd_button_raw = data[3]
-        elif can_id == _PRND_ID and data:
-            self.gear_raw = data[0]
-        elif can_id == _DASHBOARD_STATE_ID and len(data) >= 6:
-            self.dashboard_state_raw = data[5]
+            if "stock_rpm" in decoded:
+                self.stock_rpm = decoded["stock_rpm"]
+            if "tcm_gear" in decoded:
+                gear = decoded["tcm_gear"]
+                self.tcm_gear = None if gear is None else int(gear)
+            if "vehicle_speed_kmh" in decoded:
+                speed = decoded["vehicle_speed_kmh"]
+                self.vehicle_speed_kmh = speed
+                if speed is not None:
+                    self._update_longitudinal_g(timestamp, speed)
+        raw_spec = _RAW_CONTEXT_EXTRACTORS.get(can_id)
+        if raw_spec is not None:
+            attr_name, min_dlc, placement = raw_spec
+            if len(data) >= min_dlc:
+                setattr(self, attr_name, placement.extract(data))
 
     def _accept_snapshot(self, snapshot: can_telemetry.Snapshot) -> None:
         if snapshot.run != self.last_run or snapshot.schema_verified != self.schema_verified:

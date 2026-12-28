@@ -11,6 +11,7 @@ import pytest
 
 from tools.logs import mlg_bindings as recording
 from tools.logs import mlvlg, trc_to_mlg
+from tools.logs import telemetry_def as stock_def
 from tools.protocols import can_telemetry, can_telemetry_schema
 
 
@@ -212,6 +213,63 @@ class TrcToMlgTest(unittest.TestCase):
                 ),
             ):
                 trc_to_mlg.trace_start_epoch(trace, "America/New_York")
+
+    def test_build_bindings_excludes_non_numeric_stock_channels(self):
+        tdef = stock_def.load_vq_telemetry_def()
+        non_numeric_keys = {
+            sig.key
+            for frame in tdef.frames
+            if frame.group == "stock_bus"
+            for sig in frame.signals
+            if not sig.channel.is_numeric
+        }
+        self.assertTrue(
+            {"tcm_target_gear_state", "tcm_gear_state", "tcm_diag_mux_tag"}.issubset(
+                non_numeric_keys
+            )
+        )
+        stock_keys = {field.key for field in stock_def.STOCK_FIELDS}
+        binding_sources = {binding.source for binding in recording.build_bindings()}
+        self.assertTrue(stock_keys.isdisjoint(non_numeric_keys))
+        self.assertTrue(binding_sources.isdisjoint(non_numeric_keys))
+
+    def test_tracker_decodes_0x421_selector_and_context_from_telemetry_def(self):
+        tracker = recording.TelemetryStreamTracker()
+
+        # 0x421 B0 = 0x24 -> D (4) + AT CHECK lamp (bit 2), 0x0C -> P (1) + AT CHECK.
+        tracker.process_frame(0x421, bytes((0x24, 0x00)), 1.0)
+        self.assertEqual(tracker.gear_raw, 4)
+        self.assertEqual(tracker.attribute_value("at_check_lamp"), 1.0)
+        self.assertEqual(tracker.attribute_value("atf_warn_lamp"), 0.0)
+        self.assertEqual(tracker.attribute_value("od_off_lamp"), 0.0)
+
+        tracker.process_frame(0x421, bytes((0x0C, 0x00)), 1.01)
+        self.assertEqual(tracker.gear_raw, 1)
+        self.assertEqual(tracker.attribute_value("at_check_lamp"), 1.0)
+
+        # 0x180, 0x174, 0x280 follow TelemetryDef scaling and invalid sentinels.
+        tracker.process_frame(0x180, struct.pack(">H", 2400 * 8) + bytes(6), 1.02)
+        self.assertEqual(tracker.stock_rpm, 2400.0)
+        tracker.process_frame(0x180, b"\xff\xff" + bytes(6), 1.03)
+        self.assertIsNone(tracker.stock_rpm)
+
+        tracker.process_frame(0x174, bytes((0xFF, 0xE3, 0x20, 0x43, 0x00, 0x80, 0, 0)), 1.04)
+        self.assertEqual(tracker.tcm_gear, 3)
+        tracker.process_frame(0x174, bytes((0xFF, 0xE3, 0x20, 0xAA, 0x00, 0x00, 0, 0)), 1.05)
+        self.assertIsNone(tracker.tcm_gear)
+
+        tracker.process_frame(0x280, struct.pack(">HHH", 0, 0, 7250) + bytes(2), 1.06)
+        self.assertAlmostEqual(tracker.vehicle_speed_kmh or 0.0, 72.5)
+        tracker.process_frame(0x280, struct.pack(">HHH", 0, 0, 0xFFFF) + bytes(2), 1.07)
+        self.assertIsNone(tracker.vehicle_speed_kmh)
+
+        # 0x239 and 0x551 obey frame/signal dlc_min from TelemetryDef.
+        tracker.process_frame(0x239, bytes((0, 0, 0, 0x10)), 1.08)
+        self.assertEqual(tracker.ascd_button_raw, 0x10)
+        tracker.process_frame(0x551, bytes((120, 0, 0, 0x20)), 1.09)
+        self.assertIsNone(tracker.dashboard_state_raw)
+        tracker.process_frame(0x551, bytes((120, 0, 0, 0x20, 0, 0x42)), 1.10)
+        self.assertEqual(tracker.dashboard_state_raw, 0x42)
 
 
 if __name__ == "__main__":

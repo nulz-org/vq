@@ -184,14 +184,70 @@ dlc_min = 3
 key = "can_limited_request"
 bit_offset = 0
 bit_length = 12
-codec = { kind = "linear", factor = 1.0, invalid_raw = [4095] }
-channel = { label = "CAN limited request word", unit = "cnt", group = "Torque", digits = 0 }
+codec = { kind = "linear", factor = 0.5, offset = -400.0, invalid_raw = [4095] }
+channel = { label = "CAN limited request", unit = "Nm", group = "Torque", digits = 1, description = "ECM limited torque request from frame 0x160 bytes 0..1[7:4] (0.5 Nm/LSB, offset -400.0 Nm; 0xFFE upper clamp 1647.0 Nm, 0xFFF invalid)." }
 [[stock_frames.signals]]
 key = "can_parallel_torque"
 bit_offset = 12
 bit_length = 12
-codec = { kind = "linear", factor = 1.0, invalid_raw = [4095] }
-channel = { label = "CAN parallel torque word", unit = "cnt", group = "Torque", digits = 0 }
+codec = { kind = "linear", factor = 0.5, offset = -400.0, invalid_raw = [4095] }
+channel = { label = "CAN parallel torque", unit = "Nm", group = "Torque", digits = 1, description = "ECM parallel engine torque from frame 0x160 bytes 1[3:0]..2 (0.5 Nm/LSB, offset -400.0 Nm; 0xFFE upper clamp 1647.0 Nm, 0xFFF invalid)." }
+[[stock_frames.signals]]
+key = "app_160_pct"
+bit_offset = 24
+bit_length = 10
+dlc_min = 5
+codec = { kind = "linear", factor = 0.125 }
+channel = { label = "Accelerator pedal 0x160", unit = "%", group = "Throttle", digits = 1, description = "Primary 10-bit accelerator pedal position from ECM frame 0x160 bytes 3..4[7:6] (raw / 8 %)." }
+[[stock_frames.signals]]
+key = "wot_160"
+bit_offset = 34
+bit_length = 1
+dlc_min = 5
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "WOT flag 0x160", unit = "", group = "Throttle", digits = 0, description = "Wide-open throttle flag (W/O THL POS) from ECM frame 0x160 byte 4 bit 5." }
+[[stock_frames.signals]]
+key = "app_fault_160"
+bit_offset = 35
+bit_length = 1
+dlc_min = 5
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "APP fault 0x160", unit = "", group = "Diagnostics", digits = 0, description = "Accelerator pedal sensor fault flag from ECM frame 0x160 byte 4 bit 4." }
+[[stock_frames.signals]]
+key = "closed_throttle_160"
+bit_offset = 36
+bit_length = 1
+dlc_min = 5
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "Closed throttle 0x160", unit = "", group = "Throttle", digits = 0, description = "Closed throttle position switch (CLSD THL POS) from ECM frame 0x160 byte 4 bit 3." }
+[[stock_frames.signals]]
+key = "app_160_status_b4"
+bit_offset = 38
+bit_length = 2
+dlc_min = 5
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "ECM 0x160 B4 status", unit = "code", group = "Torque", digits = 0, description = "Two-bit ECM status code from frame 0x160 byte 4 bits 1..0." }
+[[stock_frames.signals]]
+key = "app_160_redundant_pct"
+bit_offset = 40
+bit_length = 10
+dlc_min = 7
+codec = { kind = "linear", factor = -0.125, offset = 127.875 }
+channel = { label = "Accelerator pedal 0x160 inv", unit = "%", group = "Throttle", digits = 1, description = "Redundant inverted 10-bit accelerator pedal from ECM frame 0x160 bytes 5..6[7:6] ((1023 - raw) / 8 %; P1705 cross-check)." }
+[[stock_frames.signals]]
+key = "torque_cut_enable_160"
+bit_offset = 51
+bit_length = 1
+dlc_min = 7
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "Torque cut enable 0x160", unit = "", group = "Torque", digits = 0, description = "ECM torque-reduction enable flag from frame 0x160 byte 6 bit 4." }
+[[stock_frames.signals]]
+key = "ecm_160_status_b6"
+bit_offset = 52
+bit_length = 4
+dlc_min = 7
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "ECM 0x160 B6 status", unit = "code", group = "Torque", digits = 0, description = "Four-bit ECM status nibble from frame 0x160 byte 6 bits 3..0." }
 
 [[stock_frames]]
 id = "stock_0x174_tcm_gear"
@@ -201,14 +257,14 @@ dlc_min = 4
 key = "tcm_word_a"
 bit_offset = 0
 bit_length = 12
-codec = { kind = "linear", factor = 1.0 }
-channel = { label = "TCM word A", unit = "cnt", group = "Transmission", digits = 0 }
+codec = { kind = "linear", factor = 0.5, offset = -400.0, invalid_raw = [4094, 4095] }
+channel = { label = "TCM torque word A", unit = "Nm", group = "Transmission", digits = 1, description = "TCM torque word A from frame 0x174 bytes 0..1[7:4] (0.5 Nm/LSB, offset -400.0 Nm; 0xFFE inactive in stock JK04C, 0xFFF invalid)." }
 [[stock_frames.signals]]
 key = "tcm_word_b"
 bit_offset = 12
 bit_length = 12
-codec = { kind = "linear", factor = 1.0 }
-channel = { label = "TCM word B", unit = "cnt", group = "Transmission", digits = 0 }
+codec = { kind = "linear", factor = 0.5, offset = -400.0, invalid_raw = [4095] }
+channel = { label = "TCM rev-match torque limit", unit = "Nm", group = "Transmission", digits = 1, description = "TCM rev-match torque ceiling from frame 0x174 bytes 1[3:0]..2 (0.5 Nm/LSB, offset -400.0 Nm; 0xFFE upper clamp 1647.0 Nm, 0xFFF invalid)." }
 [[stock_frames.signals]]
 key = "tcm_target_gear"
 bit_offset = 24
@@ -222,12 +278,38 @@ bit_length = 4
 codec = { kind = "linear", factor = 1.0, valid_range = [1, 7] }
 channel = { label = "TCM gear", unit = "", group = "Transmission", digits = 0, alias = "gear", semantics = ["gear_current"], description = "Current gear reported by the TCM in the low nibble of frame 0x174 byte 3 (high nibble carries target shift gear)." }
 [[stock_frames.signals]]
+key = "tcm_target_gear_state"
+bit_offset = 24
+bit_length = 4
+codec = { kind = "enum", values = { "1" = "1", "2" = "2", "3" = "3", "4" = "4", "5" = "5", "6" = "6", "7" = "7", "9" = "R", "10" = "P/N", "15" = "PNP_FAULT" }, default = "0x{raw:X}" }
+channel = { label = "TCM target gear state", unit = "", group = "Transmission", digits = 0, kind = "enum", description = "Full TCM target gear state from frame 0x174 byte 3 high nibble (1..7, 9=R, 10=P/N, 15=PNP fault)." }
+[[stock_frames.signals]]
+key = "tcm_gear_state"
+bit_offset = 28
+bit_length = 4
+codec = { kind = "enum", values = { "1" = "1", "2" = "2", "3" = "3", "4" = "4", "5" = "5", "6" = "6", "7" = "7", "9" = "R", "10" = "P/N", "15" = "PNP_FAULT" }, default = "0x{raw:X}" }
+channel = { label = "TCM gear state", unit = "", group = "Transmission", digits = 0, kind = "enum", description = "Full TCM current gear state from frame 0x174 byte 3 low nibble (1..7, 9=R, 10=P/N, 15=PNP fault)." }
+[[stock_frames.signals]]
 key = "tcm_status"
 bit_offset = 32
 bit_length = 3
 dlc_min = 5
 codec = { kind = "linear", factor = 1.0 }
-channel = { label = "TCM status", unit = "code", group = "Transmission", digits = 0 }
+channel = { label = "TCM status", unit = "code", group = "Transmission", digits = 0, description = "TCM torque-control status from frame 0x174 byte 4 bits 7..5 (0=off, 3=rev-match active)." }
+[[stock_frames.signals]]
+key = "tcm_174_alive"
+bit_offset = 36
+bit_length = 4
+dlc_min = 5
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "TCM 0x174 alive", unit = "cnt", group = "Transmission", digits = 0, description = "4-bit rolling alive counter from TCM frame 0x174 byte 4 bits 3..0." }
+[[stock_frames.signals]]
+key = "tcm_drive_load"
+bit_offset = 40
+bit_length = 2
+dlc_min = 6
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "TCM drive load", unit = "code", group = "Transmission", digits = 0, description = "TCM drive-load state from frame 0x174 byte 5 bits 7..6 (0=P/N or unloaded, 2=drive load)." }
 
 [[stock_frames]]
 id = "stock_0x176_tcm_speeds"
@@ -238,13 +320,20 @@ key = "tcm_output_speed"
 offset = 0
 width = 2
 codec = { kind = "linear", factor = 1.0 }
-channel = { label = "TCM output speed", unit = "cnt", group = "Transmission", digits = 0 }
+channel = { label = "TCM output speed", unit = "RPM", group = "Transmission", digits = 0, description = "TCM output shaft speed from frame 0x176 bytes 0..1 (1.0 RPM/LSB)." }
 [[stock_frames.signals]]
 key = "tcm_turbine_speed"
 offset = 2
 width = 2
 codec = { kind = "linear", factor = 1.0 }
-channel = { label = "TCM turbine speed", unit = "cnt", group = "Transmission", digits = 0 }
+channel = { label = "TCM turbine speed", unit = "RPM", group = "Transmission", digits = 0, description = "TCM turbine (input shaft) speed from frame 0x176 bytes 2..3 (1.0 RPM/LSB; 600 RPM failsafe)." }
+[[stock_frames.signals]]
+key = "tcm_176_alive"
+bit_offset = 52
+bit_length = 4
+dlc_min = 7
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "TCM 0x176 alive", unit = "cnt", group = "Transmission", digits = 0, description = "4-bit rolling alive counter from TCM frame 0x176 byte 6 bits 3..0." }
 
 [[stock_frames]]
 id = "stock_0x177_tcm_shift"
@@ -296,15 +385,15 @@ key = "can_actual_torque"
 bit_offset = 16
 bit_length = 12
 dlc_min = 5
-codec = { kind = "linear", factor = 1.0, invalid_raw = [4095] }
-channel = { label = "CAN actual torque word", unit = "cnt", group = "Torque", digits = 0 }
+codec = { kind = "linear", factor = 0.5, offset = -400.0, invalid_raw = [4095] }
+channel = { label = "CAN actual torque", unit = "Nm", group = "Torque", digits = 1, description = "ECM net actual engine torque from frame 0x180 bytes 2..3[7:4] (0.5 Nm/LSB, offset -400.0 Nm; 0xFFE upper clamp 1647.0 Nm, 0xFFF invalid)." }
 [[stock_frames.signals]]
 key = "can_request"
 bit_offset = 28
 bit_length = 12
 dlc_min = 5
-codec = { kind = "linear", factor = 1.0, invalid_raw = [4095] }
-channel = { label = "CAN pre-limiter request word", unit = "cnt", group = "Torque", digits = 0 }
+codec = { kind = "linear", factor = 0.5, offset = -400.0, invalid_raw = [4095] }
+channel = { label = "CAN pre-limiter request", unit = "Nm", group = "Torque", digits = 1, description = "ECM pre-limiter torque request from frame 0x180 bytes 3[3:0]..4 (0.5 Nm/LSB, offset -400.0 Nm; 0xFFE upper clamp 1647.0 Nm, 0xFFF invalid)." }
 [[stock_frames.signals]]
 key = "app_180_pct"
 bit_offset = 40
@@ -312,17 +401,66 @@ bit_length = 10
 dlc_min = 7
 codec = { kind = "linear", factor = 0.125 }
 channel = { label = "Accelerator pedal 0x180", unit = "%", group = "Throttle", digits = 1, alias = "app", semantics = ["accel_pedal_pos"], description = "Accelerator pedal position from stock CAN frame 0x180 (10-bit / 8 %)." }
+[[stock_frames.signals]]
+key = "ecm_180_torque_ctrl_status"
+bit_offset = 56
+bit_length = 3
+dlc_min = 8
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "ECM torque ctrl status", unit = "code", group = "Torque", digits = 0, description = "ECM torque control status from frame 0x180 byte 7 bits 7..5 (1=inhibit, 2=active, 3=fault)." }
 
 [[stock_frames]]
 id = "stock_0x182_throttle_monitor"
 can_id = 0x182
 dlc_min = 5
 [[stock_frames.signals]]
+key = "ecm_182_engine_running"
+bit_offset = 8
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "ECM engine running 0x182", unit = "", group = "Engine", digits = 0, description = "Engine running status flag from ECM frame 0x182 byte 1 bit 7." }
+[[stock_frames.signals]]
 key = "throttle_monitor_182"
 offset = 4
 width = 1
 codec = { kind = "linear", factor = 1.0 }
 channel = { label = "Throttle monitor 0x182", unit = "cnt", group = "Throttle", digits = 0, description = "Throttle monitor byte from stock CAN frame 0x182 byte 4." }
+[[stock_frames.signals]]
+key = "ecm_182_shift_tcc_inhibit"
+bit_offset = 43
+bit_length = 1
+dlc_min = 6
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "Shift/TCC inhibit 0x182", unit = "", group = "Transmission", digits = 0, description = "ECM downshift and TCC lock-up inhibit flag from frame 0x182 byte 5 bit 4." }
+[[stock_frames.signals]]
+key = "cold_fast_idle_garage_gate"
+bit_offset = 50
+bit_length = 1
+dlc_min = 7
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "Cold fast-idle gate 0x182", unit = "", group = "Transmission", digits = 0, description = "Cold fast-idle garage-shift gate from ECM frame 0x182 byte 6 bit 5 (0x20; consumed by JK04C for soft N->D/N->R engagement)." }
+
+[[stock_frames]]
+id = "stock_0x1a5_attesa_awd"
+can_id = 0x1A5
+dlc_min = 4
+[[stock_frames.signals]]
+key = "attesa_snow_lock"
+bit_offset = 26
+bit_length = 2
+codec = { kind = "expr", expr = "max(0, raw - 2)" }
+channel = { label = "ATTESA snow lock", unit = "", group = "Vehicle dynamics", digits = 0, description = "ATTESA E-TS 4WD snow-lock mode from frame 0x1A5 byte 3 bits 5..4 (1 when raw == 3)." }
+
+[[stock_frames]]
+id = "stock_0x1f9_ecm_status"
+can_id = 0x1F9
+dlc_min = 1
+[[stock_frames.signals]]
+key = "ecm_1f9_status"
+bit_offset = 4
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "ECM status 0x1F9", unit = "", group = "Engine", digits = 0, description = "ECM status flag from frame 0x1F9 byte 0 bit 3 (consumed by JK04C TCC coast fuel-cut logic)." }
 
 [[stock_frames]]
 id = "stock_0x239_ascd_button"
@@ -334,6 +472,41 @@ offset = 3
 width = 1
 codec = { kind = "enum", values = { "32" = "RELEASE", "16" = "RES", "8" = "SET", "2" = "CANCEL", "1" = "MAIN" }, default = "0x{raw:02X}" }
 channel = { label = "ASCD button", unit = "", group = "Context", digits = 0, kind = "enum", description = "Cruise control (ASCD) switch input from frame 0x239 byte 3: RELEASE, MAIN, SET, RES, or CANCEL." }
+
+[[stock_frames]]
+id = "stock_0x245_vdc_tcs"
+can_id = 0x245
+dlc_min = 6
+[[stock_frames.signals]]
+key = "tcs_gear_keep"
+bit_offset = 27
+bit_length = 2
+codec = { kind = "expr", expr = "min(1, 3 - raw)" }
+channel = { label = "TCS gear keep", unit = "", group = "Vehicle dynamics", digits = 0, description = "TCS gear-keep active flag from VDC frame 0x245 byte 3 bits 4..3 (1 when raw != 3)." }
+[[stock_frames.signals]]
+key = "vdc_tcs_active_b3"
+bit_offset = 30
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "VDC/TCS active B3", unit = "", group = "Vehicle dynamics", digits = 0, description = "VDC/TCS intervention active flag from frame 0x245 byte 3 bit 1." }
+[[stock_frames.signals]]
+key = "vdc_tcs_active_b5"
+bit_offset = 41
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "VDC/TCS active B5", unit = "", group = "Vehicle dynamics", digits = 0, description = "VDC/TCS active flag from frame 0x245 byte 5 bit 6." }
+[[stock_frames.signals]]
+key = "tcs_signal_2"
+bit_offset = 45
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "TCS signal 2", unit = "", group = "Vehicle dynamics", digits = 0, description = "TCS shift-mode signal 2 from VDC frame 0x245 byte 5 bit 2." }
+[[stock_frames.signals]]
+key = "tcs_signal_1"
+bit_offset = 46
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "TCS signal 1", unit = "", group = "Vehicle dynamics", digits = 0, description = "TCS shift-mode signal 1 from VDC frame 0x245 byte 5 bit 1." }
 
 [[stock_frames]]
 id = "stock_0x280_vss"
@@ -394,14 +567,14 @@ dlc_min = 5
 key = "lateral_g"
 offset = 1
 width = 2
-codec = { kind = "linear", factor = -0.005, offset = 163.84 }
-channel = { label = "Lateral G", unit = "g", group = "Vehicle dynamics", digits = 3, alias = "lat_g", semantics = ["lateral_g"], description = "Lateral acceleration from VDC G-sensor frame 0x2A0 bytes 1..2 (g)." }
+codec = { kind = "linear", factor = -0.005, offset = 163.835 }
+channel = { label = "Lateral G", unit = "g", group = "Vehicle dynamics", digits = 3, alias = "lat_g", semantics = ["lateral_g"], description = "Lateral acceleration from VDC G-sensor frame 0x2A0 bytes 1..2 (-0.005 * (raw - 0x7FFF) g)." }
 [[stock_frames.signals]]
 key = "yaw_rate_deg_s"
 offset = 3
 width = 2
-codec = { kind = "linear", factor = -0.20, offset = 6553.6 }
-channel = { label = "Yaw rate", unit = "deg/s", group = "Vehicle dynamics", digits = 2, alias = "yaw", semantics = ["yaw_rate"], description = "Yaw rate from VDC gyro frame 0x2A0 bytes 3..4 (deg/s)." }
+codec = { kind = "linear", factor = -0.20, offset = 6553.4 }
+channel = { label = "Yaw rate", unit = "deg/s", group = "Vehicle dynamics", digits = 2, alias = "yaw", semantics = ["yaw_rate"], description = "Yaw rate from VDC gyro frame 0x2A0 bytes 3..4 (-0.20 * (raw - 0x7FFF) deg/s)." }
 
 [[stock_frames]]
 id = "stock_0x2b4_brake_pressure"
@@ -415,6 +588,65 @@ codec = { kind = "linear", factor = 1.0 }
 channel = { label = "Brake pressure", unit = "raw", group = "Vehicle dynamics", digits = 0, description = "Master cylinder brake pressure count from VDC frame 0x2B4 bytes 0..1." }
 
 [[stock_frames]]
+id = "stock_0x2de_shift_switches"
+can_id = 0x2DE
+dlc_min = 2
+[[stock_frames.signals]]
+key = "manual_mode_sw"
+bit_offset = 7
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "Manual mode switch", unit = "", group = "Transmission", digits = 0, description = "Manual shift gate active switch from Combination Meter frame 0x2DE byte 0 bit 0." }
+[[stock_frames.signals]]
+key = "non_manual_mode_sw"
+bit_offset = 6
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "Non-manual mode switch", unit = "", group = "Transmission", digits = 0, description = "Non-manual shift gate switch from Combination Meter frame 0x2DE byte 0 bit 1." }
+[[stock_frames.signals]]
+key = "lever_upshift_sw"
+bit_offset = 5
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "Lever upshift switch", unit = "", group = "Transmission", digits = 0, description = "Console lever upshift switch from Combination Meter frame 0x2DE byte 0 bit 2." }
+[[stock_frames.signals]]
+key = "lever_downshift_sw"
+bit_offset = 4
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "Lever downshift switch", unit = "", group = "Transmission", digits = 0, description = "Console lever downshift switch from Combination Meter frame 0x2DE byte 0 bit 3." }
+[[stock_frames.signals]]
+key = "paddle_upshift_sw"
+bit_offset = 3
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "Paddle upshift switch", unit = "", group = "Transmission", digits = 0, description = "Steering wheel upshift paddle switch from Combination Meter frame 0x2DE byte 0 bit 4." }
+[[stock_frames.signals]]
+key = "paddle_downshift_sw"
+bit_offset = 2
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "Paddle downshift switch", unit = "", group = "Transmission", digits = 0, description = "Steering wheel downshift paddle switch from Combination Meter frame 0x2DE byte 0 bit 5." }
+[[stock_frames.signals]]
+key = "powershift_sw"
+bit_offset = 13
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "Power shift switch", unit = "", group = "Transmission", digits = 0, description = "Power/Sport shift switch (POWERSHIFT SW) from Combination Meter frame 0x2DE byte 1 bit 2." }
+[[stock_frames.signals]]
+key = "od_cancel_sw"
+bit_offset = 10
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "O/D control switch", unit = "", group = "Transmission", digits = 0, description = "Overdrive control switch (OD CONT SW) from Combination Meter frame 0x2DE byte 1 bit 5." }
+[[stock_frames.signals]]
+key = "first_pos_sw"
+bit_offset = 9
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "1-position switch", unit = "", group = "Transmission", digits = 0, description = "1st-gear range position switch (1 POSITION SW) from Combination Meter frame 0x2DE byte 1 bit 6." }
+
+[[stock_frames]]
 id = "stock_0x354_vdc_brake"
 can_id = 0x354
 dlc_min = 7
@@ -425,6 +657,12 @@ width = 1
 codec = { kind = "linear", factor = 1.0 }
 channel = { label = "VDC status", unit = "raw", group = "Vehicle dynamics", digits = 0, description = "VDC status byte from frame 0x354 byte 5." }
 [[stock_frames.signals]]
+key = "abs_active"
+bit_offset = 49
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "ABS active", unit = "", group = "Vehicle dynamics", digits = 0, description = "ABS active flag from VDC frame 0x354 byte 6 bit 6 (0x40)." }
+[[stock_frames.signals]]
 key = "brake_switch"
 bit_offset = 51
 bit_length = 1
@@ -432,15 +670,44 @@ codec = { kind = "linear", factor = 1.0 }
 channel = { label = "Brake switch", unit = "", group = "Vehicle dynamics", digits = 0, semantics = ["brake_switch"], description = "Brake pedal switch bit from VDC frame 0x354 byte 6 bit 4." }
 
 [[stock_frames]]
+id = "stock_0x35d_bcm_brake"
+can_id = 0x35D
+dlc_min = 5
+[[stock_frames.signals]]
+key = "bcm_brake_switch"
+bit_offset = 34
+bit_length = 2
+codec = { kind = "expr", expr = "min(raw, 1)" }
+channel = { label = "BCM/TCM brake switch", unit = "", group = "Vehicle dynamics", digits = 0, alias = "bcm_brk", description = "BCM brake switch from frame 0x35D byte 4 bits 5..4 (!= 0; brake input consumed by JK04C TCM)." }
+
+[[stock_frames]]
 id = "stock_0x421_selector"
 can_id = 0x421
 dlc_min = 1
 [[stock_frames.signals]]
 key = "gear"
-offset = 0
-width = 1
-codec = { kind = "enum", values = { "0" = "TRANSITION", "8" = "P", "16" = "R", "24" = "N", "32" = "D", "40" = "DS", "128" = "M1", "136" = "M2", "144" = "M3", "152" = "M4", "160" = "M5" }, default = "0x{raw:02X}" }
-channel = { label = "Selector", unit = "", group = "Transmission", digits = 0, kind = "enum", alias = "selector", semantics = ["selector_position"], description = "Selector lever position from frame 0x421: P, R, N, D, DS, or manual gears M1..M5." }
+bit_offset = 0
+bit_length = 5
+codec = { kind = "enum", values = { "0" = "TRANSITION", "1" = "P", "2" = "R", "3" = "N", "4" = "D", "5" = "DS", "8" = "1/L", "9" = "2", "10" = "3", "11" = "4", "16" = "M1", "17" = "M2", "18" = "M3", "19" = "M4", "20" = "M5" }, default = "0x{raw:02X}" }
+channel = { label = "Selector", unit = "", group = "Transmission", digits = 0, kind = "enum", alias = "selector", semantics = ["selector_position"], description = "5-bit selector lever position from frame 0x421 byte 0 bits 7..3: P, R, N, D, DS, 1/L..4, or manual M1..M5." }
+[[stock_frames.signals]]
+key = "at_check_lamp"
+bit_offset = 5
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "AT CHECK lamp", unit = "", group = "Diagnostics", digits = 0, description = "Transmission AT CHECK indicator lamp from frame 0x421 byte 0 bit 2." }
+[[stock_frames.signals]]
+key = "atf_warn_lamp"
+bit_offset = 6
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "ATF WARN lamp", unit = "", group = "Diagnostics", digits = 0, description = "ATF over-temperature warning lamp from frame 0x421 byte 0 bit 1 (disabled in stock JK04C)." }
+[[stock_frames.signals]]
+key = "od_off_lamp"
+bit_offset = 7
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "O/D OFF lamp", unit = "", group = "Transmission", digits = 0, description = "Overdrive OFF indicator lamp from frame 0x421 byte 0 bit 0." }
 
 [[stock_frames]]
 id = "stock_0x551_coolant_status"
@@ -471,6 +738,29 @@ width = 1
 dlc_min = 6
 codec = { kind = "enum", values = { "2" = "STOCK", "66" = "ASCD STATE 4", "82" = "ASCD STATE 5", "98" = "ASCD STATE 6", "114" = "ASCD STATE 7" }, default = "0x{raw:02X}" }
 channel = { label = "Dashboard state", unit = "", group = "Context", digits = 0, kind = "enum", description = "ASCD lamp state sent by the ECU to the combination meter in frame 0x551 byte 5." }
+
+[[stock_frames]]
+id = "stock_0x560_tcm_atf_diag"
+can_id = 0x560
+dlc_min = 3
+[[stock_frames.signals]]
+key = "atf_temp_c"
+offset = 0
+width = 1
+codec = { kind = "linear", factor = 1.0, offset = -40.0 }
+channel = { label = "ATF temperature", unit = "degC", group = "Temperatures", digits = 0, alias = "atf_t", description = "Automatic transmission fluid temperature from TCM frame 0x560 byte 0 (raw - 40 degC)." }
+[[stock_frames.signals]]
+key = "tcm_diag_mux_tag"
+offset = 1
+width = 1
+codec = { kind = "enum", values = { "16" = "CALID_0", "17" = "CALID_1", "18" = "CALID_2", "19" = "CALID_3", "20" = "CALID_4", "21" = "CALID_5", "22" = "CVN_0", "23" = "CVN_1", "64" = "MIL_0", "65" = "MIL_1", "66" = "MIL_2", "67" = "MIL_3" }, default = "0x{raw:02X}" }
+channel = { label = "TCM 0x560 mux tag", unit = "", group = "Diagnostics", digits = 0, kind = "enum", description = "TCM 0x560 byte 1 12-tag diagnostic multiplexer selector (0x10..0x15 CALID, 0x16..0x17 CVN, 0x40..0x43 OBD MIL bytes)." }
+[[stock_frames.signals]]
+key = "tcm_diag_mux_data"
+offset = 2
+width = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "TCM 0x560 mux data", unit = "raw", group = "Diagnostics", digits = 0, hexadecimal = true, description = "TCM 0x560 byte 2 multiplexed diagnostic payload byte selected by byte 1." }
 
 # ---------------------------------------------------------------------------
 # Declarative derived channels (evaluated by shared nulz_telemetry.DerivedEngine)

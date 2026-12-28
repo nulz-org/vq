@@ -59,22 +59,31 @@ failsafe defaults `0x053850..0x0538AF`; timers clocked from `TPU3_B CH0`
 | `0x35D` | BCM | `0x00023564` | `B4[5:4]` (`(val & 3) != 0`) BCM brake switch (`0x3FB3BB[2]`, feeds DID `0x1304` and `SID 0x14` L11/12). |
 | `0x1A5` | 4WD | `0x000237E8` | `B3[5:4]` (`== 3`) ATTESA E-TS snow-lock mode (`0x3FB527[0]`). |
 
-### Key Discrepancies vs `defs/telemetry/nissan-stock-can.toml`
+### Stock CAN Telemetry Mapping (`defs/telemetry/nissan-stock-can.toml`)
 
-1. **`0x421` `B0[7:0]` (Critical):** Stock CAN TOML decodes full byte 0 as an
-   unmasked gear enum without masking `B0[2:0]`; asserting `O/D OFF` (`b0`) or
-   `AT CHECK` (`b2`) shifts the byte value off the enum (e.g., `D = 0x20`
-   becomes `0x21`/`0x24`). `B0` must be split into `B0[7:3]` (5-bit selector)
-   plus 3 lamp bits.
-2. **12-bit torque words (`0x174`, `0x180`, `0x160`):** Both `JK04C` and
-   `JK08A` (`7mfk:0x0007724C` / `0x00079E70`) use exact `0.5 Nm/LSB, offset -400.0 Nm`
-   (`4095 = invalid`), whereas the stock TOML leaves them unscaled (`cnt`).
-3. **Missing frames/signals in stock TOML:** `0x560` (CAN ATF temp + MIL +
-   CALID), `0x35D` `B4[5:4]` (true TCM brake switch, whereas TOML reads `0x354 B6[4]`),
-   `0x160` `B3..B6` (dual APP, WOT, closed throttle), `0x182` `B6[5]`
-   (garage-shift idle gate), `0x2DE` (paddles/lever/OD/Power), `0x245`, `0x1F9`,
-   `0x1A5`, `0x176` `RPM` unit + alive nibble, `0x174` `9/10/15` gear states +
-   alive nibble + drive load, and `0x2A0` 1-LSB zero-point (`0x7FFF` vs `0x8000`).
+`defs/telemetry/nissan-stock-can.toml` mirrors the verified `JK04C` and `JK08A`
+wire contract across all 22 stock CAN IDs:
+
+1. **`0x421` `B0` selector and lamps:** `B0[7:3]` decodes the 5-bit selector
+   enum (`0=TRANSITION`, `1=P`, `2=R`, `3=N`, `4=D`, `5=DS`, `8=1/L..11=4`,
+   `16=M1..20=M5`), while `B0[2]` (`at_check_lamp`), `B0[1]`
+   (`atf_warn_lamp`), and `B0[0]` (`od_off_lamp`) decode independently so
+   indicator bits do not shift selector values.
+2. **12-bit torque words (`0x160`, `0x174`, `0x180`):** All six ECM/TCM 12-bit
+   torque words scale at `0.5 Nm/LSB, offset -400.0 Nm` with `0xFFF` (`4095`)
+   invalid handling; `0xFFE` (`4094`) is inactive only on `tcm_word_a`
+   (`0x174` Word A) and is the `1647.0 Nm` upper clamp on the other five words.
+3. **Brake, gear state, and auxiliary frames:** `brake_switch` stays on
+   `0x354 B6[4]` (VDC brake switch) alongside `abs_active` (`0x354 B6[6]`) and
+   `bcm_brake_switch` (`0x35D B4[5:4] != 0`, the input consumed by `JK04C`);
+   `tcm_gear`/`tcm_target_gear` (`valid_range = [1, 7]`) remain numeric
+   alongside full `tcm_gear_state`/`tcm_target_gear_state` enums (`1..7`,
+   `9=R`, `10=P/N`, `15=PNP_FAULT`); `0x560` (ATF temp + 12-tag CALID/CVN/MIL
+   mux), `0x160 B3..B6` (dual 10-bit APP, WOT, APP fault, closed throttle,
+   torque-cut enable, status codes), `0x180 B7[7:5]`, `0x182 B1/B5/B6`,
+   `0x2DE`, `0x245`, `0x1F9`, `0x1A5`, `0x174`/`0x176` `RPM` units, alive
+   counters, and drive load, plus `0x2A0` `0x7FFF` zero-point offsets are
+   defined and bundled in `defs/telemetry/vq-telemetry-def.json`.
 
 ### Coexistence With `0x6F0..0x6F9` CAN Telemetry v3 (`0x6F2` Proof)
 

@@ -21,12 +21,13 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
 - **CAN Frame Decoder (`can_decoder`)**:
   - `nulz.vq.can_v3` - Schema-driven `0x6F0..0x6F8` telemetry, `0x6F9` Dynamic
     Watch, and stock Nissan CAN frame decoding (`0x002`, `0x160`, `0x174`,
-    `0x176`, `0x177`, `0x180`, `0x182`, `0x239`, `0x280`, `0x284`, `0x285`,
-    `0x2A0`, `0x2B4`, `0x354`, `0x421`, `0x551`).
+    `0x176`, `0x177`, `0x180`, `0x182`, `0x1A5`, `0x1F9`, `0x239`, `0x245`,
+    `0x280`, `0x284`, `0x285`, `0x2A0`, `0x2B4`, `0x2DE`, `0x354`, `0x35D`,
+    `0x421`, `0x551`, `0x560`).
 - **Synthetic Demo Source (`demo_source`)**:
   - `nulz.vq.can_v3_demo` (`VqDemoSourceProvider`) - RX-only deterministic
     32-second VQ HR drive cycle emitting valid `0x6F0..0x6F8` Telemetry v3
-    frames (`schema_crc16 == 0x94E7`) and all 16 stock Nissan CAN frames
+    frames (`schema_crc16 == 0x94E7`) and all 22 stock Nissan CAN frames
     through `VqCanFrameDecoder`, driving every widget, `fx:*` virtual, alert,
     and `VqEventRuleProvider` transition in `VQ HR Standard`.
 - **ROM Checksums (`checksum`)**:
