@@ -173,16 +173,23 @@ jobs:
       - id: sync
         name: kb sync
         run: uv run kb sync
-      # Every graph check runs on a synced graph, so one run reports every failure.
+      # Every graph check and graph-backed test runs on a synced read-only graph
+      # under shared `.kb/lock`, so one run reports every failure while overlapping
+      # source-only `kb check` with Memgraph readers. Pull requests skip the
+      # standalone `romviz-build` because `tools/romviz/tests/` already builds and
+      # validates the full multi-ROM atlas and bundle files.
       - id: check
-        name: make graph-check
-        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
-        run: make graph-check
-      - name: Graph-backed tests
+        name: Graph checks and tests
         if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         env:
+          EVENT_NAME: ${{ github.event_name }}
           PYTEST_ADDOPTS: -rs --durations=15 --durations-min=2.0
-        run: uv run pytest -q -m "graph and not hardware_record"
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            uv run python -m tools.run_checks --lane graph --skip-romviz --with-graph-tests
+          else
+            uv run python -m tools.run_checks --lane graph --with-graph-tests
+          fi
       - name: Upload ROM atlas
         if: github.ref == 'refs/heads/master'
         continue-on-error: true
