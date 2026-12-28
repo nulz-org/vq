@@ -47,6 +47,7 @@ ACCESS_SITES_SOURCES = (
     "_sites_ledger.py",
     "sh2.py",
     "_sh2_disasm.py",
+    "ppc.py",
     "l0.py",
     "_l0_core.py",
     "_l0_check.py",

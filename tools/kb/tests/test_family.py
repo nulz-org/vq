@@ -117,7 +117,50 @@ def test_layout_overlay_is_read_without_changing_the_primary_registry(tmp_path):
     layouts = repo.layouts(tmp_path, {repo.HOMOLOGY: prepare()})
     assert set(layouts) == {"old", "new"}
     assert layouts["new"].image == "NEW"
+    assert layouts["new"].module == "ecm"
     assert path.read_bytes() == original
+
+
+def test_family_new_accepts_tcm_module_and_propagates_to_layout():
+    parser = cli.build_parser()
+    args = parser.parse_args(
+        [
+            "family",
+            "new",
+            "mpc555_tcm",
+            "--image",
+            "TCM1",
+            "--layout",
+            "tcm1",
+            "--draft",
+            "--mcu",
+            "MPC555",
+            "--module",
+            "tcm",
+            "--flash-size",
+            "0x70000",
+            "--software-id",
+            "TCMID",
+        ]
+    )
+    assert args.module == "tcm"
+    text = family.prepared(
+        SOURCE,
+        "new",
+        family_id="mpc555_tcm",
+        image="TCM1",
+        layout="tcm1",
+        evidence="Exact TCM image.",
+        metadata={
+            "kind": "distinct-code",
+            "module": "tcm",
+            "mcu": "MPC555",
+            "flash_size": 0x70000,
+            "software_ids": ["TCMID"],
+        },
+    )
+    document = tomllib.loads(text)
+    assert document["family"]["mpc555_tcm"]["module"] == "tcm"
 
 
 def test_family_parser_has_explicit_stock_identity_and_dry_run():

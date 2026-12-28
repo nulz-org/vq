@@ -263,6 +263,16 @@ class RequiredTest(unittest.TestCase):
         b.layouts["parked"] = repo.Layout(
             "parked", "parked_fam", "distinct-code", "SH7058", "PARKED", ("PARKED",), has_l0=False
         )
+        b.layouts["tcm"] = repo.Layout(
+            "tcm",
+            "tcm_fam",
+            "distinct-code",
+            "MPC555",
+            "TCM1",
+            ("TCM1",),
+            has_l0=True,
+            module="tcm",
+        )
         group = ("tbl", "file", "fuel_map")
         home = b.symbol("7mfk", "tbl", 0xA29A, "f.toml", group=group)
         b.name(group, "fuel_map", "file", "f.toml")
@@ -275,7 +285,9 @@ class RequiredTest(unittest.TestCase):
         )
         required = b.finish().required()
         l0_without_home = {
-            name for name, info in b.layouts.items() if repo.has_l0(info) and name != "7mfk"
+            name
+            for name, info in b.layouts.items()
+            if repo.has_l0(info) and repo.is_ecm(info) and name != "7mfk"
         }
         self.assertEqual(
             {
@@ -286,6 +298,7 @@ class RequiredTest(unittest.TestCase):
             l0_without_home,
         )
         self.assertNotIn(("fuel_map/tbl", "parked"), required)
+        self.assertNotIn(("fuel_map/tbl", "tcm"), required)
 
 
 if __name__ == "__main__":

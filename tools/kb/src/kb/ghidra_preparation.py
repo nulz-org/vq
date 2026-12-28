@@ -70,6 +70,7 @@ BUILDERS = (
     "tools/kb/src/kb/_l0_store_refs.py",
     "tools/kb/src/kb/sh2.py",
     "tools/kb/src/kb/_sh2_disasm.py",
+    "tools/kb/src/kb/ppc.py",
 )
 ADDRESS = re.compile(r"[0-9a-f]{8}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
@@ -379,13 +380,15 @@ def _catalog_bytes(layout: repo.Layout, root: Path) -> bytes:
 
 def _homology_bytes(layout: repo.Layout) -> bytes:
     """Canonical family binding of the layout's L0 image; other families are omitted."""
-    payload = {
+    payload: dict[str, object] = {
         "id": layout.id,
         "family": layout.family,
         "kind": layout.kind,
         "mcu": layout.mcu,
         "image": layout.image,
     }
+    if getattr(layout, "module", "ecm") != "ecm":
+        payload["module"] = layout.module
     return (json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n").encode()
 
 
@@ -400,7 +403,10 @@ def execution_inputs(layout_id: str, root: Path | str = repo.ROOT) -> tuple[Path
     settings = repo.config(root_path).get("l0")
     if not isinstance(settings, dict):
         raise KbError(f"{repo.CONFIG}: the output preparation requires [l0]")
-    scripts = settings.get("scripts")
+    layout_mcu = repo.layout(layout_id, root_path).mcu
+    by_mcu = settings.get("scripts_by_mcu")
+    use_mcu_scripts = isinstance(by_mcu, dict) and layout_mcu in by_mcu
+    scripts = by_mcu[layout_mcu] if use_mcu_scripts else settings.get("scripts")
     if (
         not isinstance(scripts, list)
         or not scripts
@@ -413,11 +419,17 @@ def execution_inputs(layout_id: str, root: Path | str = repo.ROOT) -> tuple[Path
     census = settings.get("census", {}).get(layout_id)
     if not isinstance(census, dict) or not isinstance(census.get("interp"), str):
         raise KbError(f"{repo.CONFIG}: [l0.census.{layout_id}].interp is missing")
-    interp = Path(census["interp"])
-    if interp.is_absolute() or ".." in interp.parts or not interp.parts:
-        raise KbError(f"{repo.CONFIG}: the census registry must be a repository path")
-    found = {interp}
-    found.update(repo.GHIDRA_SCRIPTS / name for name in set(scripts) | set(OUTPUT_SCRIPTS))
+    found: set[Path] = set()
+    raw_interp = census["interp"]
+    if raw_interp:
+        interp = Path(raw_interp)
+        if interp.is_absolute() or ".." in interp.parts or not interp.parts:
+            raise KbError(f"{repo.CONFIG}: the census registry must be a repository path")
+        found.add(interp)
+    extra_outputs: tuple[str, ...] = (
+        ("DecompileFuncs.java", "DumpFuncListing.java") if use_mcu_scripts else OUTPUT_SCRIPTS
+    )
+    found.update(repo.GHIDRA_SCRIPTS / name for name in set(scripts) | set(extra_outputs))
     for path in found:
         if not (root_path / path).is_file():
             raise KbError(f"{path}: a primary output preparation input is missing")
@@ -655,7 +667,7 @@ def plan(
     ]
     plan_inputs = {item.as_posix(): repo.sha256_file(root_path / item) for item in paths}
     snapshots = {
-        CONFIG_INPUT: _config_bytes(resolved_layout.id, root_path),
+        CONFIG_INPUT: _config_bytes(resolved_layout.id, root_path, mcu=resolved_layout.mcu),
         CATALOG_INPUT: _catalog_bytes(resolved_layout, root_path),
         HOMOLOGY_INPUT: _homology_bytes(resolved_layout),
     }

@@ -99,6 +99,8 @@ def command_family(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
             "flash_size": args.flash_size,
             "software_ids": args.software_id,
         }
+        if getattr(args, "module", "ecm") != "ecm":
+            metadata["module"] = args.module
         if args.kind == "exact-code":
             if not args.calibration_region or not args.exact_range:
                 raise KbError(

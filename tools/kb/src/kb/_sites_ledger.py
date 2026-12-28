@@ -9,7 +9,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from kb import derive, l0_store, repo, sh2, store
+from kb import derive, l0_store, ppc, repo, sh2, store
 from kb.model import SymbolKey
 
 if TYPE_CHECKING:
@@ -28,8 +28,10 @@ LEDGERS: dict[str, tuple[str, tuple[str, ...]]] = {
 }
 KINDS = ("reference", "body", "pointer", "linked")
 # The call instructions of SH-2E: a `bra` that a Ghidra flow override records
-# as a call is a jump.
+# as a call is a jump. PowerPC adds link calls and tail-call branches marked
+# as call references by Ghidra.
 CALLS = ("jsr", "bsr", "bsrf")
+PPC_CALLS = ("bl", "bla", "blrl", "bctrl", "b", "ba")
 # Transfers after whose delay slot execution does not continue in sequence.
 NO_FALL_THROUGH = ("branch", "jump", "return")
 
@@ -223,15 +225,18 @@ def row_footprint(ledger: str, row: Mapping[str, str]) -> tuple[set[int], int]:
 def calls(layout_id: str, root: Path | str = repo.ROOT) -> dict[int, set[int]]:
     """{function entry: the entries it calls and the entries that call it}, by
     the call instructions of the L0 references."""
+    root_path = Path(root)
+    layout = repo.layout(layout_id, root_path)
+    allowed = PPC_CALLS if getattr(layout, "mcu", "SH7058") == "MPC555" else CALLS
     found: dict[int, set[int]] = collections.defaultdict(set)
     for ref in l0_store.iter_references(
         layout_id,
-        Path(root),
+        root_path,
         need_ordinal=False,
         include_pool_reads=False,
         include_flow_refs=True,
     ):
-        if ref.ref_type in ("unconditional_call", "computed_call") and ref.mnemonic in CALLS:
+        if ref.ref_type in ("unconditional_call", "computed_call") and ref.mnemonic in allowed:
             caller, callee = int(ref.func_addr, 16), int(ref.ref_addr, 16)
             found[caller].add(callee)
             found[callee].add(caller)
@@ -241,19 +246,35 @@ def calls(layout_id: str, root: Path | str = repo.ROOT) -> dict[int, set[int]]:
 @lru_cache(maxsize=6)
 def runs_into(layout_id: str, root: Path | str = repo.ROOT) -> dict[int, set[int]]:
     """{function entry: the entries its body continues into in sequence}: an
-    instruction of the body that is no unconditional transfer or the delay
-    slot of one continues at the next address, which can be the entry of
+    instruction of the body that is no unconditional transfer (or on SH-2E the
+    delay slot of one) continues at the next address, which can be the entry of
     another function."""
     from kb import sites  # noqa: PLC0415
 
     root_path = Path(root)
-    data = derive.image_bytes(repo.layout(layout_id, root_path), root_path)
+    layout = repo.layout(layout_id, root_path)
+    data = derive.image_bytes(layout, root_path)
     every = sites.bodies(layout_id, root_path)
+
+    if getattr(layout, "mcu", "SH7058") == "MPC555":
+        data_len = len(data)
+        found: dict[int, set[int]] = {}
+        for func, addresses in every.items():
+            body = set(addresses)
+            found[func] = {
+                address + 4
+                for address in addresses
+                if address + 4 <= data_len
+                and address + 4 not in body
+                and address + 4 in every
+                and not ppc.stops_fallthrough(ppc.word_at(data, address))
+            }
+        return found
 
     def stops(address: int) -> bool:
         return sh2.decode(derive._word(data, address), address).flow in NO_FALL_THROUGH  # noqa: SLF001
 
-    found: dict[int, set[int]] = {}
+    found = {}
     for func, addresses in every.items():
         body = set(addresses)
         found[func] = {

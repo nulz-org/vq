@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from kb import ghidra_preparation as preparation
-from kb import l0_store, lock, repo
+from kb import l0_store, lock, ppc, repo
 from kb._l0_check import (
     Failure,
     _join_failures,
@@ -160,13 +160,14 @@ def output_groups(plan: Census) -> list[tuple[str, ...]]:
     return [("program.sha256", *sorted(CORE)), *((Census.file(kernel),) for kernel in plan.kernels)]
 
 
-def sessions(
+def sessions(  # noqa: PLR0913
     plan: Census,
     stage: str | Path,
     prepared: Plan | None = None,
     root: Path = repo.ROOT,
     *,
     mcu: str | None = None,
+    layout_id: str | None = None,
 ) -> list[list[str]]:
     """Headless script arguments of every independently prepared session."""
     stage_str = str(stage)
@@ -174,11 +175,25 @@ def sessions(
     sig_script = (
         "ExportMpc555Signatures.java" if mcu == "MPC555" else "ExportFunctionSignatures.java"
     )
-    runs = [
+    core_args = [
+        "-postScript",
+        "ProgramSha256.java",
+        f"{stage_str}/program.sha256",
+    ]
+    if mcu == "MPC555":
+        if layout_id is None or not layout_id:
+            raise KbError("MPC555 L0 export requires a layout id for PrepareMpc555.java")
+        ppc.layout_config(layout_id, root)
+        core_args.extend(
+            [
+                "-postScript",
+                "PrepareMpc555.java",
+                str((root / repo.CONFIG).resolve()),
+                layout_id,
+            ]
+        )
+    core_args.extend(
         [
-            "-postScript",
-            "ProgramSha256.java",
-            f"{stage_str}/program.sha256",
             "-postScript",
             "ExportGraph.java",
             stage_str,
@@ -189,7 +204,8 @@ def sessions(
             sig_script,
             stage_str,
         ]
-    ]
+    )
+    runs = [core_args]
     # One session per kernel: a function that the resolver recovers in memory
     # must not carry over into the census of another kernel.
     for kernel in plan.kernels:
@@ -281,7 +297,7 @@ def stage_jobs(
     return [
         (program, arguments, stage_dir / f"session-{number}.log")
         for number, arguments in enumerate(
-            sessions(plan, stage_dir, prepared, root, mcu=layout.mcu), 1
+            sessions(plan, stage_dir, prepared, root, mcu=layout.mcu, layout_id=layout.id), 1
         )
     ]
 

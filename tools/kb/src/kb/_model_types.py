@@ -499,7 +499,9 @@ class Model:
         targeted: dict[str, list[str]] = defaultdict(list)
         for feature, layout in self.targets:
             targeted[feature].append(layout)
-        l0_layouts = {name for name, info in self.layouts.items() if repo.has_l0(info)}
+        l0_layouts = {
+            name for name, info in self.layouts.items() if repo.has_l0(info) and repo.is_ecm(info)
+        }
         self._required_features(found, targeted, l0_layouts)
         for (feature, layout), target in sorted(self.targets.items()):
             for ref in target.needs():

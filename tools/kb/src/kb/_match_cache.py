@@ -66,6 +66,7 @@ SOURCES = (
     "derive.py",
     "sh2.py",
     "_sh2_disasm.py",
+    "ppc.py",
     "sites.py",
     "_sites_ledger.py",
     "l0.py",

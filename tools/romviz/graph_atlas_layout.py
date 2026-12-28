@@ -345,7 +345,7 @@ class LayoutArchitecture(schema.ArchitectureBase):
         self._add_link_edges()
 
     def _is_tcm_layout(self, layout: str) -> bool:
-        return str(self.knowledge.layouts.get(layout, {}).get("family", "")).startswith("mpc555_")
+        return str(self.knowledge.layouts.get(layout, {}).get("module", "ecm")) == "tcm"
 
     def _blocks(self) -> list[schema.Block]:
         found: list[schema.Block] = []

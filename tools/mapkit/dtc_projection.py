@@ -37,18 +37,35 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
 
 DEFS = ROOT / "defs" / "registries"
+HOMOLOGY = ROOT / "rom-images" / "homology.toml"
 SOURCE_ROM = "JK08A"
 INHERITED_ROMS = ("JK00A", "JK03A", "JK03B")
+
+
+def _non_ecm_roms(homology_path: Path | str | None = None) -> set[str]:
+    path = HOMOLOGY if homology_path is None else Path(homology_path)
+    document = tomllib.loads(path.read_text(encoding="utf-8"))
+    families = document.get("family", {})
+    if not isinstance(families, dict):
+        return set()
+    return {
+        str(member)
+        for row in families.values()
+        if isinstance(row, dict) and row.get("module", "ecm") != "ecm"
+        for member in row.get("members", ())
+    }
 
 
 def projected_roms(
     registry_path: Path | str | None = None,
     *,
     excluded: Iterable[str] | None = None,
+    homology_path: Path | str | None = None,
 ) -> tuple[str, ...]:
-    """Return active ROM labels from rom-images/roms.csv requiring DTC projection."""
+    """Return active ECM ROM labels from rom-images/roms.csv requiring DTC projection."""
     path = romkit.REGISTRY if registry_path is None else str(registry_path)
     skip = {SOURCE_ROM, *INHERITED_ROMS} if excluded is None else set(excluded)
+    skip |= _non_ecm_roms(homology_path)
     return tuple(
         sorted(
             str(row["rom"])

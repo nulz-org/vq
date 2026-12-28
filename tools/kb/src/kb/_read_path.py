@@ -283,7 +283,11 @@ def _feature_points(
     l0_layouts = (
         {
             row["layout"]
-            for row in graph.run("MATCH (l:Kb:Layout) WHERE l.has_l0 = true RETURN l.key AS layout")
+            for row in graph.run(
+                "MATCH (l:Kb:Layout) "
+                "WHERE l.has_l0 = true AND coalesce(l.module, 'ecm') = 'ecm' "
+                "RETURN l.key AS layout"
+            )
         }
         if node.get("catalog")
         else set()

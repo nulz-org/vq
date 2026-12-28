@@ -286,7 +286,7 @@ def _sites_cache_key(layout: repo.Layout, root: Path) -> str:
     pairs = [(path.as_posix(), hashes.of(path.as_posix())) for path in paths]
     pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes())) for name in SOURCES)
     hashes.save()
-    return str(fingerprint.digest([*pairs, ("image", image.sha256), ("sites_bundle", "v3")]))
+    return str(fingerprint.digest([*pairs, ("image", image.sha256), ("sites_bundle", "v4")]))
 
 
 def _add_l0_ref(
@@ -294,9 +294,15 @@ def _add_l0_ref(
     pools: dict[int, int],
     site: int,
     ref: Any,  # noqa: ANN401
+    *,
+    is_ppc: bool = False,
 ) -> None:
     ref_addr = int(ref.ref_addr, 16)
     target[site].add(ref_addr)
+    if is_ppc:
+        if ref.value_hex and ref.width == 4:
+            target[site].add(int(ref.value_hex, 16))
+        return
     if ref.value_hex and ref.width in (2, 4):
         value = int(ref.value_hex, 16)
         if ref.width == 2:
@@ -412,11 +418,11 @@ def _build_bundle(layout_id: str, root: Path) -> _Bundle:
         include_flow_refs=True,
     ):
         site = int(ref.ins_addr, 16)
-        _add_l0_ref(refs_all, pools_all, site, ref)
+        _add_l0_ref(refs_all, pools_all, site, ref, is_ppc=is_ppc)
         if not is_ppc and forwards_in_slot(data, site, owned):
             slots.append((site, ref))
         else:
-            _add_l0_ref(refs_eff, pools_eff, site, ref)
+            _add_l0_ref(refs_eff, pools_eff, site, ref, is_ppc=is_ppc)
     _collect_literal_pairs(
         derive.literal_pairs(layout_id, root),
         (refs_all, refs_eff),
@@ -438,7 +444,7 @@ def _build_bundle(layout_id: str, root: Path) -> _Bundle:
         )
     ]
     for site, ref in produced:
-        _add_l0_ref(refs_eff, pools_eff, site, ref)
+        _add_l0_ref(refs_eff, pools_eff, site, ref, is_ppc=is_ppc)
     for pool, value in pools_all.items():
         refs_all[pool].add(value)
     for pool, value in pools_eff.items():
