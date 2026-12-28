@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 from pathlib import Path
 
 if __package__ is None or not __package__:
@@ -44,7 +45,7 @@ from .watch import NissanNcsDynamicWatchProvider, VqDynamicWatchProvider
 
 VQ_PLUGIN_ID = "nulz.vq"
 VQ_PLUGIN_NAME = "Nissan VQ HR / Hitachi Platform"
-VQ_PLUGIN_VERSION = "1.9.1"
+VQ_PLUGIN_VERSION = "1.10.0"
 
 VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
     "protocol",
@@ -55,26 +56,32 @@ VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
     "event_rule",
     "axis_binding",
     "diagnostics",
+    "service_action",
     "mcp_extension",
     "can_decoder",
     "demo_source",
     "dynamic_watch",
     "rom_definition_source",
+    "toolbar",
+    "status_pill",
+    "menu",
+    "protocol_info_contributor",
 )
 
 
 class VqPlatformPlugin:
-    """Self-contained Nissan VQ HR / Hitachi platform plugin for ``nulz`` Plugin API v1.1."""
+    """Self-contained Nissan VQ HR / Hitachi platform plugin for ``nulz`` Plugin API v1.3."""
 
     manifest = PluginManifest(
         plugin_id=VQ_PLUGIN_ID,
         name=VQ_PLUGIN_NAME,
         version=VQ_PLUGIN_VERSION,
-        api_version="1.1",
+        api_version="1.3",
         description=(
             "Hitachi SH7058/SH7059 ECU support for Nissan/Infiniti VQ25HR, VQ35HR, "
             "and VQ37VHR engines: CAN Telemetry v3 (0x6F0..0x6F9 + stock CAN), "
-            "Nissan NCS/KWP2000 diagnostics, SH705x & XML checksums, Hitachi CAN & "
+            "live telemetry stream toolbar controls, Dynamic Watch, Nissan NCS/KWP2000 "
+            "live polling and service functions, SH705x & XML checksums, Hitachi CAN & "
             "RE5R05A MPC555 TCM flashers, Dynamic RamTune (vq_ramtune_v1) Live "
             "Tuning, VQ workspace and Road Dyno presets, event rules, QH0 axis "
             "bindings, and optional local KB/CONSULT MCP proxies."
@@ -221,8 +228,12 @@ class VqPlatformPlugin:
         return (rows, note)
 
     def register_ui(self, ctx: UiPluginContext) -> None:
-        """Register read-only protocol info hooks via public UI APIs."""
+        """Register read-only protocol info and VQ stream toolbar/menu controls via SDK slots."""
         ctx.register_protocol_info_contributor("nulz.vq.info", self._protocol_info_rows)
+        with contextlib.suppress(ImportError):
+            from .ui_stream import register_vq_stream_ui  # noqa: PLC0415
+
+            register_vq_stream_ui(ctx, base_can_id=VQ_DEFAULT_CAN_ID)
 
 
 def create_plugin(*, data_pack: VqDataPack | None = None) -> VqPlatformPlugin:

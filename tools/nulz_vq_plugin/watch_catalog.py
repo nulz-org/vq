@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from nulz_studio_sdk import DynamicWatchProfileOption
 from nulz_telemetry import (
     BitmaskCodec,
     ChannelDef,
@@ -173,40 +175,94 @@ def _parse_ram_addr_table() -> dict[str, tuple[int | None, ...]]:
 _RAM_ADDRS_BY_KEY: dict[str, tuple[int | None, ...]] = _parse_ram_addr_table()
 
 
-def _rom_matches(rom_val: str, rom_ids: tuple[str, ...]) -> bool:
-    rv = rom_val.strip().lower()
+_HITACHI_11_CHAR_RE = re.compile(r"^1([0-9a-z]{4,6}?)0{4,}$")
+
+
+def _hitachi_rom_candidates(raw_val: str) -> tuple[str, ...]:
+    rv = raw_val.strip().lower()
     if not rv:
+        return ()
+    tail = rv.rsplit("-", 1)[-1].strip()
+    out: list[str] = [rv]
+    if tail and tail != rv:
+        out.append(tail)
+    for token in (rv, tail):
+        if len(token) == 11 and token.startswith("1") and token.endswith("00000"):
+            core5 = token[1:6]
+            if core5 not in out:
+                out.append(core5)
+        m = _HITACHI_11_CHAR_RE.fullmatch(token)
+        if m is not None:
+            core = m.group(1)
+            if core not in out:
+                out.append(core)
+    return tuple(out)
+
+
+def _rom_matches(rom_val: str, rom_ids: tuple[str, ...]) -> bool:
+    candidates = _hitachi_rom_candidates(rom_val)
+    if not candidates:
         return False
-    tail = rv.rsplit("-", 1)[-1]
     for raw_allowed in rom_ids:
         allowed = raw_allowed.lower()
-        if allowed in (rv, tail):
-            return True
-        if len(allowed) >= 4 and tail.endswith(allowed) and len(tail) <= len(allowed) + 2:
-            return True
+        for cand in candidates:
+            if allowed == cand:
+                return True
+            if len(allowed) >= 4 and cand.endswith(allowed) and len(cand) <= len(allowed) + 2:
+                return True
     return False
 
 
+def _identity_rom_values(ecu_identity: Mapping[str, Any]) -> tuple[str, ...]:
+    vals: list[str] = []
+    for field in ("rom_id", "cal_id", "ecu_id", "part_number"):
+        raw = str(ecu_identity.get(field) or "").strip()
+        if raw and raw not in vals:
+            vals.append(raw)
+    return tuple(vals)
+
+
 def resolve_ncs_watch_layout(ecu_identity: Mapping[str, Any] | None) -> WatchLayoutProfile | None:
-    """Resolve ``ecu_identity`` (layout/ecu_family/rom_id/cal_id) to one of 9 watch layouts."""
+    """Resolve ``ecu_identity`` (layout/rom_id/cal_id/ecu_id/part_number/mcu) to a watch layout."""
     if ecu_identity is None or not ecu_identity:
         return None
     layout_val = (
         str(ecu_identity.get("layout") or ecu_identity.get("ecu_family") or "").strip().lower()
     )
-    rom_val = str(ecu_identity.get("rom_id") or ecu_identity.get("cal_id") or "").strip()
+    mcu_val = str(ecu_identity.get("mcu") or "").strip().lower()
+    rom_vals = _identity_rom_values(ecu_identity)
     if layout_val:
         prof = NCS_WATCH_LAYOUT_PROFILES.get(layout_val)
-        if prof is None:
-            return None
-        if rom_val and not _rom_matches(rom_val, prof.rom_ids):
+        if (
+            prof is None
+            or (mcu_val and prof.mcu.lower() != mcu_val)
+            or (rom_vals and not any(_rom_matches(rv, prof.rom_ids) for rv in rom_vals))
+        ):
             return None
         return prof
-    if rom_val:
+    if rom_vals:
         for prof in NCS_WATCH_LAYOUT_PROFILES.values():
-            if _rom_matches(rom_val, prof.rom_ids):
+            if (not mcu_val or prof.mcu.lower() == mcu_val) and any(
+                _rom_matches(rv, prof.rom_ids) for rv in rom_vals
+            ):
                 return prof
     return None
+
+
+def list_ncs_watch_profiles() -> tuple[DynamicWatchProfileOption, ...]:
+    """Return manually selectable ECU layout profiles for Nissan NCS Dynamic Watch."""
+    return tuple(
+        DynamicWatchProfileOption(
+            profile_id=prof.layout,
+            display_name=f"{prof.canonical_rom} ({prof.engine} {prof.mcu})",
+            ecu_identity={
+                "layout": prof.layout,
+                "rom_id": prof.canonical_rom,
+                "mcu": prof.mcu,
+            },
+        )
+        for prof in (NCS_WATCH_LAYOUT_PROFILES[key] for key in _LAYOUT_ORDER)
+    )
 
 
 def build_ncs_layout_watch_catalog(layout: str) -> DynamicSignalCatalog | None:
@@ -289,19 +345,32 @@ def catalog_matches_ecu(
     catalog: DynamicSignalCatalog,
     ecu_identity: Mapping[str, Any] | None,
 ) -> bool:
-    """Return True when ``ecu_identity`` matches ``catalog`` families and ROM IDs."""
+    """Return True when ``ecu_identity`` matches ``catalog`` families, MCU, and ROM IDs."""
     if ecu_identity is None or not ecu_identity:
         return True
     layout_val = (
         str(ecu_identity.get("layout") or ecu_identity.get("ecu_family") or "").strip().lower()
     )
-    rom_val = str(ecu_identity.get("rom_id") or ecu_identity.get("cal_id") or "").strip().lower()
-    if not layout_val and not rom_val:
+    mcu_val = str(ecu_identity.get("mcu") or "").strip().lower()
+    rom_vals = _identity_rom_values(ecu_identity)
+    if not layout_val and not rom_vals and not mcu_val:
         return True
     allowed_fams = {f.lower() for f in catalog.ecu_families}
     if layout_val and layout_val not in allowed_fams:
         return False
-    return not (rom_val and catalog.rom_ids and not _rom_matches(rom_val, catalog.rom_ids))
+    if mcu_val and allowed_fams:
+        fam_mcus = {
+            NCS_WATCH_LAYOUT_PROFILES[f].mcu.lower()
+            for f in allowed_fams
+            if f in NCS_WATCH_LAYOUT_PROFILES
+        }
+        if fam_mcus and mcu_val not in fam_mcus:
+            return False
+    return not (
+        rom_vals
+        and catalog.rom_ids
+        and not any(_rom_matches(rv, catalog.rom_ids) for rv in rom_vals)
+    )
 
 
 def _codec_from_watch_entry(entry: Mapping[str, Any]) -> ValueCodec:
@@ -429,6 +498,7 @@ __all__ = [
     "WatchLayoutProfile",
     "build_ncs_layout_watch_catalog",
     "catalog_matches_ecu",
+    "list_ncs_watch_profiles",
     "load_vq_watch_catalog",
     "parse_ram_window",
     "resolve_ncs_watch_layout",

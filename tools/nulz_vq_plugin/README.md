@@ -1,7 +1,7 @@
 # `nulz.vq` - Nissan VQ HR / Hitachi Platform Plugin
 
 Self-contained external platform plugin (`id = "nulz.vq"`) implementing the
-`nulz` Plugin API v1.1 contract (`nulz-studio-sdk` + `nulz-telemetry`) for
+`nulz` Plugin API v1.3 contract (`nulz-studio-sdk` + `nulz-telemetry`) for
 Nissan/Infiniti VQ25HR, VQ35HR, and VQ37VHR vehicles (Hitachi SH7058/SH7059
 ECUs and RE5R05A Bosch MPC555 5AT TCMs).
 
@@ -11,10 +11,12 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
   - `vq-telemetry-v3` - High-rate CAN Telemetry v3 (`0x6F0..0x6F9`) plus stock
     Nissan powertrain/chassis CAN frames.
   - `nissan_ncs` - Nissan NCS / KWP2000 over ISO-TP CAN (`0x10 0xC0`, 72
-    verified `0x22` DIDs, `0x21` LIDs, `0x2C` Dynamic LID fast-poll
-    (`0xE0..0xEF`) across 9 SH7058/SH7059 layouts, `0x30` Active Tests,
-    `0x31`/`0x32` Routine Control, `0x3B` Work Support incl. `3B 81` VIN
-    write, `0x17`/`0x18`/`0x19`/`0x14` DTCs).
+    verified `0x22` DIDs, 38-channel default live polling with S3 `NRC 0x80`
+    recovery and cooperative stop interruption, `0x21` LIDs with VIN
+    CRC-16/X-25 verification, `0x2C` Dynamic LID fast-poll (`0xE0..0xEF`)
+    across 9 SH7058/SH7059 layouts, capability discovery, LTV trim summary,
+    `0x30` Active Tests, `0x31`/`0x32` Routine Control, `0x3B` Work Support
+    incl. `3B 81` VIN write, `0x17`/`0x18`/`0x19`/`0x14` DTCs).
   - `nissan-tcm-kline` - Nissan RE5R05A Bosch MPC555 5AT TCM K-Line KWP2000 /
     DDL2 diagnostics (`target 0x18`, `0xA2 0x00` Read DTC with `0x18`/`0x17`
     fallback, `0x12` / `0x1401..0x140A` + `0x1501` freeze frame, DDL2
@@ -23,6 +25,14 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
     opt-in `0x21` LID reads, Nissan + Bosch `0x1A` ECU IDs, KWP2000 S3
     re-init recovery, preflight-guarded `0x14` DTC clear, and live-checked
     KOEO-gated Level 11/12 NVM resets).
+- **Telemetry Stream UI (`toolbar`, `status_pill`, `menu`)**:
+  - Dedicated movable `Nissan VQ HR` plugin toolbar with a native Qt split
+    button (`Stream` / `Stop` 1-click toggle plus right dropdown menu for
+    NVM-confirmed Autostart on Key-On), plus `ECU -> VQ CAN Telemetry` submenu
+    and `stream_start` / `stream_stop` audio cues via scoped `UiPluginContext`
+    GUI-thread hooks.
+  - Core loading (`register_core()`) stays 100% toolkit-free; Qt widgets live
+    in `ui_stream.py` and are imported lazily inside `register_ui()`.
 - **CAN Frame Decoder (`can_decoder`)**:
   - `nulz.vq.can_v3` - Schema-driven `0x6F0..0x6F8` telemetry, `0x6F9` Dynamic
     Watch, and stock Nissan CAN frame decoding (`0x002`, `0x160`, `0x174`,

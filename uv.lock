@@ -170,14 +170,14 @@ wheels = [
 
 [[package]]
 name = "nulz-studio-sdk"
-version = "1.0.0"
+version = "1.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "nulz-telemetry" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9e/39/b08f488dd6ed8913be746b00946c29506193b1d6210f4ad21234e8c765c6/nulz_studio_sdk-1.0.0.tar.gz", hash = "sha256:fa32c9b31e2e0cf3e3adefe87b24b3b40ff26f9aa80d75b2a28e89c6eea97850", size = 95534, upload-time = "2026-12-25T20:03:52.85Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/36/af/7213026bf1fa544ce618bf3544853e42629de409a4760960d88280583a88/nulz_studio_sdk-1.3.0.tar.gz", hash = "sha256:cd61073f53cf6ddf3d134c714d4a3c5ca8d77221b759b47c83eca4ed6d4572db", size = 114780, upload-time = "2026-12-28T16:01:20.154Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/fb/d3/510395371a03cf46d31619afcb3c36e286fccb317cc04fd89775c874be2f/nulz_studio_sdk-1.0.0-py3-none-any.whl", hash = "sha256:f442c50f0563c09410a78d21028967f81f0a9abdf2fcf9a92b5a946d35c5c45b", size = 105414, upload-time = "2026-12-25T20:03:51.569Z" },
+    { url = "https://files.pythonhosted.org/packages/d3/b5/dab2d24feb1da45f6ea6a347f3bf710225f23557dc3e2ea5e9ed72b9f192/nulz_studio_sdk-1.3.0-py3-none-any.whl", hash = "sha256:032eaad25dcd5086ec5ad5338a7b0ea72a208fe5a892fe027ba455b4186def0d", size = 126389, upload-time = "2026-12-28T16:01:19.196Z" },
 ]
 
 [[package]]
@@ -519,7 +519,7 @@ requires-dist = [
 dev = [
     { name = "actionlint-py", specifier = ">=1.7.12.25" },
     { name = "deptry", specifier = ">=0.25.1" },
-    { name = "nulz-studio-sdk", specifier = ">=1.0.0,<2" },
+    { name = "nulz-studio-sdk", specifier = ">=1.3.0,<2" },
     { name = "pre-commit", specifier = ">=4.7.0" },
     { name = "pytest", specifier = ">=9,<10" },
     { name = "pytest-xdist", specifier = ">=3.6,<4" },

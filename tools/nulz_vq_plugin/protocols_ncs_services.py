@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Protocol, Self, cast
 from nulz_studio_sdk import NegativeResponseError, ProtocolError
 
 from .protocols_ncs_codec import (
+    NISSAN_NCS_SESSION_EXTENDED,
     NISSAN_WORK_SUPPORT_APPLY,
     NISSAN_WORK_SUPPORT_FINISH,
     NISSAN_WORK_SUPPORT_STORE,
@@ -220,6 +221,9 @@ class _NissanNcsServicesMixin:
         def _is_listen_only(self) -> bool: ...
         def _invalidate_session_cache(self) -> None: ...
         def _enter_after_sales_session_best_effort(self, *, timeout_s: float = ...) -> None: ...
+        def start_diagnostic_session(
+            self, session_type: int | None = ..., *, timeout_s: float = ...
+        ) -> bytes: ...
         def uds_request(self, sid: int, data: bytes = ..., *, timeout_s: float = ...) -> bytes: ...
         def read_data_by_local_identifier(
             self, lid: int, params: bytes = ..., *, timeout_s: float = ...
@@ -563,6 +567,54 @@ class _NissanNcsServicesMixin:
                 probed.add(did)
         return frozenset(probed)
 
+    def _query_sid22_supported_dids(
+        self,
+        *,
+        probe_unadvertised_dids: bool,
+        timeout_s: float = 1.0,
+    ) -> tuple[frozenset[int], frozenset[int]]:
+        dids: set[int] = set()
+        for fam, max_b in ((0x11, 5), (0x12, 5), (0x13, 1), (0x15, 1)):
+            dids.update(self._query_sid22_bitmap_family(fam, max_b, timeout_s=timeout_s))
+        dids.difference_update(NISSAN_NCS_EXCLUDED_DIDS)
+        advertised = frozenset(dids)
+        probed: frozenset[int] = (
+            self._probe_unadvertised_dids(advertised, timeout_s=timeout_s)
+            if probe_unadvertised_dids
+            else frozenset()
+        )
+        return advertised, probed
+
+    def _run_discover_capabilities_once(
+        self,
+        *,
+        probe_unadvertised_dids: bool,
+        timeout_s: float,
+    ) -> NissanDiagnosticCapabilities:
+        self._enter_after_sales_session_best_effort(timeout_s=timeout_s)
+        io_lids, _b30, nats30 = self._query_local_bitmap_banks(
+            0x30, (0x00, 0x20, 0x40, 0x60), timeout_s=timeout_s
+        )
+        r_start, _b31, _n31 = self._query_local_bitmap_banks(0x31, (0x00,), timeout_s=timeout_s)
+        r_stop, _b32, _n32 = self._query_local_bitmap_banks(0x32, (0x00,), timeout_s=timeout_s)
+        ws_lids, ws_banks, nats3b = self._query_local_bitmap_banks(
+            0x3B, (0x00, 0x20, 0x40, 0x60), probe_all_banks=True, timeout_s=timeout_s
+        )
+        advertised, probed = self._query_sid22_supported_dids(
+            probe_unadvertised_dids=probe_unadvertised_dids,
+            timeout_s=timeout_s,
+        )
+        return NissanDiagnosticCapabilities(
+            io_control_lids=io_lids,
+            routine_start_rids=r_start,
+            routine_stop_rids=r_stop,
+            work_support_lids=ws_lids,
+            work_support_banks=ws_banks,
+            supported_dids=advertised | probed,
+            probed_unadvertised_dids=probed,
+            nats_locked=nats30 or nats3b,
+        )
+
     def nissan_discover_capabilities(
         self,
         *,
@@ -572,35 +624,22 @@ class _NissanNcsServicesMixin:
         """Query live ECU bitmaps across ``0x30``, ``0x31``, ``0x32``, ``0x3B``, and ``0x22``."""
         with self._lock:
             self._require_writable("diagnostic capability discovery")
-            self._enter_after_sales_session_best_effort(timeout_s=timeout_s)
-            io_lids, _b30, nats30 = self._query_local_bitmap_banks(
-                0x30, (0x00, 0x20, 0x40, 0x60), timeout_s=timeout_s
-            )
-            r_start, _b31, _n31 = self._query_local_bitmap_banks(0x31, (0x00,), timeout_s=timeout_s)
-            r_stop, _b32, _n32 = self._query_local_bitmap_banks(0x32, (0x00,), timeout_s=timeout_s)
-            ws_lids, ws_banks, nats3b = self._query_local_bitmap_banks(
-                0x3B, (0x00, 0x20, 0x40, 0x60), probe_all_banks=True, timeout_s=timeout_s
-            )
-            dids: set[int] = set()
-            for fam, max_b in ((0x11, 5), (0x12, 5), (0x13, 1), (0x15, 1)):
-                dids.update(self._query_sid22_bitmap_family(fam, max_b, timeout_s=timeout_s))
-            dids.difference_update(NISSAN_NCS_EXCLUDED_DIDS)
-            advertised = frozenset(dids)
-            probed = (
-                self._probe_unadvertised_dids(advertised, timeout_s=timeout_s)
-                if probe_unadvertised_dids
-                else frozenset()
-            )
-            return NissanDiagnosticCapabilities(
-                io_control_lids=io_lids,
-                routine_start_rids=r_start,
-                routine_stop_rids=r_stop,
-                work_support_lids=ws_lids,
-                work_support_banks=ws_banks,
-                supported_dids=advertised | probed,
-                probed_unadvertised_dids=probed,
-                nats_locked=nats30 or nats3b,
-            )
+            try:
+                return self._run_discover_capabilities_once(
+                    probe_unadvertised_dids=probe_unadvertised_dids,
+                    timeout_s=timeout_s,
+                )
+            except NegativeResponseError as exc:
+                if exc.nrc != 0x80 or self._active_session != NISSAN_NCS_SESSION_EXTENDED:
+                    raise
+                self._invalidate_session_cache()
+                self.start_diagnostic_session(
+                    NISSAN_NCS_SESSION_EXTENDED, timeout_s=min(timeout_s, 1.0)
+                )
+                return self._run_discover_capabilities_once(
+                    probe_unadvertised_dids=probe_unadvertised_dids,
+                    timeout_s=timeout_s,
+                )
 
     def _stop_routine_with_retry(
         self,

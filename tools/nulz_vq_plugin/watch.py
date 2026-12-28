@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import contextlib
+import threading
 import time
 from typing import TYPE_CHECKING, Any
 
+from nulz_studio_sdk import DynamicWatchProfileOption, DynamicWatchTransportMode
 from nulz_telemetry import (
     DynamicSignalCatalog,
     DynamicSignalDef,
@@ -21,21 +23,23 @@ from .watch_catalog import (
     SH7058_RAM_WINDOW as _SH7058_RAM_WINDOW,
 )
 from .watch_catalog import (
-    SH7059_RAM_WINDOW as _SH7059_RAM_WINDOW,
+    catalog_matches_ecu as _catalog_matches_ecu,
 )
 from .watch_catalog import (
-    build_ncs_layout_watch_catalog,
     load_vq_watch_catalog,
-    resolve_ncs_watch_layout,
 )
-from .watch_catalog import catalog_matches_ecu as _catalog_matches_ecu
-from .watch_catalog import parse_ram_window as _parse_ram_window
+from .watch_catalog import (
+    parse_ram_window as _parse_ram_window,
+)
+from .watch_ncs import (
+    NISSAN_NCS_0X2C_PROVIDER_ID,
+    NissanNcsDynamicWatchProvider,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
 
 VQ_WATCH_V3_PROVIDER_ID = "vq.watch_v3"
-NISSAN_NCS_0X2C_PROVIDER_ID = "nissan.ncs_0x2c"
 
 _OPCODE_WATCH_CLEAR = 0x10
 _OPCODE_WATCH_SLOT = 0x11
@@ -65,7 +69,9 @@ class VqDynamicWatchProvider:
     """``DynamicWatchProvider`` for CAN Telemetry v3 Dynamic Watch (``0x6FF`` / ``0x6F9``)."""
 
     provider_id: str = VQ_WATCH_V3_PROVIDER_ID
-    display_name: str = "VQ HR CAN Telemetry v3 Dynamic Watch (0x6FF / 0x6F9)"
+    display_name: str = "VQ HR CAN Telemetry v3 Dynamic Watch"
+    transport_mode: DynamicWatchTransportMode = "can"
+    protocol_ids: tuple[str, ...] = ()
 
     def __init__(
         self,
@@ -76,6 +82,7 @@ class VqDynamicWatchProvider:
         inter_frame_delay_s: float = _DEFAULT_INTER_FRAME_DELAY_S,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
+        self._lock = threading.RLock()
         self._data_pack = data_pack or discover_default_data_pack()
         self._base_can_id_getter = base_can_id_getter
         self._base_can_id = int(base_can_id) & 0x7FF
@@ -92,8 +99,9 @@ class VqDynamicWatchProvider:
 
     @property
     def revision(self) -> int:
-        """Monotonic counter incremented on apply, clear, or ECU watch reset."""
-        return self._revision
+        """Monotonic counter incremented on apply, clear, confirmation change, or disconnect."""
+        with self._lock:
+            return self._revision
 
     @property
     def base_can_id(self) -> int:
@@ -101,16 +109,36 @@ class VqDynamicWatchProvider:
             return int(self._base_can_id_getter()) & 0x7FF
         return self._base_can_id
 
+    def list_ecu_profiles(self) -> tuple[DynamicWatchProfileOption, ...]:
+        """Return selectable ECU profiles for CAN Telemetry v3 Dynamic Watch."""
+        return (
+            DynamicWatchProfileOption(
+                profile_id="7mfk",
+                display_name="JK08A (VQ25HR SH7058 CAN Telemetry v3)",
+                ecu_identity={"layout": "7mfk", "rom_id": "JK08A", "mcu": "SH7058"},
+            ),
+        )
+
+    def on_bus_disconnected(self) -> None:
+        """Clear transient watch confirmation and active plan on bus disconnect."""
+        with self._lock:
+            self._active_plan = None
+            self._confirmed = False
+            self._last_error = ""
+            self._revision += 1
+
     def set_data_pack(self, data_pack: VqDataPack) -> None:
-        self._data_pack = data_pack
-        self._catalog_cache = None
-        self._ram_window = None
+        with self._lock:
+            self._data_pack = data_pack
+            self._catalog_cache = None
+            self._ram_window = None
 
     def _current_ram_window(self) -> tuple[int, int]:
-        if self._ram_window is None:
-            raw = self._data_pack.load_watch_catalog()
-            self._ram_window = _parse_ram_window(raw, default=_SH7058_RAM_WINDOW)
-        return self._ram_window
+        with self._lock:
+            if self._ram_window is None:
+                raw = self._data_pack.load_watch_catalog()
+                self._ram_window = _parse_ram_window(raw, default=_SH7058_RAM_WINDOW)
+            return self._ram_window
 
     def capabilities(self) -> DynamicWatchCapabilities:
         return DynamicWatchCapabilities(
@@ -130,19 +158,22 @@ class VqDynamicWatchProvider:
     def catalog_for(
         self, ecu_identity: Mapping[str, Any] | None = None
     ) -> DynamicSignalCatalog | None:
-        if self._catalog_cache is None:
-            raw = self._data_pack.load_watch_catalog()
-            if raw is None:
-                return None
-            self._ram_window = _parse_ram_window(raw, default=_SH7058_RAM_WINDOW)
-            self._catalog_cache = load_vq_watch_catalog(raw)
-        if not _catalog_matches_ecu(self._catalog_cache, ecu_identity):
+        with self._lock:
+            if self._catalog_cache is None:
+                raw = self._data_pack.load_watch_catalog()
+                if raw is None:
+                    return None
+                self._ram_window = _parse_ram_window(raw, default=_SH7058_RAM_WINDOW)
+                self._catalog_cache = load_vq_watch_catalog(raw)
+            cat = self._catalog_cache
+        if not _catalog_matches_ecu(cat, ecu_identity):
             return None
-        return self._catalog_cache
+        return cat
 
     def plan(self, signals: Sequence[DynamicSignalDef], *, divider: int = 1) -> DynamicWatchPlan:
-        gen = self._next_gen
-        self._next_gen = 1 if gen >= 63 else gen + 1
+        with self._lock:
+            gen = self._next_gen
+            self._next_gen = 1 if gen >= 63 else gen + 1
         return pack_dynamic_groups(
             signals,
             self.capabilities(),
@@ -256,98 +287,144 @@ class VqDynamicWatchProvider:
         if send_frame(ctrl_id, payload) is False:
             raise RuntimeError(error_msg)
 
+    def _send_batch_or_raise(
+        self,
+        send_batch: Callable[..., object],
+        ctrl_id: int,
+        frames: tuple[bytes, ...],
+        error_msg: str,
+    ) -> None:
+        if send_batch(ctrl_id, frames, spacing_s=self._inter_frame_delay_s) is False:
+            raise RuntimeError(error_msg)
+
     def apply(self, connection: object, plan: DynamicWatchPlan) -> DynamicWatchStatus:
+        send_batch = getattr(connection, "send_batch", None)
         send_frame = getattr(connection, "send_frame", None)
-        if connection is None or not callable(send_frame):
-            self._last_error = "Dynamic Watch apply requires a CAN connection with send_frame()"
-            raise TypeError(self._last_error)
+        if connection is None or (not callable(send_batch) and not callable(send_frame)):
+            with self._lock:
+                self._last_error = "Dynamic Watch apply requires a CAN connection with send_frame()"
+                raise TypeError(self._last_error)
         if getattr(getattr(connection, "config", None), "listen_only", False):
-            self._last_error = "Cannot apply Dynamic Watch in listen-only mode"
-            raise RuntimeError(self._last_error)
+            with self._lock:
+                self._last_error = "Cannot apply Dynamic Watch in listen-only mode"
+                raise RuntimeError(self._last_error)
         ctrl_id = self.base_can_id + _CONTROL_OFFSET
         sent_count = 0
         try:
             ctrl_id, frames = self.encode_apply_frames(plan)
-            for idx, payload in enumerate(frames):
-                if idx > 0 and self._inter_frame_delay_s > 0.0:
-                    self._sleep(self._inter_frame_delay_s)
-                self._send_control_or_raise(
-                    send_frame,
+            if callable(send_batch):
+                self._send_batch_or_raise(
+                    send_batch,
                     ctrl_id,
-                    payload,
-                    "CAN connection rejected Dynamic Watch control frame",
+                    frames,
+                    "CAN connection rejected Dynamic Watch control batch",
                 )
-                sent_count += 1
+            else:
+                assert callable(send_frame)  # noqa: S101
+                for idx, payload in enumerate(frames):
+                    if idx > 0 and self._inter_frame_delay_s > 0.0:
+                        self._sleep(self._inter_frame_delay_s)
+                    self._send_control_or_raise(
+                        send_frame,
+                        ctrl_id,
+                        payload,
+                        "CAN connection rejected Dynamic Watch control frame",
+                    )
+                    sent_count += 1
         except Exception as exc:
-            self._last_error = str(exc)
-            if sent_count > 0:
+            with self._lock:
+                self._last_error = str(exc)
+            if sent_count > 0 and callable(send_frame):
                 with contextlib.suppress(Exception):
                     if self._inter_frame_delay_s > 0.0:
                         self._sleep(self._inter_frame_delay_s)
                     send_frame(ctrl_id, _build_control_frame(_OPCODE_WATCH_CLEAR))
             raise
-        self._active_plan = plan
-        self._confirmed = False
-        self._unknown_frames = 0
-        self._last_error = ""
-        self._revision += 1
-        return self.status()
+        with self._lock:
+            self._active_plan = plan
+            self._confirmed = False
+            self._unknown_frames = 0
+            self._last_error = ""
+            self._revision += 1
+            return self.status()
 
     def clear(self, connection: object) -> DynamicWatchStatus:
         if connection is not None:
+            send_batch = getattr(connection, "send_batch", None)
             send_frame = getattr(connection, "send_frame", None)
-            if not callable(send_frame):
-                self._last_error = "Dynamic Watch clear requires a CAN connection with send_frame()"
-                raise TypeError(self._last_error)
+            if not callable(send_batch) and not callable(send_frame):
+                with self._lock:
+                    self._last_error = (
+                        "Dynamic Watch clear requires a CAN connection with send_frame()"
+                    )
+                    raise TypeError(self._last_error)
             if getattr(getattr(connection, "config", None), "listen_only", False):
-                self._last_error = "Cannot clear Dynamic Watch in listen-only mode"
-                raise RuntimeError(self._last_error)
+                with self._lock:
+                    self._last_error = "Cannot clear Dynamic Watch in listen-only mode"
+                    raise RuntimeError(self._last_error)
+            ctrl_id = self.base_can_id + _CONTROL_OFFSET
+            clear_payload = _build_control_frame(_OPCODE_WATCH_CLEAR)
             try:
-                self._send_control_or_raise(
-                    send_frame,
-                    self.base_can_id + _CONTROL_OFFSET,
-                    _build_control_frame(_OPCODE_WATCH_CLEAR),
-                    "CAN connection rejected Dynamic Watch clear frame",
-                )
+                if callable(send_batch):
+                    self._send_batch_or_raise(
+                        send_batch,
+                        ctrl_id,
+                        (clear_payload,),
+                        "CAN connection rejected Dynamic Watch clear frame",
+                    )
+                else:
+                    assert callable(send_frame)  # noqa: S101
+                    self._send_control_or_raise(
+                        send_frame,
+                        ctrl_id,
+                        clear_payload,
+                        "CAN connection rejected Dynamic Watch clear frame",
+                    )
             except Exception as exc:
-                self._last_error = str(exc)
+                with self._lock:
+                    self._last_error = str(exc)
                 raise
-        self._active_plan = None
-        self._confirmed = False
-        self._last_error = ""
-        self._revision += 1
-        return self.status()
+        with self._lock:
+            self._active_plan = None
+            self._confirmed = False
+            self._last_error = ""
+            self._revision += 1
+            return self.status()
 
     def update_watch_state_echo(self, watch_state_byte: int) -> None:
         """Update confirmation state from frame ``0x6F8`` ``watch_state`` echo."""
-        plan = self._active_plan
-        if plan is None:
-            self._confirmed = False
-            return
-        gen = int(watch_state_byte) & 0x3F
-        groups = ((int(watch_state_byte) >> 6) & 0x03) + 1 if gen else 0
-        was_confirmed = self._confirmed
-        self._confirmed = gen == plan.generation and groups == len(plan.groups)
-        if was_confirmed and gen == 0:
-            self._revision += 1
+        with self._lock:
+            plan = self._active_plan
+            if plan is None:
+                self._confirmed = False
+                return
+            gen = int(watch_state_byte) & 0x3F
+            groups = ((int(watch_state_byte) >> 6) & 0x03) + 1 if gen else 0
+            was_confirmed = self._confirmed
+            self._confirmed = gen == plan.generation and groups == len(plan.groups)
+            if self._confirmed != was_confirmed:
+                self._revision += 1
 
     def decode_watch_frame(self, payload: bytes | bytearray | memoryview) -> dict[str, Any]:
         """Decode one ``0x6F9`` watch frame using full ``ValueCodec`` conversions."""
-        plan = self._active_plan
-        if plan is None or len(payload) != 8:
-            return {}
-        header = payload[0]
-        gen = header & 0x3F
-        sub_group = (header >> 6) & 0x03
-        if gen != plan.generation or sub_group >= len(plan.groups):
-            self._unknown_frames += 1
-            return {}
-        group = plan.groups[sub_group]
-        used_bytes = sum(sig.binding.width for sig in group)
-        if any(payload[1 + used_bytes :]):
-            self._unknown_frames += 1
-            return {}
-        self._confirmed = True
+        with self._lock:
+            plan = self._active_plan
+            if plan is None or len(payload) != 8:
+                return {}
+            header = payload[0]
+            gen = header & 0x3F
+            sub_group = (header >> 6) & 0x03
+            if gen != plan.generation or sub_group >= len(plan.groups):
+                self._unknown_frames += 1
+                return {}
+            group = plan.groups[sub_group]
+            used_bytes = sum(sig.binding.width for sig in group)
+            if any(payload[1 + used_bytes :]):
+                self._unknown_frames += 1
+                return {}
+            if not self._confirmed:
+                self._confirmed = True
+                self._revision += 1
         return decode_watch_group_payload(
             group,
             payload,
@@ -356,365 +433,25 @@ class VqDynamicWatchProvider:
         )
 
     def status(self) -> DynamicWatchStatus:
-        plan = self._active_plan
-        if plan is None:
+        with self._lock:
+            plan = self._active_plan
+            if plan is None:
+                return DynamicWatchStatus(
+                    active=False,
+                    confirmed=False,
+                    unknown_frames=self._unknown_frames,
+                    last_error=self._last_error,
+                )
             return DynamicWatchStatus(
-                active=False,
-                confirmed=False,
+                active=True,
+                confirmed=self._confirmed,
+                generation=plan.generation,
+                group_count=len(plan.groups),
+                signal_keys=plan.signal_keys,
+                effective_hz=plan.estimated_rate_hz,
                 unknown_frames=self._unknown_frames,
                 last_error=self._last_error,
             )
-        return DynamicWatchStatus(
-            active=True,
-            confirmed=self._confirmed,
-            generation=plan.generation,
-            group_count=len(plan.groups),
-            signal_keys=plan.signal_keys,
-            effective_hz=plan.estimated_rate_hz,
-            unknown_frames=self._unknown_frames,
-            last_error=self._last_error,
-        )
-
-
-class NissanNcsDynamicWatchProvider:
-    """``DynamicWatchProvider`` using Nissan CAN ``0x2C`` Dynamic LID (62 B, ``0xE0..0xEF``)."""
-
-    provider_id: str = NISSAN_NCS_0X2C_PROVIDER_ID
-    display_name: str = "Nissan NCS / CAN Dynamic LID (0x2C / 0x21 0xE0..0xEF)"
-
-    def __init__(
-        self,
-        *,
-        data_pack: VqDataPack | None = None,
-        lid: int = 0xE0,
-        ram_window: tuple[int, int] | None = None,
-    ) -> None:
-        lid_i = int(lid)
-        if lid_i != 0xE0:
-            raise ValueError(
-                f"Nissan CAN 0x2C Dynamic LID must start at 0xE0 (0xE0..0xEF), got 0x{lid_i:02X}"
-            )
-        self._data_pack = data_pack or discover_default_data_pack()
-        self.lid = lid_i
-        self._active_lid: int = self.lid
-        self._mode: str = "0x2c"
-        self._catalog_cache: DynamicSignalCatalog | None = None
-        self._layout_catalogs: dict[str, DynamicSignalCatalog] = {}
-        self._explicit_ram_window: tuple[int, int] | None = (
-            (int(ram_window[0]), int(ram_window[1])) if ram_window is not None else None
-        )
-        self._ram_window: tuple[int, int] | None = self._explicit_ram_window
-        self._plan_windows: dict[DynamicWatchPlan, tuple[int, int]] = {}
-        self._active_plan: DynamicWatchPlan | None = None
-        self._confirmed: bool = False
-        self._last_error: str = ""
-
-    def set_data_pack(self, data_pack: VqDataPack) -> None:
-        self._data_pack = data_pack
-        self._catalog_cache = None
-        self._layout_catalogs.clear()
-        self._plan_windows.clear()
-        self._ram_window = self._explicit_ram_window
-
-    def _load_7mfk_catalog(self) -> DynamicSignalCatalog | None:
-        if self._catalog_cache is None:
-            raw = self._data_pack.load_watch_catalog()
-            if raw is not None:
-                self._catalog_cache = load_vq_watch_catalog(raw)
-            else:
-                self._catalog_cache = build_ncs_layout_watch_catalog("7mfk")
-        return self._catalog_cache
-
-    def _current_ram_window(self) -> tuple[int, int]:
-        if self._ram_window is None:
-            raw = self._data_pack.load_watch_catalog()
-            self._ram_window = _parse_ram_window(raw, default=_SH7058_RAM_WINDOW)
-        return self._ram_window
-
-    def ram_window_for(self, ecu_identity: Mapping[str, Any] | None = None) -> tuple[int, int]:
-        """Return the on-chip RAM window for ``ecu_identity`` without mutating provider state."""
-        prof = resolve_ncs_watch_layout(ecu_identity)
-        if prof is not None:
-            return prof.ram_window
-        return self._current_ram_window()
-
-    def capabilities(
-        self,
-        ecu_identity: Mapping[str, Any] | None = None,
-        *,
-        ram_window: tuple[int, int] | None = None,
-    ) -> DynamicWatchCapabilities:
-        eff_window = (
-            (int(ram_window[0]), int(ram_window[1]))
-            if ram_window is not None
-            else (
-                self.ram_window_for(ecu_identity)
-                if ecu_identity is not None
-                else self._current_ram_window()
-            )
-        )
-        return DynamicWatchCapabilities(
-            supported_binding_kinds=frozenset({"ram"}),
-            max_groups=1,
-            max_bytes_per_group=62,
-            allowed_widths=(1, 2, 4),
-            allowed_dividers=(1,),
-            base_rate_hz=None,
-            supports_live_reconfigure=True,
-            requires_active_tx=True,
-            address_alignment_required=False,
-            address_range=eff_window,
-        )
-
-    def catalog_for(
-        self, ecu_identity: Mapping[str, Any] | None = None
-    ) -> DynamicSignalCatalog | None:
-        if (
-            ecu_identity is None
-            or not ecu_identity
-            or (
-                not ecu_identity.get("layout")
-                and not ecu_identity.get("ecu_family")
-                and not ecu_identity.get("rom_id")
-                and not ecu_identity.get("cal_id")
-            )
-        ):
-            return self._load_7mfk_catalog()
-        prof = resolve_ncs_watch_layout(ecu_identity)
-        if prof is None:
-            return None
-        if prof.layout == "7mfk":
-            return self._load_7mfk_catalog()
-        cat = self._layout_catalogs.get(prof.layout)
-        if cat is None:
-            cat = build_ncs_layout_watch_catalog(prof.layout)
-            if cat is None:
-                return None
-            self._layout_catalogs[prof.layout] = cat
-        return cat
-
-    def _infer_plan_window(
-        self,
-        signals: Sequence[DynamicSignalDef],
-        *,
-        ecu_identity: Mapping[str, Any] | None,
-        ram_window: tuple[int, int] | None,
-    ) -> tuple[int, int]:
-        if ram_window is not None:
-            return (int(ram_window[0]), int(ram_window[1]))
-        if ecu_identity is not None:
-            return self.ram_window_for(ecu_identity)
-        if self._explicit_ram_window is not None:
-            return self._explicit_ram_window
-        if any(
-            sig.origin == "ecu_ram_sid22"
-            and _SH7059_RAM_WINDOW[0] <= sig.binding.address < _SH7058_RAM_WINDOW[0]
-            for sig in signals
-        ):
-            return _SH7059_RAM_WINDOW
-        return self._current_ram_window()
-
-    def plan(
-        self,
-        signals: Sequence[DynamicSignalDef],
-        *,
-        divider: int = 1,
-        ecu_identity: Mapping[str, Any] | None = None,
-        ram_window: tuple[int, int] | None = None,
-    ) -> DynamicWatchPlan:
-        eff_window = self._infer_plan_window(
-            signals, ecu_identity=ecu_identity, ram_window=ram_window
-        )
-        built = pack_dynamic_groups(
-            signals,
-            self.capabilities(ram_window=eff_window),
-            divider=divider,
-            generation=1,
-        )
-        if len(self._plan_windows) >= 64:
-            self._plan_windows.pop(next(iter(self._plan_windows)))
-        self._plan_windows[built] = eff_window
-        return built
-
-    @staticmethod
-    def expand_byte_addresses(
-        plan: DynamicWatchPlan,
-        *,
-        address_range: tuple[int, int] = _SH7058_RAM_WINDOW,
-    ) -> tuple[int, ...]:
-        if len(plan.groups) != 1:
-            raise ValueError(
-                f"Nissan 0x2C Dynamic LID requires exactly 1 group, got {len(plan.groups)}"
-            )
-        addr_lo, addr_hi = address_range
-        addrs: list[int] = []
-        for sig in plan.groups[0]:
-            if sig.binding.kind != "ram":
-                raise ValueError(
-                    f"Nissan 0x2C signal {sig.channel.key!r} requires RAM binding, "
-                    f"got {sig.binding.kind!r}"
-                )
-            if sig.binding.width not in (1, 2, 4):
-                raise ValueError(
-                    f"Nissan 0x2C signal {sig.channel.key!r} width {sig.binding.width} "
-                    "not in (1, 2, 4)"
-                )
-            addr = sig.binding.address
-            if addr < addr_lo or (addr + sig.binding.width - 1) > addr_hi:
-                raise ValueError(
-                    f"Nissan 0x2C signal {sig.channel.key!r} address "
-                    f"0x{addr:08X} ({sig.binding.width} B) "
-                    f"outside RAM window 0x{addr_lo:08X}..0x{addr_hi:08X}"
-                )
-            addrs.extend(addr + off for off in range(sig.binding.width))
-        if not (1 <= len(addrs) <= 62):
-            raise ValueError(
-                f"Nissan 0x2C Dynamic LID byte count must be in 1..62, got {len(addrs)}"
-            )
-        return tuple(addrs)
-
-    @property
-    def active_lid(self) -> int:
-        return self._active_lid
-
-    @property
-    def mode(self) -> str:
-        return self._mode
-
-    def _reset_active_state(self, error: str = "") -> None:
-        self._active_plan = None
-        self._active_lid = self.lid
-        self._mode = "0x2c"
-        self._confirmed = False
-        self._last_error = error
-
-    def _resolve_apply_window(
-        self,
-        connection: object,
-        plan: DynamicWatchPlan,
-        explicit: tuple[int, int] | None,
-    ) -> tuple[int, int]:
-        if explicit is not None:
-            return (int(explicit[0]), int(explicit[1]))
-        conn_win = getattr(connection, "ram_window", None)
-        if (
-            isinstance(conn_win, (tuple, list))
-            and len(conn_win) == 2
-            and isinstance(conn_win[0], int)
-            and isinstance(conn_win[1], int)
-            and _SH7059_RAM_WINDOW[0] <= conn_win[0] <= conn_win[1] <= _SH7059_RAM_WINDOW[1]
-        ):
-            return (conn_win[0], conn_win[1])
-        plan_win = self._plan_windows.get(plan)
-        if plan_win is not None:
-            return plan_win
-        return self._current_ram_window()
-
-    def apply(
-        self,
-        connection: object,
-        plan: DynamicWatchPlan,
-        *,
-        ram_window: tuple[int, int] | None = None,
-        allow_bench_fallback: bool = True,
-    ) -> DynamicWatchStatus:
-        define_fn = getattr(connection, "nissan_define_dynamic_lid", None)
-        if not callable(define_fn):
-            self._reset_active_state(
-                "NissanNcsDynamicWatchProvider.apply expects a NissanNcsSession"
-            )
-            raise TypeError(self._last_error)
-        ram_win = self._resolve_apply_window(connection, plan, ram_window)
-        try:
-            byte_addrs = self.expand_byte_addresses(plan, address_range=ram_win)
-        except Exception as exc:
-            self._reset_active_state(str(exc))
-            raise
-        try:
-            returned_lid = define_fn(byte_addrs, lid=self.lid, ram_window=ram_win)
-        except Exception as exc:
-            if allow_bench_fallback and getattr(exc, "nrc", None) == 0x22:
-                self._active_lid = self.lid
-                self._active_plan = plan
-                self._mode = "0x23_fb"
-                self._confirmed = True
-                self._last_error = ""
-                return self.status()
-            self._reset_active_state(str(exc))
-            raise
-        self._active_lid = int(returned_lid) & 0xFF if isinstance(returned_lid, int) else self.lid
-        self._active_plan = plan
-        self._mode = "0x2c"
-        self._confirmed = True
-        self._last_error = ""
-        return self.status()
-
-    def decode_lid_response(self, payload: bytes | bytearray | memoryview) -> dict[str, Any]:
-        plan = self._active_plan
-        if plan is None or not plan.groups:
-            return {}
-        return decode_watch_group_payload(
-            plan.groups[0],
-            payload,
-            start_offset=0,
-            key_prefix="watch:",
-        )
-
-    def read_sample(
-        self,
-        connection: object,
-        *,
-        allow_bench_fallback: bool = True,
-    ) -> dict[str, Any]:
-        """Read one sample via ``21 <active_lid>`` (or batched ``0x23`` in ``0xFB`` on bench)."""
-        plan = self._active_plan
-        if plan is None or not plan.groups:
-            return {}
-        if self._mode == "0x2c":
-            read_lid_fn = getattr(connection, "nissan_read_dynamic_lid", None)
-            if callable(read_lid_fn):
-                try:
-                    raw = read_lid_fn(lid=self._active_lid)
-                    return self.decode_lid_response(raw)
-                except Exception as exc:
-                    if not allow_bench_fallback or getattr(exc, "nrc", None) != 0x22:
-                        raise
-                    self._mode = "0x23_fb"
-        spans = [(sig.binding.address, sig.binding.width) for sig in plan.groups[0]]
-        read_spans_fn = getattr(connection, "read_memory_spans", None)
-        if callable(read_spans_fn):
-            chunks = read_spans_fn(spans, allow_engineering_fallback=True)
-            return self.decode_lid_response(b"".join(chunks))
-        read_mem_fn = getattr(connection, "read_memory_by_address", None)
-        if not callable(read_mem_fn):
-            raise TypeError("NissanNcsDynamicWatchProvider.read_sample expects a NissanNcsSession")
-        buf = bytearray()
-        for addr, width in spans:
-            buf.extend(read_mem_fn(addr, width, allow_engineering_fallback=True))
-        return self.decode_lid_response(buf)
-
-    def clear(self, connection: object) -> DynamicWatchStatus:
-        clear_fn = getattr(connection, "nissan_clear_dynamic_lid", None)
-        if callable(clear_fn) and self._active_plan is not None and self._mode == "0x2c":
-            with contextlib.suppress(Exception):
-                clear_fn(lid=self._active_lid)
-        self._reset_active_state("")
-        self._last_error = ""
-        return self.status()
-
-    def status(self) -> DynamicWatchStatus:
-        plan = self._active_plan
-        if plan is None:
-            return DynamicWatchStatus(active=False, confirmed=False, last_error=self._last_error)
-        return DynamicWatchStatus(
-            active=True,
-            confirmed=self._confirmed,
-            generation=plan.generation,
-            group_count=len(plan.groups),
-            signal_keys=plan.signal_keys,
-            effective_hz=plan.estimated_rate_hz,
-            last_error=self._last_error,
-        )
 
 
 __all__ = [

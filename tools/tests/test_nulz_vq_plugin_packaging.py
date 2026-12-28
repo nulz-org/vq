@@ -374,16 +374,16 @@ def test_data_pack_directory_skips_symlinks_and_appledouble_and_fails_closed_on_
 
 
 def test_plugin_zip_passes_sdk_verify_plugin_contract(tmp_path: Path) -> None:
-    """Built nulz-plugin-vq archive must pass API v1.1 verification and reject v1.0 hosts."""
+    """Built nulz-plugin-vq archive must pass API v1.3 verification and reject v1.2 hosts."""
     summary = build_plugin_zip.build_plugin_archive(
         output_dir=tmp_path / "dist",
         repo_root=ROOT,
     )
-    compat_10 = verify_plugin_contract(summary.zip_path, api_version="1.0")
-    assert compat_10.passed is False
-    assert any(issue.code == "api_incompatible" for issue in compat_10.errors)
+    compat_12 = verify_plugin_contract(summary.zip_path, api_version="1.2")
+    assert compat_12.passed is False
+    assert any(issue.code == "api_incompatible" for issue in compat_12.errors)
 
-    report = verify_plugin_contract(summary.zip_path, api_version="1.1")
+    report = verify_plugin_contract(summary.zip_path, api_version="1.3")
     assert report.passed is True, f"verify_plugin_contract failed: {report.issues}"
     assert report.plugin_id == "nulz.vq"
     assert report.errors == ()
