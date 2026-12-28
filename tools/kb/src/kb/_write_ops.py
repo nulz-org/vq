@@ -91,6 +91,7 @@ class _ChangeOpsMixin(_ChangeBase):
             doc.get("catalog")
             and target_layout is not None
             and repo.has_l0(self.model.layouts.get(target_layout))
+            and repo.is_ecm(self.model.layouts.get(target_layout))
         ):
             from kb import catalog  # noqa: PLC0415
 
@@ -237,6 +238,7 @@ class _ChangeOpsMixin(_ChangeBase):
                 document.get("catalog")
                 and target_keys
                 and repo.has_l0(self.model.layouts.get(layout))
+                and repo.is_ecm(self.model.layouts.get(layout))
             ):
                 entry = {"layout": layout, "status": "planned"}
             else:

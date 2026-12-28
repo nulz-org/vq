@@ -555,6 +555,7 @@ def _add_family_command(
                 default="distinct-code",
             )
             command.add_argument("--mcu", required=True, choices=("SH7058", "SH7059", "MPC555"))
+            command.add_argument("--module", choices=("ecm", "tcm"), default="ecm")
             command.add_argument("--flash-size", required=True, type=lambda text: int(text, 0))
             command.add_argument("--software-id", action="append", required=True)
             command.add_argument("--calibration-region")

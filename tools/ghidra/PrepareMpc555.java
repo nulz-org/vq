@@ -1,23 +1,21 @@
 // PrepareMpc555.java - prepare a Bosch MPC555 (PowerPC 32-bit BE) TCM image
 // in Ghidra for complete L0 extraction and full decompilation.
 //
+// Reads per-layout memory boundaries, EABI SDA/SDA2 bases (r13, r2), excluded
+// data ranges, and entry points from [mpc555.<layout>] in tools/kb/config.toml.
 // Sets up MPC555 memory blocks (USIU/IMB3 I/O, CALRAM control, 26 KiB SRAM),
-// marks 0x060000..0x06FFFF as non-executable calibration data, applies exact
-// PowerPC EABI SDA/SDA2 register context (r13, r2) separately for Bootloader
-// (0x000000..0x00FFFF) and Application (0x010000..0x05FFFF), seeds known
-// entry/vector/dispatch points, runs full analysis, and iteratively recovers
-// all remaining functions via pointer tables and PowerPC function prologues.
+// splits FLASH_CAL as non-executable data, applies Bootloader vs Application
+// register context, seeds configured entry points, runs full analysis, and
+// iteratively recovers all remaining functions via pointer tables and PowerPC
+// prologues.
 //
-// Usage: -postScript PrepareMpc555.java
+// Usage: -postScript PrepareMpc555.java <tools/kb/config.toml> <layout>
 //@category VQ
 import ghidra.app.cmd.disassemble.DisassembleCommand;
 import ghidra.app.cmd.function.CreateFunctionCmd;
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.Address;
-import ghidra.program.model.address.AddressSet;
-import ghidra.program.model.address.AddressSpace;
 import ghidra.program.model.lang.Register;
-import ghidra.program.model.listing.CodeUnit;
 import ghidra.program.model.listing.Function;
 import ghidra.program.model.listing.FunctionManager;
 import ghidra.program.model.listing.Instruction;
@@ -25,20 +23,198 @@ import ghidra.program.model.listing.Listing;
 import ghidra.program.model.listing.ProgramContext;
 import ghidra.program.model.mem.Memory;
 import ghidra.program.model.mem.MemoryBlock;
+import java.io.IOException;
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class PrepareMpc555 extends GhidraScript {
-    static final long ROM_END = 0x070000L;
-    static final long BOOT_END = 0x010000L;
-    static final long CAL_START = 0x060000L;
+    private static final Pattern STRING_LITERAL = Pattern.compile("\"([^\"]+)\"");
+    private static final Pattern RANGE_PAIR = Pattern.compile("\\[\\s*\"([^\"]+)\"\\s*,\\s*\"([^\"]+)\"\\s*\\]");
 
-    // Verified from reset/startup code in JK04C (0x0001b4, 0x0001bc, 0x0107f8, 0x010800).
-    static final long BOOT_R13 = 0x004016F0L;
-    static final long BOOT_R2 = 0x00016000L;
-    static final long APP_R13 = 0x004017F0L;
-    static final long APP_R2 = 0x000187DCL;
+    private long romEnd;
+    private long bootEnd;
+    private long calStart;
+    private long bootR13;
+    private long bootR2;
+    private long appR13;
+    private long appR2;
+    private long codeMin;
+    private List<long[]> excludedRanges;
+    private List<Long> entryPoints;
+
+    private static String stripComment(String line) {
+        boolean inQuotes = false;
+        for (int i = 0; i < line.length(); i++) {
+            char c = line.charAt(i);
+            if (c == '"') {
+                inQuotes = !inQuotes;
+            } else if (c == '#' && !inQuotes) {
+                return line.substring(0, i);
+            }
+        }
+        return line;
+    }
+
+    private static int bracketDelta(String text) {
+        boolean inQuotes = false;
+        int delta = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '"') {
+                inQuotes = !inQuotes;
+            } else if (!inQuotes) {
+                if (c == '[') {
+                    delta++;
+                } else if (c == ']') {
+                    delta--;
+                }
+            }
+        }
+        return delta;
+    }
+
+    private static Map<String, String> readSection(Path configPath, String sectionName) throws IOException {
+        List<String> lines = Files.readAllLines(configPath, StandardCharsets.UTF_8);
+        String header = "[" + sectionName + "]";
+        boolean inSection = false;
+        boolean found = false;
+        Map<String, String> values = new HashMap<>();
+        String currentKey = null;
+        StringBuilder currentValue = null;
+        int bracketDepth = 0;
+
+        for (String raw : lines) {
+            String line = stripComment(raw).trim();
+            if (line.isEmpty()) {
+                continue;
+            }
+            if (currentKey != null) {
+                currentValue.append(' ').append(line);
+                bracketDepth += bracketDelta(line);
+                if (bracketDepth <= 0) {
+                    values.put(currentKey, currentValue.toString().trim());
+                    currentKey = null;
+                    currentValue = null;
+                    bracketDepth = 0;
+                }
+                continue;
+            }
+            if (line.startsWith("[") && line.endsWith("]")) {
+                if (inSection) {
+                    break;
+                }
+                if (line.equals(header)) {
+                    inSection = true;
+                    found = true;
+                }
+                continue;
+            }
+            if (!inSection) {
+                continue;
+            }
+            int eq = line.indexOf('=');
+            if (eq < 0) {
+                continue;
+            }
+            String key = line.substring(0, eq).trim();
+            String val = line.substring(eq + 1).trim();
+            int depth = bracketDelta(val);
+            if (depth > 0) {
+                currentKey = key;
+                currentValue = new StringBuilder(val);
+                bracketDepth = depth;
+            } else {
+                values.put(key, val);
+            }
+        }
+        if (!found) {
+            throw new IllegalArgumentException(
+                    configPath + ": missing required section [" + sectionName + "]");
+        }
+        return values;
+    }
+
+    private static long parseRequiredHex(Map<String, String> section, String key, String where) {
+        String raw = section.get(key);
+        if (raw == null) {
+            throw new IllegalArgumentException(where + ": missing required key '" + key + "'");
+        }
+        Matcher m = STRING_LITERAL.matcher(raw.trim());
+        if (!m.matches()) {
+            throw new IllegalArgumentException(where + "." + key + ": expected hex string, got " + raw);
+        }
+        return Long.parseUnsignedLong(m.group(1).trim(), 16);
+    }
+
+    private static List<long[]> parseRequiredRanges(Map<String, String> section, String key, String where) {
+        String raw = section.get(key);
+        if (raw == null) {
+            throw new IllegalArgumentException(where + ": missing required key '" + key + "'");
+        }
+        List<long[]> ranges = new ArrayList<>();
+        Matcher m = RANGE_PAIR.matcher(raw);
+        while (m.find()) {
+            long start = Long.parseUnsignedLong(m.group(1).trim(), 16);
+            long end = Long.parseUnsignedLong(m.group(2).trim(), 16);
+            if (end <= start) {
+                throw new IllegalArgumentException(where + "." + key + ": invalid range " + m.group(0));
+            }
+            ranges.add(new long[] { start, end });
+        }
+        return ranges;
+    }
+
+    private static List<Long> parseRequiredList(Map<String, String> section, String key, String where) {
+        String raw = section.get(key);
+        if (raw == null) {
+            throw new IllegalArgumentException(where + ": missing required key '" + key + "'");
+        }
+        List<Long> items = new ArrayList<>();
+        Matcher m = STRING_LITERAL.matcher(raw);
+        while (m.find()) {
+            items.add(Long.parseUnsignedLong(m.group(1).trim(), 16));
+        }
+        if (items.isEmpty()) {
+            throw new IllegalArgumentException(where + "." + key + ": must not be empty");
+        }
+        return items;
+    }
+
+    private void loadLayoutConfig() throws Exception {
+        String[] args = getScriptArgs();
+        if (args.length != 2) {
+            throw new IllegalArgumentException(
+                    "Usage: PrepareMpc555.java <tools/kb/config.toml> <layout>");
+        }
+        Path configPath = Path.of(args[0]);
+        String layoutId = args[1].trim();
+        String sectionName = "mpc555." + layoutId;
+        String where = configPath + " [" + sectionName + "]";
+        Map<String, String> section = readSection(configPath, sectionName);
+        this.romEnd = parseRequiredHex(section, "rom_end", where);
+        this.bootEnd = parseRequiredHex(section, "boot_end", where);
+        this.calStart = parseRequiredHex(section, "cal_start", where);
+        this.bootR13 = parseRequiredHex(section, "boot_r13", where);
+        this.bootR2 = parseRequiredHex(section, "boot_r2", where);
+        this.appR13 = parseRequiredHex(section, "app_r13", where);
+        this.appR2 = parseRequiredHex(section, "app_r2", where);
+        this.codeMin = parseRequiredHex(section, "code_min", where);
+        this.excludedRanges = parseRequiredRanges(section, "excluded_ranges", where);
+        this.entryPoints = parseRequiredList(section, "entry_points", where);
+        println("MPC555_PREP loaded [" + sectionName + "] rom_end=0x" + Long.toHexString(romEnd)
+                + " boot_end=0x" + Long.toHexString(bootEnd)
+                + " cal_start=0x" + Long.toHexString(calStart)
+                + " excluded=" + excludedRanges.size()
+                + " entries=" + entryPoints.size());
+    }
 
     private Address addr(long offset) {
         return currentProgram.getAddressFactory().getDefaultAddressSpace().getAddress(offset);
@@ -65,9 +241,8 @@ public class PrepareMpc555 extends GhidraScript {
         if (rom == null) {
             throw new IllegalStateException("ROM block at 0x0 missing");
         }
-        // Split off 0x060000..0x06FFFF as non-executable calibration data.
-        if (rom.getEnd().getOffset() >= CAL_START && mem.getBlock(addr(CAL_START)) == rom) {
-            mem.split(rom, addr(CAL_START));
+        if (rom.getEnd().getOffset() >= calStart && mem.getBlock(addr(calStart)) == rom) {
+            mem.split(rom, addr(calStart));
         }
         MemoryBlock codeBlock = mem.getBlock(addr(0x0L));
         codeBlock.setName("FLASH_CODE");
@@ -75,7 +250,7 @@ public class PrepareMpc555 extends GhidraScript {
         codeBlock.setWrite(false);
         codeBlock.setExecute(true);
 
-        MemoryBlock calBlock = mem.getBlock(addr(CAL_START));
+        MemoryBlock calBlock = mem.getBlock(addr(calStart));
         if (calBlock != null) {
             calBlock.setName("FLASH_CAL");
             calBlock.setRead(true);
@@ -91,7 +266,7 @@ public class PrepareMpc555 extends GhidraScript {
     }
 
     private boolean isLikelyPpcPrologue(Memory mem, long off) throws Exception {
-        if ((off & 3L) != 0 || off < 0x00012CL || off >= CAL_START) {
+        if ((off & 3L) != 0 || off < codeMin || off >= calStart) {
             return false;
         }
         int w = mem.getInt(addr(off));
@@ -103,39 +278,23 @@ public class PrepareMpc555 extends GhidraScript {
             return true;
         }
         // mflr r0 (0x7c0802a6)
-        if (w == 0x7C0802A6) {
-            return true;
-        }
-        return false;
+        return w == 0x7C0802A6;
     }
 
     private boolean isValidCodePointerTarget(Memory mem, long target) throws Exception {
-        if ((target & 3L) != 0 || target < 0x00012CL || target >= CAL_START) {
+        if ((target & 3L) != 0 || target < codeMin || target >= calStart) {
             return false;
         }
-        // Exclude known data/header blocks
-        if (target >= 0x00F000L && target < 0x010090L) {
-            return false;
-        }
-        if (target >= 0x0107C8L && target < 0x0107ECL) {
-            return false;
-        }
-        if (target >= 0x010820L && target < 0x012000L) {
-            return false;
-        }
-        if (target >= 0x04F000L && target < 0x059000L) {
-            return false;
-        }
-        if (target >= 0x05F000L) {
-            return false;
+        for (long[] range : excludedRanges) {
+            if (target >= range[0] && target < range[1]) {
+                return false;
+            }
         }
         int w = mem.getInt(addr(target));
         if (w == 0 || w == -1) {
             return false;
         }
         int op = (w >>> 26) & 0x3F;
-        // Common valid PPC entry primary opcodes (stwu, addi/addis, lwz/lhz/lbz, stw/sth/stb,
-        // cmpwi/cmplwi, b/bl, bc, rlwinm, ori/andi, ext/mflr/mr=31, li/lis)
         return op == 10 || op == 11 || op == 14 || op == 15 || op == 16 || op == 18
                 || op == 20 || op == 21 || op == 24 || op == 25 || op == 28 || op == 31
                 || (op >= 32 && op <= 47);
@@ -159,8 +318,7 @@ public class PrepareMpc555 extends GhidraScript {
         Listing listing = currentProgram.getListing();
         FunctionManager fm = currentProgram.getFunctionManager();
         int created = 0;
-        // Scan all 4-byte aligned words across ROM (0x000000..0x060000) for pointers into code
-        for (long off = 0x000100L; off < CAL_START; off += 4L) {
+        for (long off = 0x000100L; off < calStart; off += 4L) {
             if (listing.getInstructionAt(addr(off)) != null) {
                 continue;
             }
@@ -168,13 +326,12 @@ public class PrepareMpc555 extends GhidraScript {
             if (!isValidCodePointerTarget(mem, val)) {
                 continue;
             }
-            // Require either a strong prologue OR being in a table of >=2 consecutive valid code pointers
             boolean strong = isLikelyPpcPrologue(mem, val);
             if (!strong) {
                 int neighbors = 0;
                 for (long d : new long[] { -16, -12, -8, -4, 4, 8, 12, 16 }) {
                     long noff = off + d;
-                    if (noff >= 0x100L && noff < CAL_START && listing.getInstructionAt(addr(noff)) == null) {
+                    if (noff >= 0x100L && noff < calStart && listing.getInstructionAt(addr(noff)) == null) {
                         long nval = mem.getInt(addr(noff)) & 0xFFFFFFFFL;
                         if (isValidCodePointerTarget(mem, nval) && isLikelyPpcPrologue(mem, nval)) {
                             neighbors++;
@@ -204,8 +361,7 @@ public class PrepareMpc555 extends GhidraScript {
         Listing listing = currentProgram.getListing();
         FunctionManager fm = currentProgram.getFunctionManager();
         int created = 0;
-        // Pass A: every unowned stwu r1,-N(r1) in code regions
-        for (long off = 0x00012CL; off < CAL_START; off += 4L) {
+        for (long off = codeMin; off < calStart; off += 4L) {
             if (!isValidCodePointerTarget(mem, off)) {
                 continue;
             }
@@ -220,14 +376,10 @@ public class PrepareMpc555 extends GhidraScript {
                 }
             }
         }
-        // Pass B: unowned code immediately following blr (0x4e800020)
-        for (long off = 0x00012CL; off < CAL_START - 4L; off += 4L) {
+        for (long off = codeMin; off < calStart - 4L; off += 4L) {
             Address a = addr(off);
             Instruction ins = listing.getInstructionAt(a);
-            if (ins == null) {
-                continue;
-            }
-            if (!ins.getMnemonicString().equals("blr")) {
+            if (ins == null || !ins.getMnemonicString().equals("blr")) {
                 continue;
             }
             long nextOff = off + 4L;
@@ -242,8 +394,7 @@ public class PrepareMpc555 extends GhidraScript {
                 }
             }
         }
-        // Pass C: small leaf functions (ending in blr) in gaps between existing functions
-        for (long off = 0x00012CL; off < CAL_START; off += 4L) {
+        for (long off = codeMin; off < calStart; off += 4L) {
             if (!isValidCodePointerTarget(mem, off)) {
                 continue;
             }
@@ -251,9 +402,8 @@ public class PrepareMpc555 extends GhidraScript {
             if (fm.getFunctionContaining(a) != null) {
                 continue;
             }
-            // Check if a blr appears within 32 instructions without hitting an existing function or invalid word
             boolean hasBlr = false;
-            for (long k = 0; k < 128L && off + k < CAL_START; k += 4L) {
+            for (long k = 0; k < 128L && off + k < calStart; k += 4L) {
                 Address cur = addr(off + k);
                 if (fm.getFunctionContaining(cur) != null) {
                     break;
@@ -282,7 +432,7 @@ public class PrepareMpc555 extends GhidraScript {
         List<Address> toRemove = new ArrayList<>();
         for (Function f : fm.getFunctions(true)) {
             long off = f.getEntryPoint().getOffset() & 0xFFFFFFFFL;
-            if (off >= CAL_START || f.getBody().isEmpty()) {
+            if (off >= calStart || f.getBody().isEmpty()) {
                 toRemove.add(f.getEntryPoint());
             }
         }
@@ -294,6 +444,7 @@ public class PrepareMpc555 extends GhidraScript {
 
     @Override
     public void run() throws Exception {
+        loadLayoutConfig();
         configureRomPermissions();
         // MPC555 internal memory-mapped peripherals: USIU (0x2FC000) .. UIMB/TouCAN (0x307FFF)
         ensureBlock("USIU_IMB3_IO", 0x002FC000L, 0x0000C000L, false, true, true);
@@ -307,27 +458,22 @@ public class PrepareMpc555 extends GhidraScript {
         if (r13 == null || r2 == null) {
             throw new IllegalStateException("PowerPC r13/r2 registers not found");
         }
-        setRegisterContextRange(r13, 0x000000L, 0x00FFFFL, BOOT_R13);
-        setRegisterContextRange(r2, 0x000000L, 0x00FFFFL, BOOT_R2);
-        setRegisterContextRange(r13, 0x010000L, 0x05FFFFL, APP_R13);
-        setRegisterContextRange(r2, 0x010000L, 0x05FFFFL, APP_R2);
+        setRegisterContextRange(r13, 0x000000L, bootEnd - 1L, bootR13);
+        setRegisterContextRange(r2, 0x000000L, bootEnd - 1L, bootR2);
+        setRegisterContextRange(r13, bootEnd, calStart - 1L, appR13);
+        setRegisterContextRange(r2, bootEnd, calStart - 1L, appR2);
         println("MPC555_PREP set r13/r2 context for boot and app regions");
 
-        // Seed reset/exception vectors & jump tables
+        // Seed compressed reset/exception vector slots & configured entry points
         for (long off = 0x0L; off <= 0x100L; off += 8L) {
             seedEntry(off, false);
         }
-        for (long off : new long[] {
-            0x000118L, 0x00011CL, 0x000120L, 0x000124L, 0x000128L, 0x00012CL,
-            0x010090L, 0x010094L, 0x010098L, 0x01009CL, 0x0100E8L, 0x0107ECL
-        }) {
+        for (long off : entryPoints) {
             seedEntry(off, true);
         }
 
-        // First full auto-analysis
         analyzeAll(currentProgram);
 
-        // Iterative recovery until fixed point
         Memory mem = currentProgram.getMemory();
         for (int round = 1; round <= 6; round++) {
             int ptrCreated = recoverFromPointerTables(mem);
@@ -339,11 +485,10 @@ public class PrepareMpc555 extends GhidraScript {
             analyzeAll(currentProgram);
         }
 
-        // Convert any remaining disassembled instruction blocks outside functions into functions
         Listing listing = currentProgram.getListing();
         FunctionManager fm = currentProgram.getFunctionManager();
         int orphanFuncs = 0;
-        for (long off = 0x00012CL; off < CAL_START; off += 4L) {
+        for (long off = codeMin; off < calStart; off += 4L) {
             Address a = addr(off);
             if (listing.getInstructionAt(a) != null && fm.getFunctionContaining(a) == null) {
                 CreateFunctionCmd fcmd = new CreateFunctionCmd(a);

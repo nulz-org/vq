@@ -127,11 +127,17 @@ class Layout:
     image: str
     images: tuple[str, ...]
     has_l0: bool = True
+    module: str = "ecm"
 
 
 def has_l0(layout: object) -> bool:
     """Whether a layout carries a tracked L0 export (defaults True for test mocks)."""
     return True if layout is None else bool(getattr(layout, "has_l0", True))
+
+
+def is_ecm(layout: object) -> bool:
+    """Whether a layout belongs to an ECM module (defaults True for test mocks)."""
+    return True if layout is None else str(getattr(layout, "module", "ecm")) == "ecm"
 
 
 def _row_stage(row: Mapping[str, str | None]) -> str:
@@ -203,10 +209,18 @@ def layouts(
     found: dict[str, Layout] = {}
     for family, row in document["family"].items():
         layout_has_l0 = bool(row.get("l0", True))
+        layout_module = str(row.get("module", "ecm"))
         for layout_id, image in row["layouts"].items():
             members = tuple(row["members"]) if row["same_address_inheritance"] else (image,)
             found[layout_id] = Layout(
-                layout_id, family, row["kind"], row["mcu"], image, members, has_l0=layout_has_l0
+                layout_id,
+                family,
+                row["kind"],
+                row["mcu"],
+                image,
+                members,
+                has_l0=layout_has_l0,
+                module=layout_module,
             )
     return dict(sorted(found.items()))
 

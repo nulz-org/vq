@@ -7,21 +7,58 @@ layouts without pulling external disassemblers into the core KB package.
 from __future__ import annotations
 
 import struct
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
+
+from kb import repo
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+    from pathlib import Path
 
     from kb.derive import Pair
 
 MASK = 0xFFFFFFFF
 
-# Verified EABI SDA/SDA2 bases for Bosch GS19 MPC555 (Bootloader vs Application).
-BOOT_END = 0x010000
-BOOT_R13 = 0x004016F0
-BOOT_R2 = 0x00016000
-APP_R13 = 0x004017F0
-APP_R2 = 0x000187DC
+
+@dataclass(frozen=True)
+class Mpc555LayoutConfig:
+    """Per-layout PowerPC EABI SDA/SDA2 bases and bootloader/application boundary."""
+
+    boot_end: int
+    boot_r13: int
+    boot_r2: int
+    app_r13: int
+    app_r2: int
+
+
+def _parse_hex_addr(raw: object, where: str) -> int:
+    if not isinstance(raw, str) or not raw.strip():
+        raise repo.KbError(f"{where}: expected hexadecimal address string", code=3)
+    try:
+        return int(raw.strip(), 16)
+    except ValueError as error:
+        raise repo.KbError(f"{where}: invalid hexadecimal address {raw!r}", code=3) from error
+
+
+def layout_config(layout_id: str, root: Path = repo.ROOT) -> Mpc555LayoutConfig:
+    """Read required [mpc555.<layout_id>] configuration from tools/kb/config.toml."""
+    mpc_cfg = repo.config(root).get("mpc555")
+    section = mpc_cfg.get(layout_id) if isinstance(mpc_cfg, dict) else None
+    if not isinstance(section, dict):
+        raise repo.KbError(
+            f"{repo.CONFIG}: [mpc555.{layout_id}] is required for MPC555 layout {layout_id!r}",
+            code=3,
+        )
+    where = f"{repo.CONFIG} [mpc555.{layout_id}]"
+    return Mpc555LayoutConfig(
+        boot_end=_parse_hex_addr(section.get("boot_end"), f"{where}.boot_end"),
+        boot_r13=_parse_hex_addr(section.get("boot_r13"), f"{where}.boot_r13"),
+        boot_r2=_parse_hex_addr(section.get("boot_r2"), f"{where}.boot_r2"),
+        app_r13=_parse_hex_addr(section.get("app_r13"), f"{where}.app_r13"),
+        app_r2=_parse_hex_addr(section.get("app_r2"), f"{where}.app_r2"),
+    )
+
 
 _PRIMARY_MNEMONICS: dict[int, str] = {
     3: "twi",
@@ -145,12 +182,14 @@ _EXT31_MNEMONICS: dict[int, str] = {
     535: "lfsx",
     536: "srw",
     567: "lfsux",
+    597: "lswi",
     598: "sync",
     599: "lfdx",
     631: "lfdux",
     662: "stwbrx",
     663: "stfsx",
     695: "stfsux",
+    725: "stswi",
     727: "stfdx",
     759: "stfdux",
     790: "lhbrx",
@@ -281,7 +320,9 @@ _LOAD_UPDATE_OPS = frozenset({33, 35, 41, 43, 49, 51})
 _STORE_UPDATE_OPS = frozenset({37, 39, 45, 53, 55})
 _VOLATILE_GPRS = (0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)
 _EXT31_DEST_RA = frozenset({24, 28, 60, 124, 284, 316, 412, 444, 476, 536, 792, 824, 922, 954})
-_EXT31_NO_DEST = frozenset({0, 32, 151, 183, 215, 247, 407, 439, 467, 662, 663, 695, 727, 759, 918})
+_EXT31_NO_DEST = frozenset(
+    {0, 32, 151, 183, 215, 247, 407, 439, 467, 662, 663, 695, 725, 727, 759, 918}
+)
 _EXT31_LOGIC_RA = frozenset({24, 28, 60, 124, 284, 316, 412, 444, 476, 536, 792})
 
 
@@ -342,17 +383,25 @@ def _spr_name(word: int) -> str:
 def _disasm_ext31(word: int, mn: str, rd: int, ra: int, rb: int) -> str:
     xo = (word >> 1) & 0x3FF
     if xo == 339:
-        return f"mfspr r{rd},{_spr_name(word)}"
-    if xo == 467:
-        return f"mtspr {_spr_name(word)},r{rd}"
-    if xo == 444 and rd == rb:
-        return f"mr r{ra},r{rd}"
-    if xo in _EXT31_LOGIC_RA:
-        return f"{mn} r{ra},r{rd},r{rb}"
-    if xo in (0, 32):
+        out = f"mfspr r{rd},{_spr_name(word)}"
+    elif xo == 467:
+        out = f"mtspr {_spr_name(word)},r{rd}"
+    elif xo == 371:
+        tbr = (rb << 5) | ra
+        tbr_name = {268: "TBL", 269: "TBU"}.get(tbr, f"0x{tbr:x}")
+        out = f"mftb r{rd},{tbr_name}"
+    elif xo in (597, 725):
+        out = f"{mn} r{rd},r{ra},{rb or 32}"
+    elif xo == 444 and rd == rb:
+        out = f"mr r{ra},r{rd}"
+    elif xo in _EXT31_LOGIC_RA:
+        out = f"{mn} r{ra},r{rd},r{rb}"
+    elif xo in (0, 32):
         crf = (rd >> 2) & 7
-        return f"{mn} {'cr' + str(crf) + ',' if crf else ''}r{ra},r{rb}"
-    return f"{mn} r{rd},r{ra},r{rb}"
+        out = f"{mn} {'cr' + str(crf) + ',' if crf else ''}r{ra},r{rb}"
+    else:
+        out = f"{mn} r{rd},r{ra},r{rb}"
+    return out
 
 
 def _disasm_branch_or_imm(op: int, word: int, pc: int, mn: str) -> str | None:
@@ -393,6 +442,24 @@ def disasm(word: int, pc: int) -> str:
     if op == 19:
         return mn
     return f".long 0x{word:08x}" if mn == ".long" else f"{mn} r{rd},r{ra},{simm:#x}"
+
+
+def stops_fallthrough(word: int) -> bool:
+    """Whether one PowerPC instruction never continues sequentially to pc + 4."""
+    op = (word >> 26) & 0x3F
+    if op == 18:
+        return (word & 1) == 0
+    if op == 16:
+        bo = (word >> 21) & 0x1F
+        return (word & 1) == 0 and (bo & 0x14) == 0x14
+    if op == 19:
+        xo = (word >> 1) & 0x3FF
+        if xo == 50:
+            return True
+        if xo in (16, 528):
+            bo = (word >> 21) & 0x1F
+            return (word & 1) == 0 and (bo & 0x14) == 0x14
+    return False
 
 
 def _collect_branch_targets(addresses: Sequence[int], data: bytes) -> set[int]:
@@ -439,7 +506,7 @@ def _update_addi(
     regs[rd] = (val, origin)
     if rd in (2, 13) and origin != func:
         sda[1 if rd == 2 else 0] = val
-    if ra in (2, 13) or (base & 0xFFFF) == 0:
+    if ra in (2, 13) or (base != 0 and (base & 0xFFFF) == 0):
         return Pair(func, pc, val, base, origin, f"r{ra}", "literal", 4, indexed=False)
     return None
 
@@ -471,9 +538,23 @@ def _update_alu_regs(
     base, origin = regs[rd]
     val = (base | uimm) & MASK
     regs[ra] = (val, origin)
-    if (base & 0xFFFF) == 0 and uimm != 0:
+    if base != 0 and (base & 0xFFFF) == 0 and uimm != 0:
         return Pair(func, pc, val, base, origin, f"r{rd}", "literal", 4, indexed=False)
     return None
+
+
+def _update_ext31_regs(w: int, rd: int, ra: int, regs: dict[int, tuple[int, int]]) -> None:
+    xo = (w >> 1) & 0x3FF
+    rb = (w >> 11) & 0x1F
+    if xo == 444 and rd == rb and rd in regs:
+        regs[ra] = regs[rd]
+    elif xo == 597:
+        for idx in range(((rb or 32) + 3) // 4):
+            regs.pop((rd + idx) & 0x1F, None)
+    elif xo in _EXT31_DEST_RA:
+        regs.pop(ra, None)
+    elif xo not in _EXT31_NO_DEST:
+        regs.pop(rd, None)
 
 
 def _update_non_mem(w: int, regs: dict[int, tuple[int, int]]) -> None:
@@ -482,13 +563,7 @@ def _update_non_mem(w: int, regs: dict[int, tuple[int, int]]) -> None:
         for vol in _VOLATILE_GPRS:
             regs.pop(vol, None)
     elif op == 31:
-        xo = (w >> 1) & 0x3FF
-        if xo == 444 and rd == ((w >> 11) & 0x1F) and rd in regs:
-            regs[ra] = regs[rd]
-        elif xo in _EXT31_DEST_RA:
-            regs.pop(ra, None)
-        elif xo not in _EXT31_NO_DEST:
-            regs.pop(rd, None)
+        _update_ext31_regs(w, rd, ra, regs)
     elif op in (20, 21, 23, 25, 26, 27, 28, 29):
         regs.pop(ra, None)
     elif op in (7, 8, 12, 13):
@@ -548,9 +623,18 @@ def _update_mem_or_other(
     return None
 
 
-def function_pairs(func: int, addresses: Sequence[int], data: bytes) -> list[Pair]:
+def function_pairs(
+    func: int,
+    addresses: Sequence[int],
+    data: bytes,
+    config: Mpc555LayoutConfig,
+) -> list[Pair]:
     """Derive constant-base memory accesses (r13, r2, lis+disp) for one MPC555 function."""
-    sda = [BOOT_R13 if func < BOOT_END else APP_R13, BOOT_R2 if func < BOOT_END else APP_R2]
+    in_boot = func < config.boot_end
+    sda = [
+        config.boot_r13 if in_boot else config.app_r13,
+        config.boot_r2 if in_boot else config.app_r2,
+    ]
     regs: dict[int, tuple[int, int]] = {13: (sda[0], func), 2: (sda[1], func)}
     pairs: list[Pair] = []
     data_len = len(data)

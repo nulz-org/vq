@@ -87,6 +87,7 @@ def structure_rows(
                 "key": family,
                 "kind": row["kind"],
                 "mcu": row["mcu"],
+                "module": row.get("module", "ecm"),
                 "producer": "claim",
                 "src": homology,
             }
@@ -102,6 +103,7 @@ def structure_rows(
             {
                 "key": layout.id,
                 "family": layout.family,
+                "module": getattr(layout, "module", "ecm"),
                 "l0": l0_hash,
                 "has_l0": has_l0,
                 "producer": "claim",

@@ -34,7 +34,7 @@ VIRTUAL_SOURCES = {
 }
 
 
-def config_bytes(layout_id: str, root: Path) -> bytes:
+def config_bytes(layout_id: str, root: Path, *, mcu: str | None = None) -> bytes:
     """Canonical export settings for `layout_id`; unrelated layouts and settings are not inputs."""
     settings = repo.config(root).get("l0")
     if not isinstance(settings, dict):
@@ -42,7 +42,13 @@ def config_bytes(layout_id: str, root: Path) -> bytes:
     census = settings.get("census")
     if not isinstance(census, dict) or not isinstance(census.get(layout_id), dict):
         raise KbError(f"{repo.CONFIG}: [l0.census.{layout_id}] is missing")
-    scoped = {key: value for key, value in settings.items() if key != "census"}
+    layout_mcu = mcu if mcu is not None else repo.layout(layout_id, root).mcu
+    scoped = {
+        key: value for key, value in settings.items() if key not in ("census", "scripts_by_mcu")
+    }
+    by_mcu = settings.get("scripts_by_mcu")
+    if isinstance(by_mcu, dict) and layout_mcu in by_mcu:
+        scoped["scripts_by_mcu"] = {layout_mcu: by_mcu[layout_mcu]}
     scoped["census"] = {layout_id: census[layout_id]}
     return (json.dumps(scoped, sort_keys=True, separators=(",", ":")) + "\n").encode()
 

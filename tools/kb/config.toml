@@ -12,6 +12,7 @@ MPC555 = [
     "ExportGraph.java",
     "ExportMpc555Signatures.java",
     "ExportMpc555Xrefs.java",
+    "PrepareMpc555.java",
     "ProgramSha256.java",
 ]
 
@@ -189,6 +190,40 @@ io = ["ffffc000", "100000000"]
 rom = ["00000000", "00070000"]
 ram = ["003f9800", "00400000"]
 io = ["002fc000", "00381000"]
+
+# Per-layout MPC555 memory partition, PowerPC EABI SDA/SDA2 bases (r13, r2),
+# and Ghidra preparation exclusions/entry points. Stored outside [l0] so
+# adding or tuning MPC555 layouts does not invalidate SH705x L0 manifests.
+[mpc555.jk04c]
+rom_end = "00070000"
+boot_end = "00010000"
+cal_start = "00060000"
+boot_r13 = "004016f0"
+boot_r2 = "00016000"
+app_r13 = "004017f0"
+app_r2 = "000187dc"
+code_min = "0000012c"
+excluded_ranges = [
+    ["0000f000", "00010090"],
+    ["000107c8", "000107ec"],
+    ["00010820", "00012000"],
+    ["0004f000", "00059000"],
+    ["0005f000", "00060000"],
+]
+entry_points = [
+    "00000118",
+    "0000011c",
+    "00000120",
+    "00000124",
+    "00000128",
+    "0000012c",
+    "00010090",
+    "00010094",
+    "00010098",
+    "0001009c",
+    "000100e8",
+    "000107ec",
+]
 
 # Legacy evidence tokens `spec:<id>` whose id starts with one of these
 # prefixes cite a vehicle or MCU manual of the source packs.

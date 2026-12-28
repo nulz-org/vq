@@ -32,7 +32,14 @@ def _load_registered_roms():
         for rom in family.get("members", ())
         if rom in active
     }
-    ecm = tuple(rom for rom in active if rom not in mpc555)
+    non_ecm = {
+        rom
+        for family in homology["family"].values()
+        if family.get("module", "ecm") != "ecm"
+        for rom in family.get("members", ())
+        if rom in active
+    }
+    ecm = tuple(rom for rom in active if rom not in non_ecm)
     return tuple(active), sh7059, mpc555, ecm
 
 

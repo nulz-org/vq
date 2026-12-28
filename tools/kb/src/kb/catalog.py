@@ -266,7 +266,9 @@ def check(
 ) -> list[Issue]:
     """Every exact source row belongs to one feature; L0 targets default to planned."""
     active_inventory = rows(model.root) if inventory is None else inventory
-    l0_layouts = sorted(name for name, info in model.layouts.items() if repo.has_l0(info))
+    l0_layouts = sorted(
+        name for name, info in model.layouts.items() if repo.has_l0(info) and repo.is_ecm(info)
+    )
     selected: dict[int, str] = {}
     context = _CheckContext(model, l0_layouts, active_inventory, selected)
     issues: list[Issue] = []
@@ -290,7 +292,8 @@ def _target_status(model: Model, slug: str, *, is_catalog: bool, name: str) -> s
     target = model.targets.get((slug, name))
     if target is not None:
         return str(target.status)
-    if is_catalog and repo.has_l0(model.layouts.get(name)):
+    layout = model.layouts.get(name)
+    if is_catalog and repo.has_l0(layout) and repo.is_ecm(layout):
         return "planned"
     return "no target"
 

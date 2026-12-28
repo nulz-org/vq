@@ -317,10 +317,12 @@ _DEFAULT_FUNCTION_PAIRS = function_pairs
 def _compute_pairs(layout_id: str, root: Path, digest: str) -> tuple[Pair, ...]:
     layout = repo.layout(layout_id, root)
     data = image_bytes(layout, root)
+    is_mpc555 = getattr(layout, "mcu", "SH7058") == "MPC555"
+    mpc_cfg = ppc.layout_config(layout_id, root) if is_mpc555 else None
     pairs: list[Pair] = []
     for func, addresses in bodies(layout_id, root, image_data=data).items():
-        if getattr(layout, "mcu", "SH7058") == "MPC555":
-            pairs.extend(ppc.function_pairs(func, addresses, data))
+        if mpc_cfg is not None:
+            pairs.extend(ppc.function_pairs(func, addresses, data, mpc_cfg))
         else:
             pairs.extend(function_pairs(func, addresses, data))
     if _pair_digest(layout_id, root) != digest:

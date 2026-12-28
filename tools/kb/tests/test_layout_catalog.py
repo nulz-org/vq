@@ -84,6 +84,7 @@ def test_explicit_non_default_targets_pass_check_and_override_implicit_planned()
             "other": SimpleNamespace(has_l0=True),
             "extra": SimpleNamespace(has_l0=True),
             "parked": SimpleNamespace(has_l0=False),
+            "tcm": SimpleNamespace(has_l0=True, module="tcm"),
         },
     )
     found.targets["parity_shared", "home"] = Target("parity_shared", "home", status="supported")
@@ -100,6 +101,7 @@ def test_explicit_non_default_targets_pass_check_and_override_implicit_planned()
         "other": "unsupported",
         "extra": "planned",
         "parked": "no target",
+        "tcm": "no target",
     }
 
 
