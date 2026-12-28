@@ -2,9 +2,9 @@ title = "TCM K-Line KWP2000 and DDL2 diagnostics"
 stage = "communication/stage"
 summary = """
 ISO 14230-2 Fast Init over QSMCM SCI1, 29 application KWP2000/DDL2 services \
-(SID 0x21 18 LIDs, SID 0x22 104 DIDs with 83-entry Rosetta packer, SID 0x30 \
-active tests, SID 0x3D unauthenticated SRAM write, SID 0x14 L11/L12 \
-resets)."""
+(SID 0x21 18 LIDs, SID 0x22 104 DIDs, SID 0xA2 DTC read, SID 0xAC/0x2C \
+dynamic logging, SID 0x3D unauthenticated SRAM write, SID 0x14 L11/L12 \
+resets; no SID 0x30 active tests)."""
 specs = [
     "defs/analysis/tcm/JK04C.protocols.md",
     "defs/analysis/tcm/JK04C.flashing.md",

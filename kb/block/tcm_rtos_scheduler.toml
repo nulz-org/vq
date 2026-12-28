@@ -1,9 +1,10 @@
 title = "TCM ERCOSEK RTOS and scheduler"
 stage = "platform/stage"
 summary = """
-ERCOSEK real-time scheduler (TT2 normal 10/20/50 ms, TT3 limp, TT4 1.0 s \
-IG-OFF after-run), MPC555 USIU/PIT/DEC timers, exception vectors, and \
-startup SRAM init."""
+ERCOSEK V3.0.11 OAK real-time scheduler (Mode 1 runtime / Mode 2 1.0 s \
+IG-OFF after-run; TT1 10 ms init/standby, TT2 standby, TT3 active drive \
+10/20/50/100 ms, TT4 emergency solenoid-OFF), driven by MPC555 USIU TBREFA \
+(PISCR disabled, DEC rfi), exception vectors, and startup SRAM init."""
 specs = ["defs/analysis/tcm/JK04C.architecture.md"]
 home = "jk04c"
 order = 103
