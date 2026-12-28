@@ -164,6 +164,16 @@ def test_jk04c_mpc555_l0_store_derive_sites_and_prep():
     assert entry_body[0] == 0x00000118
     assert all((addr & 3) == 0 for addr in entry_body)
 
+    # Compact 4-col references on MPC555 pass validation and round-trip without SH-2 tombstones.
+    image_data = l0_store.resolve_image_bytes(export_dir)
+    assert l0_store.check_compact_references(export_dir, ranges, image_data) == []
+    rebuilt = l0_store.read_references(export_dir, image_data=image_data)
+    recompacted = l0_store.compact_references(rebuilt, ranges, image_data, mcu=layout.mcu)
+    assert (
+        l0_store.render_references_v2_csv(recompacted).encode("utf-8")
+        == (export_dir / "function_references.csv").read_bytes()
+    )
+
     pairs = derive.literal_pairs("jk04c")
     assert len(pairs) > 5000
     assert not any(p.mode == "literal" and p.literal == 0 for p in pairs)
