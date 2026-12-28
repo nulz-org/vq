@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import ast
+import csv
+import hashlib
 import json
 import re
 import shutil
@@ -19,6 +22,32 @@ if TYPE_CHECKING:
 
 ROOT = Path(__file__).resolve().parents[2]
 PROJECTIONS_REGISTRY = ROOT / "tools" / "kb" / "projections.toml"
+MATCH_CACHE_KEY_PREFIX = "kb-match-v3-"
+MATCH_CACHE_CODE_FILES = (
+    "tools/ci/warm_kb_cache.py",
+    "tools/kb/src/kb/_derive_pairs.py",
+    "tools/kb/src/kb/_l0_store_ranges.py",
+    "tools/kb/src/kb/_l0_store_refs.py",
+    "tools/kb/src/kb/_sh2_disasm.py",
+    "tools/kb/src/kb/_sites_extract.py",
+    "tools/kb/src/kb/bitmasks.py",
+    "tools/kb/src/kb/l0graph.py",
+    "tools/kb/src/kb/match.py",
+    "tools/kb/src/kb/ppc.py",
+    "tools/kb/src/kb/reconciliation.py",
+    "tools/kb/src/kb/sh2.py",
+    "tools/kb/src/kb/values.py",
+)
+MATCH_CACHE_VERSION_CONSTANTS = (
+    ("tools/kb/src/kb/__init__.py", "__version__"),
+    ("tools/kb/src/kb/compile.py", "SCHEMA"),
+    ("tools/kb/src/kb/derive.py", "PAIRS_FORMAT"),
+    ("tools/kb/src/kb/sites.py", "BODIES_FORMAT"),
+    ("tools/kb/src/kb/sites.py", "SITES_FORMAT"),
+    ("tools/kb/src/kb/_match_cache.py", "CODE_FORMAT"),
+    ("tools/kb/src/kb/l0graph.py", "ACCESS_SITES_FORMAT"),
+    ("tools/kb/src/kb/reconciliation.py", "RECONCILE_FORMAT"),
+)
 
 WORKFLOW_FILES = frozenset(
     {
@@ -27,6 +56,7 @@ WORKFLOW_FILES = frozenset(
         "tools/ci/route_verify.py",
     }
 )
+KB_CACHE_WARMER_FILES = frozenset({"tools/ci/warm_kb_cache.py"})
 PYTHON_ENV_FILES = frozenset(
     {
         "pyproject.toml",
@@ -247,10 +277,12 @@ class RouteDecision:
 
     def github_outputs(self) -> dict[str, str]:
         matrix = self.offline_matrix()
+        need_match_cache = self.graph or any(bool(shard["need_match_cache"]) for shard in matrix)
         return {
             "firmware": str(self.firmware).lower(),
             "graph": str(self.graph).lower(),
             "pin_tracer": str(self.pin_tracer).lower(),
+            "need_match_cache": str(need_match_cache).lower(),
             "has_offline": str(bool(matrix)).lower(),
             "offline_matrix": json.dumps(matrix, separators=(",", ":")),
         }
@@ -271,6 +303,7 @@ def _matches_graph(path: str) -> bool:
         return path in _projected_markdown_files()
     return (
         path in WORKFLOW_FILES
+        or path in KB_CACHE_WARMER_FILES
         or path in PYTHON_ENV_FILES
         or path in HOOK_FILES
         or path.startswith(GRAPH_PREFIXES)
@@ -283,6 +316,7 @@ def _matches_kb_tests(path: str) -> bool:
         return path in KB_TESTS_MARKDOWN_EXACT
     return (
         path in WORKFLOW_FILES
+        or path in KB_CACHE_WARMER_FILES
         or path in PYTHON_ENV_FILES
         or path in HOOK_FILES
         or path.startswith(KB_TESTS_PREFIXES)
@@ -343,11 +377,112 @@ def changed_files(base: str, head: str, *, cwd: Path | None = None) -> list[str]
     return [line for line in result.stdout.splitlines() if line]
 
 
+def _sha256_file(path: Path) -> str:
+    with path.open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
+
+
+def _extract_literal_constant(path: Path, name: str) -> str:
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    for node in tree.body:
+        value: ast.expr | None = None
+        if isinstance(node, ast.Assign):
+            if any(isinstance(target, ast.Name) and target.id == name for target in node.targets):
+                value = node.value
+        elif (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == name
+        ):
+            value = node.value
+        if value is not None:
+            return str(ast.literal_eval(value))
+    msg = f"{path}: missing literal constant {name!r}"
+    raise ValueError(msg)
+
+
+def _active_rom_catalog_entries(path: Path) -> list[tuple[str, str, str]]:
+    entries: list[tuple[str, str, str]] = []
+    with path.open(newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            rom = (row.get("rom") or "").strip()
+            if not rom:
+                continue
+            stage = (row.get("stage") or "").strip() or "active"
+            if stage == "parked":
+                continue
+            entries.append(
+                (rom, (row.get("path") or "").strip(), (row.get("sha256") or "").strip())
+            )
+    entries.sort()
+    return entries
+
+
+def _match_cache_config_slice(path: Path) -> dict[str, object]:
+    with path.open("rb") as handle:
+        cfg = tomllib.load(handle)
+    l0_section = cfg.get("l0")
+    census = l0_section.get("census", {}) if isinstance(l0_section, dict) else {}
+    return {
+        "l0_census": census,
+        "match": cfg.get("match", {}),
+        "mcu": cfg.get("mcu", {}),
+        "mpc555": cfg.get("mpc555", {}),
+    }
+
+
+def match_cache_key(root: Path = ROOT) -> str:
+    """Compute the unified CI cache key for `.kb/cache/match` using stdlib only."""
+    hasher = hashlib.sha256()
+
+    def record(kind: str, name: str, value: str) -> None:
+        hasher.update(f"{kind}\t{name}\t{value}\n".encode())
+
+    for rel_path, const_name in MATCH_CACHE_VERSION_CONSTANTS:
+        record(
+            "const",
+            f"{rel_path}:{const_name}",
+            _extract_literal_constant(root / rel_path, const_name),
+        )
+
+    for rel_path in MATCH_CACHE_CODE_FILES:
+        record("code", rel_path, _sha256_file(root / rel_path))
+
+    l0_dir = root / "l0"
+    if l0_dir.is_dir():
+        for path in sorted(p for p in l0_dir.rglob("*") if p.is_file()):
+            record("l0", path.relative_to(root).as_posix(), _sha256_file(path))
+
+    registries_dir = root / "defs" / "registries"
+    if registries_dir.is_dir():
+        for path in sorted(p for p in registries_dir.glob("*.interp.csv") if p.is_file()):
+            record("interp", path.relative_to(root).as_posix(), _sha256_file(path))
+
+    homology = root / "rom-images" / "homology.toml"
+    record("homology", "rom-images/homology.toml", _sha256_file(homology))
+
+    catalog = root / "rom-images" / "roms.csv"
+    record(
+        "roms_active",
+        "rom-images/roms.csv",
+        json.dumps(_active_rom_catalog_entries(catalog), separators=(",", ":")),
+    )
+
+    config_path = root / "tools" / "kb" / "config.toml"
+    record(
+        "config",
+        "tools/kb/config.toml",
+        json.dumps(_match_cache_config_slice(config_path), sort_keys=True, separators=(",", ":")),
+    )
+    return f"{MATCH_CACHE_KEY_PREFIX}{hasher.hexdigest()}"
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--event", required=True, help="GitHub Actions event name")
     parser.add_argument("--base", default="", help="Pull request base SHA")
     parser.add_argument("--head", default="", help="Pull request head SHA")
+    parser.add_argument("--root", type=Path, default=ROOT, help="Repository root directory")
     parser.add_argument("--github-output", type=Path, help="Path to $GITHUB_OUTPUT")
     args = parser.parse_args(argv)
 
@@ -363,9 +498,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     else:
         if not args.base or not args.head:
             parser.error("--base and --head are required for pull_request events")
-        decision = route_paths(changed_files(args.base, args.head))
+        decision = route_paths(changed_files(args.base, args.head, cwd=args.root))
 
-    lines = [f"{key}={value}\n" for key, value in decision.github_outputs().items()]
+    outputs = decision.github_outputs()
+    outputs["match_cache_key"] = (
+        match_cache_key(args.root) if outputs["need_match_cache"] == "true" else ""
+    )
+    lines = [f"{key}={value}\n" for key, value in outputs.items()]
     if args.github_output is not None:
         with args.github_output.open("a", encoding="utf-8") as handle:
             handle.writelines(lines)

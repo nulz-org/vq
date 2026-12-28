@@ -36,6 +36,7 @@ from kb import (
     _graph_external,
     census_graph,
     compile,  # noqa: A004
+    derive,
     fingerprint,
     instance,
     l0graph,
@@ -130,13 +131,15 @@ CLAIM_LABELS = ("Meaning", "Symbol", "Entity", "Step", "Retired")
 # Modules whose change reloads the L0 part of every layout.
 L0_CODE = (
     "bitmasks.py",
-    "derive.py",
-    "l0.py",
-    "l0_store.py",
+    "_derive_pairs.py",
+    "_l0_core.py",
+    "_l0_store_ranges.py",
+    "_l0_store_refs.py",
     "l0graph.py",
     "ppc.py",
     "sh2.py",
-    "sites.py",
+    "_sh2_disasm.py",
+    "_sites_extract.py",
     "values.py",
 )
 
@@ -287,14 +290,20 @@ def l0_part(
     layout: str,
     images: set[str],
     spaces: Mapping[str, tuple[int, int]],
+    *,
+    mpc555: str = "",
 ) -> str:
     """The digest of one layout's L0 part: its L0 files, its images, the address
-    spaces of its MCU, and the modules that build its rows."""
+    spaces of its MCU, its MPC555 layout config when applicable, and the modules
+    that build its rows."""
     prefix = f"{repo.L0.as_posix()}/{layout}/"
     code = {f"{compile.PACKAGE}/{name}" for name in L0_CODE}
     files = fp.part(lambda path: path.startswith(prefix) or path in images or path in code)
     bounds = ",".join(f"{name}={start:x}:{end:x}" for name, (start, end) in sorted(spaces.items()))
-    return fingerprint.digest([("files", files), ("spaces", bounds)])
+    pairs = [("files", files), ("spaces", bounds)]
+    if mpc555:
+        pairs.append(("mpc555", mpc555))
+    return fingerprint.digest(pairs)
 
 
 def _load_structure(
@@ -445,7 +454,8 @@ def _load_l0_layouts(  # noqa: PLR0913
             for image in layout.images
             if image in catalog
         }
-        digest = l0_part(fp, layout.id, images, model.spaces[layout.mcu])
+        mpc555 = derive.mpc_config_key(layout.id, root) if layout.mcu == "MPC555" else ""
+        digest = l0_part(fp, layout.id, images, model.spaces[layout.mcu], mpc555=mpc555)
         if not full and loaded.get(layout.id) == digest:
             continue
         advance(f"L0 {layout.id}")

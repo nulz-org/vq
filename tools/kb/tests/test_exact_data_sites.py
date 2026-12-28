@@ -480,7 +480,7 @@ def test_changing_shared_filter_source_invalidates_persisted_match_cache(
     match._code.cache_clear()
     assert cast("Any", match.code("t1", bounded_code.root)).revision == 1
     assert loader.call_count == 1
-    (package / "sites.py").write_text("updated shared census filter\n")
+    (package / "_sites_extract.py").write_text("updated shared census filter\n")
     match._code.cache_clear()
     assert cast("Any", match.code("t1", bounded_code.root)).revision == 2
     assert loader.call_count == 2

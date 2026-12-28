@@ -9,7 +9,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
-from kb import l0, repo, sites, vocab
+from kb import derive, l0, repo, sites, vocab
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Mapping
@@ -22,11 +22,6 @@ DEFAULT_BASE = 1024
 # of four bytes from VBR (SH7059/SH7058S hardware manual, section 7.2.6).
 LDC_VBR = 0x402E
 VECTOR_TABLE = 0x400
-GBR_DISPLACEMENT = frozenset({0xC0, 0xC1, 0xC2, 0xC4, 0xC5, 0xC6})
-CONDITIONAL = frozenset({0x89, 0x8B, 0x8D, 0x8F})
-MOVA = 0xC7
-CALL_REFERENCES = ("unconditional_call", "computed_call")
-HASHES = ("exact", "mnemonic", "shape")
 STORES = frozenset({"store", "update"})
 STORAGE_BYTES = {**sites.STORAGE_BYTES, "float32": 4}
 HOMOLOGY_KINDS = frozenset(
@@ -56,26 +51,16 @@ CONTRACT_KEYS = ("access", "offset", "cols", "rows", "step", "storage", "x_stora
 CANDIDATE = vocab.LEVEL_RANK["candidate"]
 CACHE = repo.STATE / "cache" / "match"
 PACKAGE = Path(__file__).resolve().parent
+CODE_FORMAT = "v3"
 SOURCES = (
     "match.py",
-    "_match_bin_reader.py",
-    "_match_cache.py",
-    "_match_search.py",
-    "_match_verifiers.py",
-    "_match_verify.py",
-    "derive.py",
+    "_derive_pairs.py",
+    "_sites_extract.py",
     "sh2.py",
     "_sh2_disasm.py",
     "ppc.py",
-    "sites.py",
-    "_sites_ledger.py",
-    "l0.py",
-    "_l0_core.py",
-    "_l0_check.py",
-    "l0_store.py",
     "_l0_store_ranges.py",
     "_l0_store_refs.py",
-    "repo.py",
 )
 
 
@@ -116,34 +101,6 @@ def reset_indexes() -> None:
         index.cache_clear()
 
 
-def masked(word: int) -> int:
-    """The instruction word with its address-encoding displacement cleared."""
-    top, high = word >> 12, word >> 8
-    if top in (0x9, 0xD) or high in CONDITIONAL or high == MOVA or high in GBR_DISPLACEMENT:
-        return word & 0xFF00
-    if top in (0xA, 0xB):
-        return word & 0xF000
-    return word
-
-
-def shape(word: int) -> int:
-    """Register- and displacement-invariant SH-2E opcode shape of one word."""
-    top = word >> 12
-    if top in (0x9, 0xD, 0xA, 0xB, 0xE, 0x7, 0x1, 0x5):
-        return word & 0xF000
-    if top in (0x2, 0x3, 0x6):
-        return word & 0xF00F
-    if top == 0x0:
-        return (
-            word & 0xF00F if (word & 0x000F) in (0x4, 0x5, 0x6, 0x7, 0xC, 0xD, 0xE, 0xF) else word
-        )
-    if top == 0x4:
-        return word & 0xF0FF
-    if top in (0x8, 0xC):
-        return word & 0xFF00
-    return word
-
-
 def words_setting(config: Mapping[str, Any]) -> int:
     return int(config.get("match", {}).get("words", DEFAULT_WORDS))
 
@@ -154,22 +111,35 @@ def _cache_key(layout: repo.Layout, root: Path, gram: int) -> str:
     plan = l0.census(layout.id, root)
     base = repo.L0 / layout.id
     image = repo.images(root)[layout.image]
+    mcu = str(getattr(layout, "mcu", "SH7058"))
     names = (
         "function_signatures.csv",
         "function_references.csv",
         "function_ranges.csv",
         *(l0.Census.file(kernel) for kernel in plan.kernels),
     )
-    paths = (image.path.relative_to(root), Path(plan.interp), *(base / name for name in names))
+    paths = (
+        image.path.relative_to(root),
+        *((Path(plan.interp),) if plan.interp else ()),
+        *(base / name for name in names),
+    )
     hashes = fingerprint.Hashes(root)
     pairs = [(path.as_posix(), hashes.of(path.as_posix())) for path in paths]
+    if mcu == "MPC555":
+        pairs.append(("mpc555", derive.mpc_config_key(layout.id, root)))
     pairs.extend(
         (name, fingerprint.blob((match.PACKAGE / name).read_bytes())) for name in match.SOURCES
     )
     hashes.save()
     return str(
         fingerprint.digest(
-            [*pairs, ("words", str(gram)), ("image", image.sha256), ("code_format", "v2")]
+            [
+                *pairs,
+                ("words", str(gram)),
+                ("image", image.sha256),
+                ("mcu", mcu),
+                ("code_format", CODE_FORMAT),
+            ]
         )
     )
 

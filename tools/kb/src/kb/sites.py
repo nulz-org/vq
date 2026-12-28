@@ -22,19 +22,40 @@ structured columns and evidence tokens; the prose columns do not name them.
 `check` is the `sites` check of `kb check`: a `site:` token of a row of a
 function ledger that is an instruction of an L0 function lies in the body of
 a function related to the row, or references the row's function.
+
+Pure bundle extraction lives in `kb._sites_extract`; this module owns the
+public facade, cache keys, and LRU/disk caches so cache-wrapper, ledger, or
+`kb.repo` edits do not invalidate `*.bodies.pickle` or `*.sites.pickle`.
 """
 
 from __future__ import annotations
 
-import collections
 import collections.abc
-import csv
 import re
 from functools import lru_cache
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Generic, ParamSpec, TypeAlias, TypeVar, cast, overload
+from typing import TYPE_CHECKING, Any, Generic, ParamSpec, TypeVar, cast, overload
 
-from kb import derive, l0, l0_store, repo, sh2
+from kb import derive, l0, l0_store, repo
+from kb._sites_extract import (  # noqa: F401
+    CALL_TRANSFERS,
+    CENSUS_ADDRESSES,
+    CENSUS_KINDS,
+    CENSUS_OPERANDS,
+    DELAYED_TRANSFERS,
+    FORWARDED,
+    _add_l0_ref,
+    _Bundle,
+    _collect_census_refs,
+    _collect_literal_pairs,
+    _collect_pool_loads,
+    _compact_sets,
+    _rows,
+    build_bundle,
+    census_operands,
+    delay_slot,
+    forwards_in_slot,
+)
 from kb._sites_ledger import (  # noqa: F401
     CALLS,
     KINDS,
@@ -56,25 +77,33 @@ from kb._sites_ledger import (  # noqa: F401
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Container, Iterator, Mapping
+    from collections.abc import Callable, Iterator
 
 CACHE = repo.STATE / "cache" / "match"
 PACKAGE = Path(__file__).resolve().parent
-SOURCES = (
-    "sites.py",
-    "_sites_ledger.py",
-    "derive.py",
+BODIES_FORMAT = "v3"
+SITES_FORMAT = "v5"
+BODIES_SOURCES_SH2 = (
+    "_l0_store_ranges.py",
+    "_sh2_disasm.py",
+)
+BODIES_SOURCES_PPC = ("_l0_store_ranges.py",)
+BODIES_SOURCES = BODIES_SOURCES_SH2
+SOURCES_SH2 = (
+    "_sites_extract.py",
+    "_derive_pairs.py",
     "sh2.py",
     "_sh2_disasm.py",
-    "ppc.py",
-    "l0.py",
-    "_l0_core.py",
-    "_l0_check.py",
-    "l0_store.py",
     "_l0_store_ranges.py",
     "_l0_store_refs.py",
-    "repo.py",
 )
+SOURCES_PPC = (
+    "_sites_extract.py",
+    "ppc.py",
+    "_l0_store_ranges.py",
+    "_l0_store_refs.py",
+)
+SOURCES = (*SOURCES_SH2, "ppc.py")
 
 SITE_RE = re.compile(r"\bsite:([0-9a-f]{8})\b")
 ADDRESS_RE = re.compile(r"(?<![0-9A-Za-z_])([0-9a-f]{8})(?![0-9A-Za-z_])")
@@ -87,31 +116,6 @@ STORAGE_BYTES = {
     "int32": 4,
     "float": 4,
 }
-CENSUS_ADDRESSES = (
-    "kernel",
-    "wrapper",
-    "slot",
-    "accessor",
-    "bt_r4",
-    "bt_r5",
-    "bt_r6",
-    "df_r4",
-    "df_r5",
-    "df_r6",
-    "df_r7",
-)
-CENSUS_OPERANDS = tuple(f"df_r{register}" for register in range(4, 8))
-CENSUS_KINDS = frozenset({"pool", "const", "slice", "phi"})
-# The delayed transfers whose slot runs before a census call.
-CALL_TRANSFERS = ("call", "jump", "branch")
-# Every delayed transfer: a call, a jump, a branch, a return, and bt/s or bf/s.
-DELAYED_TRANSFERS = (*CALL_TRANSFERS, "return", "cbranch")
-# The values that an instruction derives from registers alone: a copy, a
-# register sum or difference, an extension, and a shift. A Ghidra reference
-# there names either the value of a source register, which another site may
-# name, or a new value, such as an address that a sum computes. An immediate
-# addition always produces a new address.
-FORWARDED = frozenset({"copy", "add", "sub", "extu", "exts", "shl", "shr", "sar"})
 
 _P = ParamSpec("_P")
 _R = TypeVar("_R")
@@ -134,60 +138,6 @@ class _BundleCache(Generic[_P, _R]):
 
     def __call__(self, *args: _P.args, **kwargs: _P.kwargs) -> _R:
         return self._fn(*args, **kwargs)
-
-
-def _rows(path: Path) -> Iterator[dict[str, Any]]:
-    with path.open(newline="", encoding="utf-8") as source:
-        yield from csv.DictReader(source)
-
-
-def census_operands(row: Mapping[str, str], data: bytes) -> Iterator[tuple[str, int]]:
-    """Trustworthy (column, address) arguments of one normalized census row.
-
-    Backtrack columns never qualify a reference. The sp/copy fallbacks hold
-    at a complete delayed transfer without selector branches. shared_sp and
-    shared_copy also hold on selector rows: their recovered call input has
-    no merged dependencies and its value is shared by every tuple. A path-global
-    fallback cannot qualify an individual incoming edge. The export evaluates
-    the slot before the callee starts; pool/const/slice/phi describe the
-    data-flow result itself.
-    """
-    complete = delay_slot(data, int(row["callsite"], 16), CALL_TRANSFERS) is not None
-    for register, column in zip(range(4, 8), CENSUS_OPERANDS, strict=True):
-        value, kind = row.get(column), row.get(f"k{register}")
-        if value is None or not value:
-            continue
-        branch = row.get("branch")
-        fallback = complete and (
-            kind in {"shared_sp", "shared_copy"}
-            or (
-                kind in {"sp", "copy"}
-                and row.get("verdict") != "selector"
-                and (branch is None or not branch)
-            )
-        )
-        if kind in CENSUS_KINDS or fallback:
-            yield column, int(value, 16)
-
-
-def delay_slot(data: bytes, site: int, flows: tuple[str, ...]) -> sh2.Insn | None:
-    """The decoded delay slot of a complete delayed transfer of `flows` at
-    `site`, or None."""
-    if not (site >= 0 and site + 4 <= len(data)):
-        return None
-    transfer = sh2.decode(derive._word(data, site), site)  # noqa: SLF001
-    if not (transfer.delayed and transfer.flow in flows):
-        return None
-    return sh2.decode(derive._word(data, site + 2), site + 2)  # noqa: SLF001
-
-
-def forwards_in_slot(data: bytes, site: int, owned: Container[int]) -> bool:
-    """Whether `site` is the delay slot of a transfer of an L0 body that
-    derives a register from registers alone."""
-    if site - 2 not in owned:
-        return False
-    slot = delay_slot(data, site - 2, DELAYED_TRANSFERS)
-    return slot is not None and slot.value is not None and slot.value[0] in FORWARDED
 
 
 _DEFAULT_DEPS = (derive.literal_pairs, repo.layout, repo.images, l0.census)
@@ -231,12 +181,6 @@ class _IntSetMap(collections.abc.Mapping[int, set[int]]):
         return len(self._data)
 
 
-def _compact_sets(mapping: Mapping[int, set[int]]) -> dict[int, int | tuple[int, ...]]:
-    return {
-        k: (next(iter(v)) if len(v) == 1 else tuple(sorted(v))) for k, v in mapping.items() if v
-    }
-
-
 def _bodies_cache_key(layout_id: str, root: Path) -> str:
     from kb import fingerprint  # noqa: PLC0415
 
@@ -244,29 +188,18 @@ def _bodies_cache_key(layout_id: str, root: Path) -> str:
     hashes = fingerprint.Hashes(root)
     layout = repo.layout(layout_id, root)
     image = repo.images(root)[layout.image]
+    mcu = str(getattr(layout, "mcu", "SH7058"))
     image_rel = image.path.relative_to(root).as_posix()
+    sources = BODIES_SOURCES_PPC if mcu == "MPC555" else BODIES_SOURCES_SH2
     pairs = [
         (body.as_posix(), hashes.of(body.as_posix())),
         (image_rel, hashes.of(image_rel)),
         ("image", image.sha256),
+        ("mcu", mcu),
     ]
-    pairs.extend(
-        (name, fingerprint.blob((PACKAGE / name).read_bytes()))
-        for name in (
-            "sites.py",
-            "_sites_ledger.py",
-            "derive.py",
-            "l0_store.py",
-            "_l0_store_ranges.py",
-            "_l0_store_refs.py",
-            "sh2.py",
-            "_sh2_disasm.py",
-            "ppc.py",
-            "repo.py",
-        )
-    )
+    pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes())) for name in sources)
     hashes.save()
-    return str(fingerprint.digest([*pairs, ("sites_bodies", "v2")]))
+    return str(fingerprint.digest([*pairs, ("sites_bodies", BODIES_FORMAT)]))
 
 
 def _sites_cache_key(layout: repo.Layout, root: Path) -> str:
@@ -275,6 +208,7 @@ def _sites_cache_key(layout: repo.Layout, root: Path) -> str:
     plan = l0.census(layout.id, root)
     base = repo.L0 / layout.id
     image = repo.images(root)[layout.image]
+    mcu = str(getattr(layout, "mcu", "SH7058"))
     paths = (
         image.path.relative_to(root),
         *((Path(plan.interp),) if plan.interp else ()),
@@ -284,114 +218,15 @@ def _sites_cache_key(layout: repo.Layout, root: Path) -> str:
     )
     hashes = fingerprint.Hashes(root)
     pairs = [(path.as_posix(), hashes.of(path.as_posix())) for path in paths]
-    pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes())) for name in SOURCES)
+    pairs.extend((("image", image.sha256), ("mcu", mcu)))
+    if mcu == "MPC555":
+        pairs.append(("mpc555", derive.mpc_config_key(layout.id, root)))
+        sources = SOURCES_PPC
+    else:
+        sources = SOURCES_SH2
+    pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes())) for name in sources)
     hashes.save()
-    return str(fingerprint.digest([*pairs, ("image", image.sha256), ("sites_bundle", "v4")]))
-
-
-def _add_l0_ref(
-    target: dict[int, set[int]],
-    pools: dict[int, int],
-    site: int,
-    ref: Any,  # noqa: ANN401
-    *,
-    is_ppc: bool = False,
-) -> None:
-    ref_addr = int(ref.ref_addr, 16)
-    target[site].add(ref_addr)
-    if is_ppc:
-        if ref.value_hex and ref.width == 4:
-            target[site].add(int(ref.value_hex, 16))
-        return
-    if ref.value_hex and ref.width in (2, 4):
-        value = int(ref.value_hex, 16)
-        if ref.width == 2:
-            value = sh2.sext(value, 16) & sh2.MASK
-        target[site].add(value)
-        pools[ref_addr] = value
-
-
-def _collect_pool_loads(  # noqa: PLR0913, PLR0917
-    data: bytes,
-    found_bodies: Mapping[int, tuple[int, ...]],
-    refs_all: dict[int, set[int]],
-    refs_eff: dict[int, set[int]],
-    pools_all: dict[int, int],
-    pools_eff: dict[int, int],
-) -> None:
-    data_len = len(data)
-    for addresses in found_bodies.values():
-        for site in addresses:
-            word = (data[site] << 8) | data[site + 1]
-            if (word >> 12) not in (0x9, 0xD):
-                continue
-            insn = sh2.decode(word, site)
-            if insn.value is not None and insn.value[0] == "pool":
-                _, pool, size = insn.value
-                if pool + size <= data_len:
-                    value = int.from_bytes(data[pool : pool + size], "big")
-                    if size == 2:
-                        value = sh2.sext(value, 16) & sh2.MASK
-                    refs_all[site].add(value)
-                    refs_eff[site].add(value)
-                    pools_all[pool] = value
-                    pools_eff[pool] = value
-
-
-def _collect_census_refs(  # noqa: PLR0913, PLR0917
-    layout_id: str,
-    root: Path,
-    base: Path,
-    data: bytes,
-    owned: Mapping[int, set[int]],
-    refs_all: dict[int, set[int]],
-    refs_eff: dict[int, set[int]],
-    link_set: set[tuple[int, int]],
-) -> None:
-    plan = l0.census(layout_id, root)
-    for kernel in plan.kernels:
-        for row in _rows(base / l0.Census.file(kernel)):
-            site = int(row["callsite"], 16)
-            direct_addrs = [int(row[column], 16) for column in CENSUS_ADDRESSES[:4] if row[column]]
-            operands = list(census_operands(row, data))
-            if direct_addrs:
-                refs_all[site].update(direct_addrs)
-                refs_eff[site].update(direct_addrs)
-            if operands:
-                op_addrs = [address for _, address in operands]
-                refs_all[site].update(op_addrs)
-                refs_eff[site].update(op_addrs)
-                path = {int(row["kernel"], 16), int(row["wrapper"], 16)}
-                path |= owned.get(site, set())
-                for address in op_addrs:
-                    link_set.update((address, func) for func in path)
-
-
-_Bundle: TypeAlias = tuple[
-    dict[int, int | tuple[int, ...]],
-    dict[int, int | tuple[int, ...]],
-    tuple[tuple[int, int], ...],
-]
-
-
-def _collect_literal_pairs(
-    pairs: tuple[derive.Pair, ...],
-    refs: tuple[dict[int, set[int]], dict[int, set[int]]],
-    pools: tuple[dict[int, int], dict[int, int]],
-    *,
-    is_ppc: bool,
-) -> None:
-    refs_all, refs_eff = refs
-    pools_all, pools_eff = pools
-    for pair in pairs:
-        if is_ppc:
-            refs_all[pair.ins].add(pair.address)
-            refs_eff[pair.ins].add(pair.address)
-        else:
-            refs_all[pair.ins].update((pair.address, pair.literal, pair.pool))
-            pools_all[pair.pool] = pair.literal
-            refs_eff[pair.ins].add(pair.address)
-            pools_eff[pair.pool] = pair.literal
+    return str(fingerprint.digest([*pairs, ("sites_bundle", SITES_FORMAT)]))
 
 
 def _build_bundle(layout_id: str, root: Path) -> _Bundle:
@@ -402,57 +237,19 @@ def _build_bundle(layout_id: str, root: Path) -> _Bundle:
     data = derive.image_bytes(layout, root)
     found_bodies = bodies(layout_id, root)
     owned = owners(layout_id, root)
-    refs_all: dict[int, set[int]] = collections.defaultdict(set)
-    refs_eff: dict[int, set[int]] = collections.defaultdict(set)
-    pools_all: dict[int, int] = {}
-    pools_eff: dict[int, int] = {}
-    slots: list[tuple[int, Any]] = []
-
     is_ppc = getattr(layout, "mcu", "SH7058") == "MPC555"
-    for ref in l0_store.iter_references(
+    pairs = derive.literal_pairs(layout_id, root)
+    return build_bundle(
         layout_id,
         root,
+        base=base,
         data=data,
-        need_ordinal=False,
-        include_pool_reads=True,
-        include_flow_refs=True,
-    ):
-        site = int(ref.ins_addr, 16)
-        _add_l0_ref(refs_all, pools_all, site, ref, is_ppc=is_ppc)
-        if not is_ppc and forwards_in_slot(data, site, owned):
-            slots.append((site, ref))
-        else:
-            _add_l0_ref(refs_eff, pools_eff, site, ref, is_ppc=is_ppc)
-    _collect_literal_pairs(
-        derive.literal_pairs(layout_id, root),
-        (refs_all, refs_eff),
-        (pools_all, pools_eff),
+        found_bodies=found_bodies,
+        owned_raw=owned._data,  # noqa: SLF001
+        pairs=pairs,
         is_ppc=is_ppc,
+        iter_refs_fn=l0_store.iter_references,
     )
-    if not is_ppc:
-        _collect_pool_loads(data, found_bodies, refs_all, refs_eff, pools_all, pools_eff)
-    link_set: set[tuple[int, int]] = set()
-    _collect_census_refs(layout_id, root, base, data, owned, refs_all, refs_eff, link_set)
-    produced = [
-        (site, ref)
-        for site, ref in slots
-        if not any(
-            int(ref.ref_addr, 16) in refs_eff.get(other, ())
-            for func in owned[site - 2]
-            for other in found_bodies[func]
-            if other < site
-        )
-    ]
-    for site, ref in produced:
-        _add_l0_ref(refs_eff, pools_eff, site, ref, is_ppc=is_ppc)
-    for pool, value in pools_all.items():
-        refs_all[pool].add(value)
-    for pool, value in pools_eff.items():
-        refs_eff[pool].add(value)
-    for site, addresses in refs_all.items():
-        for func in owned.get(site, set()):
-            link_set.update((address, func) for address in addresses)
-    return _compact_sets(refs_all), _compact_sets(refs_eff), tuple(sorted(link_set))
 
 
 @lru_cache(maxsize=6)
