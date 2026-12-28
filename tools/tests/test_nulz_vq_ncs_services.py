@@ -437,6 +437,10 @@ def test_plugin_zip_bundles_new_modules_self_contained(tmp_path: Path) -> None:
         for required in (
             "protocols_ncs_dids.py",
             "protocols_ncs_services.py",
+            "protocols_tcm.py",
+            "protocols_tcm_dids.py",
+            "protocols_tcm_codec.py",
+            "protocols_tcm_services.py",
             "service_actions_catalog.py",
             "service_actions.py",
             "watch_catalog.py",
@@ -469,9 +473,20 @@ def test_plugin_zip_bundles_new_modules_self_contained(tmp_path: Path) -> None:
 
 
 def test_vq_service_actions_active_tests_routines_work_support_and_vin() -> None:
-    assert len(service_actions.VQ_SERVICE_ACTION_DEFS) == 18
+    assert len(service_actions.VQ_SERVICE_ACTION_DEFS) == 20
     ids = [d.action_id for d in service_actions.VQ_SERVICE_ACTION_DEFS]
-    assert len(set(ids)) == 18
+    assert len(set(ids)) == 20
+    ecm_actions = [
+        d for d in service_actions.VQ_SERVICE_ACTION_DEFS if d.target_id == "nissan.vq.ecm"
+    ]
+    tcm_actions = [
+        d for d in service_actions.VQ_SERVICE_ACTION_DEFS if d.target_id == "nissan.vq.tcm_kline"
+    ]
+    assert len(ecm_actions) == 18
+    assert {d.action_id for d in tcm_actions} == {
+        "nissan.vq.tcm.ws.adaptation_reset",
+        "nissan.vq.tcm.ws.factory_init",
+    }
 
     sim, sess = _make_sim_session(rom_size=0x180000, gen2=True)
     sess.start_diagnostic_session(0xC0)
@@ -599,7 +614,8 @@ def test_vq_service_actions_active_tests_routines_work_support_and_vin() -> None
 def test_vq_service_actions_fail_closed_gen1_bitmaps_and_valid_channel_keys() -> None:
     import json
 
-    # Every non-empty PrecondDef.channel_key must exist in vq-telemetry-def.json or NCS DIDs.
+    # Every non-empty PrecondDef.channel_key must exist in vq-telemetry-def.json, NCS DIDs,
+    # or RE5R05A TCM K-Line DIDs.
     tdef = json.loads((ROOT / "defs/telemetry/vq-telemetry-def.json").read_text(encoding="utf-8"))
     tdef_keys: set[str] = {
         str(sig["key"])
@@ -609,7 +625,8 @@ def test_vq_service_actions_fail_closed_gen1_bitmaps_and_valid_channel_keys() ->
         if isinstance(sig, dict) and "key" in sig
     } | {str(d["key"]) for d in tdef.get("derived", []) if isinstance(d, dict) and "key" in d}
     did_keys = {sp.key for sp in protocols.NISSAN_NCS_STANDARD_DIDS}
-    known_keys = tdef_keys | did_keys
+    tcm_did_keys = {f"tcm:{sp.key}" for sp in protocols.NISSAN_TCM_STANDARD_DIDS}
+    known_keys = tdef_keys | did_keys | tcm_did_keys
     for action in service_actions.VQ_SERVICE_ACTION_DEFS:
         for pre in action.preconditions:
             if pre.channel_key:

@@ -9,9 +9,10 @@ while degrading gracefully to a no-op on Plugin API v1.0 hosts where
 from __future__ import annotations
 
 import importlib
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Literal
 
-from nulz_studio_sdk import NegativeResponseError, ProtocolError
+from nulz_studio_sdk import NegativeResponseError, ProtocolError, TransportError
 
 from .protocols_ncs import NissanNcsSession
 from .protocols_ncs_codec import (
@@ -26,10 +27,12 @@ from .protocols_ncs_services import (
     NISSAN_ROUTINE_STATUS_COMPLETE,
     NISSAN_ROUTINE_STATUS_IN_PROGRESS,
 )
+from .protocols_tcm import NissanTcmKlineSession
 from .service_actions_catalog import (
     VQ_ACTIONS_BY_ID,
     VQ_ECM_TARGET_ID,
     VQ_SERVICE_ACTION_DEFS,
+    VQ_TCM_KLINE_TARGET_ID,
     WS_MODE_MAP,
     VqActionDef,
 )
@@ -42,6 +45,7 @@ VQ_SERVICE_ACTION_DISPLAY_NAME = "Nissan VQ HR / Hitachi Service Functions"
 # Wait after 0x3B STORE so the ECU's periodic EEPROM commit task (0x000683CC) flushes
 # record 0x74 before the host dialog drops back to default session 0x10 0x81.
 _WS_STORE_COMMIT_DELAY_S = 0.15
+_EMPTY_MAPPING: Mapping[str, Any] = MappingProxyType({})
 
 
 def _encode_io_state(action: VqActionDef, params: Mapping[str, Any]) -> bytes:
@@ -85,6 +89,48 @@ def _require_ncs_session(session: object) -> NissanNcsSession:
             f"(got {type(session).__name__})"
         )
     return session
+
+
+def _require_tcm_kline_session(session: object) -> NissanTcmKlineSession:
+    if not isinstance(session, NissanTcmKlineSession):
+        raise ProtocolError(
+            "Nissan TCM K-Line service actions require an active NissanTcmKlineSession "
+            f"(got {type(session).__name__})"
+        )
+    return session
+
+
+def _exec_tcm_sid14_reset(
+    tcm: NissanTcmKlineSession,
+    action: VqActionDef,
+    op: Literal["start", "update", "poll", "stop"],
+    *,
+    confirmed: bool,
+    timeout_s: float,
+) -> dict[str, Any]:
+    if op == "stop":
+        return {
+            "action_id": action.action_id,
+            "status": "stopped",
+            "message": "TCM NVM reset idle",
+            "completed": True,
+        }
+    if op != "start":
+        raise ProtocolError(f"TCM NVM reset {action.action_id!r} does not support {op!r}")
+    level: Literal[11, 12] = 11 if action.lid == 11 else 12
+    res = tcm.reset_adaptations(level=level, confirmed=confirmed, timeout_s=timeout_s)
+    return {
+        "action_id": action.action_id,
+        "status": "completed",
+        "message": res.message,
+        "values": {
+            "reset_level": res.level,
+            "cleared_nvm_blocks": [f"0x{b:02X}" for b in res.cleared_nvm_blocks],
+            "selector": res.preconditions.selector_label,
+            "brake_sw": res.preconditions.brake_sw,
+        },
+        "completed": True,
+    }
 
 
 def _routine_status_dict(action_id: str, status_byte: int) -> dict[str, Any]:
@@ -360,18 +406,22 @@ def _verify_live_bitmap_support(
     )
 
 
-def execute_vq_service_action(
+def execute_vq_service_action(  # noqa: PLR0913
     session: object,
     action_id: str,
     op: Literal["start", "update", "poll", "stop"],
     params: Mapping[str, Any] | None = None,
     *,
+    confirmed: bool = False,
     timeout_s: float = 2.0,
 ) -> dict[str, Any]:
-    """Execute one VQ service action operation against a ``NissanNcsSession``."""
+    """Execute one VQ service action operation against a ``NissanNcsSession`` or TCM session."""
     action = VQ_ACTIONS_BY_ID.get(action_id)
     if action is None:
         raise ProtocolError(f"unknown VQ service action: {action_id!r}")
+    if action.wire_kind == "tcm_sid14_reset":
+        tcm = _require_tcm_kline_session(session)
+        return _exec_tcm_sid14_reset(tcm, action, op, confirmed=confirmed, timeout_s=timeout_s)
     ncs = _require_ncs_session(session)
     eff_params = params or {}
     with ncs.nissan_service_transaction():
@@ -424,7 +474,7 @@ def _to_sdk_spec(sdk: Any, item: VqActionDef) -> Any:  # noqa: ANN401
         action_id=item.action_id,
         name=item.name,
         category=item.category,
-        target_id=VQ_ECM_TARGET_ID,
+        target_id=item.target_id,
         description=item.description,
         group=item.group,
         exclusive_target=item.exclusive_target,
@@ -438,6 +488,107 @@ def _to_sdk_spec(sdk: Any, item: VqActionDef) -> Any:  # noqa: ANN401
         supports_poll=item.supports_poll,
         order=item.order,
     )
+
+
+def _evaluate_tcm_sid14_preconditions(
+    sdk: Any,  # noqa: ANN401
+    session: object,
+    action: VqActionDef,
+) -> tuple[Any, ...]:
+    """Query live RE5R05A TCM K-Line state and return blocking precondition results."""
+    res_cls = sdk.ServiceActionPreconditionResult
+    if not isinstance(session, NissanTcmKlineSession):
+        detail = f"requires active NissanTcmKlineSession (got {type(session).__name__})"
+        return tuple(
+            res_cls(
+                precondition_id=pr.precondition_id,
+                label=pr.label,
+                passed=False,
+                blocking=True,
+                detail=detail,
+            )
+            for pr in action.preconditions
+        )
+    try:
+        pre = session.read_reset_preconditions()
+    except (ProtocolError, NegativeResponseError, TransportError) as exc:
+        detail = f"TCM K-Line precondition query failed: {exc}"
+        return tuple(
+            res_cls(
+                precondition_id=pr.precondition_id,
+                label=pr.label,
+                passed=False,
+                blocking=True,
+                detail=detail,
+            )
+            for pr in action.preconditions
+        )
+
+    stationary = (
+        pre.vss_at_kmh == 0.0
+        and pre.vss_mtr_kmh == 0.0
+        and pre.vehicle_speed_kmh == 0.0
+        and pre.output_rev_rpm == 0.0
+        and pre.input_speed_rpm == 0.0
+    )
+    stationary_detail = (
+        "0 km/h, 0 shaft RPM"
+        if stationary
+        else (
+            f"vss_at={pre.vss_at_kmh:.0f}, vss_mtr={pre.vss_mtr_kmh:.0f}, "
+            f"vss={pre.vehicle_speed_kmh:.0f} km/h, out={pre.output_rev_rpm:.0f}, "
+            f"in={pre.input_speed_rpm:.0f} RPM"
+        )
+    )
+    checks: dict[str, tuple[bool, str, Any]] = {
+        "tcm_koeo_rpm_zero": (
+            pre.engine_speed_rpm == 0.0,
+            f"engine_speed={pre.engine_speed_rpm:.0f} RPM"
+            + ("" if pre.engine_speed_rpm == 0.0 else " (must be 0 RPM / KOEO)"),
+            pre.engine_speed_rpm,
+        ),
+        "tcm_vss_zero": (stationary, stationary_detail, pre.vehicle_speed_kmh),
+        "tcm_selector_reverse": (
+            pre.in_reverse,
+            f"selector={pre.selector_label} (0x{pre.selector_raw:02X})"
+            + ("" if pre.in_reverse else "; must be R (0x8C)"),
+            pre.selector_label,
+        ),
+        "tcm_throttle_depressed": (
+            pre.throttle_depressed,
+            f"W/O_THL_POS={int(pre.wot_pos)}, CLSD_THL_POS={int(pre.closed_throttle_pos)}"
+            + ("" if pre.throttle_depressed else "; depress accelerator pedal"),
+            pre.throttle_depressed,
+        ),
+        "tcm_brake_released": (
+            not pre.brake_sw,
+            f"BRAKE_SW={int(pre.brake_sw)}"
+            + ("" if not pre.brake_sw else "; release brake pedal (BRAKE_SW=1 runs Level 12)"),
+            pre.brake_sw,
+        ),
+        "tcm_brake_depressed": (
+            pre.brake_sw,
+            f"BRAKE_SW={int(pre.brake_sw)}"
+            + ("" if pre.brake_sw else "; depress brake pedal (BRAKE_SW=0 runs Level 11)"),
+            pre.brake_sw,
+        ),
+    }
+    out: list[Any] = []
+    for pr in action.preconditions:
+        passed, detail, observed = checks.get(
+            pr.precondition_id, (False, "unrecognized TCM precondition", None)
+        )
+        out.append(
+            res_cls(
+                precondition_id=pr.precondition_id,
+                label=pr.label,
+                passed=passed,
+                blocking=True,
+                detail=detail,
+                observed_value=observed,
+            )
+        )
+    return tuple(out)
 
 
 def build_vq_service_action_provider() -> Any | None:  # noqa: ANN401
@@ -460,6 +611,18 @@ def build_vq_service_action_provider() -> Any | None:  # noqa: ANN401
         def actions(self) -> tuple[Any, ...]:
             return specs
 
+        def check_preconditions(
+            self,
+            session: Any,  # noqa: ANN401
+            action_id: str,
+            *,
+            live_values: Mapping[str, Any] = _EMPTY_MAPPING,
+        ) -> tuple[Any, ...]:
+            action = VQ_ACTIONS_BY_ID.get(action_id)
+            if action is not None and action.wire_kind == "tcm_sid14_reset":
+                return _evaluate_tcm_sid14_preconditions(sdk, session, action)
+            return tuple(super().check_preconditions(session, action_id, live_values=live_values))
+
         def start_action(
             self,
             session: Any,  # noqa: ANN401
@@ -469,9 +632,13 @@ def build_vq_service_action_provider() -> Any | None:  # noqa: ANN401
             confirmed: bool = False,
             timeout_s: float | None = None,
         ) -> Any:  # noqa: ANN401
-            del confirmed
             out = execute_vq_service_action(
-                session, action_id, "start", params, timeout_s=timeout_s or 2.0
+                session,
+                action_id,
+                "start",
+                params,
+                confirmed=confirmed,
+                timeout_s=timeout_s or 2.0,
             )
             return result_cls(**out)
 
@@ -520,6 +687,7 @@ __all__ = [
     "VQ_SERVICE_ACTION_DEFS",
     "VQ_SERVICE_ACTION_DISPLAY_NAME",
     "VQ_SERVICE_ACTION_PROVIDER_ID",
+    "VQ_TCM_KLINE_TARGET_ID",
     "build_vq_service_action_provider",
     "execute_vq_service_action",
 ]

@@ -2,23 +2,132 @@
 
 from __future__ import annotations
 
+import dataclasses
+import importlib
 from types import MappingProxyType
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from nulz_studio_sdk import DiagnosticsExtensionProvider, DiagnosticTargetSpec
+from nulz_studio_sdk import (
+    DiagnosticsExtensionProvider,
+    DiagnosticTargetSpec,
+    DtcEntry,
+    ProtocolError,
+)
 
 from .dtc_catalog import load_dtc_catalog
 from .protocols import NISSAN_NCS_PROTOCOL_ID, NISSAN_TCM_KLINE_PROTOCOL_ID
+from .protocols_tcm import NissanTcmKlineSession
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
     from .data_pack import VqDataPack
+    from .protocols_tcm_codec import TcmFreezeFrame
 
 _EMPTY_DTC_MAP: Mapping[str, str] = MappingProxyType({})
 
 
+def _spec_supports_live_polling_field(spec_cls: type[Any]) -> bool:
+    return dataclasses.is_dataclass(spec_cls) and any(
+        f.name == "supports_live_polling" for f in dataclasses.fields(spec_cls)
+    )
+
+
+def _format_tcm_freeze_frame_snapshot(
+    protocol_id: str,
+    ff: TcmFreezeFrame | None,
+) -> Any:  # noqa: ANN401
+    """Convert ``TcmFreezeFrame`` to SDK v1.1+ ``FreezeFrameSnapshot`` when available."""
+    try:
+        diag_mod = importlib.import_module("nulz_studio_sdk.diagnostics")
+    except ImportError:
+        return ff
+    snap_cls = getattr(diag_mod, "FreezeFrameSnapshot", None)
+    field_cls = getattr(diag_mod, "FreezeFrameField", None)
+    if snap_cls is None or field_cls is None:
+        return ff
+    if ff is None:
+        return snap_cls(
+            protocol_id=protocol_id,
+            dtc_code=None,
+            note="No RE5R05A TCM freeze frame stored",
+        )
+    active_sw = [
+        str(idx) for idx in range(1, 7) if ff.atf_pres_switches.get(f"atf_pres_sw_{idx}", False)
+    ]
+    sw_label = ", ".join(active_sw) if active_sw else "none"
+    fields = (
+        field_cls(name="Vehicle Speed", value=round(ff.vehicle_speed_kmh, 1), unit="km/h"),
+        field_cls(name="Input Speed", value=round(ff.input_speed_rpm, 1), unit="RPM"),
+        field_cls(name="Engine Speed", value=round(ff.engine_speed_rpm, 1), unit="RPM"),
+        field_cls(name="Accel Position", value=round(ff.accel_pos_eighths, 2), unit="1/8"),
+        field_cls(name="Gear Ratio", value=round(ff.gear_ratio, 3), unit=""),
+        field_cls(name="ATF Temp 1", value=round(ff.atf_temp_1_c, 1), unit="degC"),
+        field_cls(name="ATF Temp 2", value=round(ff.atf_temp_2_c, 1), unit="degC"),
+        field_cls(name="TC Slip Speed", value=round(ff.tc_slip_rpm, 1), unit="RPM"),
+        field_cls(
+            name="ATF Pressure Switches (1-6)",
+            value=f"{sw_label} (0x{ff.atf_pres_sw_raw:02X})",
+            unit="",
+        ),
+    )
+    return snap_cls(
+        protocol_id=protocol_id,
+        dtc_code=ff.dtc_code,
+        fields=fields,
+    )
+
+
+class _NissanTcmKlineDiagnosticsDelegate:
+    """Session-bound ``DiagnosticsProviderProtocol`` delegate for RE5R05A TCM K-Line."""
+
+    def __init__(self, session: NissanTcmKlineSession) -> None:
+        self._session = session
+
+    @property
+    def protocol_id(self) -> str:
+        return self._session.protocol_id
+
+    def read_dtcs(
+        self,
+        *,
+        include_pending: bool = True,
+        include_permanent: bool = False,
+        timeout_s: float = 1.0,
+    ) -> list[DtcEntry]:
+        del include_pending, include_permanent
+        return self._session.read_dtcs(timeout_s=timeout_s)
+
+    def clear_dtcs(
+        self,
+        *,
+        confirmed: bool = False,
+        timeout_s: float = 2.0,
+    ) -> bool:
+        if confirmed is not True:
+            raise ProtocolError(
+                "Clearing RE5R05A TCM DTCs requires explicit operator confirmation (confirmed=True)"
+            )
+        return self._session.clear_dtcs(timeout_s=timeout_s)
+
+    def read_freeze_frame(
+        self,
+        *,
+        dtc_entry: DtcEntry | None = None,
+        frame_number: int | None = None,
+        timeout_s: float = 1.5,
+    ) -> Any:  # noqa: ANN401
+        del dtc_entry, frame_number
+        ff = self._session.read_freeze_frame(timeout_s=timeout_s)
+        return _format_tcm_freeze_frame_snapshot(self.protocol_id, ff)
+
+
 def _build_vq_diagnostic_targets() -> tuple[DiagnosticTargetSpec, ...]:
+    tcm_kline_extra: dict[str, Any] = (
+        {"supports_live_polling": True}
+        if _spec_supports_live_polling_field(DiagnosticTargetSpec)
+        else {}
+    )
     return (
         DiagnosticTargetSpec(
             target_id="nissan.vq.ecm",
@@ -93,9 +202,10 @@ def _build_vq_diagnostic_targets() -> tuple[DiagnosticTargetSpec, ...]:
             transport_hint="kline",
             protocol_options={"target_addr": 0x18, "source_addr": 0xF1},
             supports_clear=True,
-            supports_freeze_frame=False,
+            supports_freeze_frame=True,
             description="5-speed automatic transmission control module (RE5R05A over K-Line)",
             order=55,
+            **tcm_kline_extra,
         ),
     )
 
@@ -132,6 +242,14 @@ class VqDiagnosticsProvider(DiagnosticsExtensionProvider):
 
     def diagnostic_targets(self) -> Sequence[DiagnosticTargetSpec]:
         return NISSAN_VQ_DIAGNOSTIC_TARGETS
+
+    def create_provider(
+        self,
+        session: Any,  # noqa: ANN401
+    ) -> Any:  # noqa: ANN401
+        if isinstance(session, NissanTcmKlineSession):
+            return _NissanTcmKlineDiagnosticsDelegate(session)
+        return None
 
 
 def __getattr__(name: str) -> object:
