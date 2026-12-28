@@ -1682,3 +1682,109 @@ gui_e2e_passed = 18
 gui_e2e_total = 18
 result = "Full KOEO bench and desktop GUI E2E qualification of Live Tuning (Dynamic RamTune) passed on 23710-1ME3B (SH7059, 1.5 MiB) running the standalone 2-layer MSCF -> Live Tuning stack (39 fused interpolation hooks, 16 KiB RAM pool, sha256=f27954178df94ba6956f0483675f66d0d7f99c2185a55b94acfa449a6799915d): bench silicon testing uncovered and resolved a previously unregistered SH7059 Runtime B checksum domain (0x020404 SUM / 0x020408 XOR over [0x02040C, 0x0229CC), verified at 0x021E88 into RAM 0xFFFE9BFC/0xFFFE9C00); after registering runtime_b in checksum-layouts.toml, full flash via CandleLightIsoTpTransport completed 12,028/12,028 blocks (1,539,584 B) in 265 s with 0 retries, clean application boot (in_bootloader=False, rom_id=1ME3B, cal=9FZ3V5DD1, RPM=0.0 via SID 0x22 12 01), and 0 P0605/P0601/P0607 DTCs both before and after the full E2E run; raw 0x6FF -> 0x6FE returned LT_HELLO pages 0..2 (protocol_version=1, pool_size=16384, fp=0x314D4533, max_slots=16, scalar_count=7, cap_flags=7) in 18.5..28.0 ms; full 18/18 nulz Studio + nulz.vq GUI E2E over VirtualHere (480.1 Hz CAN frames / 352.1 Hz samples, 0 source drops) passed bundled ROM def auto-discovery, popover LT_HELLO + LT_UNLOCK, 3D fused ignition map (256 B) + 2D VVEL curve (32 B) RAM allocation/write/readback, Direct Scalar K-Value (Region 1, 0 pool slots), VQ37 MSCF Fuel Cut Caps limiter (scalar_id=7, Region 2, 0 pool slots), calm LOCAL ONLY on flash_only ETCS and 2-segment DTC P0306, Verify RAM Readback across pool + Region 1 + Region 2, popover per-slot Unmap, LOCK_KEEP_RAM (Live · RAM active), Reconnect Sync, LT_REVERT_ALL clean reset to Flash, and FlashDialog SH7059 checksum + diff integration"
 evidence_boundary = "KOEO bench qualification is complete on both SH7058 (23710-JK08A) and SH7059 (23710-1ME3B); remaining SH7058/SH7059 relocated layout ports (8MFK, JK78C, 1ND, 1EK7A) remain open under #272"
+
+[eep_kernel.hitachi_jk08a_vehicle_nats_clone_2026_12_27]
+target_ecu = "23710-JK08A"
+replacement_pcb = "23710-JK00D"
+mcu = "SH7058"
+rom_size = 0x100000
+recorded_on = "2026-12-27"
+tool = "nulz studio v1.0.0-rc.22 + nulz.vq v1.9.0 (Scanmatik 2 / sm2 CAN)"
+software_status = "pass"
+hardware_status = "pass"
+kernel_version = "1.1"
+kernel_framed_bytes = 5692
+kernel_entry = 0xFFFF8900
+pre_write_backup_sha256 = "f7702199a6487d6e8f428aaa099d4590c2f61e7bb1f32bc7806ef0f6a0e03ee2"
+pre_write_backup_crc16 = 0x48D8
+written_eeprom_sha256 = "cd8df0eafae1f23ba99780156cadd6d165c95930c655e20c7e3b48d7ec88a420"
+written_eeprom_crc16 = 0x6ECB
+eeprom_backup_duration_s = 1.78
+eeprom_write_duration_s = 2.89
+eeprom_pages_written = 128
+eeprom_pages_skipped = 0
+flashed_image_label = "1JK08A-tune-v3-9-no-nats"
+flashed_image_sha256 = "302384057b963bbe26374a6272df035caf4b7dfa42a1297f14dc452c549e114d"
+developer_immobilizer_byte = 0x01
+flash_blocks = 7932
+flash_retries = 0
+vbat_before_v = 11.95
+vbat_after_v = 11.58
+result = "Full in-vehicle SH7058 Serial EEPROM clone and stock NATS qualification passed on replacement 23710-JK00D PCB running 23710-JK08A firmware: 10 FA RAM-kernel v1.1 backed up existing 4 KiB ST M95320 EEPROM (CRC-16 0x48D8, 1.78 s), wrote and verified all 128/128 pages of the original JK08A EEPROM image (CRC-16 0x6ECB, 2.89 s), and executed clean WDT 0xA7 reboot (in_bootloader=False, VBAT 11.69 V); full CAN flash of 1JK08A-tune-v3-9-no-nats (7,932 blocks, 0 retries, Developer Immobilizer 0x008725 = 0x01 stock NATS enabled) booted cleanly and operated across all subsequent vehicle starts and drives without immo-off or residual BCM B2193 (#279 closed)"
+evidence_boundary = "SH7058 bench and vehicle NATS cloning qualifications and SH7059 bench qualification are complete"
+
+[live_tuning.jk08a_vehicle_2026_12_27]
+target_ecu = "23710-JK08A"
+mcu = "SH7058"
+rom_size = 0x100000
+recorded_on = "2026-12-27"
+image_label = "1JK08A-tune-v3-9-no-nats"
+image_sha256 = "302384057b963bbe26374a6272df035caf4b7dfa42a1297f14dc452c549e114d"
+stack = "MSCF v2 + Launch Control LCCF v1 + Rotational Idle v2 + CAN Telemetry v3 + Live Tuning"
+ltcf_addr = 0x000DBF00
+build_fingerprint = 0x374D464B
+protocol_version = 1
+pool_size = 3008
+max_slots = 16
+scalar_count = 7
+cap_flags = 7
+tool = "nulz studio v1.0.0-rc.22 + nulz.vq v1.9.0 (Scanmatik 2 / sm2:can)"
+software_status = "pass"
+hardware_status = "pass"
+captures_trc = [
+  "2026-12-27_20-44-43_nulz-v1.0.0-rc.22.trc",
+  "2026-12-27_20-52-02_nulz-v1.0.0-rc.22.trc",
+  "2026-12-27_21-01-33_nulz-v1.0.0-rc.22.trc",
+]
+captures_trc_sha256 = [
+  "f61c4d4ad5040c21e76caa280fdec3a634543141ea04c2e8286e0da8df22b76c",
+  "9e05fe67f7053f697882f9f4d75018d325bcfb037a55ec29245bda186bf3815b",
+  "c074fc313d12241e96fee79fba7c6924e4a3426a5724f97f8ed9969e81b547bd",
+]
+lt_replies_total = 1064
+lt_replies_ok = 1064
+lt_replies_error = 0
+ecu_overrun_increments = 0
+ecu_tx_abort_increments = 0
+p0605_observed = false
+result = "Full running-engine vehicle qualification of Live Tuning (Dynamic RamTune) passed on 23710-JK08A (SH7058, 5-layer stack): 1,064/1,064 ECU 0x6FE replies (667 in 20-44-43 + 397 in 20-52-02) returned status=OK with 0 errors, 0 P0605, 0 ECU snapshot_overrun_count, and 0 tx_abort_count; Map 1 Fuel Compensation Main (0x00A29A, interp_2d_u8) idle enrichment (+4.7%, 0x7F/80 -> 0x85/86) shifted closed-loop STFT immediately (B1 +13.0 -> +7.4%, B2 +8.3 -> +3.9%) with LT_READ x64 readback and clean revert; Direct Scalar Base Fuel Schedule K-Value (0x009284, scalar_id=0) +4.0% (0x68B6 -> 0x6CE6, 2 cycles) shifted STFT by -4.0% on both banks (B1 +13.7 -> +9.8%, B2 +9.3 -> +5.3%) and reverted cleanly; Map 1 Ignition Timing Surface High-Octane State (0x009A1A, interp_2d_u7_preserve_flag) accepted 76 live LT_WRITE_SMALL writes with per-write LT_READ readback, restore, and LT_REVERT_ALL OK; MSCF Limiter Shadow Map 1 Throttle Rev Limit (0x00942C, scalar_id=8) override 0x2580 (7500 RPM) -> 0x0F00 (3000 RPM) enforced physical throttle closing (throttle_actual_pct 1.6..2.0% at APP 21..41%) at 3000..3475 RPM across 6 rev tests including persistence across LOCK_KEEP_RAM + Reconnect Sync (LT_HELLO + LT_READ x75), and restoring 0x2580 immediately allowed free revving to 4462/3972 RPM; subsequent ignition-cycle drive (21-01-33) ran cleanly on stock Flash (#271 and epic #270 closed)"
+evidence_boundary = "Canonical 7MFK (23710-JK08A) bench and running-engine vehicle qualifications and SH7059 (23710-1ME3B) bench qualification are complete; remaining relocated layout ports are deferred to a unified cross-ROM porting track"
+
+[launch_control.lccf_v1_cooldown_vehicle_2026_12_27]
+target_ecu = "23710-JK08A"
+recorded_on = "2026-12-27"
+image_label = "1JK08A-tune-v3-9-no-nats"
+image_sha256 = "302384057b963bbe26374a6272df035caf4b7dfa42a1297f14dc452c549e114d"
+software_status = "pass"
+hardware_status = "pass_stationary_cooldown"
+capture_trc = "2026-12-27_20-52-02_nulz-v1.0.0-rc.22.trc"
+capture_trc_sha256 = "9e05fe67f7053f697882f9f4d75018d325bcfb037a55ec29245bda186bf3815b"
+stationary_holds_count = 3
+stationary_targets_observed_rpm = [4030, 2950, 4810]
+cooldown_rearm_brake_held_snapshots = 197
+cooldown_rearm_ticks_observed = 98
+knock_events = 0
+fuel_inhibit_mask_values = [0]
+result = "In-vehicle verification of the Stationary Launch COOLDOWN re-arm ergonomics fix (commit 8e31bdb22) passed on 23710-JK08A (Map 2, 3 Stationary holds at 4030 / 2950 / 4810 RPM, throttle_actual_pct <= 88.6% with brake=1, fuel_inhibit_mask=0x0, 0 knock): during LC#2 (t=333.71..335.71 s) brake=1 remained asserted continuously across all 197 snapshots while releasing the accelerator (APP 78 -> 0%) transitioned ACTIVE -> COOLDOWN for 98 ticks (~1.00 s) and re-armed back to IDLE without releasing the brake, immediately enabling live RES/+ RPM adjustment (3400 -> 4900 RPM, confirmed via tachometer readout and Dynamic Watch watch:lc_tach_display_rpm=4900.0) and LC#3 at 4810 RPM"
+evidence_boundary = "Road Rolling Launch Ki sweep (0 / 2 / 4), 4000..5500 RPM holds, and post-sweep CONSULT-III Plus DTC readout remain open under #269 LC-5 pending vehicle WOT fuel delivery repair"
+
+[can_telemetry.v3_vehicle_2026_12_27]
+target_ecu = "23710-JK08A"
+recorded_on = "2026-12-27"
+image_label = "1JK08A-tune-v3-9-no-nats"
+image_sha256 = "302384057b963bbe26374a6272df035caf4b7dfa42a1297f14dc452c549e114d"
+software_status = "pass"
+hardware_status = "functional_pass_with_open_boundaries"
+tool = "nulz studio v1.0.0-rc.22 + nulz.vq v1.9.0 (Scanmatik 2 / sm2:can on macOS)"
+protocol_version = 3
+schema_crc16 = 0x94E7
+capture_count = 13
+total_snapshots = 148500
+zero_tick_step_captures = 12
+ecu_overrun_increments = 0
+ecu_tx_abort_increments = 0
+bus_error_warning_count = 0
+schema_mismatch_count = 0
+result = "Live vehicle captures across 13 TRC recordings (~25 min, ~148,500 completed snapshots) confirmed CAN Telemetry v3 stability on 23710-JK08A running the full 5-layer stack alongside active 0x6FF/0x6FE Live Tuning: protocol_version=3, schema_crc16=0x94E7, 0 schema mismatches, 0 ECU snapshot_overrun_count, 0 tx_abort_count, 0 CAN warning/error frames, 12/13 captures with tick_steps=0 / incomplete=0 / malformed=0, and active Dynamic Watch 0x6F9 (gen 10 EEPROM/LTFT and gen 2 Launch Control live adjust)"
+evidence_boundary = "Formal telemetry_acceptance.py transport gate remains open under #267: sm2:can 0x1C shuttle emits batch-quantized wall-clock timestamps without per-frame hardware timestamps, host MLG overload (per-frame rows x 743 fields including 630 inactive watch:* channels) caused 30..366 ms USB read stalls (overflowing SM2 RX FIFO with 8 incomplete / 13 malformed groups in 20-44-43 despite 0 ECU overruns), and dedicated telemetry-off passive baseline + AUTOSTART_ON/OFF ignition-cycle captures remain to be recorded cleanly"
+
