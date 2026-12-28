@@ -40,21 +40,16 @@ FUNCTION_OMIT = frozenset({"exact_sha256", "mnemonic_sha256", "shape_sha256"})
 ACCESS_OMIT = frozenset({"sites", "src"})
 CACHE = repo.STATE / "cache" / "match"
 PACKAGE = Path(__file__).resolve().parent
+ACCESS_SITES_FORMAT = "v2"
 ACCESS_SITES_SOURCES = (
     "l0graph.py",
-    "derive.py",
-    "sites.py",
-    "_sites_ledger.py",
+    "_derive_pairs.py",
+    "_sites_extract.py",
     "sh2.py",
     "_sh2_disasm.py",
     "ppc.py",
-    "l0.py",
-    "_l0_core.py",
-    "_l0_check.py",
-    "l0_store.py",
     "_l0_store_ranges.py",
     "_l0_store_refs.py",
-    "repo.py",
 )
 
 
@@ -112,6 +107,9 @@ def _access_sites_key(layout: repo.Layout, spaces: Spaces, root: Path) -> str:
     )
     hashes = fingerprint.Hashes(root)
     pairs = [(path.as_posix(), hashes.of(path.as_posix())) for path in paths]
+    mcu = str(getattr(layout, "mcu", "SH7058"))
+    if mcu == "MPC555":
+        pairs.append(("mpc555", derive.mpc_config_key(layout.id, root)))
     pairs.extend(
         (name, fingerprint.blob((PACKAGE / name).read_bytes())) for name in ACCESS_SITES_SOURCES
     )
@@ -119,8 +117,9 @@ def _access_sites_key(layout: repo.Layout, spaces: Spaces, root: Path) -> str:
     pairs.extend(
         (
             ("image", image.sha256),
+            ("mcu", mcu),
             ("spaces", bounds),
-            ("access_sites", "v1"),
+            ("access_sites", ACCESS_SITES_FORMAT),
         )
     )
     hashes.save()

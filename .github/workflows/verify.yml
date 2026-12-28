@@ -31,6 +31,8 @@ jobs:
       firmware: ${{ steps.filter.outputs.firmware }}
       graph: ${{ steps.filter.outputs.graph }}
       pin_tracer: ${{ steps.filter.outputs.pin_tracer }}
+      need_match_cache: ${{ steps.filter.outputs.need_match_cache }}
+      match_cache_key: ${{ steps.filter.outputs.match_cache_key }}
       has_offline: ${{ steps.filter.outputs.has_offline }}
       offline_matrix: ${{ steps.filter.outputs.offline_matrix }}
     steps:
@@ -119,10 +121,57 @@ jobs:
           path: tmp/local-results/sh-elf-run
           if-no-files-found: ignore
 
+  kb-cache:
+    name: Warm KB match cache
+    needs: changes
+    if: needs.changes.outputs.need_match_cache == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: match-cache-lookup
+        name: Check KB match cache
+        continue-on-error: true
+        uses: actions/cache/restore@v6
+        with:
+          path: .kb/cache/match
+          key: ${{ needs.changes.outputs.match_cache_key }}
+          lookup-only: true
+      - id: match-cache-restore
+        name: Restore previous KB match cache
+        if: steps.match-cache-lookup.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/restore@v6
+        with:
+          path: .kb/cache/match
+          key: ${{ needs.changes.outputs.match_cache_key }}
+          restore-keys: kb-match-v3-
+      - name: Set up uv
+        if: steps.match-cache-lookup.outputs.cache-hit != 'true'
+        uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.12.19"
+          enable-cache: true
+      - name: Install the locked environment
+        if: steps.match-cache-lookup.outputs.cache-hit != 'true'
+        run: uv sync --frozen
+      - name: Warm KB match index
+        if: steps.match-cache-lookup.outputs.cache-hit != 'true'
+        run: uv run python -m tools.ci.warm_kb_cache
+      - name: Save KB match index
+        if: steps.match-cache-lookup.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: .kb/cache/match
+          key: ${{ needs.changes.outputs.match_cache_key }}
+
   checks:
     name: Graph checks and tests
-    needs: changes
-    if: needs.changes.outputs.graph == 'true'
+    needs: [changes, kb-cache]
+    if: ${{ !cancelled() && needs.changes.result == 'success' && (needs.kb-cache.result == 'success' || needs.kb-cache.result == 'skipped') && needs.changes.outputs.graph == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -142,8 +191,8 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: .kb/cache/match
-          key: kb-match-v2-${{ hashFiles('l0/**', 'defs/registries/*.interp.csv', 'tools/kb/config.toml', 'tools/romcore/src/romcore/*.py', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/_match_*.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/_sh2_disasm.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/_sites_ledger.py', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/_l0_*.py', 'tools/kb/src/kb/l0_store.py', 'tools/kb/src/kb/_l0_store_*.py', 'tools/kb/src/kb/repo.py', 'tools/kb/src/kb/reconciliation.py', 'tools/kb/src/kb/l0graph.py', 'tools/kb/src/kb/values.py', 'tools/kb/src/kb/bitmasks.py') }}
-          restore-keys: kb-match-v2-
+          key: ${{ needs.changes.outputs.match_cache_key }}
+          restore-keys: kb-match-v3-
       - id: l0-normal-cache
         name: Restore L0 normal-form cache
         uses: actions/cache/restore@v6
@@ -232,7 +281,7 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: .kb/cache/match
-          key: kb-match-v2-${{ hashFiles('l0/**', 'defs/registries/*.interp.csv', 'tools/kb/config.toml', 'tools/romcore/src/romcore/*.py', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/_match_*.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/_sh2_disasm.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/_sites_ledger.py', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/_l0_*.py', 'tools/kb/src/kb/l0_store.py', 'tools/kb/src/kb/_l0_store_*.py', 'tools/kb/src/kb/repo.py', 'tools/kb/src/kb/reconciliation.py', 'tools/kb/src/kb/l0graph.py', 'tools/kb/src/kb/values.py', 'tools/kb/src/kb/bitmasks.py') }}
+          key: ${{ needs.changes.outputs.match_cache_key }}
       - name: Cache L0 normal-form cache
         if: ${{ !cancelled() && steps.check.outputs.kb_check_passed == 'true' && steps.l0-normal-cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v6
@@ -252,8 +301,8 @@ jobs:
 
   tests-offline:
     name: Offline tests (${{ matrix.shard }})
-    needs: changes
-    if: needs.changes.outputs.has_offline == 'true'
+    needs: [changes, kb-cache]
+    if: ${{ !cancelled() && needs.changes.result == 'success' && (needs.kb-cache.result == 'success' || needs.kb-cache.result == 'skipped') && needs.changes.outputs.has_offline == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -277,8 +326,8 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: .kb/cache/match
-          key: kb-match-v2-${{ hashFiles('l0/**', 'defs/registries/*.interp.csv', 'tools/kb/config.toml', 'tools/romcore/src/romcore/*.py', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/_match_*.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/_sh2_disasm.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/_sites_ledger.py', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/_l0_*.py', 'tools/kb/src/kb/l0_store.py', 'tools/kb/src/kb/_l0_store_*.py', 'tools/kb/src/kb/repo.py', 'tools/kb/src/kb/reconciliation.py', 'tools/kb/src/kb/l0graph.py', 'tools/kb/src/kb/values.py', 'tools/kb/src/kb/bitmasks.py') }}
-          restore-keys: kb-match-v2-
+          key: ${{ needs.changes.outputs.match_cache_key }}
+          restore-keys: kb-match-v3-
       - name: Offline Python tests
         env:
           EVENT_NAME: ${{ github.event_name }}

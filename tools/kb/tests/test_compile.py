@@ -598,7 +598,7 @@ class Ici0aRatioOwnerTest(unittest.TestCase):
         symbol = m.symbols[key]
         assert symbol.meaning is not None
         evidence = copy.deepcopy(symbol.evidence)
-        referenced = {layout: sites.referenced(layout, m.root) for layout in m.layouts}
+        real_referenced = sites.referenced
         props = copy.deepcopy(symbol.props), copy.deepcopy(symbol.meaning.props)
         subjects = self.BARRIER_SUBJECTS | {symbol.meaning.key}
         before = set(levels.check(m, subjects=subjects))
@@ -620,10 +620,10 @@ class Ici0aRatioOwnerTest(unittest.TestCase):
             with patch.object(
                 sites,
                 "referenced",
-                side_effect=lambda layout, root: (
-                    referenced[layout] - {key.address}
+                side_effect=lambda layout, root=repo.ROOT: (
+                    real_referenced(layout, root) - {key.address}
                     if layout == key.layout
-                    else referenced[layout]
+                    else real_referenced(layout, root)
                 ),
             ):
                 self.assertTrue(levels.held(m, symbol))

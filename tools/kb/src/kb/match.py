@@ -44,18 +44,13 @@ from kb import derive, l0, l0_store, repo, sh2, sites
 from kb._match_cache import (  # noqa: F401
     _READ_OBSERVER,
     CACHE,
-    CALL_REFERENCES,
     CANDIDATE,
-    CONDITIONAL,
     CONTRACT_KEYS,
     COUNTED,
     DEFAULT_BASE,
     DEFAULT_WORDS,
-    GBR_DISPLACEMENT,
-    HASHES,
     HOMOLOGY_KINDS,
     LDC_VBR,
-    MOVA,
     PACKAGE,
     READ,
     SOURCES,
@@ -66,13 +61,46 @@ from kb._match_cache import (  # noqa: F401
     _cache_key,
     _code,
     code,
-    masked,
     observe_inputs,
     record_input,
     reset_indexes,
-    shape,
     words_setting,
 )
+
+GBR_DISPLACEMENT = frozenset({0xC0, 0xC1, 0xC2, 0xC4, 0xC5, 0xC6})
+CONDITIONAL = frozenset({0x89, 0x8B, 0x8D, 0x8F})
+MOVA = 0xC7
+CALL_REFERENCES = ("unconditional_call", "computed_call")
+HASHES = ("exact", "mnemonic", "shape")
+
+
+def masked(word: int) -> int:
+    """The instruction word with its address-encoding displacement cleared."""
+    top, high = word >> 12, word >> 8
+    if top in (0x9, 0xD) or high in CONDITIONAL or high == MOVA or high in GBR_DISPLACEMENT:
+        return word & 0xFF00
+    if top in (0xA, 0xB):
+        return word & 0xF000
+    return word
+
+
+def shape(word: int) -> int:
+    """Register- and displacement-invariant SH-2E opcode shape of one word."""
+    top = word >> 12
+    if top in (0x9, 0xD, 0xA, 0xB, 0xE, 0x7, 0x1, 0x5):
+        return word & 0xF000
+    if top in (0x2, 0x3, 0x6):
+        return word & 0xF00F
+    if top == 0x0:
+        return (
+            word & 0xF00F if (word & 0x000F) in (0x4, 0x5, 0x6, 0x7, 0xC, 0xD, 0xE, 0xF) else word
+        )
+    if top == 0x4:
+        return word & 0xF0FF
+    if top in (0x8, 0xC):
+        return word & 0xFF00
+    return word
+
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator, Mapping, Sequence
@@ -238,7 +266,7 @@ class Code:
         self._found: dict[bytes, list[int]] = {}
 
     @classmethod
-    def _scan_instructions(
+    def _scan_instructions(  # noqa: C901
         cls,
         data: bytes,
         sorted_owner: list[tuple[int, int]],
@@ -258,15 +286,20 @@ class Code:
             word = derive._word(data, address)  # noqa: SLF001
             flat_words.append(masked(word))
             previous = address
-            insn = sh2.decode(word, address)
-            if insn.flow == "call":
-                call_sites.add(address)
-                if insn.target is not None:
-                    targets[address].add(insn.target)
-            if insn.value is not None and insn.value[0] == "pool":
-                literal = cls._pool(data, insn.value[1], insn.value[2])
+            top = word >> 12
+            if top == 0x9:
+                literal = cls._pool(data, (address + 4 + (word & 0xFF) * 2) & sh2.MASK, 2)
                 if literal is not None:
                     literals[address] = literal
+            elif top == 0xD:
+                literal = cls._pool(data, ((address & ~3) + 4 + (word & 0xFF) * 4) & sh2.MASK, 4)
+                if literal is not None:
+                    literals[address] = literal
+            elif top == 0xB:
+                call_sites.add(address)
+                targets[address].add((address + 4 + sh2.sext(word & 0xFFF, 12) * 2) & sh2.MASK)
+            elif (word & 0xF0FF) in (0x0003, 0x400B):
+                call_sites.add(address)
         if previous is not None:
             offsets.append(len(flat_words))
         return starts, offsets, flat_words, literals, call_sites

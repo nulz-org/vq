@@ -9,13 +9,13 @@ from __future__ import annotations
 import hashlib
 import json
 from collections import defaultdict
-from functools import lru_cache
+from functools import _CacheInfo, lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import tomlkit
 
-from kb import evidence_ref, fingerprint, graph, l0graph, lock, match, repo, store
+from kb import derive, evidence_ref, fingerprint, graph, l0graph, lock, match, repo, store
 from kb.model import Issue, Model, Symbol
 
 if TYPE_CHECKING:
@@ -23,24 +23,19 @@ if TYPE_CHECKING:
 
 CACHE = repo.STATE / "cache" / "match"
 PACKAGE = Path(__file__).resolve().parent
+RECONCILE_FORMAT = "v4"
 SOURCES = (
     "reconciliation.py",
     "l0graph.py",
     "bitmasks.py",
-    "derive.py",
-    "sites.py",
-    "_sites_ledger.py",
+    "_derive_pairs.py",
+    "_sites_extract.py",
     "sh2.py",
     "_sh2_disasm.py",
     "ppc.py",
     "values.py",
-    "l0.py",
-    "_l0_core.py",
-    "_l0_check.py",
-    "l0_store.py",
     "_l0_store_ranges.py",
     "_l0_store_refs.py",
-    "repo.py",
 )
 _DEFAULT_L0_ROWS = l0graph.l0_rows
 
@@ -77,13 +72,19 @@ def _access_cache_key(
     layout_id: str,
     spaces: tuple[tuple[str, tuple[int, int]], ...],
     source_digest: str,
+    *,
+    mcu: str = "SH7058",
+    mpc555: str = "",
 ) -> str:
     pairs = [
         ("layout", layout_id),
         ("l0_digest", source_digest),
+        ("mcu", mcu),
         ("spaces", json.dumps(spaces, sort_keys=True, separators=(",", ":"))),
-        ("reconcile_summary", "v2"),
+        ("reconcile_summary", RECONCILE_FORMAT),
     ]
+    if mcu == "MPC555":
+        pairs.append(("mpc555", mpc555))
     pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes())) for name in SOURCES)
     return str(fingerprint.digest(pairs))
 
@@ -114,17 +115,13 @@ def _compute_accesses(
 
 
 @lru_cache(maxsize=64)
-def accesses(
+def _load_accesses(
     layout: repo.Layout,
     spaces: tuple[tuple[str, tuple[int, int]], ...],
     root: Path,
-    source_digest: str,
+    key: str,
 ) -> tuple[dict[tuple[str, str], tuple[Any, ...]], dict[str, tuple[Any, ...]]]:
-    disk = l0graph.l0_rows is _DEFAULT_L0_ROWS
-    if not disk:
-        return _compute_accesses(layout, spaces, root)
-    key = _access_cache_key(layout.id, spaces, source_digest)
-    path = Path(root) / CACHE / f"{layout.id}.reconcile.pickle"
+    path = root / CACHE / f"{layout.id}.reconcile.pickle"
     cached = repo.load_cache(path, key)
     if cached is not None:
         return cached
@@ -135,6 +132,34 @@ def accesses(
         result = _compute_accesses(layout, spaces, root)
         repo.save_cache(path, key, result)
         return result
+
+
+class _CachedAccesses:
+    """Reuse reconciliation accesses only for exact L0, MCU, and MPC555 inputs."""
+
+    def __call__(
+        self,
+        layout: repo.Layout,
+        spaces: tuple[tuple[str, tuple[int, int]], ...],
+        root: Path,
+        source_digest: str,
+    ) -> tuple[dict[tuple[str, str], tuple[Any, ...]], dict[str, tuple[Any, ...]]]:
+        if l0graph.l0_rows is not _DEFAULT_L0_ROWS:
+            return _compute_accesses(layout, spaces, root)
+        root_path = Path(root).resolve()
+        mcu = str(getattr(layout, "mcu", "SH7058"))
+        mpc555 = derive.mpc_config_key(layout.id, root_path) if mcu == "MPC555" else ""
+        key = _access_cache_key(layout.id, spaces, source_digest, mcu=mcu, mpc555=mpc555)
+        return _load_accesses(layout, spaces, root_path, key)
+
+    def cache_clear(self) -> None:
+        _load_accesses.cache_clear()
+
+    def cache_info(self) -> _CacheInfo:
+        return _load_accesses.cache_info()
+
+
+accesses = _CachedAccesses()
 
 
 def access_claims(model: Model) -> Generator[tuple[Symbol, Symbol, dict[str, Any]], None, None]:

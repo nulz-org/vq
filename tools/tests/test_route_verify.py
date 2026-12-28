@@ -333,3 +333,26 @@ def test_changed_files_includes_both_paths_on_rename(tmp_path):
     assert decision.firmware
     assert decision.patches_tests
     assert decision.tools_tests
+
+
+def test_need_match_cache_and_warm_kb_cache_routing():
+    assert route_verify.route_paths(["README.md"]).github_outputs()["need_match_cache"] == "false"
+    assert (
+        route_verify.route_paths(["tools/pin-tracer/index.js"]).github_outputs()["need_match_cache"]
+        == "false"
+    )
+    assert (
+        route_verify.route_paths(["tools/tests/test_foo.py"]).github_outputs()["need_match_cache"]
+        == "false"
+    )
+    assert (
+        route_verify.route_paths(["tools/kb/src/kb/sites.py"]).github_outputs()["need_match_cache"]
+        == "true"
+    )
+    warmer = route_verify.route_paths(["tools/ci/warm_kb_cache.py"])
+    assert warmer.graph
+    assert warmer.kb_tests
+    assert warmer.tools_tests
+    assert not warmer.firmware
+    assert not warmer.pin_tracer
+    assert warmer.github_outputs()["need_match_cache"] == "true"

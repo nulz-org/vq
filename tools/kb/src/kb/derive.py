@@ -6,44 +6,59 @@ path from the function entry reaches it with that literal, copied or offset by
 immediates. An access through such a register yields the accessed address,
 the literal, its pool address, and the base register, and `stc gbr,Rn` with
 such a literal in GBR yields the address that it takes into the register.
+
+Pure SH-2E extraction lives in `kb._derive_pairs`; this module owns the public
+facade, input digests, and LRU/disk caches so non-semantic cache-wrapper or
+`kb.repo` edits do not invalidate `*.pairs.pickle`.
 """
 
 from __future__ import annotations
 
 import csv
-from dataclasses import dataclass
 from functools import _CacheInfo, lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
-from kb import l0_store, lock, ppc, repo, sh2
+from kb import l0_store, lock, ppc, repo
+from kb._derive_pairs import Pair, function_pairs
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Mapping, Sequence
+    from collections.abc import Iterator
 
     from kb.repo import Layout
 
+__all__ = [
+    "CACHE",
+    "PACKAGE",
+    "PAIRS_FORMAT",
+    "PAIRS_SOURCES_PPC",
+    "PAIRS_SOURCES_SH2",
+    "SOURCES",
+    "UNKNOWN",
+    "Pair",
+    "bodies",
+    "function_pairs",
+    "image_bytes",
+    "literal_pairs",
+    "mpc_config_key",
+    "read_rows",
+]
+
 UNKNOWN = None
 CACHE = repo.STATE / "cache" / "match"
-_RegKey = int | str
-_RegValue = tuple[int, int | None, int | None]
-_State = dict[_RegKey, _RegValue]
-
-
-@dataclass(frozen=True, order=True)
-class Pair:
-    """An access whose base register holds a pool literal on every path, or a
-    `stc gbr,Rn` that takes such a literal from GBR, with mode literal."""
-
-    func: int
-    ins: int
-    address: int
-    literal: int
-    pool: int
-    base: str
-    mode: str
-    size: int
-    indexed: bool
+PACKAGE = Path(__file__).resolve().parent
+PAIRS_FORMAT = "v3"
+PAIRS_SOURCES_SH2 = (
+    "_derive_pairs.py",
+    "sh2.py",
+    "_sh2_disasm.py",
+    "_l0_store_ranges.py",
+)
+PAIRS_SOURCES_PPC = (
+    "ppc.py",
+    "_l0_store_ranges.py",
+)
+SOURCES = (*PAIRS_SOURCES_SH2, "ppc.py")
 
 
 def read_rows(path: Path) -> Iterator[dict[str, str]]:
@@ -78,237 +93,9 @@ def _long(data: bytes, address: int) -> int:
     return int.from_bytes(data[address : address + 4], "big")
 
 
-def _successors(address: int, insns: Mapping[int, sh2.Insn], body: set[int]) -> list[int]:
-    """Successors in the flow graph; a delayed transfer leaves from its slot."""
-    insn = insns[address]
-    if insn.delayed:
-        return [address + 2] if address + 2 in body else []
-    return _after(address, insn, body)
-
-
-def _after(
-    address: int,
-    insn: sh2.Insn,
-    body: set[int],
-    slot: int | None = None,
-) -> list[int]:
-    fall = (slot if slot is not None else address) + 2
-    targets: list[int] = []
-    if insn.flow in (None, "call", "cbranch"):
-        targets.append(fall)
-    if insn.flow in ("branch", "cbranch") and insn.target is not None:
-        targets.append(insn.target)
-    return [target for target in targets if target in body]
-
-
-def _transfer_shift(kind: str, current: _RegValue, bits: int) -> _RegValue:
-    if kind == "shl":
-        number = current[0] << bits
-    elif kind == "shr":
-        number = current[0] >> bits
-    else:
-        number = int(sh2.sext(current[0], 32)) >> bits
-    return (number & sh2.MASK, None, None)
-
-
-def _transfer_arithmetic(
-    kind: str,
-    spec: tuple[object, ...],
-    dest: _RegKey,
-    state: Mapping[_RegKey, _RegValue],
-) -> _RegValue | None:
-    result: _RegValue | None = None
-    if kind == "addi" and isinstance(spec[1], int):
-        current = state.get(dest)
-        if current is not None:
-            result = ((current[0] + spec[1]) & sh2.MASK, *current[1:])
-    elif kind in ("add", "sub") and isinstance(spec[1], (int, str)):
-        left, right = state.get(dest), state.get(spec[1])
-        if left is not None and right is not None:
-            total = left[0] + right[0] if kind == "add" else left[0] - right[0]
-            source = left if left[1] is not None else right
-            result = (total & sh2.MASK, *source[1:])
-    elif kind in ("extu", "exts") and isinstance(spec[1], int) and isinstance(spec[2], (int, str)):
-        source = state.get(spec[2])
-        if source is not None:
-            bits = spec[1]
-            number = source[0] & ((1 << bits) - 1)
-            if kind == "exts":
-                number = int(sh2.sext(number, bits)) & sh2.MASK
-            result = (number, *source[1:])
-    elif kind in ("shl", "shr", "sar") and isinstance(spec[1], int):
-        # A shifted value is known but no longer a pool literal.
-        current = state.get(dest)
-        if current is not None:
-            result = _transfer_shift(kind, current, spec[1])
-    return result
-
-
-def _transfer_value(
-    spec: tuple[object, ...],
-    dest: _RegKey,
-    state: Mapping[_RegKey, _RegValue],
-    data: bytes,
-) -> _RegValue | None:
-    kind = str(spec[0])
-    if kind in ("const", "mova") and isinstance(spec[1], int):
-        return (spec[1], None, None)
-    if kind == "pool" and isinstance(spec[1], int) and isinstance(spec[2], int):
-        pool, size = spec[1], spec[2]
-        if pool + size <= len(data):
-            literal = (
-                _long(data, pool) if size == 4 else int(sh2.sext(_word(data, pool), 16)) & sh2.MASK
-            )
-            return (literal, pool, literal)
-        return None
-    if kind == "copy" and isinstance(spec[1], (int, str)):
-        return state.get(spec[1])
-    if kind == "gbr":
-        return state.get("gbr")
-    return _transfer_arithmetic(kind, spec, dest, state)
-
-
-def _transfer(state: Mapping[_RegKey, _RegValue], insn: sh2.Insn, data: bytes) -> _State:
-    """The register state after one instruction.
-
-    A known register holds (value, pool address, pool literal); a value that
-    no pool literal feeds carries None for both."""
-    out: _State = dict(state)
-    if insn.gbr is not None:
-        value = state.get(insn.gbr[1]) if insn.gbr[0] == "copy" else UNKNOWN
-        if value is UNKNOWN:
-            out.pop("gbr", None)
-        else:
-            out["gbr"] = value
-    for register in insn.writes:
-        out.pop(register, None)
-    if insn.dest is None or insn.value is None:
-        return out
-    computed = _transfer_value(insn.value, insn.dest, state, data)
-    if computed is not None:
-        out[insn.dest] = computed
-    return out
-
-
-def _meet(left: Mapping[_RegKey, _RegValue], right: Mapping[_RegKey, _RegValue]) -> _State:
-    return {key: value for key, value in left.items() if right.get(key) == value}
-
-
-def _clobber(state: Mapping[_RegKey, _RegValue]) -> _State:
-    return {key: value for key, value in state.items() if key not in sh2.CALLER_SAVED}
-
-
-def _flow_edges(
-    addresses: Sequence[int],
-    insns: Mapping[int, sh2.Insn],
-    body: set[int],
-) -> dict[int, list[tuple[int, bool]]]:
-    # A delay slot inherits the transfer of the instruction before it.
-    owner = {
-        address + 2: address
-        for address, insn in insns.items()
-        if insn.delayed and address + 2 in body
-    }
-    edges: dict[int, list[tuple[int, bool]]] = {}
-    for address in addresses:
-        if address in owner:
-            branch = insns[owner[address]]
-            edges[address] = [
-                (target, branch.flow == "call")
-                for target in _after(owner[address], branch, body, address)
-            ]
-        else:
-            edges[address] = [(target, False) for target in _successors(address, insns, body)]
-    return edges
-
-
-def _solve_entering(
-    func: int,
-    addresses: Sequence[int],
-    insns: Mapping[int, sh2.Insn],
-    edges: Mapping[int, list[tuple[int, bool]]],
-    data: bytes,
-) -> dict[int, _State]:
-    # The entry, and code that no edge reaches (a jump-table case, a body
-    # fragment), start with every register unknown.
-    reached = {target for targets in edges.values() for target, _ in targets}
-    entering: dict[int, _State] = {
-        address: {} for address in addresses if address == func or address not in reached
-    }
-    work = list(entering)
-    while work:
-        address = work.pop()
-        out = _transfer(entering[address], insns[address], data)
-        for target, call in edges[address]:
-            state = _clobber(out) if call else out
-            if target not in entering:
-                entering[target] = state
-            else:
-                merged = _meet(entering[target], state)
-                if merged == entering[target]:
-                    continue
-                entering[target] = merged
-            work.append(target)
-    return entering
-
-
-def function_pairs(func: int, addresses: Sequence[int], data: bytes) -> list[Pair]:
-    """Literal pairs of one function body."""
-    body = set(addresses)
-    insns = {address: sh2.decode(_word(data, address), address) for address in addresses}
-    edges = _flow_edges(addresses, insns, body)
-    entering = _solve_entering(func, addresses, insns, edges, data)
-    pairs: list[Pair] = []
-    for address in addresses:
-        state = entering.get(address)
-        if state is None:
-            continue
-        insn = insns[address]
-        if insn.value == ("gbr",):
-            # `stc gbr,Rn` takes the block that GBR addresses into a register,
-            # which passes it on, for example as the source of a block copy.
-            held = state.get("gbr")
-            if held is not None and held[1] is not None and held[2] is not None:
-                pairs.append(
-                    Pair(
-                        func,
-                        address,
-                        held[0],
-                        held[2],
-                        held[1],
-                        "gbr",
-                        "literal",
-                        4,
-                        indexed=False,
-                    )
-                )
-            continue
-        access = insn.access
-        if access is None:
-            continue
-        base = state.get(access.base)
-        if base is None or base[1] is None or base[2] is None:
-            continue
-        accessed = (base[0] + access.disp) & sh2.MASK
-        if access.indexed:
-            index = state.get(0)
-            if index is not None:
-                accessed = (accessed + index[0]) & sh2.MASK
-        name = "gbr" if access.base == "gbr" else f"r{access.base}"
-        pairs.append(
-            Pair(
-                func,
-                address,
-                accessed,
-                base[2],
-                base[1],
-                name,
-                access.mode,
-                access.size,
-                access.indexed and state.get(0) is None,
-            )
-        )
-    return pairs
+def mpc_config_key(layout_id: str, root: Path) -> str:
+    cfg = ppc.layout_config(layout_id, root)
+    return f"{cfg.boot_end:x}:{cfg.boot_r13:x}:{cfg.boot_r2:x}:{cfg.app_r13:x}:{cfg.app_r2:x}"
 
 
 _DEFAULT_FUNCTION_PAIRS = function_pairs
@@ -355,26 +142,23 @@ def _pair_digest(layout_id: str, root: Path) -> str:
 
     layout = repo.layout(layout_id, root)
     image = repo.images(root)[layout.image]
+    mcu = str(getattr(layout, "mcu", "SH7058"))
     body_file = repo.L0 / layout_id / "function_ranges.csv"
-    paths = (
-        repo.CONFIG,
-        repo.HOMOLOGY,
-        repo.CATALOG,
-        body_file,
-        image.path.relative_to(root),
-        Path("tools/kb/src/kb/derive.py"),
-        Path("tools/kb/src/kb/l0_store.py"),
-        Path("tools/kb/src/kb/_l0_store_ranges.py"),
-        Path("tools/kb/src/kb/_l0_store_refs.py"),
-        Path("tools/kb/src/kb/sh2.py"),
-        Path("tools/kb/src/kb/_sh2_disasm.py"),
-        Path("tools/kb/src/kb/ppc.py"),
-        Path("tools/kb/src/kb/repo.py"),
-    )
+    image_rel = image.path.relative_to(root)
     hashes = fingerprint.Hashes(root)
-    pairs = [(path.as_posix(), hashes.of(path.as_posix())) for path in paths]
-    pairs.append(("image", image.sha256))
-    pairs.append(("pairs_format", "v2"))
+    pairs = [
+        (body_file.as_posix(), hashes.of(body_file.as_posix())),
+        (image_rel.as_posix(), hashes.of(image_rel.as_posix())),
+        ("image", image.sha256),
+        ("mcu", mcu),
+    ]
+    if mcu == "MPC555":
+        pairs.append(("mpc555", mpc_config_key(layout_id, root)))
+        sources = PAIRS_SOURCES_PPC
+    else:
+        sources = PAIRS_SOURCES_SH2
+    pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes())) for name in sources)
+    pairs.append(("pairs_format", PAIRS_FORMAT))
     digest = fingerprint.digest(pairs)
     hashes.save()
     return digest
