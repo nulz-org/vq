@@ -1490,21 +1490,29 @@ in the main instance, and the compiler deletes and replaces only `:Kb` elements.
 Memgraph Community holds one database per server, so every working tree has
 its own server.
 
-- The main working tree uses the compose service of `tools/memgraph/` on its
-  published port.
+- The main working tree uses the `memgraph` compose service of `tools/memgraph/`
+  on its published port (`restart: "no"`); the optional `lab` Web UI is gated
+  behind Docker Compose profile `lab` (`--profile lab`).
 - A linked working tree gets a container from the same image, which `kb`
   reads from the compose file, with its data under `.kb/memgraph/` and a host
   port on the loopback interface drawn from the range in
   `tools/kb/config.toml`.
 - `.kb/instance.toml` records the container name, the port, the image, and the
-  time of last use. `kb` resolves its connection from this file, so no bolt
-  address of a linked working tree appears in tracked text. The environment
-  variable `KB_BOLT` overrides the connection for tests against a scratch
-  server.
+  time of last use for both the main and linked working trees. `kb` resolves
+  linked connections from this file, so no bolt address of a linked working
+  tree appears in tracked text. The environment variable `KB_BOLT` overrides
+  the connection for tests against a scratch server and disables automatic
+  container lifecycle actions.
+- Accessing Bolt through `kb` CLI, `reader`, or `kb mcp` starts a stopped
+  working-tree instance on demand, waits until it answers Bolt, records
+  `last_used`, and ensures a lightweight self-terminating background watchdog
+  is running.
 - `kb instance up|down|status|prune` manages the container of the current
-  working tree. `prune` stops containers idle longer than the idle limit in
-  `tools/kb/config.toml` and removes the containers of working trees that no
-  longer exist; `up` runs `prune` first.
+  working tree. `prune` and the background watchdog stop idle main and linked
+  worktree containers cleanly (`--storage-snapshot-on-exit=true`) after
+  `[instances].main_idle_minutes` and `[instances].worktree_idle_hours` in
+  `tools/kb/config.toml` when no lock is held, and remove containers of working
+  trees that no longer exist; `up` runs `prune` first.
 - The maximum number of running instances is a parameter of
   `tools/kb/config.toml`.
 - A linked working tree's graph is rebuilt from git by `kb sync`; only the

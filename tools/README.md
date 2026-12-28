@@ -104,7 +104,7 @@ the pinned Ghidra release. Its installation contract is in
 | `127.0.0.1:7687` | Main working-tree Memgraph Bolt | Empty local authentication; published by `memgraph/docker-compose.yml` |
 | `[instances].ports` in [`kb/config.toml`](kb/config.toml) | Linked working-tree Memgraph Bolt | A free loopback port from the configured range, whose upper bound is exclusive; selected port is recorded in `.kb/instance.toml` |
 | `127.0.0.1:7444` | Memgraph log stream | Loopback mapping of the main Compose instance |
-| `127.0.0.1:3100` | Memgraph Lab | Optional local browser UI |
+| `127.0.0.1:3100` | Memgraph Lab | Optional local browser UI (opt-in via `--profile lab`) |
 | `127.0.0.1:8765` | Pin tracer static server | Local browser UI started on demand |
 
 `kb instance` uses the caller's Docker daemon selection. The local macOS

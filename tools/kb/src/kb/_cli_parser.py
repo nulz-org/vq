@@ -90,8 +90,15 @@ def _add_admin_commands(
     sync.add_argument("--full", action="store_true", help="reload every element")
     sync.set_defaults(handler=cli.command_sync)
 
-    manage = commands.add_parser("instance", help="the graph instance of the working tree")
-    manage.add_argument("action", choices=("up", "down", "status", "prune"))
+    manage = commands.add_parser(
+        "instance",
+        help="the graph instance of the working tree (auto-started on demand, idle-stopped)",
+    )
+    manage.add_argument(
+        "action",
+        choices=("up", "down", "status", "prune"),
+        help="start, stop, inspect, or prune idle instances",
+    )
     manage.set_defaults(handler=cli.command_instance)
 
     access = commands.add_parser("guard", help="the saved KB guard override of one session")

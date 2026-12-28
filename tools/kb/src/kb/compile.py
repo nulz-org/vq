@@ -56,6 +56,7 @@ NOT_COMPILER = frozenset(
         "convert.py",
         "guard.py",
         "instance.py",
+        "_instance_watchdog.py",
         "levels.py",
         "_levels_eval.py",
         "lock.py",
