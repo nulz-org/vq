@@ -400,7 +400,7 @@ def build_rom_model(
         "counts": counts,
         "reviewedFunctions": reviewed_functions,
         "structuralFunctions": structural_functions,
-        "pageMetrics": _page_metrics(image),
+        "pageMetrics": _page_metrics(image, page_cache=cache.setdefault("_page_metrics", {})),
         "warnings": warnings,
         "architecture": architecture,
         "patchLayer": rom_patch_layer,

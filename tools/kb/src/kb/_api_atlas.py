@@ -14,6 +14,84 @@ if TYPE_CHECKING:
 
 CLUSTER_MIN_FUNCTIONS = 20
 
+_BOUND_RAM_CARRIERS_QUERY = """
+MATCH (m:Kb:Meaning {kind: 'ram'})-[:HAS]->(s:Kb:Symbol {kind: 'ram'})
+MATCH (s)-[:AT]->(loc:Kb:Location {space: 'ram'})
+  WHERE loc.layout = s.layout
+OPTIONAL MATCH (loc)<-[a:ACCESS]-(f:Kb:Function)
+OPTIONAL MATCH (f)<-[:AT]-(fs:Kb:Symbol)<-[:HAS]-(fm:Kb:Meaning)
+  WHERE fs.layout = loc.layout
+WITH loc.layout AS layout, loc.address AS address, s, m,
+     count(DISTINCT f) AS total_funcs,
+     count(DISTINCT CASE
+       WHEN any(mode IN coalesce(a.modes, []) WHERE mode IN $rw) THEN f
+     END) AS rw_funcs,
+     count(DISTINCT CASE WHEN a.modes = ['literal'] THEN f END) AS literal_only,
+     count(DISTINCT CASE
+       WHEN any(mode IN coalesce(a.modes, []) WHERE mode IN $rw) THEN fm.block
+     END) AS rw_blocks
+RETURN layout,
+       address,
+       s.key AS symbol_key,
+       m.key AS meaning_key,
+       coalesce(m.name, s.name, '') AS name,
+       coalesce(s.unit, m.unit, '') AS unit,
+       coalesce(s.summary, m.summary, '') AS summary,
+       coalesce(s.width, m.width) AS width,
+       total_funcs, rw_funcs, literal_only, rw_blocks
+ORDER BY layout, address, s.key
+"""
+
+
+def _as_str(value: object) -> str:
+    return value if isinstance(value, str) else ""
+
+
+def _as_int(value: object) -> int:
+    return value if isinstance(value, int) and not isinstance(value, bool) else 0
+
+
+def _as_opt_int(value: object) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def _classify_bound_ram_carriers(
+    session: reader.ReadGraph,
+) -> dict[str, dict[int, dict[str, Any]]]:
+    """Classify bound RAM symbols across every layout in one graph query."""
+    rows = session.run(_BOUND_RAM_CARRIERS_QUERY, rw=list(carriers.RW_MODES))
+    by_layout: dict[str, dict[int, dict[str, Any]]] = {}
+    for row in rows:
+        layout = _as_str(row.get("layout"))
+        if not layout:
+            continue
+        address = _as_int(row["address"])
+        role = carriers.classify_carrier(
+            name=_as_str(row.get("name")),
+            unit=_as_str(row.get("unit")),
+            summary=_as_str(row.get("summary")),
+            width=_as_opt_int(row.get("width")),
+            total_funcs=_as_int(row.get("total_funcs")),
+            rw_funcs=_as_int(row.get("rw_funcs")),
+            literal_only=_as_int(row.get("literal_only")),
+            rw_blocks=_as_int(row.get("rw_blocks")),
+        )
+        entry: dict[str, Any] = {
+            "address": address,
+            "role": role,
+            "symbol_key": row.get("symbol_key"),
+            "meaning_key": row.get("meaning_key"),
+            "name": _as_str(row.get("name")),
+            "rw_funcs": _as_int(row.get("rw_funcs")),
+            "rw_blocks": _as_int(row.get("rw_blocks")),
+            "literal_only": _as_int(row.get("literal_only")),
+        }
+        result = by_layout.setdefault(layout, {})
+        existing = result.get(address)
+        if existing is None or (not existing["meaning_key"] and entry["meaning_key"]):
+            result[address] = entry
+    return by_layout
+
 
 def _identifier(reference: str) -> str:
     return reference.split("/", maxsplit=1)[0].replace("_", "-")
@@ -177,11 +255,10 @@ def _compute_carriers_and_clusters(
             name=kb_cluster.LOUVAIN_PROCEDURE,
         )
     )
-    for item in rows["layouts"]:
-        layout_id = item["key"]
-        if not item.get("l0"):
-            continue
-        by_addr = carriers.classify_layout(session, layout_id)
+    l0_layouts = [item["key"] for item in rows["layouts"] if item.get("l0")]
+    bound_carriers = _classify_bound_ram_carriers(session) if l0_layouts else {}
+    for layout_id in l0_layouts:
+        by_addr = bound_carriers.get(layout_id, {})
         layout_carriers[layout_id] = by_addr
         if not has_louvain:
             continue

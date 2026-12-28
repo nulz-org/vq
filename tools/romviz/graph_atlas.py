@@ -87,6 +87,7 @@ class Knowledge:
             item["key"]: item for item in rows.get("entities", [])
         }
         self.symbols: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
+        self.symbols_by_layout: dict[str, list[tuple[str, dict[str, Any]]]] = defaultdict(list)
         self.symbol_keys: dict[str, tuple[str, dict[str, Any]]] = {}
         self.statuses: dict[str, list[dict[str, Any]]] = defaultdict(list)
         self.analogs: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -94,16 +95,29 @@ class Knowledge:
         self.steps: dict[str, list[dict[str, Any]]] = defaultdict(list)
         self.step_refs: dict[str, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
         self.links: list[dict[str, Any]] = rows.get("links", [])
+        self.links_by_layout: dict[str, list[dict[str, Any]]] = defaultdict(list)
         self.axis_links: dict[str, list[str]] = defaultdict(list)
         self.calls: list[dict[str, Any]] = rows.get("calls", [])
+        self.calls_by_layout: dict[str, list[dict[str, Any]]] = defaultdict(list)
         self.accesses: list[dict[str, Any]] = rows.get("accesses", [])
+        self.accesses_by_layout: dict[str, list[dict[str, Any]]] = defaultdict(list)
         self.census: dict[tuple[str, str, int], dict[str, Any]] = {}
         self._census_images: set[str] = set()
         self.census_uses: dict[tuple[str, str, int], frozenset[int]] = {}
         self._census_layout: dict[tuple[str, str, int], dict[str, Any]] = {}
         self._census_uses_layout: dict[tuple[str, str, int], frozenset[int]] = {}
+        self._meaning_binding_meta: dict[
+            str, tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]
+        ] = {}
+        self._binding_base: dict[tuple[str, str, bool], dict[str, Any]] = {}
+        self._restricted_images_by_layout: dict[str, list[list[str]]] = defaultdict(list)
+        self._image_groups: dict[tuple[str, str], tuple[str, ...]] = {}
+        self._annotations_by_group: dict[
+            tuple[str, tuple[str, ...], str], list[dict[str, Any]]
+        ] = {}
         self._index_symbols_and_statuses(rows)
         self._index_refs_and_links(rows)
+        self._index_graph_edges()
         self._index_census(rows)
         self.carriers: dict[str, dict[int, dict[str, Any]]] = rows.get("carriers", {})
         self.clusters: dict[tuple[str, str], dict[str, Any]] = rows.get("clusters", {})
@@ -119,6 +133,11 @@ class Knowledge:
             symbol = row["props"]
             self.symbols[row["meaning"]][symbol["layout"]] = symbol
             self.symbol_keys[symbol["key"]] = (row["meaning"], symbol)
+        for meaning in sorted(self.symbols):
+            for layout, symbol in self.symbols[meaning].items():
+                self.symbols_by_layout[layout].append((meaning, symbol))
+                if symbol.get("images"):
+                    self._restricted_images_by_layout[layout].append(symbol["images"])
         for row in rows.get("statuses", []):
             status = {"layout": row["layout"], **row["props"]}
             current = self.layouts.get(row["layout"], {}).get("l0", "")[:16]
@@ -146,6 +165,21 @@ class Knowledge:
             if row["kind"] == "AXIS":
                 self.axis_links[row["from"]].append(row["to"])
                 self.axis_links[row["to"]].append(row["from"])
+
+    def _index_graph_edges(self) -> None:
+        symbol_keys = self.symbol_keys
+        for row in self.links:
+            src = symbol_keys.get(row["from"])
+            dst = symbol_keys.get(row["to"])
+            if src is not None and dst is not None and src[1]["layout"] == dst[1]["layout"]:
+                self.links_by_layout[src[1]["layout"]].append(row)
+        for row in self.calls:
+            self.calls_by_layout[row["layout"]].append(row)
+        for row in self.accesses:
+            src = symbol_keys.get(row["source"])
+            dst = symbol_keys.get(row["target"])
+            if src is not None and dst is not None and src[1]["layout"] == dst[1]["layout"]:
+                self.accesses_by_layout[src[1]["layout"]].append(row)
 
     def _index_census(self, rows: Mapping[str, Any]) -> None:
         # Census geometry of each image, keyed by (image, kind, address), with
@@ -207,66 +241,91 @@ class Knowledge:
             return frozenset()
         return self._census_uses_layout.get((layout, kind, address), frozenset())
 
-    def binding(self, meaning: str, layout: str, image: str | None = None) -> dict[str, Any]:
+    def _binding_shared(
+        self, meaning: str
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+        cached = self._meaning_binding_meta.get(meaning)
+        if cached is not None:
+            return cached
         facts = self.meanings[meaning]
+        symbols = [
+            {
+                "layout": key,
+                "address": f"{item['address']:08x}",
+                "name": item.get("name"),
+                "ref": f"{item['name']}/{facts['kind']}/{key}-{item['address']:08x}",
+                "level": item.get("level", facts.get("level")),
+                "images": item.get("images", []),
+            }
+            for key, item in sorted(self.symbols[meaning].items())
+        ]
+        statuses = sorted(self.statuses[meaning], key=lambda item: item["layout"])
+        analogs = [
+            {**item, "name": self.meanings[item["to"]]["name"]}
+            for item in sorted(self.analogs[meaning], key=lambda item: item["to"])
+        ]
+        cached = (symbols, statuses, analogs)
+        self._meaning_binding_meta[meaning] = cached
+        return cached
+
+    def binding(self, meaning: str, layout: str, image: str | None = None) -> dict[str, Any]:
         candidate = self.symbols[meaning].get(layout)
         images = candidate.get("images", []) if candidate is not None else []
         excluded = bool(images) and image is not None and image not in images
-        symbol = None if excluded else candidate
-        return {
-            "meaning": meaning,
-            "name": facts["name"],
-            "home": facts.get("home"),
-            "former": sorted(
-                set(facts.get("former", []))
-                | set(symbol.get("former", []) if symbol is not None else [])
-            ),
-            "layout": layout,
-            "symbol": symbol["key"] if symbol is not None else None,
-            "image": image,
-            "images": images,
-            "availability": (
-                "image-excluded" if excluded else "bound" if symbol is not None else "missing"
-            ),
-            "reference": (f"{symbol['name']}/{facts['kind']}/{layout}-{symbol['address']:08x}")
-            if symbol is not None
-            else None,
-            "symbols": [
-                {
-                    "layout": key,
-                    "address": f"{item['address']:08x}",
-                    "name": item.get("name"),
-                    "ref": f"{item['name']}/{facts['kind']}/{key}-{item['address']:08x}",
-                    "level": item.get("level", facts.get("level")),
-                    "images": item.get("images", []),
-                }
-                for key, item in sorted(self.symbols[meaning].items())
-            ],
-            "statuses": sorted(self.statuses[meaning], key=lambda item: item["layout"]),
-            "analogs": [
-                {**item, "name": self.meanings[item["to"]]["name"]}
-                for item in sorted(self.analogs[meaning], key=lambda item: item["to"])
-            ],
-        }
+        base_key = (meaning, layout, excluded)
+        base = self._binding_base.get(base_key)
+        if base is None:
+            facts = self.meanings[meaning]
+            symbol = None if excluded else candidate
+            symbols, statuses, analogs = self._binding_shared(meaning)
+            base = {
+                "meaning": meaning,
+                "name": facts["name"],
+                "home": facts.get("home"),
+                "former": sorted(
+                    set(facts.get("former", []))
+                    | set(symbol.get("former", []) if symbol is not None else [])
+                ),
+                "layout": layout,
+                "symbol": symbol["key"] if symbol is not None else None,
+                "image": None,
+                "images": images,
+                "availability": (
+                    "image-excluded" if excluded else "bound" if symbol is not None else "missing"
+                ),
+                "reference": (f"{symbol['name']}/{facts['kind']}/{layout}-{symbol['address']:08x}")
+                if symbol is not None
+                else None,
+                "symbols": symbols,
+                "statuses": statuses,
+                "analogs": analogs,
+            }
+            self._binding_base[base_key] = base
+        return {**base, "image": image}
 
     def address_annotations(self, layout: str, image: str) -> list[dict[str, Any]]:
         """Function, table and axis symbols applicable to one image, in address order."""
+        group = self.image_group(layout, image)
+        cache_key = (layout, group, "" if group else image)
+        cached = self._annotations_by_group.get(cache_key)
+        if cached is not None:
+            return cached
         found: list[dict[str, Any]] = []
-        for meaning, symbols in self.symbols.items():
-            symbol = symbols.get(layout)
-            if symbol is None or symbol["kind"] not in ANNOTATION_KINDS:
+        for meaning, symbol in self.symbols_by_layout.get(layout, ()):
+            if symbol["kind"] not in ANNOTATION_KINDS:
                 continue
-            binding = self.binding(meaning, layout, image)
-            if binding["availability"] != "bound":
+            images = symbol.get("images", [])
+            if images and image not in images:
                 continue
             facts = self.meanings[meaning]
+            reference = f"{symbol['name']}/{facts['kind']}/{layout}-{symbol['address']:08x}"
             found.append(
                 {
                     "kind": symbol["kind"],
                     "address": symbol["address"],
                     "meaning": meaning,
                     "name": facts["name"],
-                    "reference": binding["reference"],
+                    "reference": reference,
                     "props": {**facts, **symbol},
                     "own": frozenset(symbol),
                     "summaryLayout": layout if "summary" in symbol else facts.get("home"),
@@ -281,13 +340,16 @@ class Knowledge:
                     ),
                 }
             )
-        return sorted(found, key=lambda item: (item["address"], item["kind"], item["meaning"]))
+        ordered = sorted(found, key=lambda item: (item["address"], item["kind"], item["meaning"]))
+        self._annotations_by_group[cache_key] = ordered
+        return ordered
 
     def _applies(self, key: str, layout: str, image: str) -> bool:
-        meaning, symbol = self.symbol_keys[key]
-        return bool(
-            symbol["layout"] == layout and self.binding(meaning, layout, image)["symbol"] == key
-        )
+        _meaning, symbol = self.symbol_keys[key]
+        if symbol["layout"] != layout:
+            return False
+        images = symbol.get("images", [])
+        return not images or image in images
 
     def coverage(self, layouts: Iterable[str]) -> dict[str, Any]:
         """The meanings of each block and the state of each on every layout.
@@ -340,23 +402,27 @@ class Knowledge:
 
     def image_group(self, layout: str, image: str) -> tuple[str, ...]:
         """The images of a layout that every image-restricted symbol treats as it treats one."""
-        restricted = [
-            symbol["images"]
-            for symbols in self.symbols.values()
-            if (symbol := symbols.get(layout)) is not None and symbol.get("images")
-        ]
+        cache_key = (layout, image)
+        cached = self._image_groups.get(cache_key)
+        if cached is not None:
+            return cached
+        restricted = self._restricted_images_by_layout.get(layout, ())
 
         def applicability(key: str) -> tuple[bool, ...]:
             return tuple(key in images for images in restricted)
 
         own = applicability(image)
-        return tuple(
+        group = tuple(
             sorted(
                 key
                 for key, home in self.images.items()
                 if home == layout and applicability(key) == own
             )
         )
+        for member in group:
+            self._image_groups[(layout, member)] = group
+        self._image_groups[cache_key] = group
+        return group
 
     def model(self, layout: str, image: str | None = None) -> LayoutArchitecture:
         """The view of an image, shared by the images that keep the same symbols."""

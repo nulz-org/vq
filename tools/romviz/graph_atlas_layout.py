@@ -222,10 +222,8 @@ class LayoutArchitecture(schema.ArchitectureBase):
             chain.impact = self._chain_impact(chain)
 
     def _build_nodes(self, knowledge: Knowledge, layout: str) -> None:
-        for meaning, symbols in sorted(knowledge.symbols.items()):
-            if layout not in symbols:
-                continue
-            symbol, facts = symbols[layout], knowledge.meanings[meaning]
+        for meaning, symbol in knowledge.symbols_by_layout.get(layout, ()):
+            facts = knowledge.meanings[meaning]
             binding = self.binding(meaning)
             if binding["symbol"] is None:
                 continue
@@ -276,9 +274,7 @@ class LayoutArchitecture(schema.ArchitectureBase):
         )
 
     def _add_call_edges(self) -> None:
-        for row in self.knowledge.calls:
-            if row["layout"] != self.rom:
-                continue
+        for row in self.knowledge.calls_by_layout.get(self.rom, ()):
             first = self.by_symbol.get(f"{self.rom}-{row['source']:08x}/fn")
             second = self.by_symbol.get(f"{self.rom}-{row['target']:08x}/fn")
             if first is not None and second is not None:
@@ -287,7 +283,7 @@ class LayoutArchitecture(schema.ArchitectureBase):
     def _add_access_edges(self) -> None:
         store_modes = set(kb_api.STORE_MODES)
         load_modes = set(kb_api.LOAD_MODES)
-        for row in self.knowledge.accesses:
+        for row in self.knowledge.accesses_by_layout.get(self.rom, ()):
             first, second = self.by_symbol.get(row["source"]), self.by_symbol.get(row["target"])
             if first is None or second is None:
                 continue
@@ -313,7 +309,7 @@ class LayoutArchitecture(schema.ArchitectureBase):
                 )
 
     def _add_link_edges(self) -> None:
-        for row in self.knowledge.links:
+        for row in self.knowledge.links_by_layout.get(self.rom, ()):
             if row["from"] not in self.by_symbol or row["to"] not in self.by_symbol:
                 continue
             first, second = self.by_symbol[row["from"]], self.by_symbol[row["to"]]

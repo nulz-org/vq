@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import struct
-import tomllib
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -15,6 +14,7 @@ from romcore import rom_checksums, rom_defs_pack
 
 from tools.romviz.model_manifests import (
     ModelError,
+    _cached_toml,
     _display_path,
     _hex,
     _humanize,
@@ -549,7 +549,7 @@ def _dtc_objects_from_policy(
     rom_size: int,
     image: bytes | bytearray,
 ) -> list[dict[str, Any]]:
-    doc = tomllib.loads(path.read_text(encoding="utf-8"))
+    doc = _cached_toml(path)
     layout = str((manifest.get("architecture") or {}).get("layout") or "").strip()
     lp = (doc.get("layout") or {}).get(layout)
     if not isinstance(lp, dict):

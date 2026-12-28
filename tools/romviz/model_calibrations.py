@@ -222,17 +222,40 @@ def _cached_function_objects(
     annotations, layout = kb_context
     review_path, reviewed = _load_reviewed_functions(manifest, warnings, annotations, cache)
     graph_path, structural, names = _load_structural_functions(manifest, rom_size, warnings, cache)
+    template_key: tuple[object, ...] | None = None
+    if cache is not None:
+        if review_path is not None:
+            review_key: tuple[object, ...] = ("ledger", str(review_path))
+        elif annotations is not None:
+            knowledge = cache.get("_knowledge")
+            group = (
+                knowledge.image_group(layout, manifest["rom"])
+                if isinstance(knowledge, graph_atlas.Knowledge)
+                else ()
+            )
+            review_key = ("kb", layout, group or (manifest["rom"],))
+        else:
+            review_key = ("none", layout)
+        template_key = (review_key, rom_size, str(graph_path) if graph_path is not None else "")
+        fn_cache = cache.setdefault("_function_objects", {})
+        cached = fn_cache.get(template_key)
+        if cached is not None:
+            return [dict(item) for item in cached]
     ctx = _FunctionContext(
         review_path=review_path,
         graph_path=graph_path,
         names=names,
         layout=layout,
     )
-    return [
+    built = [
         _build_function_object(start, rom_size, ctx, reviewed.get(start), structural.get(start))
         for start in sorted(set(structural) | set(reviewed))
         if start < rom_size
     ]
+    if cache is not None and template_key is not None:
+        cache["_function_objects"][template_key] = built
+        return [dict(item) for item in built]
+    return built
 
 
 def _function_objects(
