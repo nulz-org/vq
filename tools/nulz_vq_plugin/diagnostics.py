@@ -137,6 +137,7 @@ def _build_vq_diagnostic_targets() -> tuple[DiagnosticTargetSpec, ...]:
             protocol_options={"tx_id": 0x7E0, "rx_id": 0x7E8},
             supports_clear=True,
             supports_freeze_frame=False,
+            supports_live_polling=True,
             description="Engine Control Module (Nissan NCS)",
             order=20,
         ),

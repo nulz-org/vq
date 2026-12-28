@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import contextlib
-import struct
 import threading
 import time
 from typing import TYPE_CHECKING
@@ -12,14 +11,11 @@ from nulz_studio_sdk import (
     UDS_DDDI_DEFAULT_ID,
     UDS_DEFAULT_RX_ID,
     UDS_DEFAULT_TX_ID,
-    UDS_STANDARD_INFO_DIDS,
     DtcEntry,
-    EcuInfo,
     IsoTpTimeoutError,
     NegativeResponseError,
     ProtocolCapabilities,
     ProtocolError,
-    ProtocolSample,
     TransportConnection,
     UdsDidSpec,
     UdsProtocol,
@@ -61,6 +57,11 @@ from .protocols_ncs_codec import (
     validate_mem_span,
     validate_ram_window,
 )
+from .protocols_ncs_poll import (
+    NISSAN_NCS_DEFAULT_POLL_KEYS,
+    NISSAN_NCS_RESET_MODES,
+    _NissanNcsPollingMixin,
+)
 from .protocols_ncs_services import (
     NISSAN_IO_CONCURRENT_GROUP1_LIDS,
     NISSAN_IO_CONTROL_RETURN_TO_ECU,
@@ -87,7 +88,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
 
-class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
+class NissanNcsSession(_NissanNcsPollingMixin, UdsSession, _NissanNcsServicesMixin):
     """Nissan NCS / KWP2000 diagnostic & fast-poll session built on ``UdsSession``."""
 
     protocol_id = NISSAN_NCS_PROTOCOL_ID
@@ -104,7 +105,7 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
         dddi_id: int = UDS_DDDI_DEFAULT_ID,
         fast_poll_mode: str = "auto",
         tester_present_interval_s: float = 2.0,
-        ram_window: tuple[int, int] = NISSAN_SH7058_RAM_WINDOW,
+        ram_window: tuple[int, int] | None = None,
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
@@ -131,12 +132,19 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
         self._tx_attempted_actions: dict[str, tuple[str, int]] = {}
         self._keepalives: list[NissanKeepaliveLoop] = []
         self._keepalives_lock = threading.Lock()
-        self._ram_window: tuple[int, int] = validate_ram_window(ram_window)
+        self._unsupported_dids: set[int] = set()
+        self._discovered_dids: frozenset[int] | None = None
+        self._dddi_failed_sigs: set[tuple[tuple[str, int | None, int | None, int], ...]] = set()
+        self._ram_window_explicit: bool = ram_window is not None
+        self._ram_window: tuple[int, int] = validate_ram_window(
+            NISSAN_SH7058_RAM_WINDOW if ram_window is None else ram_window
+        )
         # Re-index parameters under "ncs:" prefix.
-        self._specs_by_key = {}
-        for spec in eff_dids:
-            param = spec.to_parameter(prefix="ncs")
-            self._specs_by_key[param.key] = (spec, param)
+        with self._state_lock:
+            self._specs_by_key = {}
+            for spec in eff_dids:
+                param = spec.to_parameter(prefix="ncs")
+                self._specs_by_key[param.key] = (spec, param)
 
     @property
     def ram_window(self) -> tuple[int, int]:
@@ -153,6 +161,8 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
         super()._invalidate_session_cache()
         self._active_session = NISSAN_NCS_SESSION_DEFAULT
         self._nissan_active_lid = None
+        self._unsupported_dids = set()
+        self._dddi_failed_sigs = set()
         self._clear_active_procedure_tracking()
 
     def close(self) -> None:
@@ -168,6 +178,8 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
                 self.release_active_procedures(return_default_session=True, timeout_s=0.25)
             super().close()
             self._invalidate_session_cache()
+            with self._state_lock:
+                self._discovered_dids = None
 
     def start_diagnostic_session(
         self,
@@ -464,12 +476,6 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
         _ = dddi
         self.nissan_clear_dynamic_lid(timeout_s=timeout_s)
 
-    def poll_once(self, *, timeout_s: float = 1.0) -> ProtocolSample:
-        with self._lock:
-            if not self._is_listen_only():
-                self._enter_after_sales_session_best_effort(timeout_s=timeout_s)
-        return super().poll_once(timeout_s=timeout_s)
-
     def _configure_dddi(
         self,
         specs: Sequence[tuple[str, UdsDidSpec]],
@@ -500,6 +506,13 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
             return True
         return False
 
+    def _clear_active_dddi_best_effort(self, *, timeout_s: float) -> None:
+        if self._nissan_active_lid is not None:
+            with contextlib.suppress(Exception):
+                self.nissan_clear_dynamic_lid(timeout_s=min(timeout_s, 0.5))
+        self._nissan_active_lid = None
+        self._dddi_configured_sig = ()
+
     def _poll_via_dddi(
         self,
         specs: Sequence[tuple[str, UdsDidSpec]],
@@ -516,12 +529,17 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
             raw = self.nissan_read_dynamic_lid(timeout_s=timeout_s)
         except NegativeResponseError:
             if not was_cached:
+                self._clear_active_dddi_best_effort(timeout_s=timeout_s)
                 raise
             self._dddi_configured_sig = ()
             self._nissan_active_lid = None
             if not self._configure_dddi(specs, spec_sig, timeout_s=timeout_s):
                 return None
-            raw = self.nissan_read_dynamic_lid(timeout_s=timeout_s)
+            try:
+                raw = self.nissan_read_dynamic_lid(timeout_s=timeout_s)
+            except NegativeResponseError:
+                self._clear_active_dddi_best_effort(timeout_s=timeout_s)
+                raise
         if len(raw) < total_bytes:
             raise ProtocolError(
                 f"CAN dynamic LID 0x{(self._nissan_active_lid or NISSAN_DYNAMIC_LID):02X} "
@@ -638,75 +656,6 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
             else:
                 return True
 
-    def _read_standard_info_dids(
-        self, part_number: str, timeout_s: float
-    ) -> tuple[str, str, str, dict[str, str]]:
-        vin, cal_id = "", ""
-        extra: dict[str, str] = {}
-        for name, did in UDS_STANDARD_INFO_DIDS.items():
-            try:
-                body = self.read_data_by_identifier([did], timeout_s=timeout_s)
-            except (NegativeResponseError, ProtocolError):
-                continue
-            if len(body) < 2 or struct.unpack(">H", body[:2])[0] != did:
-                continue
-            if not (val := clean_ascii(body[2:])):
-                continue
-            if name == "vin":
-                vin = val[:17]
-            elif name == "cal_id":
-                cal_id = val
-            elif name == "part_number" and not part_number:
-                part_number = val
-            else:
-                extra[name] = val
-        return vin, cal_id, part_number, extra
-
-    def _read_local_id_opt(
-        self, lid: int, timeout_s: float, *, retry_session: bool = True
-    ) -> tuple[bytes, NegativeResponseError | None]:
-        try:
-            return self.read_data_by_local_identifier(lid, timeout_s=timeout_s), None
-        except NegativeResponseError as exc:
-            if exc.nrc != 0x80:
-                return b"", None
-            can_retry = retry_session and not self._is_listen_only()
-            if not (can_retry and self._active_session == NISSAN_NCS_SESSION_EXTENDED):
-                return b"", exc
-            self._invalidate_session_cache()
-            try:
-                self.start_diagnostic_session(NISSAN_NCS_SESSION_EXTENDED, timeout_s=timeout_s)
-            except NegativeResponseError as sess_exc:
-                return b"", sess_exc
-            return self._read_local_id_opt(lid, timeout_s, retry_session=False)
-        except ProtocolError as exc:
-            if not isinstance(exc.__cause__, IsoTpTimeoutError):
-                raise
-            return b"", None
-
-    def read_ecu_info(self, *, timeout_s: float = 1.0) -> EcuInfo:
-        with self._lock:
-            if not self._is_listen_only():
-                self._enter_after_sales_session_best_effort(timeout_s=timeout_s)
-            raw_id, err_id = self._read_local_id_opt(0x10, timeout_s)
-            ecu_id = (clean_ascii(raw_id) or raw_id.hex().upper()) if raw_id else ""
-            raw_vin, err_vin = self._read_local_id_opt(
-                NISSAN_WORK_SUPPORT_VIN_LID, timeout_s, retry_session=err_id is None
-            )
-            vin, cal_id, part_number, extra = self._read_standard_info_dids(ecu_id, timeout_s)
-            vin = (clean_ascii(raw_vin[:17]) if raw_vin else "") or vin
-            session_err = err_id or err_vin
-            if session_err is not None and not (vin or cal_id or ecu_id or part_number or extra):
-                raise session_err
-            return EcuInfo(
-                protocol_id=self.protocol_id,
-                vin=vin,
-                cal_id=cal_id,
-                ecu_id=ecu_id,
-                part_number=part_number,
-                extra=extra,
-            )
-
 
 class NissanNcsProtocol(UdsProtocol):
     """ProtocolProvider for Nissan NCS / KWP2000 over ISO-TP CAN."""
@@ -725,6 +674,9 @@ class NissanNcsProtocol(UdsProtocol):
         supported_transports=("can", "iso15765"),
     )
 
+    def supported_reset_modes(self) -> tuple[tuple[str, str], ...]:
+        return NISSAN_NCS_RESET_MODES
+
     def create_session(
         self,
         connection: TransportConnection,
@@ -739,7 +691,7 @@ class NissanNcsProtocol(UdsProtocol):
             else ()
         )
         raw_rw = options.get("ram_window")
-        ram_win = NISSAN_SH7058_RAM_WINDOW if raw_rw is None else validate_ram_window(raw_rw)
+        ram_win = None if raw_rw is None else validate_ram_window(raw_rw)
         return NissanNcsSession(
             connection,
             tx_id=opt_int(options, "tx_id", UDS_DEFAULT_TX_ID),
@@ -770,7 +722,9 @@ __all__ = [
     "NISSAN_IO_CONTROL_RETURN_TO_ECU",
     "NISSAN_IO_CONTROL_SHORT_TERM",
     "NISSAN_IO_CONTROL_STATUS",
+    "NISSAN_NCS_DEFAULT_POLL_KEYS",
     "NISSAN_NCS_PROTOCOL_ID",
+    "NISSAN_NCS_RESET_MODES",
     "NISSAN_NCS_SESSION_DEFAULT",
     "NISSAN_NCS_SESSION_ENGINEERING",
     "NISSAN_NCS_SESSION_EXTENDED",

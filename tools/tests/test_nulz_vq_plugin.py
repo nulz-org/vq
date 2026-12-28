@@ -38,6 +38,7 @@ class _RecordingContext:
     event_rules: list[Any] = field(default_factory=list)
     axis_bindings: list[Any] = field(default_factory=list)
     diagnostics: list[Any] = field(default_factory=list)
+    service_actions: list[Any] = field(default_factory=list)
     mcp_extensions: list[Any] = field(default_factory=list)
     protocol_info_contributors: dict[str, Any] = field(default_factory=dict)
     settings_sections: list[Any] = field(default_factory=list)
@@ -90,6 +91,9 @@ class _RecordingContext:
 
     def register_diagnostics(self, provider: Any) -> None:
         self.diagnostics.append(provider)
+
+    def register_service_action(self, provider: Any) -> None:
+        self.service_actions.append(provider)
 
     def register_mcp_extension(self, provider: Any) -> None:
         self.mcp_extensions.append(provider)
@@ -149,7 +153,7 @@ def test_plugin_omits_settings_tab_ignores_legacy_settings_and_keeps_protocol_in
     assert "rom_defs=yes" in rows_map["Bundled Assets"]
     assert "0x6F0..0x6FF" in note
 
-    # Every core capability registered by register_core() is declared in plugin.toml and plugin.py.
+    # Every core capability registered by register_core() plus declared UI slots is listed.
     registered_core_caps = {
         cap
         for cap, items in (
@@ -165,13 +169,16 @@ def test_plugin_omits_settings_tab_ignores_legacy_settings_and_keeps_protocol_in
             ("event_rule", ctx.event_rules),
             ("axis_binding", ctx.axis_bindings),
             ("diagnostics", ctx.diagnostics),
+            ("service_action", ctx.service_actions),
             ("mcp_extension", ctx.mcp_extensions),
         )
         if items
     }
-    assert set(plugin_mod.VQ_PLUGIN_CAPABILITIES) == registered_core_caps
+    declared_ui_caps = {"toolbar", "status_pill", "menu", "protocol_info_contributor"}
+    expected_caps = registered_core_caps | declared_ui_caps
+    assert set(plugin_mod.VQ_PLUGIN_CAPABILITIES) == expected_caps
     plugin_toml = tomllib.loads((PLUGIN_DIR / "plugin.toml").read_text(encoding="utf-8"))["plugin"]
-    assert set(plugin_toml["capabilities"]) == registered_core_caps
+    assert set(plugin_toml["capabilities"]) == expected_caps
     assert not hasattr(plugin, "rom_definition_metadata")
 
     # plugin.py stays toolkit-free and omits PySide6 and SettingsSectionSpec imports.
