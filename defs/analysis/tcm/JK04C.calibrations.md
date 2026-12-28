@@ -10,7 +10,7 @@ AWD, 5AT `RE5R05A`).
 
 Every byte of the 112,680-byte calibration footprint across `COBB0202` and
 `DAC14933` is accounted for with zero overlaps and zero gaps. Curated
-machine-readable metadata for 386 primary `tcm_*` calibration entities lives in
+machine-readable metadata for primary `tcm_*` calibration entities lives in
 the native `kb/` store (`kb/tbl/`, `kb/axis/`, `kb/const/`).
 
 ## Full-ROM Partition and 100% Calibration Byte Accounting
@@ -18,7 +18,7 @@ the native `kb/` store (`kb/tbl/`, `kb/axis/`, `kb/const/`).
 | Region | Address Span | Bytes | Checksum Block | Contents |
 | --- | --- | ---: | --- | --- |
 | Bootloader | `0x000000..0x00FFFF` | 65,536 | `BB020209` (`0xD8FA`) | Resident KWP2000/BSL bootloader + flash driver |
-| Control Block | `0x010000..0x0107DB` | 2,012 | `CBBB0202` (`0xC106`) | Compressed vectors, `COBB`/`DAC` validator, CRC table |
+| Control Block | `0x010000..0x0107DB` | 2,012 | `CBBB0202` (`0xC106`) | `CBBB` commit sentinels (`0x010000..0x01007F`), exception trampolines, `COBB`/`DAC` validator, CRC table |
 | App Code Part 1 | `0x0107DC..0x04EE97` | 255,676 | `COBB0202` (`0x85E6`) | ERCOSEK V3.0.11, HAL, CAN, KWP, DTC, shift/hydraulics |
 | **1. Pre-Hub Const** | `0x04EE98..0x054E1F` | **24,456** | `COBB0202` | Dispatchers, DTC/NVM/DID tables, clamps, 38 P->I curves, IIR alpha, solenoid trims |
 | **2. Variant Table & Master Hub** | `0x054E20..0x0573CF` | **9,648** | `COBB0202` | 3 x 92 B variant table (`0x054E20`), `M = 0x054F34` scalars, 6 x 1,008 B shift matrices, `M+0x1CE0` clutch geometry |

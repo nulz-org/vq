@@ -4,9 +4,10 @@ block = "tcm_can_bus/block"
 peripheral = "MPC555 TouCAN A/B receive mailboxes"
 summary = """
 Receives 22 enabled CAN mailboxes (CAL:0x060310 = 0x003FFFFF) carrying ECM \
-engine RPM/torque/TPS (0x160, 0x180, 0x182, 0x1F9), ABS wheel speeds (0x284, \
-0x285), brake/cruise switches (0x35D), and Bosch EOL override frames \
-(0x25A..0x25C)."""
+engine RPM/torque/APP/status (0x160, 0x180, 0x182, 0x1F9, 0x551), VDC/ABS \
+TCS/ABS/lateral-G (0x245, 0x354, 0x2A0), Combination Meter speed and \
+manual/mode switches (0x280, 0x2DE), ATTESA 4WD (0x1A5), BCM brake switch \
+(0x35D), and Bosch EOL override frames (0x25A..0x25C)."""
 registers = ["mpc555_toucan_a_tcnmcr/reg", "mpc555_toucan_b_tcnmcr/reg"]
 functions = [
     "tcm_can_nissan_rx_pipeline/fn",
