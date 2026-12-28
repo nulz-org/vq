@@ -11,7 +11,7 @@ from __future__ import annotations
 import importlib
 import tomllib
 from dataclasses import dataclass
-from functools import cache
+from functools import cache, lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
@@ -383,6 +383,14 @@ def resolve_assembly_source(
     return root / "patches" / filename
 
 
+@lru_cache(maxsize=64)
+def _manifest_source_rom(path_str: str, _mtime_ns: int, _size: int) -> str | None:
+    with Path(path_str).open("rb") as handle:
+        raw = tomllib.load(handle)
+    source_rom = raw.get("rom")
+    return source_rom if isinstance(source_rom, str) and source_rom else None
+
+
 def romviz_specs_for_rom(
     rom: str,
     *,
@@ -401,10 +409,11 @@ def romviz_specs_for_rom(
         for manifest_path in desc.iter_manifest_paths(root=root):
             if not manifest_path.is_file():
                 continue
-            with manifest_path.open("rb") as handle:
-                raw = tomllib.load(handle)
-            source_rom = raw.get("rom")
-            if not isinstance(source_rom, str) or not source_rom:
+            stat = manifest_path.stat()
+            source_rom = _manifest_source_rom(
+                str(manifest_path.resolve()), stat.st_mtime_ns, stat.st_size
+            )
+            if source_rom is None:
                 continue
             source_key = source_rom.upper()
             matches_rom = source_key == rom_key or (

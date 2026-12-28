@@ -9,7 +9,9 @@ import math
 import re
 import sys
 import tomllib
+from collections import Counter
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -554,14 +556,81 @@ def expand_manifest_values(values: Iterable[str | Path] | None) -> list[str | Pa
     return items
 
 
+_ALL_FF_256 = b"\xff" * 256
+_ALL_00_256 = b"\x00" * 256
+_ENTROPY_TERM_256: tuple[float, ...] = tuple(
+    0.0 if count == 0 else -(count / 256.0) * math.log2(count / 256.0) for count in range(257)
+)
+_ERASED_256: tuple[float, ...] = tuple(round(count / 256.0, 4) for count in range(257))
+
+
+@lru_cache(maxsize=16)
+def _read_csv_cached(path_str: str, _mtime_ns: int, _size: int) -> tuple[dict[str, Any], ...]:
+    return tuple(_read_csv(path_str))
+
+
+@lru_cache(maxsize=16)
+def _load_toml_cached(path_str: str, _mtime_ns: int, _size: int) -> dict[str, Any]:
+    with Path(path_str).open("rb") as source:
+        return tomllib.load(source)
+
+
+def _cached_toml(path: str | Path) -> dict[str, Any]:
+    resolved = Path(path).resolve()
+    stat = resolved.stat()
+    return _load_toml_cached(str(resolved), stat.st_mtime_ns, stat.st_size)
+
+
+@lru_cache(maxsize=4)
+def _homology_by_rom_cached(path_str: str, _mtime_ns: int, _size: int) -> dict[str, dict[str, Any]]:
+    _, families, relationships = rom_homology.load_homology(Path(path_str))
+    if not isinstance(relationships, list):
+        raise ModelError("homology relationships must be a list")
+    sides = ("left_family", "right_family")
+    related_by_family: dict[str, list[dict[str, Any]]] = {}
+    for key in families:
+        related: list[dict[str, Any]] = []
+        for relationship in relationships:
+            if not isinstance(relationship, dict):
+                continue
+            left, right = (relationship.get(side) for side in sides)
+            if key not in (left, right):
+                continue
+            related.append(
+                {
+                    "family": right if left == key else left,
+                    **{name: value for name, value in relationship.items() if name not in sides},
+                }
+            )
+        related_by_family[key] = related
+    by_rom: dict[str, dict[str, Any]] = {}
+    for key, family in families.items():
+        members = family.get("members")
+        if not isinstance(members, (list, tuple)):
+            continue
+        payload = {"key": key, "fields": dict(family), "relationships": related_by_family[key]}
+        for rom in members:
+            rom_key = str(rom)
+            if rom_key in by_rom:
+                raise ModelError(
+                    f"{rom_key} is a member of several homology families: "
+                    f"[{by_rom[rom_key]['key']!r}, {key!r}]"
+                )
+            by_rom[rom_key] = payload
+    return by_rom
+
+
 def _registry_image(manifest: Mapping[str, Any]) -> tuple[Path, bytes, str, dict[str, Any]]:
     registry = _repo_path(manifest["image_registry"])
-    matches = [row for row in _read_csv(registry) if row.get("rom", "").strip() == manifest["rom"]]
+    resolved = registry.resolve()
+    stat = resolved.stat()
+    rows = _read_csv_cached(str(resolved), stat.st_mtime_ns, stat.st_size)
+    matches = [row for row in rows if row.get("rom", "").strip() == manifest["rom"]]
     if len(matches) != 1:
         raise ModelError(
             f"{registry}: expected one image for {manifest['rom']}, found {len(matches)}"
         )
-    row = matches[0]
+    row = dict(matches[0])
     image_path = registry.parent / row["path"]
     data = image_path.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
@@ -570,22 +639,68 @@ def _registry_image(manifest: Mapping[str, Any]) -> tuple[Path, bytes, str, dict
     return image_path, data, digest, row
 
 
-def _page_metrics(data: bytes, page_size: int = 256) -> dict[str, Any]:
+def _page_metrics(
+    data: bytes,
+    page_size: int = 256,
+    *,
+    page_cache: dict[bytes, dict[str, float]] | None = None,
+) -> dict[str, Any]:
     pages: list[dict[str, float]] = []
+    if page_size == 256:
+        lut = _ENTROPY_TERM_256
+        erased_lut = _ERASED_256
+        cache = (
+            page_cache
+            if page_cache is not None
+            else {
+                _ALL_FF_256: {"entropy": 0.0, "erased": 1.0},
+                _ALL_00_256: {"entropy": 0.0, "erased": 0.0},
+            }
+        )
+        if not cache:
+            cache[_ALL_FF_256] = {"entropy": 0.0, "erased": 1.0}
+            cache[_ALL_00_256] = {"entropy": 0.0, "erased": 0.0}
+        total = len(data)
+        for start in range(0, total, 256):
+            page = data[start : start + 256]
+            if len(page) == 256:
+                entry = cache.get(page)
+                if entry is None:
+                    counts = Counter(page)
+                    entropy = sum(lut[count] for count in counts.values())
+                    entry = {
+                        "entropy": round(entropy / 8, 4),
+                        "erased": erased_lut[counts.get(0xFF, 0)],
+                    }
+                    cache[page] = entry
+                pages.append(entry)
+                continue
+            counts = Counter(page)
+            page_len = len(page)
+            entropy = 0.0
+            for byte_val in sorted(counts):
+                probability = counts[byte_val] / page_len
+                entropy -= probability * math.log2(probability)
+            pages.append(
+                {
+                    "entropy": round(entropy / 8, 4),
+                    "erased": round(counts.get(0xFF, 0) / page_len, 4),
+                }
+            )
+        return {"pageSize": page_size, "pages": pages}
+
     for start in range(0, len(data), page_size):
         page = data[start : start + page_size]
-        counts = [0] * 256
-        for value in page:
-            counts[value] += 1
+        counts = Counter(page)
+        page_len = len(page)
         entropy = 0.0
-        for count in counts:
-            if count:
-                probability = count / len(page)
-                entropy -= probability * math.log2(probability)
+        for byte_val in sorted(counts):
+            probability = counts[byte_val] / page_len
+            entropy -= probability * math.log2(probability)
         pages.append(
             {
                 "entropy": round(entropy / 8, 4),
-                "erased": round(counts[0xFF] / len(page), 4),
+                "erased": round(counts.get(0xFF, 0) / page_len, 4),
             }
         )
     return {"pageSize": page_size, "pages": pages}
@@ -616,8 +731,7 @@ def _identity(manifest: Mapping[str, Any]) -> dict[str, Any]:
     if "identity_registry" not in manifest:
         return dict(manifest.get("metadata", {}))
     path = _repo_path(manifest["identity_registry"])
-    with path.open("rb") as source:
-        document = tomllib.load(source)
+    document = _cached_toml(path)
     try:
         identity = document["rom"][manifest["rom"]]
     except (KeyError, TypeError) as error:
@@ -629,31 +743,6 @@ def _identity(manifest: Mapping[str, Any]) -> dict[str, Any]:
 
 def _family(rom: str) -> dict[str, Any] | None:
     """Return the homology family of a ROM with the relationships that name it."""
-    _, families, relationships = rom_homology.load_homology()
-    keys = [
-        key
-        for key, family in families.items()
-        if isinstance(members := family.get("members"), (list, tuple)) and rom in members
-    ]
-    if len(keys) > 1:
-        raise ModelError(f"{rom} is a member of several homology families: {keys}")
-    if not keys:
-        return None
-    key = keys[0]
-    sides = ("left_family", "right_family")
-    related: list[dict[str, Any]] = []
-    if not isinstance(relationships, list):
-        raise ModelError("homology relationships must be a list")
-    for relationship in relationships:
-        if not isinstance(relationship, dict):
-            continue
-        left, right = (relationship.get(side) for side in sides)
-        if key not in (left, right):
-            continue
-        related.append(
-            {
-                "family": right if left == key else left,
-                **{name: value for name, value in relationship.items() if name not in sides},
-            }
-        )
-    return {"key": key, "fields": dict(families[key]), "relationships": related}
+    path = rom_homology.HOMOLOGY_REGISTRY.resolve()
+    stat = path.stat()
+    return _homology_by_rom_cached(str(path), stat.st_mtime_ns, stat.st_size).get(rom)
