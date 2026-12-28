@@ -8,12 +8,17 @@ import re
 import shutil
 import subprocess
 import sys
+import tomllib
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
+
+ROOT = Path(__file__).resolve().parents[2]
+PROJECTIONS_REGISTRY = ROOT / "tools" / "kb" / "projections.toml"
 
 WORKFLOW_FILES = frozenset(
     {
@@ -134,6 +139,47 @@ TOOLS_TESTS_PREFIXES = (
 
 PIN_TRACER_PREFIXES = ("tools/pin-tracer/",)
 
+KB_TESTS_MARKDOWN_EXACT = frozenset(
+    {
+        "tools/kb/SPEC.md",
+    }
+)
+TOOLS_TESTS_MARKDOWN_EXACT = frozenset(
+    {
+        "AGENTS.md",
+        "patches/rom-builder.md",
+        "tools/README.md",
+        "tools/ghidra/README.md",
+        "defs/analysis/ignition/JK08A.ignition-output.md",
+        "rom-images/README.md",
+        "rom-images/new-rom-intake.md",
+        "rom-images/support-matrix.md",
+    }
+)
+TOOLS_TESTS_MARKDOWN_RE = re.compile(
+    r"^(?:rom-images/(?:23710|31000)-[A-Z0-9]+/(?:mods/[^/]+/)?README\.md"
+    r"|defs/analysis/calibration/[^/]+\.notes\.md)$"
+)
+
+
+@cache
+def _projected_markdown_files(path: Path = PROJECTIONS_REGISTRY) -> frozenset[str]:
+    """Return tracked Markdown files declared as projections in tools/kb/projections.toml."""
+    with path.open("rb") as handle:
+        raw = tomllib.load(handle)
+    found: set[str] = set()
+    for entry in raw.get("projection", ()):
+        if not isinstance(entry, dict):
+            continue
+        target = str(entry.get("path", "")).split("#", 1)[0].strip()
+        if target.endswith(".md"):
+            found.add(target)
+    return frozenset(found)
+
+
+def _is_non_kb_markdown(path: str) -> bool:
+    return path.endswith(".md") and not path.startswith("kb/")
+
 
 @dataclass(frozen=True)
 class RouteDecision:
@@ -211,6 +257,8 @@ class RouteDecision:
 
 
 def _matches_firmware(path: str) -> bool:
+    if _is_non_kb_markdown(path):
+        return False
     if path in WORKFLOW_FILES or path in FIRMWARE_EXACT:
         return True
     if path.startswith(FIRMWARE_EXCLUDED_PREFIXES):
@@ -219,6 +267,8 @@ def _matches_firmware(path: str) -> bool:
 
 
 def _matches_graph(path: str) -> bool:
+    if _is_non_kb_markdown(path):
+        return path in _projected_markdown_files()
     return (
         path in WORKFLOW_FILES
         or path in PYTHON_ENV_FILES
@@ -229,6 +279,8 @@ def _matches_graph(path: str) -> bool:
 
 
 def _matches_kb_tests(path: str) -> bool:
+    if _is_non_kb_markdown(path):
+        return path in KB_TESTS_MARKDOWN_EXACT
     return (
         path in WORKFLOW_FILES
         or path in PYTHON_ENV_FILES
@@ -239,6 +291,8 @@ def _matches_kb_tests(path: str) -> bool:
 
 
 def _matches_patches_tests(path: str) -> bool:
+    if _is_non_kb_markdown(path):
+        return False
     return (
         path in WORKFLOW_FILES
         or path in PYTHON_ENV_FILES
@@ -249,6 +303,8 @@ def _matches_patches_tests(path: str) -> bool:
 
 
 def _matches_tools_tests(path: str) -> bool:
+    if _is_non_kb_markdown(path):
+        return path in TOOLS_TESTS_MARKDOWN_EXACT or TOOLS_TESTS_MARKDOWN_RE.match(path) is not None
     return (
         path in WORKFLOW_FILES
         or path in PYTHON_ENV_FILES
@@ -258,6 +314,8 @@ def _matches_tools_tests(path: str) -> bool:
 
 
 def _matches_pin_tracer(path: str) -> bool:
+    if _is_non_kb_markdown(path):
+        return False
     return path in WORKFLOW_FILES or path.startswith(PIN_TRACER_PREFIXES)
 
 

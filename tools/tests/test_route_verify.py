@@ -206,6 +206,108 @@ def test_non_python_dependencies_and_docs_routing():
     assert docs.github_outputs()["has_offline"] == "false"
 
 
+def test_markdown_only_edits_under_patches_and_tools_skip_heavy_gates():
+    pure_docs = (
+        "patches/launch_control/launch-control.md",
+        "patches/live_tuning/live-tuning.md",
+        "patches/runtime-reservations.md",
+        "tools/romviz/README.md",
+        "tools/mapkit/README.md",
+        "tools/kb/README.md",
+        "tools/pin-tracer/README.md",
+        "tools/map-analysis-pipeline.md",
+        "defs/README.md",
+        "defs/analysis/tcm/README.md",
+        "refs/README.md",
+    )
+    for doc in pure_docs:
+        decision = route_verify.route_paths([doc])
+        assert not decision.firmware, doc
+        assert not decision.graph, doc
+        assert not decision.kb_tests, doc
+        assert not decision.patches_tests, doc
+        assert not decision.tools_tests, doc
+        assert not decision.pin_tracer, doc
+        assert decision.github_outputs()["has_offline"] == "false", doc
+
+    # Markdown docs explicitly checked by offline tools tests skip firmware and graph.
+    tools_tested_docs = (
+        "patches/rom-builder.md",
+        "tools/README.md",
+        "tools/ghidra/README.md",
+        "defs/analysis/ignition/JK08A.ignition-output.md",
+        "defs/analysis/calibration/JK08A.notes.md",
+        "rom-images/README.md",
+        "rom-images/23710-JK08A/README.md",
+        "rom-images/31000-JK04C/README.md",
+    )
+    for doc in tools_tested_docs:
+        decision = route_verify.route_paths([doc])
+        assert not decision.firmware, doc
+        assert not decision.graph, doc
+        assert not decision.kb_tests, doc
+        assert not decision.patches_tests, doc
+        assert decision.tools_tests, doc
+
+    # KB specification edits run KB tests without firmware or graph gates.
+    kb_spec = route_verify.route_paths(["tools/kb/SPEC.md"])
+    assert not kb_spec.firmware
+    assert not kb_spec.graph
+    assert kb_spec.kb_tests
+    assert not kb_spec.patches_tests
+    assert not kb_spec.tools_tests
+
+    # Markdown files inside kb/ remain covered by KB and graph gates.
+    kb_doc = route_verify.route_paths(["kb/notes.md"])
+    assert kb_doc.graph
+    assert kb_doc.kb_tests
+    assert not kb_doc.firmware
+
+    # Non-Markdown code and contract edits under patches/ and tools/ still trigger heavy gates.
+    patch_code = route_verify.route_paths(["patches/build_rom.py"])
+    assert patch_code.firmware
+    assert patch_code.graph
+    assert patch_code.patches_tests
+
+    patch_contract = route_verify.route_paths(["patches/features.toml"])
+    assert patch_contract.firmware
+    assert patch_contract.graph
+    assert patch_contract.patches_tests
+
+    romviz_code = route_verify.route_paths(["tools/romviz/build.py"])
+    assert not romviz_code.firmware
+    assert romviz_code.graph
+    assert romviz_code.tools_tests
+
+    pin_tracer_code = route_verify.route_paths(["tools/pin-tracer/index.js"])
+    assert pin_tracer_code.pin_tracer
+
+
+def test_projected_markdown_files_in_projections_toml_trigger_graph():
+    with (ROOT / "tools" / "kb" / "projections.toml").open("rb") as handle:
+        entries = tomllib.load(handle)["projection"]
+    projected_md = sorted(
+        {
+            target
+            for entry in entries
+            if (target := str(entry["path"]).split("#", 1)[0].strip()).endswith(".md")
+        }
+    )
+    assert projected_md == [
+        "AGENTS.md",
+        "patches/can_telemetry/can-telemetry.md",
+        "rom-images/support-matrix.md",
+    ]
+    for path in projected_md:
+        decision = route_verify.route_paths([path])
+        assert decision.graph, f"projected Markdown {path} must trigger graph checks"
+        assert not decision.firmware, f"projected Markdown {path} must not trigger firmware gate"
+
+    # AGENTS.md and rom-images/support-matrix.md are also validated by offline tools tests.
+    assert route_verify.route_paths(["AGENTS.md"]).tools_tests
+    assert route_verify.route_paths(["rom-images/support-matrix.md"]).tools_tests
+
+
 def test_changed_files_includes_both_paths_on_rename(tmp_path):
     git = ["git", "-C", str(tmp_path)]
     subprocess.run([*git, "init", "-q"], check=True, capture_output=True)
