@@ -354,27 +354,25 @@ def build(
     raw_rows: list[tuple[str, str, str, str]] = [
         (row[0], row[1], row[2], row[3]) for row in list(csv.reader(io.StringIO(raw_ref_text)))[1:]
     ]
-    if layout.mcu == "MPC555":
-        compacted = sorted(set(raw_rows))
-    else:
-        compacted = l0_store.compact_references(raw_rows, ranges, image_data)
-        expanded = l0_store.expand_references_4col(
-            compacted,
-            ranges,
-            image_data,
-            need_ordinal=True,
-            include_pool_reads=True,
-            include_flow_refs=True,
+    compacted = l0_store.compact_references(raw_rows, ranges, image_data, mcu=layout.mcu)
+    expanded = l0_store.expand_references_4col(
+        compacted,
+        ranges,
+        image_data,
+        need_ordinal=True,
+        include_pool_reads=True,
+        include_flow_refs=True,
+        mcu=layout.mcu,
+    )
+    rebuilt_quads = {(r.func_addr, r.ins_addr, r.ref_addr, r.ref_type) for r in expanded}
+    raw_quads = set(raw_rows)
+    if rebuilt_quads != raw_quads:
+        missing = len(raw_quads - rebuilt_quads)
+        extra = len(rebuilt_quads - raw_quads)
+        raise KbError(
+            f"{ref_source}: compacted function_references.csv failed round-trip verification "
+            f"(missing={missing}, extra={extra})"
         )
-        rebuilt_quads = {(r.func_addr, r.ins_addr, r.ref_addr, r.ref_type) for r in expanded}
-        raw_quads = set(raw_rows)
-        if rebuilt_quads != raw_quads:
-            missing = len(raw_quads - rebuilt_quads)
-            extra = len(rebuilt_quads - raw_quads)
-            raise KbError(
-                f"{ref_source}: compacted function_references.csv failed round-trip verification "
-                f"(missing={missing}, extra={extra})"
-            )
     ref_text, ref_rows = normalize(
         "function_references.csv",
         l0_store.render_references_v2_csv(compacted),

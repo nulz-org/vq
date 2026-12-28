@@ -672,6 +672,43 @@ def test_sh2a_32bit_disp12_and_bitop_instruction_stepping():
     assert all(ref.ins_addr != "00001006" for ref in expanded)
 
 
+def test_mpc555_compact_references_roundtrip_and_no_sh2_tombstones(tmp_path: Path):
+    # PowerPC words containing halfwords (0x9001, 0xA004, 0xD402) that would trigger
+    # SH-2 PC-relative synthesis if compact_references decoded MPC555 code as SH-2.
+    rom = bytearray(0x2000)
+    words = (
+        0x48000011,  # 0x1000: bl 0x1010
+        0x90010010,  # 0x1004: stw r0, 0x10(r1) (upper halfword 0x9001 looks like SH-2 mov.w)
+        0xA004D402,  # 0x1008: lhz r0, -0x2bfe(r4) (halfwords look like SH-2 bra / mov.l)
+        0x4E800020,  # 0x100c: blr
+    )
+    for i, word in enumerate(words):
+        struct.pack_into(">I", rom, 0x1000 + i * 4, word)
+    data = bytes(rom)
+    ranges: dict[int, tuple[tuple[int, int], ...]] = {0x1000: ((0x1000, len(words) * 4),)}
+
+    raw = [
+        ("00001000", "00001000", "00001010", "unconditional_call"),
+        ("00001000", "00001008", "00001020", "read"),
+    ]
+    compacted = l0_store.compact_references(raw, ranges, data, mcu="MPC555")
+    assert compacted == sorted(raw)
+    assert all(not rt.startswith("-") for _, _, _, rt in compacted)
+
+    with pytest.raises(l0_store.L0StoreError):
+        l0_store.compact_references(
+            [("00001000", "00001004", "0000100a", "-read")], ranges, data, mcu="MPC555"
+        )
+
+    _write_ranges(tmp_path, [("00001000", "00001000", len(words) * 4)])
+    _write_refs_v2(tmp_path, compacted)
+    assert l0_store.check_compact_references(tmp_path, ranges, data, mcu="MPC555") == []
+
+    expanded = l0_store.expand_references_4col(compacted, ranges, data, mcu="MPC555")
+    assert [(r.func_addr, r.ins_addr, r.ref_addr, r.ref_type) for r in expanded] == compacted
+    assert l0_store.compact_references(expanded, ranges, data, mcu="MPC555") == compacted
+
+
 # ---------------------------------------------------------------------------
 # Full tracked v2 L0 invariant verification (slow)
 # ---------------------------------------------------------------------------
@@ -701,10 +738,8 @@ def test_all_tracked_l0_v2_invariants():
                 total_size = 0
                 for start, length in ranges[fa]:
                     end = start + length
-                    for pc in l0_store._iter_range_insns(start, length, data):
-                        word = (data[pc] << 8) | data[pc + 1]
-                        next_word = (data[pc + 2] << 8) | data[pc + 3] if pc + 4 <= end else None
-                        step = min(sh2.insn_length(word, next_word), end - pc)
+                    for pc in l0_store._iter_range_insns(start, length, data, mcu=lay.mcu):
+                        step = l0_store._step_at(data, pc, end, mcu=lay.mcu)
                         digest.update(data[pc : pc + step])
                         total_size += step
                 assert total_size == int(row["size"]), f"{lay.id}:{row['addr']} size"
@@ -714,7 +749,7 @@ def test_all_tracked_l0_v2_invariants():
         # 2. Compact 4-col references pass check_compact_references and round-trip cleanly.
         assert l0_store.check_compact_references(base, ranges, data) == []
         rebuilt = l0_store.read_references(base, image_data=data)
-        recompacted = l0_store.compact_references(rebuilt, ranges, data)
+        recompacted = l0_store.compact_references(rebuilt, ranges, data, mcu=lay.mcu)
         assert (
             l0_store.render_references_v2_csv(recompacted).encode("utf-8")
             == (base / "function_references.csv").read_bytes()

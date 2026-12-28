@@ -106,24 +106,10 @@ def _extract_raw_ref_quad(row: object) -> tuple[int, int, int, str]:
     raise L0StoreError(f"unsupported reference row type {type(row).__name__}")
 
 
-def compact_references(
-    raw_rows: Iterable[object],
-    ranges: RangesMap,
-    image_data: bytes,
-) -> list[tuple[str, str, str, str]]:
-    """Compact full instruction references to 4 columns with lossless `-<type>` tombstones.
-
-    Elides deterministic PC-relative ROM pool `read` rows (`0x9xxx`/`0xDxxx`
-    with target `< ROM_HI`) and PC-relative flow rows (`bt`/`bf`/`bt/s`/`bf/s`
-    -> `conditional_jump`, `bra` -> `unconditional_jump`, `bsr` ->
-    `unconditional_call` with target `< ROM_HI`). If a PC-relative instruction
-    lacks its expected reference in `raw_rows`, emits a `-<ref_type>` tombstone
-    so expansion is 100% lossless. Rejects raw rows whose `ref_type` starts
-    with `"-"`.
-    """
+def _expected_synth_refs(
+    ranges: RangesMap, image_data: bytes
+) -> dict[tuple[int, int], tuple[int, str]]:
     data_len = len(image_data)
-    _validate_ranges_bounds(ranges, data_len)
-
     expected: dict[tuple[int, int], tuple[int, str]] = {}
     for fa, spans in ranges.items():
         for start, length in spans:
@@ -135,6 +121,24 @@ def compact_references(
                 if synth is not None:
                     expected[(fa, pc)] = synth
                 pc += _step_at(image_data, pc, end)
+    return expected
+
+
+def compact_references(
+    raw_rows: Iterable[object],
+    ranges: RangesMap,
+    image_data: bytes,
+    *,
+    mcu: str = "SH7058",
+) -> list[tuple[str, str, str, str]]:
+    """Compact full instruction references to 4 columns with lossless `-<type>` tombstones.
+
+    Elides deterministic SH-2 PC-relative pool reads (`0x9xxx`/`0xDxxx`) and flow refs
+    (`bt`/`bf`/`bra`/`bsr`) with `-<ref_type>` tombstones when absent; on `MPC555`, retains
+    all validated explicit rows without SH-2 synthesis. Rejects raw `"-..."` tombstones.
+    """
+    _validate_ranges_bounds(ranges, len(image_data))
+    expected = {} if mcu == "MPC555" else _expected_synth_refs(ranges, image_data)
 
     seen: set[tuple[int, int]] = set()
     kept: set[tuple[str, str, str, str]] = set()
