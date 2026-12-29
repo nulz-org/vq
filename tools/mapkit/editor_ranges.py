@@ -70,16 +70,26 @@ def _eval_scale_expression(expression: str, x_value: float) -> float:
 
 
 @cache
+def stock_writable_ranges(rom: str) -> tuple[tuple[int, int], ...]:
+    """Return the stock SUM16 calibration window for ``rom`` (no patch regions)."""
+    checksum_layout = rom_checksums.layout_for_rom(rom, for_build=False)
+    return tuple(
+        (int(item.start), int(item.end))
+        for item in calibration_ranges.stock_window(checksum_layout)
+    )
+
+
+@cache
 def writable_ranges(rom: str) -> tuple[tuple[int, int], ...]:
-    """Return calibration storage and the records transferred in a profile."""
+    """Return calibration storage and patch configuration records for ``rom``."""
     if rom not in runtime_targets.SUPPORTED_ROMS:
-        checksum_layout = rom_checksums.layout_for_rom(rom)
-        return tuple(
-            (int(item.start), int(item.end))
-            for item in calibration_ranges.stock_window(checksum_layout)
-        )
+        return stock_writable_ranges(rom)
     target = runtime_targets.load_runtime_target(rom)
     records = []
+    if target.map_layout.cruise_free is not None:
+        records.append(target.map_layout.cruise_free.config)
+    if target.map_layout.eeprom_persistence is not None:
+        records.append(target.map_layout.eeprom_persistence.config)
     if target.launch_control_layout is not None:
         records.append(target.launch_control_layout.configuration)
     if target.rotational_idle_layout is not None:
@@ -111,14 +121,16 @@ def bind_axes(
     image: romkit.Image,
     axes: Mapping[str, dict[str, Any]],
     addresses: Iterable[str],
+    *,
+    ranges: Sequence[tuple[int, int]] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Keep protected ROM axes as stock labels without writable addresses."""
-    ranges = writable_ranges(rom)
+    resolved_ranges = writable_ranges(rom) if ranges is None else ranges
     result = dict(axes)
     for address in addresses:
         axis = axes[address]
         size = axis["len"] * STORAGE_BYTES[axis["storagetype"]]
-        if not contains(ranges, int(address, 16), size):
+        if not contains(resolved_ranges, int(address, 16), size):
             result[address] = dict(axis, read_only_values=axis_labels(image, axis))
     return result
 

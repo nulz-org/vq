@@ -27,7 +27,8 @@ Editor outputs and top-level configuration files live directly in `defs/`.
 | `JK08A-*.definition-addresses.csv` | Reviewed source-to-target map and axis addresses | no, `kb` projection |
 | `vq37-native-fuel-cut.toml` | Target-native VQ37 fuel-cut coordinator, state-machine, cap, curve, and RAM bindings | no, `kb` projection |
 | `vq37-native-tables.toml` | Target-native VQ37 calibration tables, axes, accessor bindings, and absent roles | no, `kb` projection |
-| `rom-defs/` | Project-native sharded multi-ROM definition pack (`index.json`, `<layout>.romdef.json`, `supersessions.romdef.json`) for `nulz` (`nulz.vq`) | no, regenerate |
+| `rom-defs/` | Project-native strictly stock sharded multi-ROM definition pack (`index.json`, `<layout>.romdef.json`, `supersessions.romdef.json`) for `nulz` (`nulz.vq`) | no, regenerate |
+| `patch-overlays/` | Sharded patch definition overlays (`index.json`, `<layout>.overlay.json`) with binary feature probes, section-relative Map Switching, Launch Control, Rotational Idle, and Live Tuning definitions | no, regenerate |
 
 The exact stock ROM supplies every map and axis value during ingestion;
 handwritten files must not duplicate image values. `tools/kb/projections.toml`
@@ -107,24 +108,28 @@ exact-code inheritance (`../rom-images/homology.toml`) or a SHA-bound relocated
 definition projection (`definition-projections.toml`), combining the Memgraph
 projection, DTC manifest, `JK08A.overrides.toml`, `rom-identities.toml`, stock
 image bytes, and patch layout manifests into a validated `TargetDefinitionModel`.
-`tools/mapkit/build_rom_defs.py` writes every registered model into
-`defs/rom-defs/` (with `index.json`, per-layout `<layout>.romdef.json` shards,
-`supersessions.romdef.json`, `1D` scalar parameters, synchronized mirrors,
-atomic multi-segment DTC switches, and single-hop `inherits_tables_from`
-deduplication across exact-code siblings):
+`tools/mapkit/build_rom_defs.py` writes strictly stock OEM definitions for
+every registered ROM into `defs/rom-defs/` (`index.json`, per-layout
+`<layout>.romdef.json` shards, `supersessions.romdef.json`, `1D` scalar
+parameters, synchronized mirrors, OEM `group_enable` DTC switches, and
+single-hop `inherits_tables_from` deduplication across exact-code siblings).
+`tools/mapkit/build_patch_overlays.py` writes sharded patch feature overlays
+into `defs/patch-overlays/` (`index.json` with binary feature probes and
+section base maps plus per-layout `<layout>.overlay.json` shards) consumed by
+the `nulz.vq` plugin `RomDefinitionOverlayProvider`:
 
 ```bash
 make defs-generate
 ```
 
-The generator validates ROM identity, hashes, map geometry, scaling,
-visibility, DTC stock bytes, writable extents (`tools/mapkit/editor_ranges.py`),
-and every enabled target capability (`checksum`, `map_switching`,
-`rolling_launch`, `rotational_idle`, `live_tuning`). Presentation text uses the
-`{target_rom}` token where a target label is needed; source labels and evidence
-filenames are never rewritten. A definition-only target remains ineligible for
-flashing until it also passes the builder and checksum gates in
-`../patches/rom-builder.md`.
+Both generators validate ROM identity, hashes, map geometry, scaling,
+visibility, DTC stock bytes, stock calibration vs patch writable extents
+(`tools/mapkit/editor_ranges.py`), and every enabled target capability
+(`checksum`, `map_switching`, `launch_control`, `rotational_idle`,
+`live_tuning`). Presentation text uses the `{target_rom}` token where a target
+label is needed; source labels and evidence filenames are never rewritten. A
+definition-only target remains ineligible for flashing until it also passes the
+builder and checksum gates in `../patches/rom-builder.md`.
 
 ## DTC controls
 
@@ -165,6 +170,8 @@ documented beside the patch specs:
 uv run pytest -q tools/mapkit/tests tools/memgraph/tests
 ```
 
-Regenerating `defs/rom-defs/` requires a synced Memgraph projection
-(`uv run kb sync`). Use `uv run python -m tools.mapkit.build_rom_defs --check`
-to verify the tracked pack matches current sources without rewriting it.
+Regenerating `defs/rom-defs/` and `defs/patch-overlays/` requires a synced
+Memgraph projection (`uv run kb sync`). Use
+`uv run python -m tools.mapkit.build_rom_defs --check` and
+`uv run python -m tools.mapkit.build_patch_overlays --check` to verify the
+tracked packs match current sources without rewriting them.

@@ -22,6 +22,8 @@ schema_version = 1
 "Launch Control Stationary Enable by Map" = "Enables or disables Stationary Launch Control independently for each Map Switching slot (Maps 1 through 5). Unchecked maps bypass Stationary Launch completely."
 "Launch Control Rolling Enable by Map" = "Enables or disables Rolling Launch Control independently for each Map Switching slot (Maps 1 through 5). Unchecked maps bypass Rolling Launch completely."
 "Rotational Idle Enable by Map" = "Enables or disables Rotational Idle (lope idle) independently for each Map Switching slot (Maps 1 through 5). Requires the Rotational Idle patch."
+"Map Switching Feature Flags" = "Controls which Map Switching input gestures and dashboard feedback channels are active (ASCD steering switches, cruise-free brake-and-pedal mode, tachometer slot display, and MIL blink feedback). Reserved bits remain clear."
+"Map Switching EEPROM Persistence Enable" = "Enables or disables automatic non-volatile EEPROM persistence of the active Map Switching slot and telemetry autostart preference across key cycles. Reserved bits remain clear."
 "TCM Engineering CAN Telemetry (0x25D / 0x25E) Switch" = "[COBB0202] Controls whether the RE5R05A Bosch GS19 TCM mutes (stock) or continuously transmits 100 Hz engineering telemetry on CAN IDs 0x25D and 0x25E. Modifying this switch updates the COBB0202 CRC-16 partition."
 "TCM Pump Cavitation Line-Pressure Ceiling Switch" = "[COBB0202] Arms or disables the high-RPM oil-pump cavitation line-pressure ceiling curve. Keep enabled on stock pumps to prevent cavitation above 7,150 RPM. Modifying this switch updates the COBB0202 CRC-16 partition."
 
@@ -535,6 +537,21 @@ schema_version = 1
 "TCM Torque-Cut RPM Axis - Stage-2 4->3" = "[DAC14933] Sixteen-point engine RPM breakpoint axis for Stage-2 sync-catch 4->3 torque-cut map (keep the final entry at 65535 as the lookup sentinel). Use the Bosch GS19 codec library to edit the paired strided torque-cut Z surface."
 "TCM Torque-Cut RPM Axis - Stage-2 5->3" = "[DAC14933] Sixteen-point engine RPM breakpoint axis for Stage-2 sync-catch 5->3 torque-cut map (keep the final entry at 65535 as the lookup sentinel). Use the Bosch GS19 codec library to edit the paired strided torque-cut Z surface."
 "TCM Torque-Cut RPM Axis - Stage-2 5->4" = "[DAC14933] Sixteen-point engine RPM breakpoint axis for Stage-2 sync-catch 5->4 torque-cut map (keep the final entry at 65535 as the lookup sentinel). Use the Bosch GS19 codec library to edit the paired strided torque-cut Z surface."
+
+# --- Map Switching Configuration (MSCF / MSPE) ---
+"Map Switching Stationary Menu Cancel Hold Time" = "Continuous CANCEL button hold duration required at zero vehicle speed to enter the stationary Map Switching menu. Raising this value prevents accidental menu entry; lowering it opens the menu sooner."
+"Map Switching Speed Frame Age Limit" = "Maximum allowed age of the vehicle-speed CAN frame for the stationary interlock to remain valid. Raising this value tolerates slightly longer bus jitter; lowering it tightens standstill verification."
+"Map Switching Pedal Sensor Minimum Valid Count" = "Lower plausibility bound for accelerator pedal sensor raw counts in cruise-free Map Switching. Keep below the released-pedal resting count so normal resting readings remain valid."
+"Map Switching Pedal Sensor 1 Maximum Valid Count" = "Upper plausibility bound for accelerator pedal sensor 1 raw counts in cruise-free Map Switching. Keep above full-throttle readings so WOT pedal taps register cleanly."
+"Map Switching Pedal Sensor 2 Maximum Valid Count" = "Upper plausibility bound for accelerator pedal sensor 2 raw counts in cruise-free Map Switching. Keep above full-throttle readings so WOT pedal taps register cleanly."
+"Map Switching Pedal Sensor Pair Difference Limit" = "Maximum permitted raw-count difference between accelerator pedal sensors 1 and 2 for cruise-free Map Switching plausibility checks. Keep tight enough to reject sensor faults without blocking normal pedal travel."
+"Map Switching Pedal Released Maximum Count" = "Upper accelerator pedal raw-count threshold considered fully released by cruise-free Map Switching. Must remain strictly below the pressed threshold and above the minimum valid bound."
+"Map Switching Pedal Pressed Minimum Count" = "Lower accelerator pedal raw-count threshold considered deliberately pressed by cruise-free Map Switching when stepping maps at zero RPM. Must remain strictly above the released threshold."
+"Map Switching Stationary Menu Inactivity Timeout" = "Inactivity duration after which an open stationary Map Switching menu automatically commits the highlighted map slot and exits."
+"Map Switching Cruise-Free Pedal Debounce Time" = "Consecutive selector ticks required for a cruise-free pedal press or release transition to register. Raising this value filters pedal noise; lowering it makes stepping more responsive."
+"Map Switching EEPROM Write Debounce Delay" = "Settling delay after changing the active map slot or telemetry autostart setting before committing the update to non-volatile EEPROM, preventing excessive EEPROM wear during rapid map cycling."
+"Map Switching EEPROM Write-In-Progress Timeout" = "Maximum wait duration for the external SPI EEPROM write-in-progress status bit to clear before aborting and quarantining the transaction."
+"Map Switching EEPROM Maximum Retries per Slot" = "Maximum number of retry attempts allowed for a failed EEPROM persistence transaction targeting the same map slot and autostart state before stopping retries."
 
 [axis]
 "Axis (raw)" = "Throttle valve opening angle breakpoints (%) indexing the throttle angle-to-area conversion curve."

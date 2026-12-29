@@ -52,9 +52,20 @@ def build_package(output: Path | str, *, force: bool = False, root: Path = ROOT)
             f"commit {commit} is missing tracked sharded definition pack defs/rom-defs/index.json"
         )
 
+    patch_overlay_paths = [
+        line
+        for line in subprocess.check_output(  # noqa: S603
+            [git_bin, "ls-tree", "-r", "--name-only", commit, "--", "defs/patch-overlays"],
+            cwd=root,
+            text=True,
+        ).splitlines()
+        if line
+    ]
+
     members = {
         "defs/README.md": read_blob("defs/README.md"),
         **{path: read_blob(path) for path in sorted(rom_def_paths)},
+        **{path: read_blob(path) for path in sorted(patch_overlay_paths)},
     }
 
     members["VERSION.txt"] = f"{commit}\n".encode("ascii")

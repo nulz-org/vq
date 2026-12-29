@@ -1,7 +1,8 @@
-"""Validate map-switching models against the tracked JSON ROM definition pack."""
+"""Validate stock ``defs/rom-defs/`` and sharded ``defs/patch-overlays/`` models."""
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -9,7 +10,13 @@ from romcore import rom as romkit
 from romcore import rom_checksums, rom_defs_pack
 
 from patches import launch_control, map_switching
-from tools.mapkit import build_rom_defs, definition_model
+from tools.mapkit import (
+    build_patch_overlays,
+    build_rom_defs,
+    definition_model,
+    map_switching_config,
+    rom_entry_invariants,
+)
 from tools.mapkit import launch_control as launch_projection
 from tools.mapkit import rotational_idle as ri_projection
 
@@ -30,27 +37,41 @@ def _validate_materialized_slots(
                 raise ValueError(f"{family.key}: slot at {address:#x} differs from map 1")
 
 
-def _validate_map_switching_tables(
+def _resolve_overlay_tables(shard: dict[str, Any]) -> list[dict[str, Any]]:
+    sections = shard["sections"]
+    resolved: list[dict[str, Any]] = []
+    for table in shard["tables"]:
+        sec = sections[table["section_id"]]
+        entry = dict(table)
+        entry["address"] = int(sec["base"]) + int(table["offset"])
+        resolved.append(entry)
+    return resolved
+
+
+def _validate_ms_slot_views_and_configs(
     layout: map_switching.Layout,
     projection: definition_model.AppliedDefinitionProjections,
-    rom_json: dict[str, Any],
-    json_by_name: dict[str, dict[str, Any]],
+    stock_json: dict[str, Any],
+    renames: dict[str, str],
+    overlay_by_name: dict[str, dict[str, Any]],
 ) -> None:
-    if "Map 5 - Exhaust CVTC Target - Main" not in json_by_name:
-        raise ValueError("JSON projection lacks Map 5 exhaust CVTC target")
-    if (
-        json_by_name["Map 5 - Exhaust CVTC Target - Main"]["category"]
-        != "Variable Valve Timing / Exhaust Cam"
-    ):
-        raise ValueError("JSON projection lacks the exhaust CVTC group")
-    if any(t["category"].startswith("Map Switching") for t in rom_json["tables"]):
-        raise ValueError("JSON projection creates a separate map-switching group")
-    if projection.slot_editor_view_count != 70:
-        raise ValueError("runtime does not expose 70 slot-specific editor views")
+    slot_tables = [
+        t
+        for t in overlay_by_name.values()
+        if t.get("feature_id") == "map_switching" and t.get("section_id") == "MS_SLOTS"
+    ]
+    if len(slot_tables) != 56:
+        raise ValueError(f"7mfk overlay expected 56 Map 2..5 slot views, got {len(slot_tables)}")
+    if any(t["category"].startswith("Map Switching") for t in slot_tables):
+        raise ValueError("Map 2..5 slot copies must stay in canonical functional categories")
 
-    json_tables = {
+    combined = {
+        (renames.get(t["id"], t["name"]), t["address"], t["category"])
+        for t in stock_json["tables"]
+        if t.get("address") is not None
+    } | {
         (t["name"], t["address"], t["category"])
-        for t in rom_json["tables"]
+        for t in slot_tables
         if t.get("address") is not None
     }
     for family in layout.families:
@@ -58,8 +79,44 @@ def _validate_map_switching_tables(
             key = f"{address:08x}"
             name = projection.overrides["table"][key]["name"]
             category = projection.overrides["table"][key]["category"]
-            if (name, address, category) not in json_tables:
-                raise ValueError(f"JSON definition lacks {name} at {address:#x}")
+            if (name, address, category) not in combined:
+                raise ValueError(f"stock + overlay lacks {name} at {address:#x}")
+
+    mscf_tables = [t for t in overlay_by_name.values() if t.get("section_id") == "MS_CFG"]
+    mspe_tables = [t for t in overlay_by_name.values() if t.get("section_id") == "MS_PE"]
+    if len(mscf_tables) != 1 + len(map_switching_config.MSCF_SCALARS):
+        raise ValueError(f"unexpected MSCF control count: {len(mscf_tables)}")
+    if len(mspe_tables) != 1 + len(map_switching_config.MSPE_SCALARS):
+        raise ValueError(f"unexpected MSPE control count: {len(mspe_tables)}")
+
+
+def _validate_map_switching_overlay(
+    layout: map_switching.Layout,
+    projection: definition_model.AppliedDefinitionProjections,
+    stock_json: dict[str, Any],
+    shard: dict[str, Any],
+    overlay_by_name: dict[str, dict[str, Any]],
+) -> None:
+    if projection.slot_editor_view_count != 70:
+        raise ValueError("runtime does not expose 70 slot-specific editor views")
+    renames = shard["table_renames"]["map_switching"]
+    if len(renames) != 14:
+        raise ValueError(f"7mfk overlay expected 14 Map 1 table_renames, got {len(renames)}")
+    stock_by_id = {t["id"]: t for t in stock_json["tables"]}
+    for stock_id, renamed in renames.items():
+        if stock_id not in stock_by_id:
+            raise ValueError(f"overlay table_rename references unknown stock id {stock_id!r}")
+        if renamed != f"Map 1 - {stock_by_id[stock_id]['name']}":
+            raise ValueError(f"unexpected Map 1 rename {renamed!r} for {stock_id!r}")
+
+    if "Map 5 - Exhaust CVTC Target - Main" not in overlay_by_name:
+        raise ValueError("overlay lacks Map 5 exhaust CVTC target")
+    if (
+        overlay_by_name["Map 5 - Exhaust CVTC Target - Main"]["category"]
+        != "Variable Valve Timing / Exhaust Cam"
+    ):
+        raise ValueError("overlay lacks the exhaust CVTC group")
+    _validate_ms_slot_views_and_configs(layout, projection, stock_json, renames, overlay_by_name)
 
 
 def _validate_launch_addresses(
@@ -94,7 +151,7 @@ def _validate_launch_addresses(
 
 def _validate_launch_control(
     launch: launch_projection.DefinitionProjection,
-    json_by_name: dict[str, dict[str, Any]],
+    overlay_by_name: dict[str, dict[str, Any]],
 ) -> None:
     configuration = launch_control.load_layout().configuration.start
     expected_controls = _validate_launch_addresses(launch, configuration)
@@ -108,37 +165,37 @@ def _validate_launch_control(
     if launch.bitwise_switch_count != 2 or launch.enable_bit_count != 10:
         raise ValueError("runtime does not expose two five-bit map-enable switches")
     for name, address in expected_controls.values():
-        entry = json_by_name.get(name)
+        entry = overlay_by_name.get(name)
         if entry is None or entry["address"] != address:
-            raise ValueError(f"JSON projection lacks {name} at {address:#x}")
+            raise ValueError(f"overlay lacks {name} at {address:#x}")
         if entry["type"] != "1D" or entry["x_axis"] is not None or entry["y_axis"] is not None:
-            raise ValueError(f"JSON projection does not emit {name} as a native 1D scalar")
+            raise ValueError(f"overlay does not emit {name} as a native 1D scalar")
 
 
 def _validate_bitwise_and_rotational_idle(
     ri: ri_projection.DefinitionProjection,
-    rom_json: dict[str, Any],
-    json_by_name: dict[str, dict[str, Any]],
+    overlay_tables: list[dict[str, Any]],
+    overlay_by_name: dict[str, dict[str, Any]],
 ) -> None:
     bitwise_json = [
         t
-        for t in rom_json["tables"]
+        for t in overlay_tables
         if t["type"] == "BitwiseSwitch"
         and t["name"].startswith(("Launch Control ", "Rotational Idle "))
     ]
     if len(bitwise_json) != 3:
-        raise ValueError("JSON projection lacks the expected three patch bitwise switches")
+        raise ValueError("overlay lacks the expected three LC/RI bitwise switches")
     all_bit_names = {bit["name"] for sw in bitwise_json for bit in (sw["bits"] or ())}
     if len(all_bit_names) != 15:
-        raise ValueError("JSON bitwise switches do not contain fifteen bits")
+        raise ValueError("overlay LC/RI bitwise switches do not contain fifteen bits")
     for slot in range(1, 6):
         for branch_label in ("Stationary", "Rolling"):
             bit_name = f"Map {slot} - {branch_label} Launch Enable"
             if bit_name not in all_bit_names:
-                raise ValueError(f"JSON bitwise switch lacks {bit_name}")
+                raise ValueError(f"overlay bitwise switch lacks {bit_name}")
         ri_bit = f"Map {slot} - Rotational Idle Enable"
         if ri_bit not in all_bit_names:
-            raise ValueError(f"JSON bitwise switch lacks {ri_bit}")
+            raise ValueError(f"overlay bitwise switch lacks {ri_bit}")
     if ri.table_count != 18 or ri.bitwise_switch_count != 1 or ri.enable_bit_count != 5:
         raise ValueError("Rotational Idle projection counts differ")
     for name in (
@@ -146,64 +203,86 @@ def _validate_bitwise_and_rotational_idle(
         "Rotational Idle Map 1 Target RPM",
         "Rotational Idle Map 5 Fixed Ignition Timing",
     ):
-        entry = json_by_name.get(name)
+        entry = overlay_by_name.get(name)
         if entry is None or entry["type"] != "1D" or entry["x_axis"] is not None:
-            raise ValueError(f"JSON projection lacks native 1D scalar {name}")
+            raise ValueError(f"overlay lacks native 1D scalar {name}")
 
 
-def _validate_tracked_pack(rom: str, rom_json: dict[str, Any]) -> None:
+def _validate_tracked_pack_and_overlays(
+    rom: str,
+    stock_json: dict[str, Any],
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     pack_path = ROOT / "defs" / "rom-defs"
     pack = rom_defs_pack.load_resolved_pack(pack_path)
     if "JK08A-MS5" in pack:
         raise ValueError("JSON definition pack contains a separate MS5 identity")
     tracked_rom = pack.get(rom)
-    if tracked_rom is None or rom_defs_pack.unfreeze(tracked_rom) != rom_json:
-        raise ValueError("tracked defs/rom-defs JK08A entry differs from the projection")
+    if tracked_rom is None or rom_defs_pack.unfreeze(tracked_rom) != stock_json:
+        raise ValueError("tracked defs/rom-defs JK08A entry differs from strictly stock build")
+    rom_entry_invariants.verify_stock_rom_entry_invariants(rom, stock_json)
+
+    overlay_dir = build_patch_overlays.DEFAULT_OUTPUT
+    index_path = overlay_dir / build_patch_overlays.INDEX_FILENAME
+    if not index_path.is_file():
+        raise ValueError(f"missing tracked patch overlays index: {index_path}")
+    index_doc = json.loads(index_path.read_text(encoding="utf-8"))
+    if index_doc.get("pack_format") != build_patch_overlays.OVERLAY_PACK_FORMAT:
+        raise ValueError("invalid defs/patch-overlays/index.json pack_format")
+    if len(index_doc.get("layouts") or ()) != 7:
+        raise ValueError("defs/patch-overlays/index.json must cover all 7 patched layouts")
+    shard_path = overlay_dir / "7mfk.overlay.json"
+    if not shard_path.is_file():
+        raise ValueError(f"missing tracked 7mfk patch overlay shard: {shard_path}")
+    shard = json.loads(shard_path.read_text(encoding="utf-8"))
+    if not isinstance(shard.get("live_tuning"), dict):
+        raise TypeError("7mfk.overlay.json is missing live_tuning overlay metadata")
+    return shard, _resolve_overlay_tables(shard)
 
 
 def validate() -> dict[str, int]:
     layout = map_switching.load_layout()
     image = map_switching.validate_image(layout)
-    model = definition_model.build_target_model(layout.rom)
-    projection = model.definition_projection
+    stock_model = definition_model.build_target_model(layout.rom, include_patch_projections=False)
+    projected_model = definition_model.build_target_model(
+        layout.rom, include_patch_projections=True
+    )
+    projection = projected_model.definition_projection
     if projection is None or projection.map_switching is None:
-        raise ValueError("common JK08A definition disables map switching")
+        raise ValueError("projected JK08A definition disables map switching")
     if projection.rolling_launch is None:
-        raise ValueError("common JK08A definition disables Rolling Launch controls")
+        raise ValueError("projected JK08A definition disables Rolling Launch controls")
     if not isinstance(projection.rolling_launch, launch_projection.DefinitionProjection):
         raise TypeError("unexpected Rolling Launch projection type")
     if projection.rotational_idle is None:
-        raise ValueError("common JK08A definition disables Rotational Idle controls")
+        raise ValueError("projected JK08A definition disables Rotational Idle controls")
     if not isinstance(projection.rotational_idle, ri_projection.DefinitionProjection):
         raise TypeError("unexpected Rotational Idle projection type")
 
-    rom_json = build_rom_defs.build_rom_entry(
-        model,
+    stock_json = build_rom_defs.build_rom_entry(
+        stock_model,
         checksum_layout=rom_checksums.layout_for_rom(layout.rom, for_build=False),
     )
-    json_by_name = {t["name"]: t for t in rom_json["tables"]}
+    shard, overlay_tables = _validate_tracked_pack_and_overlays(layout.rom, stock_json)
+    overlay_by_name = {t["name"]: t for t in overlay_tables}
 
     _validate_materialized_slots(layout, image)
-    _validate_map_switching_tables(layout, projection, rom_json, json_by_name)
-    _validate_launch_control(projection.rolling_launch, json_by_name)
-    _validate_bitwise_and_rotational_idle(projection.rotational_idle, rom_json, json_by_name)
-    _validate_tracked_pack(layout.rom, rom_json)
+    _validate_map_switching_overlay(layout, projection, stock_json, shard, overlay_by_name)
+    _validate_launch_control(projection.rolling_launch, overlay_by_name)
+    _validate_bitwise_and_rotational_idle(
+        projection.rotational_idle, overlay_tables, overlay_by_name
+    )
 
     return {
-        "canonical_graph_maps": model.catalog_map_count,
-        "projected_maps": len(model.maps),
-        "calibration_tables": len(model.emit),
-        "masked_views": len(model.view_entries),
+        "canonical_graph_maps": stock_model.catalog_map_count,
+        "stock_json_tables": len(stock_json["tables"]),
+        "overlay_tables": len(overlay_tables),
         "slot_tables": projection.slot_table_count,
         "slot_masked_views": projection.slot_masked_view_count,
         "slot_editor_views": projection.slot_editor_view_count,
         "rolling_launch_tables": projection.rolling_launch.table_count,
-        "rolling_launch_switches": projection.rolling_launch.switch_count,
         "rolling_launch_bitwise_switches": projection.rolling_launch.bitwise_switch_count,
-        "rolling_launch_enable_bits": projection.rolling_launch.enable_bit_count,
         "rotational_idle_tables": projection.rotational_idle.table_count,
         "rotational_idle_bitwise_switches": projection.rotational_idle.bitwise_switch_count,
-        "json_tables": len(rom_json["tables"]),
     }
 
 
@@ -213,7 +292,7 @@ def main() -> None:
         "map-switching definition model: "
         + ", ".join(f"{key}={value}" for key, value in stats.items())
     )
-    print("status=PASS; JSON definition pack matched; no ROM file was written")
+    print("status=PASS; stock rom-defs and patch-overlays matched; no ROM file was written")
 
 
 if __name__ == "__main__":

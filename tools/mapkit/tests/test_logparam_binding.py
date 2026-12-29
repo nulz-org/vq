@@ -540,9 +540,9 @@ class TrackedDefinitionChannelTest(unittest.TestCase):
 
     def test_coolant_and_speed_curves_support_the_overlay(self):
         expected = {
-            "Map 1 - DFCO Entry RPM Threshold": "coolant_551_c",
-            "Map 5 - DFCO Hold RPM Threshold": "coolant_551_c",
-            "Map 1 - Timing-State Addend - Default/Post-Transition": "stock_rpm",
+            "DFCO Entry RPM Threshold": "coolant_551_c",
+            "DFCO Hold RPM Threshold": "coolant_551_c",
+            "Timing-State Addend - Default/Post-Transition": "stock_rpm",
             "End of Injection Angle - Base": "stock_rpm",
             "End of Injection Angle - Conditional": "stock_rpm",
         }
@@ -569,8 +569,8 @@ class TrackedDefinitionChannelTest(unittest.TestCase):
     def test_load_and_speed_surfaces_support_the_overlay(self):
         expected = {
             "Ignition Timing Surface - Cold State",
-            "Map 1 - Ignition Timing Surface - High-Octane State",
-            "Map 5 - Ignition Timing Surface - High-Detonation State",
+            "Ignition Timing Surface - High-Octane State",
+            "Ignition Timing Surface - High-Detonation State",
             "Target Mixture - Main",
             "Intake CVTC Target - Main",
             "Engine Torque Surface",
@@ -582,10 +582,7 @@ class TrackedDefinitionChannelTest(unittest.TestCase):
 
     def test_fuel_compensation_count_columns_do_not_bind_percentage_axes(self):
         params = self.surface_channels()
-        for index in range(1, 6):
-            name = f"Map {index} - Fuel Compensation - Main"
-            with self.subTest(table=name):
-                self.assertEqual(params[name], (None, "stock_rpm"))
+        self.assertEqual(params["Fuel Compensation - Main"], (None, "stock_rpm"))
 
     def test_requested_torque_count_columns_do_not_bind_percentage_axes(self):
         params = self.surface_channels()

@@ -809,17 +809,54 @@ inputs = [
     "defs/registries/vq37-native-tables.toml",
     "defs/registries/vq37-native-fuel-cut.toml",
     "defs/registries/JK08A.interp.csv",
+    "patches/checksum-layouts.toml",
+    "defs/telemetry/can-telemetry-schema.json",
+    "rom-images/roms.csv",
+    "rom-images/homology.toml",
+    "tools/rom_supersessions.py",
+    "tools/romcore/",
+    "tools/mapkit/",
+]
+consumers = [
+    "tools/nulz_vq_plugin/",
+    "tools/ci/package_defs.py",
+    "tools/mapkit/build_patch_overlays.py",
+    "tools/mapkit/validate_map_switching.py",
+    "tools/romviz/model.py",
+    "tools/romviz/patch_layer.py",
+    "patches/flash_kit.py",
+]
+read = "open"
+
+[[projection]]
+path = "defs/patch-overlays/*.json"
+generator = "uv run python -m tools.mapkit.build_patch_overlays"
+check = ["uv", "run", "python", "-m", "tools.mapkit.build_patch_overlays", "--check"]
+inputs = [
+    "kb/",
+    "l0/",
+    "tools/kb/src/kb/",
+    "tools/diagnostic_context.py",
+    "rom-images/",
+    "defs/JK08A.overrides.toml",
+    "defs/calibrator-descriptions.toml",
+    "defs/rom-identities.toml",
+    "defs/definition-projections.toml",
+    "defs/registries/JK08A-*.definition-addresses.csv",
+    "defs/registries/vq37-native-tables.toml",
+    "defs/registries/vq37-native-fuel-cut.toml",
+    "defs/registries/JK08A.interp.csv",
     "patches/map_switching/map-switching-layout.toml",
     "patches/launch_control/launch-control-layout.toml",
     "patches/rotational_idle/rotational-idle-layout.toml",
     "patches/live_tuning/live-tuning-layout.toml",
+    "patches/live_tuning/live-tuning-1me3b-layout.toml",
     "patches/live_tuning/live_tuning.py",
     "patches/rom-address-profiles.toml",
     "patches/checksum-layouts.toml",
     "defs/telemetry/can-telemetry-schema.json",
     "rom-images/roms.csv",
     "rom-images/homology.toml",
-    "tools/rom_supersessions.py",
     "tools/protocols/live_tuning_protocol.py",
     "tools/romcore/",
     "tools/mapkit/",
@@ -828,9 +865,7 @@ consumers = [
     "tools/nulz_vq_plugin/",
     "tools/ci/package_defs.py",
     "tools/mapkit/validate_map_switching.py",
-    "tools/romviz/model.py",
     "tools/romviz/patch_layer.py",
-    "patches/flash_kit.py",
 ]
 read = "open"
 

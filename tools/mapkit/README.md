@@ -71,29 +71,31 @@ make defs-generate
 
 `build_rom_defs.py` obtains its ordered target set from
 `defs/rom-identities.toml`, reuses each canonical graph projection, builds each
-ROM via `definition_model.build_target_model()`, deduplicates identical table
-sets across exact-code siblings with single-hop `inherits_tables_from`, and
-validates every target before writing `defs/rom-defs/`.
-The generator validates the selected ROM identity, inheritance or relocated
+stock ROM via `definition_model.build_target_model()`, deduplicates identical
+table sets across exact-code siblings with single-hop `inherits_tables_from`,
+and validates strictly stock invariants before writing `defs/rom-defs/`.
+`build_patch_overlays.py` compiles the sharded `defs/patch-overlays/` pack
+(`index.json` + `<layout>.overlay.json`) containing binary probes, section base
+maps, Map Switching slot copies and `MSCF`/`MSPE` controls, Launch Control
+(`LCCF`), Rotational Idle (`RICF`), and two-level Live Tuning (`LTCF`) metadata.
+Both generators validate the selected ROM identity, inheritance or relocated
 projection hashes, canonical graph facts, definition gate, applicable target
 DTC storage, presentation schema, and each capability enabled for a relocated
-target. Checksum layouts, map switching, Rolling Launch, and editor switches
-remain absent when the target registry does not declare their contracts.
-Target-specific wording uses only the explicit
-`{target_rom}` presentation token. Canonical source labels and evidence paths
-are preserved verbatim.
+target. Checksum layouts, map switching, Launch Control, Rotational Idle, and
+Live Tuning remain absent when the target registry does not declare their
+contracts. Target-specific wording uses only the explicit `{target_rom}`
+presentation token. Canonical source labels and evidence paths are preserved
+verbatim.
 
 Change the tracked canonical source layer or target identity and run the
-generator again instead of editing `defs/rom-defs/` directly.
+generator again instead of editing `defs/rom-defs/` or `defs/patch-overlays/`
+directly.
 
-For a runtime target, every writable extent in `defs/rom-defs/` must fit
-a builder calibration range or a Rolling Launch or Rotational Idle
-configuration record transferred in a build profile. The generator checks
-complete table, axis, switch, mirror, and bitwise-switch extents before writing
-the pack. The allowed storage comes from
-`patches/calibration_ranges.py` and the target runtime layouts. An image with
-editor support alone takes its writable window from the stock calibration
-SUM16 domain, with the identity and checksum fields excluded.
+Every writable extent in `defs/rom-defs/` must fit the stock calibration SUM16
+domain (`editor_ranges.stock_writable_ranges`), with identity and checksum
+fields excluded. Every resolved overlay extent in `defs/patch-overlays/` must
+fit the runtime target calibration ranges or patch configuration records
+(`MS_CFG`, `MS_PE`, `LC_CFG`, `RI_CFG`) in `editor_ranges.writable_ranges`.
 
 An axis outside that storage, including the load axis of Engine Torque Surface,
 uses fixed read-only labels in `defs/rom-defs/`.
@@ -129,11 +131,13 @@ ROM:
 uv run python -m tools.mapkit.definition_projections --check
 ```
 
-Compare `defs/rom-defs/` and the 34-layout DTC `group_enable` policy with the
-production renderers without replacing existing outputs:
+Compare `defs/rom-defs/`, `defs/patch-overlays/`, and the 34-layout DTC
+`group_enable` policy with the production renderers without replacing existing
+outputs:
 
 ```bash
 uv run python -m tools.mapkit.build_rom_defs --check
+uv run python -m tools.mapkit.build_patch_overlays --check
 uv run python -m tools.mapkit.dtc_group_enable --check
 ```
 

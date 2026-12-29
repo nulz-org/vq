@@ -8,9 +8,10 @@ tracked layout, address profile, or published editor definition.
 
 from __future__ import annotations
 
+import json
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 from patches import rom_address_profiles, runtime_targets
 from tools.romviz.patch_layer_common import (
@@ -30,7 +31,11 @@ from tools.romviz.patch_layer_common import (
     RamRange,
     _addr8,
     _applicable_roms,
+    _as_mapping,
+    _as_mappings,
+    _as_opt_int,
     _as_str,
+    _entries_from_tables,
     _find_stock_node,
     _hex,
     _humanize,
@@ -43,9 +48,6 @@ from tools.romviz.patch_layer_common import (
 from tools.romviz.patch_layer_layouts import add_layout_patch
 from tools.romviz.patch_layer_profiles import add_static_address_profile
 from tools.romviz.patch_layer_projected import add_projected_address_profile
-
-if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping, Sequence
 
 __all__ = [
     "PATCH_LABELS",
@@ -317,6 +319,51 @@ def _attach_published_parameter(
         return
 
 
+def _published_overlay_entries(
+    manifest: Mapping[str, object],
+    root: Path,
+) -> tuple[str | None, list[PublishedEntry]]:
+    target_rom = _as_str(manifest.get("rom")).strip().upper()
+    if not target_rom:
+        return None, []
+    overlays_dir = root / "defs" / "patch-overlays"
+    index_path = overlays_dir / "index.json"
+    if not index_path.is_file():
+        return None, []
+    index_doc = json.loads(index_path.read_text(encoding="utf-8"))
+    matched = next(
+        (
+            entry
+            for entry in (index_doc.get("layouts") or ())
+            if isinstance(entry, Mapping)
+            and target_rom in {str(r).strip().upper() for r in (entry.get("roms") or ())}
+        ),
+        None,
+    )
+    if matched is None:
+        return None, []
+    shard_path = overlays_dir / str(matched["file"])
+    if not shard_path.is_file():
+        return None, []
+    shard = json.loads(shard_path.read_text(encoding="utf-8"))
+    sections = _as_mapping(shard.get("sections"))
+    resolved: list[Mapping[str, object]] = []
+    for raw_tbl in _as_mappings(shard.get("tables")):
+        sec = _as_mapping(sections.get(_as_str(raw_tbl.get("section_id"))))
+        base = _as_opt_int(sec.get("base"))
+        offset = _as_opt_int(raw_tbl.get("offset"))
+        if base is None or offset is None:
+            continue
+        tbl_copy = dict(raw_tbl)
+        tbl_copy["address"] = base + offset
+        resolved.append(tbl_copy)
+    try:
+        display = overlays_dir.resolve().relative_to(root).as_posix()
+    except ValueError:
+        display = str(overlays_dir)
+    return display, _entries_from_tables(resolved)
+
+
 def _enrich_published_definitions(
     builder: _PatchLayerBuilder,
     manifest: Mapping[str, object],
@@ -325,19 +372,26 @@ def _enrich_published_definitions(
 ) -> None:
     """Enrich bank copies and emit explicit editor parameters and custom axes."""
     def_source, def_entries = _published_definition_entries(manifest, root)
-    if def_source is None:
+    ov_source, ov_entries = _published_overlay_entries(manifest, root)
+    sources_and_entries: list[tuple[str, list[PublishedEntry]]] = []
+    if def_source is not None:
+        sources_and_entries.append((def_source, def_entries))
+    if ov_source is not None:
+        sources_and_entries.append((ov_source, ov_entries))
+    if not sources_and_entries:
         return
     map_copies_by_start = {
         node["start"]: node
         for node in builder.nodes_by_id.values()
         if node["kind"] == "patch-map-copy"
     }
-    for entry in def_entries:
-        copy_node = map_copies_by_start.get(entry.start)
-        if copy_node is not None:
-            _attach_published_axes(builder, copy_node, entry, def_source, rom_size)
-        else:
-            _attach_published_parameter(builder, entry, def_source, rom_size)
+    for src, entries in sources_and_entries:
+        for entry in entries:
+            copy_node = map_copies_by_start.get(entry.start)
+            if copy_node is not None:
+                _attach_published_axes(builder, copy_node, entry, src, rom_size)
+            else:
+                _attach_published_parameter(builder, entry, src, rom_size)
 
 
 def _apply_patch_spec(

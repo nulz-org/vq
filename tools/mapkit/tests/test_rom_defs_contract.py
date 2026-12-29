@@ -6,7 +6,12 @@ import pytest
 from romcore import rom_defs_pack
 
 from tools import rom_supersessions
-from tools.mapkit import definition_targets, tcm_definitions
+from tools.mapkit import (
+    definition_targets,
+    editor_ranges,
+    rom_entry_invariants,
+    tcm_definitions,
+)
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"
@@ -34,6 +39,18 @@ def test_json_pack_projects_supersessions(rom_defs_document):
 
 def test_json_pack_covers_every_registered_rom(rom_defs_resolved):
     assert sorted(rom_defs_resolved) == sorted([*ROMS, *TCM_ROMS])
+
+
+@pytest.mark.parametrize("rom", [*ROMS, *TCM_ROMS])
+def test_rom_defs_are_strictly_stock_without_patch_or_live_tuning_metadata(rom, rom_defs_resolved):
+    rom_entry = rom_defs_resolved[rom]
+    rom_entry_invariants.verify_stock_rom_entry_invariants(rom, rom_entry)
+    if rom in ROMS:
+        editor_ranges.require_json_coverage(
+            rom,
+            rom_entry,
+            ranges=editor_ranges.stock_writable_ranges(rom),
+        )
 
 
 @pytest.mark.parametrize("rom", ROMS)

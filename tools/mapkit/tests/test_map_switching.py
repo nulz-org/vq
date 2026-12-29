@@ -1,3 +1,4 @@
+import json
 import tomllib
 import unittest
 from copy import deepcopy
@@ -7,7 +8,13 @@ from typing import cast
 from unittest import mock
 
 from patches import map_switching as map_switching_patch
-from tools.mapkit import build_rom_defs, definition_model, map_switching
+from tools.mapkit import (
+    build_patch_overlays,
+    build_rom_defs,
+    definition_model,
+    map_switching,
+    rom_entry_invariants,
+)
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -263,7 +270,7 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "collides"):
             map_switching.project_definition_model(maps, self.overrides, self.layout)
 
-    def test_primary_json_renderer_accepts_the_projected_model(self):
+    def test_stock_renderer_rejects_projected_slots_while_overlay_exposes_them(self):
         projection = self.project()
         calibrations = [
             model
@@ -302,19 +309,32 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
             switches=[],
             native_bitwise_switches=[],
         )
-        with mock.patch.object(build_rom_defs.editor_ranges, "require_json_coverage"):
-            rom_entry = build_rom_defs.build_rom_entry(
+        with (
+            mock.patch.object(build_rom_defs.editor_ranges, "require_json_coverage"),
+            self.assertRaises(rom_entry_invariants.RomEntryInvariantError),
+        ):
+            build_rom_defs.build_rom_entry(
                 cast("definition_model.TargetDefinitionModel", model),
                 checksum_layout=None,
             )
-        tables = rom_entry["tables"]
-        self.assertEqual(len(tables), 61 + 11)
-        by_name = {table["name"]: table for table in tables}
+
+        shard = json.loads(
+            (build_patch_overlays.DEFAULT_OUTPUT / "7mfk.overlay.json").read_text(encoding="utf-8")
+        )
+        sections = shard["sections"]
+        by_name = {
+            table["name"]: {
+                **table,
+                "address": sections[table["section_id"]]["base"] + table["offset"],
+            }
+            for table in shard["tables"]
+        }
         exhaust = by_name["Map 5 - Exhaust CVTC Target - Main"]
         self.assertEqual(exhaust["address"], 0xD3000)
         self.assertEqual(exhaust["category"], "Variable Valve Timing / Exhaust Cam")
         self.assertEqual(exhaust["type"], "3D")
-        self.assertNotIn("JK08A-MS5", str(rom_entry))
+        self.assertTrue(exhaust["id"].startswith("patch:map_switching:slot5:"))
+        self.assertEqual(exhaust["compare_base_table_id"], "0x0B33A:Exhaust CVTC Target - Main")
         self.assertIn("Map 5 slot", exhaust["description"])
         self.assertIn("exhaust camshaft phase", exhaust["description"])
 
@@ -324,6 +344,12 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
         knock_m3 = by_name["Map 3 - Knock-State Path Enable - High-Octane State"]
         self.assertEqual(knock_m3["address"], 0xD2600)
         self.assertEqual(knock_m3["bit_mask"], 0x80)
+        self.assertEqual(
+            shard["table_renames"]["map_switching"][
+                "0x09A1A:Ignition Timing Surface - High-Octane State"
+            ],
+            "Map 1 - Ignition Timing Surface - High-Octane State",
+        )
 
     def test_common_jk08a_definition_enables_the_projection(self):
         maps, overrides, projection = definition_model.apply_definition_projections(

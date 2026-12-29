@@ -30,6 +30,7 @@ class _RecordingContext:
     demo_sources: list[Any] = field(default_factory=list)
     dynamic_watches: list[Any] = field(default_factory=list)
     rom_definition_sources: list[Path] = field(default_factory=list)
+    rom_overlay_providers: list[Any] = field(default_factory=list)
     checksums: list[Any] = field(default_factory=list)
     flashers: list[Any] = field(default_factory=list)
     live_tuning: list[Any] = field(default_factory=list)
@@ -67,6 +68,9 @@ class _RecordingContext:
 
     def register_rom_definition_source(self, path: Path | str) -> None:
         self.rom_definition_sources.append(Path(path))
+
+    def register_rom_overlay_provider(self, provider: Any) -> None:
+        self.rom_overlay_providers.append(provider)
 
     def register_checksum(self, provider: Any) -> None:
         self.checksums.append(provider)
@@ -130,6 +134,7 @@ def test_plugin_omits_settings_tab_ignores_legacy_settings_and_keeps_protocol_in
     assert plugin.watch_provider.base_can_id == 0x6F0
     assert plugin.demo_source._base_can_id() == 0x6F0
     assert ctx.rom_definition_sources == [(ROOT / "defs" / "rom-defs").resolve()]
+    assert ctx.rom_overlay_providers == [plugin.overlay_provider]
 
     # Live Tuning transport uses the fixed 0x6F0 wire contract even when controller has another ID.
     dummy_ctrl: Any = types.SimpleNamespace(model=types.SimpleNamespace(can_id=0x6A0))
@@ -151,6 +156,7 @@ def test_plugin_omits_settings_tab_ignores_legacy_settings_and_keeps_protocol_in
     assert "telemetry_def=yes" in rows_map["Bundled Assets"]
     assert "watch=yes" in rows_map["Bundled Assets"]
     assert "rom_defs=yes" in rows_map["Bundled Assets"]
+    assert "patch_overlays=yes" in rows_map["Bundled Assets"]
     assert "0x6F0..0x6FF" in note
 
     # Every core capability registered by register_core() plus declared UI slots is listed.
@@ -162,6 +168,7 @@ def test_plugin_omits_settings_tab_ignores_legacy_settings_and_keeps_protocol_in
             ("demo_source", ctx.demo_sources),
             ("dynamic_watch", ctx.dynamic_watches),
             ("rom_definition_source", ctx.rom_definition_sources),
+            ("rom_overlay_provider", ctx.rom_overlay_providers),
             ("checksum", ctx.checksums),
             ("flash", ctx.flashers),
             ("live_tuning", ctx.live_tuning),
@@ -303,6 +310,7 @@ def test_plugin_without_studio_rom_defs_skips_rom_source_registration(
     rows_map = dict(ctx.protocol_info_contributors["nulz.vq.info"]()[0])
     assert rows_map["ROM Definition Pack"] == "not in data pack (host fallback)"
     assert "rom_defs=no" in rows_map["Bundled Assets"]
+    assert "patch_overlays=no" in rows_map["Bundled Assets"]
 
     # 2. Legacy data/vq-rom-defs.json inside a .zip is not loadable by studio NativeJsonProvider;
     #    VqDataPack still reads it internally, but omits register_rom_definition_source() so

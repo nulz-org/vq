@@ -40,12 +40,18 @@ def repository(tmp_path):
 def test_definitions_package_contains_exact_committed_files(repository):
     root, git = repository
     (root / "defs" / "rom-defs").mkdir(parents=True)
+    (root / "defs" / "patch-overlays").mkdir(parents=True)
     definitions = {
         "defs/rom-defs/index.json": (
             b'{"schema_version": 1, "pack_format": "sharded-v1", '
             b'"shards": [{"file": "7mfk.romdef.json", "roms": ["JK08A"]}]}\n'
         ),
         "defs/rom-defs/7mfk.romdef.json": b'{"schema_version": 1, "roms": []}\n',
+        "defs/patch-overlays/index.json": (
+            b'{"schema_version": 1, "pack_format": "patch-overlays-v1", '
+            b'"features": {}, "layouts": []}\n'
+        ),
+        "defs/patch-overlays/7mfk.overlay.json": b'{"schema_version": 1, "tables": []}\n',
         "defs/README.md": b"Definition documentation\n",
     }
     for name, data in definitions.items():

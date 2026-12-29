@@ -2,12 +2,28 @@
 
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING, Any
 
 from tools.mapkit import editor_ranges
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
+
+_PATCH_MAP_PREFIX_RE = re.compile(r"^Map [1-5] - ")
+_PATCH_MAP_ID_RE = re.compile(r":Map [1-5] - ")
+_FORBIDDEN_STOCK_NAME_PREFIXES: tuple[str, ...] = (
+    "Launch Control ",
+    "Stationary Launch ",
+    "Rolling Launch ",
+    "Rotational Idle ",
+    "Map Switching ",
+)
+_FORBIDDEN_STOCK_CATEGORY_PREFIXES: tuple[str, ...] = (
+    "Launch Control",
+    "Rotational Idle",
+    "Map Switching",
+)
 
 
 class RomEntryInvariantError(ValueError):
@@ -262,3 +278,45 @@ def verify_rom_entry_invariants(
                 f"{rom_name}: stock calibration axis {a_name} (0x{a_start:05X}..0x{a_end:05X}) "
                 f"overlaps table/switch {hit}"
             )
+
+
+def verify_stock_rom_entry_invariants(
+    rom_name: str,
+    rom_entry: Mapping[str, Any],
+) -> None:
+    """Enforce that a canonical ``defs/rom-defs/`` ROM entry is strictly stock."""
+    if "live_tuning" in rom_entry:
+        raise RomEntryInvariantError(
+            f"{rom_name}: strictly stock ROM definition must not declare rom.live_tuning"
+        )
+    for table in rom_entry.get("tables") or ():
+        tid = str(table.get("id") or "")
+        tname = str(table.get("name") or "")
+        category = str(table.get("category") or "")
+        if "live_tuning" in table:
+            raise RomEntryInvariantError(
+                f"{rom_name}: stock table {tname!r} must not declare live_tuning"
+            )
+        if "feature_id" in table or "compare_base_table_id" in table:
+            raise RomEntryInvariantError(
+                f"{rom_name}: stock table {tname!r} must not declare overlay feature metadata"
+            )
+        if tid.startswith("patch:") or _PATCH_MAP_ID_RE.search(tid):
+            raise RomEntryInvariantError(
+                f"{rom_name}: stock table id {tid!r} must not carry patch prefix or slot rename"
+            )
+        if _PATCH_MAP_PREFIX_RE.match(tname) or tname.startswith(_FORBIDDEN_STOCK_NAME_PREFIXES):
+            raise RomEntryInvariantError(
+                f"{rom_name}: stock table name {tname!r} belongs in defs/patch-overlays/"
+            )
+        if category.startswith(_FORBIDDEN_STOCK_CATEGORY_PREFIXES):
+            raise RomEntryInvariantError(
+                f"{rom_name}: stock table {tname!r} category {category!r} "
+                "belongs in defs/patch-overlays/"
+            )
+        for axis_key in ("x_axis", "y_axis"):
+            axis = table.get(axis_key)
+            if isinstance(axis, dict) and "live_tuning" in axis:
+                raise RomEntryInvariantError(
+                    f"{rom_name}: stock table {tname!r} {axis_key} must not declare live_tuning"
+                )

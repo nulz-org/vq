@@ -6,7 +6,12 @@ from types import SimpleNamespace
 from typing import cast
 
 from patches import launch_control as contract
-from tools.mapkit import build_rom_defs, definition_model
+from tools.mapkit import (
+    build_patch_overlays,
+    build_rom_defs,
+    definition_model,
+    rom_entry_invariants,
+)
 from tools.mapkit import launch_control as projection_module
 
 
@@ -89,7 +94,7 @@ class LaunchControlDefinitionTest(unittest.TestCase):
         offset_addr = result.address("target_speed_offset")
         self.assertEqual(result.maps[offset_addr]["storagetype"], "int16")
 
-    def test_primary_json_renders_all_launch_control_views(self):
+    def test_overlay_builder_renders_all_launch_control_views_and_stock_rejects_them(self):
         result = projection_module.project_definition_model(
             {},
             {
@@ -126,17 +131,24 @@ class LaunchControlDefinitionTest(unittest.TestCase):
             switches=switches,
             native_bitwise_switches=bitwise,
         )
-        rom_entry = build_rom_defs.build_rom_entry(
-            cast("definition_model.TargetDefinitionModel", model),
-            checksum_layout=None,
-        )
-        json_tables = rom_entry["tables"]
+        with self.assertRaises(rom_entry_invariants.RomEntryInvariantError):
+            build_rom_defs.build_rom_entry(
+                cast("definition_model.TargetDefinitionModel", model),
+                checksum_layout=None,
+            )
+
+        json_tables = build_patch_overlays._build_launch_control_tables("JK08A")
         self.assertEqual(len(json_tables), 55)
         cal_json = [t for t in json_tables if t["type"] == "1D"]
         bw_json = [t for t in json_tables if t["type"] == "BitwiseSwitch"]
         self.assertEqual(len(cal_json), 53)
         self.assertEqual(len(bw_json), 2)
         self.assertEqual(sum(len(t["bits"]) for t in bw_json), 10)
+        for t in json_tables:
+            self.assertEqual(t["feature_id"], "launch_control")
+            self.assertEqual(t["section_id"], "LC_CFG")
+            self.assertIsNone(t["compare_base_table_id"])
+            self.assertTrue(t["id"].startswith("patch:launch_control:"))
         for t in cal_json:
             self.assertIsNone(t["x_axis"])
             self.assertIsNone(t["y_axis"])
