@@ -415,9 +415,15 @@ Live Tuning hooks two stock 4-byte vectors above `CAN Telemetry v3`:
      `patches/can_telemetry/can-telemetry-completion.s`), avoiding any
      duplicate Mailbox 28 logic.
 
-- **Build-time CAN ID check:** Live Tuning composition MUST validate
-  `base + 0x0E` (`0x6FE`) against all active stock HCAN1 mailbox records in
-  addition to the `CAN Telemetry v3` checks on `base..base+9` and `base+0x0F`.
+- **Build-time and host CAN ID checks:** Firmware, builder, shared protocol
+  (`tools/protocols/live_tuning_protocol.py`), and plugin enforce
+  `base_can_id` in `0x001..0x6F0` so `response = base + 0x0E` (`0x6FE`) and
+  `control = base + 0x0F` (`0x6FF`) stay strictly below the `0x700..0x7FF`
+  Nissan/Infiniti diagnostic range (`0x6FE` and `0x6FF` have zero entries in
+  CONSULT-III Plus `c3p_v202` `ecu_transport`). Live Tuning composition
+  validates both `base + 0x0E` and `base + 0x0F` against all active stock
+  HCAN1 mailbox records and the whole-bus stock CAN registry
+  (`defs/telemetry/nissan-stock-can.toml`).
 - **Throughput and lockstep flow control:** Every command on `0x6FF` returns
   exactly one `0x6FE` response. The host operates in strict request-response
   lockstep (waiting for `0x6FE` before sending the next `0x6FF` frame) so

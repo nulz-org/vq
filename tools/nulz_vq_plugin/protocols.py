@@ -86,6 +86,7 @@ from .protocols_tcm import (
     TcmResetPreconditions,
     TcmResetResult,
 )
+from .stream_state import VQ_DEFAULT_CAN_ID, validate_base_can_id
 
 if TYPE_CHECKING:
     from .watch import VqDynamicWatchProvider
@@ -93,7 +94,6 @@ if TYPE_CHECKING:
 VQ_TELEMETRY_V3_PROTOCOL_ID = "vq-telemetry-v3"
 VQ_CAN_DECODER_ID = "nulz.vq.can_v3"
 
-VQ_DEFAULT_CAN_ID = 0x6F0
 VQ_DYNAMIC_WATCH_OFFSET = 9
 VQ_LIVE_TUNING_RESPONSE_OFFSET = 0x0E
 VQ_CONTROL_OFFSET = 0x0F
@@ -194,7 +194,7 @@ class VqCanFrameDecoder:
         watch_provider: VqDynamicWatchProvider | None = None,
         variant_context: Mapping[str, Any] | None = None,
     ) -> None:
-        self._base_can_id = int(base_can_id) & 0x7FF
+        self._base_can_id = validate_base_can_id(base_can_id)
         self._data_pack = data_pack or discover_default_data_pack()
         self._watch_provider = watch_provider
         self._variant_context: dict[str, Any] = dict(variant_context or {})
@@ -216,9 +216,7 @@ class VqCanFrameDecoder:
 
     @base_can_id.setter
     def base_can_id(self, value: int) -> None:
-        new_id = int(value)
-        if not (0x001 <= new_id <= 0x6F0):
-            raise ValueError(f"VQ base CAN ID must be within 0x001..0x6F0, got 0x{new_id:X}")
+        new_id = validate_base_can_id(value)
         if new_id != self._base_can_id:
             self._base_can_id = new_id
             self._rebuild_engine()
@@ -493,7 +491,7 @@ class VqTelemetryV3Session(ProtocolSession):
         watch_provider: VqDynamicWatchProvider | None = None,
     ) -> None:
         super().__init__(connection)
-        self.can_id = int(can_id) & 0x7FF
+        self.can_id = validate_base_can_id(can_id)
         self.data_pack = data_pack or discover_default_data_pack()
         self._parameters = parameters
         self.decoder = VqCanFrameDecoder(
@@ -640,11 +638,11 @@ class VqTelemetryV3Protocol(ProtocolProvider):
         connection: TransportConnection,
         **options: object,
     ) -> VqTelemetryV3Session:
-        raw_can_id = options.get("can_id", VQ_DEFAULT_CAN_ID)
+        raw_can_id = options.get("can_id")
         can_id = (
-            int(raw_can_id)
-            if isinstance(raw_can_id, (int, float, str)) and not isinstance(raw_can_id, bool)
-            else VQ_DEFAULT_CAN_ID
+            VQ_DEFAULT_CAN_ID
+            if raw_can_id is None
+            else validate_base_can_id(raw_can_id, label="can_id")
         )
         return VqTelemetryV3Session(
             connection,

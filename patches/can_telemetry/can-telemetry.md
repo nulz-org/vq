@@ -97,13 +97,33 @@ polls it at the base scheduler boundary. Its control register word stores
 
 ## Build-time CAN ID checks
 
-Image construction requires `base_can_id` in `0x001..0x6F0` (so the full block
-`base..base + 0x0F` stays below `0x700`) and rejects any ID in the telemetry
-data (`base..base + 9`) or control (`base + 0x0F`) set that collides with an
-active stock HCAN1 ROM-table record of the selected image. Inactive type-5
-records reserve no ID. Direct diagnostic initialization IDs (`0x7DF`, `0x7E0`,
-`0x7E8`, `0x7D0`) lie in the excluded `0x700..0x7FF` band. IDs of other vehicle
-modules require a passive whole-bus capture before transmission is enabled.
+Image construction requires `base_can_id` in `0x001..0x6F0` (so the full 16-ID
+block `base..base + 0x0F` stays below `0x700`) and rejects any ID in the
+telemetry data (`base..base + 9`), Live Tuning response reserve (`base + 0x0E`),
+or control (`base + 0x0F`) set that collides with either:
+
+- an active stock HCAN1 ROM-table record of the selected image (inactive type-5
+  records reserve no ID); or
+- a known stock vehicle CAN bus ID declared in
+  `defs/telemetry/nissan-stock-can.toml` (decoded `[[stock_frames]]`, observed
+  non-decoded `[stock_bus]` broadcasts such as `0x60D` BCM and `0x6C2`, and
+  reserved module IDs including paired `JK04C` TCM EOL/engineering frames
+  `0x25A..0x25F` and sibling `1ME3B` HCAN1 RX frames `0x292`/`0x544`;
+  Variant-1-bypassed `JK04C` `0x6F2` is intentionally excluded).
+
+CONSULT-III Plus (`c3p_v202`) diagnostic transport audit (`ecu_transport`)
+confirms that every native Nissan/Infiniti 11-bit diagnostic ID lies in
+`0x700..0x7EF` (lowest native addresses are `0x700` `CHASSIS CONTROL` RX and
+`0x701` `4WAS(FRONT)` TX on V36/Y51). Direct ECM diagnostic IDs (`0x7DF`,
+`0x7E0`, `0x7E8`, `0x7D0`) also sit inside the excluded `0x700..0x7FF` band.
+The only global `c3p_v202` entries inside `0x6F0..0x6FF` belong exclusively to
+Daimler/Mercedes-Benz platform ECUs (`0x6F3` BCM on `H15` Q30/QX30 and `0x6FA`
+FSCM on `H15`/`V37` M274/`Y51` OM651 CRD3, where `0x6FA` is also outside the
+active patch IDs) and are absent from Hitachi SH7058/SH7059 VQ25HR/VQ35HR/VQ37VHR
+vehicles. Above the highest observed stock ECM broadcast (`0x6E2`), the window
+`0x6E3..0x6FF` is clear on VQ HR/VHR primary CAN buses; `base_can_id = 0x6F0`
+is the recommended default, and non-default IDs still require a passive
+whole-bus capture on the target trim before transmission is enabled.
 
 ## Coherent capture boundary
 

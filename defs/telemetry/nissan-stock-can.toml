@@ -154,6 +154,71 @@ alias = "ltft2"
 semantics = ["ltft_b2"]
 
 # ---------------------------------------------------------------------------
+# Whole-bus stock CAN reservation (passive VQ HR/VHR & paired module IDs)
+# ---------------------------------------------------------------------------
+# Combined with [[stock_frames]] can_id entries below, these 11-bit IDs define
+# the known stock vehicle CAN bus footprint beyond an individual ECM's HCAN1
+# mailbox table:
+# - observed_non_decoded_can_ids: passive V36 captures and JK08A ECM dispatch
+#   table (defs/analysis/can/JK08A.can.md).
+# - reserved_module_can_ids:
+#   - 0x25A..0x25F: paired JK04C/JK04D TCM active Variant-1 EOL RX (0x25A..0x25C,
+#     unauthenticated solenoid/NVRAM override) and Bosch engineering TX
+#     (0x25D..0x25F) from defs/analysis/tcm/JK04C.protocols.md.
+#   - 0x292, 0x544: active HCAN1 RX mailboxes in sibling VQ37VHR 1ME3B
+#     (@0x9844, @0x97FC).
+#   - 0x251, 0x253, 0x29E, 0x2A5, 0x2D1, 0x611: cross-confirmed in both JK08A
+#     node monitor table (@0x000245B4) and JK04C/JK04D TouCAN (@0x011260..0x0114DF).
+# Note: JK04C TouCAN RX[11] 0x6F2 (@0x01133C) is intentionally excluded because
+# Variant-1 wrapper 0x000221A4 bypasses API 0x15 and shadows 0x2A0 instead
+# (proven zero-interference with 0x6F0..0x6F9 CAN Telemetry v3).
+
+[stock_bus]
+observed_non_decoded_can_ids = [
+  0x1B4,
+  0x215,
+  0x216,
+  0x2B0,
+  0x2B3,
+  0x300,
+  0x342,
+  0x351,
+  0x355,
+  0x358,
+  0x512,
+  0x515,
+  0x51F,
+  0x540,
+  0x541,
+  0x542,
+  0x54A,
+  0x54B,
+  0x54C,
+  0x580,
+  0x5C5,
+  0x60D,
+  0x625,
+  0x6C2,
+  0x6E2,
+]
+reserved_module_can_ids = [
+  0x251,
+  0x253,
+  0x25A,
+  0x25B,
+  0x25C,
+  0x25D,
+  0x25E,
+  0x25F,
+  0x292,
+  0x29E,
+  0x2A5,
+  0x2D1,
+  0x544,
+  0x611,
+]
+
+# ---------------------------------------------------------------------------
 # Stock Nissan / Infiniti powertrain & chassis CAN frames
 # ---------------------------------------------------------------------------
 

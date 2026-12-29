@@ -18,6 +18,7 @@ from patches import (
 )
 from patches.core import assembly as assembly_common
 from patches.core import layout as common
+from patches.core import stock_can_bus
 from patches.live_tuning import live_tuning, live_tuning_assembly, live_tuning_layout
 from tools.protocols import live_tuning_protocol
 
@@ -234,13 +235,39 @@ def validate_standalone_can_ids(
         raise ValueError(f"{layout.rom}: standalone_can layout missing [can] config")
     _validate_standalone_mailboxes_inactive(base_bytes, layout, can_cfg)
     resp_id, ctrl_id = _validate_standalone_can_id_values(layout, can_cfg)
-    _validate_standalone_can_table_conflicts(
-        base_bytes, layout, can_cfg, (("response", resp_id), ("control", ctrl_id))
-    )
+    checked_ids = (("response", resp_id), ("control", ctrl_id))
+    _validate_standalone_can_table_conflicts(base_bytes, layout, can_cfg, checked_ids)
+    stock_can_bus.validate_against_stock_bus(layout.rom, "Live Tuning", checked_ids)
     return resp_id
 
 
 _validate_standalone_can_ids = validate_standalone_can_ids
+
+
+def _validate_jk08a_hcan1_conflicts(
+    base_bytes: bytes,
+    checked_ids: tuple[tuple[str, int], ...],
+) -> None:
+    for index in range(HCAN1_MAILBOX_RECORD_COUNT):
+        address = HCAN1_MAILBOX_TABLE_START + index * HCAN1_RECORD_STRIDE
+        kind = base_bytes[address]
+        if kind == HCAN1_INACTIVE_TYPE:
+            continue
+        if kind in HCAN1_RX_TYPES:
+            direction = "RX"
+        elif kind in HCAN1_TX_TYPES:
+            direction = "TX"
+        else:
+            raise ValueError(
+                f"JK08A: unreviewed stock HCAN1 record type {kind:#04x} at {address:#x}"
+            )
+        stock_id = struct.unpack_from(">H", base_bytes, address + 2)[0] >> 5
+        for role, cid in checked_ids:
+            if cid == stock_id:
+                raise ValueError(
+                    f"JK08A: Live Tuning {role} CAN ID {cid:#05x} conflicts with "
+                    f"stock HCAN1 mailbox {index + 1} ({direction}, ROM record {index + 1})"
+                )
 
 
 def _validate_live_tuning_can_id(
@@ -260,31 +287,17 @@ def _validate_live_tuning_can_id(
             f"is outside 0x001..{can_telemetry.MAX_BASE_CAN_ID:#05x}"
         )
     resp_id = live_tuning_protocol.response_can_id(base_id)
-    if resp_id >= 0x700:
-        raise ValueError(
-            f"Live Tuning response CAN ID {resp_id:#05x} must be below 0x700 "
-            "(reserved diagnostic range)"
-        )
+    ctrl_id = live_tuning_protocol.control_can_id(base_id)
+    checked_ids = (("response", resp_id), ("control", ctrl_id))
+    for role, cid in checked_ids:
+        if cid >= 0x700:
+            raise ValueError(
+                f"Live Tuning {role} CAN ID {cid:#05x} must be below 0x700 "
+                "(reserved diagnostic range)"
+            )
 
-    for index in range(HCAN1_MAILBOX_RECORD_COUNT):
-        address = HCAN1_MAILBOX_TABLE_START + index * HCAN1_RECORD_STRIDE
-        kind = base_bytes[address]
-        if kind == HCAN1_INACTIVE_TYPE:
-            continue
-        if kind in HCAN1_RX_TYPES:
-            direction = "RX"
-        elif kind in HCAN1_TX_TYPES:
-            direction = "TX"
-        else:
-            raise ValueError(
-                f"JK08A: unreviewed stock HCAN1 record type {kind:#04x} at {address:#x}"
-            )
-        stock_id = struct.unpack_from(">H", base_bytes, address + 2)[0] >> 5
-        if resp_id == stock_id:
-            raise ValueError(
-                f"JK08A: Live Tuning response CAN ID {resp_id:#05x} conflicts with "
-                f"stock HCAN1 mailbox {index + 1} ({direction}, ROM record {index + 1})"
-            )
+    _validate_jk08a_hcan1_conflicts(base_bytes, checked_ids)
+    stock_can_bus.validate_against_stock_bus("JK08A", "Live Tuning", checked_ids)
     return resp_id
 
 

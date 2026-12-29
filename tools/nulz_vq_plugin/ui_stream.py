@@ -36,7 +36,7 @@ from PySide6.QtWidgets import (
     QWidgetAction,
 )
 
-from .stream_state import VqStreamController, VqStreamSnapshot
+from .stream_state import VQ_DEFAULT_CAN_ID, VqStreamController, VqStreamSnapshot
 
 VQ_TOOLBAR_ID = "vq"
 VQ_TOOLBAR_TITLE = "Nissan VQ HR"
@@ -606,7 +606,7 @@ class _VqStreamUiBridge:
 def register_vq_stream_ui(
     ctx: UiPluginContext,
     *,
-    base_can_id: int = 0x6F0,
+    base_can_id: int = VQ_DEFAULT_CAN_ID,
 ) -> _VqStreamUiBridge:
     """Mount VQ CAN telemetry toolbar, split Stream button, and ECU submenu."""
     return _VqStreamUiBridge(ctx, base_can_id=base_can_id)

@@ -64,14 +64,17 @@ def _unlock(model: lt.LiveTuningModel) -> None:
 
 
 def test_can_id_helpers_and_bounds():
+    assert proto.MIN_BASE_CAN_ID == 0x001
+    assert proto.MAX_BASE_CAN_ID == 0x6F0
+    assert proto.response_can_id(0x001) == 0x00F
+    assert proto.control_can_id(0x001) == 0x010
     assert proto.response_can_id(0x6F0) == 0x6FE
     assert proto.control_can_id(0x6F0) == 0x6FF
-    assert proto.response_can_id(0x7F0) == 0x7FE
-    assert proto.control_can_id(0x7F0) == 0x7FF
-    with pytest.raises(ValueError):
-        proto.response_can_id(0x7F1)
-    with pytest.raises(ValueError):
-        proto.control_can_id(-1)
+    for bad in (-1, 0, 0x6F1, 0x7F0, True):
+        with pytest.raises(ValueError):
+            proto.response_can_id(bad)
+        with pytest.raises(ValueError):
+            proto.control_can_id(bad)
 
 
 def test_incremental_crc16_matches_one_shot():

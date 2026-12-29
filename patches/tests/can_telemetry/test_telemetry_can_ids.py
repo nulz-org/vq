@@ -7,6 +7,7 @@ from romcore import rom_checksums
 
 from patches import build_rom, runtime_targets
 from patches.can_telemetry import can_telemetry, can_telemetry_compose
+from patches.core import stock_can_bus
 
 
 def build(target, can_id, *, enabled=True):
@@ -52,6 +53,7 @@ def test_builder_rejects_base_ids_above_0x6f0(jk08a_target, can_id):
     (
         ("frame0", 0, 0x245, 16, "RX"),
         ("frame9", 9, 0x245, 16, "RX"),
+        ("response", 0x0E, 0x6E2, 3, "TX"),
         ("control", 0x0F, 0x551, 4, "TX"),
     ),
 )
@@ -62,6 +64,71 @@ def test_receive_and_tx_records_reject_all_v3_ids(
         build(jk08a_target, identifier - offset)
     assert f"telemetry {role} CAN ID {identifier:#05x}" in str(caught.value)
     assert f"stock HCAN1 mailbox {mailbox} ({direction}," in str(caught.value)
+
+
+@pytest.mark.parametrize(
+    "role,offset,identifier",
+    (
+        ("frame0", 0, 0x60D),
+        ("frame9", 9, 0x6C2),
+        ("response", 0x0E, 0x60D),
+        ("control", 0x0F, 0x6C2),
+        ("frame0", 0, 0x421),
+        ("frame5", 5, 0x25A),
+        ("frame0", 0, 0x25A),
+        ("frame0", 0, 0x292),
+        ("control", 0x0F, 0x544),
+    ),
+)
+def test_builder_rejects_non_ecm_stock_bus_can_ids(jk08a_target, role, offset, identifier):
+    with pytest.raises(build_rom.BuildError) as caught:
+        build(jk08a_target, identifier - offset)
+    assert f"telemetry {role} CAN ID {identifier:#05x}" in str(caught.value)
+    assert "known stock vehicle CAN bus ID" in str(caught.value)
+
+
+def test_stock_bus_registry_stays_disjoint_and_below_diagnostic_range(tmp_path):
+    stock_ids = stock_can_bus.known_stock_bus_can_ids()
+    assert {
+        0x002,
+        0x251,
+        0x253,
+        0x25A,
+        0x25B,
+        0x25C,
+        0x25D,
+        0x25E,
+        0x25F,
+        0x292,
+        0x29E,
+        0x2A5,
+        0x2D1,
+        0x421,
+        0x544,
+        0x60D,
+        0x611,
+        0x6C2,
+        0x6E2,
+    }.issubset(stock_ids)
+    assert 0x6F2 not in stock_ids
+    assert all(0x000 <= cid < 0x6F0 for cid in stock_ids)
+
+    dup = tmp_path / "dup.toml"
+    dup.write_text(
+        "[stock_bus]\nobserved_non_decoded_can_ids = [0x180]\n"
+        "[[stock_frames]]\nid = 'f'\ncan_id = 0x180\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="duplicates"):
+        stock_can_bus.known_stock_bus_can_ids(dup)
+
+    dup_reserved = tmp_path / "dup_reserved.toml"
+    dup_reserved.write_text(
+        "[stock_bus]\nobserved_non_decoded_can_ids = [0x60D]\nreserved_module_can_ids = [0x60D]\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="duplicates"):
+        stock_can_bus.known_stock_bus_can_ids(dup_reserved)
 
 
 @pytest.mark.slow

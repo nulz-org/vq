@@ -17,6 +17,8 @@ from patches.can_telemetry import (
     can_telemetry_profile,
 )
 from patches.core import layout as common
+from patches.core import stock_can_bus
+from tools.protocols import live_tuning_protocol
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
@@ -135,8 +137,10 @@ def _validate_can_ids(
     base: bytes,
     model: can_telemetry.Configuration,
 ) -> None:
-    identifiers = [(f"frame{offset}", model.can_id + offset) for offset in range(10)] + [
-        ("control", model.control_can_id)
+    identifiers = [
+        *((f"frame{offset}", model.can_id + offset) for offset in range(10)),
+        ("response", model.can_id + live_tuning_protocol.LIVE_TUNING_RESPONSE_OFFSET),
+        ("control", model.control_can_id),
     ]
     for role, identifier in identifiers:
         if identifier >= 0x700:
@@ -167,6 +171,7 @@ def _validate_can_ids(
                     f"conflicts with stock HCAN1 mailbox {mailbox} "
                     f"({direction}, ROM record {index + 1})"
                 )
+    stock_can_bus.validate_against_stock_bus(layout.rom, "telemetry", identifiers)
 
 
 def validated_configuration(

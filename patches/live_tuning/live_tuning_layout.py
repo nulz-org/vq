@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 from patches.core import layout as common
 from patches.core import romviz_export as rv
 from patches.live_tuning import live_tuning
+from tools.protocols import live_tuning_protocol
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -449,7 +450,11 @@ def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
 
 
 def _validate_standalone_can_config(can_cfg: StandaloneCanConfig) -> None:
-    if not (1 <= can_cfg.base_can_id <= 0x7F0):
+    if not (
+        live_tuning_protocol.MIN_BASE_CAN_ID
+        <= can_cfg.base_can_id
+        <= live_tuning_protocol.MAX_BASE_CAN_ID
+    ):
         raise ValueError(f"standalone_can base_can_id out of range: {can_cfg.base_can_id:#x}")
     if can_cfg.response_can_id >= 0x700 or can_cfg.control_can_id >= 0x700:
         raise ValueError(

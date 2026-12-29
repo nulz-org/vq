@@ -19,6 +19,7 @@ from nulz_telemetry import (
 )
 
 from .data_pack import VqDataPack, discover_default_data_pack
+from .stream_state import VQ_DEFAULT_CAN_ID, validate_base_can_id
 from .watch_catalog import (
     SH7058_RAM_WINDOW as _SH7058_RAM_WINDOW,
 )
@@ -78,14 +79,14 @@ class VqDynamicWatchProvider:
         *,
         data_pack: VqDataPack | None = None,
         base_can_id_getter: Callable[[], int] | None = None,
-        base_can_id: int = 0x6F0,
+        base_can_id: int = VQ_DEFAULT_CAN_ID,
         inter_frame_delay_s: float = _DEFAULT_INTER_FRAME_DELAY_S,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self._lock = threading.RLock()
         self._data_pack = data_pack or discover_default_data_pack()
         self._base_can_id_getter = base_can_id_getter
-        self._base_can_id = int(base_can_id) & 0x7FF
+        self._base_can_id = validate_base_can_id(base_can_id)
         self._inter_frame_delay_s = max(0.0, float(inter_frame_delay_s))
         self._sleep = sleep
         self._catalog_cache: DynamicSignalCatalog | None = None
@@ -106,7 +107,7 @@ class VqDynamicWatchProvider:
     @property
     def base_can_id(self) -> int:
         if self._base_can_id_getter is not None:
-            return int(self._base_can_id_getter()) & 0x7FF
+            return validate_base_can_id(self._base_can_id_getter())
         return self._base_can_id
 
     def list_ecu_profiles(self) -> tuple[DynamicWatchProfileOption, ...]:

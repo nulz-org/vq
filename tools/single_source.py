@@ -19,6 +19,7 @@ from romcore import rom_homology
 
 from kb import spec as kb_spec
 from patches import runtime_targets
+from patches.core import stock_can_bus
 from tools import rom_supersessions
 from tools.mapkit import dtc_projection, tcm_definitions, tcm_jk04c_types
 
@@ -45,9 +46,14 @@ EXPORT_ROOT_COPIES = (
     "tools/ghidra/decompile.py",
 )
 TELEMETRY_PROFILE = "patches/can_telemetry/can-telemetry-profile.toml"
-TELEMETRY_CAN_ID_COPIES = (
+STOCK_CAN_REGISTRY = "defs/telemetry/nissan-stock-can.toml"
+CAN_PROTOCOL_MAX_BASE_ID = 0x6F0
+TELEMETRY_DEFAULT_CAN_ID_COPIES = (
+    ("tools/nulz_vq_plugin/stream_state.py", r"^VQ_DEFAULT_CAN_ID = (0x[0-9A-Fa-f]+)$"),
+)
+CAN_PROTOCOL_MAX_BASE_ID_COPIES = (
     ("tools/protocols/can_telemetry_schema.py", r"^MAX_BASE_CAN_ID = (0x[0-9A-Fa-f]+)$"),
-    ("tools/nulz_vq_plugin/protocols.py", r"^VQ_DEFAULT_CAN_ID = (0x[0-9A-Fa-f]+)$"),
+    ("tools/protocols/live_tuning_protocol.py", r"^MAX_BASE_CAN_ID = (0x[0-9A-Fa-f]+)$"),
 )
 MAP_SWITCHING_LAYOUT = "patches/map_switching/map-switching-layout.toml"
 DISPLAY_GAP_LIMIT_COPY = (
@@ -129,13 +135,27 @@ def check_shared_constants() -> None:
                 f"{path} defaults Ghidra projects to {found_root}, "
                 f"{EXPORT_OWNER} owns {expected_root}"
             )
-    expected_can_id = int(_single(TELEMETRY_PROFILE, r"^candidate_can_id = (0x[0-9A-Fa-f]+)$"), 16)
-    for path, pattern in TELEMETRY_CAN_ID_COPIES:
+    for path, pattern in CAN_PROTOCOL_MAX_BASE_ID_COPIES:
         found = _single(path, pattern)
-        if int(found, 16) != expected_can_id:
+        if int(found, 16) != CAN_PROTOCOL_MAX_BASE_ID:
             raise SourceError(
-                f"{path} sets telemetry CAN ID to {found}, "
-                f"{TELEMETRY_PROFILE} owns {expected_can_id:#X}"
+                f"{path} sets protocol MAX_BASE_CAN_ID to {found}, "
+                f"expected 0x{CAN_PROTOCOL_MAX_BASE_ID:03X}"
+            )
+    expected_default_can_id = int(
+        _single(TELEMETRY_PROFILE, r"^candidate_can_id = (0x[0-9A-Fa-f]+)$"), 16
+    )
+    if not (1 <= expected_default_can_id <= CAN_PROTOCOL_MAX_BASE_ID):
+        raise SourceError(
+            f"{TELEMETRY_PROFILE} candidate_can_id 0x{expected_default_can_id:03X} "
+            f"is outside 0x001..0x{CAN_PROTOCOL_MAX_BASE_ID:03X}"
+        )
+    for path, pattern in TELEMETRY_DEFAULT_CAN_ID_COPIES:
+        found = _single(path, pattern)
+        if int(found, 16) != expected_default_can_id:
+            raise SourceError(
+                f"{path} sets default telemetry CAN ID to {found}, "
+                f"{TELEMETRY_PROFILE} owns 0x{expected_default_can_id:03X}"
             )
     feedback = _toml(MAP_SWITCHING_LAYOUT)["feedback"]
     expected_gap_frames = min(
@@ -563,6 +583,20 @@ def check_rom_registries() -> int:
     return len(labels)
 
 
+def check_stock_can_bus() -> int:
+    """Validate declarative stock CAN bus frame and reservation lists."""
+    try:
+        ids = stock_can_bus.parse_stock_bus_can_ids(
+            _toml(STOCK_CAN_REGISTRY),
+            source_name=STOCK_CAN_REGISTRY,
+        )
+    except (TypeError, ValueError) as error:
+        raise SourceError(str(error)) from error
+    if ROOT == stock_can_bus.ROOT:
+        stock_can_bus.known_stock_bus_can_ids()
+    return len(ids)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -574,6 +608,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         check_execution_image()
         check_shared_constants()
+        check_stock_can_bus()
         check_kb_questions()
         check_rom_registries()
     except (
