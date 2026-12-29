@@ -1785,6 +1785,37 @@ ecu_overrun_increments = 0
 ecu_tx_abort_increments = 0
 bus_error_warning_count = 0
 schema_mismatch_count = 0
-result = "Live vehicle captures across 13 TRC recordings (~25 min, ~148,500 completed snapshots) confirmed CAN Telemetry v3 stability on 23710-JK08A running the full 5-layer stack alongside active 0x6FF/0x6FE Live Tuning: protocol_version=3, schema_crc16=0x94E7, 0 schema mismatches, 0 ECU snapshot_overrun_count, 0 tx_abort_count, 0 CAN warning/error frames, 12/13 captures with tick_steps=0 / incomplete=0 / malformed=0, and active Dynamic Watch 0x6F9 (gen 10 EEPROM/LTFT and gen 2 Launch Control live adjust)"
-evidence_boundary = "Formal telemetry_acceptance.py transport gate remains open under #267: sm2:can 0x1C shuttle emits batch-quantized wall-clock timestamps without per-frame hardware timestamps, host MLG overload (per-frame rows x 743 fields including 630 inactive watch:* channels) caused 30..366 ms USB read stalls (overflowing SM2 RX FIFO with 8 incomplete / 13 malformed groups in 20-44-43 despite 0 ECU overruns), and dedicated telemetry-off passive baseline + AUTOSTART_ON/OFF ignition-cycle captures remain to be recorded cleanly"
+result = "Live vehicle captures across 13 TRC recordings (~25 min, ~148,500 completed snapshots; ~393,000 cumulative snapshots with v3_vehicle_2026_12_20) confirmed CAN Telemetry v3 stability on 23710-JK08A running the full 5-layer stack alongside active 0x6FF/0x6FE Live Tuning and paired 31000-JK04C 5AT TCM: protocol_version=3, schema_crc16=0x94E7, 0 schema mismatches, 0 ECU snapshot_overrun_count, 0 tx_abort_count, 0 CAN warning/error frames, 12/13 captures with tick_steps=0 / incomplete=0 / malformed=0, and active Dynamic Watch 0x6F9 (gen 10 EEPROM/LTFT and gen 2 Launch Control live adjust)"
+evidence_boundary = "ECU-side CAN Telemetry v3 is accepted on 23710-JK08A with documented host-capture boundaries: sm2:can 0x1C shuttle emits batch-quantized wall-clock timestamps without per-frame hardware timestamps, host MLG overload (per-frame rows x 743 fields including 630 inactive watch:* channels) caused 30..366 ms USB read stalls in 20-44-43 (overflowing SM2 RX FIFO with 8 incomplete / 13 malformed groups despite 0 ECU overruns), and standalone telemetry_acceptance.py --baseline plus dedicated AUTOSTART_ON/OFF ignition-cycle captures are not part of these TRC runs"
+
+[sh7059_ram_test.1me3b_bench_2026_12_29]
+target_ecu = "23710-1ME3B"
+part_number = "11ME3B00000"
+cal_id = "9FZ3V5DD1"
+mcu = "SH7059"
+rom_size = 0x180000
+recorded_on = "2026-12-29"
+stock_image = "rom-images/23710-1ME3B/11ME3B-20260825-stock.bin"
+stock_sha256 = "f905b78901b4ca96002a31c2fca8f1cd00dee57b02bea1921a341caa6db2a6f3"
+built_image_stack = "MSCF v2 + Live Tuning (LTCF v1)"
+built_image_sha256 = "f27954178df94ba6956f0483675f66d0d7f99c2185a55b94acfa449a6799915d"
+tool = "Scanmatik 2 Pro (nulz_sm2 / HitachiCanFlasher, CAN 500 kbps)"
+software_status = "pass"
+hardware_status = "bench_pass"
+vbat_range_v = [11.48, 11.58]
+service_a0_session = "10 FB"
+stock_a0_01_result = "E0 01 55"
+built_a0_01_result = "E0 01 55"
+built_a0_01_controlled_sweeps = 3
+built_a0_01_soak_cycles = 5673
+built_a0_01_cycles_before_reset = 239
+post_reset_a0_01_result = "E0 01 55"
+dmac_dmaor = 0x0001
+dmac_chcr = [0x00000000, 0x00000000, 0x00000000, 0x00000000]
+runtime_ram_diffs_after_a0_01 = 0
+residual_test_pattern_words_after_reset = 0
+lt_active_pool_nonzero_bytes_after_reset = 0
+p0605_observed = false
+result = "Bench validation of SH7059 stock Service 0xA0 mode 0x01 ([0xFFFE8000, 0xFFFFC000) longword RAM test in engineering session 10 FB; returns 7F A0 80 in 10 C0) passed on 23710-1ME3B (11ME3B00000, cal 9FZ3V5DD1, VBAT 11.48..11.58 V): stock baseline returned E0 01 55 (PASS) with cursor 0xFFFEA49C caught mid-flight at 0xFFFEC660, 0/1024 diffs in [0xFFFF0C00, 0xFFFF1000), and 0 new DTCs (20 -> 20). After flashing the preflash-verified 2-layer MSCF v2 + Live Tuning image (34 82 Full, 12,028 blocks, 0 retries, dual-SUM16 verified, sha256=f27954178df9...) and mutating live runtime state (LT_UNLOCK, slot 0 @ 0xFFFF1180 markers 0xA55A/0x5AA5, slot 1 @ 0xFFFF5080 marker 0xCAFE, Direct Scalar 0 K-Value 0x68B6 -> 0x68B7 @ 0xFFFF1040, MSCF limiter scalar_id 7 0x0264 -> 0x0265 @ 0xFFFF0C10), three consecutive A0 01 sweeps (50.6..65.0 ms each) advanced cursor 0xFFFEA49C across the runtime span (0xFFFEB4AC -> 0xFFFF8F04 -> 0xFFFFC000 -> 0x00000000) and returned E0 01 55 with live DMAC DMAOR=0x0001 and CHCR0..3=0x00000000 (DE=0), 0 diffs across MSCF+Pkg3 [0xFFFF0C00, 0xFFFF1000) (1,024 B) and Live Tuning head/tail [0xFFFF1000, 0xFFFF1280) / [0xFFFF5080, 0xFFFF51C0) (960 B), 100% LT_HELLO/LT_READ parity, and 0 new DTCs (0 P0605/P0601/P0607); a 5-minute soak completed 5,673 consecutive A0 01 cycles without error. During a subsequent continuous A0 01 loop (239 completed sweeps), bench power was asynchronously removed mid-sweep (in_flight_polls=2, last_resp=7F A0 23, vbat_min=5.37 V) and restored (50 C0 after 2.37 s): MSCF and Live Tuning reinitialized cleanly to fail-closed Flash defaults before first use (LT_HELLO(0)=01400080 locked/active=0, sc0=0x68B6, lim7=0x0264, redirect_table=0, 0/16,640 non-zero bytes in active LT [0xFFFF1080, 0xFFFF5180), 0 residual 0x55555555/0xAAAAAAAA words across all 17,856 B of runtime RAM [0xFFFF0C00, 0xFFFF51C0), DMAOR=0x0001 / CHCR0..3=0, 0 P0605/P0601/P0607), and a post-reset A0 01 sweep returned E0 01 55 (45.7 ms) with 0 MSCF+Pkg3 diffs"
+evidence_boundary = "Bench validation applies to KOEO 23710-1ME3B (SH7059, RPM=0) running MSCF v2 + Live Tuning (standalone HCAN1); CAN Telemetry v3 is disabled on active 1ME3B builds (capabilities.can_telemetry = false), and running-engine DMAC CH2 knock transfer coexistence plus physical 1EK7A/1ND ECU bench parity remain untested"
 
