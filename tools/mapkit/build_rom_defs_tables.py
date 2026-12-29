@@ -102,17 +102,20 @@ def _resolve_static_axis_units(
     return None
 
 
-def _build_static_axis(
+def _build_static_axis(  # noqa: PLR0913
     values: Iterable[object],
     name: str,
     *,
     units: str | None = None,
+    fmt: str | None = None,
     channel_key: str | None = None,
     strict_descriptions: bool = False,
 ) -> dict[str, Any]:
     parsed_values = _parse_static_values(values)
     scaling = _default_scaling()
     scaling["units"] = units.strip() if units is not None and units.strip() else "raw"
+    if fmt is not None and fmt.strip():
+        scaling["format"] = fmt.strip()
     return {
         "kind": "static",
         "name": str(name),

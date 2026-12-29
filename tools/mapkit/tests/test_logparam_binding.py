@@ -521,10 +521,19 @@ class TrackedDefinitionChannelTest(unittest.TestCase):
         for name in (
             "Idle Air Control - Opening Area RPM Addend",
             "Intake CVTC - Cold Idle Target Curve",
+            "Throttle Target - Upper Bound vs RPM",
             *(f"Shift Torque Reduction - Gear Curve #{i}" for i in range(1, 7)),
         ):
             with self.subTest(table=name):
                 self.assertEqual(by_name[name]["x_axis"]["channel_key"], "stock_rpm")
+        self.assertEqual(
+            by_name["Intake CVTC - Cold Idle Blend Coefficient"]["x_axis"]["channel_key"],
+            "coolant_551_c",
+        )
+        self.assertEqual(
+            by_name["Transient Fuel - Deceleration Negative Term Gain"]["x_axis"]["channel_key"],
+            "normalized_load",
+        )
         for name in ("Gear Ratio Table (8-Gear)", "Gear Ratio - 5-Gear Sync Table"):
             with self.subTest(table=name):
                 self.assertEqual(by_name[name]["x_axis"]["channel_key"], "tcm_gear")
