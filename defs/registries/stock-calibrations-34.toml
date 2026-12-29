@@ -577,7 +577,7 @@ scale_conf = "code"
 format = "0.000"
 fine = 0.01
 coarse = 0.1
-x_axis = { kind = "static", name = "Gear Index (8-Gear)", labels = ["1", "2", "3", "4", "5", "6", "7", "8"] }
+x_axis = { kind = "static", name = "Gear Index (8-Gear)", labels = ["1", "2", "3", "4", "5", "6", "7", "8"], channel_key = "tcm_gear" }
 [table.addr]
 "1ba0a" = "0x17C56"
 "1bf0a" = "0x17CD2"
@@ -608,7 +608,7 @@ scale_conf = "code"
 format = "0.000"
 fine = 0.01
 coarse = 0.1
-x_axis = { kind = "static", name = "Gear Index (5-Gear Sync)", labels = ["1", "2", "3", "4", "5"] }
+x_axis = { kind = "static", name = "Gear Index (5-Gear Sync)", labels = ["1", "2", "3", "4", "5"], channel_key = "tcm_gear" }
 [table.addr]
 "1ba0a" = "0x17C4C"
 "1bf0a" = "0x17CC8"
@@ -809,7 +809,7 @@ scale_conf = "code"
 format = "0.0"
 fine = 12.5
 coarse = 50.0
-x_axis = { kind = "static", name = "Coolant Temperature Index (16-Point)", labels = ["-40", "-30", "-20", "-10", "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110"] }
+x_axis = { kind = "static", name = "Coolant Temperature Index (16-Point)", labels = ["-40", "-30", "-20", "-10", "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110"], units = "degC", channel_key = "coolant_551_c" }
 [table.addr]
 "1ba0a" = "0x14FF1"
 "1bf0a" = "0x1504D"
@@ -860,7 +860,7 @@ scale_conf = "code"
 format = "0.0"
 fine = 12.5
 coarse = 50.0
-x_axis = { kind = "static", name = "Coolant Temperature Index (16-Point)", labels = ["-40", "-30", "-20", "-10", "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110"] }
+x_axis = { kind = "static", name = "Coolant Temperature Index (16-Point)", labels = ["-40", "-30", "-20", "-10", "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110"], units = "degC", channel_key = "coolant_551_c" }
 [table.addr]
 "1ba0a" = "0x15001"
 "1bf0a" = "0x1505D"
@@ -999,7 +999,7 @@ scale_conf = "code"
 format = "0.0"
 fine = 12.5
 coarse = 50.0
-x_axis = { kind = "static", name = "Coolant Temperature Index (16-Point)", labels = ["-40", "-30", "-20", "-10", "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110"] }
+x_axis = { kind = "static", name = "Coolant Temperature Index (16-Point)", labels = ["-40", "-30", "-20", "-10", "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110"], units = "degC", channel_key = "coolant_551_c" }
 [table.addr]
 "1ba0a" = "0x15021"
 "1bf0a" = "0x1507D"
@@ -1153,7 +1153,7 @@ scale_conf = "candidate"
 format = "0.0000"
 fine = 0.008
 coarse = 0.04
-x_axis = { kind = "static", name = "Coolant Temperature Index (16-Point)", labels = ["-40", "-30", "-20", "-10", "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110"] }
+x_axis = { kind = "static", name = "Coolant Temperature Index (16-Point)", labels = ["-40", "-30", "-20", "-10", "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110"], units = "degC", channel_key = "coolant_551_c" }
 [table.addr]
 "1ba0a" = "0x16FC4"
 "1bf0a" = "0x17040"
@@ -1204,7 +1204,7 @@ scale_conf = "code"
 format = "0"
 fine = 10.0
 coarse = 50.0
-x_axis = { kind = "rom", name = "ISC Engine Speed [RPM]", storage_type = "uint16", length = 16, units = "RPM", expression = "x*12.5", to_raw = "x/12.5", scale_conf = "code", format = "0.0" }
+x_axis = { kind = "rom", name = "ISC Engine Speed [RPM]", storage_type = "uint16", length = 16, units = "RPM", expression = "x*12.5", to_raw = "x/12.5", scale_conf = "code", format = "0.0", channel_key = "stock_rpm" }
 [table.addr]
 "1ba0a" = "0x17004"
 "1bf0a" = "0x17080"
@@ -1290,7 +1290,7 @@ scale_conf = "code"
 format = "0"
 fine = 1.0
 coarse = 2.0
-x_axis = { kind = "static", name = "Coolant Temperature Index (8-Point)", labels = ["-40", "-20", "0", "20", "40", "60", "80", "100"] }
+x_axis = { kind = "static", name = "Coolant Temperature Index (8-Point)", labels = ["-40", "-20", "0", "20", "40", "60", "80", "100"], units = "degC", channel_key = "coolant_551_c" }
 [table.addr]
 "1ba0a" = "0x14703"
 "1bf0a" = "0x1472F"
@@ -1341,7 +1341,7 @@ scale_conf = "code"
 format = "0"
 fine = 1.0
 coarse = 2.0
-x_axis = { kind = "static", name = "Coolant Temperature Index (8-Point)", labels = ["-40", "-20", "0", "20", "40", "60", "80", "100"] }
+x_axis = { kind = "static", name = "Coolant Temperature Index (8-Point)", labels = ["-40", "-20", "0", "20", "40", "60", "80", "100"], units = "degC", channel_key = "coolant_551_c" }
 [table.addr]
 "1ba0a" = "0x1470B"
 "1bf0a" = "0x14737"
@@ -1392,7 +1392,7 @@ scale_conf = "code"
 format = "0"
 fine = 1.0
 coarse = 2.0
-x_axis = { kind = "static", name = "Coolant Temperature Index (8-Point)", labels = ["-40", "-20", "0", "20", "40", "60", "80", "100"] }
+x_axis = { kind = "static", name = "Coolant Temperature Index (8-Point)", labels = ["-40", "-20", "0", "20", "40", "60", "80", "100"], units = "degC", channel_key = "coolant_551_c" }
 [table.addr]
 "1ba0a" = "0x14713"
 "1bf0a" = "0x1473F"
@@ -1443,7 +1443,7 @@ scale_conf = "code"
 format = "0"
 fine = 1.0
 coarse = 2.0
-x_axis = { kind = "static", name = "Coolant Temperature Index (8-Point)", labels = ["-40", "-20", "0", "20", "40", "60", "80", "100"] }
+x_axis = { kind = "static", name = "Coolant Temperature Index (8-Point)", labels = ["-40", "-20", "0", "20", "40", "60", "80", "100"], units = "degC", channel_key = "coolant_551_c" }
 [table.addr]
 "1ba0a" = "0x1471B"
 "1bf0a" = "0x14747"
@@ -1983,7 +1983,7 @@ scale_conf = "code"
 format = "0"
 fine = 1.0
 coarse = 5.0
-x_axis = { kind = "static", name = "Coolant Temperature Index (16-Point)", labels = ["-40", "-30", "-20", "-10", "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110"] }
+x_axis = { kind = "static", name = "Coolant Temperature Index (16-Point)", labels = ["-40", "-30", "-20", "-10", "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110"], units = "degC", channel_key = "coolant_551_c" }
 [table.addr]
 "1ba0a" = "0x155FB"
 "1bf0a" = "0x15657"
@@ -2034,7 +2034,7 @@ scale_conf = "code"
 format = "0"
 fine = 1.0
 coarse = 5.0
-x_axis = { kind = "static", name = "Coolant Temperature Index (16-Point)", labels = ["-40", "-30", "-20", "-10", "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110"] }
+x_axis = { kind = "static", name = "Coolant Temperature Index (16-Point)", labels = ["-40", "-30", "-20", "-10", "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110"], units = "degC", channel_key = "coolant_551_c" }
 [table.addr]
 "1ba0a" = "0x1560B"
 "1bf0a" = "0x15667"
@@ -2085,7 +2085,7 @@ scale_conf = "code"
 format = "0"
 fine = 1.0
 coarse = 5.0
-x_axis = { kind = "static", name = "Coolant Temperature Index (16-Point)", labels = ["-40", "-30", "-20", "-10", "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110"] }
+x_axis = { kind = "static", name = "Coolant Temperature Index (16-Point)", labels = ["-40", "-30", "-20", "-10", "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110"], units = "degC", channel_key = "coolant_551_c" }
 [table.addr]
 "1ba0a" = "0x1561B"
 "1bf0a" = "0x15677"
@@ -2136,7 +2136,7 @@ scale_conf = "code"
 format = "0"
 fine = 1.0
 coarse = 5.0
-x_axis = { kind = "static", name = "Coolant Temperature Index (16-Point)", labels = ["-40", "-30", "-20", "-10", "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110"] }
+x_axis = { kind = "static", name = "Coolant Temperature Index (16-Point)", labels = ["-40", "-30", "-20", "-10", "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110"], units = "degC", channel_key = "coolant_551_c" }
 [table.addr]
 "1ba0a" = "0x1562B"
 "1bf0a" = "0x15687"
@@ -2187,7 +2187,7 @@ scale_conf = "code"
 format = "0"
 fine = 1.0
 coarse = 5.0
-x_axis = { kind = "static", name = "Coolant Temperature Index (16-Point)", labels = ["-40", "-30", "-20", "-10", "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110"] }
+x_axis = { kind = "static", name = "Coolant Temperature Index (16-Point)", labels = ["-40", "-30", "-20", "-10", "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110"], units = "degC", channel_key = "coolant_551_c" }
 [table.addr]
 "1ba0a" = "0x1563B"
 "1bf0a" = "0x15697"
@@ -3288,7 +3288,7 @@ scale_conf = "code"
 format = "0"
 fine = 1.0
 coarse = 5.0
-x_axis = { kind = "static", name = "Coolant Temperature Index (8-Point)", labels = ["-40", "-20", "0", "20", "40", "60", "80", "100"] }
+x_axis = { kind = "static", name = "Coolant Temperature Index (8-Point)", labels = ["-40", "-20", "0", "20", "40", "60", "80", "100"], units = "degC", channel_key = "coolant_551_c" }
 [table.addr]
 "1ba0a" = "0x14C73"
 "1bf0a" = "0x14CCF"
@@ -4641,7 +4641,7 @@ scale_conf = "code"
 format = "0"
 fine = 1.0
 coarse = 5.0
-x_axis = { kind = "rom", name = "Intake CVTC Cold Idle RPM [RPM]", storage_type = "uint8", length = 8, units = "RPM", expression = "x*50", to_raw = "x/50", scale_conf = "code", format = "0" }
+x_axis = { kind = "rom", name = "Intake CVTC Cold Idle RPM [RPM]", storage_type = "uint8", length = 8, units = "RPM", expression = "x*50", to_raw = "x/50", scale_conf = "code", format = "0", channel_key = "stock_rpm" }
 [table.addr]
 "1ba0a" = "0x14B1B"
 "1bf0a" = "0x14B67"
@@ -4718,7 +4718,7 @@ scale_conf = "code"
 format = "0.000"
 fine = 0.004
 coarse = 0.02
-x_axis = { kind = "rom", name = "Shift Transition Engine Speed [RPM]", storage_type = "uint8", length = 8, units = "RPM", expression = "x*50", to_raw = "x/50", scale_conf = "code", format = "0" }
+x_axis = { kind = "rom", name = "Shift Transition Engine Speed [RPM]", storage_type = "uint8", length = 8, units = "RPM", expression = "x*50", to_raw = "x/50", scale_conf = "code", format = "0", channel_key = "stock_rpm" }
 [table.addr]
 "1ba0a" = "0x15413"
 "1bf0a" = "0x1546F"
@@ -4804,7 +4804,7 @@ scale_conf = "code"
 format = "0.000"
 fine = 0.004
 coarse = 0.02
-x_axis = { kind = "rom", name = "Shift Transition Engine Speed [RPM]", storage_type = "uint8", length = 8, units = "RPM", expression = "x*50", to_raw = "x/50", scale_conf = "code", format = "0" }
+x_axis = { kind = "rom", name = "Shift Transition Engine Speed [RPM]", storage_type = "uint8", length = 8, units = "RPM", expression = "x*50", to_raw = "x/50", scale_conf = "code", format = "0", channel_key = "stock_rpm" }
 [table.addr]
 "1ba0a" = "0x1541B"
 "1bf0a" = "0x15477"
@@ -4890,7 +4890,7 @@ scale_conf = "code"
 format = "0.000"
 fine = 0.004
 coarse = 0.02
-x_axis = { kind = "rom", name = "Shift Transition Engine Speed [RPM]", storage_type = "uint8", length = 8, units = "RPM", expression = "x*50", to_raw = "x/50", scale_conf = "code", format = "0" }
+x_axis = { kind = "rom", name = "Shift Transition Engine Speed [RPM]", storage_type = "uint8", length = 8, units = "RPM", expression = "x*50", to_raw = "x/50", scale_conf = "code", format = "0", channel_key = "stock_rpm" }
 [table.addr]
 "1ba0a" = "0x15423"
 "1bf0a" = "0x1547F"
@@ -4976,7 +4976,7 @@ scale_conf = "code"
 format = "0.000"
 fine = 0.004
 coarse = 0.02
-x_axis = { kind = "rom", name = "Shift Transition Engine Speed [RPM]", storage_type = "uint8", length = 8, units = "RPM", expression = "x*50", to_raw = "x/50", scale_conf = "code", format = "0" }
+x_axis = { kind = "rom", name = "Shift Transition Engine Speed [RPM]", storage_type = "uint8", length = 8, units = "RPM", expression = "x*50", to_raw = "x/50", scale_conf = "code", format = "0", channel_key = "stock_rpm" }
 [table.addr]
 "1ba0a" = "0x15433"
 "1bf0a" = "0x1548F"
@@ -5062,7 +5062,7 @@ scale_conf = "code"
 format = "0.000"
 fine = 0.004
 coarse = 0.02
-x_axis = { kind = "rom", name = "Shift Transition Engine Speed [RPM]", storage_type = "uint8", length = 8, units = "RPM", expression = "x*50", to_raw = "x/50", scale_conf = "code", format = "0" }
+x_axis = { kind = "rom", name = "Shift Transition Engine Speed [RPM]", storage_type = "uint8", length = 8, units = "RPM", expression = "x*50", to_raw = "x/50", scale_conf = "code", format = "0", channel_key = "stock_rpm" }
 [table.addr]
 "1ba0a" = "0x1543B"
 "1bf0a" = "0x15497"
@@ -5148,7 +5148,7 @@ scale_conf = "code"
 format = "0.000"
 fine = 0.004
 coarse = 0.02
-x_axis = { kind = "rom", name = "Shift Transition Engine Speed [RPM]", storage_type = "uint8", length = 8, units = "RPM", expression = "x*50", to_raw = "x/50", scale_conf = "code", format = "0" }
+x_axis = { kind = "rom", name = "Shift Transition Engine Speed [RPM]", storage_type = "uint8", length = 8, units = "RPM", expression = "x*50", to_raw = "x/50", scale_conf = "code", format = "0", channel_key = "stock_rpm" }
 [table.addr]
 "1ba0a" = "0x15443"
 "1bf0a" = "0x1549F"
@@ -5234,7 +5234,7 @@ scale_conf = "code"
 format = "0.0"
 fine = 0.5
 coarse = 2.5
-x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0" }
+x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0", channel_key = "app_180_pct" }
 [table.addr]
 "1ba0a" = "0x171A4"
 "1bf0a" = "0x17220"
@@ -5310,7 +5310,7 @@ scale_conf = "code"
 format = "0.0"
 fine = 0.5
 coarse = 2.5
-x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0" }
+x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0", channel_key = "app_180_pct" }
 [table.addr]
 "1ba0a" = "0x17184"
 "1bf0a" = "0x17200"
@@ -5386,7 +5386,7 @@ scale_conf = "code"
 format = "0.0"
 fine = 0.5
 coarse = 2.5
-x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0" }
+x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0", channel_key = "app_180_pct" }
 [table.addr]
 "1ba0a" = "0x17DEA"
 "1bf0a" = "0x17E76"
@@ -5462,7 +5462,7 @@ scale_conf = "code"
 format = "0.0"
 fine = 0.5
 coarse = 2.5
-x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0" }
+x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0", channel_key = "app_180_pct" }
 [table.addr]
 "1ba0a" = "0x17DCA"
 "1bf0a" = "0x17E56"
@@ -5538,7 +5538,7 @@ scale_conf = "code"
 format = "0.0"
 fine = 0.5
 coarse = 2.5
-x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0" }
+x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0", channel_key = "app_180_pct" }
 [table.addr]
 "1bu4a" = "0x16388"
 "1ek7a" = "0x166FC"
@@ -5638,7 +5638,7 @@ scale_conf = "code"
 format = "0.0"
 fine = 0.5
 coarse = 2.5
-x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0" }
+x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0", channel_key = "app_180_pct" }
 [table.addr]
 "1bu4a" = "0x16368"
 "1ek7a" = "0x166DC"
@@ -5738,7 +5738,7 @@ scale_conf = "code"
 format = "0.0"
 fine = 0.5
 coarse = 2.5
-x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0" }
+x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0", channel_key = "app_180_pct" }
 [table.addr]
 "1bu4a" = "0x16B50"
 "1ek7a" = "0x17004"
@@ -5838,7 +5838,7 @@ scale_conf = "code"
 format = "0.0"
 fine = 0.5
 coarse = 2.5
-x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0" }
+x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0", channel_key = "app_180_pct" }
 [table.addr]
 "1bu4a" = "0x16B30"
 "1ek7a" = "0x16FE4"
@@ -5938,7 +5938,7 @@ scale_conf = "code"
 format = "0.0"
 fine = 0.5
 coarse = 2.5
-x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0" }
+x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0", channel_key = "app_180_pct" }
 [table.addr]
 "1bu4a" = "0x16BD0"
 "1ek7a" = "0x17084"
@@ -6038,7 +6038,7 @@ scale_conf = "code"
 format = "0.0"
 fine = 0.5
 coarse = 2.5
-x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0" }
+x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0", channel_key = "app_180_pct" }
 [table.addr]
 "1bu4a" = "0x16BB0"
 "1ek7a" = "0x17064"
@@ -6138,7 +6138,7 @@ scale_conf = "code"
 format = "0.0"
 fine = 0.5
 coarse = 2.5
-x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0" }
+x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0", channel_key = "app_180_pct" }
 [table.addr]
 "1bu4a" = "0x1702A"
 "1ek7a" = "0x176CE"
@@ -6238,7 +6238,7 @@ scale_conf = "code"
 format = "0.0"
 fine = 0.5
 coarse = 2.5
-x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0" }
+x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0", channel_key = "app_180_pct" }
 [table.addr]
 "1bu4a" = "0x1700A"
 "1ek7a" = "0x176AE"
@@ -6338,7 +6338,7 @@ scale_conf = "code"
 format = "0.000"
 fine = 0.01
 coarse = 0.05
-x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0" }
+x_axis = { kind = "rom", name = "Accelerator Pedal Opening [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0", channel_key = "app_180_pct" }
 [table.addr]
 "1ba0a" = "0x171C4"
 "1bf0a" = "0x17240"
@@ -6722,7 +6722,7 @@ format = "0"
 fine = 50.0
 coarse = 250.0
 x_axis = { kind = "rom", name = "Target Drive Force Pedal [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0" }
-y_axis = { kind = "rom", name = "Target Drive Force Speed [km/h]", storage_type = "uint16", length = 16, units = "km/h", expression = "x*0.1", to_raw = "x*10", scale_conf = "code", format = "0.0" }
+y_axis = { kind = "rom", name = "Target Drive Force Speed [km/h]", storage_type = "uint16", length = 16, units = "km/h", expression = "x*0.1", to_raw = "x*10", scale_conf = "code", format = "0.0", channel_key = "vehicle_speed_kmh" }
 [table.addr]
 "1ba0a" = "0x0FA0E"
 "1bf0a" = "0x0FA3A"
@@ -6913,7 +6913,7 @@ format = "0"
 fine = 50.0
 coarse = 250.0
 x_axis = { kind = "rom", name = "Target Drive Force Pedal [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0" }
-y_axis = { kind = "rom", name = "Target Drive Force Speed [km/h]", storage_type = "uint16", length = 16, units = "km/h", expression = "x*0.1", to_raw = "x*10", scale_conf = "code", format = "0.0" }
+y_axis = { kind = "rom", name = "Target Drive Force Speed [km/h]", storage_type = "uint16", length = 16, units = "km/h", expression = "x*0.1", to_raw = "x*10", scale_conf = "code", format = "0.0", channel_key = "vehicle_speed_kmh" }
 [table.addr]
 "1nd" = "0x0F6C8"
 "1pn5a" = "0x0F6E4"
@@ -6965,7 +6965,7 @@ format = "0"
 fine = 50.0
 coarse = 250.0
 x_axis = { kind = "rom", name = "Target Drive Force Pedal [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0" }
-y_axis = { kind = "rom", name = "Target Drive Force Speed [km/h]", storage_type = "uint16", length = 16, units = "km/h", expression = "x*0.1", to_raw = "x*10", scale_conf = "code", format = "0.0" }
+y_axis = { kind = "rom", name = "Target Drive Force Speed [km/h]", storage_type = "uint16", length = 16, units = "km/h", expression = "x*0.1", to_raw = "x*10", scale_conf = "code", format = "0.0", channel_key = "vehicle_speed_kmh" }
 [table.addr]
 "1nd" = "0x196DC"
 "1pn5a" = "0x1A1E4"
@@ -7017,7 +7017,7 @@ format = "0"
 fine = 50.0
 coarse = 250.0
 x_axis = { kind = "rom", name = "Target Drive Force Pedal [%]", storage_type = "uint16", length = 16, units = "%", expression = "x/8", to_raw = "x*8", scale_conf = "code", format = "0.0" }
-y_axis = { kind = "rom", name = "Target Drive Force Speed [km/h]", storage_type = "uint16", length = 16, units = "km/h", expression = "x*0.1", to_raw = "x*10", scale_conf = "code", format = "0.0" }
+y_axis = { kind = "rom", name = "Target Drive Force Speed [km/h]", storage_type = "uint16", length = 16, units = "km/h", expression = "x*0.1", to_raw = "x*10", scale_conf = "code", format = "0.0", channel_key = "vehicle_speed_kmh" }
 [table.addr]
 "1ba0a" = "0x0FC0E"
 "1bf0a" = "0x0FC3A"
