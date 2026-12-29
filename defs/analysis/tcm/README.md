@@ -50,20 +50,29 @@ L0 extraction (`l0/jk04c/`), see [`tools/ghidra/README.md`](../../../tools/ghidr
 
 ## Current capabilities and active track
 
-- **Implemented:** Read-only 448 KiB K-Line flash dump via `nulz.vq`
-  (`nissan.tcm.re5r05a_mpc555`, verified on `31000-JK04C`), RE5R05A K-Line
-  diagnostics (`SID 0xA2` DTCs, `SID 0x21`/`0x22`/`0xAC`/`0x2C` polling with
-  verified `JK04C`/`RX2339` and `JK04D`/`RX2502` SRAM layout guards, and
-  precondition-gated `SID 0x14` resets), silicon-verified `JK04C`/`JK08A`
-  stock CAN telemetry decoding across 22 CAN IDs in
-  `defs/telemetry/nissan-stock-can.toml` and `nulz.vq`, native `MPC555`
-  `kb`/Memgraph/`romviz` platform support, full `jk04c` firmware ingest,
-  flat rectangular `1D`/`2D`/`3D`/`Switch` definitions for `31000-JK04C` and
-  exact-code sibling `31000-JK04D` in `defs/rom-defs/jk04c.romdef.json`,
-  stdlib Bosch GS19 packed-curve/4D-cube codecs (`romcore.bosch_gs19_codecs`),
-  `BoschMpc555ChecksumProvider` (`bosch-mpc555`), tracked specifications above,
-  and the `31000-JK04C` vs `31000-JK04D` (`3102062368.dat`) factory update
-  diff (`JK04C-JK04D.diff.md`) with active `mpc555_jk04c` exact-code sibling
-  registration (`rom-images/31000-JK04D/`).
-- **In progress ([issue #336](https://github.com/nulz-org/vq/issues/336)):**
-  - Native K-Line flasher write path and recovery (`#339`)
+- **Implemented:** Native RE5R05A Bosch GS19 MPC555 K-Line flasher and
+  offline 448 KiB / 384 KiB / 64 KiB `DAC14933` image validator in `nulz.vq`
+  (`nissan.tcm.re5r05a_mpc555`) and `tools/tcm_flasher.py` (`448 KiB` flash +
+  `26 KiB` SRAM `SID 0x23` read verified on `31000-JK04C`, custom 24-bit
+  `0x06` baud rates `62500`/`100000`/`125000` bps with local rejection of
+  `57600`/`115200`, pre-`10 85` host safety/thermal preflight, commit-last
+  `DAC14933` and opt-in full non-BL write paths with `SID 0x27` `09/0A` &
+  `01/02`, Feistel `0xB443F44C`, `SID 0x31 0x01` `sum16`, mandatory backup,
+  and resident bootloader recovery; `write_hardware_qualified=False` until live
+  hardware write qualification), RE5R05A K-Line diagnostics (`SID 0xA2` DTCs,
+  `SID 0x21`/`0x22`/`0xAC`/`0x2C` polling with verified `JK04C`/`RX2339` and
+  `JK04D`/`RX2502` SRAM layout guards, and precondition-gated `SID 0x14`
+  resets), silicon-verified `JK04C`/`JK08A` stock CAN telemetry decoding across
+  22 CAN IDs in `defs/telemetry/nissan-stock-can.toml` and `nulz.vq`, native
+  `MPC555` `kb`/Memgraph/`romviz` platform support, full `jk04c` firmware
+  ingest, flat rectangular `1D`/`2D`/`3D`/`Switch` definitions for
+  `31000-JK04C` and exact-code sibling `31000-JK04D` in
+  `defs/rom-defs/jk04c.romdef.json`, stdlib Bosch GS19 packed-curve/4D-cube
+  codecs (`romcore.bosch_gs19_codecs`), `BoschMpc555ChecksumProvider`
+  (`bosch-mpc555`), tracked specifications above, and the `31000-JK04C` vs
+  `31000-JK04D` (`3102062368.dat`) factory update diff (`JK04C-JK04D.diff.md`)
+  with active `mpc555_jk04c` exact-code sibling registration
+  (`rom-images/31000-JK04D/`).
+- **Pending live hardware write qualification ([issue #336](https://github.com/nulz-org/vq/issues/336)):**
+  - Live bench/vehicle write verification on `31000-JK04C` or a bench GS19
+    MPC555 TCM before enabling `write_hardware_qualified=True` (`#339`).

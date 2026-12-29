@@ -7,7 +7,15 @@ import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
-from nulz_studio_sdk import ProtocolError, TransportError
+from nulz_studio_sdk import NegativeResponseError, ProtocolError, TransportError
+
+from .tcm_flasher_crypto import (
+    MPC555_BAUD_CUSTOM_24BIT_ID,
+    MPC555_FORBIDDEN_BAUD_IDS,
+    decode_mpc555_baud_selector,
+    encode_mpc555_baud_selector,
+    validate_mpc555_baudrate,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -20,6 +28,7 @@ class _KlineConnection(Protocol):
 
 KWP_INIT_BAUDRATE = 10_400
 KWP_SID_START_SESSION = 0x10
+KWP_SID_ECU_RESET = 0x11
 KWP_SID_READ_FREEZE_FRAME = 0x12
 KWP_SID_CLEAR_DTC = 0x14
 KWP_SID_READ_DTC_STATUS = 0x17
@@ -28,7 +37,13 @@ KWP_SID_READ_ECU_ID = 0x1A
 KWP_SID_READ_DATA_BY_LOCAL_ID = 0x21
 KWP_SID_READ_DATA_BY_COMMON_ID = 0x22
 KWP_SID_READ_MEM_BY_ADDR = 0x23
+KWP_SID_SECURITY_ACCESS = 0x27
 KWP_SID_DEFINE_DYNAMIC_LID = 0x2C
+KWP_SID_START_ROUTINE_BY_LOCAL_ID = 0x31
+KWP_SID_REQUEST_ROUTINE_RESULTS = 0x33
+KWP_SID_REQUEST_DOWNLOAD = 0x34
+KWP_SID_TRANSFER_DATA = 0x36
+KWP_SID_REQUEST_TRANSFER_EXIT = 0x37
 KWP_SID_TESTER_PRESENT = 0x3E
 KWP_SID_NEGATIVE_RESPONSE = 0x7F
 KWP_SID_START_COMM = 0x81
@@ -45,6 +60,8 @@ KWP_DDL2_MODE_CONTINUOUS = 0x06
 KWP_TCM_TARGET_ADDR = 0x18
 KWP_TESTER_SOURCE_ADDR = 0xF1
 KWP_SESSION_DEFAULT = 0x81
+KWP_SESSION_PROGRAMMING = 0x85
+KWP_BAUD_CUSTOM_24BIT_ID = MPC555_BAUD_CUSTOM_24BIT_ID
 
 
 @dataclass(frozen=True)
@@ -205,10 +222,16 @@ class Kwp2000KlineClient:
             return True
         return frame.source != self.target_addr
 
-    def _recv_ecu_payload(self, *, req_sid: int, timeout_s: float) -> bytes:
+    def _recv_ecu_payload(
+        self,
+        *,
+        req_sid: int,
+        timeout_s: float,
+        max_pending: int = 32,
+    ) -> bytes:
         deadline = self._clock() + max(0.05, float(timeout_s))
         pending_count = 0
-        for _ in range(32):
+        for _ in range(max(32, max_pending + 16)):
             frame = self._recv_raw_frame(deadline=deadline)
             if self._is_tx_echo_or_foreign(frame):
                 continue
@@ -220,7 +243,7 @@ class Kwp2000KlineClient:
                 and resp[2] == KWP_NRC_RESPONSE_PENDING
             ):
                 pending_count += 1
-                if pending_count >= 8:
+                if pending_count >= max_pending:
                     raise ProtocolError(f"KWP2000 SID 0x{req_sid:02X} exceeded NRC 0x78 limit")
                 deadline = self._clock() + max(0.05, float(timeout_s))
                 continue
@@ -337,6 +360,11 @@ class Kwp2000KlineClient:
         self._restore_init_baud()
         return acked
 
+    def reset_to_init_baud(self) -> None:
+        """Reset host link state and baud rate to ``init_baudrate`` after ECU handoff/reset."""
+        self._comm_started = False
+        self._restore_init_baud()
+
     def recover_to_init_baud(self) -> tuple[int, int]:
         was_elevated = self._active_baud != self.init_baudrate
         acked = self.stop_communication()
@@ -359,21 +387,78 @@ class Kwp2000KlineClient:
             if t_resp and t_resp[0] == (KWP_SID_ACCESS_TIMING + 0x40):
                 self.set_timings(p3_min_ms=5.0, p4_min_ms=1.0)
 
-    def _perform_baud_switch(
+    @staticmethod
+    def _resolve_baud_selector(
+        *,
+        target_baud: int,
+        baud_id: int | None,
+        baud_selector: bytes | None,
+    ) -> tuple[int, bytes]:
+        baud = int(target_baud)
+        target_sc1br, _actual, _err = validate_mpc555_baudrate(baud)
+        if baud_selector is not None:
+            selector = bytes(baud_selector)
+            if len(selector) == 1 and selector[0] in MPC555_FORBIDDEN_BAUD_IDS:
+                raise ValueError(
+                    f"MPC555 K-Line baud_id 0x{selector[0]:02X} ({baud} bps) is forbidden "
+                    "(rejected by +/-1.9% BRR check with NRC 0x31)"
+                )
+            decoded = decode_mpc555_baud_selector(selector)
+            if decoded <= 0:
+                raise ValueError(f"invalid MPC555 K-Line baud_selector: {selector.hex()}")
+            sel_sc1br, _sel_actual, _sel_err = validate_mpc555_baudrate(decoded)
+            if sel_sc1br != target_sc1br:
+                raise ValueError(
+                    f"baud_selector {selector.hex()} ({decoded} bps, SC1BR={sel_sc1br}) "
+                    f"mismatches target_baud {baud} bps (SC1BR={target_sc1br})"
+                )
+            return baud, selector
+        if baud_id is None:
+            return baud, encode_mpc555_baud_selector(baud)
+        bid = int(baud_id) & 0xFF
+        if bid in MPC555_FORBIDDEN_BAUD_IDS:
+            raise ValueError(
+                f"MPC555 K-Line baud_id 0x{bid:02X} ({baud} bps) is forbidden "
+                "(rejected by +/-1.9% BRR check with NRC 0x31)"
+            )
+        if bid == KWP_BAUD_CUSTOM_24BIT_ID:
+            return baud, bytes((KWP_BAUD_CUSTOM_24BIT_ID,)) + baud.to_bytes(3, "big")
+        selector = bytes((bid,))
+        decoded = decode_mpc555_baud_selector(selector)
+        if decoded <= 0:
+            raise ValueError(f"invalid MPC555 K-Line baud_id 0x{bid:02X}")
+        sel_sc1br, _sel_actual, _sel_err = validate_mpc555_baudrate(decoded)
+        if sel_sc1br != target_sc1br:
+            raise ValueError(
+                f"baud_id 0x{bid:02X} ({decoded} bps, SC1BR={sel_sc1br}) "
+                f"mismatches target_baud {baud} bps (SC1BR={target_sc1br})"
+            )
+        return baud, selector
+
+    def _perform_baud_switch(  # noqa: PLR0913
         self,
         set_baud: Callable[[int], object],
         session_id: int,
-        baud_id: int,
+        baud_selector: bytes,
         baud: int,
         timing_payload: bytes | None,
+        *,
+        raise_on_nrc: bool = False,
     ) -> bool:
-        resp = self.request(bytes((KWP_SID_START_SESSION, session_id & 0xFF, baud_id & 0xFF)))
-        if not resp or resp[0] != (KWP_SID_START_SESSION + 0x40):
+        req = bytes((KWP_SID_START_SESSION, session_id & 0xFF)) + baud_selector
+        resp = self.request(req)
+        if len(resp) >= 3 and resp[0] == KWP_SID_NEGATIVE_RESPONSE:
+            if raise_on_nrc:
+                raise NegativeResponseError(resp[1], resp[2])
             return False
+        if len(resp) < 2 or resp[0] != (KWP_SID_START_SESSION + 0x40):
+            return False
+        if resp[1] != (session_id & 0xFF):
+            return False
+        self._active_baud = baud
         if self.post_baud_delay_s > 0:
             self._sleep(self.post_baud_delay_s)
         set_baud(baud)
-        self._active_baud = baud
         self.flush()
         if self.post_baud_delay_s > 0:
             self._sleep(self.post_baud_delay_s)
@@ -382,22 +467,45 @@ class Kwp2000KlineClient:
         self._apply_post_baud_timing(timing_payload)
         return True
 
-    def switch_baudrate(
+    def switch_baudrate(  # noqa: PLR0913
         self,
         *,
         session_id: int,
-        baud_id: int,
         target_baud: int,
+        baud_id: int | None = None,
+        baud_selector: bytes | None = None,
         timing_payload: bytes | None = None,
+        raise_on_nrc: bool = False,
     ) -> bool:
-        baud = int(target_baud)
-        if baud == self._active_baud:
+        """Switch K-Line baud rate using 1-byte or 4-byte ``0x06 + u24be`` selection.
+
+        Validates ``target_baud`` and selector locally against MPC555 ``+/-1.9%``
+        BRR tolerance (forbidding ``57600``/``115200``) BEFORE sending ``SID 0x10``.
+        """
+        baud, selector = self._resolve_baud_selector(
+            target_baud=target_baud,
+            baud_id=baud_id,
+            baud_selector=baud_selector,
+        )
+        if baud == self._active_baud and session_id == KWP_SESSION_DEFAULT:
             return True
         set_baud = getattr(self._conn, "set_baudrate", None)
         if not callable(set_baud):
             return False
         try:
-            return self._perform_baud_switch(set_baud, session_id, baud_id, baud, timing_payload)
+            return self._perform_baud_switch(
+                set_baud,
+                session_id,
+                selector,
+                baud,
+                timing_payload,
+                raise_on_nrc=raise_on_nrc,
+            )
+        except NegativeResponseError:
+            if raise_on_nrc:
+                raise
+            self.recover_to_init_baud()
+            return False
         except Exception:  # noqa: BLE001
             self.recover_to_init_baud()
             return False

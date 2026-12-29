@@ -14,9 +14,10 @@ Verifies and recalculates:
 from __future__ import annotations
 
 import binascii
+import hashlib
 import struct
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Literal, Protocol
 
 from nulz_studio_sdk import (
     ChecksumDomainStatus,
@@ -27,13 +28,34 @@ from nulz_studio_sdk import (
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-MPC555_ROM_SIZE = 0x70000  # 448 KiB
+MPC555_ROM_SIZE = 0x70000  # 448 KiB (0x000000..0x06FFFF)
+MPC555_NON_BL_SIZE = 0x60000  # 384 KiB (0x010000..0x06FFFF)
+MPC555_DAC_SIZE = 0x10000  # 64 KiB  (0x060000..0x06FFFF)
 MPC555_BOOT_END = 0x10000
+MPC555_CBBB_START = 0x010000
+MPC555_COBB_START = 0x0107DC
+MPC555_DAC_START = 0x060000
+MPC555_DAC_PAYLOAD_START = 0x060080
+MPC555_SRAM_START = 0x003F9800
+MPC555_SRAM_SIZE = 0x6800  # 26 KiB (0x003F9800..0x003FFFFF)
 MPC555_DESCRIPTOR_SIZE = 16
 MPC555_SENTINEL_SIZE = 64
 _DESCRIPTOR_PAD_EXPECTED = 0xFFFF
 _ASCII_PRINTABLE_MIN = 0x20
 _ASCII_PRINTABLE_MAX = 0x7E
+
+Mpc555ImageKind = Literal["full_448k", "non_bl_384k", "dac_64k"]
+
+_IMAGE_KIND_SPECS: Mapping[Mpc555ImageKind, tuple[int, int]] = {
+    "full_448k": (0x000000, MPC555_ROM_SIZE),
+    "non_bl_384k": (MPC555_CBBB_START, MPC555_NON_BL_SIZE),
+    "dac_64k": (MPC555_DAC_START, MPC555_DAC_SIZE),
+}
+_SIZE_TO_IMAGE_KIND: Mapping[int, Mpc555ImageKind] = {
+    MPC555_ROM_SIZE: "full_448k",
+    MPC555_NON_BL_SIZE: "non_bl_384k",
+    MPC555_DAC_SIZE: "dac_64k",
+}
 
 
 def crc16_xmodem(data: bytes | bytearray | memoryview, *, init: int = 0x0000) -> int:
@@ -143,26 +165,62 @@ if TYPE_CHECKING:
         checksum_layout: object | None
 
 
-def bosch_mpc555_sum16(image: bytes | bytearray, start: int, end_inclusive: int) -> int:
+def bosch_mpc555_sum16(
+    image: bytes | bytearray,
+    start: int,
+    end_inclusive: int,
+    *,
+    base_address: int = 0,
+) -> int:
     """Compute KWP2000 ``SID 0x31 0x01`` 16-bit byte sum over ``[start, end_inclusive]``."""
+    rel_start = int(start) - int(base_address)
+    rel_end = int(end_inclusive) - int(base_address)
     length = len(image)
-    if start < 0 or end_inclusive < start or end_inclusive >= length:
+    if rel_start < 0 or rel_end < rel_start or rel_end >= length:
         raise ChecksumError(
             f"sum16 span [0x{start:06X}, 0x{end_inclusive:06X}] out of bounds "
-            f"for image of {length} bytes"
+            f"for image of {length} bytes at base 0x{base_address:06X}"
         )
-    return sum(image[start : end_inclusive + 1]) & 0xFFFF
+    return sum(image[rel_start : rel_end + 1]) & 0xFFFF
 
 
-def bosch_mpc555_region_sums(image: bytes | bytearray) -> dict[str, int]:
-    """Compute all canonical KWP2000 ``SID 0x31 0x01`` 16-bit sums for a 448 KiB TCM image."""
-    if len(image) != MPC555_ROM_SIZE:
+def detect_mpc555_image_kind(
+    size: int,
+    *,
+    expected_kind: Mpc555ImageKind | None = None,
+) -> tuple[Mpc555ImageKind, int]:
+    """Resolve ``(image_kind, base_address)`` for 448 KiB / 384 KiB / 64 KiB TCM images."""
+    if expected_kind is not None:
+        if expected_kind not in _IMAGE_KIND_SPECS:
+            raise ChecksumError(f"unsupported MPC555 image kind: {expected_kind!r}")
+        base_addr, exp_size = _IMAGE_KIND_SPECS[expected_kind]
+        if size != exp_size:
+            raise ChecksumError(
+                f"Bosch MPC555 {expected_kind} image size {size} != expected {exp_size} bytes"
+            )
+        return expected_kind, base_addr
+    kind = _SIZE_TO_IMAGE_KIND.get(size)
+    if kind is None:
         raise ChecksumError(
-            f"Bosch MPC555 TCM image size {len(image)} != expected {MPC555_ROM_SIZE} bytes"
+            f"Bosch MPC555 TCM image size {size} != supported sizes "
+            f"({MPC555_ROM_SIZE}, {MPC555_NON_BL_SIZE}, {MPC555_DAC_SIZE} bytes)"
         )
+    return kind, _IMAGE_KIND_SPECS[kind][0]
+
+
+def bosch_mpc555_region_sums(
+    image: bytes | bytearray,
+    *,
+    expected_kind: Mpc555ImageKind | None = None,
+) -> dict[str, int]:
+    """Compute all canonical KWP2000 ``SID 0x31 0x01`` 16-bit sums covered by ``image``."""
+    kind, base_addr = detect_mpc555_image_kind(len(image), expected_kind=expected_kind)
+    _ = kind
+    end_addr = base_addr + len(image) - 1
     return {
-        key: bosch_mpc555_sum16(image, start, end_inclusive)
+        key: bosch_mpc555_sum16(image, start, end_inclusive, base_address=base_addr)
         for key, (start, end_inclusive) in MPC555_SUM16_SPANS.items()
+        if start >= base_addr and end_inclusive <= end_addr
     }
 
 
@@ -170,14 +228,24 @@ def _is_printable_ascii(raw: bytes) -> bool:
     return bool(raw) and all(_ASCII_PRINTABLE_MIN <= byte <= _ASCII_PRINTABLE_MAX for byte in raw)
 
 
-def _check_descriptor_pair_link(raw: bytes, block: BoschBlockSpec) -> ChecksumDomainStatus:
-    start_tag = raw[block.start_desc : block.start_desc + 8]
-    end_tag = raw[block.end_desc : block.end_desc + 8]
-    start_peer, start_pad = struct.unpack_from(">IH", raw, block.start_desc + 8)
-    end_peer, end_pad = struct.unpack_from(">IH", raw, block.end_desc + 8)
-    ref_ok = (
-        block.ref_tag_addr is None or start_tag == raw[block.ref_tag_addr : block.ref_tag_addr + 8]
-    )
+def _check_descriptor_pair_link(
+    raw: bytes,
+    block: BoschBlockSpec,
+    *,
+    base_address: int = 0,
+) -> ChecksumDomainStatus:
+    s_off = block.start_desc - base_address
+    e_off = block.end_desc - base_address
+    start_tag = raw[s_off : s_off + 8]
+    end_tag = raw[e_off : e_off + 8]
+    start_peer, start_pad = struct.unpack_from(">IH", raw, s_off + 8)
+    end_peer, end_pad = struct.unpack_from(">IH", raw, e_off + 8)
+    end_addr = base_address + len(raw)
+    if block.ref_tag_addr is not None and base_address <= block.ref_tag_addr <= end_addr - 8:
+        r_off = block.ref_tag_addr - base_address
+        ref_ok = start_tag == raw[r_off : r_off + 8]
+    else:
+        ref_ok = True
     link_ok = (
         start_tag == end_tag
         and _is_printable_ascii(start_tag)
@@ -197,9 +265,16 @@ def _check_descriptor_pair_link(raw: bytes, block: BoschBlockSpec) -> ChecksumDo
     )
 
 
-def _check_descriptor_crc(raw: bytes, key: str, offset: int) -> ChecksumDomainStatus:
-    stored = struct.unpack_from(">H", raw, offset + 14)[0]
-    calculated = crc16_xmodem(raw[offset : offset + 14])
+def _check_descriptor_crc(
+    raw: bytes,
+    key: str,
+    offset: int,
+    *,
+    base_address: int = 0,
+) -> ChecksumDomainStatus:
+    rel = offset - base_address
+    stored = struct.unpack_from(">H", raw, rel + 14)[0]
+    calculated = crc16_xmodem(raw[rel : rel + 14])
     return ChecksumDomainStatus(
         key=key,
         kind="crc16_xmodem",
@@ -209,9 +284,16 @@ def _check_descriptor_crc(raw: bytes, key: str, offset: int) -> ChecksumDomainSt
     )
 
 
-def _check_block_crc(raw: bytes, block: BoschBlockSpec) -> ChecksumDomainStatus:
-    stored = struct.unpack_from(">H", raw, block.block_crc_field)[0]
-    calculated = crc16_xmodem(raw[block.block_crc_start : block.block_crc_field])
+def _check_block_crc(
+    raw: bytes,
+    block: BoschBlockSpec,
+    *,
+    base_address: int = 0,
+) -> ChecksumDomainStatus:
+    rel_start = block.block_crc_start - base_address
+    rel_field = block.block_crc_field - base_address
+    stored = struct.unpack_from(">H", raw, rel_field)[0]
+    calculated = crc16_xmodem(raw[rel_start:rel_field])
     return ChecksumDomainStatus(
         key=f"{block.key}_block_crc",
         kind="block_crc16_xmodem",
@@ -221,8 +303,14 @@ def _check_block_crc(raw: bytes, block: BoschBlockSpec) -> ChecksumDomainStatus:
     )
 
 
-def _check_sentinel(raw: bytes, spec: BoschSentinelSpec) -> ChecksumDomainStatus:
-    chunk = raw[spec.start : spec.start + spec.size]
+def _check_sentinel(
+    raw: bytes,
+    spec: BoschSentinelSpec,
+    *,
+    base_address: int = 0,
+) -> ChecksumDomainStatus:
+    rel = spec.start - base_address
+    chunk = raw[rel : rel + spec.size]
     matches = sum(1 for byte in chunk if byte == spec.fill_byte)
     return ChecksumDomainStatus(
         key=spec.key,
@@ -231,6 +319,215 @@ def _check_sentinel(raw: bytes, spec: BoschSentinelSpec) -> ChecksumDomainStatus
         stored=matches,
         calculated=spec.size,
     )
+
+
+def _sentinels_in_scope(base_address: int, size: int) -> tuple[BoschSentinelSpec, ...]:
+    end_addr = base_address + size
+    return tuple(
+        spec
+        for spec in MPC555_COMMIT_SENTINELS
+        if base_address <= spec.start and (spec.start + spec.size) <= end_addr
+    )
+
+
+def _blocks_in_scope(base_address: int, size: int) -> tuple[BoschBlockSpec, ...]:
+    end_addr = base_address + size
+    return tuple(
+        block
+        for block in MPC555_BLOCKS
+        if base_address <= block.block_crc_start and (block.block_crc_field + 2) <= end_addr
+    )
+
+
+def _verify_scoped_domains(
+    raw: bytes,
+    *,
+    base_address: int,
+    layout_key: str,
+) -> ChecksumReport:
+    domains: list[ChecksumDomainStatus] = [
+        _check_sentinel(raw, spec, base_address=base_address)
+        for spec in _sentinels_in_scope(base_address, len(raw))
+    ]
+    for block in _blocks_in_scope(base_address, len(raw)):
+        domains.append(_check_descriptor_pair_link(raw, block, base_address=base_address))
+        domains.append(
+            _check_descriptor_crc(
+                raw, f"{block.key}_start", block.start_desc, base_address=base_address
+            )
+        )
+        domains.append(
+            _check_descriptor_crc(
+                raw, f"{block.key}_end", block.end_desc, base_address=base_address
+            )
+        )
+        domains.append(_check_block_crc(raw, block, base_address=base_address))
+    return ChecksumReport(
+        layout_key=layout_key,
+        provider_id="bosch-mpc555",
+        domains=tuple(domains),
+    )
+
+
+@dataclass(frozen=True)
+class Mpc555ImageValidation:
+    """Offline validation result for a 448 KiB, 384 KiB non-BL, or 64 KiB ``DAC14933`` image."""
+
+    image_kind: Mpc555ImageKind | None
+    base_address: int
+    size: int
+    sha256: str
+    report: ChecksumReport
+    sum16: Mapping[str, int]
+    tags: Mapping[str, str]
+    errors: tuple[str, ...]
+
+    @property
+    def ok(self) -> bool:
+        return self.image_kind is not None and self.report.valid and not self.errors
+
+
+def validate_mpc555_image(
+    image: bytes | bytearray,
+    *,
+    expected_kind: Mpc555ImageKind | None = None,
+    layout_key: str = "bosch_mpc555_re5r05a",
+) -> Mpc555ImageValidation:
+    """Validate a 448 KiB full, 384 KiB non-BL, or 64 KiB ``DAC14933`` MPC555 TCM image."""
+    raw = bytes(image)
+    digest = hashlib.sha256(raw).hexdigest()
+    try:
+        kind, base_addr = detect_mpc555_image_kind(len(raw), expected_kind=expected_kind)
+    except ChecksumError as exc:
+        exp_size = (
+            _IMAGE_KIND_SPECS[expected_kind][1] if expected_kind is not None else MPC555_ROM_SIZE
+        )
+        report = ChecksumReport(
+            layout_key=layout_key,
+            provider_id="bosch-mpc555",
+            domains=(
+                ChecksumDomainStatus(
+                    key="image_size",
+                    kind="size",
+                    field=0,
+                    stored=len(raw),
+                    calculated=exp_size,
+                ),
+            ),
+        )
+        return Mpc555ImageValidation(
+            image_kind=None,
+            base_address=0,
+            size=len(raw),
+            sha256=digest,
+            report=report,
+            sum16={},
+            tags={},
+            errors=(str(exc),),
+        )
+
+    report = _verify_scoped_domains(raw, base_address=base_addr, layout_key=layout_key)
+    sums = bosch_mpc555_region_sums(raw, expected_kind=kind)
+    tags: dict[str, str] = {}
+    for block in _blocks_in_scope(base_addr, len(raw)):
+        rel = block.start_desc - base_addr
+        tag_bytes = raw[rel : rel + 8]
+        if _is_printable_ascii(tag_bytes):
+            tags[block.key] = tag_bytes.decode("ascii")
+    errors = tuple(
+        f"{d.key} at 0x{d.field:06X}: stored=0x{d.stored:04X} != calculated=0x{d.calculated:04X}"
+        for d in report.mismatches
+    )
+    return Mpc555ImageValidation(
+        image_kind=kind,
+        base_address=base_addr,
+        size=len(raw),
+        sha256=digest,
+        report=report,
+        sum16=sums,
+        tags=tags,
+        errors=errors,
+    )
+
+
+def _validate_recalculate_preconditions_scoped(
+    raw: bytes,
+    *,
+    base_address: int,
+    layout_key: str,
+) -> None:
+    for spec in _sentinels_in_scope(base_address, len(raw)):
+        status = _check_sentinel(raw, spec, base_address=base_address)
+        if not status.valid:
+            raise ChecksumError(
+                f"{layout_key}: commit sentinel {spec.key} at 0x{spec.start:06X} is corrupted "
+                f"({status.stored}/{status.calculated} bytes match 0x{spec.fill_byte:02X})"
+            )
+
+    for block in _blocks_in_scope(base_address, len(raw)):
+        link_status = _check_descriptor_pair_link(raw, block, base_address=base_address)
+        if not link_status.valid:
+            raise ChecksumError(
+                f"{layout_key}: block descriptor pair {block.key} "
+                f"(0x{block.start_desc:06X} <-> 0x{block.end_desc:06X}) failed tag/peer check"
+            )
+        if block.protected:
+            checks = (
+                _check_descriptor_crc(
+                    raw, f"{block.key}_start", block.start_desc, base_address=base_address
+                ),
+                _check_descriptor_crc(
+                    raw, f"{block.key}_end", block.end_desc, base_address=base_address
+                ),
+                _check_block_crc(raw, block, base_address=base_address),
+            )
+            for check in checks:
+                if not check.valid:
+                    raise ChecksumError(
+                        f"{layout_key}: protected bootloader domain {check.key} is corrupted "
+                        f"(stored=0x{check.stored:04X}, calculated=0x{check.calculated:04X})"
+                    )
+
+
+def recalculate_mpc555_image(
+    image: bytes | bytearray,
+    *,
+    expected_kind: Mpc555ImageKind | None = None,
+    layout_key: str = "bosch_mpc555_re5r05a",
+) -> bytes:
+    """Recalculate descriptor & full-block CRC-16s for 448 KiB, 384 KiB, or 64 KiB images.
+
+    Protected bootloader ``BB020209`` (when present on 448 KiB images) is verified
+    read-only and never modified.
+    """
+    kind, base_addr = detect_mpc555_image_kind(len(image), expected_kind=expected_kind)
+    data = bytearray(image)
+    _validate_recalculate_preconditions_scoped(
+        bytes(data), base_address=base_addr, layout_key=layout_key
+    )
+
+    for block in _blocks_in_scope(base_addr, len(data)):
+        if block.protected:
+            continue
+        for desc_addr in (block.start_desc, block.end_desc):
+            rel = desc_addr - base_addr
+            desc_crc = crc16_xmodem(memoryview(data)[rel : rel + 14])
+            struct.pack_into(">H", data, rel + 14, desc_crc)
+        rel_start = block.block_crc_start - base_addr
+        rel_field = block.block_crc_field - base_addr
+        block_crc = crc16_xmodem(memoryview(data)[rel_start:rel_field])
+        struct.pack_into(">H", data, rel_field, block_crc)
+
+    result = bytes(data)
+    validation = validate_mpc555_image(result, expected_kind=kind, layout_key=layout_key)
+    if not validation.ok:
+        bad = ", ".join(
+            f"{d.key}={d.stored:#x}/{d.calculated:#x}" for d in validation.report.mismatches
+        )
+        raise ChecksumError(
+            f"recalculated {validation.report.layout_key} failed verification: {bad}"
+        )
+    return result
 
 
 def verify_mpc555_image_checksums(
@@ -254,21 +551,7 @@ def verify_mpc555_image_checksums(
                 ),
             ),
         )
-
-    domains: list[ChecksumDomainStatus] = [
-        _check_sentinel(raw, spec) for spec in MPC555_COMMIT_SENTINELS
-    ]
-    for block in MPC555_BLOCKS:
-        domains.append(_check_descriptor_pair_link(raw, block))
-        domains.append(_check_descriptor_crc(raw, f"{block.key}_start", block.start_desc))
-        domains.append(_check_descriptor_crc(raw, f"{block.key}_end", block.end_desc))
-        domains.append(_check_block_crc(raw, block))
-
-    return ChecksumReport(
-        layout_key=layout_key,
-        provider_id="bosch-mpc555",
-        domains=tuple(domains),
-    )
+    return _verify_scoped_domains(raw, base_address=0, layout_key=layout_key)
 
 
 class BoschMpc555ChecksumProvider:
@@ -303,40 +586,6 @@ class BoschMpc555ChecksumProvider:
     ) -> ChecksumReport:
         return verify_mpc555_image_checksums(image, layout_key=self._layout_key(definition))
 
-    def _validate_recalculate_preconditions(self, raw: bytes, layout_key: str) -> None:
-        for spec in MPC555_COMMIT_SENTINELS:
-            status = _check_sentinel(raw, spec)
-            if not status.valid:
-                raise ChecksumError(
-                    f"{layout_key}: commit sentinel {spec.key} at 0x{spec.start:06X} is corrupted "
-                    f"({status.stored}/{status.calculated} bytes match 0x{spec.fill_byte:02X})"
-                )
-
-        for block in MPC555_BLOCKS:
-            link_status = _check_descriptor_pair_link(raw, block)
-            if not link_status.valid:
-                raise ChecksumError(
-                    f"{layout_key}: block descriptor pair {block.key} "
-                    f"(0x{block.start_desc:06X} <-> 0x{block.end_desc:06X}) failed tag/peer check"
-                )
-            if block.protected:
-                self._require_protected_block_valid(raw, block, layout_key)
-
-    def _require_protected_block_valid(
-        self, raw: bytes, block: BoschBlockSpec, layout_key: str
-    ) -> None:
-        checks = (
-            _check_descriptor_crc(raw, f"{block.key}_start", block.start_desc),
-            _check_descriptor_crc(raw, f"{block.key}_end", block.end_desc),
-            _check_block_crc(raw, block),
-        )
-        for check in checks:
-            if not check.valid:
-                raise ChecksumError(
-                    f"{layout_key}: protected bootloader domain {check.key} is corrupted "
-                    f"(stored=0x{check.stored:04X}, calculated=0x{check.calculated:04X})"
-                )
-
     def recalculate(
         self,
         image: bytes | bytearray,
@@ -347,44 +596,35 @@ class BoschMpc555ChecksumProvider:
             raise ChecksumError(
                 f"{layout_key}: expected {MPC555_ROM_SIZE} bytes, got {len(image)} bytes"
             )
-
-        data = bytearray(image)
-        self._validate_recalculate_preconditions(bytes(data), layout_key)
-
-        # Strict order: descriptor CRCs first (end descriptor is inside the full-block CRC span),
-        # then full-block CRCs for CBBB, COBB, and DAC. Protected BB is untouched.
-        for block in MPC555_BLOCKS:
-            if block.protected:
-                continue
-            for desc_off in (block.start_desc, block.end_desc):
-                desc_crc = crc16_xmodem(memoryview(data)[desc_off : desc_off + 14])
-                struct.pack_into(">H", data, desc_off + 14, desc_crc)
-            block_crc = crc16_xmodem(
-                memoryview(data)[block.block_crc_start : block.block_crc_field]
-            )
-            struct.pack_into(">H", data, block.block_crc_field, block_crc)
-
-        result = bytes(data)
-        report = self.verify(result, definition)
-        if not report.valid:
-            bad = ", ".join(f"{d.key}={d.stored:#x}/{d.calculated:#x}" for d in report.mismatches)
-            raise ChecksumError(f"recalculated {report.layout_key} failed verification: {bad}")
-        return result
+        return recalculate_mpc555_image(image, expected_kind="full_448k", layout_key=layout_key)
 
 
 __all__ = [
     "MPC555_BLOCKS",
     "MPC555_BOOT_END",
+    "MPC555_CBBB_START",
+    "MPC555_COBB_START",
     "MPC555_COMMIT_SENTINELS",
+    "MPC555_DAC_PAYLOAD_START",
+    "MPC555_DAC_SIZE",
+    "MPC555_DAC_START",
     "MPC555_DESCRIPTOR_SIZE",
+    "MPC555_NON_BL_SIZE",
     "MPC555_ROM_SIZE",
     "MPC555_SENTINEL_SIZE",
+    "MPC555_SRAM_SIZE",
+    "MPC555_SRAM_START",
     "MPC555_SUM16_SPANS",
     "BoschBlockSpec",
     "BoschMpc555ChecksumProvider",
     "BoschSentinelSpec",
+    "Mpc555ImageKind",
+    "Mpc555ImageValidation",
     "bosch_mpc555_region_sums",
     "bosch_mpc555_sum16",
     "crc16_xmodem",
+    "detect_mpc555_image_kind",
+    "recalculate_mpc555_image",
+    "validate_mpc555_image",
     "verify_mpc555_image_checksums",
 ]
