@@ -9,7 +9,12 @@ from unittest.mock import patch
 
 from kb import api as kb_api
 from patches import rom_address_profiles
-from tools.mapkit import build_rom_defs, definition_model, definition_projections
+from tools.mapkit import (
+    build_rom_defs,
+    definition_model,
+    definition_projections,
+    stock_calibrations,
+)
 from tools.protocols import can_telemetry
 
 _BIN_OPS: dict[type[ast.operator], Callable[[float, float], float]] = {
@@ -44,7 +49,9 @@ def _eval_scale_expr(expr: str, x: float) -> float:
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE_ROM = "JK08A"
 
-STOCK_CAN_CHANNELS = frozenset({"stock_rpm", "coolant_551_c", "app_180_pct"})
+STOCK_CAN_CHANNELS = frozenset(
+    {"stock_rpm", "coolant_551_c", "app_180_pct", "vehicle_speed_kmh", "tcm_gear"}
+)
 
 BINDINGS = {
     "channel": {
@@ -430,6 +437,9 @@ class TrackedDefinitionChannelTest(unittest.TestCase):
     def setUpClass(cls):
         cls.overrides = tracked_overrides()
         cls.axes = tracked_axes()
+        cls.stock_tables = {
+            spec.name: spec for spec in stock_calibrations.tables_for_layout("7mfk")
+        }
         cls.pack = load_resolved_pack()
         cls.rom = cls.pack[SOURCE_ROM]
 
@@ -438,15 +448,25 @@ class TrackedDefinitionChannelTest(unittest.TestCase):
             for axis_key in ("x_axis", "y_axis"):
                 ax = table.get(axis_key)
                 if ax and ax["kind"] == "rom" and ax["address"] is not None:
-                    yield table, ax
+                    yield table, axis_key, ax
 
     def test_every_rom_axis_follows_the_declared_rule(self):
         checked = 0
-        for table, ax in self.axis_entries():
+        for table, axis_key, ax in self.axis_entries():
             address = f"{ax['address']:08x}"
+            stock_spec = self.stock_tables.get(table["name"])
             with self.subTest(table=table["name"], axis=address):
                 self.assertIsNone(ax["logparam"])
-                if address in self.axes:
+                if stock_spec is not None:
+                    spec_axis = getattr(stock_spec, axis_key)
+                    self.assertIsNotNone(spec_axis)
+                    self.assertEqual(
+                        ax["channel_key"],
+                        stock_calibrations.resolve_axis_channel_key(
+                            SOURCE_ROM, spec_axis.channel_key
+                        ),
+                    )
+                elif address in self.axes:
                     self.assertEqual(
                         ax["channel_key"],
                         definition_model.axis_channel(self.axes[address], self.overrides),
@@ -459,19 +479,55 @@ class TrackedDefinitionChannelTest(unittest.TestCase):
     def test_every_static_axis_follows_the_declared_rule(self):
         bound = set()
         for table in self.rom["tables"]:
+            stock_spec = self.stock_tables.get(table["name"])
             for axis_key in ("x_axis", "y_axis"):
                 ax = table.get(axis_key)
                 if not ax or ax["kind"] != "static":
                     continue
                 self.assertIsNone(ax.get("logparam"))
+                if stock_spec is not None:
+                    spec_axis = getattr(stock_spec, axis_key)
+                    self.assertIsNotNone(spec_axis)
+                    self.assertEqual(
+                        ax.get("channel_key"),
+                        stock_calibrations.resolve_axis_channel_key(
+                            SOURCE_ROM, spec_axis.channel_key
+                        ),
+                    )
                 if ax.get("channel_key"):
                     bound.add((table["name"], ax["channel_key"]))
                     self.assertTrue(ax.get("name"))
         channels = {ch for _name, ch in bound}
         self.assertEqual(
             channels,
-            {"coolant_551_c", "stock_rpm", "normalized_load"},
+            {"coolant_551_c", "stock_rpm", "normalized_load", "tcm_gear"},
         )
+
+    def test_stock_calibration_pedal_and_drive_force_axes_support_the_overlay(self):
+        by_name = {table["name"]: table for table in self.rom["tables"]}
+        for name in (
+            "Accelerator Pedal Map - Normal Fast",
+            "Accelerator Pedal Map - Normal Slow",
+            "Accelerator Pedal Map - Snow Fast",
+            "Accelerator Pedal Map - Snow Slow",
+            "Accelerator Pedal Map - Reverse Gear Multiplier",
+        ):
+            with self.subTest(table=name):
+                self.assertEqual(by_name[name]["x_axis"]["channel_key"], "app_180_pct")
+        for name in ("Target Drive Force A", "Target Drive Force B"):
+            with self.subTest(table=name):
+                self.assertIsNone(by_name[name]["x_axis"]["channel_key"])
+                self.assertEqual(by_name[name]["y_axis"]["channel_key"], "vehicle_speed_kmh")
+        for name in (
+            "Idle Air Control - Opening Area RPM Addend",
+            "Intake CVTC - Cold Idle Target Curve",
+            *(f"Shift Torque Reduction - Gear Curve #{i}" for i in range(1, 7)),
+        ):
+            with self.subTest(table=name):
+                self.assertEqual(by_name[name]["x_axis"]["channel_key"], "stock_rpm")
+        for name in ("Gear Ratio Table (8-Gear)", "Gear Ratio - 5-Gear Sync Table"):
+            with self.subTest(table=name):
+                self.assertEqual(by_name[name]["x_axis"]["channel_key"], "tcm_gear")
 
     def test_coolant_and_speed_curves_support_the_overlay(self):
         expected = {
@@ -604,17 +660,16 @@ class ProjectedDefinitionChannelTest(unittest.TestCase):
         self.assertEqual(mixture["y_axis"]["channel_key"], "stock_rpm")
 
     def test_no_projected_axis_names_an_unpublished_channel(self):
+        required = stock_calibrations.channel_required_ecu_fields()
         checked = 0
         for rom, profile in sorted(self.profiles.items()):
             if profile.capabilities.can_telemetry:
                 unavailable = set(profile.telemetry_unavailable)
                 missing = {
-                    channel_key
-                    for channel_key, field in self.published.items()
-                    if field in unavailable
+                    channel_key for channel_key, fields in required.items() if fields & unavailable
                 }
             else:
-                missing = set(self.published)
+                missing = {channel_key for channel_key, fields in required.items() if fields}
             bound = {
                 ax["channel_key"]
                 for table in self.pack[rom]["tables"]

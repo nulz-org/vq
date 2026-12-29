@@ -23,7 +23,15 @@ from romcore import rom as romkit
 from tools.mapkit import (
     build_rom_defs_sharding,
     calibrator_descriptions,
+    definition_model,
     editor_ranges,
+)
+from tools.mapkit._stock_calibrations_channels import (
+    TELEMETRY_DEF_PATH,
+    canonical_channel_units,
+    channel_required_ecu_fields,
+    resolve_axis_channel_key,
+    validate_axis_channel_key,
 )
 from tools.mapkit.build_rom_defs_live import _live_table_meta
 from tools.mapkit.build_rom_defs_tables import (
@@ -44,7 +52,22 @@ ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_PATH = ROOT / "defs" / "registries" / "stock-calibrations-34.toml"
 
 _VALID_STORAGE_TYPES = frozenset({"uint8", "int8", "uint16", "int16"})
-_VALID_SCALE_CONFS = frozenset({"code", "hardware", "candidate"})
+_VALID_SCALE_CONFS = definition_model.ESTABLISHED_SCALE | frozenset({"candidate"})
+_STATIC_AXIS_FIELDS = frozenset({"kind", "name", "labels", "units", "channel_key"})
+_ROM_AXIS_FIELDS = frozenset(
+    {
+        "kind",
+        "name",
+        "storage_type",
+        "length",
+        "units",
+        "expression",
+        "to_raw",
+        "scale_conf",
+        "format",
+        "channel_key",
+    }
+)
 _TDF_A_MIRRORED_ID = "dbw_target_drive_force_a_mirrored"
 _TDF_A_PRIMARY_SPLIT_ID = "dbw_target_drive_force_a_primary_split"
 _TDF_A_VALIDATION_SPLIT_ID = "dbw_target_drive_force_a_validation_split"
@@ -66,6 +89,7 @@ class AxisSpec:
     to_raw: str = "x"
     scale_conf: str = "code"
     fmt: str = "0"
+    channel_key: str | None = None
 
 
 @dataclass(frozen=True)
@@ -132,6 +156,75 @@ def _parse_hex_map(
     return parsed
 
 
+def _parse_static_axis(
+    raw: Mapping[str, Any], *, ctx: str, name: str, expected_len: int
+) -> AxisSpec:
+    unknown = sorted(set(raw) - _STATIC_AXIS_FIELDS)
+    if unknown:
+        raise StockCalibrationError(f"{ctx}: unknown static axis fields {', '.join(unknown)}")
+    labels = tuple(str(v) for v in raw["labels"])
+    if len(labels) != expected_len:
+        raise StockCalibrationError(
+            f"{ctx}: static axis length {len(labels)} != expected {expected_len}"
+        )
+    raw_units = raw.get("units")
+    units = str(raw_units).strip() if raw_units is not None else None
+    if units == "":
+        raise StockCalibrationError(f"{ctx}: static axis units is empty")
+    channel_key = validate_axis_channel_key(
+        raw.get("channel_key"),
+        ctx=ctx,
+        kind="static",
+        error_cls=StockCalibrationError,
+        units=units,
+        labels=labels,
+    )
+    return AxisSpec(
+        kind="static",
+        name=name,
+        labels=labels,
+        length=len(labels),
+        units=units or "raw",
+        channel_key=channel_key,
+    )
+
+
+def _parse_rom_axis(raw: Mapping[str, Any], *, ctx: str, name: str, expected_len: int) -> AxisSpec:
+    unknown = sorted(set(raw) - _ROM_AXIS_FIELDS)
+    if unknown:
+        raise StockCalibrationError(f"{ctx}: unknown rom axis fields {', '.join(unknown)}")
+    storage = str(raw["storage_type"]).strip()
+    if storage not in _VALID_STORAGE_TYPES:
+        raise StockCalibrationError(f"{ctx}: unsupported axis storage_type {storage!r}")
+    length = int(raw["length"])
+    if length != expected_len:
+        raise StockCalibrationError(f"{ctx}: rom axis length {length} != {expected_len}")
+    scale_conf = str(raw.get("scale_conf") or "code").strip()
+    if scale_conf not in _VALID_SCALE_CONFS:
+        raise StockCalibrationError(f"{ctx}: invalid axis scale_conf {scale_conf!r}")
+    units = str(raw["units"]).strip()
+    channel_key = validate_axis_channel_key(
+        raw.get("channel_key"),
+        ctx=ctx,
+        kind="rom",
+        error_cls=StockCalibrationError,
+        units=units,
+        scale_conf=scale_conf,
+    )
+    return AxisSpec(
+        kind="rom",
+        name=name,
+        storage_type=storage,
+        length=length,
+        units=units,
+        expression=str(raw["expression"]).strip(),
+        to_raw=str(raw["to_raw"]).strip(),
+        scale_conf=scale_conf,
+        fmt=str(raw.get("format") or "0").strip(),
+        channel_key=channel_key,
+    )
+
+
 def _parse_axis(raw: Mapping[str, Any] | None, *, ctx: str, expected_len: int) -> AxisSpec | None:
     if raw is None:
         return None
@@ -140,33 +233,9 @@ def _parse_axis(raw: Mapping[str, Any] | None, *, ctx: str, expected_len: int) -
     if not name:
         raise StockCalibrationError(f"{ctx}: axis name is empty")
     if kind == "static":
-        labels = tuple(str(v) for v in raw["labels"])
-        if len(labels) != expected_len:
-            raise StockCalibrationError(
-                f"{ctx}: static axis length {len(labels)} != expected {expected_len}"
-            )
-        return AxisSpec(kind="static", name=name, labels=labels, length=len(labels))
+        return _parse_static_axis(raw, ctx=ctx, name=name, expected_len=expected_len)
     if kind == "rom":
-        storage = str(raw["storage_type"]).strip()
-        if storage not in _VALID_STORAGE_TYPES:
-            raise StockCalibrationError(f"{ctx}: unsupported axis storage_type {storage!r}")
-        length = int(raw["length"])
-        if length != expected_len:
-            raise StockCalibrationError(f"{ctx}: rom axis length {length} != {expected_len}")
-        scale_conf = str(raw.get("scale_conf") or "code").strip()
-        if scale_conf not in _VALID_SCALE_CONFS:
-            raise StockCalibrationError(f"{ctx}: invalid axis scale_conf {scale_conf!r}")
-        return AxisSpec(
-            kind="rom",
-            name=name,
-            storage_type=storage,
-            length=length,
-            units=str(raw["units"]).strip(),
-            expression=str(raw["expression"]).strip(),
-            to_raw=str(raw["to_raw"]).strip(),
-            scale_conf=scale_conf,
-            fmt=str(raw.get("format") or "0").strip(),
-        )
+        return _parse_rom_axis(raw, ctx=ctx, name=name, expected_len=expected_len)
     raise StockCalibrationError(f"{ctx}: unsupported axis kind {kind!r}")
 
 
@@ -362,10 +431,13 @@ def _build_axis_json(
 ) -> dict[str, Any] | None:
     if axis is None:
         return None
+    channel_key = resolve_axis_channel_key(ctx.rom_name, axis.channel_key)
     if axis.kind == "static":
         return _build_static_axis(
             axis.labels,
             axis.name,
+            units=axis.units if axis.units != "raw" else None,
+            channel_key=channel_key,
             strict_descriptions=ctx.strict_descriptions,
         )
     if axis_addr is None or axis.storage_type is None:
@@ -398,6 +470,7 @@ def _build_axis_json(
             labels,
             axis.name,
             units=axis.units,
+            channel_key=channel_key,
             strict_descriptions=ctx.strict_descriptions,
         )
     out: dict[str, Any] = {
@@ -419,7 +492,7 @@ def _build_axis_json(
         ),
         "static_values": None,
         "logparam": None,
-        "channel_key": None,
+        "channel_key": channel_key,
     }
     if axis_mirror is not None and axis_mirror != axis_addr:
         out["mirrors"] = [axis_mirror]
@@ -430,15 +503,19 @@ _span_overlaps = span_overlaps
 
 __all__ = [
     "REGISTRY_PATH",
+    "TELEMETRY_DEF_PATH",
     "AxisSpec",
     "StockCalibrationError",
     "StockCalibrationRegistry",
     "StockTableSpec",
     "build_json_tables",
+    "canonical_channel_units",
+    "channel_required_ecu_fields",
     "check_all_roms",
     "collect_table_spans",
     "load_registry",
     "main",
+    "resolve_axis_channel_key",
     "tables_for_layout",
     "verify_rom_entry_invariants",
 ]

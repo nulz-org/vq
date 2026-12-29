@@ -100,3 +100,14 @@ violations across the full stock ROM corpus.
   `stock-calibrations-34.toml` are marked `live_tuning.mode = "flash_only"` on
   live-tuning-enabled ROMs because their firmware consumers read Flash directly
   outside the hooked RAM-overlay interpolation paths.
+- **Live-Overlay Axis Channel Bindings:** Optional axis `channel_key` entries in
+  `stock-calibrations-34.toml` are validated fail-closed against
+  `defs/telemetry/vq-telemetry-def.json` (canonical numeric channel key,
+  established `code`/`silicon` scaling and matching physical units for ROM axes,
+  strictly monotonic numeric labels and matching physical units for static axes) and filtered per ROM against
+  custom telemetry availability. Verified stock CAN bindings cover `app_180_pct`
+  (accelerator pedal maps across all 34 layouts), `stock_rpm` (ISC RPM addend,
+  HR intake CVTC cold-idle target curve, and shift torque reduction curves),
+  `vehicle_speed_kmh` (Target Drive Force A/B speed axes), `coolant_551_c`
+  (coolant-indexed idle, cranking, and transient curves), and `tcm_gear` (8-gear
+  and 5-gear ratio tables).
