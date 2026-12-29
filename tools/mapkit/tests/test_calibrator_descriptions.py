@@ -58,3 +58,29 @@ def test_every_json_table_parameter_and_axis_has_clean_calibrator_description():
                 assert adesc.strip(), f"{rid}: {tname} {axis_name} ({aname}) has empty description"
                 ax_violations = calibrator_descriptions.find_hygiene_violations(adesc)
                 assert not ax_violations, f"{rid}: {tname} {axis_name} ({aname}): {ax_violations}"
+
+
+def test_every_patch_overlay_table_and_axis_has_clean_calibrator_description():
+    import json
+
+    overlays_dir = DEFS / "patch-overlays"
+    index_doc = json.loads((overlays_dir / "index.json").read_text(encoding="utf-8"))
+    assert len(index_doc["layouts"]) == 7
+    for entry in index_doc["layouts"]:
+        shard = json.loads((overlays_dir / entry["file"]).read_text(encoding="utf-8"))
+        lid = shard["layout_id"]
+        for tbl in shard["tables"]:
+            tname = tbl["name"]
+            tdesc = tbl.get("description") or ""
+            assert tdesc.strip(), f"{lid}: {tname} has empty description"
+            violations = calibrator_descriptions.find_hygiene_violations(tdesc)
+            assert not violations, f"{lid}: {tname}: {violations} ({tdesc!r})"
+            for axis_name in ("x_axis", "y_axis"):
+                ax = tbl.get(axis_name)
+                if ax is None:
+                    continue
+                aname = ax["name"]
+                adesc = ax.get("description") or ""
+                assert adesc.strip(), f"{lid}: {tname} {axis_name} ({aname}) has empty description"
+                ax_violations = calibrator_descriptions.find_hygiene_violations(adesc)
+                assert not ax_violations, f"{lid}: {tname} {axis_name} ({aname}): {ax_violations}"

@@ -17,10 +17,12 @@ if TYPE_CHECKING:
 
 from patches.live_tuning import live_tuning as lt_patch
 from tools.nulz_vq_plugin import live_tuning as plugin_lt
+from tools.nulz_vq_plugin import rom_overlays
 from tools.protocols import live_tuning_protocol as ltp
 
 ROOT = Path(__file__).resolve().parents[2]
 ROM_DEFS_PATH = ROOT / "defs" / "rom-defs"
+PATCH_OVERLAYS_PATH = ROOT / "defs" / "patch-overlays"
 
 
 # ---------------------------------------------------------------------------
@@ -275,19 +277,86 @@ class _ModelTransport:
 # ---------------------------------------------------------------------------
 
 
-def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
+def _synth_probe_image(
+    layout_entry: Mapping[str, Any],
+    features: tuple[str, ...],
+) -> bytes:
+    """Build a minimal ROM image satisfying the binary probes for ``features``."""
+    image = bytearray(int(layout_entry["flash_size"]))
+    sections = layout_entry["sections"]
+    probes = layout_entry["probes"]
+    for feat_id in features:
+        for clause in probes[feat_id]["all_of"]:
+            if "section_id" in clause:
+                addr = int(sections[clause["section_id"]]["base"]) + int(clause["offset"])
+            else:
+                addr = int(clause["address"])
+            raw = bytes.fromhex(clause["any_of"][0] if "any_of" in clause else clause["hex"])
+            image[addr : addr + len(raw)] = raw
+    return bytes(image)
+
+
+def _table_live_meta_dict(meta: sdk.LiveTuningTableMeta | None) -> dict[str, Any]:
+    if meta is None:
+        return {"live_tunable": False, "mode": "flash_only"}
+    out: dict[str, Any] = {"live_tunable": meta.live_tunable, "mode": meta.mode}
+    if meta.axis_mono is not None:
+        out["axis_mono"] = meta.axis_mono
+    if meta.context_selector:
+        out["context_selector"] = dict(meta.context_selector)
+    if meta.protocol_meta:
+        out["protocol_meta"] = dict(meta.protocol_meta)
+    return out
+
+
+def test_build_rom_defs_strictly_stock_and_overlays_emit_1me3b_and_jk08a_live_tuning_metadata():
     by_rom = rom_defs_pack.load_resolved_pack(ROM_DEFS_PATH)
 
+    # Stock defs/rom-defs/ must omit all live_tuning metadata on every ROM, table, and axis.
+    for rom_name in ("JK08A", "1ME3B", "JK00D"):
+        entry = by_rom[rom_name]
+        assert "live_tuning" not in entry
+        for tbl in entry["tables"]:
+            assert "live_tuning" not in tbl
+            for ax_key in ("x_axis", "y_axis"):
+                ax = tbl.get(ax_key)
+                if ax is not None:
+                    assert "live_tuning" not in ax
+
+    provider = rom_overlays.VqRomDefinitionOverlayProvider()
+    index_doc = provider._ensure_index()
+    assert index_doc is not None
+    layouts_by_id = {entry["layout_id"]: entry for entry in index_doc["layouts"]}
+
     jk_entry = rom_defs_pack.unfreeze(by_rom["JK08A"])
-    assert jk_entry["live_tuning"]["protocol_meta"]["config_addr"] == lt_patch.JK08A_CONFIG_ADDR
-    assert jk_entry["live_tuning"]["protocol_meta"]["pool_size"] == lt_patch.JK08A_POOL_SIZE
+    jk_img = _synth_probe_image(layouts_by_id["7mfk"], ("map_switching", "live_tuning"))
+    jk_res = provider.resolve_overlay(
+        jk_img, types.SimpleNamespace(rom_id=types.SimpleNamespace(xmlid="JK08A"))
+    )
+    assert (
+        jk_res is not None and jk_res.overlay is not None and jk_res.overlay.live_tuning is not None
+    )
+    assert jk_res.overlay.live_tuning.protocol_meta["config_addr"] == lt_patch.JK08A_CONFIG_ADDR
+    assert jk_res.overlay.live_tuning.protocol_meta["pool_size"] == lt_patch.JK08A_POOL_SIZE
 
     me3b_entry = rom_defs_pack.unfreeze(by_rom["1ME3B"])
-    meta = me3b_entry["live_tuning"]
-    pm = meta["protocol_meta"]
-    assert meta["protocol"] == "vq_ramtune_v1"
-    assert [tuple(w) for w in meta["allowed_windows"]] == list(lt_patch.ME3B_ALLOWED_WINDOWS)
-    assert "ram_overlay" in meta["capabilities"]
+    me3b_img = _synth_probe_image(layouts_by_id["1me3b"], ("map_switching", "live_tuning"))
+    me3b_res = provider.resolve_overlay(
+        me3b_img, types.SimpleNamespace(rom_id=types.SimpleNamespace(xmlid="1ME3B"))
+    )
+    assert (
+        me3b_res is not None
+        and me3b_res.overlay is not None
+        and me3b_res.overlay.live_tuning is not None
+    )
+    me3b_overlay = me3b_res.overlay
+    meta = me3b_overlay.live_tuning
+    assert meta is not None
+    pm = meta.protocol_meta
+    assert meta.protocol == "vq_ramtune_v1"
+    assert list(meta.allowed_windows) == list(lt_patch.ME3B_ALLOWED_WINDOWS)
+    assert "ram_overlay" in meta.capabilities
+    assert "ms_limiter_shadow" in meta.capabilities
     assert pm["config_addr"] == lt_patch.ME3B_CONFIG_ADDR
     assert pm["pool_size"] == lt_patch.ME3B_POOL_SIZE == 16384
     assert pm["pool_base"] == lt_patch.ME3B_POOL_BASE == 0xFFFF1180
@@ -305,7 +374,7 @@ def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
     }
 
     # Dual MAF linked pair on 1ME3B.
-    assert by_addr[0x00015996]["live_tuning"] == {
+    assert _table_live_meta_dict(me3b_overlay.table_live_tuning.get(by_addr[0x00015996]["id"])) == {
         "live_tunable": True,
         "mode": "ram_overlay",
         "protocol_meta": {
@@ -313,7 +382,7 @@ def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
             "linked_addresses": [0x00015916],
         },
     }
-    assert by_addr[0x00015916]["live_tuning"] == {
+    assert _table_live_meta_dict(me3b_overlay.table_live_tuning.get(by_addr[0x00015916]["id"])) == {
         "live_tunable": True,
         "mode": "ram_overlay",
         "protocol_meta": {
@@ -324,37 +393,37 @@ def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
 
     # All 3 VQ37 MSCF limiter families across 5 map slots -> 15 ms_limiter_shadow tables.
     limiters = [
-        tbl
-        for tbl in me3b_entry["tables"]
-        if (tbl["live_tuning"].get("protocol_meta") or {}).get("capability") == "ms_limiter_shadow"
+        lt_meta
+        for lt_meta in me3b_overlay.table_live_tuning.values()
+        if lt_meta.protocol_meta.get("capability") == "ms_limiter_shadow"
     ]
     assert len(limiters) == 15
     for sid in (7, 8, 9):
         slots = sorted(
-            tbl["live_tuning"]["context_selector"]["active_map_slot"]
-            for tbl in limiters
-            if tbl["live_tuning"]["protocol_meta"]["scalar_id"] == sid
+            lt_meta.context_selector["active_map_slot"]
+            for lt_meta in limiters
+            if lt_meta.protocol_meta["scalar_id"] == sid
         )
         assert slots == [0, 1, 2, 3, 4]
 
-    # Direct scalars 0..2 present in 1ME3B ROM defs.
-    assert by_addr[0x00009170]["live_tuning"] == {
+    # Direct scalars 0..2 present in 1ME3B live-tuning overlay.
+    assert _table_live_meta_dict(me3b_overlay.table_live_tuning.get(by_addr[0x00009170]["id"])) == {
         "live_tunable": True,
         "mode": "direct_scalar",
         "protocol_meta": {"capability": "direct_scalar", "scalar_id": 0, "sub_off": 0},
     }
-    assert by_addr[0x00008965]["live_tuning"] == {
+    assert _table_live_meta_dict(me3b_overlay.table_live_tuning.get(by_addr[0x00008965]["id"])) == {
         "live_tunable": True,
         "mode": "direct_scalar",
         "protocol_meta": {"capability": "direct_scalar", "scalar_id": 1, "sub_off": 0},
     }
-    assert by_addr[0x000094D4]["live_tuning"] == {
+    assert _table_live_meta_dict(me3b_overlay.table_live_tuning.get(by_addr[0x000094D4]["id"])) == {
         "live_tunable": True,
         "mode": "direct_scalar",
         "protocol_meta": {"capability": "direct_scalar", "scalar_id": 2, "sub_off": 0},
     }
 
-    # Verified non-hooked / direct-indexed tables remain flash_only.
+    # Verified non-hooked / direct-indexed tables remain flash_only (not live_tunable).
     for flash_addr in (
         0x00011DFC,
         0x00014190,
@@ -364,15 +433,13 @@ def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
         0x0000FA7C,  # Requested Torque Conversion by QH0 (direct inverse search reads)
         0x00014832,  # Throttle Angle-to-Area Conversion (direct Flash reads)
     ):
-        assert by_addr[flash_addr]["live_tuning"] == {"live_tunable": False, "mode": "flash_only"}
+        assert by_addr[flash_addr]["id"] not in me3b_overlay.table_live_tuning
 
     # Direct-read ETCS/DBW tables also downgrade their ROM axes to flash_only.
     for dbw_addr in (0x0000FA7C, 0x00014832):
-        tbl = by_addr[dbw_addr]
-        for ax_key in ("x_axis", "y_axis"):
-            ax = tbl.get(ax_key)
-            if ax is not None and ax.get("kind") == "rom":
-                assert ax["live_tuning"] == {"live_tunable": False, "mode": "flash_only"}
+        tid = by_addr[dbw_addr]["id"]
+        assert (tid, "x") not in me3b_overlay.axis_live_tuning
+        assert (tid, "y") not in me3b_overlay.axis_live_tuning
 
     # Ignition Engine Load X-axis (0x00013716) has a direct top-breakpoint clamp
     # at 0x0743B8 -> downgraded to flash_only even on live 2d_finisher ignition maps.
@@ -383,51 +450,54 @@ def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
     ]
     assert ign_tables_1me3b
     for tbl in ign_tables_1me3b:
-        assert tbl["x_axis"]["live_tuning"] == {"live_tunable": False, "mode": "flash_only"}
-        if (tbl["live_tuning"].get("protocol_meta") or {}).get("capability") == "2d_finisher":
-            assert tbl["y_axis"]["live_tuning"]["mode"] == "ram_overlay"
-            assert tbl["y_axis"]["live_tuning"]["protocol_meta"]["capability"] == "explicit_axis"
+        tid = tbl["id"]
+        assert (tid, "x") not in me3b_overlay.axis_live_tuning
+        tbl_lt = me3b_overlay.table_live_tuning.get(tid)
+        if tbl_lt is not None and tbl_lt.protocol_meta.get("capability") == "2d_finisher":
+            y_lt = me3b_overlay.axis_live_tuning[(tid, "y")]
+            assert y_lt.mode == "ram_overlay"
+            assert y_lt.protocol_meta["capability"] == "explicit_axis"
 
     # No flash_only table on 1ME3B may expose a live ROM axis.
     for tbl in me3b_entry["tables"]:
-        if tbl["live_tuning"]["mode"] == "flash_only":
-            for ax_key in ("x_axis", "y_axis"):
-                ax = tbl.get(ax_key)
-                if ax is not None and ax.get("kind") == "rom":
-                    assert ax["live_tuning"] == {"live_tunable": False, "mode": "flash_only"}
+        tid = tbl["id"]
+        if tid not in me3b_overlay.table_live_tuning:
+            assert (tid, "x") not in me3b_overlay.axis_live_tuning
+            assert (tid, "y") not in me3b_overlay.axis_live_tuning
 
     # Symmetric JK08A counterparts: direct-read ETCS/DBW tables & Ignition Load axis.
+    jk_overlay = jk_res.overlay
     jk_by_addr = {
         tbl["address"]: tbl for tbl in jk_entry["tables"] if tbl.get("address") is not None
     }
     for jk_flash_addr in (0x0000E98E, 0x00013202):
-        tbl = jk_by_addr[jk_flash_addr]
-        assert tbl["live_tuning"] == {"live_tunable": False, "mode": "flash_only"}
-        for ax_key in ("x_axis", "y_axis"):
-            ax = tbl.get(ax_key)
-            if ax is not None and ax.get("kind") == "rom":
-                assert ax["live_tuning"] == {"live_tunable": False, "mode": "flash_only"}
+        tid = jk_by_addr[jk_flash_addr]["id"]
+        assert tid not in jk_overlay.table_live_tuning
+        assert (tid, "x") not in jk_overlay.axis_live_tuning
+        assert (tid, "y") not in jk_overlay.axis_live_tuning
 
     ign_tables_jk08a = [
         tbl for tbl in jk_entry["tables"] if (tbl.get("x_axis") or {}).get("address") == 0x00011EBE
     ]
     assert ign_tables_jk08a
     for tbl in ign_tables_jk08a:
-        assert tbl["x_axis"]["live_tuning"] == {"live_tunable": False, "mode": "flash_only"}
-        if (tbl["live_tuning"].get("protocol_meta") or {}).get("capability") == "2d_finisher":
-            assert tbl["y_axis"]["live_tuning"]["mode"] == "ram_overlay"
-            assert tbl["y_axis"]["live_tuning"]["protocol_meta"]["capability"] == "explicit_axis"
+        tid = tbl["id"]
+        assert (tid, "x") not in jk_overlay.axis_live_tuning
+        tbl_lt = jk_overlay.table_live_tuning.get(tid)
+        if tbl_lt is not None and tbl_lt.protocol_meta.get("capability") == "2d_finisher":
+            y_lt = jk_overlay.axis_live_tuning[(tid, "y")]
+            assert y_lt.mode == "ram_overlay"
+            assert y_lt.protocol_meta["capability"] == "explicit_axis"
 
     for tbl in jk_entry["tables"]:
-        if tbl["live_tuning"]["mode"] == "flash_only":
-            for ax_key in ("x_axis", "y_axis"):
-                ax = tbl.get(ax_key)
-                if ax is not None and ax.get("kind") == "rom":
-                    assert ax["live_tuning"] == {"live_tunable": False, "mode": "flash_only"}
+        tid = tbl["id"]
+        if tid not in jk_overlay.table_live_tuning:
+            assert (tid, "x") not in jk_overlay.axis_live_tuning
+            assert (tid, "y") not in jk_overlay.axis_live_tuning
 
-    # Non-live-tuning ROM emits no live_tuning block.
-    jk00d_entry = by_rom["JK00D"]
-    assert "live_tuning" not in jk00d_entry
+    # Non-live-tuning layout shard emits no live_tuning block.
+    jk00d_shard = provider._load_shard("jk00d.overlay.json")
+    assert "live_tuning" not in jk00d_shard
 
 
 def test_vq_rom_defs_unifies_paired_dtc_switches_with_short_descriptions():
@@ -449,7 +519,7 @@ def test_vq_rom_defs_unifies_paired_dtc_switches_with_short_descriptions():
     for tbl in jk_dtcs.values():
         assert tbl["storage_type"] == "uint8"
         assert tbl["size_x"] == 1 and tbl["size_y"] == 1
-        assert tbl["live_tuning"]["mode"] == "flash_only"
+        assert "live_tuning" not in tbl
         assert len(tbl["bits"]) >= 1
 
     by_coord = {
@@ -972,10 +1042,18 @@ def test_live_tuning_calm_flash_only_vs_strict_fail_closed_rejections():
     assert "active ECU map slot" in mgr.last_error
 
 
-def _rom_entry_to_fake_def(rom_entry: Mapping[str, Any]) -> _FakeRomDef:
+def _rom_entry_to_fake_def(
+    rom_entry: Mapping[str, Any],
+    *,
+    overlay: sdk.RomDefinitionOverlay | None = None,
+) -> _FakeRomDef:
     width_map = {"uint8": 1, "int8": 1, "uint16": 2, "int16": 2, "uint32": 4, "int32": 4}
 
-    def _mk_meta(raw_meta: Mapping[str, Any] | None) -> sdk.LiveTuningTableMeta:
+    def _mk_meta(
+        raw_meta: Mapping[str, Any] | sdk.LiveTuningTableMeta | None,
+    ) -> sdk.LiveTuningTableMeta:
+        if isinstance(raw_meta, sdk.LiveTuningTableMeta):
+            return raw_meta
         if raw_meta is None:
             return sdk.LiveTuningTableMeta()
         return sdk.LiveTuningTableMeta(
@@ -985,7 +1063,11 @@ def _rom_entry_to_fake_def(rom_entry: Mapping[str, Any]) -> _FakeRomDef:
             context_selector=dict(raw_meta.get("context_selector") or {}),
         )
 
-    def _mk_axis(raw_ax: Mapping[str, Any] | None) -> _FakeAxisDef | None:
+    def _mk_axis(
+        raw_ax: Mapping[str, Any] | None,
+        *,
+        override_meta: sdk.LiveTuningTableMeta | None = None,
+    ) -> _FakeAxisDef | None:
         if raw_ax is None or raw_ax.get("kind") != "rom" or raw_ax.get("address") is None:
             return None
         aw = width_map.get(str(raw_ax.get("storage_type")), 1)
@@ -996,12 +1078,15 @@ def _rom_entry_to_fake_def(rom_entry: Mapping[str, Any]) -> _FakeRomDef:
             address=int(raw_ax["address"]),
             byte_length=aw * alen,
             element_width=aw,
-            live_tuning=_mk_meta(raw_ax.get("live_tuning")),
+            live_tuning=_mk_meta(
+                override_meta if override_meta is not None else raw_ax.get("live_tuning")
+            ),
             mirrors=tuple(int(m) for m in (raw_ax.get("mirrors") or ())),
         )
 
     tables: list[_FakeTableDef] = []
     for tbl in rom_entry["tables"]:
+        tid = str(tbl["id"])
         ttype = tbl["type"]
         ew = width_map.get(str(tbl.get("storage_type")), 1)
         bitwise_regions: tuple[tuple[int, int], ...] = ()
@@ -1030,37 +1115,47 @@ def _rom_entry_to_fake_def(rom_entry: Mapping[str, Any]) -> _FakeRomDef:
         else:
             anchor = int(tbl["address"])
             blen = ew * int(tbl.get("size_x", 1)) * int(tbl.get("size_y", 1))
+        ov_tbl_meta = overlay.table_live_tuning.get(tid) if overlay is not None else None
+        ov_x_meta = overlay.axis_live_tuning.get((tid, "x")) if overlay is not None else None
+        ov_y_meta = overlay.axis_live_tuning.get((tid, "y")) if overlay is not None else None
         tables.append(
             _FakeTableDef(
-                id=str(tbl["id"]),
-                name=str(tbl["name"]),
+                id=tid,
+                name=overlay.table_renames.get(tid, str(tbl["name"]))
+                if overlay is not None
+                else str(tbl["name"]),
                 address=anchor,
                 byte_length=blen,
                 element_width=ew,
-                live_tuning=_mk_meta(tbl.get("live_tuning")),
+                live_tuning=_mk_meta(
+                    ov_tbl_meta if ov_tbl_meta is not None else tbl.get("live_tuning")
+                ),
                 mirrors=tuple(int(m) for m in (tbl.get("mirrors") or ())),
                 bit_mask=tbl.get("bit_mask"),
                 endian=str(tbl.get("endian") or "big"),
-                x_axis=_mk_axis(tbl.get("x_axis")),
-                y_axis=_mk_axis(tbl.get("y_axis")),
+                x_axis=_mk_axis(tbl.get("x_axis"), override_meta=ov_x_meta),
+                y_axis=_mk_axis(tbl.get("y_axis"), override_meta=ov_y_meta),
                 switch_regions=switch_regions,
                 bitwise_regions=bitwise_regions,
                 bitwise_address_masks=bitwise_address_masks,
             )
         )
-    raw_rom_lt = rom_entry.get("live_tuning")
-    rom_lt = (
-        sdk.LiveTuningRomMeta(
-            protocol=str(raw_rom_lt["protocol"]),
-            allowed_windows=tuple(
-                (int(lo), int(hi)) for lo, hi in (raw_rom_lt.get("allowed_windows") or ())
-            ),
-            capabilities=frozenset(raw_rom_lt.get("capabilities") or ()),
-            protocol_meta=dict(raw_rom_lt.get("protocol_meta") or {}),
+    if overlay is not None and overlay.live_tuning is not None:
+        rom_lt: sdk.LiveTuningRomMeta | None = overlay.live_tuning
+    else:
+        raw_rom_lt = rom_entry.get("live_tuning")
+        rom_lt = (
+            sdk.LiveTuningRomMeta(
+                protocol=str(raw_rom_lt["protocol"]),
+                allowed_windows=tuple(
+                    (int(lo), int(hi)) for lo, hi in (raw_rom_lt.get("allowed_windows") or ())
+                ),
+                capabilities=frozenset(raw_rom_lt.get("capabilities") or ()),
+                protocol_meta=dict(raw_rom_lt.get("protocol_meta") or {}),
+            )
+            if raw_rom_lt
+            else None
         )
-        if raw_rom_lt
-        else None
-    )
     return _FakeRomDef(
         rom_id=types.SimpleNamespace(xmlid=rom_entry["rom_id"]["xmlid"]),
         live_tuning=rom_lt,
@@ -1131,7 +1226,6 @@ def test_live_tuning_ownership_index_handles_multi_address_dtc_without_phantom_o
 def test_live_tuning_shared_dtc_byte_bit_level_rejection_and_recovery() -> None:
     """Shared DTC bytes must attribute rejections and FAILED state strictly by bit mask."""
     by_rom = rom_defs_pack.load_resolved_pack(ROM_DEFS_PATH)
-    rom_def = _rom_entry_to_fake_def(by_rom["JK08A"])
     image = bytearray(0x100000)
     image[0x00009284:0x00009286] = struct.pack(">H", 0x1234)  # Direct scalar 0 (live)
     image[0x000186CE] = 0xFF
@@ -1141,6 +1235,11 @@ def test_live_tuning_shared_dtc_byte_bit_level_rejection_and_recovery() -> None:
     image[lt_patch.JK08A_CONFIG_ADDR : lt_patch.JK08A_CONFIG_ADDR + lt_patch.CONFIG_SIZE] = (
         lt_patch.encode_config(cfg)
     )
+    ov_res = rom_overlays.VqRomDefinitionOverlayProvider().resolve_overlay(
+        bytes(image), types.SimpleNamespace(rom_id=types.SimpleNamespace(xmlid="JK08A"))
+    )
+    assert ov_res is not None and ov_res.overlay is not None
+    rom_def = _rom_entry_to_fake_def(by_rom["JK08A"], overlay=ov_res.overlay)
     model = lt_patch.LiveTuningModel(rom="JK08A", config=cfg, rom_bytes=bytes(image))
     tp = _ModelTransport(model)
     sess: Any = _FakeRomSession(rom_def, bytes(image))

@@ -268,14 +268,16 @@ def apply_definition_projections(  # noqa: PLR0913
     return maps, overrides, projection
 
 
-def editor_axes(
+def editor_axes(  # noqa: PLR0913
     rom: str,
     image: romkit.Image,
     emit: Sequence[Mapping[str, Any]],
     axes: Mapping[str, dict[str, Any]],
     ovr: Mapping[str, Any],
+    *,
+    ranges: Sequence[tuple[int, int]] | None = None,
 ) -> dict[str, dict[str, Any]]:
-    """Bind the axes of emitted maps and axis views to the builder ranges."""
+    """Bind the axes of emitted maps and axis views to the allowed writable ranges."""
     used_axes = {
         address
         for calibration in emit
@@ -283,7 +285,7 @@ def editor_axes(
         for address in calibration[key]
     }
     used_axes.update(ovr.get("axisview", {}))
-    bound_axes = editor_ranges.bind_axes(rom, image, axes, used_axes)
+    bound_axes = editor_ranges.bind_axes(rom, image, axes, used_axes, ranges=ranges)
     for address in ovr.get("axisview", {}):
         if "read_only_values" in bound_axes[address]:
             sys.exit(f"{rom}: axis view {address} is outside builder writable ranges")
@@ -501,8 +503,14 @@ def build_target_model(
     facts_cache: dict[str, tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]]
     | None = None,
     graph: _GraphSession | None = None,
+    include_patch_projections: bool = False,
 ) -> TargetDefinitionModel:
-    """Build and validate the definition model for one registered ROM."""
+    """Build and validate the definition model for one registered ROM.
+
+    By default ``include_patch_projections`` is False so ``defs/rom-defs/``
+    contains strictly stock OEM tables and switches. Pass
+    ``include_patch_projections=True`` when compiling patch overlay artifacts.
+    """
     try:
         target = definition_targets.load_target(rom)
     except definition_targets.DefinitionTargetError as error:
@@ -539,17 +547,24 @@ def build_target_model(
         layout_rom = rom
 
     catalog_map_count = len(maps)
-    maps, ovr, definition_projection = apply_definition_projections(
-        rom,
-        maps,
-        ovr,
-        layout_rom=layout_rom,
-        map_layout=map_layout,
-        launch_layout=launch_layout,
-    )
+    definition_projection: AppliedDefinitionProjections | None = None
+    if include_patch_projections:
+        maps, ovr, definition_projection = apply_definition_projections(
+            rom,
+            maps,
+            ovr,
+            layout_rom=layout_rom,
+            map_layout=map_layout,
+            launch_layout=launch_layout,
+        )
     emit, hidden, skipped = _partition_maps(maps, axes, ovr, ovr_path.name)
     _validate_axis_views(axes, ovr, source_rom)
-    axes = editor_axes(rom, target.image, emit, axes, ovr)
+    axis_ranges = (
+        editor_ranges.writable_ranges(rom)
+        if include_patch_projections
+        else editor_ranges.stock_writable_ranges(rom)
+    )
+    axes = editor_axes(rom, target.image, emit, axes, ovr, ranges=axis_ranges)
 
     view_entries, views_by_source = masked_views(ovr, {m["addr"]: m for m in emit})
     native_switches, native_bitwise_switches, dtc_bw, switches = _load_switches_and_dtcs(

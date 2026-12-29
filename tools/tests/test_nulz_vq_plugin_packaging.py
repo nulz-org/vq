@@ -57,7 +57,11 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
         assert "data/vq-dtc-catalog.json" in names
         assert "dtc_catalog.py" in names
         assert "data_pack_sharded.py" in names
+        assert "rom_overlays.py" in names
         assert "data/rom-defs/index.json" in names
+        assert "data/patch-overlays/index.json" in names
+        for layout_id in ("7mfk", "1me3b", "1ek7a", "1nd", "jk00c", "jk00d", "jk78c"):
+            assert f"data/patch-overlays/{layout_id}.overlay.json" in names
         for proto_mod in ("__init__.py", "crc16.py", "live_tuning_protocol.py"):
             assert f"vq_protocols/{proto_mod}" in names
             assert (
@@ -82,16 +86,26 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
         assert pack_toml["pack"]["version"] == summary.version
         assert pack_toml["pack"]["dtc_catalog"] == "vq-dtc-catalog.json"
         assert pack_toml["pack"]["rom_defs"] == "rom-defs"
+        assert pack_toml["pack"]["patch_overlays"] == "patch-overlays"
         assert pack_toml["pack"]["assets"] == {
             "telemetry_schema": "can-telemetry-schema.json",
             "telemetry_def": "vq-telemetry-def.json",
             "watch_catalog": "can-telemetry-watch-catalog.json",
             "dtc_catalog": "vq-dtc-catalog.json",
+            "patch_overlays": "patch-overlays",
         }
 
     # 1. Load directly from the sharded .zip archive via VqDataPack.
     zip_pack = data_pack.load_data_pack_from_zip(summary.zip_path)
     assert zip_pack.has_rom_defs is True
+    assert zip_pack.has_patch_overlays is True
+    assert zip_pack.zip_patch_overlays_index_member == "data/patch-overlays/index.json"
+    tracked_ov_index = json.loads((DEFS / "patch-overlays" / "index.json").read_text("utf-8"))
+    assert tracked_ov_index["pack_format"] == "patch-overlays-v1"
+    assert tracked_ov_index["pack_format"] != "sharded-v1"
+    tracked_7mfk_ov = json.loads((DEFS / "patch-overlays" / "7mfk.overlay.json").read_text("utf-8"))
+    assert zip_pack.load_patch_overlays_index() == tracked_ov_index
+    assert zip_pack.load_patch_overlay_shard("7mfk.overlay.json") == tracked_7mfk_ov
     assert zip_pack.has_dtc_catalog is True
     assert zip_pack.load_dtc_catalog() is not None
     assert zip_pack.display_name == data_pack.VQ_DATA_PACK_NAME
@@ -146,6 +160,9 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
     assert build_plugin_zip._require_self_contained_source("sample.py", ok_src) == ok_src.encode()
     dir_pack = data_pack.load_data_pack(extract_dir / "data")
     assert dir_pack.has_rom_defs is True
+    assert dir_pack.has_patch_overlays is True
+    assert dir_pack.load_patch_overlays_index() == tracked_ov_index
+    assert dir_pack.load_patch_overlay_shard("7mfk.overlay.json") == tracked_7mfk_ov
     assert dir_pack.has_dtc_catalog is True
     assert data_pack.load_data_pack(extract_dir).has_dtc_catalog is True
     assert dir_pack.display_name == data_pack.VQ_DATA_PACK_NAME
@@ -190,6 +207,7 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
     # 5. Legacy single-file pack (both disk and zip) still loads cleanly.
     repo_pack = data_pack.load_data_pack(ROOT)
     assert repo_pack.has_rom_defs is True
+    assert repo_pack.has_patch_overlays is True
     assert repo_pack.load_rom_defs() == tracked_doc
 
     legacy_zip = tmp_path / "legacy.zip"
@@ -232,19 +250,41 @@ def test_data_pack_resolves_pack_assets_section_without_top_level_keys(tmp_path:
         'telemetry_def = "custom-tdef.json"\n'
         'watch_catalog = "custom-watch.json"\n'
         'dtc_catalog = "custom-dtc.json"\n'
+        'patch_overlays = "custom-overlays"\n'
     )
     payloads = {
         "custom-schema.json": json.dumps({"schema_version": 1, "frames": []}),
         "custom-tdef.json": json.dumps({"frames": [], "derived": []}),
         "custom-watch.json": json.dumps({"signals": []}),
         "custom-dtc.json": json.dumps({"schema_version": 1, "targets": {"ecm": {"P0605": "ROM"}}}),
+        "custom-overlays/index.json": json.dumps(
+            {
+                "schema_version": 1,
+                "pack_format": "patch-overlays-v1",
+                "features": {"map_switching": {"id": "map_switching", "label": "MS"}},
+                "layouts": [
+                    {
+                        "layout_id": "test",
+                        "file": "test.overlay.json",
+                        "canonical_rom": "TEST1",
+                        "roms": ["TEST1"],
+                        "flash_size": 1024,
+                        "checksum_layout_id": "test_cs",
+                        "sections": {"MS_CFG": {"base": 0, "size": 32}},
+                        "probes": {"map_switching": {"all_of": []}},
+                    }
+                ],
+            }
+        ),
     }
 
     assets_dir = tmp_path / "assets-dir"
     assets_dir.mkdir()
     (assets_dir / "pack.toml").write_text(manifest_toml, encoding="utf-8")
     for fname, content in payloads.items():
-        (assets_dir / fname).write_text(content, encoding="utf-8")
+        target = assets_dir / fname
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
 
     expected_dtc = {"schema_version": 1, "targets": {"ecm": {"P0605": "ROM"}}}
     dir_pack = data_pack.load_data_pack(assets_dir)
@@ -252,6 +292,8 @@ def test_data_pack_resolves_pack_assets_section_without_top_level_keys(tmp_path:
     assert dir_pack.has_telemetry_def is True
     assert dir_pack.has_watch_catalog is True
     assert dir_pack.has_dtc_catalog is True
+    assert dir_pack.has_patch_overlays is True
+    assert dir_pack.load_patch_overlays_index() is not None
     assert dir_pack.load_dtc_catalog() == expected_dtc
 
     assets_zip = tmp_path / "assets-only.zip"
@@ -265,6 +307,8 @@ def test_data_pack_resolves_pack_assets_section_without_top_level_keys(tmp_path:
     assert zpack.has_telemetry_def is True
     assert zpack.has_watch_catalog is True
     assert zpack.has_dtc_catalog is True
+    assert zpack.has_patch_overlays is True
+    assert zpack.load_patch_overlays_index() is not None
     assert zpack.load_dtc_catalog() == expected_dtc
 
 
@@ -375,20 +419,21 @@ def test_data_pack_directory_skips_symlinks_and_appledouble_and_fails_closed_on_
 
 
 def test_plugin_zip_passes_sdk_verify_plugin_contract(tmp_path: Path) -> None:
-    """Built nulz-plugin-vq archive must pass API v1.3 verification and reject v1.2 hosts."""
+    """Built nulz-plugin-vq archive must pass API v1.5 verification and reject v1.4 hosts."""
     summary = build_plugin_zip.build_plugin_archive(
         output_dir=tmp_path / "dist",
         repo_root=ROOT,
     )
-    compat_12 = verify_plugin_contract(summary.zip_path, api_version="1.2")
-    assert compat_12.passed is False
-    assert any(issue.code == "api_incompatible" for issue in compat_12.errors)
+    compat_14 = verify_plugin_contract(summary.zip_path, api_version="1.4")
+    assert compat_14.passed is False
+    assert any(issue.code == "api_incompatible" for issue in compat_14.errors)
 
-    report = verify_plugin_contract(summary.zip_path, api_version="1.3")
+    report = verify_plugin_contract(summary.zip_path, api_version="1.5")
     assert report.passed is True, f"verify_plugin_contract failed: {report.issues}"
     assert report.plugin_id == "nulz.vq"
     assert report.errors == ()
     assert report.warnings == ()
+    assert report.owned_capabilities["rom_overlay_provider"] == ("nulz.vq.patch_overlays",)
     assert not any(k == "PySide6" or k.startswith("PySide6.") for k in sys.modules)
 
 

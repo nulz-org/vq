@@ -553,7 +553,7 @@ def build_json_tables(  # noqa: PLR0913
     axis_ctx = _AxisBuildCtx(
         rom_name=rom_name,
         image=image,
-        writable=editor_ranges.writable_ranges(rom_name),
+        writable=editor_ranges.stock_writable_ranges(rom_name),
         strict_descriptions=strict_descriptions,
     )
     occupied = list(existing_spans)
@@ -666,7 +666,11 @@ def check_all_roms() -> tuple[int, int, int, int]:
             strict_descriptions=True,
             registry=reg,
         )
-        editor_ranges.require_json_coverage(rom, {"tables": entries})
+        editor_ranges.require_json_coverage(
+            rom,
+            {"tables": entries},
+            ranges=editor_ranges.stock_writable_ranges(rom),
+        )
         cut_val = img.data[vmax_cut.addr[lid]]
         restore_val = img.data[vmax_restore.addr[lid]]
         if not restore_val < cut_val:

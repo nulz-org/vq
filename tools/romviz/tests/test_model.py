@@ -644,15 +644,15 @@ def test_jk78c_model_includes_target_runtime_and_checksum_evidence(rom_models):
     assert rom["metadata"]["ECU ID"] == "1JK78C"
     assert rom["metadata"]["MCU"] == "SH7058"
     assert any(
-        item["label"] == "Map 1 - Fuel Compensation - Main - Default" and item["start"] == 0x09EBA
+        item["label"] == "Fuel Compensation - Main - Default" and item["start"] == 0x09EBA
         for item in rom["objects"]
     )
     assert any(
-        item["label"] == "Map 1 - Engine Speed Limit - Fuel Cut Caps" and item["start"] == 0x09040
+        item["label"] == "Engine Speed Limit - Fuel Cut Caps" and item["start"] == 0x09040
         for item in rom["objects"]
     )
     assert any(
-        item["label"] == "Map 1 - Engine Speed Limit - Fuel Cut Curves" and item["start"] == 0x16BF4
+        item["label"] == "Engine Speed Limit - Fuel Cut Curves" and item["start"] == 0x16BF4
         for item in rom["objects"]
     )
     assert not any("Rolling Launch" in (item.get("label") or "") for item in rom["objects"])
@@ -682,7 +682,7 @@ def test_jk08a_publication_names_the_editor_tables_of_its_definition(rom_models)
 
     assert rom["published"]["source"] == "defs/rom-defs"
     names = [entry["name"] for entry in rom["published"]["tables"]["00009a1a"]]
-    assert "Map 1 - Ignition Timing Surface - High-Octane State" in names
+    assert "Ignition Timing Surface - High-Octane State" in names
 
 
 @pytest.mark.slow
@@ -735,11 +735,11 @@ def test_1nd_models_include_definition_identity_and_all_checksum_fields(rom_id, 
     assert maf_factor["start"] == 0x08939
     assert maf_factor["source"] == "defs/rom-defs"
     assert any(
-        item["label"] == "Map 1 - Engine Speed Limit - Fuel Cut Caps" and item["start"] == 0x091D2
+        item["label"] == "Engine Speed Limit - Fuel Cut Caps" and item["start"] == 0x091D2
         for item in rom["objects"]
     )
     assert any(
-        item["label"] == "Map 1 - Engine Speed Limit - Fuel Cut Curves" and item["start"] == 0x17202
+        item["label"] == "Engine Speed Limit - Fuel Cut Curves" and item["start"] == 0x17202
         for item in rom["objects"]
     )
     assert not any("Rolling Launch" in (item.get("label") or "") for item in rom["objects"])
@@ -802,12 +802,8 @@ def test_relocated_definitions_use_target_map_addresses(
     rom_id, intake_address, exhaust_address, rom_models
 ):
     rom = rom_models[rom_id]
-    intake = next(
-        item for item in rom["objects"] if item["label"] == "Map 1 - Intake CVTC Target - Main"
-    )
-    exhaust = next(
-        item for item in rom["objects"] if item["label"] == "Map 1 - Exhaust CVTC Target - Main"
-    )
+    intake = next(item for item in rom["objects"] if item["label"] == "Intake CVTC Target - Main")
+    exhaust = next(item for item in rom["objects"] if item["label"] == "Exhaust CVTC Target - Main")
     profile = next(
         item
         for item in rom["objects"]

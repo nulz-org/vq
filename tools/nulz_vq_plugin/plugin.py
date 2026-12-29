@@ -44,12 +44,13 @@ from .protocols import (
     VqCanFrameDecoder,
     VqTelemetryV3Protocol,
 )
+from .rom_overlays import VqRomDefinitionOverlayProvider
 from .service_actions import build_vq_service_action_provider
 from .watch import NissanNcsDynamicWatchProvider, VqDynamicWatchProvider
 
 VQ_PLUGIN_ID = "nulz.vq"
 VQ_PLUGIN_NAME = "Nissan VQ HR / Hitachi Platform"
-VQ_PLUGIN_VERSION = "1.13.2"
+VQ_PLUGIN_VERSION = "1.14.0"
 
 VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
     "protocol",
@@ -66,6 +67,7 @@ VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
     "demo_source",
     "dynamic_watch",
     "rom_definition_source",
+    "rom_overlay_provider",
     "toolbar",
     "status_pill",
     "menu",
@@ -74,13 +76,13 @@ VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
 
 
 class VqPlatformPlugin:
-    """Self-contained Nissan VQ HR / Hitachi platform plugin for ``nulz`` Plugin API v1.3."""
+    """Self-contained Nissan VQ HR / Hitachi platform plugin for ``nulz`` Plugin API v1.5."""
 
     manifest = PluginManifest(
         plugin_id=VQ_PLUGIN_ID,
         name=VQ_PLUGIN_NAME,
         version=VQ_PLUGIN_VERSION,
-        api_version="1.3",
+        api_version="1.5",
         description=(
             "Hitachi SH7058/SH7059 ECU support for Nissan/Infiniti VQ25HR, VQ35HR, "
             "and VQ37VHR engines: CAN Telemetry v3 (0x6F0..0x6F9 + stock CAN), "
@@ -88,8 +90,9 @@ class VqPlatformPlugin:
             "live polling and service functions, SH705x, XML, & Bosch MPC555 TCM "
             "checksums, Hitachi CAN & "
             "RE5R05A MPC555 TCM flashers, Dynamic RamTune (vq_ramtune_v1) Live "
-            "Tuning, VQ workspace and Road Dyno presets, event rules, QH0 axis "
-            "bindings, and optional local KB/CONSULT MCP proxies."
+            "Tuning, binary-detected ROM patch definition overlays, VQ workspace and "
+            "Road Dyno presets, event rules, QH0 axis bindings, and optional local "
+            "KB/CONSULT MCP proxies."
         ),
         author="nulz-org",
         capabilities=VQ_PLUGIN_CAPABILITIES,
@@ -130,6 +133,7 @@ class VqPlatformPlugin:
         self.live_tuning_provider = VqLiveTuningProvider(
             default_base_can_id_getter=lambda: VQ_DEFAULT_CAN_ID,
         )
+        self.overlay_provider = VqRomDefinitionOverlayProvider(data_pack=self.data_pack)
         self.preset_provider = VqPresetProvider(data_pack=self.data_pack)
         self.diagnostics_provider = VqDiagnosticsProvider(data_pack=self.data_pack)
         self.mcp_extension = VqMcpExtensionProvider()
@@ -146,6 +150,7 @@ class VqPlatformPlugin:
         self.can_decoder.set_data_pack(resolved)
         self.demo_source.set_data_pack(resolved)
         self.telemetry_protocol.set_data_pack(resolved)
+        self.overlay_provider.set_data_pack(resolved)
         self.preset_provider.set_data_pack(resolved)
         self.diagnostics_provider.set_data_pack(resolved)
 
@@ -166,6 +171,8 @@ class VqPlatformPlugin:
         rom_defs_source = self.data_pack.rom_defs_source_path()
         if rom_defs_source is not None and hasattr(ctx, "register_rom_definition_source"):
             ctx.register_rom_definition_source(rom_defs_source)
+        if hasattr(ctx, "register_rom_overlay_provider"):
+            ctx.register_rom_overlay_provider(self.overlay_provider)
 
         ctx.register_checksum(HitachiSh705xChecksumProvider())
         ctx.register_checksum(NissanXmlChecksumProvider())
@@ -223,7 +230,8 @@ class VqPlatformPlugin:
                     f"telemetry_def={'yes' if self.data_pack.has_telemetry_def else 'no'}, "
                     f"watch={'yes' if self.data_pack.has_watch_catalog else 'no'}, "
                     f"dtc_catalog={'yes' if self.data_pack.has_dtc_catalog else 'no'}, "
-                    f"rom_defs={'yes' if self.data_pack.has_rom_defs else 'no'}"
+                    f"rom_defs={'yes' if self.data_pack.has_rom_defs else 'no'}, "
+                    f"patch_overlays={'yes' if self.data_pack.has_patch_overlays else 'no'}"
                 ),
             ),
         ]

@@ -1,3 +1,4 @@
+import json
 import tomllib
 import unittest
 from pathlib import Path
@@ -6,8 +7,10 @@ from romcore import rom as romkit
 
 from patches import map_switching
 from tools.mapkit import (
+    build_patch_overlays,
     build_rom_defs,
     definition_model,
+    map_switching_config,
     presentation,
     presentation_audit,
     stock_calibrations,
@@ -34,12 +37,24 @@ COMMON_TABLES = {
     "MAF Sensor Transfer - Bank 1": "Fuelling / MAF Scaling",
     "MAF Sensor Transfer - Bank 2": "Fuelling / MAF Scaling",
     "Stationary Engine Speed Limit": "Limiters / Engine Speed / Stationary",
-    "Launch Control Stationary Enable by Map": "Launch Control / Map Enable",
-    "Launch Control Rolling Enable by Map": "Launch Control / Map Enable",
 }
 
-COMMON_TABLES.update({control.name: control.category for control in launch_projection.ALL_CONTROLS})
-COMMON_TABLES.update(
+PATCH_OVERLAY_TABLES = {
+    "Launch Control Stationary Enable by Map": "Launch Control / Map Enable",
+    "Launch Control Rolling Enable by Map": "Launch Control / Map Enable",
+    map_switching_config.MSCF_FLAGS_SWITCH.name: map_switching_config.MSCF_FLAGS_SWITCH.category,
+    map_switching_config.MSPE_FLAGS_SWITCH.name: map_switching_config.MSPE_FLAGS_SWITCH.category,
+}
+PATCH_OVERLAY_TABLES.update(
+    {ctrl.name: ctrl.category for ctrl in map_switching_config.MSCF_SCALARS}
+)
+PATCH_OVERLAY_TABLES.update(
+    {ctrl.name: ctrl.category for ctrl in map_switching_config.MSPE_SCALARS}
+)
+PATCH_OVERLAY_TABLES.update(
+    {control.name: control.category for control in launch_projection.ALL_CONTROLS}
+)
+PATCH_OVERLAY_TABLES.update(
     {
         "Rotational Idle Enable by Map": "Rotational Idle / Map Enable",
         "Rotational Idle Maximum Cut Fraction (Engineering)": "Rotational Idle / Engineering",
@@ -47,7 +62,7 @@ COMMON_TABLES.update(
         "Rotational Idle PI Integral Gain (Engineering)": "Rotational Idle / Engineering",
     }
 )
-COMMON_TABLES.update(
+PATCH_OVERLAY_TABLES.update(
     {
         f"Rotational Idle Map {slot} {label}": f"Rotational Idle / Map {slot}"
         for slot in range(1, 6)
@@ -112,6 +127,18 @@ def load_jk08a_rom():
     return rom_defs_pack.unfreeze(
         rom_defs_pack.load_resolved_pack(ROOT / "defs" / "rom-defs")["JK08A"]
     )
+
+
+def load_7mfk_overlay():
+    shard = json.loads(
+        (build_patch_overlays.DEFAULT_OUTPUT / "7mfk.overlay.json").read_text(encoding="utf-8")
+    )
+    sections = shard["sections"]
+    resolved_tables = [
+        {**tbl, "address": sections[tbl["section_id"]]["base"] + tbl["offset"]}
+        for tbl in shard["tables"]
+    ]
+    return shard, resolved_tables
 
 
 class DefinitionModelStaticAxesTest(unittest.TestCase):
@@ -471,6 +498,8 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
         cls.rom = load_jk08a_rom()
         cls.tables = cls.rom["tables"]
         cls.by_name = {table["name"]: table for table in cls.tables}
+        cls.overlay_shard, cls.overlay_tables = load_7mfk_overlay()
+        cls.overlay_by_name = {table["name"]: table for table in cls.overlay_tables}
 
     def test_dtc_group_enable_emits_native_bitwise_switches(self):
         dtc_bw = definition_model.dtc_group_enable.build_dtc_bitwise_switches(
@@ -563,28 +592,22 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
             [],
         )
 
-    def test_tracked_json_exposes_default_visible_inventory(self):
+    def test_tracked_json_exposes_default_visible_stock_and_overlay_inventory(self):
         tuner_items = {
             table["name"]: table for table in self.tables if table["category"] != DTC_CATEGORY
         }
         categories = {table["category"] for table in self.tables}
-        expected = dict(COMMON_TABLES)
-        expected.update(DEFAULT_VISIBLE_TABLES)
-        expected.update(
-            {
-                slot_name(slot, name): category
-                for slot in range(1, 6)
-                for name, category in SLOT_TABLES.items()
-            }
-        )
-        expected.update(
+        expected_stock = dict(COMMON_TABLES)
+        expected_stock.update(DEFAULT_VISIBLE_TABLES)
+        expected_stock.update(SLOT_TABLES)
+        expected_stock.update(
             {spec.name: spec.category for spec in stock_calibrations.tables_for_layout("7mfk")}
         )
-        self.assertEqual(set(tuner_items), set(expected))
-        for name, category in expected.items():
+        self.assertEqual(set(tuner_items), set(expected_stock))
+        for name, category in expected_stock.items():
             with self.subTest(name=name):
                 self.assertEqual(tuner_items[name]["category"], category)
-        self.assertEqual(categories, set(expected.values()) | {DTC_CATEGORY})
+        self.assertEqual(categories, set(expected_stock.values()) | {DTC_CATEGORY})
         self.assertTrue(
             all(
                 "(candidate)" not in category and "(traced)" not in category
@@ -592,13 +615,27 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
             )
         )
 
+        expected_overlay = dict(PATCH_OVERLAY_TABLES)
+        expected_overlay.update(
+            {
+                slot_name(slot, name): category
+                for slot in range(2, 6)
+                for name, category in SLOT_TABLES.items()
+            }
+        )
+        self.assertEqual(set(self.overlay_by_name), set(expected_overlay))
+        for name, category in expected_overlay.items():
+            with self.subTest(overlay=name):
+                self.assertEqual(self.overlay_by_name[name]["category"], category)
+
     def test_tracked_json_omits_telemetry_startup_switch(self):
         self.assertNotIn("CAN Telemetry at Startup", self.by_name)
 
-    def test_tracked_json_has_two_launch_control_bitwise_switches(self):
+    def test_tracked_overlay_has_two_launch_control_bitwise_switches(self):
+        self.assertFalse(any(t["name"].startswith("Launch Control") for t in self.tables))
         switches = {
             table["name"]: table
-            for table in self.tables
+            for table in self.overlay_tables
             if table["type"] == "BitwiseSwitch" and table["name"].startswith("Launch Control")
         }
         self.assertEqual(
@@ -615,9 +652,10 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
                 [(bit["name"], bit["position"]) for bit in switch["bits"]],
                 [(f"Map {slot} - {branch_label} Launch Enable", slot - 1) for slot in range(1, 6)],
             )
-        self.assertNotIn("Rolling Launch Enable Mask (Raw)", self.by_name)
+        self.assertNotIn("Rolling Launch Enable Mask (Raw)", self.overlay_by_name)
 
-    def test_tracked_json_has_rotational_idle_controls(self):
+    def test_tracked_overlay_has_rotational_idle_controls(self):
+        self.assertFalse(any(t["name"].startswith("Rotational Idle") for t in self.tables))
         expected = {
             "Rotational Idle Enable by Map": 0xD8005,
             "Rotational Idle Maximum Cut Fraction (Engineering)": 0xD8006,
@@ -631,17 +669,17 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
         }
         for name, address in expected.items():
             with self.subTest(name=name):
-                tbl = self.by_name[name]
+                tbl = self.overlay_by_name[name]
                 self.assertEqual(tbl["address"], address)
                 self.assertTrue((tbl.get("description") or "").strip())
-        enable_switch = self.by_name["Rotational Idle Enable by Map"]
+        enable_switch = self.overlay_by_name["Rotational Idle Enable by Map"]
         self.assertEqual(enable_switch["type"], "BitwiseSwitch")
         self.assertEqual(
             [(bit["name"], bit["position"]) for bit in enable_switch["bits"]],
             [(f"Map {slot} - Rotational Idle Enable", slot - 1) for slot in range(1, 6)],
         )
 
-    def test_tracked_json_has_launch_control_activation_controls(self):
+    def test_tracked_overlay_has_launch_control_activation_controls(self):
         expected = {
             "Launch Control Minimum Coolant Temperature": 0xD6327,
             "Launch Control Maximum Coolant Temperature": 0xD6328,
@@ -664,19 +702,19 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
         }
         for name, address in expected.items():
             with self.subTest(name=name):
-                self.assertEqual(self.by_name[name]["address"], address)
-        pedal = self.by_name["Rolling Launch Minimum Pedal"]
+                self.assertEqual(self.overlay_by_name[name]["address"], address)
+        pedal = self.overlay_by_name["Rolling Launch Minimum Pedal"]
         self.assertEqual(pedal["type"], "1D")
         self.assertEqual(pedal["storage_type"], "uint16")
-        offset = self.by_name["Rolling Launch Target Speed Offset"]
+        offset = self.overlay_by_name["Rolling Launch Target Speed Offset"]
         self.assertEqual(offset["storage_type"], "int16")
-        floor_scale = self.by_name["Launch Control Map 5 Timing Floor"]["scaling"]
+        floor_scale = self.overlay_by_name["Launch Control Map 5 Timing Floor"]["scaling"]
         self.assertEqual(floor_scale["units"], "deg BTDC")
         self.assertEqual(floor_scale["expression"], "110-x")
         self.assertEqual(floor_scale["to_raw"], "110-x")
 
     def test_tracked_exhaust_cvtc_target_uses_centered_degree_scaling(self):
-        table = self.by_name[slot_name(1, "Exhaust CVTC Target - Main")]
+        table = self.by_name["Exhaust CVTC Target - Main"]
         scale = table["scaling"]
         self.assertEqual(scale["units"], "degCA")
         self.assertEqual(scale["expression"], "(x-128)*0.5")
@@ -686,8 +724,8 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
     def test_tracked_ignition_trim_is_labeled_as_relative_adjustment(self):
         for name in (
             "Ignition Timing Surface - Cold State",
-            slot_name(1, "Ignition Timing Surface - High-Octane State"),
-            slot_name(1, "Ignition Timing Surface - High-Detonation State"),
+            "Ignition Timing Surface - High-Octane State",
+            "Ignition Timing Surface - High-Detonation State",
         ):
             with self.subTest(name=name):
                 table = self.by_name[name]
@@ -699,8 +737,8 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
 
         for view_name in (
             "Knock-State Path Enable - Cold State",
-            slot_name(1, "Knock-State Path Enable - High-Octane State"),
-            slot_name(1, "Knock-State Path Enable - High-Detonation State"),
+            "Knock-State Path Enable - High-Octane State",
+            "Knock-State Path Enable - High-Detonation State",
         ):
             with self.subTest(view_name=view_name):
                 view = self.by_name[view_name]
@@ -735,14 +773,8 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
             if table["type"] != "Switch" and table.get("address") is not None
         }
         expected = {
-            0x12196: slot_name(
-                1,
-                "Timing-State Addend - Default/Post-Transition",
-            ),
-            0x1219E: slot_name(
-                1,
-                "Timing-State Addend - Warm DFCO Transition",
-            ),
+            0x12196: "Timing-State Addend - Default/Post-Transition",
+            0x1219E: "Timing-State Addend - Warm DFCO Transition",
         }
         for address, name in expected.items():
             with self.subTest(address=hex(address)):
@@ -799,10 +831,10 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
 
     def test_dfco_thresholds_use_coolant_axis_and_code_rpm_scale(self):
         expected = {
-            slot_name(1, "DFCO Hold RPM Threshold"): 0x126E4,
-            slot_name(1, "DFCO Entry RPM Threshold"): 0x12718,
-            slot_name(1, "DFCO Full Restore RPM Threshold"): 0x12818,
-            slot_name(1, "DFCO Low-Speed Intermediate Restore RPM Threshold"): 0x1298C,
+            "DFCO Hold RPM Threshold": 0x126E4,
+            "DFCO Entry RPM Threshold": 0x12718,
+            "DFCO Full Restore RPM Threshold": 0x12818,
+            "DFCO Low-Speed Intermediate Restore RPM Threshold": 0x1298C,
         }
         for name, address in expected.items():
             with self.subTest(name=name):
@@ -821,7 +853,7 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
                 )
 
     def test_working_fuel_cut_uses_exact_2x2_layout_and_code_scale(self):
-        table = self.by_name[slot_name(1, "Engine Speed Limit - Fuel Cut")]
+        table = self.by_name["Engine Speed Limit - Fuel Cut"]
         scaling = table["scaling"]
         self.assertEqual(table["address"], 0x0934E)
         self.assertEqual(table["storage_type"], "uint16")
@@ -833,7 +865,7 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
         self.assertEqual(table["y_axis"]["static_values"], ["Cut", "Restore"])
 
     def test_throttle_rev_limiter_uses_exact_scalar_and_hardware_scale(self):
-        table = self.by_name[slot_name(1, "Engine Speed Limit - Throttle Request")]
+        table = self.by_name["Engine Speed Limit - Throttle Request"]
         scaling = table["scaling"]
         self.assertEqual(table["type"], "1D")
         self.assertEqual(table["address"], 0x0942C)

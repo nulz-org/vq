@@ -505,8 +505,12 @@ def _published_definition_entries(
     display, rom_entry = _load_definition_rom_entry(manifest, root)
     if display is None or rom_entry is None:
         return None, []
+    return display, _entries_from_tables(_as_mappings(rom_entry.get("tables")))
+
+
+def _entries_from_tables(tables: Sequence[Mapping[str, object]]) -> list[PublishedEntry]:
     entries: list[PublishedEntry] = []
-    for table in _as_mappings(rom_entry.get("tables")):
+    for table in tables:
         table_type = _as_str(table.get("type")).strip()
         if table_type == "Switch":
             entries.extend(_switch_definition_entries(table))
@@ -517,7 +521,7 @@ def _published_definition_entries(
         entry = _table_definition_entry(table)
         if entry is not None:
             entries.append(entry)
-    return display, entries
+    return entries
 
 
 def _discover_layout_specs(

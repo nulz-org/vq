@@ -24,15 +24,9 @@ from tools.mapkit import (
     definition_model,
     definition_targets,
     editor_ranges,
+    rom_entry_invariants,
     stock_calibrations,
     tcm_definitions,
-)
-from tools.mapkit.build_rom_defs_live import (
-    LiveTableCandidate,
-    _annotate_live_tuning,
-    _classify_live_tuning_table,
-    _live_table_meta,
-    _load_live_tuning_context,
 )
 from tools.mapkit.build_rom_defs_sharding import (
     _deduplicate_exact_code_siblings,
@@ -188,8 +182,6 @@ def _build_bitwise_switches(
             "states": None,
             "bits": bits,
         }
-        if ctx.lt_ctx is not None:
-            bitwise_entry["live_tuning"] = _live_table_meta("flash_only")
         entries.append(bitwise_entry)
     return entries
 
@@ -198,7 +190,6 @@ def _build_emitted_tables(
     model: definition_model.TargetDefinitionModel,
     *,
     strict_descriptions: bool,
-    lt_ctx: dict[str, Any] | None,
     next_id: Callable[[int, str], str],
 ) -> list[dict[str, Any]]:
     ovr = model.ovr
@@ -221,23 +212,6 @@ def _build_emitted_tables(
         mask_raw = o.get("mask")
         bit_mask = int(str(mask_raw), 16) if mask_raw is not None else None
         storage_type = str(m["storagetype"])
-        byte_len = editor_ranges.STORAGE_BYTES[storage_type] * size_x * size_y
-        table_lt = (
-            _classify_live_tuning_table(
-                LiveTableCandidate(
-                    address=address,
-                    byte_len=byte_len,
-                    model=m,
-                    x_axis=x_axis,
-                    is_axisview=False,
-                    storage_type=storage_type,
-                    length=size_x * size_y,
-                ),
-                lt_ctx,
-            )
-            if lt_ctx is not None
-            else None
-        )
         table_entry: dict[str, Any] = {
             "id": next_id(address, name),
             "type": norm_type,
@@ -266,8 +240,6 @@ def _build_emitted_tables(
             "states": None,
             "bits": None,
         }
-        if table_lt is not None:
-            table_entry["live_tuning"] = dict(table_lt)
         entries.append(table_entry)
         for view in model.views_by_source.get(m["addr"], []):
             view_name = str(view["name"]).strip()
@@ -300,8 +272,6 @@ def _build_emitted_tables(
                 "states": None,
                 "bits": None,
             }
-            if table_lt is not None:
-                view_entry["live_tuning"] = dict(table_lt)
             entries.append(view_entry)
     return entries
 
@@ -309,7 +279,6 @@ def _build_emitted_tables(
 def _build_axisview_tables(
     model: definition_model.TargetDefinitionModel,
     *,
-    lt_ctx: dict[str, Any] | None,
     next_id: Callable[[int, str], str],
 ) -> list[dict[str, Any]]:
     ovr = model.ovr
@@ -352,19 +321,6 @@ def _build_axisview_tables(
             "states": None,
             "bits": None,
         }
-        if lt_ctx is not None:
-            axisview_entry["live_tuning"] = _classify_live_tuning_table(
-                LiveTableCandidate(
-                    address=address,
-                    byte_len=editor_ranges.STORAGE_BYTES[storage_type] * length,
-                    model=None,
-                    x_axis=None,
-                    is_axisview=True,
-                    storage_type=storage_type,
-                    length=length,
-                ),
-                lt_ctx,
-            )
         entries.append(axisview_entry)
     return entries
 
@@ -374,7 +330,7 @@ def build_rom_entry(
     *,
     checksum_layout: rom_checksums.ChecksumLayout | None,
 ) -> dict[str, Any]:
-    """Serialize one validated TargetDefinitionModel into a JSON ROM entry."""
+    """Serialize one validated stock TargetDefinitionModel into a JSON ROM entry."""
     ovr = model.ovr
     romid = ovr["rom"]
     rom_id = {
@@ -406,12 +362,11 @@ def build_rom_entry(
         return table_id
 
     strict_descriptions = getattr(model, "target", None) is not None
-    lt_ctx = _load_live_tuning_context(model.rom)
     switch_ctx = NativeSwitchContext(
         rom_name=model.rom,
         default_endian=rom_id["endian"],
         strict_descriptions=strict_descriptions,
-        lt_ctx=lt_ctx,
+        lt_ctx=None,
         next_id=_next_id,
     )
     tables: list[dict[str, Any]] = []
@@ -419,7 +374,7 @@ def build_rom_entry(
     tables.extend(
         _build_json_dtc_bitwise_switches(
             getattr(model, "dtc_bitwise_switches", ()),
-            lt_ctx=lt_ctx,
+            lt_ctx=None,
             next_id=_next_id,
         )
     )
@@ -428,11 +383,10 @@ def build_rom_entry(
         _build_emitted_tables(
             model,
             strict_descriptions=strict_descriptions,
-            lt_ctx=lt_ctx,
             next_id=_next_id,
         )
     )
-    tables.extend(_build_axisview_tables(model, lt_ctx=lt_ctx, next_id=_next_id))
+    tables.extend(_build_axisview_tables(model, next_id=_next_id))
 
     image_obj = getattr(getattr(model, "target", None), "image", None)
     image_bytes = getattr(image_obj, "data", None)
@@ -444,14 +398,12 @@ def build_rom_entry(
             model.rom,
             image_obj,
             existing_spans=existing_spans,
-            lt_ctx=lt_ctx,
+            lt_ctx=None,
             next_id=_next_id,
             strict_descriptions=strict_descriptions,
         )
         stock_table_ids = frozenset(str(entry["id"]) for entry in stock_tables)
         tables.extend(stock_tables)
-    if lt_ctx is not None:
-        _annotate_live_tuning(tables, lt_ctx)
     stock_calibrations.verify_rom_entry_invariants(
         model.rom,
         tables,
@@ -465,9 +417,12 @@ def build_rom_entry(
         ),
         "tables": tables,
     }
-    if lt_ctx is not None:
-        rom_entry["live_tuning"] = lt_ctx["rom_meta"]
-    editor_ranges.require_json_coverage(model.rom, rom_entry)
+    rom_entry_invariants.verify_stock_rom_entry_invariants(model.rom, rom_entry)
+    editor_ranges.require_json_coverage(
+        model.rom,
+        rom_entry,
+        ranges=editor_ranges.stock_writable_ranges(model.rom),
+    )
     return rom_entry
 
 

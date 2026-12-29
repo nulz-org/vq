@@ -1,0 +1,559 @@
+"""Tests for ``VqRomDefinitionOverlayProvider`` and sharded ``defs/patch-overlays/``."""
+
+from __future__ import annotations
+
+import json
+import types
+import zipfile
+from pathlib import Path
+from typing import Any
+
+import nulz_studio_sdk as sdk
+import pytest
+from romcore import rom_defs_pack
+
+from patches import build_rom, runtime_targets
+from patches.live_tuning import live_tuning as lt_patch
+from tools.ci import package_defs
+from tools.nulz_vq_plugin import build_plugin_zip, data_pack, rom_overlays
+
+ROOT = Path(__file__).resolve().parents[2]
+ROM_DEFS_PATH = ROOT / "defs" / "rom-defs"
+PATCH_OVERLAYS_PATH = ROOT / "defs" / "patch-overlays"
+
+_ALL_PATCHED_ROMS = (
+    "JK08A",
+    "JK00A",
+    "JK03A",
+    "JK03B",
+    "JK00C",
+    "JK00D",
+    "JK78C",
+    "1ND0A",
+    "1ND3B",
+    "JU66B",
+    "1ME3B",
+    "1EK7A",
+)
+
+_CANONICAL_LAYOUT_FEATURES: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+    ("JK08A", "7mfk", ("map_switching", "launch_control", "rotational_idle", "live_tuning")),
+    ("1ME3B", "1me3b", ("map_switching", "live_tuning")),
+    ("JK00C", "jk00c", ("map_switching",)),
+    ("JK00D", "jk00d", ("map_switching",)),
+    ("JK78C", "jk78c", ("map_switching",)),
+    ("1ND0A", "1nd", ("map_switching",)),
+    ("1EK7A", "1ek7a", ("map_switching",)),
+)
+
+
+def _fake_base_def(xmlid: str) -> Any:
+    return types.SimpleNamespace(rom_id=types.SimpleNamespace(xmlid=xmlid))
+
+
+def _added_ids(overlay: sdk.RomDefinitionOverlay) -> set[str]:
+    out: set[str] = set()
+    for spec in overlay.added_tables:
+        assert isinstance(spec, sdk.OverlayTableSpec)
+        out.add(spec.id)
+    return out
+
+
+def _restore_section(buf: bytearray, stock: bytes, sec: dict[str, int]) -> None:
+    base = int(sec["base"])
+    size = int(sec["size"])
+    buf[base : base + size] = stock[base : base + size]
+
+
+def test_overlay_provider_implements_sdk_protocol_and_metadata() -> None:
+    provider = rom_overlays.VqRomDefinitionOverlayProvider()
+    assert isinstance(provider, sdk.RomDefinitionOverlayProvider)
+    assert provider.provider_id == "nulz.vq.patch_overlays"
+    assert provider.display_name == "Nissan VQ HR Patch Overlays"
+    assert provider.priority == 100
+
+
+def test_patch_overlay_shards_use_section_relative_addressing_only() -> None:
+    index_doc = json.loads((PATCH_OVERLAYS_PATH / "index.json").read_text(encoding="utf-8"))
+    assert index_doc["schema_version"] == 1
+    assert index_doc["pack_format"] == "patch-overlays-v1"
+    assert index_doc["pack_format"] != "sharded-v1"
+    assert len(index_doc["layouts"]) == 7
+
+    for layout_entry in index_doc["layouts"]:
+        shard = json.loads((PATCH_OVERLAYS_PATH / layout_entry["file"]).read_text(encoding="utf-8"))
+        sections = shard["sections"]
+        assert shard["tables"]
+        for tbl in shard["tables"]:
+            assert "address" not in tbl
+            assert tbl["section_id"] in sections
+            assert isinstance(tbl["offset"], int)
+            assert tbl["id"].startswith("patch:")
+            assert tbl["feature_id"] in index_doc["features"]
+        lt = shard.get("live_tuning")
+        if lt is not None:
+            pm = lt["protocol_meta"]
+            assert "config_addr" not in pm
+            assert pm["config_section_id"] == "LT_CFG"
+
+
+def test_stock_roms_return_known_stock_with_zero_shard_reads(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    pack = data_pack.discover_default_data_pack()
+    shard_reads: list[str] = []
+    orig_load = data_pack.VqDataPack.load_patch_overlay_shard
+
+    def _spy_load(self: data_pack.VqDataPack, filename: str) -> dict[str, Any] | None:
+        shard_reads.append(filename)
+        return orig_load(self, filename)
+
+    monkeypatch.setattr(data_pack.VqDataPack, "load_patch_overlay_shard", _spy_load)
+    provider = rom_overlays.VqRomDefinitionOverlayProvider(data_pack=pack)
+
+    for rom in _ALL_PATCHED_ROMS:
+        target = runtime_targets.load_runtime_target(rom)
+        res = provider.resolve_overlay(target.stock_image.data, _fake_base_def(rom))
+        assert res is not None, f"expected known_stock resolution for {rom}"
+        assert res.match_kind == "known_stock"
+        assert res.overlay is None
+        assert res.base_xmlid == rom
+        assert res.code_layout_id != ""
+        assert res.checksum_layout_id == target.checksum_layout.key
+        assert res.warnings == ()
+
+    assert shard_reads == [], f"stock ROMs must never load overlay shards: {shard_reads}"
+
+
+def test_non_vq_and_unpatched_vq_roms_return_none() -> None:
+    provider = rom_overlays.VqRomDefinitionOverlayProvider()
+    for xmlid in ("SUBARU_A2WC522N", "JK04C", "1NH0C", ""):
+        assert provider.resolve_overlay(bytes(0x100000), _fake_base_def(xmlid)) is None
+
+
+def test_wrong_image_length_fails_closed_with_warning_and_zero_shard_reads(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    pack = data_pack.discover_default_data_pack()
+    shard_reads: list[str] = []
+    monkeypatch.setattr(
+        data_pack.VqDataPack,
+        "load_patch_overlay_shard",
+        lambda _self, f: shard_reads.append(f) or None,
+    )
+    provider = rom_overlays.VqRomDefinitionOverlayProvider(data_pack=pack)
+
+    res = provider.resolve_overlay(b"\x00" * 1024, _fake_base_def("JK08A"))
+    assert res is not None
+    assert res.match_kind == "known_stock"
+    assert res.overlay is None
+    assert len(res.warnings) == 1
+    assert "flash size" in res.warnings[0]
+    assert shard_reads == []
+
+
+@pytest.mark.parametrize(("rom", "layout_id", "expected_features"), _CANONICAL_LAYOUT_FEATURES)
+def test_built_patched_images_materialize_expected_overlays_across_all_layouts(
+    rom: str,
+    layout_id: str,
+    expected_features: tuple[str, ...],
+) -> None:
+    by_rom = rom_defs_pack.load_resolved_pack(ROM_DEFS_PATH)
+    stock_tables_by_id = {tbl["id"]: tbl for tbl in by_rom[rom]["tables"]}
+    target = runtime_targets.load_runtime_target(rom)
+    built = build_rom.build_image(target.stock_image.data, rom=rom)
+
+    provider = rom_overlays.VqRomDefinitionOverlayProvider()
+    res = provider.resolve_overlay(built.data, _fake_base_def(rom))
+    assert res is not None
+    assert res.match_kind == "patched"
+    assert res.code_layout_id == layout_id
+    assert res.checksum_layout_id == target.checksum_layout.key
+    assert res.base_xmlid == rom
+    assert res.overlay is not None
+
+    overlay = res.overlay
+    assert tuple(f.id for f in overlay.detected_features) == expected_features
+    ms_feat = overlay.feature_by_id("map_switching")
+    assert ms_feat is not None
+    assert ms_feat.source == "nulz.vq.patch_overlays"
+    assert ms_feat.details["mspe"] is True
+
+    # Every rename targets a real stock table ID and preserves table.id.
+    assert overlay.table_renames
+    for stock_id, display_name in overlay.table_renames.items():
+        assert stock_id in stock_tables_by_id
+        assert display_name == f"Map 1 - {stock_tables_by_id[stock_id]['name']}"
+
+    # Every added table has an address-independent logical ID and valid resolved address.
+    assert overlay.added_tables
+    seen_added: set[str] = set()
+    for spec in overlay.added_tables:
+        assert isinstance(spec, sdk.OverlayTableSpec)
+        assert spec.id.startswith("patch:")
+        assert spec.id not in stock_tables_by_id
+        assert spec.id not in seen_added
+        seen_added.add(spec.id)
+        assert spec.address is not None
+        assert 0 <= spec.address < len(built.data)
+        assert spec.feature_id in expected_features
+        if spec.id.startswith("patch:map_switching:slot"):
+            assert spec.compare_base_table_id in stock_tables_by_id
+        else:
+            assert spec.compare_base_table_id is None
+
+    if "live_tuning" in expected_features:
+        assert overlay.live_tuning is not None
+        assert overlay.live_tuning.protocol == "vq_ramtune_v1"
+        assert "ram_overlay" in overlay.live_tuning.capabilities
+        assert "ms_limiter_shadow" in overlay.live_tuning.capabilities
+        expected_windows = (
+            lt_patch.ME3B_ALLOWED_WINDOWS
+            if layout_id == "1me3b"
+            else lt_patch.JK08A_ALLOWED_WINDOWS
+        )
+        assert overlay.live_tuning.allowed_windows == expected_windows
+        assert overlay.table_live_tuning
+        assert overlay.axis_live_tuning
+    else:
+        assert overlay.live_tuning is None
+        assert overlay.table_live_tuning == {}
+        assert overlay.axis_live_tuning == {}
+
+
+@pytest.mark.parametrize(("sibling_rom", "layout_id"), (("JK00A", "7mfk"), ("1ND3B", "1nd")))
+def test_exact_code_siblings_resolve_layout_overlays(sibling_rom: str, layout_id: str) -> None:
+    target = runtime_targets.load_runtime_target(sibling_rom)
+    built = build_rom.build_image(target.stock_image.data, rom=sibling_rom)
+    provider = rom_overlays.VqRomDefinitionOverlayProvider()
+    res = provider.resolve_overlay(built.data, _fake_base_def(sibling_rom))
+    assert res is not None
+    assert res.match_kind == "patched"
+    assert res.code_layout_id == layout_id
+    assert res.base_xmlid == sibling_rom
+    assert res.overlay is not None
+    assert res.overlay.feature_by_id("map_switching") is not None
+
+
+def test_partial_feature_subsets_and_fail_closed_probe_corruptions_on_jk08a() -> None:
+    target = runtime_targets.load_runtime_target("JK08A")
+    stock = target.stock_image.data
+    full = build_rom.build_image(stock, rom="JK08A").data
+
+    provider = rom_overlays.VqRomDefinitionOverlayProvider()
+    index_doc = provider._ensure_index()
+    assert index_doc is not None
+    layout_entry = next(e for e in index_doc["layouts"] if e["layout_id"] == "7mfk")
+    sections = layout_entry["sections"]
+    ms_call_addr = int(layout_entry["probes"]["map_switching"]["all_of"][0]["address"])
+
+    # 1. MS only (without MSPE, LC, RI, LT).
+    ms_only = bytearray(full)
+    for sec_id in ("MS_PE", "LC_CFG", "RI_CFG", "LT_CFG"):
+        _restore_section(ms_only, stock, sections[sec_id])
+    res_ms = provider.resolve_overlay(bytes(ms_only), _fake_base_def("JK08A"))
+    assert res_ms is not None and res_ms.overlay is not None
+    assert tuple(f.id for f in res_ms.overlay.detected_features) == ("map_switching",)
+    ms_info = res_ms.overlay.feature_by_id("map_switching")
+    assert ms_info is not None and ms_info.details["mspe"] is False
+    ms_ids = _added_ids(res_ms.overlay)
+    assert any(tid.startswith("patch:map_switching:mscf:") for tid in ms_ids)
+    assert not any(tid.startswith("patch:map_switching:mspe:") for tid in ms_ids)
+    assert not any(tid.startswith("patch:launch_control:") for tid in ms_ids)
+    assert not any(tid.startswith("patch:rotational_idle:") for tid in ms_ids)
+    assert res_ms.overlay.live_tuning is None
+
+    # 2. MS + LC (without RI, LT; MSPE intact).
+    ms_lc = bytearray(full)
+    for sec_id in ("RI_CFG", "LT_CFG"):
+        _restore_section(ms_lc, stock, sections[sec_id])
+    res_ms_lc = provider.resolve_overlay(bytes(ms_lc), _fake_base_def("JK08A"))
+    assert res_ms_lc is not None and res_ms_lc.overlay is not None
+    assert tuple(f.id for f in res_ms_lc.overlay.detected_features) == (
+        "map_switching",
+        "launch_control",
+    )
+    ms_lc_ids = _added_ids(res_ms_lc.overlay)
+    assert any(tid.startswith("patch:map_switching:mspe:") for tid in ms_lc_ids)
+    assert any(tid.startswith("patch:launch_control:") for tid in ms_lc_ids)
+    assert not any(tid.startswith("patch:rotational_idle:") for tid in ms_lc_ids)
+
+    # 3. LT only (without MS, LC, RI): two-level live_tuning excludes MS_SLOTS,
+    #    ms_limiter_shadow capability, requires_mscf scalars, and Map 2..5 entries.
+    lt_only = bytearray(full)
+    lt_only[ms_call_addr : ms_call_addr + 4] = stock[ms_call_addr : ms_call_addr + 4]
+    for sec_id in ("MS_CFG", "MS_PE", "LC_CFG", "RI_CFG"):
+        _restore_section(lt_only, stock, sections[sec_id])
+    res_lt = provider.resolve_overlay(bytes(lt_only), _fake_base_def("JK08A"))
+    assert res_lt is not None and res_lt.overlay is not None
+    assert tuple(f.id for f in res_lt.overlay.detected_features) == ("live_tuning",)
+    assert res_lt.overlay.table_renames == {}
+    assert res_lt.overlay.added_tables == ()
+    lt_meta = res_lt.overlay.live_tuning
+    assert lt_meta is not None
+    assert lt_meta.allowed_windows == ((0x8200, 0x20000),)
+    assert lt_meta.capabilities == frozenset({"ram_overlay", "direct_scalar"})
+    assert "ms_limiter_shadow" not in lt_meta.capabilities
+    assert all(
+        not scalar.get("requires_mscf", False) for scalar in lt_meta.protocol_meta["direct_scalars"]
+    )
+    assert res_lt.overlay.table_live_tuning
+    # 7MFK DFCO + Idle Ignition stock tables are intercepted solely via MSCF adapters,
+    # whereas 2D wrapper-finisher stock tables remain live-tunable in LT-only mode.
+    jk08a_ms_adapter_stock_ids = {
+        "0x126E4:DFCO Hold RPM Threshold",
+        "0x12718:DFCO Entry RPM Threshold",
+        "0x12818:DFCO Full Restore RPM Threshold",
+        "0x1298C:DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "0x12196:Timing-State Addend - Default/Post-Transition",
+        "0x1219E:Timing-State Addend - Warm DFCO Transition",
+    }
+    jk08a_wrapper_stock_ids = {
+        "0x09A1A:Ignition Timing Surface - High-Octane State",
+        "0x09B1A:Ignition Timing Surface - High-Detonation State",
+        "0x0A29A:Fuel Compensation - Main",
+        "0x0B33A:Exhaust CVTC Target - Main",
+    }
+    res_full = provider.resolve_overlay(full, _fake_base_def("JK08A"))
+    assert res_full is not None and res_full.overlay is not None
+    assert jk08a_ms_adapter_stock_ids <= set(res_full.overlay.table_live_tuning)
+    assert jk08a_ms_adapter_stock_ids.isdisjoint(res_lt.overlay.table_live_tuning)
+    assert jk08a_wrapper_stock_ids <= set(res_lt.overlay.table_live_tuning)
+    for tid, tmeta in res_lt.overlay.table_live_tuning.items():
+        assert not tid.startswith("patch:map_switching:")
+        assert tmeta.protocol_meta.get("capability") != "ms_limiter_shadow"
+    for tid, _axis in res_lt.overlay.axis_live_tuning:
+        assert not tid.startswith("patch:map_switching:")
+        assert tid not in jk08a_ms_adapter_stock_ids
+
+    # 4. Corrupted MSCF sentinel fails closed for map_switching only.
+    bad_mscf = bytearray(full)
+    bad_mscf[int(sections["MS_CFG"]["base"]) + 0x1C] ^= 0xFF
+    res_bad_mscf = provider.resolve_overlay(bytes(bad_mscf), _fake_base_def("JK08A"))
+    assert res_bad_mscf is not None and res_bad_mscf.overlay is not None
+    assert res_bad_mscf.overlay.feature_by_id("map_switching") is None
+    assert res_bad_mscf.overlay.feature_by_id("launch_control") is not None
+    assert res_bad_mscf.overlay.feature_by_id("rotational_idle") is not None
+    assert res_bad_mscf.overlay.feature_by_id("live_tuning") is not None
+
+    # 5. Unhooked selector_host_call fails closed for map_switching even when MSCF bytes are intact.
+    unhooked_ms = bytearray(full)
+    unhooked_ms[ms_call_addr : ms_call_addr + 4] = stock[ms_call_addr : ms_call_addr + 4]
+    res_unhooked = provider.resolve_overlay(bytes(unhooked_ms), _fake_base_def("JK08A"))
+    assert res_unhooked is not None and res_unhooked.overlay is not None
+    assert res_unhooked.overlay.feature_by_id("map_switching") is None
+
+    # 6. Corrupted MSPE sentinel drops only MSPE tables while preserving map_switching.
+    bad_mspe = bytearray(full)
+    bad_mspe[int(sections["MS_PE"]["base"]) + 0x0C] ^= 0xFF
+    res_bad_mspe = provider.resolve_overlay(bytes(bad_mspe), _fake_base_def("JK08A"))
+    assert res_bad_mspe is not None and res_bad_mspe.overlay is not None
+    ms_info2 = res_bad_mspe.overlay.feature_by_id("map_switching")
+    assert ms_info2 is not None and ms_info2.details["mspe"] is False
+    assert not any(
+        tid.startswith("patch:map_switching:mspe:") for tid in _added_ids(res_bad_mspe.overlay)
+    )
+
+    # 7. Corrupted LCCF / RICF / LTCF sentinels fail closed per feature.
+    for sec_id, offset, dropped_feat in (
+        ("LC_CFG", 46, "launch_control"),
+        ("LC_CFG", 108, "launch_control"),
+        ("RI_CFG", 12, "rotational_idle"),
+        ("RI_CFG", 46, "rotational_idle"),
+        ("LT_CFG", 20, "live_tuning"),
+    ):
+        corrupted = bytearray(full)
+        corrupted[int(sections[sec_id]["base"]) + offset] ^= 0xFF
+        res_c = provider.resolve_overlay(bytes(corrupted), _fake_base_def("JK08A"))
+        assert res_c is not None and res_c.overlay is not None
+        assert res_c.overlay.feature_by_id(dropped_feat) is None
+        if dropped_feat == "live_tuning":
+            assert res_c.overlay.live_tuning is None
+
+
+def test_overlay_provider_zip_archive_matches_directory_pack(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    summary = build_plugin_zip.build_plugin_archive(output_dir=tmp_path / "dist", repo_root=ROOT)
+    zip_pack = data_pack.load_data_pack_from_zip(summary.zip_path)
+    dir_provider = rom_overlays.VqRomDefinitionOverlayProvider()
+    zip_provider = rom_overlays.VqRomDefinitionOverlayProvider(data_pack=zip_pack)
+
+    target = runtime_targets.load_runtime_target("JK08A")
+    stock = target.stock_image.data
+    patched = build_rom.build_image(stock, rom="JK08A").data
+
+    # Zero shard reads from ZIP on stock ROM.
+    zip_shard_reads: list[str] = []
+    orig_zip_load = data_pack.VqDataPack.load_patch_overlay_shard
+
+    def _spy_zip_load(self: data_pack.VqDataPack, filename: str) -> dict[str, Any] | None:
+        if self is zip_pack:
+            zip_shard_reads.append(filename)
+        return orig_zip_load(self, filename)
+
+    monkeypatch.setattr(data_pack.VqDataPack, "load_patch_overlay_shard", _spy_zip_load)
+    stock_res = zip_provider.resolve_overlay(stock, _fake_base_def("JK08A"))
+    assert stock_res is not None
+    assert stock_res.match_kind == "known_stock"
+    assert stock_res.overlay is None
+    assert zip_shard_reads == []
+
+    # Patched ROM resolution from ZIP matches repo directory pack identically.
+    dir_res = dir_provider.resolve_overlay(patched, _fake_base_def("JK08A"))
+    zip_res = zip_provider.resolve_overlay(patched, _fake_base_def("JK08A"))
+    assert dir_res == zip_res
+    assert zip_shard_reads == ["7mfk.overlay.json"]
+
+
+def test_live_tuning_only_gating_on_1me3b_excludes_mscf_adapter_stock_tables_and_axes() -> None:
+    target = runtime_targets.load_runtime_target("1ME3B")
+    stock = target.stock_image.data
+    full = build_rom.build_image(stock, rom="1ME3B").data
+
+    provider = rom_overlays.VqRomDefinitionOverlayProvider()
+    index_doc = provider._ensure_index()
+    assert index_doc is not None
+    layout_entry = next(e for e in index_doc["layouts"] if e["layout_id"] == "1me3b")
+    sections = layout_entry["sections"]
+    ms_call_addr = int(layout_entry["probes"]["map_switching"]["all_of"][0]["address"])
+
+    lt_only = bytearray(full)
+    lt_only[ms_call_addr : ms_call_addr + 4] = stock[ms_call_addr : ms_call_addr + 4]
+    for sec_id in ("MS_CFG", "MS_PE"):
+        _restore_section(lt_only, stock, sections[sec_id])
+
+    res_full = provider.resolve_overlay(full, _fake_base_def("1ME3B"))
+    res_lt = provider.resolve_overlay(bytes(lt_only), _fake_base_def("1ME3B"))
+    assert res_full is not None and res_full.overlay is not None
+    assert res_lt is not None and res_lt.overlay is not None
+
+    assert tuple(f.id for f in res_lt.overlay.detected_features) == ("live_tuning",)
+    assert res_lt.overlay.table_renames == {}
+    assert res_lt.overlay.added_tables == ()
+    assert res_lt.overlay.live_tuning is not None
+    assert res_lt.overlay.live_tuning.allowed_windows == ((0x8200, 0x20000),)
+    assert res_lt.overlay.live_tuning.capabilities == frozenset({"ram_overlay", "direct_scalar"})
+
+    me3b_ms_adapter_stock_ids = {
+        "0x0A0F4:Fuel Compensation - Main - Default",
+        "0x0A1F4:Fuel Compensation - Main - Alternate",
+        "0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8",
+        "0x0A444:Ignition Timing Surface - VVEL State Code 1",
+        "0x0A544:Ignition Timing Surface - VVEL State Code 3",
+        "0x0A5C4:Ignition Timing Surface - VVEL State Code 5",
+        "0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7",
+        "0x0A644:Ignition Timing Surface - VVEL State Code 4",
+        "0x13A1E:Timing-State Addend - Default/Post-Transition",
+        "0x13A26:Timing-State Addend - Warm DFCO Transition - Default",
+        "0x13A2E:Timing-State Addend - Warm DFCO Transition - Alternate",
+        "0x13ED8:DFCO Hold RPM Threshold",
+        "0x13F38:DFCO Entry RPM Threshold",
+        "0x14008:DFCO Full Restore RPM Threshold",
+        "0x14174:DFCO Low-Speed Intermediate Restore RPM Threshold",
+    }
+    assert me3b_ms_adapter_stock_ids <= set(res_full.overlay.table_live_tuning)
+    assert me3b_ms_adapter_stock_ids.isdisjoint(res_lt.overlay.table_live_tuning)
+    assert res_lt.overlay.table_live_tuning
+
+    full_ms_axes = {
+        key for key in res_full.overlay.axis_live_tuning if key[0] in me3b_ms_adapter_stock_ids
+    }
+    assert len(full_ms_axes) == 14
+    assert full_ms_axes.isdisjoint(res_lt.overlay.axis_live_tuning)
+    assert res_lt.overlay.axis_live_tuning
+
+
+def test_patch_overlays_index_does_not_hijack_sharded_rom_defs_zip_scan(tmp_path: Path) -> None:
+    """Sorted ZIP index.json scan for sharded-v1 must skip patch-overlays and select rom-defs."""
+    plugin_summary = build_plugin_zip.build_plugin_archive(
+        output_dir=tmp_path / "plugin", repo_root=ROOT
+    )
+    defs_zip = package_defs.build_package(tmp_path / "defs.zip", root=ROOT)
+
+    for zip_path, expected_ov, expected_rom in (
+        (plugin_summary.zip_path, "data/patch-overlays/index.json", "data/rom-defs/index.json"),
+        (defs_zip, "defs/patch-overlays/index.json", "defs/rom-defs/index.json"),
+    ):
+        with zipfile.ZipFile(zip_path, "r") as zf:
+            index_members = [
+                name
+                for name in sorted(zf.namelist())
+                if name == "index.json" or name.endswith("/index.json")
+            ]
+            assert index_members.index(expected_ov) < index_members.index(expected_rom)
+            ov_doc = json.loads(zf.read(expected_ov).decode("utf-8"))
+            assert ov_doc["pack_format"] == "patch-overlays-v1"
+            assert ov_doc["pack_format"] != "sharded-v1"
+
+            sharded_matches = [
+                member
+                for member in index_members
+                if json.loads(zf.read(member).decode("utf-8")).get("pack_format") == "sharded-v1"
+            ]
+            assert sharded_matches == [expected_rom]
+
+
+@pytest.mark.parametrize(
+    ("raw_index", "expected_exc"),
+    (
+        ("{broken json", json.JSONDecodeError),
+        (json.dumps({"schema_version": 1, "pack_format": "sharded-v1", "layouts": []}), ValueError),
+        (
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "pack_format": "patch-overlays-v1",
+                    "features": {"map_switching": {"id": "map_switching"}},
+                    "layouts": "bad",
+                }
+            ),
+            ValueError,
+        ),
+    ),
+)
+def test_corrupted_patch_overlays_index_fails_closed_repeatedly_in_dir_and_zip(
+    tmp_path: Path,
+    raw_index: str,
+    expected_exc: type[Exception],
+) -> None:
+    target = runtime_targets.load_runtime_target("JK08A")
+    stock = target.stock_image.data
+    valid_pack = data_pack.discover_default_data_pack()
+
+    # 1. Directory pack (both auto-discovered and manifest-backed).
+    bad_dir = tmp_path / "bad-dir"
+    (bad_dir / "patch-overlays").mkdir(parents=True)
+    (bad_dir / "patch-overlays" / "index.json").write_text(raw_index, encoding="utf-8")
+    dir_pack = data_pack.load_data_pack(bad_dir)
+    assert dir_pack.has_patch_overlays is True
+    with pytest.raises(expected_exc):
+        dir_pack.load_patch_overlays_index()
+
+    dir_provider = rom_overlays.VqRomDefinitionOverlayProvider(data_pack=dir_pack)
+    with pytest.raises(expected_exc):
+        dir_provider.resolve_overlay(stock, _fake_base_def("JK08A"))
+    # Second call must keep failing closed (no sticky _index_loaded=True).
+    with pytest.raises(expected_exc):
+        dir_provider.resolve_overlay(stock, _fake_base_def("JK08A"))
+    # Replacing the pack via set_data_pack() restores normal resolution.
+    dir_provider.set_data_pack(valid_pack)
+    recovered = dir_provider.resolve_overlay(stock, _fake_base_def("JK08A"))
+    assert recovered is not None and recovered.match_kind == "known_stock"
+
+    # 2. ZIP archive pack.
+    bad_zip = tmp_path / "bad.zip"
+    with zipfile.ZipFile(bad_zip, "w") as zf:
+        zf.writestr("data/pack.toml", '[pack]\nid = "nulz.vq"\npatch_overlays = "patch-overlays"\n')
+        zf.writestr("data/patch-overlays/index.json", raw_index)
+    zip_pack = data_pack.load_data_pack_from_zip(bad_zip)
+    assert zip_pack.has_patch_overlays is True
+    with pytest.raises(expected_exc):
+        zip_pack.load_patch_overlays_index()
+
+    zip_provider = rom_overlays.VqRomDefinitionOverlayProvider(data_pack=zip_pack)
+    with pytest.raises(expected_exc):
+        zip_provider.resolve_overlay(stock, _fake_base_def("JK08A"))
+    with pytest.raises(expected_exc):
+        zip_provider.resolve_overlay(stock, _fake_base_def("JK08A"))

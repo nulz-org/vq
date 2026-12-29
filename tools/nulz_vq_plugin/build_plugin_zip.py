@@ -4,7 +4,7 @@ Produces:
 - ``nulz-plugin-vq-v<version>.zip``
 - ``SHA256SUMS.txt``
 
-Enforces ``nulz`` ``PluginHost`` archive safety limits (<= 512 members,
+Enforces ``nulz`` ``PluginHost`` archive safety limits (<= 4096 members,
 <= 32 MiB uncompressed, no symlinks, deterministic paths and timestamps).
 """
 
@@ -27,8 +27,9 @@ from tools.nulz_vq_plugin.data_pack import (
     VQ_DATA_PACK_NAME,
     VQ_ROM_DEFS_NAME,
 )
+from tools.nulz_vq_plugin.data_pack_sharded import parse_patch_overlays_index_doc
 
-MAX_ZIP_MEMBERS = 512
+MAX_ZIP_MEMBERS = 4096
 MAX_ZIP_UNCOMPRESSED_BYTES = 32 * 1024 * 1024
 DETERMINISTIC_ZIP_DATE = (2025, 1, 1, 0, 0, 0)
 
@@ -37,6 +38,7 @@ PLUGIN_ROOT_FILES: tuple[str, ...] = (
     "plugin.py",
     "data_pack.py",
     "data_pack_sharded.py",
+    "rom_overlays.py",
     "demo.py",
     "demo_model.py",
     "checksums.py",
@@ -118,6 +120,8 @@ DATA_PACK_ASSETS: tuple[tuple[str, str], ...] = (
 ROM_DEFS_REPO_REL = "defs/rom-defs"
 ROM_DEFS_ZIP_DIR = "data/rom-defs"
 ROM_DEFS_INDEX_NAME = "index.json"
+PATCH_OVERLAYS_REPO_REL = "defs/patch-overlays"
+PATCH_OVERLAYS_ZIP_DIR = "data/patch-overlays"
 
 
 @dataclass(frozen=True)
@@ -206,12 +210,14 @@ def _build_pack_toml(version: str, *, pack_id: str = VQ_DATA_PACK_ID) -> bytes:
         'watch_catalog = "can-telemetry-watch-catalog.json"',
         'dtc_catalog = "vq-dtc-catalog.json"',
         'rom_defs = "rom-defs"',
+        'patch_overlays = "patch-overlays"',
         "",
         "[pack.assets]",
         'telemetry_schema = "can-telemetry-schema.json"',
         'telemetry_def = "vq-telemetry-def.json"',
         'watch_catalog = "can-telemetry-watch-catalog.json"',
         'dtc_catalog = "vq-dtc-catalog.json"',
+        'patch_overlays = "patch-overlays"',
     ]
     return ("\n".join(lines) + "\n").encode("utf-8")
 
@@ -261,6 +267,32 @@ def _collect_sharded_rom_defs(rom_defs_dir: Path) -> list[tuple[str, bytes]]:
                 f"sharded ROM definitions file {fname!r} referenced by {index_path} is missing"
             )
         out.append((f"{ROM_DEFS_ZIP_DIR}/{fname}", src.read_bytes()))
+    return out
+
+
+def _collect_sharded_patch_overlays(overlays_dir: Path) -> list[tuple[str, bytes]]:
+    """Collect ``defs/patch-overlays/index.json`` and its layout overlay shards."""
+    index_path = overlays_dir / ROM_DEFS_INDEX_NAME
+    if index_path.is_symlink() or not index_path.is_file():
+        raise FileNotFoundError(
+            f"sharded patch overlays directory {overlays_dir} is missing {ROM_DEFS_INDEX_NAME}"
+        )
+    index_bytes = index_path.read_bytes()
+    doc = parse_patch_overlays_index_doc(
+        json.loads(index_bytes.decode("utf-8")),
+        source_label=str(index_path),
+    )
+    out: list[tuple[str, bytes]] = [
+        (f"{PATCH_OVERLAYS_ZIP_DIR}/{ROM_DEFS_INDEX_NAME}", index_bytes)
+    ]
+    for layout_entry in sorted(doc["layouts"], key=lambda item: str(item["file"])):
+        fname = str(layout_entry["file"])
+        src = overlays_dir / fname
+        if src.is_symlink() or not src.is_file():
+            raise FileNotFoundError(
+                f"patch overlay shard {fname!r} referenced by {index_path} is missing"
+            )
+        out.append((f"{PATCH_OVERLAYS_ZIP_DIR}/{fname}", src.read_bytes()))
     return out
 
 
@@ -412,6 +444,10 @@ def _collect_data_pack_entries(
     if rom_defs_src.is_symlink() or not rom_defs_src.exists():
         raise FileNotFoundError(f"required data-pack asset missing: {rom_defs_src}")
     entries.extend(_collect_rom_defs(rom_defs_src, repo_root=repo_root))
+    overlays_src = repo_root / PATCH_OVERLAYS_REPO_REL
+    if overlays_src.is_symlink() or not overlays_src.is_dir():
+        raise FileNotFoundError(f"required data-pack asset missing: {overlays_src}")
+    entries.extend(_collect_sharded_patch_overlays(overlays_src))
     return entries
 
 

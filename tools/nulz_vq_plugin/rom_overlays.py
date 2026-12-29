@@ -1,0 +1,404 @@
+"""Self-contained ``RomDefinitionOverlayProvider`` for Nissan VQ HR patch features.
+
+Inspects real binary ROM signatures declared in ``patch-overlays/index.json``
+and lazily materializes additive ``RomDefinitionOverlay`` instances from
+``patch-overlays/<layout>.overlay.json`` only when one or more patch features
+are verified in the image. Stock ROMs return ``match_kind="known_stock"`` with
+``overlay=None`` and never load layout overlay shards.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any
+
+from nulz_studio_sdk import (
+    LiveTuningRomMeta,
+    LiveTuningTableMeta,
+    OverlayTableSpec,
+    RomDefinitionOverlay,
+    RomFeatureInfo,
+    RomImageResolution,
+)
+
+from .data_pack import VqDataPack, discover_default_data_pack
+
+VQ_OVERLAY_PROVIDER_ID = "nulz.vq.patch_overlays"
+VQ_OVERLAY_PROVIDER_NAME = "Nissan VQ HR Patch Overlays"
+
+_FEATURE_ORDER: tuple[str, ...] = (
+    "map_switching",
+    "launch_control",
+    "rotational_idle",
+    "live_tuning",
+)
+
+
+def _eval_probe_clause(
+    image: bytes,
+    clause: Mapping[str, Any],
+    sections: Mapping[str, Mapping[str, int]],
+) -> bool:
+    if "section_id" in clause:
+        sec_id = str(clause["section_id"])
+        sec = sections.get(sec_id)
+        if sec is None:
+            return False
+        addr = int(sec["base"]) + int(clause["offset"])
+    else:
+        addr = int(clause["address"])
+    if addr < 0:
+        return False
+    if "any_of" in clause:
+        for raw_hex in clause["any_of"]:
+            expected = bytes.fromhex(str(raw_hex))
+            if (
+                addr + len(expected) <= len(image)
+                and image[addr : addr + len(expected)] == expected
+            ):
+                return True
+        return False
+    expected = bytes.fromhex(str(clause["hex"]))
+    return addr + len(expected) <= len(image) and image[addr : addr + len(expected)] == expected
+
+
+def _probe_matches(
+    image: bytes,
+    probe: Mapping[str, Any],
+    sections: Mapping[str, Mapping[str, int]],
+) -> bool:
+    clauses = probe.get("all_of") or ()
+    return bool(clauses) and all(_eval_probe_clause(image, clause, sections) for clause in clauses)
+
+
+def _detect_features(
+    image: bytes,
+    layout_entry: Mapping[str, Any],
+) -> tuple[list[str], dict[str, set[str]]]:
+    sections = layout_entry["sections"]
+    probes = layout_entry["probes"]
+    active: list[str] = []
+    sub_features: dict[str, set[str]] = {}
+    ordered_keys = [k for k in _FEATURE_ORDER if k in probes] + [
+        k for k in sorted(probes) if k not in _FEATURE_ORDER
+    ]
+    for feat_id in ordered_keys:
+        probe = probes[feat_id]
+        if not isinstance(probe, Mapping):
+            continue
+        if not _probe_matches(image, probe, sections):
+            continue
+        active.append(feat_id)
+        raw_sub = probe.get("sub_probes")
+        if isinstance(raw_sub, Mapping):
+            matched_subs = {
+                str(sub_id)
+                for sub_id, sub_probe in raw_sub.items()
+                if isinstance(sub_probe, Mapping) and _probe_matches(image, sub_probe, sections)
+            }
+            if matched_subs:
+                sub_features[feat_id] = matched_subs
+    return active, sub_features
+
+
+def _resolve_section_address(
+    sections: Mapping[str, Mapping[str, int]],
+    section_id: str,
+    offset: int,
+) -> int:
+    sec = sections.get(section_id)
+    if sec is None:
+        raise ValueError(f"overlay references unknown section {section_id!r}")
+    base = int(sec["base"])
+    size = int(sec["size"])
+    if not (0 <= offset < size):
+        raise ValueError(f"overlay offset {offset:#x} outside section {section_id!r} ({size}B)")
+    return base + offset
+
+
+def _build_added_tables(
+    shard: Mapping[str, Any],
+    active_set: frozenset[str],
+    sub_features: Mapping[str, set[str]],
+) -> tuple[OverlayTableSpec, ...]:
+    sections = shard["sections"]
+    specs: list[OverlayTableSpec] = []
+    for raw_tbl in shard.get("tables") or ():
+        feat_id = str(raw_tbl.get("feature_id") or "")
+        if feat_id not in active_set:
+            continue
+        sub_feat = raw_tbl.get("sub_feature")
+        if sub_feat is not None and str(sub_feat) not in sub_features.get(feat_id, ()):
+            continue
+        sec_id = str(raw_tbl["section_id"])
+        offset = int(raw_tbl["offset"])
+        abs_addr = _resolve_section_address(sections, sec_id, offset)
+        table_dict = {
+            k: v for k, v in raw_tbl.items() if k not in ("section_id", "offset", "sub_feature")
+        }
+        table_dict["address"] = abs_addr
+        specs.append(
+            OverlayTableSpec.from_dict(
+                table_dict,
+                feature_id=feat_id,
+                compare_base_table_id=raw_tbl.get("compare_base_table_id"),
+            )
+        )
+    return tuple(specs)
+
+
+def _build_live_tuning_table_meta(raw: Mapping[str, Any]) -> LiveTuningTableMeta:
+    return LiveTuningTableMeta(
+        live_tunable=bool(raw.get("live_tunable", False)),
+        mode=str(raw.get("mode") or "flash_only"),
+        axis_mono=str(raw["axis_mono"]) if raw.get("axis_mono") is not None else None,
+        context_selector=raw.get("context_selector") or {},
+        protocol_meta=raw.get("protocol_meta") or {},
+    )
+
+
+def _resolve_lt_windows_and_caps(
+    lt_doc: Mapping[str, Any],
+    sections: Mapping[str, Mapping[str, int]],
+    active_set: frozenset[str],
+) -> tuple[tuple[tuple[int, int], ...], frozenset[str]]:
+    windows: list[tuple[int, int]] = [
+        (int(lo), int(hi)) for lo, hi in (lt_doc.get("base_allowed_windows") or ())
+    ]
+    for feat_id, sec_wins in (lt_doc.get("feature_allowed_windows") or {}).items():
+        if feat_id not in active_set:
+            continue
+        for item in sec_wins or ():
+            start = _resolve_section_address(sections, str(item["section_id"]), int(item["offset"]))
+            windows.append((start, start + int(item["size"])))
+    windows.sort()
+
+    caps: set[str] = {str(c) for c in (lt_doc.get("base_capabilities") or ())}
+    for feat_id, feat_caps in (lt_doc.get("feature_capabilities") or {}).items():
+        if feat_id in active_set:
+            caps.update(str(c) for c in (feat_caps or ()))
+    return tuple(windows), frozenset(caps)
+
+
+def _build_live_tuning_overlay_parts(
+    shard: Mapping[str, Any],
+    active_set: frozenset[str],
+) -> tuple[
+    LiveTuningRomMeta | None,
+    dict[str, LiveTuningTableMeta],
+    dict[tuple[str, str], LiveTuningTableMeta],
+]:
+    if "live_tuning" not in active_set:
+        return None, {}, {}
+    lt_doc = shard.get("live_tuning")
+    if not isinstance(lt_doc, Mapping):
+        return None, {}, {}
+
+    sections = shard["sections"]
+    windows, caps = _resolve_lt_windows_and_caps(lt_doc, sections, active_set)
+
+    raw_pm = dict(lt_doc.get("protocol_meta") or {})
+    cfg_sec = str(raw_pm.pop("config_section_id"))
+    cfg_off = int(raw_pm.pop("config_offset", 0))
+    raw_pm["config_addr"] = _resolve_section_address(sections, cfg_sec, cfg_off)
+
+    ms_active = "map_switching" in active_set
+    raw_scalars = raw_pm.get("direct_scalars") or ()
+    raw_pm["direct_scalars"] = [
+        dict(scalar)
+        for scalar in raw_scalars
+        if not bool(scalar.get("requires_mscf", False)) or ms_active
+    ]
+
+    rom_meta = LiveTuningRomMeta(
+        protocol=str(lt_doc.get("protocol") or ""),
+        allowed_windows=windows,
+        capabilities=caps,
+        bus_coexistence=str(lt_doc.get("bus_coexistence") or "shared_can_control"),
+        safety_semantics=tuple(str(s) for s in (lt_doc.get("safety_semantics") or ())),
+        protocol_meta=raw_pm,
+    )
+
+    table_lt = {
+        str(tid): _build_live_tuning_table_meta(meta_dict)
+        for tid, meta_dict in (lt_doc.get("table_live_tuning") or {}).items()
+        if meta_dict.get("requires_feature") is None
+        or str(meta_dict["requires_feature"]) in active_set
+    }
+    axis_lt = {
+        (str(ax_entry["table_id"]), str(ax_entry["axis"]).lower()): _build_live_tuning_table_meta(
+            ax_entry
+        )
+        for ax_entry in (lt_doc.get("axis_live_tuning") or ())
+        if ax_entry.get("requires_feature") is None
+        or str(ax_entry["requires_feature"]) in active_set
+    }
+    return rom_meta, table_lt, axis_lt
+
+
+def _build_detected_feature_infos(
+    active_features: list[str],
+    sub_features: Mapping[str, set[str]],
+    feature_catalog: Mapping[str, Mapping[str, Any]],
+    *,
+    layout_id: str,
+    provider_id: str,
+) -> tuple[RomFeatureInfo, ...]:
+    detected: list[RomFeatureInfo] = []
+    for feat_id in active_features:
+        meta = feature_catalog.get(feat_id) or {}
+        label = str(meta.get("label") or feat_id)
+        details: dict[str, Any] = {"layout_id": layout_id}
+        if feat_id == "map_switching":
+            details["mspe"] = "mspe" in sub_features.get("map_switching", ())
+        detected.append(
+            RomFeatureInfo(id=feat_id, label=label, source=provider_id, details=details)
+        )
+    return tuple(detected)
+
+
+def _collect_table_renames(
+    shard: Mapping[str, Any],
+    active_features: list[str],
+) -> dict[str, str]:
+    table_renames: dict[str, str] = {}
+    raw_renames = shard.get("table_renames") or {}
+    for feat_id in active_features:
+        feat_renames = raw_renames.get(feat_id)
+        if isinstance(feat_renames, Mapping):
+            for stock_id, display_name in feat_renames.items():
+                table_renames[str(stock_id)] = str(display_name)
+    return table_renames
+
+
+class VqRomDefinitionOverlayProvider:
+    """``RomDefinitionOverlayProvider`` serving binary-detected VQ HR patch overlays."""
+
+    provider_id: str = VQ_OVERLAY_PROVIDER_ID
+    display_name: str = VQ_OVERLAY_PROVIDER_NAME
+    priority: int = 100
+
+    def __init__(self, *, data_pack: VqDataPack | None = None) -> None:
+        self._data_pack: VqDataPack = data_pack or discover_default_data_pack()
+        self._index_loaded: bool = False
+        self._index_doc: dict[str, Any] | None = None
+        self._rom_to_layout: dict[str, dict[str, Any]] = {}
+        self._shard_cache: dict[str, dict[str, Any]] = {}
+
+    def set_data_pack(self, data_pack: VqDataPack) -> None:
+        self._data_pack = data_pack
+        self._index_loaded = False
+        self._index_doc = None
+        self._rom_to_layout = {}
+        self._shard_cache.clear()
+
+    def _ensure_index(self) -> dict[str, Any] | None:
+        if not self._index_loaded:
+            index_doc = self._data_pack.load_patch_overlays_index()
+            rom_to_layout: dict[str, dict[str, Any]] = {}
+            if index_doc is not None:
+                for entry in index_doc["layouts"]:
+                    for rom in entry["roms"]:
+                        rom_to_layout[str(rom).upper()] = entry
+            self._index_doc = index_doc
+            self._rom_to_layout = rom_to_layout
+            self._index_loaded = True
+        return self._index_doc
+
+    def _load_shard(self, filename: str) -> dict[str, Any]:
+        cached = self._shard_cache.get(filename)
+        if cached is not None:
+            return cached
+        loaded = self._data_pack.load_patch_overlay_shard(filename)
+        if loaded is None:
+            raise FileNotFoundError(f"patch overlay shard {filename!r} is unavailable")
+        self._shard_cache[filename] = loaded
+        return loaded
+
+    def resolve_overlay(
+        self,
+        image: bytes,
+        base_definition: Any,  # noqa: ANN401
+        /,
+    ) -> RomImageResolution | None:
+        """Detect installed VQ HR patch features in ``image`` and return an additive overlay."""
+        rom_id = getattr(base_definition, "rom_id", None)
+        xmlid = str(getattr(rom_id, "xmlid", "") or "").strip()
+        if not xmlid:
+            return None
+        index_doc = self._ensure_index()
+        if index_doc is None:
+            return None
+        layout_entry = self._rom_to_layout.get(xmlid.upper())
+        if layout_entry is None:
+            return None
+
+        layout_id = str(layout_entry["layout_id"])
+        cs_layout_id = str(layout_entry.get("checksum_layout_id") or "")
+        flash_size = int(layout_entry["flash_size"])
+        raw = bytes(image)
+        if len(raw) != flash_size:
+            return RomImageResolution(
+                match_kind="known_stock",
+                code_layout_id=layout_id,
+                checksum_layout_id=cs_layout_id,
+                base_xmlid=xmlid,
+                overlay=None,
+                warnings=(
+                    (
+                        f"Image length {len(raw)} bytes does not match expected {layout_id} "
+                        f"flash size {flash_size}; patch overlay detection skipped."
+                    ),
+                ),
+            )
+
+        active_features, sub_features = _detect_features(raw, layout_entry)
+        if not active_features:
+            return RomImageResolution(
+                match_kind="known_stock",
+                code_layout_id=layout_id,
+                checksum_layout_id=cs_layout_id,
+                base_xmlid=xmlid,
+                overlay=None,
+            )
+
+        shard = self._load_shard(str(layout_entry["file"]))
+        active_set = frozenset(active_features)
+        detected_infos = _build_detected_feature_infos(
+            active_features,
+            sub_features,
+            index_doc["features"],
+            layout_id=layout_id,
+            provider_id=self.provider_id,
+        )
+        table_renames = _collect_table_renames(shard, active_features)
+        added_tables = _build_added_tables(shard, active_set, sub_features)
+        lt_rom, table_lt, axis_lt = _build_live_tuning_overlay_parts(shard, active_set)
+
+        overlay = RomDefinitionOverlay(
+            detected_features=tuple(detected_infos),
+            table_renames=table_renames,
+            added_tables=added_tables,
+            live_tuning=lt_rom,
+            table_live_tuning=table_lt,
+            axis_live_tuning=axis_lt,
+        )
+        return RomImageResolution(
+            match_kind="patched",
+            code_layout_id=layout_id,
+            checksum_layout_id=cs_layout_id,
+            base_xmlid=xmlid,
+            overlay=overlay,
+            details={
+                "provider_id": self.provider_id,
+                "layout_id": layout_id,
+                "features": tuple(active_features),
+            },
+        )
+
+
+__all__ = [
+    "VQ_OVERLAY_PROVIDER_ID",
+    "VQ_OVERLAY_PROVIDER_NAME",
+    "VqRomDefinitionOverlayProvider",
+]

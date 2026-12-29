@@ -1,7 +1,7 @@
 # `nulz.vq` - Nissan VQ HR / Hitachi Platform Plugin
 
 Self-contained external platform plugin (`id = "nulz.vq"`) implementing the
-`nulz` Plugin API v1.3 contract (`nulz-studio-sdk` + `nulz-telemetry`) for
+`nulz` Plugin API v1.5 contract (`nulz-studio-sdk` + `nulz-telemetry`) for
 Nissan/Infiniti VQ25HR, VQ35HR, and VQ37VHR vehicles (Hitachi SH7058/SH7059
 ECUs and RE5R05A Bosch MPC555 5AT TCMs).
 
@@ -103,14 +103,22 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
     Work Support (`0x3B`, including `3B 81` VIN with CRC-16/X-25 LE), plus 2
     KOEO/state-gated RE5R05A TCM K-Line `0x14` NVM reset actions (Level 11
     adaptation/history reset and Level 12 full factory init).
-- **Bundled Data Pack & ROM Definitions (`rom_definition_source`)**:
+- **Bundled Data Pack, Stock ROM Definitions & Patch Overlays (`rom_definition_source`, `rom_overlay_provider`)**:
   - `data/pack.toml` declares the bundled data-pack metadata (`id`, `name`,
-    `rom_defs_name`, `version`) and asset paths alongside the sharded
-    `data/rom-defs/` bundle (including flat rectangular `1D`/`2D`/`3D`/`Switch`
-    `31000-JK04C`/`31000-JK04D` TCM definitions tagged by `COBB0202` vs
-    `DAC14933` partition; packed Q4/Q16 curves and 4D pointer cubes use
-    `romcore.bosch_gs19_codecs` pending a packed-curve codec extension in
-    `nulz_studio_sdk`).
+    `rom_defs_name`, `version`) and `[pack.assets]` paths alongside the strictly
+    stock sharded `data/rom-defs/` bundle (including flat rectangular
+    `1D`/`2D`/`3D`/`Switch` `31000-JK04C`/`31000-JK04D` TCM definitions tagged
+    by `COBB0202` vs `DAC14933` partition; packed Q4/Q16 curves and 4D pointer
+    cubes use `romcore.bosch_gs19_codecs` pending a packed-curve codec extension
+    in `nulz_studio_sdk`) and the sharded `data/patch-overlays/` bundle.
+  - `nulz.vq.patch_overlays` (`VqRomDefinitionOverlayProvider`) inspects real
+    binary signatures in the opened ROM image (`selector_host_call` + `MSCF` +
+    optional `MSPE`, `LCCF`, `RICF`, `LTCF`/`LT01`) from `patch-overlays/index.json`
+    and lazily materializes additive overlays (Map 1 renames, Map 2..5 slot
+    tables with `compare_base_table_id`, `MSCF`/`MSPE` controls, Launch Control,
+    Rotational Idle, and two-level `live_tuning` metadata) only when patch
+    features are present; stock images return `match_kind="known_stock"` with
+    no overlay.
   - `nulz studio` resolves the sharded ROM definition source via
     `register_rom_definition_source()` and `data/pack.toml` (`rom_defs`);
     plugin identity (`id`, `name`, `version`) comes from `plugin.toml`
@@ -143,14 +151,14 @@ This creates two deterministic release artifacts:
   relocatable `vq_protocols/` (`crc16.py`, `live_tuning_protocol.py`), and
   `data/` (`pack.toml`, `can-telemetry-schema.json`, `vq-telemetry-def.json`,
   `can-telemetry-watch-catalog.json`, `vq-dtc-catalog.json`,
-  `rom-defs/*.romdef.json`).
+  `rom-defs/*.romdef.json`, `patch-overlays/*.overlay.json`).
 - `dist/nulz-plugin-vq/SHA256SUMS.txt` - Fail-closed SHA-256 manifest required
   by the `nulz` plugin catalog installer.
 
 ## Versioning and Publishing to GitHub Releases
 
 Every change to `tools/nulz_vq_plugin/` or its bundled `data/` assets
-(`defs/telemetry/`, `defs/rom-defs/`) must bump the
+(`defs/telemetry/`, `defs/rom-defs/`, `defs/patch-overlays/`) must bump the
 plugin SemVer in both `tools/nulz_vq_plugin/plugin.toml` (`version`) and
 `tools/nulz_vq_plugin/plugin.py` (`VQ_PLUGIN_VERSION`) before merging to
 `master`:
