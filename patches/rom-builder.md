@@ -595,8 +595,11 @@ point to the default startup stub (`0x00022358` / `0x000223EC`). Thus no stock
 NMI or DMA context reaches the reserved runtime RAM while the `0xA0` mode
 `0x01` test patterns are present. The executable patch fixtures cover their
 declared simulator contexts. Live bench RAM-test state preservation, live DMAC
-register state, and reinitialization after an asynchronous reset during the
-diagnostic remain hardware validation items.
+register state (`DMAOR = 0x0001`, `CHCR0..CHCR3 = 0`), and clean runtime
+reinitialization after an asynchronous power-loss reset mid-sweep are validated
+on `23710-1ME3B` (`patches/hardware-results.toml`,
+`sh7059_ram_test.1me3b_bench_2026_12_29`); `1EK7A` and `1ND` hardware bench
+parity remains untested.
 
 ## SH7058 JK78C correspondence
 
