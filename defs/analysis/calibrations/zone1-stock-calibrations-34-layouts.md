@@ -107,7 +107,10 @@ violations across the full stock ROM corpus.
   strictly monotonic numeric labels and matching physical units for static axes) and filtered per ROM against
   custom telemetry availability. Verified stock CAN bindings cover `app_180_pct`
   (accelerator pedal maps across all 34 layouts), `stock_rpm` (ISC RPM addend,
-  HR intake CVTC cold-idle target curve, and shift torque reduction curves),
-  `vehicle_speed_kmh` (Target Drive Force A/B speed axes), `coolant_551_c`
-  (coolant-indexed idle, cranking, and transient curves), and `tcm_gear` (8-gear
-  and 5-gear ratio tables).
+  HR intake CVTC cold-idle target curve, shift torque reduction curves, and
+  Throttle Target - Upper Bound vs RPM), `vehicle_speed_kmh` (Target Drive Force
+  A/B speed axes), `coolant_551_c` (coolant-indexed idle, cranking, HR intake
+  CVTC cold-idle blend, and transient curves), and `tcm_gear` (8-gear and 5-gear
+  ratio tables); `normalized_load` (`ecu_stream`, emitted on CAN-telemetry-capable
+  ROMs) covers `Transient Fuel - Deceleration Negative Term Gain` (8-point
+  `0..87.5%` load grid).

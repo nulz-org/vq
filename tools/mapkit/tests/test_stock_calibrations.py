@@ -172,13 +172,14 @@ def test_parse_axis_accepts_valid_rom_and_static_channel_keys():
     assert bound_silicon.channel_key == "app_180_pct"
 
     bound_static = stock_calibrations._parse_axis(
-        _sample_static_axis(units="degC", channel_key="coolant_551_c"),
+        _sample_static_axis(units="degC", format="0.0", channel_key="coolant_551_c"),
         ctx="t.x",
         expected_len=8,
     )
     assert bound_static is not None
     assert bound_static.channel_key == "coolant_551_c"
     assert bound_static.units == "degC"
+    assert bound_static.fmt == "0.0"
 
     descending = stock_calibrations._parse_axis(
         {
@@ -311,6 +312,16 @@ def test_parse_axis_accepts_valid_rom_and_static_channel_keys():
             "units is empty",
         ),
         (
+            _sample_static_axis(format="", units="degC", channel_key="coolant_551_c"),
+            8,
+            "format must be a non-empty string",
+        ),
+        (
+            _sample_static_axis(format=0, units="degC", channel_key="coolant_551_c"),
+            8,
+            "format must be a non-empty string",
+        ),
+        (
             _sample_static_axis(channel_keys="coolant_551_c"),
             8,
             "unknown static axis fields",
@@ -400,6 +411,7 @@ def test_readonly_rom_axis_fallback_preserves_channel_key():
     assert emitted["logparam"] is None
     assert emitted["channel_key"] == "app_180_pct"
     assert emitted["scaling"]["units"] == "%"
+    assert emitted["scaling"]["format"] == "0.0"
     assert len(emitted["static_values"]) == 16
 
 
@@ -437,17 +449,54 @@ def test_all_34_layouts_bind_verified_stock_calibration_channel_keys():
                 if spec_ax.name == "Target Drive Force Pedal [%]":
                     assert expected is None
 
-        # Explicitly mismatched or unverified axes must stay unbound.
-        assert by_name["Throttle Target - Upper Bound vs RPM"]["x_axis"]["channel_key"] is None
-        assert (
-            by_name["Transient Fuel - Deceleration Negative Term Gain"]["x_axis"]["channel_key"]
-            is None
+        # Silicon-verified RPM/25, normalized load, and 16-point HR CVTC blend axes.
+        ub = by_name["Throttle Target - Upper Bound vs RPM"]
+        assert ub["x_axis"]["scaling"]["expression"] == "x*25"
+        assert ub["x_axis"]["scaling"]["to_raw"] == "x/25"
+        assert ub["x_axis"]["channel_key"] == "stock_rpm"
+
+        decel = by_name["Transient Fuel - Deceleration Negative Term Gain"]
+        assert decel["x_axis"]["kind"] == "static"
+        assert decel["x_axis"]["name"] == "Normalized Engine Load Index (8-Point)"
+        assert tuple(decel["x_axis"]["static_values"]) == (
+            0.0,
+            12.5,
+            25.0,
+            37.5,
+            50.0,
+            62.5,
+            75.0,
+            87.5,
         )
-        assert by_name["Idle Target RPM - Floor A"]["x_axis"]["channel_key"] is None
+        assert decel["x_axis"]["scaling"]["units"] == "%"
+        assert decel["x_axis"]["scaling"]["format"] == "0.0"
+        assert decel["x_axis"]["channel_key"] == stock_calibrations.resolve_axis_channel_key(
+            rom, "normalized_load"
+        )
+
         if "Intake CVTC - Cold Idle Blend Coefficient" in by_name:
-            assert (
-                by_name["Intake CVTC - Cold Idle Blend Coefficient"]["x_axis"]["channel_key"]
-                is None
-            )
+            blend = by_name["Intake CVTC - Cold Idle Blend Coefficient"]
+            assert blend["size_x"] == 16
+            assert blend["x_axis"]["name"] == "Coolant Temperature Index (16-Point)"
+            assert len(blend["x_axis"]["static_values"]) == 16
+            assert blend["x_axis"]["static_values"][0] == -40.0
+            assert blend["x_axis"]["static_values"][-1] == 110.0
+            assert blend["x_axis"]["scaling"]["units"] == "degC"
+            assert blend["x_axis"]["channel_key"] == "coolant_551_c"
+
+        # Unverified axes must stay unbound.
+        assert by_name["Idle Target RPM - Floor A"]["x_axis"]["channel_key"] is None
 
     assert accel_bound_layouts == set(reg.by_layout)
+    assert len(reg.by_id["hr_intake_cvtc_cold_idle_blend"].addr) == 14
+    assert pack["JK08A"]["tables"]
+    jk08a_by_name = {tbl["name"]: tbl for tbl in pack["JK08A"]["tables"]}
+    ek7a_by_name = {tbl["name"]: tbl for tbl in pack["1EK7A"]["tables"]}
+    assert (
+        jk08a_by_name["Transient Fuel - Deceleration Negative Term Gain"]["x_axis"]["channel_key"]
+        == "normalized_load"
+    )
+    assert (
+        ek7a_by_name["Transient Fuel - Deceleration Negative Term Gain"]["x_axis"]["channel_key"]
+        is None
+    )

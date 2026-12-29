@@ -53,7 +53,7 @@ REGISTRY_PATH = ROOT / "defs" / "registries" / "stock-calibrations-34.toml"
 
 _VALID_STORAGE_TYPES = frozenset({"uint8", "int8", "uint16", "int16"})
 _VALID_SCALE_CONFS = definition_model.ESTABLISHED_SCALE | frozenset({"candidate"})
-_STATIC_AXIS_FIELDS = frozenset({"kind", "name", "labels", "units", "channel_key"})
+_STATIC_AXIS_FIELDS = frozenset({"kind", "name", "labels", "units", "format", "channel_key"})
 _ROM_AXIS_FIELDS = frozenset(
     {
         "kind",
@@ -171,6 +171,10 @@ def _parse_static_axis(
     units = str(raw_units).strip() if raw_units is not None else None
     if units == "":
         raise StockCalibrationError(f"{ctx}: static axis units is empty")
+    raw_fmt = raw.get("format")
+    if raw_fmt is not None and (not isinstance(raw_fmt, str) or not raw_fmt.strip()):
+        raise StockCalibrationError(f"{ctx}: static axis format must be a non-empty string")
+    fmt = raw_fmt.strip() if isinstance(raw_fmt, str) else "0"
     channel_key = validate_axis_channel_key(
         raw.get("channel_key"),
         ctx=ctx,
@@ -185,6 +189,7 @@ def _parse_static_axis(
         labels=labels,
         length=len(labels),
         units=units or "raw",
+        fmt=fmt,
         channel_key=channel_key,
     )
 
@@ -437,6 +442,7 @@ def _build_axis_json(
             axis.labels,
             axis.name,
             units=axis.units if axis.units != "raw" else None,
+            fmt=axis.fmt,
             channel_key=channel_key,
             strict_descriptions=ctx.strict_descriptions,
         )
@@ -470,6 +476,7 @@ def _build_axis_json(
             labels,
             axis.name,
             units=axis.units,
+            fmt=axis.fmt,
             channel_key=channel_key,
             strict_descriptions=ctx.strict_descriptions,
         )
