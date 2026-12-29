@@ -4,14 +4,12 @@ from __future__ import annotations
 
 import hashlib
 import logging
-import struct
 import threading
 import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from nulz_studio_sdk import (
-    ChecksumDomainStatus,
     ChecksumReport,
     FlashCapabilities,
     FlashEcuIdentity,
@@ -21,6 +19,11 @@ from nulz_studio_sdk import (
     TransportError,
 )
 
+from .checksums_bosch import (
+    MPC555_ROM_SIZE,
+    crc16_xmodem,
+    verify_mpc555_image_checksums,
+)
 from .kwp2000_kline import (
     KWP_INIT_BAUDRATE,
     KWP_SESSION_DEFAULT,
@@ -41,7 +44,6 @@ _LOG = logging.getLogger(__name__)
 
 NISSAN_TCM_MPC555_PROVIDER_ID = "nissan.tcm.re5r05a_mpc555"
 
-MPC555_ROM_SIZE = 0x70000  # 448 KiB
 MPC555_BOOT_SIZE = 0x10000  # 64 KiB
 MPC555_APP_START = 0x010000
 MPC555_CAL_START = 0x060000
@@ -76,48 +78,6 @@ MPC555_BLOCK_DESCRIPTOR_OFFSETS: tuple[tuple[str, int], ...] = (
     ("cal_start", 0x060080),
     ("cal_end", 0x06FFEC),
 )
-
-
-def crc16_xmodem(data: bytes | bytearray, *, init: int = 0x0000) -> int:
-    crc = init & 0xFFFF
-    for byte in data:
-        crc ^= (byte & 0xFF) << 8
-        for _ in range(8):
-            crc = (((crc << 1) ^ 0x1021) if (crc & 0x8000) else (crc << 1)) & 0xFFFF
-    return crc
-
-
-def verify_mpc555_image_checksums(image: bytes | bytearray) -> ChecksumReport:
-    raw = bytes(image)
-    if len(raw) != MPC555_ROM_SIZE:
-        return ChecksumReport(
-            layout_key="bosch_mpc555_re5r05a",
-            provider_id="bosch-mpc555",
-            domains=(
-                ChecksumDomainStatus(
-                    key="image_size",
-                    kind="size",
-                    field=0,
-                    stored=len(raw),
-                    calculated=MPC555_ROM_SIZE,
-                ),
-            ),
-        )
-    domains = tuple(
-        ChecksumDomainStatus(
-            key=key,
-            kind="crc16_xmodem",
-            field=offset + 14,
-            stored=struct.unpack_from(">H", raw, offset + 14)[0],
-            calculated=crc16_xmodem(raw[offset : offset + 14]),
-        )
-        for key, offset in MPC555_BLOCK_DESCRIPTOR_OFFSETS
-    )
-    return ChecksumReport(
-        layout_key="bosch_mpc555_re5r05a",
-        provider_id="bosch-mpc555",
-        domains=domains,
-    )
 
 
 def _extract_ascii_tag(raw: bytes) -> str:
@@ -445,3 +405,22 @@ class NissanTcmFlashProvider:
             sha256=sha_actual,
             detail=f"TCM ROM mismatch (ECU {sha_actual[:12]} vs expected {sha_expected[:12]})",
         )
+
+
+__all__ = [
+    "MPC555_APP_START",
+    "MPC555_BAUD_IDS",
+    "MPC555_BLOCK_DESCRIPTOR_OFFSETS",
+    "MPC555_BOOT_SIZE",
+    "MPC555_CAL_START",
+    "MPC555_DEFAULT_READ_CHUNK",
+    "MPC555_ERASE_BLOCKS",
+    "MPC555_MAX_READ_CHUNK",
+    "MPC555_READ_BAUD_OPTIONS",
+    "MPC555_ROM_SIZE",
+    "NISSAN_TCM_MPC555_PROVIDER_ID",
+    "NissanTcmFlashProvider",
+    "NissanTcmMpc555Config",
+    "crc16_xmodem",
+    "verify_mpc555_image_checksums",
+]

@@ -255,3 +255,29 @@ that a patch adds, removes, or replaces run in the GNU SH-2E gate of
 
 The complete source, schema, confidence, and ingest model is defined in
 `../map-analysis-pipeline.md`.
+
+## Bosch GS19 MPC555 TCM (`31000-JK04C`) definitions and packed-curve boundary
+
+`tcm_definitions.py` projects flat, byte-rectangular `1D`, `2D`, `3D`, and
+`Switch` calibration entries for `31000-JK04C` (`JK04CRX2339`, `448 KiB`,
+`checksum_module = "bosch-mpc555"`) from native `kb/` symbols (`layout =
+"jk04c"`) into `defs/rom-defs/jk04c.romdef.json`. Every emitted entry tags its
+CRC-16 partition explicitly (`TCM [COBB0202] / ...` vs `TCM [DAC14933] / ...`),
+enforces non-overlapping calibration bounds outside the protected bootloader
+(`BB020209`) and executable code regions, and verifies KB size parity for
+`tools/romviz/`.
+
+Bosch GS19 also stores variable-length piecewise-linear slope-encoded curves
+(`q4_u8_curve`, `q4_u16_curve`, `q4_u8x_u16y_curve`, `q16_u16_curve`),
+row-strided torque-cut maps (`map2d_s16y_u8z`), inline-axis TCC slip-target
+maps, and 4D pointer cubes (`Cube #1..#5`, `Manual Permit`) referencing 1,395
+shared curves with 4,816 bytes of erased `0xFF` copy-on-write headroom
+(`0x06ED1C..0x06FFEB`). Editing those structures as flat rectangular grids
+would desynchronize embedded Q4/Q16 slope fields or corrupt shared curve pool
+pointers. They are therefore handled library-first through
+`romcore.bosch_gs19_codecs` (decode, evaluate, byte-identical roundtrip encode,
+and fail-closed `FreeFlashAllocator` copy-on-write updates), paired with
+`BoschMpc555ChecksumProvider` (`tools/nulz_vq_plugin/checksums.py`). Native
+GUI editing of packed Q4/Q16 curves and 4D pointer cubes in `nulz studio`
+remains an explicit follow-up requiring a packed-curve table codec protocol in
+`nulz_studio_sdk`.

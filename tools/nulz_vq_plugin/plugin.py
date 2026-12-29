@@ -20,7 +20,11 @@ from nulz_studio_sdk import (
     UiPluginContext,
 )
 
-from .checksums import HitachiSh705xChecksumProvider, NissanXmlChecksumProvider
+from .checksums import (
+    BoschMpc555ChecksumProvider,
+    HitachiSh705xChecksumProvider,
+    NissanXmlChecksumProvider,
+)
 from .data_pack import VqDataPack, discover_default_data_pack
 from .demo import VqDemoSourceProvider
 from .diagnostics import VqDiagnosticsProvider
@@ -45,7 +49,7 @@ from .watch import NissanNcsDynamicWatchProvider, VqDynamicWatchProvider
 
 VQ_PLUGIN_ID = "nulz.vq"
 VQ_PLUGIN_NAME = "Nissan VQ HR / Hitachi Platform"
-VQ_PLUGIN_VERSION = "1.10.0"
+VQ_PLUGIN_VERSION = "1.11.0"
 
 VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
     "protocol",
@@ -81,7 +85,8 @@ class VqPlatformPlugin:
             "Hitachi SH7058/SH7059 ECU support for Nissan/Infiniti VQ25HR, VQ35HR, "
             "and VQ37VHR engines: CAN Telemetry v3 (0x6F0..0x6F9 + stock CAN), "
             "live telemetry stream toolbar controls, Dynamic Watch, Nissan NCS/KWP2000 "
-            "live polling and service functions, SH705x & XML checksums, Hitachi CAN & "
+            "live polling and service functions, SH705x, XML, & Bosch MPC555 TCM "
+            "checksums, Hitachi CAN & "
             "RE5R05A MPC555 TCM flashers, Dynamic RamTune (vq_ramtune_v1) Live "
             "Tuning, VQ workspace and Road Dyno presets, event rules, QH0 axis "
             "bindings, and optional local KB/CONSULT MCP proxies."
@@ -164,6 +169,7 @@ class VqPlatformPlugin:
 
         ctx.register_checksum(HitachiSh705xChecksumProvider())
         ctx.register_checksum(NissanXmlChecksumProvider())
+        ctx.register_checksum(BoschMpc555ChecksumProvider())
 
         ctx.register_flash(self.hitachi_flasher)
         ctx.register_flash(self.tcm_flasher)

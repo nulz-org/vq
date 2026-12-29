@@ -69,6 +69,7 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
         )
         assert "data/rom-defs/7mfk.romdef.json" in romdef_members
         assert "data/rom-defs/1nd.romdef.json" in romdef_members
+        assert "data/rom-defs/jk04c.romdef.json" in romdef_members
         assert ("data/rom-defs/supersessions.romdef.json" in romdef_members) == bool(
             tracked_doc.get("supersessions")
         )
