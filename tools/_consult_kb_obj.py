@@ -71,7 +71,7 @@ _SVC_ANCHOR = b"\xff\xff\xff\xff" + (b"\x00" * 44) + b"\x4a\x00\x00\x00"
 _INT_ANCHOR = b"\xc6\x00\x00\x00"
 _INT_KEYS = frozenset({"CP_PhysicalCANTxId", "CP_PhysicalCANRxId", "CP_PhysicalECUAddress"})
 _UNIT_CODE_RE = re.compile(rb"\x04\x00\x00\x00(U\d{3})")
-_FORMULA_RE = re.compile(rb"(?:\(?X[*/+\-][^ \x00]{1,40}|\(2\*X[^ \x00]{1,40})")
+_FORMULA_RE = re.compile(rb"(?:\(?X[*/+\-][\x21-\x7e]{1,40}|\(2\*X[\x21-\x7e]{1,40})")
 _CTRL_NAME_RE = re.compile(
     r"^(?:[Xx]?[Bb][Uu][Tt][Tt][Oo][Nn]\d*(?:_\d+)?|PREREQUEST_MESSAGE\d*|"
     r"STATIC(?:_VALUE)?_LABEL\d*|BasicListChart\d*|SHARED_DAT[AE]\d*|END\d*)$"
@@ -342,16 +342,17 @@ def _parse_single_complex_op(data: bytes, start: int, end: int) -> C3pComplexOp 
     op_res = _read_c3p_str(data, cur, max_len=64)
     if op_res is None:
         return None
-    op_code = op_res[0]
+    op_code, after_op = op_res
     if not op_code or not re.fullmatch(r"[A-Za-z0-9_.-]{2,48}", op_code):
         return None
 
     chunk = data[start:end]
-    cpx_pos = chunk.find(b"\x07\x00\x00\x00Complex")
-    if cpx_pos == -1 or cpx_pos > 1024:
+    after_op_rel = after_op - start
+    cpx_pos = chunk.find(_COMPLEX_MARKER, after_op_rel, min(len(chunk), after_op_rel + 512))
+    if cpx_pos == -1:
         return None
     text_id: int | None = None
-    df_pos = chunk.find(b"\xdf\x00\x00\x00", 0, cpx_pos)
+    df_pos = chunk.find(b"\xdf\x00\x00\x00", after_op_rel, cpx_pos)
     if df_pos != -1 and df_pos + 12 <= cpx_pos:
         tid_res = _read_c3p_str(chunk, df_pos + 8, max_len=16)
         if tid_res is not None and tid_res[0].isdigit():
@@ -382,6 +383,24 @@ def _parse_single_complex_op(data: bytes, start: int, end: int) -> C3pComplexOp 
 
 
 _COMPLEX_MARKER = b"\x07\x00\x00\x00Complex"
+_SIMPLE_MARKER = b"\x06\x00\x00\x00Simple"
+
+
+def _has_nested_op_header(data: bytes, start: int, end: int) -> bool:
+    """Return True when another valid ``0x67`` operation header starts inside ``[start, end)``."""
+    pos = start
+    while (nxt := data.find(b"\x67\x00\x00\x00", pos, end)) != -1:
+        sup_res = _read_c3p_str(data, nxt + 8, max_len=1024)
+        if sup_res is not None:
+            op_res = _read_c3p_str(data, sup_res[1], max_len=64)
+            if (
+                op_res is not None
+                and op_res[0]
+                and re.fullmatch(r"[A-Za-z0-9_.-]{2,48}", op_res[0])
+            ):
+                return True
+        pos = nxt + 4
+    return False
 
 
 def _match_complex_op_header(data: bytes, hit: int) -> int | None:
@@ -392,8 +411,13 @@ def _match_complex_op_header(data: bytes, hit: int) -> int | None:
     op_res = _read_c3p_str(data, sup_res[1], max_len=64)
     if op_res is None or not op_res[0] or not re.fullmatch(r"[A-Za-z0-9_.-]{2,48}", op_res[0]):
         return None
-    cpx_abs = data.find(_COMPLEX_MARKER, op_res[1], min(len(data), hit + 1024))
+    after_op = op_res[1]
+    cpx_abs = data.find(_COMPLEX_MARKER, after_op, min(len(data), after_op + 512))
     if cpx_abs == -1:
+        return None
+    if data.find(_SIMPLE_MARKER, after_op, cpx_abs) != -1:
+        return None
+    if _has_nested_op_header(data, after_op, cpx_abs):
         return None
     return cpx_abs + len(_COMPLEX_MARKER)
 

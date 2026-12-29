@@ -519,7 +519,7 @@ def _parse_ext_atws(
         dll_name = dm.group(0).decode("ascii") if dm else ""
         um = _UNIT_CODE_RE.search(win_after)
         ucode = um.group(1).decode("ascii") if um else ""
-        fm = re.search(rb"(?:\(?X[*/+\-][^ \x00]{1,40}|\(2\*X[^ \x00]{1,40})", win_after)
+        fm = re.search(rb"(?:\(?X[*/+\-][\x21-\x7e]{1,40}|\(2\*X[\x21-\x7e]{1,40})", win_after)
         expr = fm.group(0).decode("ascii", errors="replace") if fm else ""
         k: tuple[object, ...] = (
             (kind, tid, dll_name) if tid is not None else (kind, tmpl, None, dll_name)
