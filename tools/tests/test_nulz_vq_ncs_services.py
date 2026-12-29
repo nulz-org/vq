@@ -888,3 +888,49 @@ def test_ncs_read_ecu_info_enters_0xc0_and_reads_2181_vin() -> None:
             sess.start_diagnostic_session = orig_start_sess  # type: ignore[method-assign]
     finally:
         sess.close()
+
+
+def test_ncs_read_ecu_info_vin_crc_status_unprogrammed_and_corrupted() -> None:
+    """read_ecu_info() reports Not programmed for blank 21 81 slots and OK/MISMATCH otherwise."""
+    sim, sess = _make_sim_session(gen2=True, nats_locked=False)
+    try:
+        # Unprogrammed / erased 19-byte 21 81 slots must not raise a false CRC mismatch.
+        for blank_payload in (
+            b"\x00" * 19,
+            b"\xff" * 19,
+            b" " * 17 + b"\x00\x00",
+            b" " * 17 + b"\xff\xff",
+        ):
+            sim.diag_vin_record[:] = blank_payload
+            info = sess.read_ecu_info()
+            assert info.vin == ""
+            assert info.extra["VIN CRC-16/X-25"] == "Not programmed"
+
+        # Valid programmed VIN reports exact 0xXXXX (OK).
+        vin = "JN1BV7AR7EM680123"
+        sess.nissan_write_vin(vin)
+        expected_crc = crc16_x25(vin.encode("ascii"))
+        info_ok = sess.read_ecu_info()
+        assert info_ok.vin == vin
+        assert info_ok.extra["VIN CRC-16/X-25"] == f"0x{expected_crc:04X} (OK)"
+
+        # Non-blank VIN with corrupted CRC (including zeroed/erased CRC) reports MISMATCH.
+        bad_crc = expected_crc ^ 0x00FF
+        for crc_val in (bad_crc, 0x0000, 0xFFFF):
+            sim.diag_vin_record[:] = vin.encode("ascii") + crc_val.to_bytes(2, "little")
+            info_bad = sess.read_ecu_info()
+            assert info_bad.vin == vin
+            assert info_bad.extra["VIN CRC-16/X-25"] == f"0x{crc_val:04X} (MISMATCH)"
+
+        # Blank VIN body with non-blank CRC, mixed CRC, or stray non-blank byte stays MISMATCH.
+        for corrupt_blank, want_crc in (
+            (b"\x00" * 17 + b"7X", 0x5837),
+            (b"\x00" * 17 + b"\x00\xff", 0xFF00),
+            (b"\x01" + b"\x00" * 16 + b"\x00\x00", 0x0000),
+        ):
+            sim.diag_vin_record[:] = corrupt_blank
+            info_corrupt = sess.read_ecu_info()
+            assert info_corrupt.vin == ""
+            assert info_corrupt.extra["VIN CRC-16/X-25"] == f"0x{want_crc:04X} (MISMATCH)"
+    finally:
+        sess.close()
