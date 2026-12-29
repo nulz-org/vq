@@ -381,6 +381,58 @@ def test_structural_c3p_obj_odx_int_and_atws_gui_parsers(
         ("WS_AFTER", (903,)),
     ]
 
+    # A preceding 0x67 Simple op (e.g. R001 "SELF DIAG CLEAR") must not swallow the
+    # following 0x67 Complex op, and trailing control bytes must not bleed into formulas.
+    null_s = "NULL".encode("utf-16-le")
+    simple_rec = (
+        struct.pack("<II", 0x67, 50)
+        + _lp_ascii("")
+        + _lp_ascii("R001")
+        + struct.pack("<3I", 1, 0, 0)
+        + b"\xdf\x00\x00\x00"
+        + struct.pack("<I", 51)
+        + _lp_ascii("60090")
+        + _lp_sentinel(null_s)
+        + _lp_ascii("Simple")
+        + _lp_ascii("943")
+    )
+    nested_non_complex = (
+        struct.pack("<II", 0x67, 52)
+        + _lp_ascii("")
+        + _lp_ascii("NO_MARKER")
+        + struct.pack("<3I", 1, 0, 0)
+    )
+    ets_complex = (
+        struct.pack("<II", 0x67, 53)
+        + _lp_ascii("MAS1")
+        + _lp_ascii("A001")
+        + struct.pack("<3I", 1, 0, 0)
+        + b"\xdf\x00\x00\x00"
+        + struct.pack("<I", 54)
+        + _lp_ascii("20797")
+        + _lp_ascii("AT_3_4")
+        + _lp_sentinel(null_s)
+        + _lp_ascii("Complex")
+        + struct.pack("<I", 3)
+        + b"\xa5\x00\x00\x00"
+        + struct.pack("<I", 55)
+        + _lp_ascii("ADV_TCS_AT_3_4.dll")
+        + _lp_ascii("X*0.02")
+        + struct.pack("<I", 1)
+        + _lp_ascii("U040")
+    )
+    boundary_ops = consult_kb.parse_ext_obj_complex_ops(
+        simple_rec + nested_non_complex + ets_complex
+    )
+    assert len(boundary_ops) == 1
+    assert boundary_ops[0].op_code == "A001"
+    assert boundary_ops[0].support_expr == "MAS1"
+    assert boundary_ops[0].text_id == 20797
+    assert boundary_ops[0].template == "AT_3_4"
+    assert boundary_ops[0].dll_name == "ADV_TCS_AT_3_4.dll"
+    assert boundary_ops[0].formula == "X*0.02"
+    assert boundary_ops[0].unit_code == "U040"
+
     # Querying `commands` against a schema v1 SQLite database fails cleanly without traceback.
     v1_db = tmp_path / "legacy_v1.sqlite"
     with sqlite3.connect(v1_db) as v1_conn:
