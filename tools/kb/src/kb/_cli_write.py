@@ -106,9 +106,11 @@ def command_family(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
                 raise KbError(
                     "an exact-code family needs calibration region and exact ranges", code=2
                 )
-            metadata.update(
-                calibration_region=args.calibration_region, exact_ranges=args.exact_range
+            calibration_regions = [str(item) for item in args.calibration_region]
+            calibration_region: str | list[str] = (
+                calibration_regions[0] if len(calibration_regions) == 1 else calibration_regions
             )
+            metadata.update(calibration_region=calibration_region, exact_ranges=args.exact_range)
         if args.draft:
             if args.dry_run or args.batch is not None:
                 raise KbError("a draft takes neither --dry-run nor an initial batch", code=2)

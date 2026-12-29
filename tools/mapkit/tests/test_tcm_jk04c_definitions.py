@@ -90,6 +90,25 @@ def test_jk04c_definition_pack_partitions_and_stock_binding() -> None:
     tracked_jk04c = next(r for r in doc["roms"] if r["rom_id"]["xmlid"] == "JK04C")
     assert tcm_definitions.build_jk04c_rom_entry() == tracked_jk04c
 
+    # Exact-code sibling JK04D inherits JK04C's table set and validates against its own stock ROM.
+    assert "JK04D" in resolved
+    tracked_jk04d = next(r for r in doc["roms"] if r["rom_id"]["xmlid"] == "JK04D")
+    assert tracked_jk04d.get("inherits_tables_from") == "JK04C"
+    assert "tables" not in tracked_jk04d
+    jk04d = resolved["JK04D"]
+    assert jk04d["rom_id"]["xmlid"] == "JK04D"
+    assert jk04d["rom_id"]["ecu_id"] == "31000-JK04D"
+    assert jk04d["rom_id"]["internal_id_address"] == 0x054EC8
+    assert jk04d["rom_id"]["internal_id_string"] == "JK04DRX2502"
+    assert jk04d["rom_id"]["checksum_module"] == "bosch-mpc555"
+    assert jk04d["tables"] == jk04c["tables"]
+    jk04d_stock = romkit.load("JK04D").data
+    assert jk04d_stock[0x054EC8 : 0x054EC8 + 11] == b"JK04DRX2502"
+    built_jk04d = tcm_definitions.build_tcm_rom_entry("JK04D")
+    assert built_jk04d["rom_id"] == tracked_jk04d["rom_id"]
+    assert built_jk04d["tables"] == tracked_jk04c["tables"]
+    editor_ranges.require_json_coverage("JK04D", built_jk04d, JK04C_WRITABLE_RANGES)
+
 
 def test_jk04c_loads_through_data_pack_zip_and_plugin_checksum_roundtrip(tmp_path: Path) -> None:
     # 1. Repository data pack & packaged plugin ZIP both resolve JK04C cleanly.
@@ -98,14 +117,16 @@ def test_jk04c_loads_through_data_pack_zip_and_plugin_checksum_roundtrip(tmp_pat
     assert repo_doc is not None
     repo_by_id = rom_defs_pack.resolve_pack_roms(repo_doc)
     assert "JK04C" in repo_by_id
+    assert "JK04D" in repo_by_id
 
     summary = build_plugin_zip.build_plugin_archive(output_dir=tmp_path / "dist", repo_root=ROOT)
-    assert summary.version == "1.11.0"
+    assert summary.version == plugin_mod.VQ_PLUGIN_VERSION
     zip_pack = data_pack.load_data_pack_from_zip(summary.zip_path)
     zip_doc = zip_pack.load_rom_defs()
     assert zip_doc is not None
     zip_by_id = rom_defs_pack.resolve_pack_roms(zip_doc)
     assert zip_by_id["JK04C"] == repo_by_id["JK04C"]
+    assert zip_by_id["JK04D"] == repo_by_id["JK04D"]
 
     # 2. VqPlatformPlugin registers BoschMpc555ChecksumProvider alongside Hitachi/Nissan providers.
     registered_checksums: list[Any] = []
@@ -158,3 +179,13 @@ def test_jk04c_loads_through_data_pack_zip_and_plugin_checksum_roundtrip(tmp_pat
     fixed = bosch.recalculate(edited, defn_stub)
     assert bosch.verify(fixed, defn_stub).valid is True
     assert fixed[:0x10000] == stock[:0x10000]
+
+    # 4. Exact-code sibling JK04D also loads cleanly through the ZIP pack and checksum provider.
+    jk04d = zip_by_id["JK04D"]
+    jk04d_stub = types.SimpleNamespace(
+        rom_id=types.SimpleNamespace(**jk04d["rom_id"]),
+        checksum_layout=jk04d["checksum_layout"],
+    )
+    assert bosch.can_handle(jk04d_stub) is True
+    jk04d_stock = romkit.load("JK04D").data
+    assert bosch.verify(jk04d_stock, jk04d_stub).valid is True

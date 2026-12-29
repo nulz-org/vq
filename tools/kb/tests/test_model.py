@@ -300,6 +300,21 @@ class RequiredTest(unittest.TestCase):
         self.assertNotIn(("fuel_map/tbl", "parked"), required)
         self.assertNotIn(("fuel_map/tbl", "tcm"), required)
 
+    def test_multi_span_calibration_region_classifies_disjoint_bands(self):
+        layouts = repo.layouts()
+        calibrations = kb_compile.calibration(layouts)
+        self.assertEqual(calibrations["jk04c"], ((0x04EE9C, 0x059380), (0x05EC40, 0x070000)))
+        b = Builder(
+            layouts,
+            kb_compile.spaces(repo.config()),
+            {},
+            calibrations,
+        )
+        self.assertEqual(b.rom_data_kind("jk04c", 0x0107DC), "const")
+        self.assertEqual(b.rom_data_kind("jk04c", 0x058B54), "tbl")
+        self.assertEqual(b.rom_data_kind("jk04c", 0x059380), "const")
+        self.assertEqual(b.rom_data_kind("jk04c", 0x060080), "tbl")
+
 
 if __name__ == "__main__":
     unittest.main()

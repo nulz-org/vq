@@ -79,15 +79,19 @@ Full-block CRC-16/XMODEM words reside at end descriptor `+0x10`:
 
 | Block | Covered Range (Half-Open) | Length (B) | CRC Address | Tail 4 Bytes | Stock CRC-16 | Boot / Runtime Checked |
 | --- | --- | ---: | --- | --- | ---: | --- |
-| `BB020209` | `[0x000000..0x00FFFC)` | 65,532 | `0x00FFFC` | `D8 FA 00 00` | `0xD8FA` | No |
-| `CBBB0202` | `[0x010080..0x0107D8)` | 1,880 | `0x0107D8` | `C1 06 FF FF` | `0xC106` | No |
-| `COBB0202` | `[0x0107DC..0x05FF7C)` | 325,536 | `0x05FF7C` | `85 E6 FF FF` | `0x85E6` | No |
-| `DAC14933` | `[0x060080..0x06FFFC)` | 65,404 | `0x06FFFC` | `AA 62 FF FF` | `0xAA62` | No |
+| `BB020209` | `[0x000000..0x00FFFC)` | 65,532 | `0x00FFFC` | `D8 FA 00 00` | `0xD8FA` | No / No |
+| `CBBB0202` | `[0x010080..0x0107D8)` | 1,880 | `0x0107D8` | `C1 06 FF FF` | `0xC106` | No / Masked off (`0x0602D4 = 0x0C`) |
+| `COBB0202` | `[0x0107DC..0x05FF7C)` | 325,536 | `0x05FF7C` | `85 E6 FF FF` | `0x85E6` | No / Background `0x0001ADD4` (`0x003FA1F6` unconsumed) |
+| `DAC14933` | `[0x060080..0x06FFFC)` | 65,404 | `0x06FFFC` | `AA 62 FF FF` | `0xAA62` | No / Background `0x0001ADD4` (`0x003FA1F6` unconsumed) |
 
-No bootloader or application function reads `0x00FFFC`, `0x0107D8`, `0x05FF7C`,
-or `0x06FFFC` at boot or runtime. Updating `0x06FFFC` (and `0x05FF7C` when
-modifying `COBB0202`) keeps full-block CRCs consistent with offline tooling and
-CONSULT package checks.
+Boot handoff (`0x0000A364`, `0x00010258`) does not read `0x00FFFC`, `0x0107D8`,
+`0x05FF7C`, or `0x06FFFC`. At runtime, background task `tcm_rom_bg_crc16_check`
+(`0x0001ADD4` -> `0x0001E800`, descriptor table `0x00011224`, enabled for
+`COBB0202` and `DAC14933` by `*(u8*)0x0602D4 = 0x0C`) verifies `0x05FF7C` and
+`0x06FFFC` and records mismatch bits in `tcm_rom_crc_status` (`0x003FA1F6`),
+whose sole getter `0x000207A4` has zero callers. Updating `0x06FFFC` (and
+`0x05FF7C` when modifying `COBB0202`) keeps both the runtime background CRC
+status and offline tooling / CONSULT package checks consistent.
 
 Six 64-byte commit sentinel pages gate boot handoff (`0x0000A364 -> 0x0000A20C`
 for `CBBB`; `0x00010258 -> 0x00010114` for `COBB` and `DAC`):

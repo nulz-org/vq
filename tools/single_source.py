@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import csv
 import io
 import re
@@ -14,11 +15,12 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from kb.repo import KbError
+from romcore import rom_homology
 
 from kb import spec as kb_spec
 from patches import runtime_targets
 from tools import rom_supersessions
-from tools.mapkit import dtc_projection
+from tools.mapkit import dtc_projection, tcm_definitions, tcm_jk04c_types
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -57,6 +59,8 @@ IMAGE_SCRIPTS = (
     "tools/sh_elf_run/run.sh",
     "tools/sh_elf_run/generate-targets.sh",
 )
+TCM_JK04C_FAMILY = "mpc555_jk04c"
+TCM_SERVICES_FILE = "tools/nulz_vq_plugin/protocols_tcm_services.py"
 
 
 class SourceError(Exception):
@@ -390,6 +394,124 @@ def _check_dtc_projections(
     _check_layout_registries(homology_layouts)
 
 
+def _extract_sram_id_pairs(node: ast.expr) -> frozenset[tuple[str, str]]:
+    inner: ast.expr = node
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "frozenset"
+        and len(node.args) == 1
+        and not node.keywords
+    ):
+        inner = node.args[0]
+    try:
+        raw = ast.literal_eval(inner)
+    except (SyntaxError, ValueError) as error:
+        raise SourceError(
+            f"{TCM_SERVICES_FILE}: _VERIFIED_JK04C_SRAM_IDS must be a literal set of pairs"
+        ) from error
+    if not isinstance(raw, (set, frozenset, tuple, list)):
+        raise SourceError(f"{TCM_SERVICES_FILE}: _VERIFIED_JK04C_SRAM_IDS must be a collection")
+    pairs: set[tuple[str, str]] = set()
+    for item in raw:
+        if (
+            not isinstance(item, tuple)
+            or len(item) != 2
+            or not all(isinstance(part, str) and part for part in item)
+        ):
+            raise SourceError(
+                f"{TCM_SERVICES_FILE}: invalid _VERIFIED_JK04C_SRAM_IDS entry {item!r}"
+            )
+        pairs.add((item[0], item[1]))
+    return frozenset(pairs)
+
+
+def _sram_id_assignment_value(stmt: ast.stmt) -> ast.expr | None:
+    if (
+        isinstance(stmt, ast.AnnAssign)
+        and isinstance(stmt.target, ast.Name)
+        and stmt.target.id == "_VERIFIED_JK04C_SRAM_IDS"
+    ):
+        return stmt.value
+    if (
+        isinstance(stmt, ast.Assign)
+        and len(stmt.targets) == 1
+        and isinstance(stmt.targets[0], ast.Name)
+        and stmt.targets[0].id == "_VERIFIED_JK04C_SRAM_IDS"
+    ):
+        return stmt.value
+    return None
+
+
+def _verified_tcm_sram_ids() -> frozenset[tuple[str, str]]:
+    tree = ast.parse(_text(TCM_SERVICES_FILE), filename=TCM_SERVICES_FILE)
+    matches = [
+        value for stmt in tree.body if (value := _sram_id_assignment_value(stmt)) is not None
+    ]
+    if len(matches) != 1:
+        raise SourceError(
+            f"{TCM_SERVICES_FILE} carries {len(matches)} _VERIFIED_JK04C_SRAM_IDS definitions, "
+            "exactly one is required"
+        )
+    return _extract_sram_id_pairs(matches[0])
+
+
+def _check_tcm_writable_ranges(
+    exact_spans: Sequence[tuple[int, int]],
+    cal_spans: Sequence[tuple[int, int]],
+) -> None:
+    for start, end in tcm_jk04c_types.JK04C_WRITABLE_RANGES:
+        for ex_start, ex_end in exact_spans:
+            if start < ex_end and ex_start < end:
+                raise SourceError(
+                    f"JK04C_WRITABLE_RANGES 0x{start:06X}:0x{end:06X} overlaps "
+                    f"[family.{TCM_JK04C_FAMILY}] exact_ranges 0x{ex_start:06X}:0x{ex_end:06X}"
+                )
+        if not any(cal_start <= start and end <= cal_end for cal_start, cal_end in cal_spans):
+            raise SourceError(
+                f"JK04C_WRITABLE_RANGES 0x{start:06X}:0x{end:06X} falls outside "
+                f"[family.{TCM_JK04C_FAMILY}] calibration_region in {HOMOLOGY_REGISTRY}"
+            )
+
+
+def _check_tcm_registries(homology_families: Mapping[str, Any]) -> None:
+    family = homology_families.get(TCM_JK04C_FAMILY)
+    if not isinstance(family, dict):
+        raise SourceError(f"{HOMOLOGY_REGISTRY} is missing [family.{TCM_JK04C_FAMILY}]")
+    context = f"{HOMOLOGY_REGISTRY} [family.{TCM_JK04C_FAMILY}]"
+    members = frozenset(str(member) for member in family.get("members", ()))
+    registered = frozenset(tcm_definitions.TCM_REGISTERED_TARGETS)
+    if registered != members:
+        raise SourceError(
+            f"tools/mapkit/tcm_definitions.py registers {sorted(registered)}, "
+            f"{context} declares members {sorted(members)}"
+        )
+    software_ids = frozenset(str(sw_id) for sw_id in family.get("software_ids", ()))
+    internal_ids = tcm_definitions.registered_target_internal_ids()
+    expected_sram_ids: set[tuple[str, str]] = set()
+    for xmlid, internal_id in sorted(internal_ids.items()):
+        if internal_id not in software_ids:
+            raise SourceError(
+                f"tools/mapkit/tcm_definitions.py internal_id_string {internal_id!r} for "
+                f"{xmlid} is absent from {context} software_ids"
+            )
+        if not internal_id.startswith(xmlid) or len(internal_id) <= len(xmlid):
+            raise SourceError(
+                f"tools/mapkit/tcm_definitions.py internal_id_string {internal_id!r} "
+                f"does not start with xmlid {xmlid!r}"
+            )
+        expected_sram_ids.add((xmlid, internal_id.removeprefix(xmlid)))
+    actual_sram_ids = _verified_tcm_sram_ids()
+    if actual_sram_ids != expected_sram_ids:
+        raise SourceError(
+            f"{TCM_SERVICES_FILE} _VERIFIED_JK04C_SRAM_IDS={sorted(actual_sram_ids)} differs from "
+            f"registered TCM targets {sorted(expected_sram_ids)}"
+        )
+    exact_spans = rom_homology.parse_exact_ranges(family.get("exact_ranges"), context)
+    cal_spans = rom_homology.parse_calibration_ranges(family.get("calibration_region"), context)
+    _check_tcm_writable_ranges(exact_spans, cal_spans)
+
+
 def check_rom_registries() -> int:
     """Hold every ROM label set to the image registry and to its family."""
     labels = frozenset(registered_labels())
@@ -437,6 +559,7 @@ def check_rom_registries() -> int:
         )
     _check_supersessions(labels, identities, layouts, exact_code_roms)
     _check_dtc_projections(labels, canonical_inheritors)
+    _check_tcm_registries(homology_families)
     return len(labels)
 
 
@@ -456,6 +579,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (
         SourceError,
         dtc_projection.DtcProjectionError,
+        rom_homology.HomologyError,
         OSError,
         ValueError,
         KeyError,

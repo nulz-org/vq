@@ -233,3 +233,53 @@ def test_supersession_registry_drift_fails_single_source(monkeypatch, supersede_
     monkeypatch.setattr(single_source, "_text", drifted)
     with pytest.raises(single_source.SourceError, match=pattern):
         single_source.check_rom_registries()
+
+
+def test_tcm_registry_drift_fails_single_source(monkeypatch):
+    # 1. Missing sibling in TCM_REGISTERED_TARGETS fails against [family.mpc555_jk04c].
+    monkeypatch.setattr(single_source.tcm_definitions, "TCM_REGISTERED_TARGETS", ("JK04C",))
+    with pytest.raises(single_source.SourceError, match="declares members"):
+        single_source.check_rom_registries()
+    monkeypatch.undo()
+
+    # 2. Missing internal_id_string in software_ids fails.
+    monkeypatch.setattr(
+        single_source.tcm_definitions,
+        "registered_target_internal_ids",
+        lambda: {"JK04C": "JK04CRX2339", "JK04D": "JK04DRX9999"},
+    )
+    with pytest.raises(single_source.SourceError, match="absent from .* software_ids"):
+        single_source.check_rom_registries()
+    monkeypatch.undo()
+
+    # 3. Drifted _VERIFIED_JK04C_SRAM_IDS in protocols_tcm_services.py fails via AST check.
+    read = single_source._text
+
+    def drifted_services(path):
+        if path == single_source.TCM_SERVICES_FILE:
+            return read(path).replace('("JK04D", "RX2502"),', "")
+        return read(path)
+
+    monkeypatch.setattr(single_source, "_text", drifted_services)
+    with pytest.raises(single_source.SourceError, match="_VERIFIED_JK04C_SRAM_IDS"):
+        single_source.check_rom_registries()
+    monkeypatch.undo()
+
+    # 4. JK04C_WRITABLE_RANGES overlapping exact_ranges fails.
+    monkeypatch.setattr(
+        single_source.tcm_jk04c_types,
+        "JK04C_WRITABLE_RANGES",
+        ((0x04EE98, 0x059380),),
+    )
+    with pytest.raises(single_source.SourceError, match="overlaps .* exact_ranges"):
+        single_source.check_rom_registries()
+    monkeypatch.undo()
+
+    # 5. JK04C_WRITABLE_RANGES extending outside calibration_region fails.
+    monkeypatch.setattr(
+        single_source.tcm_jk04c_types,
+        "JK04C_WRITABLE_RANGES",
+        ((0x060090, 0x070004),),
+    )
+    with pytest.raises(single_source.SourceError, match="falls outside .* calibration_region"):
+        single_source.check_rom_registries()

@@ -1,14 +1,17 @@
-"""Project native ``kb/`` TCM calibrations (``JK04C``) into ``defs/rom-defs/``.
+"""Project native ``kb/`` TCM calibrations (``JK04C`` / ``JK04D``) into ``defs/rom-defs/``.
 
 Reads authoritative ``jk04c`` symbol addresses and geometry through ``kb.api``,
-validates every table/axis/switch extent against ``1JK04C-20261227-stock.bin``,
-enforces ``COBB0202`` vs ``DAC14933`` partition boundaries and KB size parity
-for ``tools/romviz/``, and emits a ``nulz studio`` compatible JSON ROM entry
-bound to ``checksum_module = "bosch-mpc555"``.
+validates every table/axis/switch extent against each registered stock image
+(``1JK04C-20261227-stock.bin``, ``1JK04D-20261229-stock.bin``), enforces
+``COBB0202`` vs ``DAC14933`` partition boundaries and KB size parity for
+``tools/romviz/``, and emits ``nulz studio`` compatible JSON ROM entries bound
+to ``checksum_module = "bosch-mpc555"`` (with exact-code sibling deduplication
+into ``defs/rom-defs/jk04c.romdef.json``).
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from romcore import bosch_gs19_codecs as bosch_codecs
@@ -42,10 +45,38 @@ from tools.mapkit.tcm_jk04c_types import (
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-TCM_REGISTERED_TARGETS: tuple[str, ...] = ("JK04C",)
+
+@dataclass(frozen=True)
+class _TcmTargetSpec:
+    """Identity metadata for one registered ``mpc555_jk04c`` TCM stock target."""
+
+    xmlid: str
+    ecu_id: str
+    internal_id_string: str
+    case_id: str = "1270H00242"
+    make: str = "Nissan"
+    model: str = "Skyline"
+    submodel: str = "250GT FOUR (NV36) 5AT TCM"
+    market: str = "JDM"
+    transmission: str = "5AT"
+
+
+_TCM_TARGET_SPECS: Mapping[str, _TcmTargetSpec] = {
+    "JK04C": _TcmTargetSpec(
+        xmlid="JK04C",
+        ecu_id="31000-JK04C",
+        internal_id_string="JK04CRX2339",
+    ),
+    "JK04D": _TcmTargetSpec(
+        xmlid="JK04D",
+        ecu_id="31000-JK04D",
+        internal_id_string="JK04DRX2502",
+    ),
+}
+
+TCM_REGISTERED_TARGETS: tuple[str, ...] = tuple(_TCM_TARGET_SPECS)
 
 _JK04C_INTERNAL_ID_ADDR = 0x054EC8
-_JK04C_INTERNAL_ID_STR = "JK04CRX2339"
 _JK04C_FILE_SIZE = 0x70000
 _JK04C_CHECKSUM_MODULE = "bosch-mpc555"
 
@@ -366,20 +397,27 @@ def _verify_kb_geometry_parity(
         _verify_axis_kb_parity(spec, table, kb_geometry, kb_by_addr)
 
 
-def build_jk04c_rom_entry() -> dict[str, Any]:
-    """Build and validate the JSON ROM definition entry for ``31000-JK04C`` TCM."""
-    image = romkit.load("JK04C")
-    rom_data = image.data
+def _load_validated_tcm_image(rom_name: str) -> tuple[_TcmTargetSpec, bytes]:
+    target = _TCM_TARGET_SPECS.get(rom_name)
+    if target is None:
+        raise KeyError(f"unsupported TCM target {rom_name!r}")
+    rom_data = romkit.load(target.xmlid).data
     if len(rom_data) != _JK04C_FILE_SIZE:
-        raise ValueError(f"JK04C stock image size {len(rom_data)} != {_JK04C_FILE_SIZE}")
+        raise ValueError(f"{target.xmlid} stock image size {len(rom_data)} != {_JK04C_FILE_SIZE}")
     actual_id = rom_data[
-        _JK04C_INTERNAL_ID_ADDR : _JK04C_INTERNAL_ID_ADDR + len(_JK04C_INTERNAL_ID_STR)
+        _JK04C_INTERNAL_ID_ADDR : _JK04C_INTERNAL_ID_ADDR + len(target.internal_id_string)
     ]
-    if actual_id != _JK04C_INTERNAL_ID_STR.encode("ascii"):
+    if actual_id != target.internal_id_string.encode("ascii"):
         raise ValueError(
-            f"JK04C internal ID mismatch at 0x{_JK04C_INTERNAL_ID_ADDR:06X}: "
-            f"{actual_id!r} != {_JK04C_INTERNAL_ID_STR!r}"
+            f"{target.xmlid} internal ID mismatch at 0x{_JK04C_INTERNAL_ID_ADDR:06X}: "
+            f"{actual_id!r} != {target.internal_id_string!r}"
         )
+    return target, rom_data
+
+
+def build_tcm_rom_entry(rom_name: str) -> dict[str, Any]:
+    """Build and validate the JSON ROM definition entry for a registered ``jk04c`` TCM ROM."""
+    target, rom_data = _load_validated_tcm_image(rom_name)
 
     kb_symbols = kb_api.layout_symbols("jk04c", kinds=("tbl", "axis", "const"))
     by_name: dict[str, Mapping[str, Any]] = {str(sym["name"]): sym for sym in kb_symbols.values()}
@@ -401,7 +439,7 @@ def build_jk04c_rom_entry() -> dict[str, Any]:
     for spec in build_jk04c_table_specs():
         sym = by_name.get(spec.kb_symbol)
         if sym is None:
-            raise KeyError(f"JK04C: missing KB symbol {spec.kb_symbol!r}")
+            raise KeyError(f"{target.xmlid}: missing KB symbol {spec.kb_symbol!r}")
         address = int(sym["address"]) + spec.byte_offset
         if spec.table_type == "Switch":
             byte_len = max(len(bytes.fromhex(st.data_hex)) for st in spec.switch_states)
@@ -412,7 +450,7 @@ def build_jk04c_rom_entry() -> dict[str, Any]:
 
         if spec.table_type == "Switch":
             desc = calibrator_descriptions.switch_description(
-                spec.name, target_rom="JK04C", strict=True
+                spec.name, target_rom=target.xmlid, strict=True
             )
             entry: dict[str, Any] = {
                 "id": _next_id(address, spec.name),
@@ -434,7 +472,7 @@ def build_jk04c_rom_entry() -> dict[str, Any]:
             }
         else:
             if spec.scaling is None:
-                raise ValueError(f"JK04C: table {spec.name!r} missing scaling")
+                raise ValueError(f"{target.xmlid}: table {spec.name!r} missing scaling")
             desc = calibrator_descriptions.table_description(spec.name, strict=True)
             x_axis = _build_axis(
                 spec.x_axis, partition=spec.partition, rom_data=rom_data, by_name=by_name
@@ -465,20 +503,20 @@ def build_jk04c_rom_entry() -> dict[str, Any]:
     _verify_kb_geometry_parity(spec_entries, kb_geometry)
     tables = [entry for _spec, entry in spec_entries]
     all_ids = frozenset(str(entry["id"]) for entry in tables)
-    stock_calibrations.verify_rom_entry_invariants("JK04C", tables, stock_table_ids=all_ids)
+    stock_calibrations.verify_rom_entry_invariants(target.xmlid, tables, stock_table_ids=all_ids)
 
     rom_entry: dict[str, Any] = {
         "rom_id": {
-            "xmlid": "JK04C",
+            "xmlid": target.xmlid,
             "internal_id_address": _JK04C_INTERNAL_ID_ADDR,
-            "internal_id_string": _JK04C_INTERNAL_ID_STR,
-            "ecu_id": "31000-JK04C",
-            "case_id": "1270H00242",
-            "make": "Nissan",
-            "model": "Skyline",
-            "submodel": "250GT FOUR (NV36) 5AT TCM",
-            "market": "JDM",
-            "transmission": "5AT",
+            "internal_id_string": target.internal_id_string,
+            "ecu_id": target.ecu_id,
+            "case_id": target.case_id,
+            "make": target.make,
+            "model": target.model,
+            "submodel": target.submodel,
+            "market": target.market,
+            "transmission": target.transmission,
             "memmodel": "MPC555",
             "endian": "big",
             "file_size": _JK04C_FILE_SIZE,
@@ -487,17 +525,29 @@ def build_jk04c_rom_entry() -> dict[str, Any]:
         "checksum_layout": None,
         "tables": tables,
     }
-    editor_ranges.require_json_coverage("JK04C", rom_entry, JK04C_WRITABLE_RANGES)
+    editor_ranges.require_json_coverage(target.xmlid, rom_entry, JK04C_WRITABLE_RANGES)
     return rom_entry
+
+
+def build_jk04c_rom_entry() -> dict[str, Any]:
+    """Build and validate the JSON ROM definition entry for ``31000-JK04C`` TCM."""
+    return build_tcm_rom_entry("JK04C")
+
+
+def registered_target_internal_ids() -> dict[str, str]:
+    """Return ``{xmlid: internal_id_string}`` for every registered TCM target."""
+    return {name: spec.internal_id_string for name, spec in _TCM_TARGET_SPECS.items()}
 
 
 def build_tcm_rom_entries() -> list[dict[str, Any]]:
     """Return all validated TCM ROM definition entries projected from native ``kb/``."""
-    return [build_jk04c_rom_entry()]
+    return [build_tcm_rom_entry(rom_name) for rom_name in TCM_REGISTERED_TARGETS]
 
 
 __all__ = [
     "TCM_REGISTERED_TARGETS",
     "build_jk04c_rom_entry",
     "build_tcm_rom_entries",
+    "build_tcm_rom_entry",
+    "registered_target_internal_ids",
 ]

@@ -100,9 +100,10 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
   - `data/pack.toml` declares the bundled data-pack metadata (`id`, `name`,
     `rom_defs_name`, `version`) and asset paths alongside the sharded
     `data/rom-defs/` bundle (including flat rectangular `1D`/`2D`/`3D`/`Switch`
-    `31000-JK04C` TCM definitions tagged by `COBB0202` vs `DAC14933` partition;
-    packed Q4/Q16 curves and 4D pointer cubes use `romcore.bosch_gs19_codecs`
-    pending a packed-curve codec extension in `nulz_studio_sdk`).
+    `31000-JK04C`/`31000-JK04D` TCM definitions tagged by `COBB0202` vs
+    `DAC14933` partition; packed Q4/Q16 curves and 4D pointer cubes use
+    `romcore.bosch_gs19_codecs` pending a packed-curve codec extension in
+    `nulz_studio_sdk`).
   - `nulz studio` resolves the sharded ROM definition source via
     `register_rom_definition_source()` and `data/pack.toml` (`rom_defs`);
     plugin identity (`id`, `name`, `version`) comes from `plugin.toml`

@@ -521,6 +521,61 @@ class ParkedAndAnchorHomologyTest(unittest.TestCase):
         )
         self.assertEqual(pairs, expected)
 
+    def test_validate_families_supports_disjoint_multi_span_calibration_region(self):
+        base = bytearray(b"\x00" * 0x1000)
+        sib = bytearray(base)
+        sib[0x0400] = 0xAA
+        sib[0x0C00] = 0xBB
+        images = {
+            "JK04C": rom_homology.Image(
+                label="JK04C",
+                path=Path("JK04C.bin"),
+                registry_path="31000-JK04C/1JK04C-20261227-stock.bin",
+                sha256="0" * 64,
+                data=bytes(base),
+            ),
+            "JK04D": rom_homology.Image(
+                label="JK04D",
+                path=Path("JK04D.bin"),
+                registry_path="31000-JK04D/1JK04D-20261229-stock.bin",
+                sha256="1" * 64,
+                data=bytes(sib),
+            ),
+        }
+        family = {
+            "kind": "exact-code",
+            "module": "tcm",
+            "members": ["JK04C", "JK04D"],
+            "canonical": "JK04C",
+            "mcu": "MPC555",
+            "flash_size": 0x1000,
+            "software_ids": ["JK04CRX2339"],
+            "same_address_inheritance": True,
+            "layouts": {"jk04c": "JK04C"},
+            "exact_ranges": ["0x000000:0x000400", "0x000800:0x000c00"],
+            "calibration_region": ["0x000400:0x000800", "0x000c00:0x001000"],
+            "evidence": "disjoint exact-code and calibration spans",
+        }
+        rom_homology.validate_families(images, {"mpc555_test": family})
+
+        overlapping = {**family, "calibration_region": "0x000400:0x001000"}
+        with self.assertRaises(rom_homology.HomologyError) as raised:
+            rom_homology.validate_families(images, {"mpc555_test": overlapping})
+        self.assertIn("overlaps exact_ranges", str(raised.exception))
+
+        unordered = {
+            **family,
+            "calibration_region": ["0x000c00:0x001000", "0x000400:0x000800"],
+        }
+        with self.assertRaises(rom_homology.HomologyError) as raised:
+            rom_homology.validate_families(images, {"mpc555_test": unordered})
+        self.assertIn("calibration_region spans overlap or are unordered", str(raised.exception))
+
+        out_of_bounds = {**family, "calibration_region": ["0x000400:0x000800", "0x000c00:0x009999"]}
+        with self.assertRaises(rom_homology.HomologyError) as raised:
+            rom_homology.validate_families(images, {"mpc555_test": out_of_bounds})
+        self.assertIn("exceeds image length", str(raised.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

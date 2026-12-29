@@ -565,7 +565,7 @@ def _add_family_command(
             command.add_argument("--module", choices=("ecm", "tcm"), default="ecm")
             command.add_argument("--flash-size", required=True, type=lambda text: int(text, 0))
             command.add_argument("--software-id", action="append", required=True)
-            command.add_argument("--calibration-region")
+            command.add_argument("--calibration-region", action="append")
             command.add_argument("--exact-range", action="append")
         else:
             command.add_argument(

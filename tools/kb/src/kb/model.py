@@ -57,8 +57,20 @@ from kb._model_types import (  # noqa: F401
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Mapping
+    from collections.abc import Callable, Iterable, Mapping, Sequence
     from pathlib import Path
+
+
+def _normalize_calibration(
+    calibration: Mapping[str, tuple[int, int] | Sequence[tuple[int, int]]],
+) -> dict[str, tuple[tuple[int, int], ...]]:
+    normalized: dict[str, tuple[tuple[int, int], ...]] = {}
+    for layout, value in calibration.items():
+        if isinstance(value, tuple) and len(value) == 2 and isinstance(value[0], int):
+            normalized[layout] = (value,)
+        else:
+            normalized[layout] = tuple((int(start), int(end)) for start, end in value)
+    return normalized
 
 
 class Builder:
@@ -67,13 +79,13 @@ class Builder:
         layouts: dict[str, repo.Layout],
         spaces: dict[str, dict[str, tuple[int, int]]],
         functions: dict[str, frozenset[int]],
-        calibration: dict[str, tuple[int, int]],
+        calibration: Mapping[str, tuple[int, int] | Sequence[tuple[int, int]]],
         config: dict[str, Any] | None = None,
     ) -> None:
         self.layouts = layouts
         self.spaces = spaces
         self.functions = functions
-        self.calibration = calibration
+        self.calibration = _normalize_calibration(calibration)
         self.config: dict[str, Any] = config or {}
         self.stash: dict[str, Any] = {}
         self.symbols: dict[SymbolKey, Symbol] = {}
@@ -130,10 +142,10 @@ class Builder:
         return address in self.functions.get(layout, ())
 
     def rom_data_kind(self, layout: str, address: int) -> str:
-        """tbl for an unregistered ROM datum inside the calibration region of the
+        """tbl for an unregistered ROM datum inside any calibration span of the
         layout's family, const outside it."""
-        start, end = self.calibration.get(layout, (0, 0))
-        return "tbl" if start <= address < end else "const"
+        spans = self.calibration.get(layout, ())
+        return "tbl" if any(start <= address < end for start, end in spans) else "const"
 
     # Facts -----------------------------------------------------------------
 

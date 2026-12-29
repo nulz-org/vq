@@ -13,6 +13,8 @@ from functools import _CacheInfo, lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
+from romcore import rom_homology
+
 from kb import _graph_external, adapters, names, publication, repo
 from kb.allocation import allocation_phase
 from kb.model import Builder, Model, SymbolKey
@@ -137,18 +139,22 @@ def calibration(
     layouts: Mapping[str, Layout],
     root: Path = repo.ROOT,
     overlay: Mapping[Path, str | None] | None = None,
-) -> dict[str, tuple[int, int]]:
-    """{layout: (start, end)} of the calibration region its family declares."""
+) -> dict[str, tuple[tuple[int, int], ...]]:
+    """{layout: ((start, end), ...)} of the calibration spans its family declares."""
     text = (overlay or {}).get(repo.HOMOLOGY)
     if text is None:
         text = (root / repo.HOMOLOGY).read_text(encoding="utf-8")
     document = tomllib.loads(text)
-    found: dict[str, tuple[int, int]] = {}
+    found: dict[str, tuple[tuple[int, int], ...]] = {}
     for layout in layouts.values():
         region = document["family"][layout.family].get("calibration_region")
-        if region:
-            start, end = (int(part, 16) for part in region.split(":"))
-            found[layout.id] = (start, end)
+        if region is None or region == "":
+            continue
+        found[layout.id] = tuple(
+            rom_homology.parse_calibration_ranges(
+                region, f"{repo.HOMOLOGY} [family.{layout.family}]"
+            )
+        )
     return found
 
 

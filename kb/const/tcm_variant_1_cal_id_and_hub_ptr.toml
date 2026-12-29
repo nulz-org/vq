@@ -1,10 +1,11 @@
 summary = """
 Active Variant 1 V1+0x4B..V1+0x5B: leading flag 0x00, 11-byte ASCII \
-calibration ID 'JK04CRX2339' (V1+0x4C..0x56), and Master Hub base pointer \
-0x00054F34."""
+calibration ID (V1+0x4C..0x56; 'JK04CRX2339' on JK04C, 'JK04DRX2502' on \
+JK04D), NUL pad, and Master Hub base pointer 0x00054F34."""
 note = """
 Region COBB0202, dtype struct_array, size 17 B. Stock: sep=0x00, \
-cal='JK04CRX2339', hub_ptr=0x00054F34."""
+cal='JK04CRX2339' (JK04C) / 'JK04DRX2502' (JK04D), nul=0x00, \
+hub_ptr=0x00054F34."""
 level = "code"
 home = "jk04c"
 block = "tcm_kwp_diagnostics/block"
@@ -19,4 +20,9 @@ address = "00054ec7"
 [[symbol.evidence]]
 kind = "rom-bytes"
 at = "jk04c:00054ec7"
-value = "004a4b3034435258323333390000054f"
+value = "00"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk04c:00054ed3"
+value = "0000054f34"
