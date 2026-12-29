@@ -127,6 +127,59 @@ def test_q4_u16_and_u8x_u16y_curves_roundtrip_and_units(jk04c_stock: bytes) -> N
     assert extrap_u8x.evaluate(20, descending=True) == 480
 
 
+def test_jk04d_profile8_garage_shift_curve_delta_and_dac_parity(jk04c_stock: bytes) -> None:
+    jk04d_stock = romkit.load("JK04D").data
+    # DAC14933 partition (all 64 KiB, 1,395 shift/TCC curves, 5 4D cubes) is byte-identical.
+    assert jk04d_stock[0x060000:0x070000] == jk04c_stock[0x060000:0x070000]
+
+    # Sole functional calibration delta in 31000-JK04D: Profile #8 cold fast-idle P/N->R curve.
+    c_curve, c_end = bc.decode_q4_u16_curve(jk04c_stock, 0x058B54)
+    d_curve, d_end = bc.decode_q4_u16_curve(jk04d_stock, 0x058B54)
+    assert c_end == d_end == 0x058B92
+    assert c_curve.encode() == jk04c_stock[0x058B54:c_end]
+    assert d_curve.encode() == jk04d_stock[0x058B54:d_end]
+    assert len(c_curve.points) == len(d_curve.points) == 10
+
+    # 0..1000 RPM unchanged (716.0 kPa); 1200..2400 RPM raised by +24..+110 kPa at knots,
+    # with 0x0004DD00 left-segment endpoint rounding (739.7 kPa at 1200, 809.5 kPa at 1600,
+    # +102.4 kPa at 2324).
+    assert [p.y for p in c_curve.points] == [
+        7160,
+        7160,
+        7160,
+        7160,
+        7300,
+        7500,
+        7700,
+        7900,
+        8200,
+        8300,
+    ]
+    assert [p.y for p in d_curve.points] == [
+        7160,
+        7160,
+        7160,
+        7400,
+        7720,
+        8100,
+        8500,
+        8800,
+        9100,
+        9400,
+    ]
+    assert d_curve.evaluate(1000) == c_curve.evaluate(1000) == 7160
+    assert c_curve.evaluate(1200) == 7160
+    assert d_curve.evaluate(1200) == 7397
+    assert c_curve.evaluate(1600) == 7500
+    assert d_curve.evaluate(1600) == 8095
+    assert c_curve.evaluate(2000) == 7900
+    assert d_curve.evaluate(2000) == 8800
+    assert c_curve.evaluate(2324) == 8262
+    assert d_curve.evaluate(2324) == 9286
+    assert c_curve.evaluate(2400) == 8300
+    assert d_curve.evaluate(2400) == 9400
+
+
 def test_q16_u16_solenoid_pi_bank_and_kl_u16_curves(jk04c_stock: bytes) -> None:
     bank = bc.decode_solenoid_pi_bank(jk04c_stock)
     assert len(bank) == bc.SOLENOID_PI_CURVE_COUNT

@@ -256,16 +256,18 @@ that a patch adds, removes, or replaces run in the GNU SH-2E gate of
 The complete source, schema, confidence, and ingest model is defined in
 `../map-analysis-pipeline.md`.
 
-## Bosch GS19 MPC555 TCM (`31000-JK04C`) definitions and packed-curve boundary
+## Bosch GS19 MPC555 TCM (`31000-JK04C` / `31000-JK04D`) definitions and packed-curve boundary
 
 `tcm_definitions.py` projects flat, byte-rectangular `1D`, `2D`, `3D`, and
-`Switch` calibration entries for `31000-JK04C` (`JK04CRX2339`, `448 KiB`,
-`checksum_module = "bosch-mpc555"`) from native `kb/` symbols (`layout =
-"jk04c"`) into `defs/rom-defs/jk04c.romdef.json`. Every emitted entry tags its
-CRC-16 partition explicitly (`TCM [COBB0202] / ...` vs `TCM [DAC14933] / ...`),
-enforces non-overlapping calibration bounds outside the protected bootloader
-(`BB020209`) and executable code regions, and verifies KB size parity for
-`tools/romviz/`.
+`Switch` calibration entries for `31000-JK04C` (`JK04CRX2339`) and its
+exact-code sibling `31000-JK04D` (`JK04DRX2502`, inheriting tables from
+`JK04C`, both `448 KiB` with `checksum_module = "bosch-mpc555"`) from native
+`kb/` symbols (`layout = "jk04c"`) into `defs/rom-defs/jk04c.romdef.json`.
+Every emitted entry tags its CRC-16 partition explicitly
+(`TCM [COBB0202] / ...` vs `TCM [DAC14933] / ...`), enforces non-overlapping
+calibration bounds outside the protected bootloader (`BB020209`) and executable
+code regions (`0x000000..0x04EE9B`, `0x059380..0x05EC3F`), and verifies KB size
+parity for `tools/romviz/`.
 
 Bosch GS19 also stores variable-length piecewise-linear slope-encoded curves
 (`q4_u8_curve`, `q4_u16_curve`, `q4_u8x_u16y_curve`, `q16_u16_curve`),

@@ -174,6 +174,7 @@ def test_tracked_compact_json_inheritance():
         "JK00A": "JK08A",
         "JK03A": "JK08A",
         "JK03B": "JK08A",
+        "JK04D": "JK04C",
     }
 
     for sib, base in expected_inherited.items():

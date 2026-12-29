@@ -66,6 +66,12 @@ _FALLBACK_NRCS: tuple[int, ...] = (0x11, 0x12, 0x13, 0x31, 0x7E, 0x7F)
 _FAST_FALLBACK_NRCS: tuple[int, ...] = (*_FALLBACK_NRCS, 0x22, 0x33)
 _SID14_LEVEL_DIDS: tuple[int, int, int] = (0x130A, 0x1306, 0x1304)
 _SID23_MAX_CHUNK = 62
+_VERIFIED_JK04C_SRAM_IDS: frozenset[tuple[str, str]] = frozenset(
+    {
+        ("JK04C", "RX2339"),
+        ("JK04D", "RX2502"),
+    }
+)
 
 
 class _NissanTcmServicesMixin:
@@ -645,7 +651,7 @@ class _NissanTcmServicesMixin:
 
             hw_id = ascii_by_sub.get(0x81, "")
             cal_id = ascii_by_sub.get(0x84, "")
-            self._jk04c_sram_verified = hw_id == "JK04C" and cal_id == "RX2339"
+            self._jk04c_sram_verified = (hw_id, cal_id) in _VERIFIED_JK04C_SRAM_IDS
             part_number = hw_id or ascii_by_sub.get(0x80, "") or extra.get("bosch_hw_mfg_id", "")
             cal_id = cal_id or extra.get("bosch_cal_id", "")
             return EcuInfo(

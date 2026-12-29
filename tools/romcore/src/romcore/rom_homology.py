@@ -444,6 +444,60 @@ def _validate_family_metadata(
     return member_names
 
 
+def parse_calibration_ranges(
+    calibration_region: object,
+    context: str,
+) -> list[tuple[int, int]]:
+    if isinstance(calibration_region, str):
+        raw_ranges = [calibration_region] if calibration_region else []
+    elif isinstance(calibration_region, list) and all(
+        isinstance(item, str) and item for item in calibration_region
+    ):
+        raw_ranges = list(calibration_region)
+    else:
+        raw_ranges = []
+    if not raw_ranges:
+        raise HomologyError(
+            f"{context}: exact-code families require exact_ranges and calibration_region"
+        )
+    parsed = [_parse_range(value, f"{context}.calibration_region") for value in raw_ranges]
+    if parsed != sorted(parsed) or any(
+        left[1] > right[0] for left, right in itertools.pairwise(parsed)
+    ):
+        raise HomologyError(f"{context}: calibration_region spans overlap or are unordered")
+    return parsed
+
+
+def parse_exact_ranges(
+    exact_ranges: object,
+    context: str,
+) -> list[tuple[int, int]]:
+    if not isinstance(exact_ranges, list) or not exact_ranges:
+        raise HomologyError(
+            f"{context}: exact-code families require exact_ranges and calibration_region"
+        )
+    parsed = [_parse_range(str(value), f"{context}.exact_ranges") for value in exact_ranges]
+    if parsed != sorted(parsed) or any(
+        left[1] > right[0] for left, right in itertools.pairwise(parsed)
+    ):
+        raise HomologyError(f"{context}: exact_ranges overlap or are unordered")
+    return parsed
+
+
+def _check_disjoint_ranges(
+    cal_parsed: Sequence[tuple[int, int]],
+    exact_parsed: Sequence[tuple[int, int]],
+    context: str,
+) -> None:
+    for cal_start, cal_end in cal_parsed:
+        for exact_start, exact_end in exact_parsed:
+            if cal_start < exact_end and exact_start < cal_end:
+                raise HomologyError(
+                    f"{context}: calibration_region 0x{cal_start:06x}:0x{cal_end:06x} "
+                    f"overlaps exact_ranges 0x{exact_start:06x}:0x{exact_end:06x}"
+                )
+
+
 def _validate_family_ranges(
     row: Mapping[str, object],
     context: str,
@@ -456,23 +510,17 @@ def _validate_family_ranges(
         if exact_ranges or calibration_region:
             raise HomologyError(f"{context}: only exact-code families may declare exact ranges")
         return
-    if (
-        not isinstance(exact_ranges, list)
-        or not exact_ranges
-        or not isinstance(calibration_region, str)
-        or not calibration_region
-    ):
-        raise HomologyError(
-            f"{context}: exact-code families require exact_ranges and calibration_region"
-        )
+    parsed = parse_exact_ranges(exact_ranges, context)
+    cal_parsed = parse_calibration_ranges(calibration_region, context)
     canonical_label = str(row["canonical"])
     canonical = active_images[canonical_label].data
-    parsed = [_parse_range(str(value), f"{context}.exact_ranges") for value in exact_ranges]
-    if parsed != sorted(parsed) or any(
-        left[1] > right[0] for left, right in itertools.pairwise(parsed)
-    ):
-        raise HomologyError(f"{context}: exact_ranges overlap or are unordered")
-    _parse_range(calibration_region, f"{context}.calibration_region")
+    for cal_start, cal_end in cal_parsed:
+        if cal_end > len(canonical):
+            raise HomologyError(
+                f"{context}: calibration_region 0x{cal_start:06x}:0x{cal_end:06x} "
+                f"exceeds image length 0x{len(canonical):x}"
+            )
+    _check_disjoint_ranges(cal_parsed, parsed, context)
     for member in members:
         target = active_images[member].data
         for start, end in parsed:

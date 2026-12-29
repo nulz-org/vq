@@ -669,6 +669,39 @@ def test_tcm_live_polling_0x2c_0xac_individual_auto_fallback_and_lids() -> None:
         assert b"\x22\x11\x01\x04\x01" in conn3.sent_payloads
         assert b"\x22\x11\x07\x04\x01" in conn3.sent_payloads
 
+    # Exact-code sibling JK04D/RX2502 shares identical SRAM layout and unlocks 0x2C fallback.
+    tcm4, conn4, sess4 = _make_session(fast_poll_mode="auto")
+    tcm4.hw_id = b"\x00JK04D"
+    tcm4.cal_id = b"RX2502"
+    tcm4.allow_0xac = False
+    tcm4.set_did_bytes(0x1101, bytes((75,)))
+    tcm4.set_did_bytes(0x1107, bytes((40,)))
+    with sess4:
+        info4 = sess4.read_ecu_info()
+        assert info4.part_number == "JK04D"
+        assert info4.cal_id == "RX2502"
+        conn4.sent_payloads.clear()
+        sess4.select_parameters(("tcm:vss_at", "tcm:engine_speed"))
+        sd4 = sess4.poll_once()
+        assert sd4.values == {"tcm:vss_at": 75.0, "tcm:engine_speed": 1280.0}
+        assert any(p[0] == 0x2C for p in conn4.sent_payloads)
+        assert b"\x21\xf0" in conn4.sent_payloads
+
+    # Cross-paired IDs (JK04D/RX2339) fail closed and never unlock hardcoded 0x2C SRAM reads.
+    tcm5, conn5, sess5 = _make_session(fast_poll_mode="auto")
+    tcm5.hw_id = b"\x00JK04D"
+    tcm5.cal_id = b"RX2339"
+    tcm5.allow_0xac = False
+    tcm5.set_did_bytes(0x1101, bytes((75,)))
+    with sess5:
+        sess5.read_ecu_info()
+        conn5.sent_payloads.clear()
+        sess5.select_parameters(("tcm:vss_at",))
+        sd5 = sess5.poll_once()
+        assert sd5.values == {"tcm:vss_at": 75.0}
+        assert not any(p[0] == 0x2C for p in conn5.sent_payloads)
+        assert b"\x22\x11\x01\x04\x01" in conn5.sent_payloads
+
     # Custom options["dids"] override SRAM address and scaling while keeping global
     # fallback for preflight/freeze-frame DIDs.
     custom_did = dids_mod.TcmDidSpec(

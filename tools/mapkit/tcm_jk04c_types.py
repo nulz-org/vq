@@ -1,4 +1,4 @@
-"""Shared schema types, scaling presets, and writable bounds for 31000-JK04C TCM."""
+"""Shared schema types, scaling presets, and writable bounds for the JK04C TCM family."""
 
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ from dataclasses import dataclass
 from romcore.bosch_gs19_maps import CLUTCH_NAMES, SHIFT_PATTERN_NAMES
 
 JK04C_COBB_CAL_RANGES: tuple[tuple[int, int], ...] = (
-    (0x04EE98, 0x059380),
-    (0x05EC40, 0x05FF6C),
+    (0x04EE9C, 0x059380),
+    (0x05EC40, 0x05F364),
 )
 JK04C_DAC_CAL_RANGES: tuple[tuple[int, int], ...] = ((0x060090, 0x06FFEC),)
 JK04C_WRITABLE_RANGES: tuple[tuple[int, int], ...] = (

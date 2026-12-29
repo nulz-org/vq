@@ -186,3 +186,53 @@ def test_bosch_mpc555_provider_verifies_recalculates_and_guards_jk04c() -> None:
     assert provider.verify(bad_boot, defn).valid is False
     with pytest.raises(ChecksumError, match="protected bootloader domain bb_block_crc"):
         provider.recalculate(bad_boot, defn)
+
+
+def test_bosch_mpc555_provider_verifies_jk04d_and_reproduces_factory_update_crc() -> None:
+    provider = BoschMpc555ChecksumProvider()
+    jk04c = romkit.load("JK04C").data
+    jk04d = romkit.load("JK04D").data
+    defn = types.SimpleNamespace(
+        rom_id=types.SimpleNamespace(
+            xmlid="JK04D",
+            checksum_module="bosch-mpc555",
+            memmodel="MPC555",
+            file_size=0x70000,
+        ),
+        checksum_layout=None,
+    )
+
+    assert provider.can_handle(defn) is True
+    report = provider.verify(jk04d, defn)
+    assert report.valid is True, report.mismatches
+    assert len(report.domains) == 22
+
+    flasher_report = NissanTcmFlashProvider().verify_image_checksums(jk04d)
+    assert flasher_report.valid is True
+    assert len(flasher_report.domains) == 22
+
+    # KWP2000 SID 0x31 0x01 sum16 spans match 3102062368.dat expected_sum16 = 0x1047.
+    assert bosch_mpc555_region_sums(jk04d) == {
+        "bb_body": 0x51CE,
+        "cbbb_body": 0x6F71,
+        "cbbb_with_tail": 0x7236,
+        "cobb_body": 0x611E,
+        "cobb_with_tail": 0x6458,
+        "dac_crc_range": 0x776F,
+        "dac_payload": 0x7A79,
+        "dac_full_64k": 0xBA39,
+        "non_bootloader": 0x1047,
+    }
+
+    # Applying the 34 non-CRC delta bytes from JK04D onto JK04C and recalculating reproduces
+    # the entire 448 KiB JK04D image byte-for-byte (including COBB CRC-16 0xF646 at 0x05FF7C).
+    diffs = [i for i in range(len(jk04c)) if jk04c[i] != jk04d[i]]
+    assert len(diffs) == 36
+    patched = bytearray(jk04c)
+    for i in diffs:
+        if i not in (0x05FF7C, 0x05FF7D):
+            patched[i] = jk04d[i]
+    pre_report = provider.verify(patched, defn)
+    assert pre_report.valid is False
+    assert {d.key for d in pre_report.mismatches} == {"cobb_block_crc"}
+    assert provider.recalculate(patched, defn) == jk04d

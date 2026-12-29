@@ -185,3 +185,101 @@ def test_family_parser_has_explicit_stock_identity_and_dry_run():
         ]
     )
     assert args.dry_run and args.flash_size == 0x180000
+
+
+def test_family_new_exact_code_normalizes_single_and_multi_calibration_region(tmp_path, capsys):
+    import hashlib
+
+    rom_dir = tmp_path / "rom-images"
+    rom_dir.mkdir(parents=True)
+    header = "label,path,sha256,stage\n"
+
+    def write_catalog(entries: tuple[tuple[str, bytes], ...]) -> None:
+        rows = [header]
+        for label, sw_id in entries:
+            blob = sw_id + b"\x00" * (0x1000 - len(sw_id))
+            name = f"1{label}-20260101-stock.bin"
+            (rom_dir / name).write_bytes(blob)
+            rows.append(f"{label},{name},{hashlib.sha256(blob).hexdigest()},active\n")
+        (tmp_path / repo.CATALOG).write_text("".join(rows), encoding="utf-8")
+
+    (tmp_path / repo.HOMOLOGY).write_text(
+        SOURCE.replace('mcu = "SH7058"', 'mcu = "MPC555"')
+        .replace("flash_size = 0x100000", "flash_size = 0x1000")
+        .replace(
+            '[[relationship]]\nleft_family = "existing"\nright_family = "other"\n'
+            'evidence = "Retained relation."\n',
+            "",
+        ),
+        encoding="utf-8",
+    )
+
+    # Single --calibration-region normalizes to a TOML string (single-span compatibility).
+    write_catalog((("OLD", b"OLDID"), ("S1", b"S1ID")))
+    parser = cli.build_parser()
+    single_args = parser.parse_args(
+        [
+            "family",
+            "new",
+            "single_cal",
+            "--image",
+            "S1",
+            "--layout",
+            "s1",
+            "--draft",
+            "--kind",
+            "exact-code",
+            "--mcu",
+            "MPC555",
+            "--flash-size",
+            "0x1000",
+            "--software-id",
+            "S1ID",
+            "--calibration-region",
+            "0x000200:0x000400",
+            "--exact-range",
+            "0x000400:0x001000",
+        ]
+    )
+    assert single_args.handler(single_args, root=tmp_path) == 0
+    single_doc = tomllib.loads(capsys.readouterr().out)
+    assert single_doc["family"]["single_cal"]["calibration_region"] == "0x000200:0x000400"
+
+    # Repeated --calibration-region flags emit a multi-span list[str] (MPC555 TCM layout).
+    write_catalog((("OLD", b"OLDID"), ("M1", b"M1ID")))
+    multi_args = parser.parse_args(
+        [
+            "family",
+            "new",
+            "multi_cal",
+            "--image",
+            "M1",
+            "--layout",
+            "m1",
+            "--draft",
+            "--kind",
+            "exact-code",
+            "--mcu",
+            "MPC555",
+            "--module",
+            "tcm",
+            "--flash-size",
+            "0x1000",
+            "--software-id",
+            "M1ID",
+            "--calibration-region",
+            "0x000400:0x000800",
+            "--calibration-region",
+            "0x000c00:0x001000",
+            "--exact-range",
+            "0x000000:0x000400",
+            "--exact-range",
+            "0x000800:0x000c00",
+        ]
+    )
+    assert multi_args.handler(multi_args, root=tmp_path) == 0
+    multi_doc = tomllib.loads(capsys.readouterr().out)
+    assert multi_doc["family"]["multi_cal"]["calibration_region"] == [
+        "0x000400:0x000800",
+        "0x000c00:0x001000",
+    ]
