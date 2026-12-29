@@ -674,7 +674,7 @@ class VqLiveTuningProvider:
         """Create a lockstep ``VqLiveTuningTransport`` bound to ``controller``."""
         eff_base = base_can_id
         if eff_base is None and self._default_base_can_id_getter is not None:
-            eff_base = int(self._default_base_can_id_getter())
+            eff_base = self._default_base_can_id_getter()
         return VqLiveTuningTransport(
             controller,
             base_can_id=eff_base,

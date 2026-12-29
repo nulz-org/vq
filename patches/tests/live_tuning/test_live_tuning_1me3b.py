@@ -188,6 +188,7 @@ def test_1me3b_hooks_match_mscf_base_and_layout_fails_closed(
     bad_cases = (
         replace(layout_1me3b, standalone_can=False),
         replace(layout_1me3b, can=None),
+        replace(layout_1me3b, can=replace(layout_1me3b.can, base_can_id=0x000)),
         replace(layout_1me3b, can=replace(layout_1me3b.can, base_can_id=0x6F1)),
         replace(layout_1me3b, can=replace(layout_1me3b.can, rx_mailbox_index=26)),
         replace(
@@ -573,6 +574,15 @@ def test_1me3b_compose_apply_can_collision_and_mailbox_guards(
             can=replace(layout_1me3b.can, base_can_id=bad_base),
         )
         with pytest.raises(ValueError, match="conflicts with stock HCAN1 mailbox"):
+            live_tuning_compose.compose(base=composed_base_1me3b, layout=bad_layout)
+
+    # Reject base_can_id whose response or control ID hits a non-ECM stock bus ID (0x6C2 / 0x60D).
+    for bad_base in (0x6C2 - 0x0E, 0x60D - 0x0F):
+        bad_layout = replace(
+            layout_1me3b,
+            can=replace(layout_1me3b.can, base_can_id=bad_base),
+        )
+        with pytest.raises(ValueError, match="known stock vehicle CAN bus ID"):
             live_tuning_compose.compose(base=composed_base_1me3b, layout=bad_layout)
 
     # Non-colliding base_can_id mismatch with wrappers CTRL0 literals must fail closed.

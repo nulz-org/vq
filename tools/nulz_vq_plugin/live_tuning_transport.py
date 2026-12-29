@@ -19,7 +19,7 @@ from .live_tuning_types import (
     _import_live_tuning_protocol,
     default_session_key_for_fingerprint,
 )
-from .protocols import VQ_DEFAULT_CAN_ID
+from .stream_state import VQ_DEFAULT_CAN_ID, validate_base_can_id
 
 if TYPE_CHECKING:
     from types import TracebackType
@@ -49,16 +49,14 @@ class VqLiveTuningTransport:
         self._ltp = ltp
 
         if base_can_id is not None:
-            if isinstance(base_can_id, bool):
-                raise ValueError(f"base_can_id must be int, got {base_can_id!r}")
-            eff_base = int(base_can_id)
+            eff_base = validate_base_can_id(base_can_id, label="base_can_id")
         else:
             model = getattr(controller, "model", None)
             model_can_id = getattr(model, "can_id", None)
             eff_base = (
-                int(model_can_id)
-                if isinstance(model_can_id, int) and not isinstance(model_can_id, bool)
-                else VQ_DEFAULT_CAN_ID
+                VQ_DEFAULT_CAN_ID
+                if model_can_id is None
+                else validate_base_can_id(model_can_id, label="controller.model.can_id")
             )
 
         self._base_can_id: int = eff_base

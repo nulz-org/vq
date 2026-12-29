@@ -19,7 +19,8 @@ PROTOCOL_VERSION = 1
 
 LIVE_TUNING_RESPONSE_OFFSET = 0x0E
 LIVE_TUNING_CONTROL_OFFSET = 0x0F
-MAX_BASE_CAN_ID = 0x7F0
+MIN_BASE_CAN_ID = 0x001
+MAX_BASE_CAN_ID = 0x6F0
 
 OPCODE_MIN = 0x20
 OPCODE_MAX = 0x2F
@@ -94,14 +95,14 @@ class Status(IntEnum):
 
 def response_can_id(base_can_id: int) -> int:
     """Return the Live Tuning response CAN ID (``base_can_id + 0x0E``)."""
-    if type(base_can_id) is not int or not (0 <= base_can_id <= MAX_BASE_CAN_ID):
+    if type(base_can_id) is not int or not (MIN_BASE_CAN_ID <= base_can_id <= MAX_BASE_CAN_ID):
         raise ValueError(f"base CAN ID out of range: {base_can_id!r}")
     return base_can_id + LIVE_TUNING_RESPONSE_OFFSET
 
 
 def control_can_id(base_can_id: int) -> int:
     """Return the Live Tuning control CAN ID (``base_can_id + 0x0F``)."""
-    if type(base_can_id) is not int or not (0 <= base_can_id <= MAX_BASE_CAN_ID):
+    if type(base_can_id) is not int or not (MIN_BASE_CAN_ID <= base_can_id <= MAX_BASE_CAN_ID):
         raise ValueError(f"base CAN ID out of range: {base_can_id!r}")
     return base_can_id + LIVE_TUNING_CONTROL_OFFSET
 

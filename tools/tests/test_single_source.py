@@ -103,9 +103,21 @@ def test_benchmark_needs_name_known_capabilities_in_the_source_gate(monkeypatch,
         ),
         (
             single_source.check_shared_constants,
-            "tools/nulz_vq_plugin/protocols.py",
+            "tools/protocols/live_tuning_protocol.py",
+            "MAX_BASE_CAN_ID = 0x6F0",
+            "MAX_BASE_CAN_ID = 0x7F0",
+        ),
+        (
+            single_source.check_shared_constants,
+            "tools/nulz_vq_plugin/stream_state.py",
             "VQ_DEFAULT_CAN_ID = 0x6F0",
-            "VQ_DEFAULT_CAN_ID = 0x6F2",
+            "VQ_DEFAULT_CAN_ID = 0x6E0",
+        ),
+        (
+            single_source.check_stock_can_bus,
+            "defs/telemetry/nissan-stock-can.toml",
+            "  0x60D,\n",
+            "  0x60D,\n  0x60D,\n",
         ),
         (
             single_source.check_rom_registries,
@@ -120,6 +132,31 @@ def test_a_copy_that_leaves_its_owner_fails(monkeypatch, check, path, old, new):
     with pytest.raises(single_source.SourceError) as error:
         check()
     assert path in str(error.value) or "unregistered" in str(error.value)
+
+
+def test_default_telemetry_can_id_is_decoupled_from_protocol_max_ceiling(monkeypatch):
+    read = single_source._text
+
+    def lower_default(path):
+        text = read(path)
+        if path == single_source.TELEMETRY_PROFILE:
+            return text.replace("candidate_can_id = 0x6F0", "candidate_can_id = 0x6E0", 1)
+        if path == "tools/nulz_vq_plugin/stream_state.py":
+            return text.replace("VQ_DEFAULT_CAN_ID = 0x6F0", "VQ_DEFAULT_CAN_ID = 0x6E0", 1)
+        return text
+
+    monkeypatch.setattr(single_source, "_text", lower_default)
+    single_source.check_shared_constants()
+
+    def invalid_default(path):
+        text = read(path)
+        if path == single_source.TELEMETRY_PROFILE:
+            return text.replace("candidate_can_id = 0x6F0", "candidate_can_id = 0x6F1", 1)
+        return text
+
+    monkeypatch.setattr(single_source, "_text", invalid_default)
+    with pytest.raises(single_source.SourceError, match="outside 0x001..0x6F0"):
+        single_source.check_shared_constants()
 
 
 def test_machine_checks_do_not_read_markdown(monkeypatch):

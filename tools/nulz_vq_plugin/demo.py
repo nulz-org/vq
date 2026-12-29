@@ -16,6 +16,7 @@ from nulz_telemetry import load_telemetry_def
 from .data_pack import VqDataPack, discover_default_data_pack
 from .demo_model import VQ_DEMO_CYCLE_SECONDS, DriveState, build_drive_state, clamp_int
 from .protocols import VQ_DEFAULT_CAN_ID
+from .stream_state import validate_base_can_id
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -420,7 +421,7 @@ class VqDemoSourceProvider:
 
     def _base_can_id(self) -> int:
         if self._base_can_id_getter is not None:
-            return int(self._base_can_id_getter()) & 0x7FF
+            return validate_base_can_id(self._base_can_id_getter())
         return VQ_DEFAULT_CAN_ID
 
     def step(self, elapsed_s: float, dt_s: float) -> tuple[FrameRecord, ...]:

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import importlib
 import struct
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -14,6 +13,8 @@ from nulz_studio_sdk import (
     LiveTuningRomMeta,
     LiveTuningTableMeta,
 )
+
+from .stream_state import _import_live_tuning_protocol as _load_live_tuning_protocol
 
 if TYPE_CHECKING:
     from tools.protocols.live_tuning_protocol import (
@@ -468,22 +469,7 @@ _FALLBACK_SCALAR_SPECS_BY_ROM: dict[str, dict[int, VqDirectScalarMeta]] = {
 
 def _import_live_tuning_protocol() -> _LtpModule:
     """Resolve the bundled ``live_tuning_protocol`` module in zip, dir, or repo mode."""
-    pkg = __package__ if (__package__ is not None and __package__) else ""
-    candidates = (
-        *((f"{pkg}.vq_protocols.live_tuning_protocol",) if pkg else ()),
-        "vq_protocols.live_tuning_protocol",
-        "tools.protocols.live_tuning_protocol",
-    )
-    for mod_name in candidates:
-        try:
-            mod = importlib.import_module(mod_name)
-        except ImportError:
-            continue
-        return cast("_LtpModule", mod)
-    raise RuntimeError(
-        "live_tuning_protocol module is not bundled or installed; "
-        "rebuild the nulz.vq plugin archive"
-    )
+    return cast("_LtpModule", _load_live_tuning_protocol())
 
 
 class LiveTuningTransportError(RuntimeError):

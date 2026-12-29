@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import struct
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 from nulz_telemetry import compute_wire_crc16, load_telemetry_def
@@ -15,8 +16,10 @@ from tools.nulz_vq_plugin import (
     data_pack,
     demo,
     events,
+    live_tuning_transport,
     presets,
     protocols,
+    stream_state,
     watch,
 )
 
@@ -665,10 +668,69 @@ def test_watch_spacing_clear_validation_presets_ecu_matching_and_ram_bounds() ->
     assert dec2.decode_frame(0x6F0, struct.pack(">HHHH", 1000, 1000, 500, 64)) is None
     assert dec2.decode_frame(0x180, struct.pack(">H", 8000) + bytes(6)) is not None
 
-    # 10. Invalid base_can_id raises without mutating previous base_can_id.
+    # 10. Invalid base_can_id raises across constructors, setters, getters, and Live Tuning.
     with pytest.raises(ValueError, match="0x001..0x6F0"):
         dec2.base_can_id = 0x7F8
     assert dec2.base_can_id == 0x6F0
+    for bad_id in (0x000, 0x6F1, 0x7F0):
+        with pytest.raises(ValueError, match="0x001..0x6F0"):
+            protocols.VqCanFrameDecoder(base_can_id=bad_id)
+        with pytest.raises(ValueError, match="0x001..0x6F0"):
+            protocols.VqTelemetryV3Session(cast("Any", object()), can_id=bad_id)
+        with pytest.raises(ValueError, match="0x001..0x6F0"):
+            stream_state.VqStreamController(base_can_id=bad_id)
+        with pytest.raises(ValueError, match="0x001..0x6F0"):
+            watch.VqDynamicWatchProvider(base_can_id=bad_id)
+        wp_bad = watch.VqDynamicWatchProvider(base_can_id_getter=lambda b=bad_id: b)
+        with pytest.raises(ValueError, match="0x001..0x6F0"):
+            _ = wp_bad.base_can_id
+        demo_bad = demo.VqDemoSourceProvider(base_can_id_getter=lambda b=bad_id: b)
+        with pytest.raises(ValueError, match="0x001..0x6F0"):
+            demo_bad._base_can_id()
+        with pytest.raises(ValueError, match="0x001..0x6F0"):
+            live_tuning_transport.VqLiveTuningTransport(cast("Any", object()), base_can_id=bad_id)
+        with pytest.raises(ValueError, match="0x001..0x6F0"):
+            protocols.VqTelemetryV3Protocol().create_session(cast("Any", object()), can_id=bad_id)
+        bad_model_ctrl = type("_C", (), {"model": type("_M", (), {"can_id": bad_id})()})()
+        with pytest.raises(ValueError, match="0x001..0x6F0"):
+            live_tuning_transport.VqLiveTuningTransport(cast("Any", bad_model_ctrl))
+
+    for bad_typed in (True, 1776.9, "1776", "0x6F0"):
+        with pytest.raises(TypeError):
+            stream_state.validate_base_can_id(bad_typed)
+        with pytest.raises(TypeError):
+            protocols.VqCanFrameDecoder(base_can_id=cast("Any", bad_typed))
+        with pytest.raises(TypeError):
+            protocols.VqTelemetryV3Protocol().create_session(
+                cast("Any", object()), can_id=bad_typed
+            )
+        with pytest.raises(TypeError):
+            live_tuning_transport.VqLiveTuningTransport(
+                cast("Any", object()), base_can_id=cast("Any", bad_typed)
+            )
+        bad_model_ctrl = type("_C", (), {"model": type("_M", (), {"can_id": bad_typed})()})()
+        with pytest.raises(TypeError):
+            live_tuning_transport.VqLiveTuningTransport(cast("Any", bad_model_ctrl))
+
+    # None / omitted can_id uses VQ_DEFAULT_CAN_ID; valid custom int is preserved.
+    default_sess = protocols.VqTelemetryV3Protocol().create_session(
+        cast("Any", object()), can_id=None
+    )
+    assert default_sess.can_id == protocols.VQ_DEFAULT_CAN_ID
+    custom_sess = protocols.VqTelemetryV3Protocol().create_session(
+        cast("Any", object()), can_id=0x6A0
+    )
+    assert custom_sess.can_id == 0x6A0
+    none_model_ctrl = type("_C", (), {"model": type("_M", (), {"can_id": None})()})()
+    assert (
+        live_tuning_transport.VqLiveTuningTransport(cast("Any", none_model_ctrl)).base_can_id
+        == protocols.VQ_DEFAULT_CAN_ID
+    )
+    valid_model_ctrl = type("_C", (), {"model": type("_M", (), {"can_id": 0x6A0})()})()
+    assert (
+        live_tuning_transport.VqLiveTuningTransport(cast("Any", valid_model_ctrl)).base_can_id
+        == 0x6A0
+    )
 
     # 11. plugin.toml capabilities and version stay in sync with plugin.py.
     toml_doc = tomllib.loads((ROOT / "tools" / "nulz_vq_plugin" / "plugin.toml").read_text())

@@ -2,12 +2,36 @@
 
 from __future__ import annotations
 
+import importlib
 import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from types import ModuleType
+
+
+def _import_live_tuning_protocol() -> ModuleType:
+    """Resolve the bundled ``live_tuning_protocol`` module in zip, dir, or repo mode."""
+    pkg = __package__ if (__package__ is not None and __package__) else ""
+    candidates = (
+        *((f"{pkg}.vq_protocols.live_tuning_protocol",) if pkg else ()),
+        "vq_protocols.live_tuning_protocol",
+        "tools.protocols.live_tuning_protocol",
+    )
+    for mod_name in candidates:
+        try:
+            return importlib.import_module(mod_name)
+        except ImportError:
+            continue
+    raise RuntimeError(
+        "live_tuning_protocol module is not bundled or installed; "
+        "rebuild the nulz.vq plugin archive"
+    )
+
+
+_LTP = _import_live_tuning_protocol()
 
 # Exact static 8-byte control payloads from defs/telemetry/can-telemetry-schema.json
 # (CRC-16/CCITT-FALSE big-endian in bytes 6..7).
@@ -16,10 +40,26 @@ VQ_STREAM_STOP_PAYLOAD: bytes = bytes.fromhex("0200000000008550")
 VQ_AUTOSTART_ON_PAYLOAD: bytes = bytes.fromhex("0301000000006AA1")
 VQ_AUTOSTART_OFF_PAYLOAD: bytes = bytes.fromhex("030000000000C0F0")
 
-VQ_CONTROL_CAN_OFFSET = 0x0F
+VQ_DEFAULT_CAN_ID = 0x6F0
+VQ_MIN_BASE_CAN_ID: int = int(_LTP.MIN_BASE_CAN_ID)
+VQ_MAX_BASE_CAN_ID: int = int(_LTP.MAX_BASE_CAN_ID)
+VQ_CONTROL_CAN_OFFSET: int = int(_LTP.LIVE_TUNING_CONTROL_OFFSET)
 VQ_STATUS_FRAME_OFFSET = 0x08
 VQ_CONTROL_SPACING_S = 0.025
 VQ_STREAM_FRESHNESS_TIMEOUT_S = 2.0
+
+
+def validate_base_can_id(value: object, *, label: str = "VQ base CAN ID") -> int:
+    """Validate that a VQ telemetry/control base CAN ID is an int in ``0x001..0x6F0``."""
+    if type(value) is not int:
+        raise TypeError(f"{label} must be an integer, got {value!r}")
+    if not (VQ_MIN_BASE_CAN_ID <= value <= VQ_MAX_BASE_CAN_ID):
+        raise ValueError(
+            f"{label} must be within 0x{VQ_MIN_BASE_CAN_ID:03X}..0x{VQ_MAX_BASE_CAN_ID:03X}, "
+            f"got 0x{value:X}"
+        )
+    return value
+
 
 VQ_TELEMETRY_STATUS_AUTOSTART_BIT = 0x10
 VQ_TELEMETRY_STATUS_SAVED_BIT = 0x20
@@ -145,11 +185,11 @@ class VqStreamController:
     def __init__(
         self,
         *,
-        base_can_id: int = 0x6F0,
+        base_can_id: int = VQ_DEFAULT_CAN_ID,
         timeout_s: float = VQ_STREAM_FRESHNESS_TIMEOUT_S,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
-        self._base_can_id = int(base_can_id) & 0x7FF
+        self._base_can_id = validate_base_can_id(base_can_id)
         self._timeout_s = max(0.1, float(timeout_s))
         self._clock = clock
         self._last_stream_frame_at: float | None = None
@@ -323,6 +363,9 @@ __all__ = [
     "VQ_AUTOSTART_ON_PAYLOAD",
     "VQ_CONTROL_CAN_OFFSET",
     "VQ_CONTROL_SPACING_S",
+    "VQ_DEFAULT_CAN_ID",
+    "VQ_MAX_BASE_CAN_ID",
+    "VQ_MIN_BASE_CAN_ID",
     "VQ_STATUS_FRAME_OFFSET",
     "VQ_STREAM_FRESHNESS_TIMEOUT_S",
     "VQ_STREAM_START_PAYLOAD",
@@ -331,4 +374,5 @@ __all__ = [
     "VQ_TELEMETRY_STATUS_SAVED_BIT",
     "VqStreamController",
     "VqStreamSnapshot",
+    "validate_base_can_id",
 ]

@@ -329,6 +329,23 @@ def test_compose_and_can_id_collision_rejection(
     with pytest.raises(ValueError, match="conflicts with stock HCAN1 mailbox"):
         live_tuning_compose.compose(base=bytes(colliding), layout=layout)
 
+    # Reject telemetry base_can_ids whose response (+0x0E) or control (+0x0F) hits stock IDs.
+    for bad_base, expected_pattern in (
+        (0x60D - 0x0E, "response CAN ID 0x60d conflicts with known stock vehicle CAN bus ID"),
+        (0x60D - 0x0F, "control CAN ID 0x60d conflicts with known stock vehicle CAN bus ID"),
+        (0x25A - 0x0F, "control CAN ID 0x25a conflicts with known stock vehicle CAN bus ID"),
+        (0x180 - 0x0F, "control CAN ID 0x180 conflicts with stock HCAN1 mailbox 8"),
+    ):
+        stock_bus_hit = bytearray(composed_base4)
+        struct.pack_into(
+            ">H",
+            stock_bus_hit,
+            live_tuning_compose.TELEMETRY_BASE_ID_ADDRESS,
+            bad_base,
+        )
+        with pytest.raises(ValueError, match=expected_pattern):
+            live_tuning_compose.compose(base=bytes(stock_bus_hit), layout=layout)
+
     # Tampered scalar_table blobs (structurally valid but diverging from pinned ROM scalars)
     # must be rejected fail-closed.
     base_tbl = bytearray(lt.encode_scalar_table(lt.static_scalars_for_rom("JK08A")))
