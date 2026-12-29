@@ -61,8 +61,15 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
     `key32@0x5FE0` cross-flash encryption, `_primed_baseline` precedence with
     live `probe_cal_only_eligible()` verification, synthetic `.dat` donor-prefix
     safety guards, `10 FA` 4 KB ST M95320 EEPROM RAM-kernel, WDT reboot).
-  - `nissan.tcm.re5r05a_mpc555` - Read-only RE5R05A Bosch MPC555 5AT TCM
-    K-Line KWP2000 dumper (`448 KiB` flash).
+  - `nissan.tcm.re5r05a_mpc555` - Native RE5R05A Bosch GS19 MPC555 5AT TCM
+    K-Line KWP2000 flasher (`448 KiB` flash + `26 KiB` SRAM `SID 0x23` read at
+    `10400`/`38400` or custom 24-bit `0x06` `62500`/`100000`/`125000` bps with
+    local rejection of `57600`/`115200`; pre-`10 85` KOEO/VSS/P-N/VBAT/`AN50`
+    thermal preflight; commit-last independent 64 KiB `DAC14933` calibration
+    write and opt-in 384 KiB non-BL write with plaintext `0x00` or Feistel
+    `0xB443F44C` `0x02`, `SID 0x27` `09/0A` & `01/02`, `SID 0x31 0x01` `sum16`
+    verification, mandatory pre-write backup, and resident bootloader recovery;
+    `write_hardware_qualified=False` pending live hardware verification).
 - **Live Tuning (`live_tuning`)**:
   - `vq.ramtune_v1` (`VqLiveTuningProvider`) - Dynamic RamTune (`vq_ramtune_v1`)
     real-time RAM calibration over CAN (`base+0x0F` control / `base+0x0E`

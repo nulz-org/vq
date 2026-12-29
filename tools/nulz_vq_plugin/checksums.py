@@ -17,9 +17,12 @@ from nulz_studio_sdk import (
 
 from .checksums_bosch import (
     BoschMpc555ChecksumProvider,
+    Mpc555ImageValidation,
     bosch_mpc555_region_sums,
     bosch_mpc555_sum16,
     crc16_xmodem,
+    recalculate_mpc555_image,
+    validate_mpc555_image,
     verify_mpc555_image_checksums,
 )
 
@@ -714,9 +717,12 @@ class NissanXmlChecksumProvider:
 __all__ = [
     "BoschMpc555ChecksumProvider",
     "HitachiSh705xChecksumProvider",
+    "Mpc555ImageValidation",
     "NissanXmlChecksumProvider",
     "bosch_mpc555_region_sums",
     "bosch_mpc555_sum16",
     "crc16_xmodem",
+    "recalculate_mpc555_image",
+    "validate_mpc555_image",
     "verify_mpc555_image_checksums",
 ]
