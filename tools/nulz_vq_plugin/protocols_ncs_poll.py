@@ -74,6 +74,8 @@ NISSAN_NCS_RESET_MODES: tuple[tuple[str, str], ...] = (
 )
 
 _UNSUPPORTED_DID_NRCS: frozenset[int] = frozenset({0x11, 0x12, 0x31})
+_UNPROGRAMMED_VIN_BYTES: frozenset[int] = frozenset({0x00, 0xFF, 0x20})
+_UNPROGRAMMED_VIN_CRCS: frozenset[int] = frozenset({0x0000, 0xFFFF})
 
 _LTV_TRIM_KEYS: tuple[tuple[str, str], ...] = (
     ("ncs:stft_b1", "Short-Term Fuel Trim Bank 1"),
@@ -90,6 +92,31 @@ _LTV_SUMMARY_KEYS: tuple[str, ...] = (
     "ncs:coolant",
     "ncs:battery_voltage",
 )
+
+
+def _is_unprogrammed_vin_record(record: bytes) -> bool:
+    """Return True when a 19-byte ``21 81`` VIN slot is blank/unprogrammed."""
+    if len(record) < 19:
+        return False
+    stored_crc = int.from_bytes(record[17:19], "little")
+    return stored_crc in _UNPROGRAMMED_VIN_CRCS and all(
+        byte in _UNPROGRAMMED_VIN_BYTES for byte in record[:17]
+    )
+
+
+def _format_vin_crc_status(raw_vin: bytes) -> str | None:
+    """Format the ``VIN CRC-16/X-25`` status row for a ``21 81`` readback payload."""
+    if len(raw_vin) < 19:
+        return None
+    vin_record = raw_vin[:19]
+    if _is_unprogrammed_vin_record(vin_record):
+        return "Not programmed"
+    with contextlib.suppress(Exception):
+        crc_mod = _import_crc16()
+        _got_vin, crc_ok = crc_mod.verify_vin_readback(vin_record)
+        stored_crc = int.from_bytes(vin_record[17:19], "little")
+        return f"0x{stored_crc:04X} (OK)" if crc_ok else f"0x{stored_crc:04X} (MISMATCH)"
+    return None
 
 
 def _format_hex_list(ids: Sequence[int], *, width: int = 2, limit: int = 12) -> str:
@@ -563,14 +590,8 @@ class _NissanNcsPollingMixin:
                 NISSAN_WORK_SUPPORT_VIN_LID, timeout_s, retry_session=err_id is None
             )
             vin, cal_id, part_number, extra = self._read_standard_info_dids(ecu_id, timeout_s)
-            if len(raw_vin) >= 19:
-                with contextlib.suppress(Exception):
-                    crc_mod = _import_crc16()
-                    _got_vin, crc_ok = crc_mod.verify_vin_readback(raw_vin[:19])
-                    stored_crc = int.from_bytes(raw_vin[17:19], "little")
-                    extra["VIN CRC-16/X-25"] = (
-                        f"0x{stored_crc:04X} (OK)" if crc_ok else f"0x{stored_crc:04X} (MISMATCH)"
-                    )
+            if (vin_crc_status := _format_vin_crc_status(raw_vin)) is not None:
+                extra["VIN CRC-16/X-25"] = vin_crc_status
             vin = (clean_ascii(raw_vin[:17]) if raw_vin else "") or vin
             session_err = err_id or err_vin
             if session_err is not None and not (vin or cal_id or ecu_id or part_number or extra):
