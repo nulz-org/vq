@@ -40,6 +40,7 @@ PLUGIN_ROOT_FILES: tuple[str, ...] = (
     "demo.py",
     "demo_model.py",
     "checksums.py",
+    "checksums_bosch.py",
     "dtc_catalog.py",
     "diagnostics.py",
     "presets.py",

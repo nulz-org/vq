@@ -25,6 +25,7 @@ from tools.mapkit import (
     definition_targets,
     editor_ranges,
     stock_calibrations,
+    tcm_definitions,
 )
 from tools.mapkit.build_rom_defs_live import (
     LiveTableCandidate,
@@ -500,6 +501,7 @@ def build_pack(
                     checksum_layout=layout,
                 )
             )
+    roms.extend(tcm_definitions.build_tcm_rom_entries())
     deduped_roms = _deduplicate_exact_code_siblings(roms)
     pack: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,

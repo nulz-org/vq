@@ -6,11 +6,12 @@ import pytest
 from romcore import rom_defs_pack
 
 from tools import rom_supersessions
-from tools.mapkit import definition_targets
+from tools.mapkit import definition_targets, tcm_definitions
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"
 ROMS = sorted(definition_targets.registered_targets())
+TCM_ROMS = sorted(tcm_definitions.TCM_REGISTERED_TARGETS)
 CAL_TYPES = {"1D", "2D", "3D"}
 
 
@@ -32,7 +33,7 @@ def test_json_pack_projects_supersessions(rom_defs_document):
 
 
 def test_json_pack_covers_every_registered_rom(rom_defs_resolved):
-    assert sorted(rom_defs_resolved) == ROMS
+    assert sorted(rom_defs_resolved) == sorted([*ROMS, *TCM_ROMS])
 
 
 @pytest.mark.parametrize("rom", ROMS)

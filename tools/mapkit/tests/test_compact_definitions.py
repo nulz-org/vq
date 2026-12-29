@@ -186,13 +186,14 @@ def test_tracked_compact_json_inheritance():
     standalone_bases = [
         entry["rom_id"]["xmlid"] for entry in doc["roms"] if "inherits_tables_from" not in entry
     ]
-    assert len(standalone_bases) == 34
+    assert len(standalone_bases) == 35  # 34 ECM layouts + JK04C TCM
     for standalone in (
         "JK08A",
         "1ND0A",
         "1CA4A",
         "1NH0C",
         "1ME3B",
+        "JK04C",
     ):
         assert "inherits_tables_from" not in raw_by_id[standalone]
         assert len(raw_by_id[standalone]["tables"]) > 0

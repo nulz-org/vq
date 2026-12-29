@@ -3,6 +3,7 @@ rom = "JK04C"
 label = "31000-JK04C"
 annotation_source = "JK04C MPC555 structural export and jk04c kb bindings"
 image_registry = "rom-images/roms.csv"
+definition_pack = "defs/rom-defs"
 
 [architecture]
 layout = "jk04c"
