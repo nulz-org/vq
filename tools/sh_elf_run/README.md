@@ -50,10 +50,12 @@ unlabeled images (`VQ_SH_ELF_LIFECYCLE status=REFUSE kind=stale`).
 
 `generate-targets.sh` runs `generate_runtime_targets.py` inside the verified
 container image under the invoking user's UID/GID to regenerate or `--check`
-locked payload manifests (`patches/runtime-target-payloads.toml`,
-`patches/can_telemetry/can-telemetry-payloads.toml`, `tools/hitachi_flasher/eep_kernel_payload.py`).
+committed archetype ELF templates and locked canonical payload manifests
+(`patches/archetype-templates.json`,
+`patches/can_telemetry/can-telemetry-payloads.toml`,
+`tools/hitachi_flasher/eep_kernel_payload.py`).
 `make telemetry-update` runs `--telemetry --update` and then rebuilds the
-relocated payloads.
+archetype templates.
 
 ## Executable boundary
 

@@ -1,4 +1,6 @@
-// Extended ECU Control 0x6FF command handler for exact JK08A.
+// Shared SH-2E Extended ECU Control 0x6FF command handler template (canonical
+// 7MFK/JK08A coordinates; target bindings supplied via per-target .equ header
+// from patches/target_symbols.py).
 //
 // Dispatched from telemetry_control_poll (0x000D4E80) after CRC-16/CCITT-FALSE
 // verification for opcodes 0x40..0x42 (0x20..0x2F is owned by Live Tuning):
@@ -11,7 +13,7 @@
 //
 // Preserves r8..r15 and PR. Clobbers r0..r7, MACL, T.
 
-.org 0x000D5040
+.org CAN_ECU_CONTROL_ORG
 telemetry_ecu_control_dispatch:
 sts.l pr,@-r15
 mov.l r8,@-r15
@@ -314,34 +316,34 @@ nop
 
 .align 4
 ecu_ctrl_cf_ram:
-.long 0xFFFF6000
+.long CF_RAM_BASE
 ecu_ctrl_limiter_commit:
-.long 0x000D3660
+.long MS_LIMITER_COMMIT_ORG
 ecu_ctrl_lc_cfg:
-.long 0x000D6320
+.long CAN_ECU_LC_CFG
 ecu_ctrl_lc_magic:
 .long 0x4C434346
 ecu_ctrl_lc_validator:
-.long 0x000D9200
+.long CAN_ECU_LC_VALIDATOR
 ecu_ctrl_lc_state:
-.long 0xFFFF5D40
+.long CAN_ECU_LC_STATE
 ecu_ctrl_sel_ram:
-.long 0xFFFF5D00
+.long MS_SELECTOR_STATE
 ecu_ctrl_lc_live_adj:
-.long 0xFFFF6120
+.long CAN_ECU_LC_LIVE_ADJ
 ecu_ctrl_mscf_cfg:
-.long 0x000D6800
+.long CF_ROM_BASE
 ecu_ctrl_cf_validate:
-.long 0x000D6AE8
+.long CF_ROM_BASE + 0x2E8
 ecu_ctrl_cf_accel:
-.long 0x000D6D5C
+.long CF_ROM_BASE + 0x55C
 ecu_ctrl_cf_stat:
-.long 0x000D6D1C
+.long CF_ROM_BASE + 0x51C
 ecu_ctrl_ri_cfg:
-.long 0x000D8000
+.long CAN_ECU_RI_CFG
 ecu_ctrl_ri_magic:
 .long 0x52494346
 ecu_ctrl_ri_can_cmd:
-.long 0xFFFF622B
+.long CAN_ECU_RI_CAN_CMD
 ecu_ctrl_tach_ticks:
 .word 0x00C3

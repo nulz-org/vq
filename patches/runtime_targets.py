@@ -1,20 +1,17 @@
 """Project and validate production runtime layouts for registered ROMs.
 
 The canonical SH-2E sources and layouts remain in JK08A coordinates. Exact
-8MFK address profiles provide every nonuniform stock binding, while this module
-applies the audited uniform injected-ROM and injected-RAM relocations. The
-JK08A values of the key tables of the feature targets, the hook keys of each
-target, and the MAIN switch bit of the ASCD flag byte, the active cut bit of
-the RPM fuel-cut state, and the high-detonation bit of the knock surface state
-of each layout come from the generated numeric runtime bindings. Target
-machine-code payloads are tracked separately and are accepted only when their
-digests match both the projected layout and independently assembled sources.
+address profiles provide every nonuniform stock binding, while the Layer-0
+SH-2E relocator (``tools.rom_builder``) materializes target machine-code
+payloads directly from committed archetype ELF templates (``archetype-templates.json``)
+and per-target symbol bindings from ``patches/target_symbols.py``.
 """
 
 from __future__ import annotations
 
 import argparse
 import sys
+from dataclasses import replace
 from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -23,6 +20,7 @@ from romcore import rom as romkit
 from romcore import rom_checksums, rom_homology
 
 from patches import (
+    archetypes,
     can_telemetry,
     launch_control,
     live_tuning,
@@ -31,30 +29,27 @@ from patches import (
     rom_address_profiles,
     rotational_idle,
     runtime_bindings,
+    target_symbols,
 )
 from patches._runtime_targets_project_map import _project_map
 from patches._runtime_targets_render import (
-    _address_mapping,
-    can_dynamic_window_overrides,
-    render_target_text,
+    _render_relocated_telemetry_tables,
+    encode_relocated_telemetry_tables,
     resolve_patch_source,
 )
 from patches._runtime_targets_types import (
     ASCD_STATE,
-    BANK_PAGE_BYTES,
-    BIT_MOVE_REACH,
+    BIT_MOVE_TABLE_OFFSET,
     CAN_DYNAMIC_WINDOW_START,
     CANONICAL_ASCD_MAIN_MASK,
-    DEFAULT_PAYLOADS,
+    DEFAULT_TEMPLATES,
     EXACT_FAMILY,
     EXACT_ROMS,
-    FIXED_PAGE_LOOP_END,
     IGNITION_STATE_ADAPTER_SOURCE,
     IGNITION_STATE_FAMILY_NAMES,
     IGNITION_STATE_TEMPLATE_LAYOUT,
     IGNITION_STATE_TEMPLATE_LOOKUP,
     INTAKE_CVTC_TARGET_NAME,
-    NUMBER_RE,
     RELOCATED_8MFK_FAMILY,
     RELOCATED_8MFK_ROMS,
     RELOCATED_ROMS,
@@ -72,7 +67,6 @@ from patches._runtime_targets_types import (
     VQ37_RUNTIME_ROMS,
     ZERO_SHA256,
     BitMove,
-    PayloadLocks,
     RuntimeTarget,
     RuntimeTargetError,
     _sha256,
@@ -81,8 +75,11 @@ from patches._runtime_targets_types import (
     canonical_symbols,
     field_bits,
     ignition_state_template,
-    load_payload_locks,
+    load_template_bundle,
     map_hook_keys,
+)
+from patches._runtime_targets_types import (
+    template_source_sha256 as _template_source_sha256_path,
 )
 from patches._runtime_targets_validate import (
     _aligned_literal_sites,
@@ -94,28 +91,31 @@ from patches._runtime_targets_validate import (
 )
 from patches.can_telemetry import can_telemetry_assembly
 from patches.map_switching import map_switching_assembly
+from tools import rom_builder
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Mapping, Sequence
+
+    from patches.core import layout as core_layout
 
 ROOT = Path(__file__).resolve().parents[1]
 
+render_relocated_telemetry_tables = _render_relocated_telemetry_tables
+project_can_layout = _project_can
+
 __all__ = [
     "ASCD_STATE",
-    "BANK_PAGE_BYTES",
-    "BIT_MOVE_REACH",
+    "BIT_MOVE_TABLE_OFFSET",
     "CANONICAL_ASCD_MAIN_MASK",
     "CAN_DYNAMIC_WINDOW_START",
-    "DEFAULT_PAYLOADS",
+    "DEFAULT_TEMPLATES",
     "EXACT_FAMILY",
     "EXACT_ROMS",
-    "FIXED_PAGE_LOOP_END",
     "IGNITION_STATE_ADAPTER_SOURCE",
     "IGNITION_STATE_FAMILY_NAMES",
     "IGNITION_STATE_TEMPLATE_LAYOUT",
     "IGNITION_STATE_TEMPLATE_LOOKUP",
     "INTAKE_CVTC_TARGET_NAME",
-    "NUMBER_RE",
     "RELOCATED_8MFK_FAMILY",
     "RELOCATED_8MFK_ROMS",
     "RELOCATED_ROMS",
@@ -134,7 +134,6 @@ __all__ = [
     "VQ37_RUNTIME_ROMS",
     "ZERO_SHA256",
     "BitMove",
-    "PayloadLocks",
     "RuntimeTarget",
     "RuntimeTargetError",
     "_aligned_literal_sites",
@@ -143,51 +142,114 @@ __all__ = [
     "_validate_vq37_ignition_halves",
     "ascd_main_mask",
     "bit_moves",
-    "can_dynamic_window_overrides",
     "canonical_symbols",
+    "encode_relocated_telemetry_tables",
     "field_bits",
     "ignition_state_template",
-    "load_payload_locks",
     "load_runtime_target",
+    "load_template_bundle",
     "main",
     "map_hook_keys",
+    "project_can_layout",
     "project_relocated_target",
-    "render_target_text",
+    "relocate_unit_payloads",
+    "render_relocated_telemetry_tables",
     "resolve_patch_source",
     "runtime_bindings",
+    "template_source_sha256",
     "validate_all_relocated_targets",
     "validate_relocated_target",
+    "validate_template_bundle_freshness",
 ]
 
 
-def project_relocated_target(rom: str, locks: PayloadLocks | None = None) -> RuntimeTarget:
+def template_source_sha256(source_name: str, *, feature_key: str | None = None) -> str:
+    """Return the canonical source+header SHA-256 for one archetype ``.s`` file."""
+    path = resolve_patch_source(source_name, feature_key=feature_key)
+    return _template_source_sha256_path(source_name, source_path=path)
+
+
+def relocate_unit_payloads(
+    units: Sequence[core_layout.AssemblyUnit],
+    *,
+    symbols: Mapping[str, int],
+    bundle: rom_builder.TemplateBundle,
+    profile: rom_address_profiles.AddressProfile | None = None,
+) -> dict[str, bytes]:
+    """Relocate all assembly units in ``units`` using the Layer-0 SH-2E engine."""
+    blobs: dict[str, bytes] = {}
+    for unit in units:
+        if unit.key == "tables" and profile is not None:
+            blobs[unit.key] = encode_relocated_telemetry_tables(
+                profile, unit.span.size, fill=unit.fill
+            )
+            continue
+        try:
+            tmpl = bundle.select(unit.source, symbols)
+            blobs[unit.key] = rom_builder.relocate_template(
+                tmpl,
+                base_address=unit.span.start,
+                span_size=unit.span.size,
+                symbols=symbols,
+            )
+        except rom_builder.RomBuilderError as error:
+            raise RuntimeTargetError(f"{unit.key} ({unit.source}): {error}") from error
+    return blobs
+
+
+def _bind_unit_digests(
+    units: tuple[core_layout.AssemblyUnit, ...],
+    payloads: Mapping[str, bytes],
+) -> tuple[core_layout.AssemblyUnit, ...]:
+    return tuple(replace(unit, expected_sha256=_sha256(payloads[unit.key])) for unit in units)
+
+
+def project_relocated_target(
+    rom: str,
+    *,
+    bundle: rom_builder.TemplateBundle | None = None,
+    template_path: Path | str = DEFAULT_TEMPLATES,
+) -> RuntimeTarget:
     rom = str(rom).upper()
     if rom not in RELOCATED_ROMS:
         raise RuntimeTargetError(f"no relocated runtime target for {rom}")
+    active_bundle = load_template_bundle(template_path) if bundle is None else bundle
     profile = rom_address_profiles.profile_for_rom(rom)
     images = rom_homology.load_images()
     stock = images[rom]
     rom_address_profiles.validate_stock_profile(profile, stock.data)
     stock_sha256 = _sha256(stock.data)
-    if locks is not None and locks.stock_sha256 != stock_sha256:
-        raise RuntimeTargetError(f"{rom}: payload lock stock SHA-256 differs")
-    _address_mapping(profile)
-    map_payloads = None if locks is None else locks.map_payloads
-    telemetry_payloads = None if locks is None else locks.telemetry_payloads
-    map_layout = _project_map(profile, stock_sha256, map_payloads)
+    symbols = target_symbols.symbols_for_profile(profile)
+
+    raw_map_layout = _project_map(profile, stock_sha256, None)
+    map_payloads = relocate_unit_payloads(
+        raw_map_layout.assembly_units,
+        symbols=symbols,
+        bundle=active_bundle,
+    )
+    map_layout = replace(
+        raw_map_layout,
+        assembly_units=_bind_unit_digests(raw_map_layout.assembly_units, map_payloads),
+    )
+
     # A relocated target carries no Launch Control stage, and telemetry
     # composes on the map stage only when capabilities.can_telemetry is True.
     if registry.feature("can_telemetry").supports_rom(rom, profile=profile):
-        telemetry_layout = _project_can(
-            profile,
-            stock_sha256,
-            payloads=telemetry_payloads,
-            rolling_stage_sha256=ZERO_SHA256 if locks is None else locks.map_stage_sha256,
-            telemetry_stage_sha256=ZERO_SHA256 if locks is None else locks.telemetry_stage_sha256,
+        raw_can_layout = _project_can(profile, stock_sha256)
+        telemetry_payloads = relocate_unit_payloads(
+            raw_can_layout.assembly_units,
+            symbols=symbols,
+            bundle=active_bundle,
+            profile=profile,
+        )
+        telemetry_layout: can_telemetry.Layout | None = replace(
+            raw_can_layout,
+            assembly_units=_bind_unit_digests(raw_can_layout.assembly_units, telemetry_payloads),
         )
     else:
         telemetry_layout = None
         telemetry_payloads = {}
+
     lt_feature = registry.feature("live_tuning")
     lt_layout: live_tuning.Layout | None = None
     lt_payloads: dict[str, bytes] | None = None
@@ -197,6 +259,7 @@ def project_relocated_target(rom: str, locks: PayloadLocks | None = None) -> Run
             raise RuntimeTargetError(f"{rom}: unexpected live_tuning layout type")
         lt_layout = loaded_lt
         lt_payloads = lt_feature.load_payloads(lt_layout)
+
     return RuntimeTarget(
         rom=rom,
         family=profile.family,
@@ -205,16 +268,16 @@ def project_relocated_target(rom: str, locks: PayloadLocks | None = None) -> Run
         map_layout=map_layout,
         launch_control_layout=None,
         telemetry_layout=telemetry_layout,
-        map_payloads={} if map_payloads is None else map_payloads,
+        map_payloads=map_payloads,
         launch_control_payloads={},
-        telemetry_payloads={} if telemetry_payloads is None else telemetry_payloads,
+        telemetry_payloads=telemetry_payloads,
         live_tuning_layout=lt_layout,
         live_tuning_payloads=lt_payloads,
     )
 
 
 @cache
-def load_runtime_target(rom: str, payload_path: Path | str = DEFAULT_PAYLOADS) -> RuntimeTarget:
+def load_runtime_target(rom: str, template_path: Path | str = DEFAULT_TEMPLATES) -> RuntimeTarget:
     rom = str(rom).upper()
     if rom in EXACT_ROMS:
         images = rom_homology.load_images()
@@ -251,15 +314,61 @@ def load_runtime_target(rom: str, payload_path: Path | str = DEFAULT_PAYLOADS) -
             live_tuning_payloads=payloads["live_tuning"],
         )
     if rom in RELOCATED_ROMS:
-        locks = load_payload_locks(Path(payload_path))[rom]
-        return project_relocated_target(rom, locks)
+        return project_relocated_target(rom, template_path=Path(template_path))
     raise RuntimeTargetError(
         f"unsupported runtime target {rom!r}; supported ROMs: {', '.join(SUPPORTED_ROMS)}"
     )
 
 
-def validate_relocated_target(target: RuntimeTarget, locks: PayloadLocks) -> RuntimeTarget:
-    """Validate one projected target through all three raw compositions."""
+def validate_template_bundle_freshness(
+    bundle: rom_builder.TemplateBundle,
+) -> None:
+    """Verify every template matches the tracked .s source digest and canonical 7MFK payloads."""
+    expected_ids = {
+        archetypes.archetype_template_id(spec, dict(variant))
+        for spec in archetypes.ARCHETYPE_SPECS
+        for variant in spec.flag_variants
+    }
+    actual_ids = {item.template_id for item in bundle.templates}
+    if actual_ids != expected_ids:
+        raise RuntimeTargetError(
+            "archetype template set differs from ARCHETYPE_SPECS; "
+            f"missing={sorted(expected_ids - actual_ids)}; "
+            f"extra={sorted(actual_ids - expected_ids)}"
+        )
+    for tmpl in bundle.templates:
+        expected_sha = template_source_sha256(tmpl.source, feature_key=tmpl.feature)
+        if tmpl.source_sha256 != expected_sha:
+            raise RuntimeTargetError(
+                f"archetype template {tmpl.template_id} is stale for {tmpl.source}: "
+                f"template has {tmpl.source_sha256}, source has {expected_sha}; "
+                "regenerate with make runtime-targets-generate"
+            )
+    # Cross-check canonical 7MFK payloads directly against Python relocation.
+    symbols_7mfk = target_symbols.symbols_for_rom("JK08A")
+    ms_layout = map_switching.load_layout()
+    ms_tracked = map_switching.load_payloads(ms_layout)
+    ms_relocated = relocate_unit_payloads(
+        ms_layout.assembly_units, symbols=symbols_7mfk, bundle=bundle
+    )
+    for key, tracked in ms_tracked.items():
+        if ms_relocated[key] != tracked:
+            raise RuntimeTargetError(
+                f"7mfk map_switching.{key}: relocated archetype bytes differ from tracked payload"
+            )
+    can_layout = can_telemetry.load_layout()
+    can_tracked = can_telemetry.load_payloads(can_layout)
+    can_symbolic = tuple(unit for unit in can_layout.assembly_units if unit.key != "tables")
+    can_relocated = relocate_unit_payloads(can_symbolic, symbols=symbols_7mfk, bundle=bundle)
+    for unit in can_symbolic:
+        if can_relocated[unit.key] != can_tracked[unit.key]:
+            raise RuntimeTargetError(
+                f"7mfk can_telemetry.{unit.key}: relocated archetype bytes differ from tracked"
+            )
+
+
+def validate_relocated_target(target: RuntimeTarget) -> RuntimeTarget:
+    """Validate one projected target through structure, instruction semantics, and composition."""
     _validate_projected_bindings(target)
     map_feat = registry.feature("map_switching")
     lc_feat = registry.feature("launch_control")
@@ -300,43 +409,31 @@ def validate_relocated_target(target: RuntimeTarget, locks: PayloadLocks) -> Run
         else None
     )
     telemetry_base = launch_result.data if launch_result is not None else map_result.data
-    telemetry_base_sha256 = launch_result.sha256 if launch_result is not None else map_result.sha256
-    telemetry_result = (
+    if target.telemetry_layout is not None:
         can_feat.compose(
-            layout=target.telemetry_layout,
+            layout=replace(
+                target.telemetry_layout,
+                base_composition_sha256=(
+                    launch_result.sha256 if launch_result is not None else map_result.sha256
+                ),
+            ),
             base=telemetry_base,
             blobs=target.telemetry_payloads,
-        )
-        if target.telemetry_layout is not None
-        else None
-    )
-    actual = (
-        map_result.sha256,
-        telemetry_base_sha256,
-        telemetry_result.sha256 if telemetry_result is not None else telemetry_base_sha256,
-    )
-    expected = (
-        locks.map_stage_sha256,
-        locks.rolling_stage_sha256,
-        locks.telemetry_stage_sha256,
-    )
-    if actual != expected:
-        raise RuntimeTargetError(
-            f"{target.rom}: composition locks differ; actual={actual} expected={expected}"
         )
     return target
 
 
 def validate_all_relocated_targets(
-    path: Path | str = DEFAULT_PAYLOADS,
+    path: Path | str = DEFAULT_TEMPLATES,
 ) -> dict[str, RuntimeTarget]:
-    """Validate all registered relocated target layouts and payloads."""
-    locks = load_payload_locks(Path(path))
+    """Validate archetype templates and all registered relocated target layouts and payloads."""
+    bundle = load_template_bundle(Path(path))
+    validate_template_bundle_freshness(bundle)
     profiles = rom_address_profiles.validate_all_stock_profiles()
     if set(profiles) != set(RELOCATED_ROMS):
         raise RuntimeTargetError("relocated address-profile set differs")
     return {
-        rom: validate_relocated_target(project_relocated_target(rom, locks[rom]), locks[rom])
+        rom: validate_relocated_target(project_relocated_target(rom, bundle=bundle))
         for rom in RELOCATED_ROMS
     }
 
@@ -344,12 +441,12 @@ def validate_all_relocated_targets(
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--payloads", type=Path, default=DEFAULT_PAYLOADS)
+    parser.add_argument("--templates", type=Path, default=DEFAULT_TEMPLATES)
     args = parser.parse_args(argv)
     if not args.check:
         parser.error("--check is required")
     try:
-        targets = validate_all_relocated_targets(args.payloads)
+        targets = validate_all_relocated_targets(args.templates)
     except (OSError, ValueError, RuntimeTargetError) as error:
         print(f"status=FAIL reason={error}", file=sys.stderr)
         return 1

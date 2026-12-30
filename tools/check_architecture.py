@@ -16,29 +16,34 @@ if TYPE_CHECKING:
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Directed package allowlist across the 11 architectural layers.
-# Layer 0 (primitives/wire codecs): romcore, tools.protocols
-# Self-contained flasher backend:   tools.hitachi_flasher
-# Layer 1 (knowledge/diagnostics):  kb, tools.diagnostics
-# Layer 2 (graph loaders/builders): tools.memgraph, patches
-# Layer 3 (downstream tools/UI):    tools.logs, tools.mapkit, tools.romviz, tools.nulz_vq_plugin
+# Directed package allowlist across the 12 architectural layers.
+# Layer 0 (primitives/wire codecs/relocator): romcore, tools.protocols, tools.rom_builder
+# Self-contained flasher backend:             tools.hitachi_flasher
+# Layer 1 (knowledge/diagnostics):            kb, tools.diagnostics
+# Layer 2 (graph loaders/builders):           tools.memgraph, patches
+# Layer 3 (downstream tools/UI):              tools.logs, tools.mapkit, tools.romviz,
+#                                             tools.nulz_vq_plugin
 ALLOWED_DEPENDENCIES: Mapping[str, frozenset[str]] = {
     "romcore": frozenset(),
     "tools.protocols": frozenset(),
+    "tools.rom_builder": frozenset(),
     "tools.hitachi_flasher": frozenset(),
     "kb": frozenset({"romcore"}),
     "tools.diagnostics": frozenset({"romcore", "tools.protocols", "kb"}),
     "tools.memgraph": frozenset({"kb"}),
-    "patches": frozenset({"romcore", "tools.protocols"}),
+    "patches": frozenset({"romcore", "tools.protocols", "tools.rom_builder"}),
     "tools.logs": frozenset({"romcore", "tools.protocols"}),
     "tools.mapkit": frozenset({"romcore", "tools.protocols", "kb", "patches"}),
     "tools.romviz": frozenset({"romcore", "tools.protocols", "kb", "patches"}),
-    "tools.nulz_vq_plugin": frozenset({"romcore", "tools.protocols", "tools.hitachi_flasher"}),
+    "tools.nulz_vq_plugin": frozenset(
+        {"romcore", "tools.protocols", "tools.rom_builder", "tools.hitachi_flasher"}
+    ),
 }
 
 PACKAGE_DIRS: tuple[tuple[str, str], ...] = (
     ("tools/romcore/src/romcore", "romcore"),
     ("tools/protocols", "tools.protocols"),
+    ("tools/rom_builder", "tools.rom_builder"),
     ("tools/hitachi_flasher", "tools.hitachi_flasher"),
     ("tools/kb/src/kb", "kb"),
     ("tools/diagnostics", "tools.diagnostics"),
@@ -113,6 +118,7 @@ _ZERO_TOOLS_LAYERS: frozenset[str] = frozenset(
     {
         "romcore",
         "tools.protocols",
+        "tools.rom_builder",
         "tools.hitachi_flasher",
     }
 )
@@ -386,17 +392,23 @@ def _check_bundled_file(
 
 def _check_bundled_self_containment(root: Path) -> list[Violation]:
     targets: list[tuple[Path, str, str]] = [
-        (path, "tools/hitachi_flasher", "tools.hitachi_flasher")
-        for path in _iter_scoped_python_files(root, "tools/hitachi_flasher")
+        (path, rel_dir, bundle_pkg)
+        for rel_dir, bundle_pkg in (
+            ("tools/hitachi_flasher", "tools.hitachi_flasher"),
+            ("tools/rom_builder", "tools.rom_builder"),
+        )
+        for path in _iter_scoped_python_files(root, rel_dir)
     ]
-    for rel in BUNDLED_PROTOCOL_FILES:
-        path = root / rel
-        if path.is_file():
-            targets.append((path, "tools/protocols", "tools.protocols"))
-    violations: list[Violation] = []
-    for path, rel_dir, bundle_pkg in targets:
-        violations.extend(_check_bundled_file(root, path, rel_dir, bundle_pkg))
-    return violations
+    targets.extend(
+        (root / rel, "tools/protocols", "tools.protocols")
+        for rel in BUNDLED_PROTOCOL_FILES
+        if (root / rel).is_file()
+    )
+    return [
+        v
+        for path, rel_dir, bundle_pkg in targets
+        for v in _check_bundled_file(root, path, rel_dir, bundle_pkg)
+    ]
 
 
 def _check_plugin_no_patches_paths(root: Path) -> list[Violation]:
@@ -778,10 +790,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if violations:
         for item in violations:
             print(item.format(), file=sys.stderr)
-        print(
-            f"architecture gate: {len(violations)} violation(s) found",
-            file=sys.stderr,
-        )
+        print(f"architecture gate: {len(violations)} violation(s) found", file=sys.stderr)
         return 1
     print(f"architecture gate: PASS ({len(PACKAGE_DIRS)} layers verified)")
     return 0

@@ -124,7 +124,7 @@ class CanTelemetryContractTest(unittest.TestCase):
         self.assertEqual(self.manifest.core_frame_count, self.frame_count)
         self.assertEqual(self.manifest.schema_crc16, self.crc16)
         self.assertEqual(
-            4 * self.manifest.core_frame_count * 8,
+            4 * self.manifest.core_frame_count * 8 + 4,
             self.layout.assembly_unit_by_key["tables"].data_bytes,
         )
         names = {item.name for item in self.manifest.fields}
@@ -331,21 +331,21 @@ class CanTelemetryContractTest(unittest.TestCase):
         self.assertEqual(self.layout.reserved_rom.size, 0xC00)
         self.assertEqual(self.layout.ram.active.size, 0x1A0)
         self.assertEqual(self.layout.ram.future.size, 0x60)
-        self.assertEqual(self.layout.assembled_instruction_count, 1490)
-        self.assertEqual(self.layout.assembled_data_bytes, 644)
+        self.assertEqual(self.layout.assembled_instruction_count, 1506)
+        self.assertEqual(self.layout.assembled_data_bytes, 652)
 
     def test_static_assembly_and_default_composition_are_locked(self):
         parsed = can_telemetry_assembly.validate_assembly_sources(self.layout)
         audit = can_telemetry_assembly.validate_instruction_semantics(
             self.layout, parsed, self.blobs
         )
-        self.assertEqual(audit.instructions, 1490)
+        self.assertEqual(audit.instructions, 1506)
         composition = can_telemetry_compose.compose(layout=self.layout, blobs=self.blobs)
         self.assertEqual(
             composition.sha256,
             self.layout.expected_composition_sha256,
         )
-        self.assertEqual(composition.instruction_count, 1490)
+        self.assertEqual(composition.instruction_count, 1506)
         self.assertEqual(composition.code_entry_count, 14)
         self.assertEqual(
             composition.data[self.layout.reserved_rom.start : self.layout.reserved_rom.end],

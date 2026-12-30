@@ -61,6 +61,7 @@ FIRMWARE_PATHS = (
     "defs/registries/vq37-native-fuel-cut.toml",
     "tools/romcore/",
     "tools/protocols/",
+    "tools/rom_builder/",
     "tools/rom_supersessions.py",
     "tools/sh_elf_run/",
     "rom-images/",

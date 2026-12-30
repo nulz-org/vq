@@ -264,7 +264,7 @@ entry = 0x000D73A0
 
 [[assembly_unit]]
 key = "selector_host"
-source = "map-switching-jk08a-selector-host.s"
+source = "map-switching-selector-host.s"
 start = 0x000D2108
 end = 0x000D2270
 fill = 0xFF
@@ -317,7 +317,7 @@ code_regions = ["full_dfco_adapter"]
 
 [[assembly_unit]]
 key = "startup_wrapper"
-source = "map-switching-jk08a-startup-wrapper.s"
+source = "map-switching-startup-wrapper.s"
 start = 0x000D22A0
 end = 0x000D2300
 fill = 0xFF
@@ -353,7 +353,7 @@ code_regions = ["cruise_feedback_wrapper"]
 
 [[assembly_unit]]
 key = "cruise_feedback_engine"
-source = "map-switching-jk08a-feedback-engine.s"
+source = "map-switching-feedback-engine.s"
 start = 0x000D3760
 end = 0x000D3860
 fill = 0xFF

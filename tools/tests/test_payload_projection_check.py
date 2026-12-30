@@ -21,7 +21,9 @@ def manifest(request, tmp_path, monkeypatch):
         )
         monkeypatch.setattr(generator, "build_rolling", lambda: pytest.fail("wrong payload family"))
         monkeypatch.setattr(
-            generator, "build_locks", lambda rom: pytest.fail("wrong payload family")
+            generator,
+            "build_archetype_templates",
+            lambda: pytest.fail("wrong payload family"),
         )
         flags = ["--telemetry"]
     elif request.param == "rolling":
@@ -31,15 +33,17 @@ def manifest(request, tmp_path, monkeypatch):
             generator, "build_telemetry", lambda: pytest.fail("wrong payload family")
         )
         monkeypatch.setattr(
-            generator, "build_locks", lambda rom: pytest.fail("wrong payload family")
+            generator,
+            "build_archetype_templates",
+            lambda: pytest.fail("wrong payload family"),
         )
         flags = ["--rolling"]
     else:
-        monkeypatch.setattr(generator.runtime_targets, "DEFAULT_PAYLOADS", path)
-        monkeypatch.setattr(generator.runtime_targets, "RELOCATED_ROMS", ("FIRST", "SECOND"))
-        monkeypatch.setattr(generator, "build_locks", lambda rom: calls.append(rom) or rom)
+        monkeypatch.setattr(generator.runtime_targets, "DEFAULT_TEMPLATES", path)
         monkeypatch.setattr(
-            generator, "render", lambda locks: CONTENT if locks == ["FIRST", "SECOND"] else ""
+            generator,
+            "build_archetype_templates",
+            lambda: calls.append("archetype_templates") or CONTENT,
         )
         monkeypatch.setattr(
             generator, "build_telemetry", lambda: pytest.fail("wrong payload family")
@@ -61,7 +65,7 @@ def test_exact_manifest_passes_without_writing(manifest, capsys):
         if "--telemetry" in flags
         else ["rolling"]
         if "--rolling" in flags
-        else ["FIRST", "SECOND"]
+        else ["archetype_templates"]
     )
     assert "status=PASS" in capsys.readouterr().out
 
@@ -129,7 +133,7 @@ def test_reconstruction_failure_cannot_publish_or_replace_output(manifest, monke
         if "--telemetry" in flags
         else "build_rolling"
         if "--rolling" in flags
-        else "build_locks",
+        else "build_archetype_templates",
         fail,
     )
     with pytest.raises(
@@ -388,17 +392,13 @@ def test_all_mode_checks_every_payload_family_in_one_run(tmp_path, monkeypatch, 
     monkeypatch.setattr(generator.rotational_idle, "DEFAULT_PAYLOADS", paths["rotational_idle"])
     monkeypatch.setattr(generator.live_tuning, "DEFAULT_PAYLOADS", paths["live_tuning"])
     monkeypatch.setattr(generator.live_tuning, "ME3B_PAYLOADS", paths["live_tuning_1me3b"])
-    monkeypatch.setattr(generator.runtime_targets, "DEFAULT_PAYLOADS", paths["relocated"])
-    monkeypatch.setattr(generator.runtime_targets, "RELOCATED_ROMS", ("FIRST", "SECOND"))
+    monkeypatch.setattr(generator.runtime_targets, "DEFAULT_TEMPLATES", paths["relocated"])
     monkeypatch.setattr(generator, "build_rolling", lambda: CONTENT)
     monkeypatch.setattr(generator, "build_telemetry", lambda: CONTENT)
     monkeypatch.setattr(generator, "build_rotational_idle", lambda: CONTENT)
     monkeypatch.setattr(generator, "build_live_tuning", lambda: CONTENT)
     monkeypatch.setattr(generator, "build_live_tuning_1me3b", lambda: CONTENT)
-    monkeypatch.setattr(generator, "build_locks", lambda rom: rom)
-    monkeypatch.setattr(
-        generator, "render", lambda locks: CONTENT if locks == ["FIRST", "SECOND"] else ""
-    )
+    monkeypatch.setattr(generator, "build_archetype_templates", lambda: CONTENT)
     assert generator.main(["--all", "--check"]) == 0
     out = capsys.readouterr().out
     assert "family=launch_control" in out
@@ -407,7 +407,7 @@ def test_all_mode_checks_every_payload_family_in_one_run(tmp_path, monkeypatch, 
     assert "family=live_tuning" in out
     if generator.live_tuning.load_layout("1ME3B").payloads_ready:
         assert "family=live_tuning_1me3b" in out
-    assert "targets=2" in out
+    assert "family=archetype_templates" in out
     with pytest.raises(SystemExit) as error:
         generator.main(["--all", "--telemetry", "--check"])
     assert error.value.code == 2

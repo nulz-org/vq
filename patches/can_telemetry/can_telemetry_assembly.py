@@ -103,7 +103,7 @@ def _validate_instruction_forms(parsed: common.ParsedSource) -> None:
             )
 
 
-def _expected_long_literals() -> dict[str, dict[str, int]]:
+def _expected_long_literals(rom_symbols: Mapping[str, int]) -> dict[str, dict[str, int]]:
     return {
         "wrappers": {
             "telemetry_main_stock": 0x00020DFE,
@@ -130,6 +130,7 @@ def _expected_long_literals() -> dict[str, dict[str, int]]:
             "telemetry_crc_poly": 0x10210000,
             "telemetry_build_config": 0x000D4E00,
             "telemetry_frame_table": 0x000D4C00,
+            "telemetry_bit_move_table": 0x000D4D20,
             "telemetry_margin_stock": 0x0004A238,
             "telemetry_margin_selector": 0x00008B3D,
             "telemetry_margin_channel_alternate": 0xFFFF2143,
@@ -180,21 +181,21 @@ def _expected_long_literals() -> dict[str, dict[str, int]]:
             "telemetry_control_ecu_entry": 0x000D5040,
         },
         "ecu_control": {
-            "ecu_ctrl_cf_ram": 0xFFFF6000,
-            "ecu_ctrl_limiter_commit": 0x000D3660,
-            "ecu_ctrl_lc_cfg": 0x000D6320,
+            "ecu_ctrl_cf_ram": rom_symbols["CF_RAM_BASE"],
+            "ecu_ctrl_limiter_commit": rom_symbols["MS_LIMITER_COMMIT_ORG"],
+            "ecu_ctrl_lc_cfg": rom_symbols["CAN_ECU_LC_CFG"],
             "ecu_ctrl_lc_magic": 0x4C434346,
-            "ecu_ctrl_lc_validator": 0x000D9200,
-            "ecu_ctrl_lc_state": 0xFFFF5D40,
-            "ecu_ctrl_sel_ram": 0xFFFF5D00,
-            "ecu_ctrl_lc_live_adj": 0xFFFF6120,
-            "ecu_ctrl_mscf_cfg": 0x000D6800,
-            "ecu_ctrl_cf_validate": 0x000D6AE8,
-            "ecu_ctrl_cf_accel": 0x000D6D5C,
-            "ecu_ctrl_cf_stat": 0x000D6D1C,
-            "ecu_ctrl_ri_cfg": 0x000D8000,
+            "ecu_ctrl_lc_validator": rom_symbols["CAN_ECU_LC_VALIDATOR"],
+            "ecu_ctrl_lc_state": rom_symbols["CAN_ECU_LC_STATE"],
+            "ecu_ctrl_sel_ram": rom_symbols["MS_SELECTOR_STATE"],
+            "ecu_ctrl_lc_live_adj": rom_symbols["CAN_ECU_LC_LIVE_ADJ"],
+            "ecu_ctrl_mscf_cfg": rom_symbols["CF_ROM_BASE"],
+            "ecu_ctrl_cf_validate": rom_symbols["CF_ROM_BASE"] + 0x2E8,
+            "ecu_ctrl_cf_accel": rom_symbols["CF_ROM_BASE"] + 0x55C,
+            "ecu_ctrl_cf_stat": rom_symbols["CF_ROM_BASE"] + 0x51C,
+            "ecu_ctrl_ri_cfg": rom_symbols["CAN_ECU_RI_CFG"],
             "ecu_ctrl_ri_magic": 0x52494346,
-            "ecu_ctrl_ri_can_cmd": 0xFFFF622B,
+            "ecu_ctrl_ri_can_cmd": rom_symbols["CAN_ECU_RI_CAN_CMD"],
         },
     }
 
@@ -284,6 +285,8 @@ def _validate_capture(parsed: common.ParsedSource) -> None:
         "telemetry_crc16",
         "telemetry_build_bank",
         "telemetry_emit_core_frame",
+        "telemetry_bit_move_next",
+        "telemetry_bit_move_done",
         "telemetry_build_margin_rearm_loop",
         "telemetry_knock_margin_wrapper",
         "telemetry_request_frame",
@@ -294,23 +297,40 @@ def _validate_capture(parsed: common.ParsedSource) -> None:
             raise ValueError(f"capture lacks {required}")
 
 
-def _validate_completion(parsed: common.ParsedSource) -> None:
-    texts = _texts(parsed)
-    prologue = [f"mov.l r{index},@-r15" for index in range(8)] + ["sts.l pr,@-r15"]
+def _validate_completion_epilogue(texts: list[str], *, tail_chain: bool) -> None:
+    restore = texts.index("lds.l @r15+,pr")
+    if tail_chain:
+        tail_epilogue = (
+            ["lds.l @r15+,pr"]
+            + [f"mov.l @r15+,r{index}" for index in range(7, 0, -1)]
+            + ["mov.l @(telemetry_stock_sle1_isr,pc),r0", "jmp @r0", "mov.l @r15+,r0"]
+        )
+        if texts[restore : restore + len(tail_epilogue)] != tail_epilogue:
+            raise ValueError("SLE1 tail-chain handler epilogue differs")
+        if texts.count("rte") != 0 or texts.count("jmp @r0") != 1:
+            raise ValueError("SLE1 tail-chain handler must tail-jump without rte")
+        if texts.count("mov.w r5,@r4") != 2:
+            raise ValueError("mailbox 26 acknowledgment count differs")
+        return
     epilogue = (
         ["lds.l @r15+,pr"]
         + [f"mov.l @r15+,r{index}" for index in range(7, -1, -1)]
         + ["rte", "nop"]
     )
-    if texts[:9] != prologue:
-        raise ValueError("SLE1 handler register prologue differs")
-    restore = texts.index("lds.l @r15+,pr")
     if texts[restore : restore + len(epilogue)] != epilogue:
         raise ValueError("SLE1 handler exception epilogue differs")
     if texts.count("rte") != 1:
         raise ValueError("SLE1 handler must execute rte exactly once")
     if texts.count("mov.w r5,@r6") != 2 or texts.count("mov.w r5,@r4") != 2:
         raise ValueError("mailbox 28 and mailbox 26 acknowledgment counts differ")
+
+
+def _validate_completion(parsed: common.ParsedSource, *, tail_chain: bool = False) -> None:
+    texts = _texts(parsed)
+    prologue = [f"mov.l r{index},@-r15" for index in range(8)] + ["sts.l pr,@-r15"]
+    if texts[:9] != prologue:
+        raise ValueError("SLE1 handler register prologue differs")
+    _validate_completion_epilogue(texts, tail_chain=tail_chain)
     for required in (
         "telemetry_queue_corrupt",
         "telemetry_control_dispatch",
@@ -429,7 +449,7 @@ def _validate_unit_semantics(
         ):
             raise ValueError("capture: protocol version guard differs from the manifest")
     elif unit_key == "completion":
-        _validate_completion(parsed)
+        _validate_completion(parsed, tail_chain=ctx.layout.variant.endswith("-tail-chain"))
     elif unit_key == "control":
         _validate_control(parsed)
         _validate_identity_symbols(source, unit_key)
@@ -455,7 +475,8 @@ def _validate_unit(
         source, source_path, unit.span.start, unit.span.end, symbols=ctx.rom_symbols
     )
     _validate_instruction_forms(parsed)
-    common.validate_delay_slots(parsed, allow_tail_restore=False)
+    allow_tail_restore = ctx.layout.variant.endswith("-tail-chain") and unit.key == "completion"
+    common.validate_delay_slots(parsed, allow_tail_restore=allow_tail_restore)
     if parsed.instruction_count != unit.instruction_count:
         raise ValueError(
             f"{unit.key}: source has {parsed.instruction_count} instructions, "
@@ -487,14 +508,16 @@ def validate_assembly_sources(
     can_telemetry_profile.generate(check=True)
     manifest = can_telemetry_profile.load_manifest()
     identity = _manifest_identity(manifest)
+    rom_symbols = target_symbols.symbols_for_rom(layout.rom)
+    expected_literals = layout.source_literal_by_unit or _expected_long_literals(rom_symbols)
     ctx = _ValidationContext(
         layout=layout,
         manifest=manifest,
         identity=identity,
         expected_words=_expected_word_literals(identity),
-        expected_literals=layout.source_literal_by_unit or _expected_long_literals(),
+        expected_literals=expected_literals,
         source_dir=layout_model.DEFAULT_MANIFEST.parent,
-        rom_symbols=target_symbols.symbols_for_rom(layout.rom),
+        rom_symbols=rom_symbols,
     )
     return {unit.key: _validate_unit(unit, ctx) for unit in layout.assembly_units}
 
@@ -516,13 +539,14 @@ def validate_instruction_semantics(
     audits = []
     for unit in layout.assembly_units:
         blob = layout_model.validate_assembled_blob(unit, blobs[unit.key])
+        allow_tail_restore = layout.variant.endswith("-tail-chain") and unit.key == "completion"
         audits.append(
             common.validate_source_blob(
                 parsed_by_unit[unit.key],
                 blob,
                 unit.span.start,
                 addresses,
-                allow_tail_restore=False,
+                allow_tail_restore=allow_tail_restore,
             )
         )
     return common.InstructionAudit(

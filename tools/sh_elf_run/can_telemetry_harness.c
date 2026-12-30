@@ -4,7 +4,12 @@
 
 #include "can-telemetry-identity.h"
 
+#ifdef TARGET_BINDINGS_HEADER
+#include TARGET_BINDINGS_HEADER
+#endif
+
 #define TEST_RAM_BASE 0x01000000U
+#ifndef TARGET_BINDINGS_HEADER
 #define TELEMETRY_STATE 0xffff5e00U
 #define TELEMETRY_ACTIVE_SIZE 0x1a0U
 #define BANK_A 0xffff5e20U
@@ -49,9 +54,6 @@
 #define KNOCK_CHANNEL_ALTERNATE 0xffff2143U
 #define KNOCK_METRIC 0xffff21d8U
 #define KNOCK_THRESHOLD 0xffff2144U
-#define KNOCK_MARGIN_OFFSET 16U
-#define KNOCK_MARGIN_IDLE 32767U
-#define EVALUATOR_STAGE 0x0100ff00U
 
 #define TXPR1 0xffffd820U
 #define TXACK1 0xffffd830U
@@ -69,6 +71,10 @@
 #define STOCK_ACTIVITY 0xffffa56fU
 #define MAILBOX26_MASK 0x0400U
 #define MAILBOX28_MASK 0x1000U
+#endif
+#define KNOCK_MARGIN_OFFSET 16U
+#define KNOCK_MARGIN_IDLE 32767U
+#define EVALUATOR_STAGE 0x0100ff00U
 
 #define BASE_CAN_ID 0x06f0U
 
@@ -1100,7 +1106,11 @@ static int run_isr_case(
 
     for (i = 0; i < 8U; ++i)
         regs[i] = 0U;
+#ifdef STOCK_ACTIVITY
     ram_pointer(STOCK_ACTIVITY)[0] = 0x01U;
+#else
+    (void)expect_stock_activity;
+#endif
     write_u16(ram_pointer(TXACK1), txack);
     write_u16(ram_pointer(ABACK1), aback);
     write_u16(ram_pointer(IRR1), 0U);
@@ -1109,8 +1119,10 @@ static int run_isr_case(
         if (!expect_u32(label, regs[i], (uint32_t)(i + 1U)))
             return 0;
     }
+#ifdef STOCK_ACTIVITY
     if (!expect_u32(label, ram_pointer(STOCK_ACTIVITY)[0], expect_stock_activity))
         return 0;
+#endif
     return 1;
 }
 
@@ -1556,6 +1568,64 @@ static int test_ecu_control_commands(void)
     return 1;
 }
 
+static int test_bit_move_descriptor_table(void)
+{
+    volatile uint8_t *table = rom_pointer(TABLE + 0x120U);
+    volatile uint8_t *state = ram_pointer(TELEMETRY_STATE);
+    volatile uint8_t *knock_surface;
+    uint32_t knock_ptr;
+    uint8_t saved[12];
+    size_t i;
+
+    /* Frame 2 byte 6 is knock_surface_state (pointer index 2 * 8 + 6 = 22). */
+    knock_ptr = read_u32(rom_pointer(TABLE) + 22U * 4U);
+    knock_surface = (volatile uint8_t *)(uintptr_t)knock_ptr;
+
+    for (i = 0; i < sizeof(saved); ++i)
+        saved[i] = table[i];
+
+    /* Install two descriptors: a non-matching frame 8 entry (exercises skip) and
+       frame 2 byte 6 bit 7 (0x80) -> wire bit 6 (0x40), followed by 0xFF terminator. */
+    table[0] = 0x08U;
+    table[1] = 0x03U;
+    table[2] = 0x80U;
+    table[3] = 0x40U;
+    table[4] = 0x02U;
+    table[5] = 0x06U;
+    table[6] = 0x80U;
+    table[7] = 0x40U;
+    table[8] = 0xffU;
+    table[9] = 0xffU;
+    table[10] = 0xffU;
+    table[11] = 0xffU;
+
+    /* Case 1: source bit 7 set (0x85) -> normalized to 0x40 (other bits cleared). */
+    reset_environment();
+    seed_telemetry_sources();
+    *knock_surface = 0x85U;
+    (void)invoke_r4(CAPTURE, 0U);
+    if (!expect_u32("bitmove-set", ram_pointer(BANK_B)[2U * BANK_STRIDE + 2U + 6U], 0x40U))
+        goto restore_fail;
+
+    /* Case 2: source bit 7 clear (0x7F, including bit 6 set) -> normalized to 0x00. */
+    reset_environment();
+    seed_telemetry_sources();
+    state[0] = 0x01U; /* publish into bank A */
+    *knock_surface = 0x7fU;
+    (void)invoke_r4(CAPTURE, 0U);
+    if (!expect_u32("bitmove-clear", ram_pointer(BANK_A)[2U * BANK_STRIDE + 2U + 6U], 0x00U))
+        goto restore_fail;
+
+    for (i = 0; i < sizeof(saved); ++i)
+        table[i] = saved[i];
+    return 1;
+
+restore_fail:
+    for (i = 0; i < sizeof(saved); ++i)
+        table[i] = saved[i];
+    return 0;
+}
+
 int main(void)
 {
     if (!test_startup_and_wrappers())
@@ -1565,6 +1635,8 @@ int main(void)
     if (!test_config_validation_all_callers())
         return 1;
     if (!test_capture_controls_and_overruns())
+        return 1;
+    if (!test_bit_move_descriptor_table())
         return 1;
     if (!test_control_commands_and_watch_protocol())
         return 1;

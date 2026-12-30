@@ -32,11 +32,7 @@ def _project_unit_prototypes(
     profile: rom_address_profiles.AddressProfile,
     base: map_switching_layout.Layout,
 ) -> list[map_switching_layout.AssemblyUnit]:
-    custom_sources = {
-        "selector_host": "map-switching-jk08a-selector-host.s",
-        "startup_wrapper": "map-switching-jk08a-startup-wrapper.s",
-        "cruise_feedback_engine": "map-switching-jk08a-feedback-engine.s",
-    }
+    custom_sources: dict[str, str] = {}
     if profile.map_variant in VQ37_MAP_VARIANTS:
         custom_sources.update(
             {
@@ -550,7 +546,9 @@ def _project_map(
         else 0
     )
     unit_prototypes = _project_unit_prototypes(profile, base)
-    equ_header = target_symbols.render_equ_header(profile.rom)
+    equ_header = target_symbols.render_equ_header(
+        profile.rom, symbols=target_symbols.symbols_for_profile(profile)
+    )
     source_texts = {
         unit.key: _bind_target_source(
             profile.rom, unit.source, feature_key="map_switching", equ_header=equ_header

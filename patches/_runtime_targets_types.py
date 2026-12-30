@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import re
-import tomllib
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
@@ -12,6 +10,8 @@ from typing import TYPE_CHECKING, ParamSpec, TypeVar
 
 from patches import rom_address_profiles, runtime_bindings, target_symbols
 from patches.can_telemetry import can_telemetry_profile
+from patches.core import assembly as core_assembly
+from tools import rom_builder
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -28,7 +28,7 @@ if TYPE_CHECKING:
 _P = ParamSpec("_P")
 _R = TypeVar("_R")
 
-DEFAULT_PAYLOADS = Path(__file__).with_name("runtime-target-payloads.toml")
+DEFAULT_TEMPLATES = Path(__file__).with_name("archetype-templates.json")
 EXACT_FAMILY = "sh7058_7mfkavn86"
 RELOCATED_8MFK_FAMILY = "sh7058_8mfk"
 SH7059_1ND_FAMILY = "sh7059_1nd"
@@ -46,8 +46,6 @@ VQ37_MAP_VARIANTS = rom_address_profiles.VQ37_MAP_VARIANTS
 RELOCATED_ROMS = RELOCATED_8MFK_ROMS + VQ37_RUNTIME_ROMS
 SUPPORTED_ROMS = EXACT_ROMS + RELOCATED_ROMS
 ZERO_SHA256 = "0" * 64
-
-NUMBER_RE = re.compile(r"(?<![A-Za-z0-9_])0x[0-9A-Fa-f]+")
 
 CAN_DYNAMIC_WINDOW_START = target_symbols.CAN_DYNAMIC_WINDOW_START
 SH7059_CAN_DYNAMIC_WINDOW_START = target_symbols.SH7059_CAN_DYNAMIC_WINDOW_START
@@ -77,17 +75,10 @@ IGNITION_STATE_FAMILY_NAMES = {
 ASCD_STATE = "ascd_state/ram"
 CANONICAL_ASCD_MAIN_MASK = 0x80
 # A one-bit telemetry field carries the bit of the canonical layout, which the
-# hosts decode. The capture of a layout that keeps the bit elsewhere moves it
-# into the wire bit of the bank byte once the fixed pages are copied, and
-# clears the other bits of the byte. A field of the dynamic page moves only
-# while the page carries its default row, whose configuration byte is 0; the
-# bytes of an installed configuration stay as their slots read them.
-# A bank page holds its header byte and seven source bytes.
-BANK_PAGE_BYTES = 8
-# The capture reaches every moved byte from one base register through the
-# 4-bit displacement of mov.b.
-BIT_MOVE_REACH = 15
-FIXED_PAGE_LOOP_END = "add 0x1,r6\nmov r6,r0\ncmp/eq 0x9,r0\nbf telemetry_build_page_loop\n"
+# hosts decode. Layouts whose ECU RAM keeps the bit in another position supply
+# 4-byte descriptors [frame, offset, src_mask, wire_mask] in the per-layout
+# telemetry_bit_move_table (terminated by frame=0xFF).
+BIT_MOVE_TABLE_OFFSET = 0x120
 
 
 class RuntimeTargetError(ValueError):
@@ -122,18 +113,6 @@ def ignition_state_template() -> dict[str, tuple[int, int]]:
     layout and the pointer table of its storage there, less the ROM
     relocation of the layout."""
     return _binding(runtime_bindings.ignition_state_template)
-
-
-@dataclass(frozen=True)
-class PayloadLocks:
-    rom: str
-    stock_sha256: str
-    map_stage_sha256: str
-    rolling_stage_sha256: str
-    telemetry_stage_sha256: str
-    map_payloads: dict[str, bytes]
-    rolling_payloads: dict[str, bytes]
-    telemetry_payloads: dict[str, bytes]
 
 
 @dataclass(frozen=True)
@@ -174,106 +153,64 @@ class RuntimeTarget:
 
 @dataclass(frozen=True)
 class BitMove:
-    """A move of the capture: the bank byte of a one-bit field, its source
-    and wire bits, and the bank byte of the dynamic page configuration that
-    must be 0 for the move, or None for a field of a fixed page."""
+    """One data-driven bit normalization entry for a CAN Telemetry v3 core field."""
 
     field: str
-    byte: int
-    source: int
-    wire: int
-    configuration: int | None
+    frame: int
+    offset: int
+    source_bit: int
+    wire_bit: int
+
+    @property
+    def source_mask(self) -> int:
+        return 1 << self.source_bit
+
+    @property
+    def wire_mask(self) -> int:
+        return 1 << self.wire_bit
+
+    def to_descriptor_bytes(self) -> bytes:
+        return bytes((self.frame, self.offset, self.source_mask, self.wire_mask))
 
 
 def _sha256(data: bytes | bytearray | memoryview) -> str:
     return hashlib.sha256(bytes(data)).hexdigest()
 
 
-def _require_sha256(value: object, context: str) -> str:
-    if (
-        not isinstance(value, str)
-        or len(value) != 64
-        or any(character not in "0123456789abcdef" for character in value)
-    ):
-        raise RuntimeTargetError(f"{context}: expected lowercase SHA-256")
-    return value
-
-
-def _decode_payloads(row: object, context: str, *, allow_empty: bool = False) -> dict[str, bytes]:
-    if not isinstance(row, dict) or (not row and not allow_empty):
-        qualifier = "a table" if allow_empty else "a nonempty table"
-        raise RuntimeTargetError(f"{context}: expected {qualifier}")
-    result: dict[str, bytes] = {}
-    for key, value in row.items():
-        if not isinstance(value, str):
-            raise RuntimeTargetError(f"{context}.{key}: expected hex text")
-        try:
-            result[key] = bytes.fromhex("".join(value.split()))
-        except ValueError as error:
-            raise RuntimeTargetError(f"{context}.{key}: invalid payload hex") from error
-    return result
-
-
 @cache
-def load_payload_locks(path: Path | str = DEFAULT_PAYLOADS) -> dict[str, PayloadLocks]:
-    path = Path(path)
+def load_template_bundle(path: Path | str = DEFAULT_TEMPLATES) -> rom_builder.TemplateBundle:
+    """Load and validate the committed Layer-0 SH-2E archetype template bundle."""
     try:
-        with path.open("rb") as source:
-            document = tomllib.load(source)
-    except (OSError, tomllib.TOMLDecodeError) as error:
+        return rom_builder.load_bundle(path)
+    except rom_builder.RomBuilderError as error:
         raise RuntimeTargetError(
-            f"target payload registry cannot be loaded: {path}: {error}"
+            f"archetype template bundle cannot be loaded: {path}: {error}"
         ) from error
-    if set(document) != {"schema_version", "target"}:
-        raise RuntimeTargetError(f"{path}: expected only schema_version and target")
-    if document["schema_version"] != 1:
-        raise RuntimeTargetError(f"{path}: unsupported schema_version")
-    rows = document["target"]
-    if not isinstance(rows, dict) or set(rows) != set(RELOCATED_ROMS):
-        raise RuntimeTargetError(f"{path}: target set differs from {RELOCATED_ROMS}")
-    result: dict[str, PayloadLocks] = {}
-    expected = {
-        "stock_sha256",
-        "map_stage_sha256",
-        "rolling_stage_sha256",
-        "telemetry_stage_sha256",
-        "map_units",
-        "rolling_units",
-        "telemetry_units",
-    }
-    for rom, row in rows.items():
-        if not isinstance(row, dict) or set(row) != expected:
-            actual = set(row) if isinstance(row, dict) else set()
-            raise RuntimeTargetError(
-                f"{path} [target.{rom}]: fields differ; "
-                f"missing={sorted(expected - actual)}; "
-                f"extra={sorted(actual - expected)}"
-            )
-        result[rom] = PayloadLocks(
-            rom=rom,
-            stock_sha256=_require_sha256(row["stock_sha256"], f"{rom}.stock_sha256"),
-            map_stage_sha256=_require_sha256(row["map_stage_sha256"], f"{rom}.map_stage_sha256"),
-            rolling_stage_sha256=_require_sha256(
-                row["rolling_stage_sha256"],
-                f"{rom}.rolling_stage_sha256",
-            ),
-            telemetry_stage_sha256=_require_sha256(
-                row["telemetry_stage_sha256"],
-                f"{rom}.telemetry_stage_sha256",
-            ),
-            map_payloads=_decode_payloads(row["map_units"], f"{rom}.map_units"),
-            rolling_payloads=_decode_payloads(
-                row["rolling_units"],
-                f"{rom}.rolling_units",
-                allow_empty=True,
-            ),
-            telemetry_payloads=_decode_payloads(
-                row["telemetry_units"],
-                f"{rom}.telemetry_units",
-                allow_empty=True,
-            ),
-        )
-    return result
+
+
+def template_source_sha256(
+    source_name: str,
+    *,
+    source_path: Path,
+) -> str:
+    """Hash a template .s file together with any included C identity header."""
+    raw = source_path.read_bytes()
+    hasher = hashlib.sha256()
+    hasher.update(raw)
+    for raw_line in raw.decode("utf-8").splitlines():
+        stripped = core_assembly.strip_comment(raw_line).strip()
+        inc = core_assembly.INCLUDE_RE.fullmatch(stripped)
+        if inc is not None:
+            header_path = source_path.parent / inc.group("name")
+            if not header_path.is_file():
+                raise RuntimeTargetError(
+                    f"{source_name}: included header {inc.group('name')!r} is missing"
+                )
+            hasher.update(b"\x00")
+            hasher.update(inc.group("name").encode("ascii"))
+            hasher.update(b"\x00")
+            hasher.update(header_path.read_bytes())
+    return hasher.hexdigest()
 
 
 @cache
@@ -296,51 +233,31 @@ def field_bits(layout: str) -> dict[str, tuple[int, int]]:
 
 @cache
 def bit_moves(layout: str) -> tuple[BitMove, ...]:
-    """The moves of the capture of a layout in bank byte order: one for each
-    one-bit field whose source bit differs from its wire bit."""
+    """The data-driven capture bit moves of a layout in (frame, offset) order:
+    one entry for each one-bit ECU RAM field whose source bit differs from its
+    canonical 7MFK wire bit."""
     manifest = can_telemetry_profile.load_manifest()
     fields = {item.name: item for item in manifest.fields}
-    fixed_page_count = getattr(manifest, "fixed_page_count", None)
-    manifest_profiles = getattr(manifest, "profiles", ())
     moves: list[BitMove] = []
     for name, (bit, wire) in field_bits(layout).items():
         if bit == wire:
             continue
         field_item = fields.get(name)
-        field_page = getattr(field_item, "page", None)
         if (
             field_item is None
-            or not isinstance(field_page, int)
-            or not isinstance(fixed_page_count, int)
-            or field_page >= fixed_page_count
+            or not 0 <= field_item.frame < manifest.core_frame_count
+            or not 0 <= field_item.offset <= 7
             or field_item.width != 1
             or field_item.kind != "ecu_ram"
         ):
-            raise RuntimeTargetError(f"{name}: expected one fixed byte field of ECU RAM")
-        field_profiles = getattr(field_item, "profiles", ())
-        pages = {
-            dynamic
-            for profile in manifest_profiles
-            if getattr(profile, "name", None) in field_profiles
-            and (dynamic := getattr(profile, "dynamic", None)) is not None
-            and getattr(dynamic, "page", None) == field_page
-        }
-        if len(pages) > 1:
-            raise RuntimeTargetError(f"{name}: dynamic pages differ")
-        dynamic = next(iter(pages), None)
-        configuration = None
-        if dynamic is not None:
-            dyn_page = getattr(dynamic, "page", None)
-            dyn_offset = getattr(dynamic, "configuration_offset", None)
-            if isinstance(dyn_page, int) and isinstance(dyn_offset, int):
-                configuration = dyn_page * BANK_PAGE_BYTES + dyn_offset
+            raise RuntimeTargetError(f"{name}: expected one core byte field of ECU RAM")
         moves.append(
             BitMove(
-                name,
-                field_page * BANK_PAGE_BYTES + field_item.offset,
-                bit,
-                wire,
-                configuration,
+                field=name,
+                frame=field_item.frame,
+                offset=field_item.offset,
+                source_bit=bit,
+                wire_bit=wire,
             )
         )
-    return tuple(sorted(moves, key=lambda move: move.byte))
+    return tuple(sorted(moves, key=lambda move: (move.frame, move.offset)))

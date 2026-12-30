@@ -20,6 +20,8 @@ def test_clean_layered_tree_passes(tmp_path: Path) -> None:
     _write(tmp_path, "tools/romcore/src/romcore/rom.py", "X = 1\n")
     _write(tmp_path, "tools/protocols/crc16.py", "def crc16(b): return 0\n")
     _write(tmp_path, "tools/protocols/live_tuning_protocol.py", "from .crc16 import crc16\n")
+    _write(tmp_path, "tools/rom_builder/errors.py", "class E(ValueError): pass\n")
+    _write(tmp_path, "tools/rom_builder/relocator.py", "from .errors import E\n")
     _write(tmp_path, "tools/hitachi_flasher/crypto.py", "KEY = 1\n")
     _write(tmp_path, "tools/hitachi_flasher/protocol.py", "from .crypto import KEY\n")
     _write(tmp_path, "tools/kb/src/kb/family.py", "from romcore import rom\n")
@@ -31,7 +33,8 @@ def test_clean_layered_tree_passes(tmp_path: Path) -> None:
     _write(
         tmp_path,
         "patches/build.py",
-        "from romcore import rom\nfrom tools.protocols import crc16\n",
+        "from romcore import rom\nfrom tools.protocols import crc16\n"
+        "from tools.rom_builder import relocator\n",
     )
     _write(tmp_path, "tools/logs/tool.py", "from tools.protocols import crc16\n")
     _write(
@@ -42,7 +45,8 @@ def test_clean_layered_tree_passes(tmp_path: Path) -> None:
     _write(
         tmp_path,
         "tools/nulz_vq_plugin/plugin.py",
-        "from tools.protocols import live_tuning_protocol\n",
+        "from tools.protocols import live_tuning_protocol\n"
+        "from tools.rom_builder import relocator\n",
     )
     assert check_architecture.check_repository(tmp_path) == []
 
@@ -86,17 +90,27 @@ def test_detects_non_relative_bundled_import_and_plugin_patches_path_leak(tmp_pa
     )
     _write(
         tmp_path,
+        "tools/rom_builder/relocator.py",
+        "from tools.rom_builder.errors import E\n",
+    )
+    _write(
+        tmp_path,
         "tools/nulz_vq_plugin/data_pack.py",
         'SCHEMA = "patches/can_telemetry/can-telemetry-schema.json"\n',
     )
     violations = check_architecture.check_repository(tmp_path)
     kinds = {v.kind for v in violations}
+    by_path = {(v.path, v.kind) for v in violations}
     assert "bundle-self-contained" in kinds
+    assert ("tools/rom_builder/relocator.py", "bundle-self-contained") in by_path
     assert "plugin-path-leak" in kinds
 
 
 def test_detects_relative_escapes_and_unclassified_tools_in_layer0(tmp_path: Path) -> None:
     _write(tmp_path, "tools/protocols/crc16.py", "from ..logs import mlg_bindings\n")
+    _write(tmp_path, "tools/rom_builder/relocator.py", "from ..protocols import crc16\n")
+    _write(tmp_path, "tools/rom_builder/bad_ext.py", "from romcore import rom\n")
+    _write(tmp_path, "tools/rom_builder/bad_unclassified.py", "from tools import rom_sources\n")
     _write(tmp_path, "tools/hitachi_flasher/__init__.py", "from ..protocols import crc16\n")
     _write(
         tmp_path,
@@ -107,6 +121,11 @@ def test_detects_relative_escapes_and_unclassified_tools_in_layer0(tmp_path: Pat
     by_path = {(v.path, v.kind) for v in violations}
     assert ("tools/protocols/crc16.py", "layer-violation") in by_path
     assert ("tools/protocols/crc16.py", "bundle-self-contained") in by_path
+    assert ("tools/rom_builder/relocator.py", "layer-violation") in by_path
+    assert ("tools/rom_builder/relocator.py", "bundle-self-contained") in by_path
+    assert ("tools/rom_builder/bad_ext.py", "layer-violation") in by_path
+    assert ("tools/rom_builder/bad_unclassified.py", "layer-violation") in by_path
+    assert ("tools/rom_builder/bad_unclassified.py", "bundle-self-contained") in by_path
     assert ("tools/hitachi_flasher/__init__.py", "layer-violation") in by_path
     assert ("tools/hitachi_flasher/__init__.py", "bundle-self-contained") in by_path
     assert ("tools/romcore/src/romcore/bad.py", "layer-violation") in by_path

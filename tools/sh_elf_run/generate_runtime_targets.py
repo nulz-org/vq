@@ -1,13 +1,11 @@
-"""Independently assemble and lock Rolling Launch, telemetry, or relocated payloads."""
+"""Independently assemble and verify archetype templates and canonical feature payloads."""
 
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -15,11 +13,15 @@ from patches import (
     can_telemetry,
     launch_control,
     live_tuning,
-    map_switching,
     rotational_idle,
     runtime_targets,
 )
+from tools import rom_builder
 from tools.sh_elf_run import verify_eep_kernel, verify_map_switching
+from tools.sh_elf_run._archetype_templates import (
+    extract_all_archetype_templates,
+    verify_relocation_equivalence,
+)
 from tools.sh_elf_run._generate_runtime_targets_locks import (
     TELEMETRY_UPDATE_COMMAND,
     _assemble,
@@ -27,7 +29,6 @@ from tools.sh_elf_run._generate_runtime_targets_locks import (
     _derive_telemetry,
     _hex_block,
     _replace_files,
-    render,
     update_live_tuning,
     update_rolling,
     update_rotational_idle,
@@ -49,16 +50,15 @@ __all__ = [
     "_derive_telemetry",
     "_hex_block",
     "_replace_files",
+    "build_archetype_templates",
     "build_eep_kernel",
     "build_live_tuning",
     "build_live_tuning_1me3b",
     "build_live_tuning_for_rom",
-    "build_locks",
     "build_rolling",
     "build_rotational_idle",
     "build_telemetry",
     "main",
-    "render",
     "update_live_tuning",
     "update_rolling",
     "update_rotational_idle",
@@ -123,79 +123,13 @@ def build_telemetry() -> str:
     return _checked_telemetry(layout, _assemble)
 
 
-def build_locks(rom: str) -> runtime_targets.PayloadLocks:
-    # A relocated target carries no Rolling Launch stage; telemetry composes on
-    # the map stage only when capabilities.can_telemetry is enabled.
-    projected = runtime_targets.project_relocated_target(rom)
-    map_switching.validate_structure(projected.map_layout)
-    if projected.telemetry_layout is not None:
-        can_telemetry.validate_structure(projected.telemetry_layout)
-    map_parsed = map_switching.validate_assembly_sources(projected.map_layout)
-    telemetry_parsed = (
-        can_telemetry.validate_assembly_sources(projected.telemetry_layout)
-        if projected.telemetry_layout is not None
-        else None
-    )
-
-    with tempfile.TemporaryDirectory(prefix=f"vq-runtime-target-{rom.lower()}-") as directory:
+def build_archetype_templates() -> str:
+    """Extract all SH-2E archetype ELF .o templates and prove 7-layout sh-elf-as parity."""
+    with tempfile.TemporaryDirectory(prefix="vq-archetype-templates-") as directory:
         build_dir = Path(directory)
-        map_payloads = _assemble(projected.map_layout, map_parsed, build_dir)
-        telemetry_payloads = (
-            _assemble(projected.telemetry_layout, telemetry_parsed, build_dir)
-            if projected.telemetry_layout is not None and telemetry_parsed is not None
-            else {}
-        )
-
-    provisional = runtime_targets.PayloadLocks(
-        rom=rom,
-        stock_sha256=hashlib.sha256(projected.stock_image.data).hexdigest(),
-        map_stage_sha256=runtime_targets.ZERO_SHA256,
-        rolling_stage_sha256=runtime_targets.ZERO_SHA256,
-        telemetry_stage_sha256=runtime_targets.ZERO_SHA256,
-        map_payloads=map_payloads,
-        rolling_payloads={},
-        telemetry_payloads=telemetry_payloads,
-    )
-    target = runtime_targets.project_relocated_target(rom, provisional)
-    map_switching.validate_structure(target.map_layout)
-    if target.telemetry_layout is not None:
-        can_telemetry.validate_structure(target.telemetry_layout)
-    map_parsed = map_switching.validate_assembly_sources(target.map_layout)
-    telemetry_parsed = (
-        can_telemetry.validate_assembly_sources(target.telemetry_layout)
-        if target.telemetry_layout is not None
-        else None
-    )
-    map_switching.validate_instruction_semantics(target.map_layout, map_parsed, map_payloads)
-    if target.telemetry_layout is not None and telemetry_parsed is not None:
-        can_telemetry.validate_instruction_semantics(
-            target.telemetry_layout, telemetry_parsed, telemetry_payloads
-        )
-
-    map_result = map_switching.compose(
-        layout=target.map_layout,
-        image=target.stock_image,
-        blobs=map_payloads,
-    )
-    if target.telemetry_layout is not None:
-        telemetry_layout = replace(
-            target.telemetry_layout,
-            base_composition_sha256=map_result.sha256,
-        )
-        telemetry_result = can_telemetry.compose(
-            layout=telemetry_layout,
-            base=map_result.data,
-            blobs=telemetry_payloads,
-        )
-        telemetry_stage_sha256 = telemetry_result.sha256
-    else:
-        telemetry_stage_sha256 = map_result.sha256
-    return replace(
-        provisional,
-        map_stage_sha256=map_result.sha256,
-        rolling_stage_sha256=map_result.sha256,
-        telemetry_stage_sha256=telemetry_stage_sha256,
-    )
+        bundle = extract_all_archetype_templates(build_dir)
+        verify_relocation_equivalence(bundle, build_dir)
+    return rom_builder.dumps_bundle(bundle)
 
 
 def _is_native_fn(func: object) -> bool:
@@ -213,15 +147,19 @@ def _worker_count(task_count: int, jobs: int | None = None) -> int:
 
 
 def _run_all_builders(
-    roms: Sequence[str],
     *,
     jobs: int | None = None,
     include_live_tuning: bool = False,
     include_live_tuning_1me3b: bool = False,
 ) -> tuple[str, str, str, str | None, str | None, str]:
-    task_count = len(roms) + 3 + int(include_live_tuning) + int(include_live_tuning_1me3b)
+    task_count = 4 + int(include_live_tuning) + int(include_live_tuning_1me3b)
     workers = _worker_count(task_count, jobs)
-    builders: list[object] = [build_rolling, build_telemetry, build_rotational_idle, build_locks]
+    builders: list[object] = [
+        build_rolling,
+        build_telemetry,
+        build_rotational_idle,
+        build_archetype_templates,
+    ]
     if include_live_tuning:
         builders.append(build_live_tuning)
     if include_live_tuning_1me3b:
@@ -235,14 +173,14 @@ def _run_all_builders(
             live_tuning_1me3b_f = (
                 pool.submit(build_live_tuning_1me3b) if include_live_tuning_1me3b else None
             )
-            lock_fs = [pool.submit(build_locks, rom) for rom in roms]
+            templates_f = pool.submit(build_archetype_templates)
             return (
                 rolling_f.result(),
                 telemetry_f.result(),
                 rotational_f.result(),
                 live_tuning_f.result() if live_tuning_f is not None else None,
                 live_tuning_1me3b_f.result() if live_tuning_1me3b_f is not None else None,
-                render([future.result() for future in lock_fs]),
+                templates_f.result(),
             )
     return (
         build_rolling(),
@@ -250,7 +188,7 @@ def _run_all_builders(
         build_rotational_idle(),
         build_live_tuning() if include_live_tuning else None,
         build_live_tuning_1me3b() if include_live_tuning_1me3b else None,
-        render([build_locks(rom) for rom in roms]),
+        build_archetype_templates(),
     )
 
 
@@ -265,22 +203,22 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--telemetry",
         action="store_true",
-        help="reconstruct canonical JK08A telemetry instead of relocated targets",
+        help="reconstruct canonical JK08A telemetry instead of archetype templates",
     )
     parser.add_argument(
         "--rolling",
         action="store_true",
-        help="reconstruct canonical JK08A Rolling Launch instead of relocated targets",
+        help="reconstruct canonical JK08A Rolling Launch instead of archetype templates",
     )
     parser.add_argument(
         "--rotational-idle",
         action="store_true",
-        help="reconstruct canonical JK08A Rotational Idle instead of relocated targets",
+        help="reconstruct canonical JK08A Rotational Idle instead of archetype templates",
     )
     parser.add_argument(
         "--live-tuning",
         action="store_true",
-        help="reconstruct Live Tuning (JK08A and 1ME3B) instead of relocated targets",
+        help="reconstruct Live Tuning (JK08A and 1ME3B) instead of archetype templates",
     )
     parser.add_argument(
         "--eep-kernel",
@@ -359,7 +297,6 @@ def _write_or_check(
 
 
 def _run_all_mode(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
-    roms = runtime_targets.RELOCATED_ROMS
     include_live_tuning = live_tuning.load_layout().payloads_ready
     include_live_tuning_1me3b = live_tuning.load_layout("1ME3B").payloads_ready
     try:
@@ -369,9 +306,8 @@ def _run_all_mode(parser: argparse.ArgumentParser, args: argparse.Namespace) -> 
             rotational_content,
             live_tuning_content,
             live_tuning_1me3b_content,
-            relocated_content,
+            templates_content,
         ) = _run_all_builders(
-            roms,
             jobs=args.jobs,
             include_live_tuning=include_live_tuning,
             include_live_tuning_1me3b=include_live_tuning_1me3b,
@@ -393,7 +329,13 @@ def _run_all_mode(parser: argparse.ArgumentParser, args: argparse.Namespace) -> 
                 live_tuning_1me3b_content,
             )
         )
-    results.append((f"targets={len(roms)}", runtime_targets.DEFAULT_PAYLOADS, relocated_content))
+    results.append(
+        (
+            f"family=archetype_templates bytes={len(templates_content.encode('utf-8'))}",
+            runtime_targets.DEFAULT_TEMPLATES,
+            templates_content,
+        )
+    )
     for scope, path, content in results:
         _write_or_check(parser, path, content, check=args.check, scope=scope)
     return 0
@@ -450,7 +392,7 @@ def _default_output_path(args: argparse.Namespace) -> Path:
     ):
         if flag:
             return default_path
-    return runtime_targets.DEFAULT_PAYLOADS
+    return runtime_targets.DEFAULT_TEMPLATES
 
 
 def _dispatch_update(
@@ -521,14 +463,8 @@ def _build_single_family(
             return build_telemetry(), "family=telemetry"
         except can_telemetry.LockError as error:
             parser.error(str(error))
-    roms = runtime_targets.RELOCATED_ROMS
-    workers = _worker_count(len(roms), args.jobs)
-    if workers > 1 and _is_native_fn(build_locks):
-        with ProcessPoolExecutor(max_workers=workers) as pool:
-            locks = list(pool.map(build_locks, roms))
-    else:
-        locks = [build_locks(rom) for rom in roms]
-    return render(locks), f"targets={len(roms)}"
+    content = build_archetype_templates()
+    return content, f"family=archetype_templates bytes={len(content.encode('utf-8'))}"
 
 
 def main(argv: Sequence[str] | None = None) -> int:

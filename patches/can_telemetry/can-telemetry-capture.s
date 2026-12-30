@@ -540,6 +540,7 @@ shll2 r0
 shll2 r0
 mov.w r0,@r9
 add 0x2,r9
+mov r9,r4
 mov r6,r5
 shll2 r5
 shll2 r5
@@ -555,12 +556,15 @@ add 0x1,r9
 dt r2
 bf telemetry_emit_core_byte_loop
 add 0x1,r10
-rts
+mov.l @(telemetry_bit_move_table,pc),r5
+bra telemetry_bit_move_next
 nop
 
 .align 4
 telemetry_frame_table:
 .long CAN_FRAME_TABLE_ORG
+telemetry_bit_move_table:
+.long CAN_BIT_MOVE_TABLE_ORG
 
 .org CAN_REQUEST_FRAME_ORG
 // Transmit bank slot tx_index (10 bytes: u16 control0, u8 data[8]) via mailbox 26.
@@ -578,10 +582,9 @@ mov.l @(telemetry_request_bank_a_literal,pc),r4
 telemetry_request_bank_selected:
 mov.b @(0x3,r3),r0
 extu.b r0,r1
+shll r1
 mov r1,r2
 shll2 r1
-shll r1
-shll r2
 add r2,r1
 add r1,r4
 mov.l @(telemetry_mailbox_ctrl,pc),r5
@@ -626,8 +629,7 @@ bt telemetry_build_watch_ret
 mov.b @(0x4,r6),r0
 mov r0,r2
 mov.b @(0x9,r8),r0
-and r2,r0
-tst r0,r0
+tst r2,r0
 bf telemetry_build_watch_ret
 
 sts.l pr,@-r15
@@ -641,10 +643,9 @@ mov.b @(0x5,r6),r0
 extu.b r0,r4
 cmp/hs r3,r4
 bt telemetry_build_watch_corrupt
-mov r6,r5
-add 0x8,r5
-add r4,r5
-mov.b @r5,r0
+mov r4,r0
+add 0x8,r0
+mov.b @(r0,r6),r0
 extu.b r0,r13
 tst r13,r13
 bt telemetry_build_watch_corrupt
@@ -660,20 +661,18 @@ shll2 r0
 mov.w r0,@r9
 add 0x2,r9
 mov r4,r0
-shll2 r0
-shll2 r0
-shll2 r0
+shll8 r0
+shlr2 r0
 or r1,r0
 mov.b r0,@r9
 add 0x1,r9
 
-// Slot table offset = watch_ram + 0x10 + sub_group * 28 (sub_group * 32 - sub_group * 4).
+// Slot table offset = watch_ram + 0x10 + sub_group * 28 ((8 - 1) * 4).
 mov r4,r5
 shll2 r5
-mov r5,r0
-shll2 r5
 shll r5
-sub r0,r5
+sub r4,r5
+shll2 r5
 add r6,r5
 add 0x10,r5
 
@@ -728,6 +727,34 @@ mov.l @r15+,r13
 mov.l @r15+,r7
 lds.l @r15+,pr
 telemetry_build_watch_ret:
+rts
+nop
+
+// Normalize one-bit status fields whose ECU RAM bit differs from the canonical
+// 7MFK wire bit. Reads 4-byte descriptors [frame, offset, src_mask, wire_mask]
+// terminated by frame=0xFF at CAN_BIT_MOVE_TABLE_ORG.
+// In: r4 = frame data start, r5 = descriptor table pointer, r6 = core frame.
+telemetry_bit_move_skip:
+add 0x3,r5
+telemetry_bit_move_next:
+mov.b @r5+,r0
+cmp/pz r0
+bf telemetry_bit_move_done
+cmp/eq r6,r0
+bf telemetry_bit_move_skip
+mov.b @r5+,r0
+mov.b @(r0,r4),r1
+mov.b @r5+,r2
+mov.b @r5+,r3
+extu.b r2,r2
+tst r2,r1
+bf telemetry_bit_move_put
+mov #0x0,r3
+telemetry_bit_move_put:
+mov.b r3,@(r0,r4)
+bra telemetry_bit_move_next
+nop
+telemetry_bit_move_done:
 rts
 nop
 

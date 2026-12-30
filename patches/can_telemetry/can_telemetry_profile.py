@@ -394,6 +394,15 @@ def render_tables(manifest: Manifest) -> str:
             f"div={frame.rate_div}, phase={frame.phase})"
         )
         lines.append(".long " + ", ".join(f"0x{value:08X}" for value in values))
+    lines.extend(
+        (
+            "",
+            "// Per-layout 1-bit field normalization table: [frame, offset, src_mask, wire_mask].",
+            f".org 0x{manifest.table_address + 0x120:08X}",
+            "telemetry_bit_move_table:",
+            ".byte 0xFF, 0xFF, 0xFF, 0xFF",
+        )
+    )
     return "\n".join(lines) + "\n"
 
 

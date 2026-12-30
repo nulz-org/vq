@@ -9,7 +9,7 @@ rom = "JK08A"
 byte_order = "big"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
 base_composition_sha256 = "edf8152b6b74380f2f69f3dfffce30ec48f45eb2ba08e12507867bfeeb8b1fa9"
-expected_composition_sha256 = "4483af5ca4d995023d482490edf3788037304ac6c1f59de0f7a261169a2a32df"
+expected_composition_sha256 = "828b44ed4ed7c79a281c501ee7c3f371906ff68a686c471adc645e29a0ab2145"
 free_rom_start = 0x000D4280
 free_rom_end = 0x000E1C2A
 owned_rom_start = 0x000D4280
@@ -144,9 +144,9 @@ start = 0x000D4340
 end = 0x000D4800
 fill = 0xFF
 language = "SuperH:BE:32:SH-2A"
-expected_sha256 = "23a931b7cd58aee90e36c966c54fa819e8a745dcd8fa9830ff3b5aef51ee1e5b"
-instruction_count = 519
-data_bytes = 118
+expected_sha256 = "7fe3f96d15cebaecf0b379d8129f6440fa8c8362705a15a9a3b1883cc201ec65"
+instruction_count = 535
+data_bytes = 122
 code_regions = ["capture", "watch_slot", "build_bank", "knock_margin_wrapper", "request_frame"]
 
 [[assembly_unit]]
@@ -170,7 +170,7 @@ fill = 0xFF
 language = "SuperH:BE:32:SH-2A"
 expected_sha256 = "3960056b77bebfa7c7c538326e2057518a6da3e5855ce8f90192e743f17d4bba"
 instruction_count = 0
-data_bytes = 288
+data_bytes = 292
 code_regions = []
 
 [[assembly_unit]]

@@ -539,7 +539,7 @@ inputs = [
     "patches/live_tuning/live-tuning-*.s",
     "patches/rotational_idle/rotational-idle-layout.toml",
     "patches/rotational_idle/rotational-idle-payloads.toml",
-    "patches/runtime-target-payloads.toml",
+    "patches/archetype-templates.json",
     "patches/jk08a-runtime-reservations.toml",
     "patches/checksum-layouts.toml",
     "patches/features.toml",
@@ -547,6 +547,7 @@ inputs = [
     "patches/core/*.py",
     "patches/live_tuning/*.py",
     "tools/protocols/live_tuning_protocol.py",
+    "tools/rom_builder/",
     "tools/romcore/",
     "tools/rom_sources.py",
     "tools/sh_elf_run/Dockerfile",
@@ -608,7 +609,7 @@ consumers = [
 read = "open"
 
 [[projection]]
-path = "patches/runtime-target-payloads.toml"
+path = "patches/archetype-templates.json"
 generator = "tools/sh_elf_run/generate-targets.sh"
 check = ["tools/sh_elf_run/generate-targets.sh", "--check"]
 inputs = [
@@ -634,6 +635,9 @@ inputs = [
     "kb/const/",
     "patches/runtime_targets.py",
     "tools/kb/src/kb/targets.py",
+    "tools/rom_builder/",
+    "tools/sh_elf_run/_archetype_templates.py",
+    "tools/sh_elf_run/_generate_runtime_targets_locks.py",
     "tools/sh_elf_run/generate_runtime_targets.py",
     "tools/sh_elf_run/Dockerfile",
     "tools/sh_elf_run/generate-targets.sh",

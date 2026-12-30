@@ -614,6 +614,7 @@ def test_dirty_firmware_worktree_is_refused():
         "defs/registries/vq37-native-fuel-cut.toml",
         "tools/romcore/",
         "tools/protocols/",
+        "tools/rom_builder/",
         "tools/rom_supersessions.py",
     } <= set(preflash.FIRMWARE_PATHS)
 

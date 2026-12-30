@@ -13,11 +13,14 @@ from patches import can_telemetry, map_switching, runtime_targets
 from tools.mapkit import vq37_native_fuel_cut
 from tools.sh_elf_run import verify_can_telemetry as can_verifier
 from tools.sh_elf_run import verify_map_switching as base_verifier
+from tools.sh_elf_run._harness_bindings import (
+    write_can_bindings_header,
+    write_map_bindings_header,
+)
 from tools.sh_elf_run._verify_runtime_targets_fixture import (
     DUAL_BANK_MMIO_BASE,
     DUAL_BANK_MMIO_SIZE,
     FEEDBACK_SERIALIZER_PREFIX,
-    IGNITION_STATE_HARNESS_BASES,
     POP_PR_RETURN_STUB,
     RETURN_ONE_STUB,
     RETURN_STUB,
@@ -64,7 +67,6 @@ __all__ = [
     "DUAL_BANK_MMIO_BASE",
     "DUAL_BANK_MMIO_SIZE",
     "FEEDBACK_SERIALIZER_PREFIX",
-    "IGNITION_STATE_HARNESS_BASES",
     "MEASURED_CAN_ROMS",
     "MEASURED_MAP_ROMS",
     "POP_PR_RETURN_STUB",
@@ -330,6 +332,8 @@ def _map_harness_config(
     if target.rom in MEASURED_MAP_ROMS:
         map_marker = "VQ_SH_ELF_MAP_SWITCHING status=PASS "
         map_defines += ("VERIFY_SELECTOR_FEEDBACK_GUARDS",)
+    map_header = write_map_bindings_header(target, build_dir)
+    map_defines += (f'TARGET_BINDINGS_HEADER="{map_header}"',)
     has_p3 = (
         getattr(target.map_layout, "cruise_free", None) is not None
         and getattr(target.map_layout, "eeprom_persistence", None) is not None
@@ -360,8 +364,10 @@ def _run_can_harness(  # noqa: PLR0913
     if telemetry_layout is None:
         raise VerificationError(f"{target.rom}: missing telemetry layout")
     can_source = _render_harness(target, "can_telemetry_harness.c", build_dir)
+    can_header = write_can_bindings_header(target, build_dir)
     can_defines: tuple[str, ...] = (
-        (("TELEMETRY_TAIL_CHAIN",) if telemetry_layout.variant.endswith("-tail-chain") else ())
+        (f'TARGET_BINDINGS_HEADER="{can_header}"',)
+        + (("TELEMETRY_TAIL_CHAIN",) if telemetry_layout.variant.endswith("-tail-chain") else ())
         + (
             (VQ37_MAP_HARNESS_BY_VARIANT[target.map_layout.variant][0],)
             if target.map_layout.variant in VQ37_MAP_HARNESS_BY_VARIANT
@@ -473,7 +479,6 @@ def _run_harnesses(  # noqa: PLR0913
 
 def verify_target(
     rom: str,
-    locks: runtime_targets.PayloadLocks,
     *,
     verbose: bool = False,
     emit: bool = True,
@@ -524,7 +529,7 @@ def verify_target(
             if target.telemetry_layout is not None and can_parsed is not None
             else None
         )
-        map_composition, composition = _compose_and_lock(target, locks, map_blobs, can_blobs)
+        map_composition, composition = _compose_and_lock(target, map_blobs, can_blobs)
         (
             fixture,
             map_relocated,
@@ -588,11 +593,10 @@ def verify_target(
 
 def _verify_target_worker(
     rom: str,
-    lock: runtime_targets.PayloadLocks,
     *,
     verbose: bool,
 ) -> RuntimeTargetResult:
-    return verify_target(rom, lock, verbose=verbose, emit=False)
+    return verify_target(rom, verbose=verbose, emit=False)
 
 
 def verify(
@@ -600,21 +604,19 @@ def verify(
     verbose: bool = False,
     roms: Sequence[str] = runtime_targets.RELOCATED_ROMS,
 ) -> list[RuntimeTargetResult]:
-    locks = runtime_targets.load_payload_locks()
     rom_tuple = tuple(roms)
     if len(rom_tuple) > 1 and verify_target.__module__ == __name__:
         workers = min(len(rom_tuple), max(1, os.cpu_count() or 1))
         with ProcessPoolExecutor(max_workers=workers) as pool:
             futures = [
-                pool.submit(_verify_target_worker, rom, locks[rom], verbose=verbose)
-                for rom in rom_tuple
+                pool.submit(_verify_target_worker, rom, verbose=verbose) for rom in rom_tuple
             ]
             results = [future.result() for future in futures]
         for item in results:
             for line in item["lines"]:
                 print(line)
     else:
-        results = [verify_target(rom, locks[rom], verbose=verbose) for rom in rom_tuple]
+        results = [verify_target(rom, verbose=verbose) for rom in rom_tuple]
     print(
         "VQ_SH_ELF_RUNTIME_TARGETS status=PASS "
         f"targets={len(results)} "

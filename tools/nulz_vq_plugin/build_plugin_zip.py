@@ -108,6 +108,12 @@ PROTOCOL_MODULES: tuple[str, ...] = (
     "live_tuning_protocol.py",
 )
 
+ROM_BUILDER_MODULES: tuple[str, ...] = (
+    "__init__.py",
+    "errors.py",
+    "relocator.py",
+)
+
 DATA_PACK_ASSETS: tuple[tuple[str, str], ...] = (
     ("defs/diagnostics/vq-dtc-catalog.json", "data/vq-dtc-catalog.json"),
     ("defs/telemetry/can-telemetry-schema.json", "data/can-telemetry-schema.json"),
@@ -423,6 +429,23 @@ def _collect_protocol_entries(repo_root: Path) -> list[tuple[str, bytes]]:
     return entries
 
 
+def _collect_rom_builder_entries(repo_root: Path) -> list[tuple[str, bytes]]:
+    builder_dir = repo_root / "tools" / "rom_builder"
+    if not builder_dir.is_dir():
+        raise FileNotFoundError(f"tools/rom_builder directory not found under {repo_root}")
+    entries: list[tuple[str, bytes]] = []
+    for mod_name in ROM_BUILDER_MODULES:
+        src = builder_dir / mod_name
+        if src.is_symlink() or not src.is_file():
+            raise FileNotFoundError(f"required rom_builder module missing: {src}")
+        payload = _require_self_contained_source(
+            f"vq_rom_builder/{mod_name}",
+            src.read_text(encoding="utf-8"),
+        )
+        entries.append((f"vq_rom_builder/{mod_name}", payload))
+    return entries
+
+
 def _collect_data_pack_entries(
     repo_root: Path,
     *,
@@ -500,6 +523,7 @@ def build_plugin_archive(
     )
     entries.extend(_collect_hitachi_flasher_entries(rroot))
     entries.extend(_collect_protocol_entries(rroot))
+    entries.extend(_collect_rom_builder_entries(rroot))
     entries.extend(_collect_data_pack_entries(rroot, ver=ver, pack_id=plugin_id))
 
     total_uncompressed = _write_deterministic_zip(zip_path, entries)

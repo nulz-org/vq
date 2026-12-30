@@ -54,5 +54,4 @@ def test_earlier_state_hook_is_rejected_on_a_variant_without_it():
 
 def test_1me3b_image_stages_match_the_current_composition_locks():
     target = runtime_targets.load_runtime_target("1ME3B")
-    locks = runtime_targets.load_payload_locks()["1ME3B"]
-    runtime_targets.validate_relocated_target(target, locks)
+    runtime_targets.validate_relocated_target(target)

@@ -5,9 +5,10 @@ from dataclasses import replace
 
 import pytest
 
-from patches import runtime_bindings, runtime_targets
+from patches import map_switching, runtime_bindings, runtime_targets
 from patches.launch_control import launch_control
 from patches.map_switching import map_switching_assembly
+from tools import rom_builder
 from tools.mapkit import vq37_native_fuel_cut
 
 FUSED_IGNITION_ROMS = runtime_targets.SH7059_1ME3B_ROMS + runtime_targets.SH7059_1EK7A_ROMS
@@ -29,7 +30,7 @@ def test_the_module_reads_numeric_bindings_without_kb_or_site_packages():
         "runtime_targets.canonical_symbols('can_telemetry')\n"
         "runtime_targets.map_hook_keys('JK00C')\n"
         "runtime_targets.ignition_state_template()\n"
-        "runtime_targets.load_payload_locks()\n"
+        "runtime_targets.load_template_bundle()\n"
         "for rom in runtime_targets.EXACT_ROMS:\n"
         "    runtime_targets.load_runtime_target(rom)\n"
         "assert not any(name == 'kb' or name.startswith('kb.') for name in sys.modules)\n"
@@ -151,7 +152,7 @@ def test_runtime_registry_covers_all_supported_families():
         "1EK7A",
         "JK78C",
     )
-    assert set(runtime_targets.load_payload_locks()) == {
+    assert set(runtime_targets.RELOCATED_ROMS) == {
         "JK00C",
         "JK00D",
         "1ND0A",
@@ -161,6 +162,9 @@ def test_runtime_registry_covers_all_supported_families():
         "1EK7A",
         "JK78C",
     }
+    bundle = runtime_targets.load_template_bundle()
+    assert len(bundle.templates) == 29
+    assert runtime_targets.DEFAULT_TEMPLATES.stat().st_size <= rom_builder.MAX_TEMPLATE_BUNDLE_BYTES
     for rom in runtime_targets.EXACT_ROMS:
         target = runtime_targets.load_runtime_target(rom)
         assert target.rom == rom
@@ -302,18 +306,71 @@ def test_vq37_sources_encode_target_variants(rom):
 
 
 def test_exact_code_1nd_targets_share_payloads_but_not_stage_hashes():
-    locks = runtime_targets.load_payload_locks()
-    zero = locks["1ND0A"]
-    three = locks["1ND3B"]
+    zero = runtime_targets.load_runtime_target("1ND0A")
+    three = runtime_targets.load_runtime_target("1ND3B")
 
     assert zero.map_payloads == three.map_payloads
-    assert not zero.rolling_payloads and not three.rolling_payloads
+    assert not zero.launch_control_payloads and not three.launch_control_payloads
     assert not zero.telemetry_payloads and not three.telemetry_payloads
-    assert zero.map_stage_sha256 != three.map_stage_sha256
-    assert zero.rolling_stage_sha256 == zero.map_stage_sha256
-    assert three.rolling_stage_sha256 == three.map_stage_sha256
-    assert zero.telemetry_stage_sha256 == zero.map_stage_sha256
-    assert three.telemetry_stage_sha256 == three.map_stage_sha256
+    zero_stage = map_switching.compose(
+        layout=zero.map_layout, image=zero.stock_image, blobs=zero.map_payloads
+    )
+    three_stage = map_switching.compose(
+        layout=three.map_layout, image=three.stock_image, blobs=three.map_payloads
+    )
+    assert zero_stage.sha256 != three_stage.sha256
+
+
+def test_data_driven_telemetry_bit_moves_encode_v3_descriptors():
+    for layout in ("7mfk", "jk00c", "jk00d", "jk78c", "1nd"):
+        assert runtime_targets.bit_moves(layout) == ()
+    for rom, layout in (("1ME3B", "1me3b"), ("1EK7A", "1ek7a")):
+        moves = runtime_targets.bit_moves(layout)
+        assert moves == (
+            runtime_targets.BitMove(
+                field="knock_surface_state",
+                frame=2,
+                offset=6,
+                source_bit=7,
+                wire_bit=6,
+            ),
+        )
+        profile = runtime_targets.rom_address_profiles.profile_for_rom(rom)
+        blob = runtime_targets.encode_relocated_telemetry_tables(profile, 0x200)
+        offset = runtime_targets.BIT_MOVE_TABLE_OFFSET
+        assert blob[offset : offset + 8] == bytes([2, 6, 0x80, 0x40, 0xFF, 0xFF, 0xFF, 0xFF])
+    jk00c_profile = runtime_targets.rom_address_profiles.profile_for_rom("JK00C")
+    jk00c_blob = runtime_targets.encode_relocated_telemetry_tables(jk00c_profile, 0x200)
+    offset = runtime_targets.BIT_MOVE_TABLE_OFFSET
+    assert jk00c_blob[offset : offset + 4] == bytes([0xFF, 0xFF, 0xFF, 0xFF])
+
+
+@pytest.mark.parametrize("rom", ("JK00C", "1ND0A", "JK78C", "1ME3B"))
+def test_write_can_bindings_header_uses_target_cruise_free_and_mailbox_bindings(rom, tmp_path):
+    from tools.sh_elf_run._archetype_templates import _synthetic_can_profile
+    from tools.sh_elf_run._harness_bindings import write_can_bindings_header
+
+    profile = _synthetic_can_profile(rom)
+    base_target = runtime_targets.load_runtime_target(rom)
+    can_layout = runtime_targets.project_can_layout(profile, "0" * 64)
+    synth_target = replace(base_target, telemetry_layout=can_layout)
+    header_name = write_can_bindings_header(synth_target, tmp_path, profile=profile)
+    text = (tmp_path / header_name).read_text(encoding="utf-8")
+
+    cf = base_target.map_layout.cruise_free
+    assert cf is not None
+    assert f"#define CF_RAM_BASE 0x{cf.ram.start:08x}U\n" in text
+    assert f"#define MSCF_CONFIG_ADDR 0x{cf.config.start:08x}U\n" in text
+    assert f"#define PORT_READY_BYTE 0x{cf.port_state_address:08x}U\n" in text
+    assert f"#define HCAN1_INIT_BYTE 0x{cf.hcan1_state_address:08x}U\n" in text
+    assert f"#define APP1_WORD 0x{cf.app1_address:08x}U\n" in text
+    assert f"#define APP2_WORD 0x{cf.app2_address:08x}U\n" in text
+    assert f"#define TXPR1 0x{can_layout.txpr_address:08x}U\n" in text
+    assert f"#define MAILBOX_CTRL 0x{can_layout.mailbox_address:08x}U\n" in text
+    assert f"#define CONTROL_MAILBOX 0x{can_layout.control_mailbox_address:08x}U\n" in text
+    assert f"#define MAILBOX26_MASK 0x{can_layout.mailbox_mask:04x}U\n" in text
+    assert "DYN_WINDOW_START" not in text
+    assert "STOCK_ACTIVITY" not in text
 
 
 @pytest.mark.slow
@@ -336,15 +393,19 @@ def test_target_payload_tamper_is_rejected_by_unit_lock():
         map_switching_assembly.validate_instruction_semantics(target.map_layout, parsed, payloads)
 
 
-def test_payload_lock_stock_identity_is_mandatory():
-    locks = runtime_targets.load_payload_locks()["JK00D"]
-    damaged = replace(locks, stock_sha256="0" * 64)
+def test_template_bundle_freshness_rejects_stale_source_digest():
+    bundle = runtime_targets.load_template_bundle()
+    first = bundle.templates[0]
+    damaged = rom_builder.TemplateBundle(
+        schema_version=bundle.schema_version,
+        templates=(replace(first, source_sha256="0" * 64), *bundle.templates[1:]),
+    )
 
     with pytest.raises(
         runtime_targets.RuntimeTargetError,
-        match="payload lock stock SHA-256 differs",
+        match="is stale for",
     ):
-        runtime_targets.project_relocated_target("JK00D", damaged)
+        runtime_targets.validate_template_bundle_freshness(damaged)
 
 
 def test_projected_hook_must_remain_bound_to_profile():
@@ -355,13 +416,12 @@ def test_projected_hook_must_remain_bound_to_profile():
         hooks=(replace(first, address=first.address + 4), *target.map_layout.hooks[1:]),
     )
     damaged = replace(target, map_layout=damaged_layout)
-    locks = runtime_targets.load_payload_locks()["JK00C"]
 
     with pytest.raises(
         runtime_targets.RuntimeTargetError,
         match="projected map hooks differ",
     ):
-        runtime_targets.validate_relocated_target(damaged, locks)
+        runtime_targets.validate_relocated_target(damaged)
 
 
 @pytest.mark.parametrize("rom", runtime_targets.VQ37_RUNTIME_ROMS)

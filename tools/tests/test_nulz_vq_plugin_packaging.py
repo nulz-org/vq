@@ -68,6 +68,14 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
                 zf.read(f"vq_protocols/{proto_mod}")
                 == (ROOT / "tools" / "protocols" / proto_mod).read_bytes()
             )
+        for builder_mod in build_plugin_zip.ROM_BUILDER_MODULES:
+            assert f"vq_rom_builder/{builder_mod}" in names
+            assert (
+                zf.read(f"vq_rom_builder/{builder_mod}")
+                == (ROOT / "tools" / "rom_builder" / builder_mod).read_bytes()
+            )
+        for unbundled in ("elf_parser.py", "asm_prep.py", "archetypes.py"):
+            assert f"vq_rom_builder/{unbundled}" not in names
         romdef_members = sorted(
             n for n in names if n.startswith("data/rom-defs/") and n.endswith(".romdef.json")
         )
@@ -132,7 +140,8 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
             "-c",
             (
                 "import sys; sys.path.insert(0, sys.argv[1]); "
-                "import hitachi_flasher, vq_protocols.crc16, vq_protocols.live_tuning_protocol"
+                "import hitachi_flasher, vq_protocols.crc16, vq_protocols.live_tuning_protocol, "
+                "vq_rom_builder, vq_rom_builder.errors, vq_rom_builder.relocator"
             ),
             str(extract_dir),
         ],
