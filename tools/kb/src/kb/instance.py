@@ -640,13 +640,15 @@ def _launch_linked_container(
     data = root / DATA
     for part in ("lib", "log"):
         (data / part).mkdir(parents=True, exist_ok=True)
+    lib_stat = (data / "lib").stat()
+    user = f"{lib_stat.st_uid}:{lib_stat.st_gid}" if sys.platform == "linux" else "root"
     _docker(
         "run",
         "-d",
         "--name",
         name,
         "--user",
-        "root",
+        user,
         "--label",
         f"{REPO_LABEL}={common_dir(root)}",
         "--label",
