@@ -85,14 +85,6 @@ class StageAssembleRequest:
     lines: list[str] | None = None
 
 
-# The map harness names the four SH7059 state-code ignition bases by
-# placeholders that no canonical address uses.
-IGNITION_STATE_HARNESS_BASES = {
-    "ignition_surface_state_3": 0x0000F610,
-    "ignition_surface_state_4": 0x0000F710,
-    "ignition_surface_state_5": 0x0000F690,
-    "ignition_surface_state_6_7": 0x0000F6D0,
-}
 DUAL_BANK_MMIO_BASE = 0x01020000
 DUAL_BANK_MMIO_SIZE = 36864
 SH7059_DUAL_BANK_MMIO_SIZE = 40960
@@ -211,23 +203,29 @@ def _assemble_stage(request: StageAssembleRequest) -> dict[str, bytes]:
 
 def _compose_and_lock(
     target: runtime_targets.RuntimeTarget,
-    locks: runtime_targets.PayloadLocks,
     map_blobs: Mapping[str, bytes],
     can_blobs: Mapping[str, bytes],
 ) -> tuple[
     map_switching.Composition,
     map_switching.Composition | can_telemetry.Composition,
 ]:
-    """Compose the exact target stages from independently assembled bytes.
-
-    A relocated target carries no Rolling Launch stage, so its lock repeats
-    the map stage digest and telemetry composes on the map stage.
-    """
+    """Compose the exact target stages from independently assembled bytes and require
+    identity against the Python-relocated target composition."""
     map_result = map_switching.compose(
         layout=target.map_layout,
         image=target.stock_image,
         blobs=map_blobs,
     )
+    relocated_map = map_switching.compose(
+        layout=target.map_layout,
+        image=target.stock_image,
+        blobs=target.map_payloads,
+    )
+    if map_result.sha256 != relocated_map.sha256:
+        raise VerificationError(
+            f"{target.rom}: GNU map composition differs from Python-relocated composition; "
+            f"gnu={map_result.sha256} relocated={relocated_map.sha256}"
+        )
     can_result: map_switching.Composition | can_telemetry.Composition
     if target.telemetry_layout is not None:
         can_result = can_telemetry.compose(
@@ -235,21 +233,18 @@ def _compose_and_lock(
             base=map_result.data,
             blobs=can_blobs,
         )
-        can_sha = can_result.sha256
+        relocated_can = can_telemetry.compose(
+            layout=target.telemetry_layout,
+            base=relocated_map.data,
+            blobs=target.telemetry_payloads,
+        )
+        if can_result.sha256 != relocated_can.sha256:
+            raise VerificationError(
+                f"{target.rom}: GNU telemetry composition differs from Python-relocated; "
+                f"gnu={can_result.sha256} relocated={relocated_can.sha256}"
+            )
     else:
         can_result = map_result
-        can_sha = map_result.sha256
-    actual = (map_result.sha256, map_result.sha256, can_sha)
-    expected = (
-        locks.map_stage_sha256,
-        locks.rolling_stage_sha256,
-        locks.telemetry_stage_sha256,
-    )
-    if actual != expected:
-        raise VerificationError(
-            f"{target.rom}: independently assembled composition differs; "
-            f"actual={actual} expected={expected}"
-        )
     return map_result, can_result
 
 
@@ -442,52 +437,9 @@ def _build_rom_object(rom: str, fixture: bytes, build_dir: Path) -> Path:
 
 
 def _render_harness(target: runtime_targets.RuntimeTarget, name: str, build_dir: Path) -> Path:
-    source = (TOOL_DIR / name).read_text(encoding="utf-8")
-    overrides: dict[int, int] | None = None
-    if name == "map_switching_harness.c" and target.map_layout.variant == "dual-cvtc":
-        odd = target.map_layout.family_by_key["exhaust_cvtc_target"].canonical_address
-        overrides = {0x0000B43A: odd, 0x0000B43B: odd + 1}
-    elif (
-        name == "map_switching_harness.c"
-        and target.map_layout.variant in runtime_targets.VQ37_MAP_VARIANTS
-    ):
-        families = target.map_layout.family_by_key
-        native = vq37_native_fuel_cut.load_registry()[target.rom]
-        source = (
-            f"#define NATIVE_ACTIVE_MASK {native.state_active_mask:#04x}U\n"
-            f"#define NATIVE_ARMED_MASK {native.state_armed_mask:#04x}U\n" + source
-        )
-        symbols = runtime_targets.rom_address_profiles.profile_for_rom(target.rom).map_symbol_by_key
-        overrides = {
-            0x00009040: families["rev_limit_fuel_cut_caps"].canonical_address,
-            0x00016BF4: families["rev_limit_fuel_cut_curves"].canonical_address,
-            0x0006AEB8: native.function_address,
-            0xFFFF10E5: native.selector_address,
-            0xFFFF11AC: native.rpm_address,
-            0xFFFF23F5: native.state_address,
-            0xFFFF2449: native.delay_address,
-        }
-        profiles = runtime_targets.rom_address_profiles
-        if target.map_layout.variant in profiles.GATED_IGNITION_MAP_VARIANTS:
-            overrides.update(
-                {
-                    0x0000991A: symbols["ignition_gated_surface_1"],
-                    0x0000E91A: symbols["ignition_gated_surface_2"],
-                    0x0000EA1A: symbols["ignition_gated_surface_3"],
-                }
-            )
-        if target.map_layout.variant in profiles.IGNITION_STATE_MAP_VARIANTS:
-            for key, placeholder in IGNITION_STATE_HARNESS_BASES.items():
-                overrides[placeholder] = families[key].canonical_address
-            unknown = IGNITION_STATE_HARNESS_BASES["ignition_surface_state_3"]
-            overrides[unknown + 1] = families["ignition_surface_state_3"].canonical_address + 1
-    elif name == "can_telemetry_harness.c":
-        overrides = runtime_targets.can_dynamic_window_overrides(
-            runtime_targets.rom_address_profiles.profile_for_rom(target.rom)
-        )
-    rendered = runtime_targets.render_target_text(target.rom, source, overrides)
+    """Copy a C harness verbatim into ``build_dir`` (bindings live in typed headers)."""
     path = build_dir / f"{target.rom.lower()}-{name}"
-    path.write_text(rendered, encoding="utf-8")
+    path.write_bytes((TOOL_DIR / name).read_bytes())
     return path
 
 

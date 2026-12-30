@@ -14,7 +14,6 @@ from patches import (
 )
 from patches._runtime_targets_render import (
     _bind_target_source,
-    _move_field_bits,
     _projected_unit,
     _render_relocated_telemetry_tables,
     _shift_range,
@@ -47,7 +46,9 @@ def _project_can(
     control_mailbox = dict(base.control_mailbox_overrides).get(profile.rom, base.control_mailbox)
     delta = profile.rom_delta
     ram_delta = profile.ram_delta
-    equ_header = target_symbols.render_equ_header(profile.rom)
+    equ_header = target_symbols.render_equ_header(
+        profile.rom, symbols=target_symbols.symbols_for_profile(profile)
+    )
     source_texts: dict[str, str] = {}
     for unit in base.assembly_units:
         if unit.key == "tables":
@@ -56,8 +57,6 @@ def _project_can(
             source_texts[unit.key] = _bind_target_source(
                 profile.rom, unit.source, feature_key="can_telemetry", equ_header=equ_header
             )
-            if unit.key == "capture":
-                source_texts[unit.key] = _move_field_bits(source_texts[unit.key], profile)
     code_regions = tuple(
         replace(
             item,

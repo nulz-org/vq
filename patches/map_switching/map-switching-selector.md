@@ -15,7 +15,8 @@ The authoritative storage, hook, family, and payload metadata is held in:
 - `map-switching-payloads.toml` for exact canonical `7MFK` assembled payload
   bytes;
 - `../rom-address-profiles.toml`, `../runtime_targets.py`, and
-  `../runtime-target-payloads.toml` for the eight relocated profiles (`JK00C`,
+  `../archetype-templates.json` (relocated by `tools/rom_builder/`) for the
+  eight relocated profiles (`JK00C`,
   `JK00D`, `JK78C`, `1ND0A`, `1ND3B`, `JU66B`, `1ME3B`, `1EK7A`);
 - `map_switching_selector.py`, `map_switching_cruise_free.py`, and
   `map_switching_eeprom.py` for the independent state, publication, and
@@ -478,7 +479,7 @@ persistence. Active extension RAM covers `[0xFFFF6000, 0xFFFF6060)`.
 | `map-switching-payloads.toml` | canonical `7MFK` exact assembled payloads |
 | `../rom-address-profiles.toml` | relocated per-layout target symbols, hooks, and spans |
 | `../runtime_targets.py` | relocated runtime layout projection and payload assembly |
-| `../runtime-target-payloads.toml` | locked assembled payloads for relocated targets |
+| `../archetype-templates.json` | GNU-assembled archetype ELF templates relocated by `tools/rom_builder/` |
 | `map_switching_layout.py` | structural validation |
 | `map_switching_selector.py` | independent ASCD selector and publication model |
 | `map_switching_cruise_free.py` | independent cruise-free selector, stationary, and tach model |
@@ -506,8 +507,9 @@ A composition is software-valid only when all applicable checks pass:
 3. Exact active ROM writes, active RAM, and shared future reserves are
    disjoint from every other owner.
 4. Assembly sources reproduce the exact payload bytes in the manifests
-   (`map-switching-payloads.toml` for canonical `7MFK`,
-   `runtime-target-payloads.toml` for relocated targets).
+   (`map-switching-payloads.toml` for canonical `7MFK`, and
+   `archetype-templates.json` relocated via `tools/rom_builder/` for relocated
+   targets).
 5. Every hook and pointer table has either the complete stock form or the exact
    current form; mixed states are rejected.
 6. Every output difference is inside the closed component and checksum write

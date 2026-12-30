@@ -80,6 +80,7 @@ _CAN_COMMON_ORIGINS: dict[str, int] = {
     "CAN_COMPLETION_ORG": 0x000D4880,
     "CAN_CONTROL_DISPATCH_ORG": 0x000D49F0,
     "CAN_FRAME_TABLE_ORG": 0x000D4C00,
+    "CAN_BIT_MOVE_TABLE_ORG": 0x000D4D20,
     "CAN_HCAN1_INIT_ORG": 0x000D4E10,
     "CAN_CONTROL_POLL_ORG": 0x000D4E80,
     "CAN_ECU_CONTROL_ORG": 0x000D5040,
@@ -269,6 +270,13 @@ def _exact_symbols(rom: str) -> dict[str, int]:
         "CAN_CTRL_MBIMR": base_can.control_mbimr_address,
         "CAN_CTRL_UMSR": base_can.control_umsr_address,
         "CAN_CTRL_MAILBOX_MASK": base_can.control_mailbox_mask,
+        # ECU Control 0x6FF bindings (exact JK08A)
+        "CAN_ECU_LC_CFG": 0x000D6320,
+        "CAN_ECU_LC_VALIDATOR": 0x000D9200,
+        "CAN_ECU_LC_STATE": 0xFFFF5D40,
+        "CAN_ECU_LC_LIVE_ADJ": 0xFFFF6120,
+        "CAN_ECU_RI_CFG": 0x000D8000,
+        "CAN_ECU_RI_CAN_CMD": 0xFFFF622B,
     }
     return symbols
 
@@ -524,6 +532,17 @@ def symbols_for_profile(profile: rom_address_profiles.AddressProfile) -> dict[st
                 "CAN_CTRL_MBIMR": 0xFFFFD850 + ctrl_off,
                 "CAN_CTRL_UMSR": 0xFFFFD858 + ctrl_off,
                 "CAN_CTRL_MAILBOX_MASK": ctrl_mask,
+                # Relocated targets without Launch Control or Rotational Idle bind
+                # LC/RI config magic probes to CAN_ECU_CONTROL_ORG (valid aligned ROM
+                # holding the handler prologue != LCCF/RICF), keeping 0x41/0x42
+                # fail-closed UNSUPPORTED while 0x40 MAP_SELECT uses CF_RAM_BASE and
+                # MS_LIMITER_COMMIT_ORG.
+                "CAN_ECU_LC_CFG": _CAN_COMMON_ORIGINS["CAN_ECU_CONTROL_ORG"] + delta,
+                "CAN_ECU_LC_VALIDATOR": 0,
+                "CAN_ECU_LC_STATE": 0,
+                "CAN_ECU_LC_LIVE_ADJ": 0,
+                "CAN_ECU_RI_CFG": _CAN_COMMON_ORIGINS["CAN_ECU_CONTROL_ORG"] + delta,
+                "CAN_ECU_RI_CAN_CMD": 0,
             }
         )
         if not tail_chain:

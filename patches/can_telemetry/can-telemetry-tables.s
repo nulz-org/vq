@@ -22,3 +22,8 @@ telemetry_frame_source_table:
 .long 0xFFFF2837, 0xFFFF2876, 0xFFFF1188, 0xFFFF5D41, 0xFFFF2302, 0xFFFF2303, 0xFFFF2304, 0xFFFF2305
 // Frame 8 (base+0x8, health, div=8, phase=7)
 .long 0x000D4E02, 0x000D4E0A, 0x000D4E0B, 0xFFFF5E07, 0xFFFF5E0E, 0xFFFF5E0F, 0xFFFF5EB0, 0xFFFF5EB1
+
+// Per-layout 1-bit field normalization table: [frame, offset, src_mask, wire_mask].
+.org 0x000D4D20
+telemetry_bit_move_table:
+.byte 0xFF, 0xFF, 0xFF, 0xFF

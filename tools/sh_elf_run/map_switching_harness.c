@@ -2,6 +2,10 @@
 #include <stdint.h>
 #include <stdio.h>
 
+#ifdef TARGET_BINDINGS_HEADER
+#include TARGET_BINDINGS_HEADER
+#endif
+
 #ifdef P3_BINDINGS_HEADER
 #include P3_BINDINGS_HEADER
 #endif
@@ -9,6 +13,7 @@
 #define ARRAY_SIZE(values) (sizeof(values) / sizeof((values)[0]))
 
 #define TEST_RAM_BASE 0x01000000U
+#ifndef TARGET_BINDINGS_HEADER
 #define RAM_SENTINEL_BASE 0xffff5cf0U
 #define RAM_SENTINEL_SIZE 0x60U
 #define RAM_RESERVATION_START 0xffff5d00U
@@ -80,6 +85,7 @@
 #define LIMITER_COMMIT 0x000d3660U
 #define FEEDBACK_COUNTS 0x000d3848U
 #define IDLE_IGNITION_ADAPTER 0x000d4000U
+#endif
 #ifdef VERIFY_CRUISE_FREE
 #ifndef P3_BINDINGS_HEADER
 #define CF_CONFIG_ADDR 0x000d6800U
@@ -152,9 +158,11 @@
 #define EE_VALID_MARKER 0xa65dc39eU
 #endif
 
+#ifndef TARGET_BINDINGS_HEADER
 #define FUEL_STOCK 0x0000934eU
 #define THROTTLE_STOCK 0x00009424U
 #define THROTTLE_SELECTED_OFFSET 8U
+#endif
 
 extern uint32_t invoke_r4(uint32_t entry, uint32_t argument);
 extern uint32_t invoke_r0(uint32_t entry);
@@ -203,6 +211,9 @@ struct feedback_case {
 };
 
 static const struct family adapter_families[] = {
+#ifdef TARGET_ADAPTER_FAMILIES_INIT
+    TARGET_ADAPTER_FAMILIES_INIT
+#else
     {
         "legacy_over_run_fuel_cut", OVER_RUN_ADAPTER, 0x00012718U, 16U,
         {0x00012718U, 0x000d2400U, 0x000d2410U, 0x000d2420U,
@@ -367,9 +378,13 @@ static const struct family adapter_families[] = {
          0x000d3518U},
     },
 #endif
+#endif
 };
 
 static const struct pass_through pass_throughs[] = {
+#ifdef TARGET_PASS_THROUGHS_INIT
+    TARGET_PASS_THROUGHS_INIT
+#else
     {"overrun_bosch_cut", OVER_RUN_ADAPTER, 0x000126e4U},
     {"overrun_bosch_restore", OVER_RUN_ADAPTER, 0x0001298cU},
     {"full_dfco_unknown", FULL_DFCO_ADAPTER, 0x0001298dU},
@@ -397,28 +412,45 @@ static const struct pass_through pass_throughs[] = {
     {"ignition_state_unknown", IGNITION_STATE_ADAPTER, 0x0000f611U},
 #endif
     {"idle_ignition_hidden", IDLE_IGNITION_ADAPTER, 0x000121a6U},
+#endif
 };
 
 #ifdef TARGET_VQ37
 static const uint32_t fuel_cap_slots[] = {
+#ifdef TARGET_FUEL_CAP_SLOTS_INIT
+    TARGET_FUEL_CAP_SLOTS_INIT
+#else
     0x00009040U, 0x000d24f4U, 0x000d24f8U, 0x000d24fcU,
     0x000d353cU,
+#endif
 };
 
 static const uint32_t fuel_curve_slots[] = {
+#ifdef TARGET_FUEL_CURVE_SLOTS_INIT
+    TARGET_FUEL_CURVE_SLOTS_INIT
+#else
     0x00016bf4U, 0x000d36e0U, 0x000d3700U, 0x000d3720U,
     0x000d3740U,
+#endif
 };
 #else
 static const uint32_t fuel_slots[] = {
+#ifdef TARGET_FUEL_SLOTS_INIT
+    TARGET_FUEL_SLOTS_INIT
+#else
     0x0000934eU, 0x000d3500U, 0x000d3508U, 0x000d3510U,
     0x000d3518U,
+#endif
 };
 #endif
 
 static const uint32_t throttle_slots[] = {
+#ifdef TARGET_THROTTLE_SLOTS_INIT
+    TARGET_THROTTLE_SLOTS_INIT
+#else
     0x0000942cU, 0x000d3520U, 0x000d3522U, 0x000d3524U,
     0x000d3526U,
+#endif
 };
 
 static const struct selector_case selector_cases[] = {

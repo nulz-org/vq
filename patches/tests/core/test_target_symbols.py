@@ -35,9 +35,9 @@ SHARED_TEMPLATES = (
     "map-switching-limiter-commit.s",
     "map-switching-vq37-limiter-commit.s",
     "map-switching-feedback-wrapper.s",
-    "map-switching-jk08a-selector-host.s",
-    "map-switching-jk08a-feedback-engine.s",
-    "map-switching-jk08a-startup-wrapper.s",
+    "map-switching-selector-host.s",
+    "map-switching-feedback-engine.s",
+    "map-switching-startup-wrapper.s",
     "map-switching-cruise-free.s",
     "map-switching-cruise-free-feedback.s",
     "map-switching-cruise-free-menu.s",
@@ -46,6 +46,7 @@ SHARED_TEMPLATES = (
     "can-telemetry-capture.s",
     "can-telemetry-completion.s",
     "can-telemetry-control.s",
+    "can-telemetry-ecu-control.s",
 )
 
 

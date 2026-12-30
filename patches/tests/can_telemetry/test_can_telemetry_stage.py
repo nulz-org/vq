@@ -40,7 +40,7 @@ class CanTelemetryStageTest(unittest.TestCase):
                 self.assertTrue(checksums.verify(result.data).valid)
                 self.assertEqual(result.configuration, configuration.to_bytes())
                 self.assertEqual(result.mailbox_record, configuration.mailbox_record())
-                self.assertEqual(result.instruction_count, 1490)
+                self.assertEqual(result.instruction_count, 1506)
                 self.assertEqual(result.code_entry_count, 14)
                 self.assertGreater(result.final_changed_bytes, 1100)
 

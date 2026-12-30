@@ -76,7 +76,7 @@ help:
 		'  vendor-catalog    Rebuild the machine-readable vendor catalog.' \
 		'  romviz            Rebuild the multi-file interactive ROM atlas bundle.' \
 		'  defs-generate     Regenerate DTC projections and primary JSON definitions from Memgraph.' \
-		'  runtime-targets-generate Rebuild GNU SH-2E payload locks for relocated ROMs.' \
+		'  runtime-targets-generate Rebuild GNU SH-2E archetype ELF templates.' \
 		'  telemetry-update  Derive the JK08A CAN telemetry layout locks and payload manifest' \
 		'                    from the telemetry sources, then rebuild the relocated payloads.' \
 		'  rom-correspondence Compare the function-signature exports of two layouts.' \

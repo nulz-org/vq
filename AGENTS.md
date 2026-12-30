@@ -73,8 +73,8 @@ VQ35HR, VQ37VHR on Renesas SH7058/SH7059 SH-2E). Active target: owned
   qualifies the image via byte-identical rebuild, clean tracked firmware paths
   (`patches/`, `defs/telemetry/`, `defs/rom-supersessions.toml`,
   `defs/registries/vq37-native-fuel-cut.toml`, `tools/romcore/`,
-  `tools/protocols/`, `tools/rom_supersessions.py`, `tools/sh_elf_run/`,
-  `rom-images/`), and a green `Verify` CI run
+  `tools/protocols/`, `tools/rom_builder/`, `tools/rom_supersessions.py`,
+  `tools/sh_elf_run/`, `rom-images/`), and a green `Verify` CI run
   covering the latest firmware commit (`--local-gates` is opt-in; CI `Verify`
   runs on every push to `master`; see `.github/workflows/verify.yml`).
 - Keep machine facts in TOML/CSV owners (no hardcoded counts in prose; one

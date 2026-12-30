@@ -136,8 +136,9 @@ The common handler performs these operations in one invocation:
 2. Validate either the exact-family ownership ledger or the SHA-bound relocated
    address profile, erased allocation, capabilities, and target payload registry.
 3. Apply the current Map Switching composition (including cruise-free selector
-   and optional EEPROM persistence) from the canonical payload manifest or the
-   selected target section of `runtime-target-payloads.toml`. Each Map 2
+   and optional EEPROM persistence) from the canonical payload manifest or by
+   relocating the archetype ELF templates in `archetype-templates.json` via
+   `tools/rom_builder/`. Each Map 2
    through Map 5 slot starts as a copy of the stock Map 1 values.
 4. Apply the current Launch Control (`LCCF v1`) composition from the applicable
    payload registry and selected local profile when the target supports it. The
@@ -310,7 +311,7 @@ refused.
 By default, `preflash.py` checks that tracked firmware paths (`patches/`,
 `defs/telemetry/`, `defs/rom-supersessions.toml`,
 `defs/registries/vq37-native-fuel-cut.toml`, `tools/romcore/`,
-`tools/protocols/`, `tools/rom_supersessions.py`, `tools/sh_elf_run/`,
+`tools/protocols/`, `tools/rom_builder/`, `tools/rom_supersessions.py`, `tools/sh_elf_run/`,
 `rom-images/`) have no uncommitted edits and that a green
 CI `Verify` run covers the latest firmware commit (unrelated edits in dashboard,
 KB, or mapkit tools do not block qualification, and local gates are not
@@ -410,16 +411,19 @@ The selector host tests the named bit `main` of `ascd_state/ram` on each
 layout, and the Launch Control engine tests it on JK08A: bit 7 on JK08A, JK00C,
 and JK00D, bit 4 of
 `0xFFFF450B` on JK78C, bit 5 on 1ND0A, 1ND3B, and JU66B, and bit 1 on 1ME3B.
-`runtime-target-payloads.toml` locks the GNU-assembled unit bytes and
-the capability-specific stage hashes for each exact relocated stock image.
-Regenerate the registry only through:
+`archetype-templates.json` stores the GNU-assembled SH-2E archetype ELF `.o`
+templates (machine code plus symbolic relocations) that `tools/rom_builder/`
+relocates at runtime for every registered target without requiring `sh-elf-as`.
+Regenerate the template bundle only through:
 
 ```bash
 make runtime-targets-generate
 ```
 
 The production builder and executable gate consume the same projected layouts
-and locked payloads for every relocated target.
+and relocated payloads for every relocated target, and
+`generate-targets.sh --check` proves bit-for-bit equality against GNU
+`sh-elf-as` across all donor layouts.
 
 ## SH7059 1ND correspondence
 

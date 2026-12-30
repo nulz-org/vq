@@ -437,10 +437,10 @@ from tools.sh_elf_run import (
 )
 if {load_targets!r}:
  targets=verify_runtime_targets.runtime_targets
- locks=targets.load_payload_locks()
+ bundle=targets.load_template_bundle()
  for rom in targets.RELOCATED_ROMS:
   target=targets.load_runtime_target(rom)
-  assert target.rom==rom and rom in locks
+  assert target.rom==rom and bundle.templates
 assert not any(name=='kb' or name.startswith('kb.') for name in sys.modules)
 assert 'verify_stock_code' not in sys.modules
 """

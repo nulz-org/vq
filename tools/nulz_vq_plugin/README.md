@@ -148,7 +148,9 @@ This creates two deterministic release artifacts:
 
 - `dist/nulz-plugin-vq/nulz-plugin-vq-v<version>.zip` - Self-contained plugin
   package bundling the Python plugin modules, relocatable `hitachi_flasher/`,
-  relocatable `vq_protocols/` (`crc16.py`, `live_tuning_protocol.py`), and
+  relocatable `vq_protocols/` (`crc16.py`, `live_tuning_protocol.py`),
+  relocatable `vq_rom_builder/` (Layer-0 SH-2E runtime relocator: `errors.py`,
+  `relocator.py`), and
   `data/` (`pack.toml`, `can-telemetry-schema.json`, `vq-telemetry-def.json`,
   `can-telemetry-watch-catalog.json`, `vq-dtc-catalog.json`,
   `rom-defs/*.romdef.json`, `patch-overlays/*.overlay.json`).

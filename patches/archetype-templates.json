@@ -1,0 +1,2241 @@
+{
+  "schema_version": 1,
+  "templates": {
+    "can_telemetry:can-telemetry-capture": {
+      "align": 4,
+      "bytes_b64": "TyKwXQAJIAiJUNMqhDuIAYkHiAKJSoQ3yBCLAoRDiAGLRIU0cAGBNIQ6YQxxATEiiQNgE4A6oDkACeAAgDqEMiAIiRmEMSAIiQeEN8sBgDeEPoj/iQFwAYA+YDAgCIkD1BXlAKACAAnUFOUBsLIACeABgDGgGgAJYDAgCIkD1A7lAKACAAnUDeUBsKMACWAwIAiJAuAAoAEACeABIwDgAIAxgDPgAYAysXIACU8mAAsACf//AAAAAAAAAAAAAAAA1BdgQZEwMBCLJoRCiAOLI4RDYAzhATAWiR6ERCAIixuERSAIixiERmIMIiiJFIRHIAiLEYVEYA0gCIkNkRUwFokKkROFRTAQiwZQQ9EFMBCLAuABAAsACeAAAAsACf//AAAAAFRFTDNDVAbwlOf//2ATQClAGckPYgOIAYkDiAKJAYgEixlw/yAZIAiLFUEYQRnQGTECixDQGDAoMQaJDC8m0heQMjIM0BYwKCAZMCxhHTAcYvYACwAJ4AAACwAJ4v9CKNcQYUPmBmBjiAKLAGFTYBNAKUAZQChAGCIKQRjjCEIAiwAiekMQi/pGEIvsYCNAKQALAAkAAAAAAP/AAP/+gAD//wAAECEAAIAA////////TyIvhi+WL6Yvti/GaDNpQ+oAbFPRM4UUaw3gACzIiwKAhqADAAlhg3EcIQDmALCmAAnmAbCjAAnmArCgAAmEickHZwPIAYsJ5gOwmAAJsN4ACeYFsJMACaAzAAnmBLCOAAmRQWWDdRDiBiURdQJCEIv7YHOIA4kIiAeJELDHAAnmBrB8AAmgHAAJ5gawdwAJsL0ACeYHsHIACaASAAnmBrBtAAmwswAJhIfJDyzIiwKAhqADAAlhg3EcIQDmCLBeAAlgoyzIiwKAhKABAAmAhWODbPZr9mr2afZo9k8mAAsACf//AAAAAH////9PItAbQAsACdEaYBDICIkC0RmgAQAJ0RlgEGQMJEiJI+EGNBaJIHT/0RVgQ0AIBx7RFGBDQAACHWIt1RMyXJMncwE3JokDMngyPKAGAAk3KDc2iwBnM2IzMnjRDAUdNTwyUokBMjgBJU8mAAsACf//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAB//2CzMGxACEAIKQF5AmSTZWNFCEUIRQDRBjUc4ghhVmAQKQB5AUIQi/l6AdUCoIsACf//AAAAAAAAAAD/////0w5gMCAIiQLUDqABAAnUDIQzYQxBAGITQQgxLDQc1QpgRSUBdQjiCGBEJQB1AUIQi/rRBpAMIQEACwAJAAAAAAAAAAAAAAAAAAAAAAAAAAAAANY2hGJhDCEYiVKEZGIDhIkgKItNTyIvdi/WL+Zuk4RjYwyEZWQMNDKJOmBDcAgAbG0MLdiJNOcHPXaJMWCzcAlACEAIKQF5AmBDQBhACSAbKQB5AWVDRQhFADVIRQg1bHUQYVa+cwAJIAiJGTciixc3KGEEKRB5AUIQi/pNEIvwJ3iJBOAAKQB5AUcQi/t6AXQBNDKLAOQAYEOAZaAEAAlp4+AAJgCAYm72bfZn9k8mAAsACXUDYFRAEYsMMGCL+WBUAUxiVGNUYiwhKIsA4wAENK/wAAkACwAJAAAAAA==",
+      "feature": "can_telemetry",
+      "fill": 255,
+      "flags": {},
+      "min_size": 1216,
+      "relocations": [
+        {
+          "kind": "u32_be",
+          "offset": 180,
+          "symbol": "CAN_STATE_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 184,
+          "symbol": "CAN_BANK_A_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 188,
+          "symbol": "CAN_BANK_B_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 288,
+          "symbol": "CAN_CONFIG_ADDR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 440,
+          "symbol": "CAN_DYN_WINDOW_START"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 696,
+          "symbol": "CAN_CONFIG_ADDR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 816,
+          "symbol": "CAN_KNOCK_MARGIN_STOCK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 820,
+          "symbol": "CAN_MARGIN_SELECTOR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 824,
+          "symbol": "CAN_MARGIN_CH_ALT"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 828,
+          "symbol": "CAN_MARGIN_CH_PRI"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 832,
+          "symbol": "CAN_MARGIN_METRIC"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 836,
+          "symbol": "CAN_MARGIN_THRESHOLD"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 844,
+          "symbol": "CAN_MARGIN_LATCH_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 900,
+          "symbol": "CAN_FRAME_TABLE_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 904,
+          "symbol": "CAN_BIT_MOVE_TABLE_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 972,
+          "symbol": "CAN_STATE_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 976,
+          "symbol": "CAN_BANK_A_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 980,
+          "symbol": "CAN_BANK_B_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 984,
+          "symbol": "CAN_MAILBOX_CTRL"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 988,
+          "symbol": "CAN_TXPR"
+        },
+        {
+          "kind": "u16_be",
+          "offset": 992,
+          "symbol": "CAN_MAILBOX_MASK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 1212,
+          "symbol": "CAN_WATCH_RAM"
+        }
+      ],
+      "source": "can-telemetry-capture.s",
+      "source_sha256": "a51dd39b3a6ad3e48962c92a6eeffa5b352f37d5c6c635670594f040008e2ae0",
+      "unit_key": "capture"
+    },
+    "can_telemetry:can-telemetry-completion[CAN_COMPLETION_TAIL_CHAIN=0]": {
+      "align": 4,
+      "bytes_b64": "LwYvFi8mLzYvRi9WL2Yvdk8isDUACdYUlTBgYWANIFiJCyZR0hKQKiIB1BLg/yQA0BFACwAJoAwACdYMYGFgDSBYiQYmUdIKkBkiAdQJ4P8kAE8mZ/Zm9mX2ZPZj9mL2YfZg9gArAAkAAAAAAAAAAAAAAAAAAAAAAAAAABAAAQBPItRWlbJgQWANIFiJSSRR1FSQrCQB01CEMogBi2ywbgAJIAiJaIQxIAiJEYQzYQxxATEiiQKEN8sIgDewgQAJ4ACAMYAz0EhACwAJoFQACYQzYQxxATEiiQZgE4Az0EJACwAJoEgACeAAgDKAM2AwIAiLCIQ2yQ8gCIk9YQfgAIA2oAkACWIzchxgIMkPIAiJMmEH4AAiAIQ3IBmAN6ArAAnUL2BBYA0gWIklJFHULZBdJAHTKIQ3ywKAN4Q/iP+JAXABgD+EMogBixWwFwAJIAiJEYQxIAiJC7AyAAngAIAxgDPgAYAy0B9ACwAJoAMACeAAgDKAM08mAAsACWAwYQziAjEiiRaEMWAMMCKJEiEYiwKENKABAAmENWIMIiiJCeEHMhaJBoQzYQwxIokC4AEACwAJ4ACAMYAygDMACwAJYDAgCIkD4AAjAAALAAngASMAAAsACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAE8iL4Yvli+mL7Yvxth7YENAKUAZYAyIEYkGiBKJAuACoNoACaBRAAlgQ0ApaQwpmIlF4T85FolCYENAGWoMYKNACUABawPJB2wDSwlLAeEGPBaJNGCjyQdAKEAYZwNgQ2AMQCgnC2BTQCknC2Fz0GRACwAJIAiJIoSGYAwwkIkDsLYACWCTgIZhs0EIQQAxuDHMQQhig3J/cgEyHCJy4gFhwyEYiQJCAEEQi/xhg3EMMbxgECArIQDgAKCRAAngBKCKAAngBaCHAAlgQ0ApaQwpmIn3hIZgDDCQi/NgU0ApyP+L72BDQBlhDGoTSglKCeIDOiaJ5mATyQ9rAyu4ieHiBDsmid5gQ2AMQChAGGcDYFNAKUAZQCgnC+YA7ABgc0ApQBlACUAJYgNHCEcITBgsK2GDcQwxbGAQYww2sokdIiiJv+EHMhaJvOQA5QdhY0EIQQAxaEEIMYxxf3EBRAB0AWAWQClAGckPNQhCEIv2RRGLpzNAi6WgBAAJIiiLoSM4i592AeAENgCLyGGDcX9xAWKDchDjHGAWIgJyBEMQi/oYwuABKqiJAkAAShCL/HD/gIRgs4CD4ACAhWCTgIJgs3D/QAhACEAIIJsoALAPAAngAKAEAAlmA7AJAAlgY2z2a/Zq9mn2aPZPJgALAAngAICGGAMACwAJ//8AAAAAAAAAAA==",
+      "feature": "can_telemetry",
+      "fill": 255,
+      "flags": {
+        "CAN_COMPLETION_TAIL_CHAIN": 0
+      },
+      "min_size": 1012,
+      "relocations": [
+        {
+          "kind": "u32_be",
+          "offset": 104,
+          "symbol": "CAN_TXACK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 108,
+          "symbol": "CAN_ABACK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 112,
+          "symbol": "CAN_IRR1"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 116,
+          "symbol": "CAN_STOCK_ACTIVITY_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 120,
+          "symbol": "CAN_STOCK_MB28_COMPLETE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 472,
+          "symbol": "CAN_STATE_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 476,
+          "symbol": "CAN_TXACK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 480,
+          "symbol": "CAN_ABACK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 484,
+          "symbol": "CAN_IRR1"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 488,
+          "symbol": "CAN_REQUEST_FRAME_ORG"
+        },
+        {
+          "kind": "u16_be",
+          "offset": 492,
+          "symbol": "CAN_MAILBOX_MASK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 1004,
+          "symbol": "CAN_WATCH_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 1008,
+          "symbol": "CAN_WATCH_SLOT_ORG"
+        }
+      ],
+      "source": "can-telemetry-completion.s",
+      "source_sha256": "945f24d3055315b99ca0e1eecff56ffeb19e05fbc2574739060f266a786262cd",
+      "unit_key": "completion"
+    },
+    "can_telemetry:can-telemetry-completion[CAN_COMPLETION_TAIL_CHAIN=1]": {
+      "align": 4,
+      "bytes_b64": "LwYvFi8mLzYvRi9WL2Yvdk8isDUACU8mZ/Zm9mX2ZPZj9mL2YfbQAUArYPYAAAAA//////////////////////////////////////////////////////////////////////////////////////////////////////////9PItRWlbJgQWANIFiJSSRR1FSQrCQB01CEMogBi2ywbgAJIAiJaIQxIAiJEYQzYQxxATEiiQKEN8sIgDewgQAJ4ACAMYAz0EhACwAJoFQACYQzYQxxATEiiQZgE4Az0EJACwAJoEgACeAAgDKAM2AwIAiLCIQ2yQ8gCIk9YQfgAIA2oAkACWIzchxgIMkPIAiJMmEH4AAiAIQ3IBmAN6ArAAnUL2BBYA0gWIklJFHULZBdJAHTKIQ3ywKAN4Q/iP+JAXABgD+EMogBixWwFwAJIAiJEYQxIAiJC7AyAAngAIAxgDPgAYAy0B9ACwAJoAMACeAAgDKAM08mAAsACWAwYQziAjEiiRaEMWAMMCKJEiEYiwKENKABAAmENWIMIiiJCeEHMhaJBoQzYQwxIokC4AEACwAJ4ACAMYAygDMACwAJYDAgCIkD4AAjAAALAAngASMAAAsACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAE8iL4Yvli+mL7Yvxth7YENAKUAZYAyIEYkGiBKJAuACoNoACaBRAAlgQ0ApaQwpmIlF4T85FolCYENAGWoMYKNACUABawPJB2wDSwlLAeEGPBaJNGCjyQdAKEAYZwNgQ2AMQCgnC2BTQCknC2Fz0GRACwAJIAiJIoSGYAwwkIkDsLYACWCTgIZhs0EIQQAxuDHMQQhig3J/cgEyHCJy4gFhwyEYiQJCAEEQi/xhg3EMMbxgECArIQDgAKCRAAngBKCKAAngBaCHAAlgQ0ApaQwpmIn3hIZgDDCQi/NgU0ApyP+L72BDQBlhDGoTSglKCeIDOiaJ5mATyQ9rAyu4ieHiBDsmid5gQ2AMQChAGGcDYFNAKUAZQCgnC+YA7ABgc0ApQBlACUAJYgNHCEcITBgsK2GDcQwxbGAQYww2sokdIiiJv+EHMhaJvOQA5QdhY0EIQQAxaEEIMYxxf3EBRAB0AWAWQClAGckPNQhCEIv2RRGLpzNAi6WgBAAJIiiLoSM4i592AeAENgCLyGGDcX9xAWKDchDjHGAWIgJyBEMQi/oYwuABKqiJAkAAShCL/HD/gIRgs4CD4ACAhWCTgIJgs3D/QAhACEAIIJsoALAPAAngAKAEAAlmA7AJAAlgY2z2a/Zq9mn2aPZPJgALAAngAICGGAMACwAJ//8AAAAAAAAAAA==",
+      "feature": "can_telemetry",
+      "fill": 255,
+      "flags": {
+        "CAN_COMPLETION_TAIL_CHAIN": 1
+      },
+      "min_size": 1012,
+      "relocations": [
+        {
+          "kind": "u32_be",
+          "offset": 44,
+          "symbol": "CAN_STOCK_SLE1_ISR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 472,
+          "symbol": "CAN_STATE_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 476,
+          "symbol": "CAN_TXACK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 480,
+          "symbol": "CAN_ABACK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 484,
+          "symbol": "CAN_IRR1"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 488,
+          "symbol": "CAN_REQUEST_FRAME_ORG"
+        },
+        {
+          "kind": "u16_be",
+          "offset": 492,
+          "symbol": "CAN_MAILBOX_MASK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 1004,
+          "symbol": "CAN_WATCH_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 1008,
+          "symbol": "CAN_WATCH_SLOT_ORG"
+        }
+      ],
+      "source": "can-telemetry-completion.s",
+      "source_sha256": "945f24d3055315b99ca0e1eecff56ffeb19e05fbc2574739060f266a786262cd",
+      "unit_key": "completion"
+    },
+    "can_telemetry:can-telemetry-control": {
+      "align": 4,
+      "bytes_b64": "TyLQEkALAAkvBtARQAsACSAIiReFRHAPQAhACNENIQHgAIERgROBGIEZ0g1gIZMbIDsiAdIIIjHSCCIx0gkiMZATgRJg9k8mAAsACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAII/////08i0GJACwAJIAiJDtFYYBGSxCAoiwzTV2AxICiJBdNUIyHTVCMh01QjIU8mAAsACdRSYEHICIvyhEWICIvvhURAKGEDhUVgDSELhUZAKGUDhUdgDSULZBPTRSMh00UjIdNFIyHQSkALAAlhXTAQiQLgAaBpAAlgQ0ApQBlgDIgBiRWIAokhiAOJK4gQiUGIQIkIiEGJBohCiQTQPkALAAmgUgAJ0DxACwAJoE0ACbA8AAkgCIlH0zLgAYA71DKERnD/gDrgAKA/AAmwLgAJIAiJOdMr4AKAO+AAgDGAOqAzAAlgQ2ANIAiLLWBTQCkgCIspYENAKWEM4gExJokj0yCEN8nPIRiJAMsQgDfgAKAbAAmwCgAJIAiJFdMa4AAjAIAygDYTA6APAAlgQ0AYIAiLBmBTQCkgCIsC4AEACwAJ4AAACwAJ4APTDiAIiQpiA+AAgDYTA4QxyfBwECArgDGvYwAJhDHJ8IAxr14ACf//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//",
+      "feature": "can_telemetry",
+      "fill": 255,
+      "flags": {},
+      "min_size": 528,
+      "relocations": [
+        {
+          "kind": "u32_be",
+          "offset": 76,
+          "symbol": "CAN_HCAN1_INIT_STOCK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 80,
+          "symbol": "CAN_CONFIG_VALID_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 84,
+          "symbol": "CAN_CTRL_MAILBOX"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 88,
+          "symbol": "CAN_CTRL_RXPR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 92,
+          "symbol": "CAN_CTRL_RFPR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 96,
+          "symbol": "CAN_CTRL_MBIMR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 100,
+          "symbol": "CAN_CTRL_UMSR"
+        },
+        {
+          "kind": "u16_be",
+          "offset": 104,
+          "symbol": "CAN_CTRL_MAILBOX_MASK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 480,
+          "symbol": "CAN_CTRL_RXPR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 484,
+          "symbol": "CAN_CTRL_RFPR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 488,
+          "symbol": "CAN_CTRL_UMSR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 492,
+          "symbol": "CAN_CTRL_MAILBOX"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 496,
+          "symbol": "CAN_STATE_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 500,
+          "symbol": "CAN_WATCH_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 504,
+          "symbol": "CAN_CONFIG_ADDR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 508,
+          "symbol": "CAN_CONFIG_VALID_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 512,
+          "symbol": "CAN_CRC16_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 516,
+          "symbol": "CAN_CONTROL_DISPATCH_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 520,
+          "symbol": "CAN_ECU_CONTROL_ORG"
+        },
+        {
+          "kind": "u16_be",
+          "offset": 524,
+          "symbol": "CAN_CTRL_MAILBOX_MASK"
+        }
+      ],
+      "source": "can-telemetry-control.s",
+      "source_sha256": "47c9f050f2423dba6485fce7d7282717c079c63ecd6aeaccf82ebbc1a134d122",
+      "unit_key": "control"
+    },
+    "can_telemetry:can-telemetry-ecu-control": {
+      "align": 4,
+      "bytes_b64": "TyIvhi+WL6YvtmBTQCkgCIsMYENAKUAZYAyIQIkMiEGJJ4hCiQTgAqAEAAmgwgAJoKcACaDCAAlgQ2AMIAiL9WBDQCloDOEEOBaJ72BDQBlhDOIBMSaJ6dFchBogCIsGZIPQW0ALAAngAK/jAAmgpAAJYENgDCAIi9hgQ0ApaAzhATgWidJgQ0AZaQ4oiIkDKZiLy6AIAAkpmInH4RQ5F4nE4ew5E4vB2kpgotFKMBCJAuACr74ACdBIQAsACcgBidWFrGANIAiJ0dFFYBAgCIvN0URgEGsM4QQ7FonHhKVisyIoiQJAAUIQi/zIAYm+4AwgvgAacDBhozEMYBFlDdc5ha1iDYWuYw0oiIsYYLNAAAF9MVwxI4kAYSMxN4sAYTOFrGYNJp8AGjEMMSOJAGEjMTeLAGEzZhM2WKACAAnmAGFTYLNAAAdlaRPWJ9Uf0CdACwAJIAiJKdAmQAsACYkl0CVACwAJiyHXHwYCYGPL8EAOYJOBdpBGgXVGDqAWAAlgQ2ANIAiLFGBDQClhDOICMSaJDtIZYCLTGTAwiQLgAqALAAlxAdIWYBMiAOAAoAQACeADoAEACeAFa/Zq9mn2aPZPJgALAAn//wAAAAAAAAAAAAAAAExDQ0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSSUNGAAAAAADD//8=",
+      "feature": "can_telemetry",
+      "fill": 255,
+      "flags": {},
+      "min_size": 524,
+      "relocations": [
+        {
+          "kind": "u32_be",
+          "offset": 460,
+          "symbol": "CF_RAM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 464,
+          "symbol": "MS_LIMITER_COMMIT_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 468,
+          "symbol": "CAN_ECU_LC_CFG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 476,
+          "symbol": "CAN_ECU_LC_VALIDATOR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 480,
+          "symbol": "CAN_ECU_LC_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 484,
+          "symbol": "MS_SELECTOR_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 488,
+          "symbol": "CAN_ECU_LC_LIVE_ADJ"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 492,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "addend": 744,
+          "kind": "u32_be",
+          "offset": 496,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "addend": 1372,
+          "kind": "u32_be",
+          "offset": 500,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "addend": 1308,
+          "kind": "u32_be",
+          "offset": 504,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 508,
+          "symbol": "CAN_ECU_RI_CFG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 516,
+          "symbol": "CAN_ECU_RI_CAN_CMD"
+        }
+      ],
+      "source": "can-telemetry-ecu-control.s",
+      "source_sha256": "3b4ed40aa5bd66fc0b941ea465d0d976ac2d7680e4bdac608b204ae84dacac20",
+      "unit_key": "ecu_control"
+    },
+    "can_telemetry:can-telemetry-wrappers": {
+      "align": 4,
+      "bytes_b64": "TyLQBkALAAnQBUALAAnQBUALAAlPJgALAAn//wAAAAAAAAAAAAAAAP//////////TyLRBtIGYCCAHNIGYCCAHdAFQAsACU8mAAsACQAAAAAAAAAAAAAAAAAAAAD//////////////////////////9EI4mjgACECcQRCEIv70QeQDuIGIQFxAkIQi/vQAkArAAn//wAAAAAAAAAAAAAAAH////8=",
+      "feature": "can_telemetry",
+      "fill": 255,
+      "flags": {},
+      "min_size": 164,
+      "relocations": [
+        {
+          "kind": "u32_be",
+          "offset": 28,
+          "symbol": "CAN_MAIN_STOCK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 32,
+          "symbol": "CAN_CONTROL_POLL_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 36,
+          "symbol": "CAN_CAPTURE_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 76,
+          "symbol": "CAN_STATE_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 80,
+          "symbol": "CAN_KNOCK_COUNT"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 84,
+          "symbol": "CAN_KNOCK_MASK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 88,
+          "symbol": "CAN_KNOCK_STOCK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 148,
+          "symbol": "CAN_STATE_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 152,
+          "symbol": "CAN_STARTUP_STOCK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 156,
+          "symbol": "CAN_MARGIN_LATCH_RAM"
+        }
+      ],
+      "source": "can-telemetry-wrappers.s",
+      "source_sha256": "74431000b3275ba8ad76dacec7419ab3f4b1bd3958f94f54a368ecc93c46c308",
+      "unit_key": "wrappers"
+    },
+    "map_switching:map-switching-adapter-helper": {
+      "align": 4,
+      "bytes_b64": "0QpgEGAM4QUwEosA4ABACAQuQysACf////////////////////////////8AAAAA",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {},
+      "min_size": 48,
+      "relocations": [
+        {
+          "kind": "u32_be",
+          "offset": 44,
+          "symbol": "MS_SELECTOR_STATE"
+        }
+      ],
+      "source": "map-switching-adapter-helper.s",
+      "source_sha256": "7e90412e10ad37f0a632ff0bbdc696b450b98664235d8825c5cbcd385ccc42e1",
+      "unit_key": "adapter_select_helper"
+    },
+    "map_switching:map-switching-adapters": {
+      "align": 4,
+      "bytes_b64": "0wnQBzQAiQTQBjQAiQRDKwAJ0gagAAAJ0gWgAAAJ//8AAAAAAAAAAAAAAAAAAAAAAAAAAP///////////////9MJ0Ac0AIkE0AY0AIkEQysACdIGoAAACdIFoAAACf//AAAAAAAAAAAAAAAAAAAAAAAAAAD////////////////TCNAHNACJAUMrAAnSBqAAAAn//////////////////wAAAAAAAAAAAAAAAP//////////////////////////0wjQBzQAiQFDKwAJ0gagAAAJ//////////////////8AAAAAAAAAAAAAAAA=",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {},
+      "min_size": 236,
+      "relocations": [
+        {
+          "kind": "rel12w",
+          "offset": 20,
+          "symbol": "MS_ADAPTER_HELPER_ORG"
+        },
+        {
+          "kind": "rel12w",
+          "offset": 26,
+          "symbol": "MS_ADAPTER_HELPER_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 32,
+          "symbol": "MS_OVERRUN_CUT_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 36,
+          "symbol": "MS_OVERRUN_RESTORE_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 40,
+          "symbol": "MS_OVERRUN_STOCK_WRAPPER"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 44,
+          "symbol": "MS_OVERRUN_CUT_PTRS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 48,
+          "symbol": "MS_OVERRUN_RESTORE_PTRS"
+        },
+        {
+          "kind": "rel12w",
+          "offset": 84,
+          "symbol": "MS_ADAPTER_HELPER_ORG"
+        },
+        {
+          "kind": "rel12w",
+          "offset": 90,
+          "symbol": "MS_ADAPTER_HELPER_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 96,
+          "symbol": "MS_IGNITION_PRIMARY_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 100,
+          "symbol": "MS_IGNITION_SECONDARY_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 104,
+          "symbol": "MS_IGNITION_STOCK_WRAPPER"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 108,
+          "symbol": "MS_IGNITION_PRIMARY_PTRS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 112,
+          "symbol": "MS_IGNITION_SECONDARY_PTRS"
+        },
+        {
+          "kind": "rel12w",
+          "offset": 142,
+          "symbol": "MS_ADAPTER_HELPER_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 160,
+          "symbol": "MS_FUEL_COMP_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 164,
+          "symbol": "MS_FUEL_COMP_STOCK_WRAPPER"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 168,
+          "symbol": "MS_FUEL_COMP_PTRS"
+        },
+        {
+          "kind": "rel12w",
+          "offset": 206,
+          "symbol": "MS_ADAPTER_HELPER_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 224,
+          "symbol": "MS_CVTC_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 228,
+          "symbol": "MS_CVTC_STOCK_WRAPPER"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 232,
+          "symbol": "MS_CVTC_PTRS"
+        }
+      ],
+      "source": "map-switching-adapters.s",
+      "source_sha256": "08a117f736ae3db78d33091e07cb9e8c437f828a10789506fd19a5977a5ed9e6",
+      "unit_key": "lookup_adapters"
+    },
+    "map_switching:map-switching-cruise-free-feedback[CF_RPM_COARSE_16BIT=0]": {
+      "align": 4,
+      "bytes_b64": "TyLWI9UjsAAACSAIiQiwCgAJhGXICIkC4AGgAQAJ4ABPJgALAAlPIoRlyASJKoRWYgwiKIkmhFdjDHP/4QUzEokgYCOIAYkQiAKLG9ESYBFgDSAIixbREWAQYAwgCIsRsGwACYsOoAYACbCHAAmJBrBkAAmLBoRXYAygBQAJ4ACBVYFW4ACBU08mAAsACf//AAAAAAAAAAAAAAAAAAAAAP//////////////////////////////////////////TyLQBEALAAnUA7AZAAlPJgALAAkAAAAAAAAAAP////9PItAEQAsACdQDsAkACU8mAAsACQAAAAAAAAAA/////08i1gvVC7AAAAkgCIkMv4oACSAIiQiTD2M9Iw4BGmATQBkkAGATgEFPJgALAAn//wAAAAAAAAAAH0D//9ENYBDIAIkS0QxgEMgAiQ5gUMkDiAOLCoVRYA0gCIsGhFFjDIRnYAwwMgALAAngASAIAAsACf//AAAAAAAAAACFaGMN0QVgEWANMDaJA9EEYBFgDTA2AAsACf//AAAAAAAAAAA=",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {
+        "CF_RPM_COARSE_16BIT": 0
+      },
+      "min_size": 416,
+      "relocations": [
+        {
+          "addend": 744,
+          "kind": "rel12w",
+          "offset": 6,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 144,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 148,
+          "symbol": "CF_RAM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 152,
+          "symbol": "CF_RPM_FINE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 156,
+          "symbol": "CF_RPM_COARSE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 212,
+          "symbol": "CF_STOCK_TACH_180"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 216,
+          "symbol": "CF_TACH_180_PAYLOAD"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 244,
+          "symbol": "CF_STOCK_TACH_1F9"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 248,
+          "symbol": "CF_TACH_1F9_PAYLOAD"
+        },
+        {
+          "addend": 744,
+          "kind": "rel12w",
+          "offset": 262,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 304,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 308,
+          "symbol": "CF_RAM_BASE"
+        },
+        {
+          "kind": "imm8_u",
+          "offset": 321,
+          "symbol": "CF_PORT_READY_MASK"
+        },
+        {
+          "kind": "imm8_u",
+          "offset": 329,
+          "symbol": "CF_HCAN1_INIT_MASK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 372,
+          "symbol": "CF_PORT_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 376,
+          "symbol": "CF_HCAN1_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 408,
+          "symbol": "CF_APP1_ADDR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 412,
+          "symbol": "CF_APP2_ADDR"
+        }
+      ],
+      "source": "map-switching-cruise-free-feedback.s",
+      "source_sha256": "c393f15fc497f5275a223d89f5ed7aac62a51100c4b8d2599dcd33004b895521",
+      "unit_key": "cruise_free_feedback"
+    },
+    "map_switching:map-switching-cruise-free-feedback[CF_RPM_COARSE_16BIT=1]": {
+      "align": 4,
+      "bytes_b64": "TyLWI9UjsAAACSAIiQiwCgAJhGXICIkC4AGgAQAJ4ABPJgALAAlPIoRlyASJKoRWYgwiKIkmhFdjDHP/4QUzEokgYCOIAYkQiAKLG9ESYBFgDSAIixbREWARYA0gCIsRsGwACYsOoAYACbCHAAmJBrBkAAmLBoRXYAygBQAJ4ACBVYFW4ACBU08mAAsACf//AAAAAAAAAAAAAAAAAAAAAP//////////////////////////////////////////TyLQBEALAAnUA7AZAAlPJgALAAkAAAAAAAAAAP////9PItAEQAsACdQDsAkACU8mAAsACQAAAAAAAAAA/////08i1gvVC7AAAAkgCIkMv4oACSAIiQiTD2M9Iw4BGmATQBkkAGATgEFPJgALAAn//wAAAAAAAAAAH0D//9ENYBDIAIkS0QxgEMgAiQ5gUMkDiAOLCoVRYA0gCIsGhFFjDIRnYAwwMgALAAngASAIAAsACf//AAAAAAAAAACFaGMN0QVgEWANMDaJA9EEYBFgDTA2AAsACf//AAAAAAAAAAA=",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {
+        "CF_RPM_COARSE_16BIT": 1
+      },
+      "min_size": 416,
+      "relocations": [
+        {
+          "addend": 744,
+          "kind": "rel12w",
+          "offset": 6,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 144,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 148,
+          "symbol": "CF_RAM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 152,
+          "symbol": "CF_RPM_FINE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 156,
+          "symbol": "CF_RPM_COARSE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 212,
+          "symbol": "CF_STOCK_TACH_180"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 216,
+          "symbol": "CF_TACH_180_PAYLOAD"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 244,
+          "symbol": "CF_STOCK_TACH_1F9"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 248,
+          "symbol": "CF_TACH_1F9_PAYLOAD"
+        },
+        {
+          "addend": 744,
+          "kind": "rel12w",
+          "offset": 262,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 304,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 308,
+          "symbol": "CF_RAM_BASE"
+        },
+        {
+          "kind": "imm8_u",
+          "offset": 321,
+          "symbol": "CF_PORT_READY_MASK"
+        },
+        {
+          "kind": "imm8_u",
+          "offset": 329,
+          "symbol": "CF_HCAN1_INIT_MASK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 372,
+          "symbol": "CF_PORT_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 376,
+          "symbol": "CF_HCAN1_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 408,
+          "symbol": "CF_APP1_ADDR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 412,
+          "symbol": "CF_APP2_ADDR"
+        }
+      ],
+      "source": "map-switching-cruise-free-feedback.s",
+      "source_sha256": "c393f15fc497f5275a223d89f5ed7aac62a51100c4b8d2599dcd33004b895521",
+      "unit_key": "cruise_free_feedback"
+    },
+    "map_switching:map-switching-cruise-free-menu": {
+      "align": 4,
+      "bytes_b64": "TyIvRrAAAAln9iAIiU9gc8gCiz7RboQRIAiJBGBzyAGLN6BBAAmEEmIDhBMgKyAIiy/iALAAAAmLAOIB4wCwAAAJiwDjAdFjZBRkTGEQYRyEWogAiQWIAYkyiAKJWaCZAAkjOIkdYHPIAYsjIiiLJIRUyAKLIWBDiAKLHuABgVaEZogBiTjgAYBa4ACAW6CGAAnRT+AAgBGAEoAT4IGgfwAJYHPIAYsF4ACgeQAJYHPIAYkC4ISgcwAJ4ICgcAAJIiiLByM4iQVgc8gBiwJgQ4gCiQjgAIFVgVYiKItfIziJ36/kAAmFVmINcgFgI4FWhGZhDDISi1LRNWAQZAx0AeABgBSAFeAAgBbgAoBaoC8ACYRbZwwiKIs8YHNw/+IFMCKJNyM4iTBgQyAIiTI0EIkMiAKJKYgQiRSICIsGZHN0/yRIixTkBaASAAmFVmINcgFgI4FWhWphDTISiRVkc6AKAAlkc3QB4AY0AosA5AFgQ4Bb4ACBVoRlyASJDeABgFZgQ4BXoAoACWRzdP/nA7AKAAngAIFVgVbgAIFT4INgDE8mAAsACU8iL3bQCkALAAnRB+ABgBSAFeAAgBbVA2D2gFlPJgALAAn//wAAAAAAAAAAAAAAAAAAAAA=",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {},
+      "min_size": 476,
+      "relocations": [
+        {
+          "addend": 928,
+          "kind": "rel12w",
+          "offset": 4,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "addend": 1372,
+          "kind": "rel12w",
+          "offset": 52,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "addend": 1308,
+          "kind": "rel12w",
+          "offset": 62,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 460,
+          "symbol": "CF_RAM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 464,
+          "symbol": "MS_SELECTOR_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 468,
+          "symbol": "MS_BUTTON_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 472,
+          "symbol": "MS_LIMITER_COMMIT_ORG"
+        }
+      ],
+      "source": "map-switching-cruise-free-menu.s",
+      "source_sha256": "c38f719b26226406242f923fa7e17ae7c2f9a3887f95a35400ae658e7d3282e9",
+      "unit_key": "cruise_free_menu"
+    },
+    "map_switching:map-switching-cruise-free[CF_RPM_COARSE_16BIT=0]": {
+      "align": 4,
+      "bytes_b64": "0QbgAOIIIQJxBEIQi/vRA+D/gBGBEQALAAn//wAAAABPItAnQAsACdUm1iexTAAJIAiJQdElYBDIAIk40SRgEMgAiTTRI2AQyACJFNEiYhRiLEIYYxBjPCI7YCOBUeAAgFEiKIsD4AMlAKAlAAngASUAoCEACYRRYgzg/2MMMjKJAnIBYCOAUWBQyAGJFIVRYA0gCIsHhGdjDDI2iQPgAyUAoAkACeABJQCgBQAJ4AAlAOD/gFGBUU8mAAsACf//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////9PItWb1puw7wAJIAiJVWBDiAGJPogCiUCIA4lHiASLAoRUyAKJQoRlyAKJRtGUYBFgDSAIi0TRk2AQYAwgCIs/sAAACYs/0ZBgEMgAiU3Rj2IRYi3RjmMRYz2FZGENMhKLNzMSizWFZWENMhaJMYVmYQ0zFoktZCMyMokDZDM0KKABAAk0OIVnYQ00FokhoDwACeAGgFigAgAJ4AGAWeAAgVKBU4FVFQOgkAAJ4AaAWOAAgVKAXqCJAAngAaAKAAngAqAHAAngA6AEAAngBKABAAngBYBY4ACBUoBehFaIAot04ACBU6BxAAmEVMgCie2EXmQMdP/gBTQCiefnArAAAAngAIBYr+YACeQAhWhhDTIWiQQzFokC5AGgBwAJhWlhDTISiwIzEosA5ALgAIBYhFRnDOAENwKJzWBzyAKJBYReYQxx/+AFMQKJxGBzyQFwATBAiziEVWIMcgFhY3EWYBBjDDIyiytgc8gBiwR3AWBzgFSgKAAJYHOIAYsK0T5gEGQMdAHgAYAUgBXgAIAWoAcACYReZAx0AeAGNAKLAOQBYEOAXuACgFTgAIBVhGXIBIkL4AKAVmBDgFegBgAJYCOAVaACAAngAIBV1SpkUNEqYBDifyApJEiJAeKAICshAE8mAAsACWFi0ioxIIs2hGSIAoszUWfSJzEgiy9RZiEYiyyEZcjwiymEZiAIiSaEZ2EMcf/i/mIsMSKJH4VqIAiJHGFjcRZgFCAIiRdgECAIixSFZGENhWhiDTISiw6FaWENMSaLCoVlYg0yEosGhWZiDTISiwLgAQALAAnQDyUC4AAVAYFVFQMACwAJ//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABNU0NGpVpapQD///9PItUM1gy/nwAJIAiJA4RlyQEgCIsL0QngAIARgBKAE4FVgVaEVogB4ACLAIFTTyYACwAJAAAAAAAAAAAAAAAA",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {
+        "CF_RPM_COARSE_16BIT": 0
+      },
+      "min_size": 960,
+      "relocations": [
+        {
+          "kind": "u32_be",
+          "offset": 28,
+          "symbol": "CF_RAM_BASE"
+        },
+        {
+          "kind": "imm8_u",
+          "offset": 57,
+          "symbol": "CF_PORT_READY_MASK"
+        },
+        {
+          "kind": "imm8_u",
+          "offset": 65,
+          "symbol": "CF_HCAN1_INIT_MASK"
+        },
+        {
+          "kind": "imm8_u",
+          "offset": 73,
+          "symbol": "CF_RX_NEW_FRAME_MASK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 192,
+          "symbol": "CF_STOCK_RX_DISPATCH"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 196,
+          "symbol": "CF_RAM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 200,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 204,
+          "symbol": "CF_PORT_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 208,
+          "symbol": "CF_HCAN1_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 212,
+          "symbol": "CF_RX_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 216,
+          "symbol": "CF_RX_RAW_SPEED"
+        },
+        {
+          "addend": 1308,
+          "kind": "rel12w",
+          "offset": 288,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "kind": "imm8_u",
+          "offset": 299,
+          "symbol": "CF_BRAKE_MASK"
+        },
+        {
+          "addend": 1992,
+          "kind": "rel12w",
+          "offset": 478,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 848,
+          "symbol": "CF_RAM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 852,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 856,
+          "symbol": "MS_SELECTOR_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 860,
+          "symbol": "CF_DIAG_STATUS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 864,
+          "symbol": "CF_RPM_FINE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 868,
+          "symbol": "CF_RPM_COARSE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 872,
+          "symbol": "CF_BRAKE_BYTE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 876,
+          "symbol": "CF_APP1_ADDR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 880,
+          "symbol": "CF_APP2_ADDR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 948,
+          "symbol": "CF_RAM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 952,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 956,
+          "symbol": "MS_SELECTOR_STATE"
+        }
+      ],
+      "source": "map-switching-cruise-free.s",
+      "source_sha256": "22510b503ba5e5645db45cbae60e9be63be08db3222c0bc83bd605a28b35c19c",
+      "unit_key": "cruise_free_selector"
+    },
+    "map_switching:map-switching-cruise-free[CF_RPM_COARSE_16BIT=1]": {
+      "align": 4,
+      "bytes_b64": "0QbgAOIIIQJxBEIQi/vRA+D/gBGBEQALAAn//wAAAABPItAnQAsACdUm1iexTAAJIAiJQdElYBDIAIk40SRgEMgAiTTRI2AQyACJFNEiYhRiLEIYYxBjPCI7YCOBUeAAgFEiKIsD4AMlAKAlAAngASUAoCEACYRRYgzg/2MMMjKJAnIBYCOAUWBQyAGJFIVRYA0gCIsHhGdjDDI2iQPgAyUAoAkACeABJQCgBQAJ4AAlAOD/gFGBUU8mAAsACf//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////9PItWb1puw7wAJIAiJVWBDiAGJPogCiUCIA4lHiASLAoRUyAKJQoRlyAKJRtGUYBFgDSAIi0TRk2ARYA0gCIs/sAAACYs/0ZBgEMgAiU3Rj2IRYi3RjmMRYz2FZGENMhKLNzMSizWFZWENMhaJMYVmYQ0zFoktZCMyMokDZDM0KKABAAk0OIVnYQ00FokhoDwACeAGgFigAgAJ4AGAWeAAgVKBU4FVFQOgkAAJ4AaAWOAAgVKAXqCJAAngAaAKAAngAqAHAAngA6AEAAngBKABAAngBYBY4ACBUoBehFaIAot04ACBU6BxAAmEVMgCie2EXmQMdP/gBTQCiefnArAAAAngAIBYr+YACeQAhWhhDTIWiQQzFokC5AGgBwAJhWlhDTISiwIzEosA5ALgAIBYhFRnDOAENwKJzWBzyAKJBYReYQxx/+AFMQKJxGBzyQFwATBAiziEVWIMcgFhY3EWYBBjDDIyiytgc8gBiwR3AWBzgFSgKAAJYHOIAYsK0T5gEGQMdAHgAYAUgBXgAIAWoAcACYReZAx0AeAGNAKLAOQBYEOAXuACgFTgAIBVhGXIBIkL4AKAVmBDgFegBgAJYCOAVaACAAngAIBV1SpkUNEqYBDifyApJEiJAeKAICshAE8mAAsACWFi0ioxIIs2hGSIAoszUWfSJzEgiy9RZiEYiyyEZcjwiymEZiAIiSaEZ2EMcf/i/mIsMSKJH4VqIAiJHGFjcRZgFCAIiRdgECAIixSFZGENhWhiDTISiw6FaWENMSaLCoVlYg0yEosGhWZiDTISiwLgAQALAAnQDyUC4AAVAYFVFQMACwAJ//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABNU0NGpVpapQD///9PItUM1gy/nwAJIAiJA4RlyQEgCIsL0QngAIARgBKAE4FVgVaEVogB4ACLAIFTTyYACwAJAAAAAAAAAAAAAAAA",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {
+        "CF_RPM_COARSE_16BIT": 1
+      },
+      "min_size": 960,
+      "relocations": [
+        {
+          "kind": "u32_be",
+          "offset": 28,
+          "symbol": "CF_RAM_BASE"
+        },
+        {
+          "kind": "imm8_u",
+          "offset": 57,
+          "symbol": "CF_PORT_READY_MASK"
+        },
+        {
+          "kind": "imm8_u",
+          "offset": 65,
+          "symbol": "CF_HCAN1_INIT_MASK"
+        },
+        {
+          "kind": "imm8_u",
+          "offset": 73,
+          "symbol": "CF_RX_NEW_FRAME_MASK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 192,
+          "symbol": "CF_STOCK_RX_DISPATCH"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 196,
+          "symbol": "CF_RAM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 200,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 204,
+          "symbol": "CF_PORT_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 208,
+          "symbol": "CF_HCAN1_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 212,
+          "symbol": "CF_RX_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 216,
+          "symbol": "CF_RX_RAW_SPEED"
+        },
+        {
+          "addend": 1308,
+          "kind": "rel12w",
+          "offset": 288,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "kind": "imm8_u",
+          "offset": 299,
+          "symbol": "CF_BRAKE_MASK"
+        },
+        {
+          "addend": 1992,
+          "kind": "rel12w",
+          "offset": 478,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 848,
+          "symbol": "CF_RAM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 852,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 856,
+          "symbol": "MS_SELECTOR_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 860,
+          "symbol": "CF_DIAG_STATUS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 864,
+          "symbol": "CF_RPM_FINE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 868,
+          "symbol": "CF_RPM_COARSE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 872,
+          "symbol": "CF_BRAKE_BYTE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 876,
+          "symbol": "CF_APP1_ADDR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 880,
+          "symbol": "CF_APP2_ADDR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 948,
+          "symbol": "CF_RAM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 952,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 956,
+          "symbol": "MS_SELECTOR_STATE"
+        }
+      ],
+      "source": "map-switching-cruise-free.s",
+      "source_sha256": "22510b503ba5e5645db45cbae60e9be63be08db3222c0bc83bd605a28b35c19c",
+      "unit_key": "cruise_free_selector"
+    },
+    "map_switching:map-switching-eeprom": {
+      "align": 4,
+      "bytes_b64": "L4Yvli+mL7Yvxk8i0FlACwAJ2Flhg+AA4hAhAnEEQhCL+9FXYBDJzyEA4P+AgbKJAAkgCIsBoGUACdBSQAsACbNmAAlAEYtYyAGLVpSQZYN1KOYQs30ACSAIi05kg3QosskACWkDahOUg2WDdSjmELNvAAkgCItAZIN0KLK7AAlrA2wT0EBACwAJKZiLBSu4ixXgAYCDoDUACSu4iQhiwzKoIiiJI9M5MjCJIEIRiQbgAICBYJOAghihoAUACeABgIFgs4CCGMHgAYCDhIJiA+MgyICJAOMw0SlgECA7IQBgI8kPcP/RJSEAoAwACeADgIPgB4CPoAUACdAjQAsACeAIgI/gAE8mbPZr9mr2afZo9gALAAn/////////////0RWEE4gBixqEEmMMhBhiDCIoiwIjOIkSYjPkACM4iQRgIyA6yICLAOQgYCPIgIkB4BAkC9EKYBDJzyBLIQDRB2AQYAzhBDAWiwDgAAALAAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAC+GL5Yvpk8i2NRggGkMKZiJAaCOAAnQ1UALAAnR1GAQIAiLHrHGAAkgCIkahIOIAYsX0cxgEGQM4QQ0FokRdAHSyWAgyBCJAuOAYzwkO4SCYQwxQIsHYCDLICIA4ACAiIGFoXUACSEYiQdgQyAayICLA2AgyyCgAgAJYCDJ3yIAsb0ACSAIiwPgAIGFoWAACdazhI1hDDFAiwWEjmIMhGljDDIyid2EiGEMMUCJDGBDgIjiAYSNYQwxQIkIYEOAjeAAgI6gAwAJhYViDXIBYCOBhYVjYw0yMovDhIFhDCEYiwLgAaABAAngAICJ4v9iLDEgiQNSgXIBoAEACeIAGCRlg3UY4E0lAOBTgFHgAoBSYEOAUxUhZFOxlAAJZYN1GBUC0JYVA+AAgIzgASgAoQ8ACYSJIAiLApoEoAUACZoCoAIACQAAAADQikALAAmyFwAJQBGLFsgBiR/Qh0ALAAlgk4gFiQyEjGEMcQFgE4CM1nuEaGIMMSKLAuQCsQwACaDmAAnQfEALAAlgk4gFiffkAbEBAAmg2wAJYJOIBYsQYDPIAokGsf8ACdBzQAsACaDOAAnQcEALAAngACgAoMcACWCTiAGJBYgCiRqIA4lRoIcACbETAAkgCIk2ZKN0DGWDdTjmBLIIAAlpA9BiQAsACSmYizngAICM4AIoAKCnAAlko3QMZYN1KOYEsdkACSAIi7dlg3UoYFIgCIsdsO4ACSAIiRFko2WDdRjmDLHkAAlpA9BQQAsACSmYixXgAICM4AMoAKCDAAnQS0ALAAnkBrChAAmgewAJ0EdACwAJ5AOwmQAJoHMACeQBsJQACaBuAAlko2WDdSjmELGhAAkgCIkBr34ACWSDdBhlg3Uo5gOwdQAJIAiJG2WDdTRgUiAIixawqwAJIAiJzmSjdAxlg3Uk5gSxoAAJaQPQLkALAAkpmIvR4ACAjOAEKACgPwAJ0ClACwAJ5ASwXQAJoDcACWSjZYN1KOYQsWoACWkD0CFACwAJKZiLt2SDdBhlg3Uo5gSwPAAJIAiJHoSJgIGEiGEMgIJQhBgB4AAoAICIgYWAjICOgI9QhXABGAXSDmAgYwPJEEAIQAAgGsiAiwJgM8sgIgCgAwAJ5AWwJAAJTyZq9mn2aPYACwAJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACmXcOeYUZiVjEgiwRGEIv54AEACwAJ4AAACwAJ4AUoAOAAgYWAjGBDgI+EjmEMcQFgE4COAAsACdZEYWLSRDEgixyEZIgBixmEZYgBixaFY2ANIAiJEoRoYAwgCIkOhGlgDCAIiQqFZWANIAiLBlFj0jgxIIsC4AEACwAJ4AAACwAJ0TVgEcgAiRvRNGAQyACJF8gAixXRMmAQyACLEdExYBIgCIsN0TBgEiAIiwnRL2AQYgzjAGM8MjKLAuABAAsACeAAAAsACeD/5QjTKGFEYRwgGuYIQAGLACA6RhCL+kUQi/RgBwALAAlPImdDUXPSIDEgiyRgcIhNiyGEcYhTix6EcogBiQiIAosZhHPIcIsWyQ9iA6ACAAmEc2IMIiiJDuEFMhaJC2Rzv80ACVFyMBCLBYRzYAxRcU8mAAsACeAA4QBPJgALAAn//wAAAABNU1BFWqWlWgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO24gyCmXcOe0VaEFMhgiQOEFYQUyZ+AFNFRYBGSnyApIQEACwAJRxGLB9FO4kCEFMgEiwJCEIv65//RSWARywAhAeIGQhCL/QALAAlHEYsW0UTiQIQUyICLA0IQi/qgDQAJYEOAE4QUyX+AFOJAhBTIIIsDyECLBUIQi/jn/+D/AAsACYQVYgyEFMm/gBRgIwALAAlPIucAv7YACeQFv9UACeT/v9IACWMDv7wACUcRiQDj/2AzTyYACwAJTyLnAL+iAAnkBL/BAAm/rAAJYHNPJgALAAlPIucAY0O/lAAJ5AO/swAJZDNEGb+vAAlkM7+sAAnk/7+pAAklAHUBRhCL+L+QAAlgc08mAAsACU8i5wBjQ794AAnkBr+XAAm/ggAJv3EACeQCv5AACWQzRBm/jAAJZDO/iQAJZFS/hgAJRhCL+r9vAAm/XgAJ5AS/fQAJv2gACWBzTyYACwAJAAAAAAAAAAAAAA==",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {},
+      "min_size": 2020,
+      "relocations": [
+        {
+          "kind": "u16_be",
+          "offset": 368,
+          "symbol": "EE_PAGE_A"
+        },
+        {
+          "kind": "u16_be",
+          "offset": 370,
+          "symbol": "EE_PAGE_B"
+        },
+        {
+          "addend": 32,
+          "kind": "u32_be",
+          "offset": 372,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 376,
+          "symbol": "EE_RAM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 380,
+          "symbol": "MS_SELECTOR_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 384,
+          "symbol": "EE_TELEMETRY_STATUS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 388,
+          "symbol": "EE_SCI2_ACQUIRE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 392,
+          "symbol": "EE_SCI2_RELEASE"
+        },
+        {
+          "kind": "u16_be",
+          "offset": 724,
+          "symbol": "EE_PAGE_A"
+        },
+        {
+          "kind": "u16_be",
+          "offset": 726,
+          "symbol": "EE_PAGE_B"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 1260,
+          "symbol": "EE_RAM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 1264,
+          "symbol": "EE_ROM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 1268,
+          "symbol": "MS_SELECTOR_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 1272,
+          "symbol": "EE_TELEMETRY_STATUS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 1276,
+          "symbol": "EE_STOCK_SCHED"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 1280,
+          "symbol": "EE_STOCK_BUSY"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 1284,
+          "symbol": "EE_SCI2_ACQUIRE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 1288,
+          "symbol": "EE_SCI2_RELEASE"
+        },
+        {
+          "kind": "imm8_u",
+          "offset": 1427,
+          "symbol": "EE_PLDR_IG_MASK"
+        },
+        {
+          "kind": "imm8_u",
+          "offset": 1435,
+          "symbol": "EE_IG_ON_MASK"
+        },
+        {
+          "kind": "imm8_u",
+          "offset": 1439,
+          "symbol": "EE_START_MASK"
+        },
+        {
+          "kind": "imm8_u",
+          "offset": 1447,
+          "symbol": "EE_SHUTDOWN_REQ_MASK"
+        },
+        {
+          "kind": "imm8_s",
+          "offset": 1473,
+          "symbol": "EE_VBAT_MIN_IMM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 1624,
+          "symbol": "EE_ROM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 1636,
+          "symbol": "EE_PLDR_ADDR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 1640,
+          "symbol": "EE_PORT_STATE_ADDR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 1644,
+          "symbol": "EE_SHUTDOWN_REQ_ADDR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 1648,
+          "symbol": "EE_SHUTDOWN_STATE_ADDR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 1652,
+          "symbol": "EE_REINIT_MODE_ADDR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 1656,
+          "symbol": "EE_VBAT_ADDR"
+        },
+        {
+          "kind": "imm8_u",
+          "offset": 1723,
+          "symbol": "EE_PCDR_CS_MASK"
+        },
+        {
+          "kind": "u16_be",
+          "offset": 2010,
+          "symbol": "EE_CS_CLEAR_MASK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 2012,
+          "symbol": "EE_PCDR_ADDR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 2016,
+          "symbol": "EE_SCI2_BASE"
+        }
+      ],
+      "source": "map-switching-eeprom.s",
+      "source_sha256": "ad6a6b056c1a0bbcaf3b0ba215deb8498b43b5414a22bb3d3430348f6078b077",
+      "unit_key": "eeprom_persistence"
+    },
+    "map_switching:map-switching-feedback-engine[MS_FEEDBACK_PRESERVE_STOCK_MIL=0]": {
+      "align": 4,
+      "bytes_b64": "TyLQOkALAAnVNSAIiUaSa2ItIiiJQmMjYzxCGWIsIiiJPCM4iTqEVWYDiACJM4gBiQGIAosyhFSIAIkv4QYwEokshFZhDNQnYEDJ32cDYGOIAYsB4CAnC2BzJABxAWBjiAGJDDEyixKEVHD/IAiJFYBU4AGAVeAAgFagFAAJMSKLBeACgFXgAIBWoAwACWATgFagCAAJUFEgCIkE4ACAVIBVgFaAV08mAAsACf////////////////////////////////////////////////////////////////////8AAAAAAAAAAAoK//8AAAAA",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {
+        "MS_FEEDBACK_PRESERVE_STOCK_MIL": 0
+      },
+      "min_size": 240,
+      "relocations": [
+        {
+          "kind": "u32_be",
+          "offset": 224,
+          "symbol": "MS_SELECTOR_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 228,
+          "symbol": "MS_FEEDBACK_MIL_BYTE"
+        },
+        {
+          "addend": 992,
+          "kind": "u32_be",
+          "offset": 236,
+          "symbol": "CF_ROM_BASE"
+        }
+      ],
+      "source": "map-switching-feedback-engine.s",
+      "source_sha256": "59d1c340ae1b5f6159a6f691415ffe321a414a9b0a5683bc07ab9e64007cef8c",
+      "unit_key": "cruise_feedback_engine"
+    },
+    "map_switching:map-switching-feedback-engine[MS_FEEDBACK_PRESERVE_STOCK_MIL=1]": {
+      "align": 4,
+      "bytes_b64": "TyLQOkALAAnVNSAIiUKSa2ItIiiJPmMjYzxCGWIsIiiJOCM4iTaEVWYDiACJL4gBiQGIAosuhFSIAIkr4QYwEokohFZhDGBjiAGLA9QlYEDLACQAcQFgY4gBiQwxMosShFRw/yAIiRWAVOABgFXgAIBWoBQACTEiiwXgAoBV4ACAVqAMAAlgE4BWoAgACVBRIAiJBOAAgFSAVYBWgFdPJgALAAn///////////////////////////////////////////////////////////////////////////////8AAAAAAAAAAAoK//8AAAAA",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {
+        "MS_FEEDBACK_PRESERVE_STOCK_MIL": 1
+      },
+      "min_size": 240,
+      "relocations": [
+        {
+          "kind": "imm8_u",
+          "offset": 81,
+          "symbol": "MS_FEEDBACK_MIL_MASK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 224,
+          "symbol": "MS_SELECTOR_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 228,
+          "symbol": "MS_FEEDBACK_MIL_BYTE"
+        },
+        {
+          "addend": 992,
+          "kind": "u32_be",
+          "offset": 236,
+          "symbol": "CF_ROM_BASE"
+        }
+      ],
+      "source": "map-switching-feedback-engine.s",
+      "source_sha256": "59d1c340ae1b5f6159a6f691415ffe321a414a9b0a5683bc07ab9e64007cef8c",
+      "unit_key": "cruise_feedback_engine"
+    },
+    "map_switching:map-switching-feedback-wrapper": {
+      "align": 4,
+      "bytes_b64": "TyLQF0ALAAnQFkALAAlPJgALAAn/////////////////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAA=",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {},
+      "min_size": 104,
+      "relocations": [
+        {
+          "kind": "u32_be",
+          "offset": 96,
+          "symbol": "MS_FEEDBACK_STOCK_SERIALIZER"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 100,
+          "symbol": "MS_FEEDBACK_ENGINE_ORG"
+        }
+      ],
+      "source": "map-switching-feedback-wrapper.s",
+      "source_sha256": "97174f6f9f098cb4d8f61f47ecdae7843e9d7932676868a5bf74455b3fdfa8c0",
+      "unit_key": "cruise_feedback_wrapper"
+    },
+    "map_switching:map-switching-full-dfco-adapter": {
+      "align": 4,
+      "bytes_b64": "0xHQDTQAiQrQDDQAiQrQDDQAiQrQCzQAiQpDKwAJ0gugAAAJ0gqgAAAJ0gqgAAAJ0gmgAAAJ//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {},
+      "min_size": 92,
+      "relocations": [
+        {
+          "kind": "rel12w",
+          "offset": 32,
+          "symbol": "MS_ADAPTER_HELPER_ORG"
+        },
+        {
+          "kind": "rel12w",
+          "offset": 38,
+          "symbol": "MS_ADAPTER_HELPER_ORG"
+        },
+        {
+          "kind": "rel12w",
+          "offset": 44,
+          "symbol": "MS_ADAPTER_HELPER_ORG"
+        },
+        {
+          "kind": "rel12w",
+          "offset": 50,
+          "symbol": "MS_ADAPTER_HELPER_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 56,
+          "symbol": "MS_OVERRUN_HOLD_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 60,
+          "symbol": "MS_OVERRUN_CUT_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 64,
+          "symbol": "MS_OVERRUN_RESTORE_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 68,
+          "symbol": "MS_OVERRUN_INTERMEDIATE_RESTORE_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 72,
+          "symbol": "MS_OVERRUN_STOCK_WRAPPER"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 76,
+          "symbol": "MS_OVERRUN_HOLD_PTRS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 80,
+          "symbol": "MS_OVERRUN_CUT_PTRS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 84,
+          "symbol": "MS_OVERRUN_RESTORE_PTRS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 88,
+          "symbol": "MS_OVERRUN_INTERMEDIATE_RESTORE_PTRS"
+        }
+      ],
+      "source": "map-switching-full-dfco-adapter.s",
+      "source_sha256": "692e5eddbb3133dd89173bcd3bf8e1e26ee9eb706191a56c634cb1b1b542d65a",
+      "unit_key": "full_dfco_adapter"
+    },
+    "map_switching:map-switching-idle-ignition-adapter": {
+      "align": 4,
+      "bytes_b64": "0wrQCDQAiQTQBzQAiQVDKwAJ0gjQBkArAAnSB9AEQCsACf//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {},
+      "min_size": 60,
+      "relocations": [
+        {
+          "kind": "u32_be",
+          "offset": 36,
+          "symbol": "MS_COLD_IDLE_IGNITION_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 40,
+          "symbol": "MS_IDLE_IGNITION_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 44,
+          "symbol": "MS_IDLE_IGNITION_STOCK_WRAPPER"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 48,
+          "symbol": "MS_ADAPTER_HELPER_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 52,
+          "symbol": "MS_COLD_IDLE_IGNITION_PTRS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 56,
+          "symbol": "MS_IDLE_IGNITION_PTRS"
+        }
+      ],
+      "source": "map-switching-idle-ignition-adapter.s",
+      "source_sha256": "7ef19866003802876a3efc3e328837846067aa96530b6edf0a3948445cfd1601",
+      "unit_key": "idle_ignition_adapter"
+    },
+    "map_switching:map-switching-ignition-state-adapter": {
+      "align": 4,
+      "bytes_b64": "0w7QD9IPNACJDdAP0g80AIkJ0A/SDzQAiQXQD9IPNACJAUMrAAnRDmAQYAzhBTASiwDgAEAIBC5DKwAJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {},
+      "min_size": 100,
+      "relocations": [
+        {
+          "kind": "u32_be",
+          "offset": 60,
+          "symbol": "MS_IGNITION_STATE_STOCK_LOOKUP"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 64,
+          "symbol": "MS_IGNITION_STATE_3_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 68,
+          "symbol": "MS_IGNITION_STATE_3_PTRS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 72,
+          "symbol": "MS_IGNITION_STATE_4_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 76,
+          "symbol": "MS_IGNITION_STATE_4_PTRS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 80,
+          "symbol": "MS_IGNITION_STATE_5_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 84,
+          "symbol": "MS_IGNITION_STATE_5_PTRS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 88,
+          "symbol": "MS_IGNITION_STATE_6_7_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 92,
+          "symbol": "MS_IGNITION_STATE_6_7_PTRS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 96,
+          "symbol": "MS_SELECTOR_STATE"
+        }
+      ],
+      "source": "map-switching-ignition-state-adapter.s",
+      "source_sha256": "e51669a0405b9ce2a051f936c729079af7aa6d6baddd7cc21587c5e285e2e5b1",
+      "unit_key": "ignition_state_adapter"
+    },
+    "map_switching:map-switching-limiter-commit[MS_LIMITER_THROTTLE_UNALIGNED=0]": {
+      "align": 4,
+      "bytes_b64": "BwJkTOAFNAKLAOQAYHPL8EAOYENACNMqAj7WKuEEYCUmAXYCQRCL+tUn4QJgVSYBdgJBEIv61SXWJeEHYlYmInYEQRCL+mBDQAjTIgI+YCHVISUB1SElAdUh4ACAUYBSgFNmU3YEJgIlQEcOAAsACf//////////////////////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {
+        "MS_LIMITER_THROTTLE_UNALIGNED": 0
+      },
+      "min_size": 228,
+      "relocations": [
+        {
+          "kind": "u32_be",
+          "offset": 192,
+          "symbol": "MS_FUEL_CUT_PTRS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 196,
+          "symbol": "MS_FUEL_CUT_SHADOW"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 200,
+          "symbol": "MS_FUEL_CUT_STOCK_TAIL"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 204,
+          "symbol": "MS_THROTTLE_STOCK_CLUSTER"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 208,
+          "symbol": "MS_THROTTLE_SHADOW"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 212,
+          "symbol": "MS_THROTTLE_PTRS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 216,
+          "symbol": "MS_THROTTLE_SELECTED_SHADOW"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 220,
+          "symbol": "MS_THROTTLE_RUNTIME_SCALAR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 224,
+          "symbol": "MS_SELECTOR_STATE"
+        }
+      ],
+      "source": "map-switching-limiter-commit.s",
+      "source_sha256": "8e8e0ab4f228f3ff728fbcc3012bbc1f864e2928737e9263424e7dade000a222",
+      "unit_key": "limiter_commit"
+    },
+    "map_switching:map-switching-limiter-commit[MS_LIMITER_THROTTLE_UNALIGNED=1]": {
+      "align": 4,
+      "bytes_b64": "BwJkTOAFNAKLAOQAYHPL8EAOYENACNMqAj7WKuEEYCUmAXYCQRCL+tUn4QJgVSYBdgJBEIv61SXWJeEOYlUmIXYCQRCL+mBDQAjTIgI+YCHVISUB1SElAdUh4ACAUYBSgFNmU3YEJgIlQEcOAAsACf//////////////////////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {
+        "MS_LIMITER_THROTTLE_UNALIGNED": 1
+      },
+      "min_size": 228,
+      "relocations": [
+        {
+          "kind": "u32_be",
+          "offset": 192,
+          "symbol": "MS_FUEL_CUT_PTRS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 196,
+          "symbol": "MS_FUEL_CUT_SHADOW"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 200,
+          "symbol": "MS_FUEL_CUT_STOCK_TAIL"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 204,
+          "symbol": "MS_THROTTLE_STOCK_CLUSTER"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 208,
+          "symbol": "MS_THROTTLE_SHADOW"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 212,
+          "symbol": "MS_THROTTLE_PTRS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 216,
+          "symbol": "MS_THROTTLE_SELECTED_SHADOW"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 220,
+          "symbol": "MS_THROTTLE_RUNTIME_SCALAR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 224,
+          "symbol": "MS_SELECTOR_STATE"
+        }
+      ],
+      "source": "map-switching-limiter-commit.s",
+      "source_sha256": "8e8e0ab4f228f3ff728fbcc3012bbc1f864e2928737e9263424e7dade000a222",
+      "unit_key": "limiter_commit"
+    },
+    "map_switching:map-switching-secondary-cvtc-adapter": {
+      "align": 4,
+      "bytes_b64": "0wnQCDQAiQFDKwAJ0gfRCGAQYAzhBTASiwDgAEAIBC5DKwAJAAAAAAAAAAAAAAAAAAAAAA==",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {},
+      "min_size": 52,
+      "relocations": [
+        {
+          "kind": "u32_be",
+          "offset": 36,
+          "symbol": "MS_SECONDARY_CVTC_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 40,
+          "symbol": "MS_SECONDARY_CVTC_STOCK_WRAPPER"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 44,
+          "symbol": "MS_SECONDARY_CVTC_PTRS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 48,
+          "symbol": "MS_SELECTOR_STATE"
+        }
+      ],
+      "source": "map-switching-secondary-cvtc-adapter.s",
+      "source_sha256": "9ac09ec24e743971dc8e06a72f9684d75f098b8450ee4b0c19fc5c8703ae8040",
+      "unit_key": "secondary_cvtc_adapter"
+    },
+    "map_switching:map-switching-selector-host": {
+      "align": 4,
+      "bytes_b64": "TyLQUkALAAnVUWRQZEzgBTQCiwXkANBRQAsACaCKAAmEVYgAiQyIAYkBiAKLeoRUiACJd+EGMBKJdOQBoAQACVBRIAiLbuQA0UNgEMgAiQB0AtBDQAsACdU9yICJA8kPZAOgawAJYVNxAWYUYhRjEGBjIAiJEuAGMgKJV+BkMwKJVGBjiAGJAYgCi08jOIlNcwHgZDMCiUlgM4BT0S1kFGcQYGMgCIkTiAGJHGBziAKLPGBDiAKJPYgIizdyAeAGMgKJM2AjgFLgAYBRoDIACWBziCCLMWBDiAiLLuABgFGAU6AnAAlgc4gIix9gQ4gIiSCIAokSiCCLGGAjIAiJFWQjdP/QFUALAAnVEWBDcAGAVOABgFXkAqAQAAngAoBRoAgACeAAgFSAVYBW4ACAUYBSgFPkAaABAAnkANAJQAsACU8mAAsACf////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {},
+      "min_size": 360,
+      "relocations": [
+        {
+          "kind": "imm8_u",
+          "offset": 77,
+          "symbol": "MS_ASCD_MAIN_MASK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 332,
+          "symbol": "MS_SELECTOR_HOST_STOCK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 336,
+          "symbol": "MS_SELECTOR_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 340,
+          "symbol": "MS_BUTTON_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 344,
+          "symbol": "MS_ASCD_STATUS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 348,
+          "symbol": "MS_LIMITER_COMMIT_ORG"
+        },
+        {
+          "addend": 1568,
+          "kind": "u32_be",
+          "offset": 352,
+          "symbol": "CF_ROM_BASE"
+        },
+        {
+          "addend": 256,
+          "kind": "u32_be",
+          "offset": 356,
+          "symbol": "CF_ROM_BASE"
+        }
+      ],
+      "source": "map-switching-selector-host.s",
+      "source_sha256": "f0a334d53941bb75f9c95544662f4856160d31d6f3575991942d80dfc34b2acc",
+      "unit_key": "selector_host"
+    },
+    "map_switching:map-switching-startup-wrapper[MS_STARTUP_HAS_CAN_RETURN_PC=0,MS_STARTUP_USE_COLD_PR=0]": {
+      "align": 4,
+      "bytes_b64": "TyLRFWDyMBCJDlDxMBCJC9EN4AAhANALQAsACdAMQAsACWQDoAcACdAGQAsACdAJQAsACWQD0AVACwAJTyYACwAJ//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {
+        "MS_STARTUP_HAS_CAN_RETURN_PC": 0,
+        "MS_STARTUP_USE_COLD_PR": 0
+      },
+      "min_size": 92,
+      "relocations": [
+        {
+          "kind": "u32_be",
+          "offset": 68,
+          "symbol": "MS_STARTUP_STOCK_INIT"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 72,
+          "symbol": "MS_SELECTOR_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 76,
+          "symbol": "MS_LIMITER_COMMIT_ORG"
+        },
+        {
+          "addend": 16,
+          "kind": "u32_be",
+          "offset": 80,
+          "symbol": "EE_ROM_BASE"
+        },
+        {
+          "addend": 304,
+          "kind": "u32_be",
+          "offset": 84,
+          "symbol": "EE_ROM_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 88,
+          "symbol": "MS_STARTUP_WARM_PR"
+        }
+      ],
+      "source": "map-switching-startup-wrapper.s",
+      "source_sha256": "896d9dda113a2e7ae74d70af744e6943d2efd8715e29152270bbeb90ffe97370",
+      "unit_key": "startup_wrapper"
+    },
+    "map_switching:map-switching-startup-wrapper[MS_STARTUP_HAS_CAN_RETURN_PC=0,MS_STARTUP_USE_COLD_PR=1]": {
+      "align": 4,
+      "bytes_b64": "TyJg8tENMBCLC9EO4AAhANALQAsACdANQAsACWQDoAcACdAHQAsACdAJQAsACWQD0AVACwAJTyYACwAJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {
+        "MS_STARTUP_HAS_CAN_RETURN_PC": 0,
+        "MS_STARTUP_USE_COLD_PR": 1
+      },
+      "min_size": 84,
+      "relocations": [
+        {
+          "kind": "u32_be",
+          "offset": 60,
+          "symbol": "MS_STARTUP_COLD_PR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 64,
+          "symbol": "MS_STARTUP_STOCK_INIT"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 68,
+          "symbol": "MS_SELECTOR_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 72,
+          "symbol": "MS_LIMITER_COMMIT_ORG"
+        },
+        {
+          "addend": 16,
+          "kind": "u32_be",
+          "offset": 76,
+          "symbol": "EE_ROM_BASE"
+        },
+        {
+          "addend": 304,
+          "kind": "u32_be",
+          "offset": 80,
+          "symbol": "EE_ROM_BASE"
+        }
+      ],
+      "source": "map-switching-startup-wrapper.s",
+      "source_sha256": "896d9dda113a2e7ae74d70af744e6943d2efd8715e29152270bbeb90ffe97370",
+      "unit_key": "startup_wrapper"
+    },
+    "map_switching:map-switching-startup-wrapper[MS_STARTUP_HAS_CAN_RETURN_PC=1,MS_STARTUP_USE_COLD_PR=1]": {
+      "align": 4,
+      "bytes_b64": "TyJg8tEPMBCLAFDx0Q4wEIsL0Q/gACEA0AxACwAJ0A5ACwAJZAOgBwAJ0AhACwAJ0ApACwAJZAPQBkALAAlPJgALAAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {
+        "MS_STARTUP_HAS_CAN_RETURN_PC": 1,
+        "MS_STARTUP_USE_COLD_PR": 1
+      },
+      "min_size": 96,
+      "relocations": [
+        {
+          "kind": "u32_be",
+          "offset": 68,
+          "symbol": "MS_STARTUP_CAN_PR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 72,
+          "symbol": "MS_STARTUP_COLD_PR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 76,
+          "symbol": "MS_STARTUP_STOCK_INIT"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 80,
+          "symbol": "MS_SELECTOR_STATE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 84,
+          "symbol": "MS_LIMITER_COMMIT_ORG"
+        },
+        {
+          "addend": 16,
+          "kind": "u32_be",
+          "offset": 88,
+          "symbol": "EE_ROM_BASE"
+        },
+        {
+          "addend": 304,
+          "kind": "u32_be",
+          "offset": 92,
+          "symbol": "EE_ROM_BASE"
+        }
+      ],
+      "source": "map-switching-startup-wrapper.s",
+      "source_sha256": "896d9dda113a2e7ae74d70af744e6943d2efd8715e29152270bbeb90ffe97370",
+      "unit_key": "startup_wrapper"
+    },
+    "map_switching:map-switching-vq37-adapters": {
+      "align": 4,
+      "bytes_b64": "0wnQBzQAiQTQBjQAiQRDKwAJ0gagAAAJ0gWgAAAJ//8AAAAAAAAAAAAAAAAAAAAAAAAAAP///////////////9MJ0Ac0AIkE0AY0AIkEQysACdIGoAAACdIFoAAACf//AAAAAAAAAAAAAAAAAAAAAAAAAAD////////////////TCdAHNACJBNAGNACJBEMrAAnSBqAAAAnSBaAAAAn//wAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////0wnQBzQAiQTQBjQAiQRDKwAJ0gagAAAJ0gWgAAAJ//8AAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {},
+      "min_size": 244,
+      "relocations": [
+        {
+          "kind": "rel12w",
+          "offset": 20,
+          "symbol": "MS_ADAPTER_HELPER_ORG"
+        },
+        {
+          "kind": "rel12w",
+          "offset": 26,
+          "symbol": "MS_ADAPTER_HELPER_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 32,
+          "symbol": "MS_OVERRUN_CUT_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 36,
+          "symbol": "MS_OVERRUN_RESTORE_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 40,
+          "symbol": "MS_OVERRUN_STOCK_WRAPPER"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 44,
+          "symbol": "MS_OVERRUN_CUT_PTRS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 48,
+          "symbol": "MS_OVERRUN_RESTORE_PTRS"
+        },
+        {
+          "kind": "rel12w",
+          "offset": 84,
+          "symbol": "MS_ADAPTER_HELPER_ORG"
+        },
+        {
+          "kind": "rel12w",
+          "offset": 90,
+          "symbol": "MS_ADAPTER_HELPER_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 96,
+          "symbol": "MS_IGNITION_PRIMARY_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 100,
+          "symbol": "MS_IGNITION_SECONDARY_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 104,
+          "symbol": "MS_IGNITION_STOCK_WRAPPER"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 108,
+          "symbol": "MS_IGNITION_PRIMARY_PTRS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 112,
+          "symbol": "MS_IGNITION_SECONDARY_PTRS"
+        },
+        {
+          "kind": "rel12w",
+          "offset": 148,
+          "symbol": "MS_ADAPTER_HELPER_ORG"
+        },
+        {
+          "kind": "rel12w",
+          "offset": 154,
+          "symbol": "MS_ADAPTER_HELPER_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 160,
+          "symbol": "MS_FUEL_COMP_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 164,
+          "symbol": "MS_FUEL_COMP_ALT_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 168,
+          "symbol": "MS_FUEL_COMP_STOCK_WRAPPER"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 172,
+          "symbol": "MS_FUEL_COMP_PTRS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 176,
+          "symbol": "MS_FUEL_COMP_ALT_PTRS"
+        },
+        {
+          "kind": "rel12w",
+          "offset": 212,
+          "symbol": "MS_ADAPTER_HELPER_ORG"
+        },
+        {
+          "kind": "rel12w",
+          "offset": 218,
+          "symbol": "MS_ADAPTER_HELPER_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 224,
+          "symbol": "MS_COLD_IDLE_POOL_2_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 228,
+          "symbol": "MS_WARM_IDLE_POOL_2_BASE"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 232,
+          "symbol": "MS_IDLE_POOL_2_STOCK_WRAPPER"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 236,
+          "symbol": "MS_COLD_IDLE_POOL_2_PTRS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 240,
+          "symbol": "MS_WARM_IDLE_POOL_2_PTRS"
+        }
+      ],
+      "source": "map-switching-vq37-adapters.s",
+      "source_sha256": "ced4702457074467b4532d84cfa5cea575da5386249e4c48b5d99c194ea2190d",
+      "unit_key": "lookup_adapters"
+    },
+    "map_switching:map-switching-vq37-limiter-commit": {
+      "align": 4,
+      "bytes_b64": "BwJkTOAFNAKLAOQAYHPL8EAOYENACNMRAj7VEuECZiUlYXUCQRCL+tMNAj7VDuEQZiUlYXUCQRCL+tMMAj5gIdULJQHVC+AAgFGAUoBTZlN2BCYCJUBHDgALAAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "feature": "map_switching",
+      "fill": 255,
+      "flags": {},
+      "min_size": 120,
+      "relocations": [
+        {
+          "kind": "u32_be",
+          "offset": 92,
+          "symbol": "MS_VQ37_FUEL_CAP_PTRS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 96,
+          "symbol": "MS_VQ37_FUEL_CURVE_PTRS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 100,
+          "symbol": "MS_VQ37_FUEL_CAP_SHADOW"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 104,
+          "symbol": "MS_VQ37_FUEL_CURVE_SHADOW"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 108,
+          "symbol": "MS_THROTTLE_PTRS"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 112,
+          "symbol": "MS_VQ37_THROTTLE_SELECTED_SHADOW"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 116,
+          "symbol": "MS_SELECTOR_STATE"
+        }
+      ],
+      "source": "map-switching-vq37-limiter-commit.s",
+      "source_sha256": "1ff4d339667a571ed6a1d39e98bb533e9543a38d6b8f63c7049d55c02f8c5524",
+      "unit_key": "limiter_commit"
+    }
+  }
+}

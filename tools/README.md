@@ -57,6 +57,7 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | `romviz/build.py` | Self-contained interactive ROM address-space atlas generator built from `kb.api` |
 | `romcore/src/romcore/` | Layer 0 stdlib ROM primitives: image resolution (`rom.py`), checksum algorithms (`rom_checksums.py`), ROM family homology (`rom_homology.py`), and packed definitions I/O (`rom_defs_pack.py`) |
 | `protocols/` | Layer 0 stdlib CAN wire protocols: CRC-16 (`crc16.py`), telemetry v3 schema/wire/decoder (`can_telemetry*.py`), and Live Tuning v1 codec (`live_tuning_protocol.py`) |
+| `rom_builder/` | Layer 0 stdlib SH-2E relocatable patch engine: runtime fail-closed relocator (`relocator.py`, `errors.py`, bundled into `nulz-plugin-vq` as `vq_rom_builder/`) plus build-time ELF `.o` extractor (`elf_parser.py`) and relocatable assembly preprocessor (`asm_prep.py`) |
 | `check_architecture.py` | AST-based package-layer dependency, cycle, and plugin isolation gate |
 | `rom_triage.py` | Triage candidate stock ROMs: identity, checksum audit, `O(N*K)` anchor homology, interpolation-kernel relocation, and DTC probing |
 | `consult_dat.py` | Parse, verify, decrypt, and convert Nissan CONSULT-III Plus `.dat` reprogramming files (Hitachi CAN ECM, Bosch MPC555 5AT TCM, and Renesas M32186 5AT/7AT TCM) into raw `.bin` images |

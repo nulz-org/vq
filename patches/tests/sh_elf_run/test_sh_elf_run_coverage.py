@@ -1231,6 +1231,11 @@ class ShElfRunCoverageTest(unittest.TestCase):
                     patch.object(
                         RUNTIME_VERIFIER, "_render_harness", return_value=Path("source.c")
                     ),
+                    patch.object(
+                        RUNTIME_VERIFIER,
+                        "write_map_bindings_header",
+                        return_value="bindings.h",
+                    ),
                     patch.object(RUNTIME_VERIFIER, "_compile_and_run", return_value=terminal),
                     self.assertRaisesRegex(
                         RUNTIME_VERIFIER.VerificationError, "lacks its measured coverage terminal"
