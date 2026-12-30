@@ -22,8 +22,8 @@ from tools.hitachi_flasher.isotp import (
     IsoTpTransport,
 )
 from tools.hitachi_flasher.protocol import (
-    SH7058_CANONICAL_MSCF_ADDRS,
-    SH7059_CANONICAL_MSCF_ADDRS,
+    SH7058_VQBH_ANCHOR_ADDRS,
+    SH7059_VQBH_ANCHOR_ADDRS,
     EngineRunningError,
     FlashSafetyViolationError,
     HitachiCanFlasher,
@@ -470,29 +470,53 @@ def test_fast_sum16_b_probe_dynamic_headers_32b_and_fail_closed_rules(
             is False
         )
 
-    # 5. Reverse direction: ECU has MSCF installed at canonical address (0x000D6800 / 0x0013F000),
-    #    while target_image (and baseline_image) is unpatched stock (no MSCF magic in target!)
-    #    with colliding SUM16_B -> canonical MSCF probe mismatches and returns False!
-    stock_no_mscf = bytearray(cal_tune)
-    # Remove MSCF & LTCF and compensate SUM16_B at 0x40000 so SUM16_B matches ECU!
-    stock_no_mscf[mscf_addr : mscf_addr + 32] = b"\xff" * 32
-    stock_no_mscf[ltcf_addr : ltcf_addr + 32] = b"\xff" * 32
-    recalc_dual_sum16(stock_no_mscf)
-    ecu_sum16_b = struct.unpack_from(">H", sim.flash, CAL_END)[0]
-    cur_sum16_b = struct.unpack_from(">H", stock_no_mscf, CAL_END)[0]
-    diff_u16 = (ecu_sum16_b - cur_sum16_b) & 0xFFFF
-    orig_word = struct.unpack_from(">H", stock_no_mscf, 0x40000)[0]
-    struct.pack_into(">H", stock_no_mscf, 0x40000, (orig_word + diff_u16) & 0xFFFF)
-    recalc_dual_sum16(stock_no_mscf)
-    assert (
-        stock_no_mscf[CAL_END : CAL_END + 2] == sim.flash[CAL_END : CAL_END + 2]
-    )  # SUM16_B collided!
-    assert b"MSCF" not in stock_no_mscf[CAL_END:]
-    assert mscf_addr in (
-        SH7058_CANONICAL_MSCF_ADDRS if rom_size == 0x100000 else SH7059_CANONICAL_MSCF_ADDRS
+    # 5. Reverse direction: ECU has a VQBH header at its deterministic anchor
+    #    (0x000FFE00 on SH7058 / 0x0017FE00 on SH7059), while target_image (and
+    #    baseline_image) is unpatched stock (no VQBH/MSCF magic in target!) with
+    #    colliding SUM16_B -> VQBH anchor probe mismatches and returns False!
+    from tools import hitachi_flasher as hf
+    from tools.hitachi_flasher import protocol as hf_proto
+    from tools.hitachi_flasher import protocol_types as hf_types
+    from tools.rom_builder import AddressInterval, VqBuildHeader, encode_vqbh
+
+    for mod in (hf, hf_proto, hf_types):
+        assert not hasattr(mod, "SH7058_CANONICAL_MSCF_ADDRS")
+        assert not hasattr(mod, "SH7059_CANONICAL_MSCF_ADDRS")
+
+    vqbh_anchor = 0x000FFE00 if rom_size == 0x100000 else 0x0017FE00
+    assert vqbh_anchor in (
+        SH7058_VQBH_ANCHOR_ADDRS if rom_size == 0x100000 else SH7059_VQBH_ANCHOR_ADDRS
     )
+    vqbh_blob = encode_vqbh(
+        VqBuildHeader(
+            code_layout_id="jk08a" if rom_size == 0x100000 else "1me3b",
+            checksum_layout_id="sh7058_std" if rom_size == 0x100000 else "sh7059_std",
+            features_mask=0x01,
+            flash_windows=(AddressInterval(mscf_addr, mscf_addr + 0x1000, "upper"),),
+        )
+    )
+    ecu_with_vqbh = bytearray(sim.flash)
+    ecu_with_vqbh[vqbh_anchor : vqbh_anchor + len(vqbh_blob)] = vqbh_blob
+    recalc_dual_sum16(ecu_with_vqbh)
+    sim.flash[:] = ecu_with_vqbh
+
+    stock_no_vqbh = bytearray(cal_tune)
+    # Remove MSCF & LTCF and compensate SUM16_B at 0x40000 so SUM16_B matches ECU!
+    stock_no_vqbh[mscf_addr : mscf_addr + 32] = b"\xff" * 32
+    stock_no_vqbh[ltcf_addr : ltcf_addr + 32] = b"\xff" * 32
+    recalc_dual_sum16(stock_no_vqbh)
+    ecu_sum16_b = struct.unpack_from(">H", sim.flash, CAL_END)[0]
+    cur_sum16_b = struct.unpack_from(">H", stock_no_vqbh, CAL_END)[0]
+    diff_u16 = (ecu_sum16_b - cur_sum16_b) & 0xFFFF
+    orig_word = struct.unpack_from(">H", stock_no_vqbh, 0x40000)[0]
+    struct.pack_into(">H", stock_no_vqbh, 0x40000, (orig_word + diff_u16) & 0xFFFF)
+    recalc_dual_sum16(stock_no_vqbh)
     assert (
-        flasher.probe_cal_only_eligible(bytes(stock_no_mscf), baseline_image=bytes(stock_no_mscf))
+        stock_no_vqbh[CAL_END : CAL_END + 2] == sim.flash[CAL_END : CAL_END + 2]
+    )  # SUM16_B collided!
+    assert b"VQBH" not in stock_no_vqbh[CAL_END:]
+    assert (
+        flasher.probe_cal_only_eligible(bytes(stock_no_vqbh), baseline_image=bytes(stock_no_vqbh))
         is False
     )
 

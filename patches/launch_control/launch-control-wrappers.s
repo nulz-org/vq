@@ -7,7 +7,7 @@
 //   - 0x000D3880 lc_selector_arbiter
 //   - 0x000D38A0 lc_startup_wrapper
 
-.org 0x000D3860
+.org LC_WRAPPERS_ORG
 lc_periodic_wrapper:
 sts.l pr,@-r15
 mov.l @(lc_periodic_stock,pc),r0
@@ -22,11 +22,11 @@ nop
 
 .align 4
 lc_periodic_stock:
-.long 0x000A9554
+.long NEXT_PERIODIC_10MS
 lc_engine_entry:
-.long 0x000D9400
+.long LC_ENGINE_ORG
 
-.org 0x000D3880
+.org LC_SELECTOR_ARBITER_ORG
 lc_selector_arbiter:
 mov.l @(lc_arbiter_state_address,pc),r1
 mov.b @r1,r0
@@ -42,18 +42,18 @@ nop
 
 .align 4
 lc_arbiter_state_address:
-.long 0xFFFF5D40
+.long LC_BASE_RAM
 lc_stock_ascd_host:
-.long 0x000D09D8
+.long LC_STOCK_ASCD_HOST
 lc_map_selector_host:
-.long 0x000D2108
+.long NEXT_SELECTOR_HOST
 
 // Startup wrapper: clears 44-byte base state (0xFFFF5D40), 32-byte extension
 // (0xFFFF6100), and 32-byte live-adjust block (0xFFFF6120), seeds default
 // efficiency 1000/1000 at extension+0x0C and prev_adjust_button=0x20 at
 // live_adjust+0x0E, then tail-jumps to Map Switching startup (0x000D22A0)
 // without pushing PR so warm operational reinit preserves PR == 0x00027C4C.
-.org 0x000D38A0
+.org LC_STARTUP_WRAPPER_ORG
 lc_startup_wrapper:
 mov.l @(lc_startup_state_addr,pc),r1
 mov #0x0,r0
@@ -82,10 +82,10 @@ nop
 
 .align 4
 lc_startup_state_addr:
-.long 0xFFFF5D40
+.long LC_BASE_RAM
 lc_startup_ext_addr:
-.long 0xFFFF6100
+.long LC_EXT_RAM
 lc_startup_default_eff:
 .long 0x03E803E8
 lc_startup_base_chain:
-.long 0x000D22A0
+.long NEXT_STARTUP_INITIALIZER

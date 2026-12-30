@@ -381,13 +381,14 @@ path = "patches/can_telemetry/can-telemetry-{tables.s,identity.h}"
 generator = "uv run python -m patches.can_telemetry.can_telemetry_profile"
 check = ["uv", "run", "python", "-m", "patches.can_telemetry.can_telemetry_profile", "--check"]
 inputs = [
+    "patches/features.toml",
     "patches/can_telemetry/can-telemetry-profile.toml",
     "patches/can_telemetry/can-telemetry-layout.toml",
     "patches/map_switching/map-switching-layout.toml",
     "patches/launch_control/launch-control-layout.toml",
     "patches/launch_control/launch_control.py",
     "patches/rotational_idle/rotational-idle-layout.toml",
-    "patches/jk08a-runtime-reservations.toml",
+    "patches/live_tuning/live-tuning-layout.toml",
     "patches/can_telemetry/can_telemetry_profile.py",
     "patches/can_telemetry/can_telemetry_watch_catalog.py",
     "patches/can_telemetry/can_telemetry.py",
@@ -413,13 +414,14 @@ path = "defs/telemetry/can-telemetry-{schema.json,watch-catalog.json}"
 generator = "uv run python -m patches.can_telemetry.can_telemetry_profile"
 check = ["uv", "run", "python", "-m", "patches.can_telemetry.can_telemetry_profile", "--check"]
 inputs = [
+    "patches/features.toml",
     "patches/can_telemetry/can-telemetry-profile.toml",
     "patches/can_telemetry/can-telemetry-layout.toml",
     "patches/map_switching/map-switching-layout.toml",
     "patches/launch_control/launch-control-layout.toml",
     "patches/launch_control/launch_control.py",
     "patches/rotational_idle/rotational-idle-layout.toml",
-    "patches/jk08a-runtime-reservations.toml",
+    "patches/live_tuning/live-tuning-layout.toml",
     "patches/can_telemetry/can_telemetry_profile.py",
     "patches/can_telemetry/can_telemetry_watch_catalog.py",
     "patches/can_telemetry/can_telemetry.py",
@@ -445,8 +447,13 @@ path = "patches/can_telemetry/can-telemetry.md#telemetry-slots"
 generator = "uv run python -m patches.can_telemetry.can_telemetry_profile"
 check = ["uv", "run", "python", "-m", "patches.can_telemetry.can_telemetry_profile", "--check"]
 inputs = [
+    "patches/features.toml",
     "patches/can_telemetry/can-telemetry-profile.toml",
-    "patches/jk08a-runtime-reservations.toml",
+    "patches/can_telemetry/can-telemetry-layout.toml",
+    "patches/map_switching/map-switching-layout.toml",
+    "patches/launch_control/launch-control-layout.toml",
+    "patches/rotational_idle/rotational-idle-layout.toml",
+    "patches/live_tuning/live-tuning-layout.toml",
     "patches/can_telemetry/can_telemetry_profile.py",
 ]
 consumers = ["GitHub"]
@@ -461,7 +468,6 @@ inputs = [
     "patches/launch_control/launch-control-*.s",
     "patches/map_switching/map-switching-layout.toml",
     "patches/map_switching/map-switching-payloads.toml",
-    "patches/jk08a-runtime-reservations.toml",
     "patches/checksum-layouts.toml",
     "patches/features.toml",
     "patches/*.py",
@@ -492,7 +498,6 @@ inputs = [
     "patches/rotational_idle/rotational-idle-*.s",
     "patches/can_telemetry/can-telemetry-layout.toml",
     "patches/can_telemetry/can-telemetry-payloads.toml",
-    "patches/jk08a-runtime-reservations.toml",
     "patches/checksum-layouts.toml",
     "patches/features.toml",
     "patches/*.py",
@@ -525,7 +530,6 @@ inputs = [
     "patches/rotational_idle/rotational-idle-layout.toml",
     "patches/rotational_idle/rotational-idle-payloads.toml",
     "patches/archetype-templates.json",
-    "patches/jk08a-runtime-reservations.toml",
     "patches/checksum-layouts.toml",
     "patches/features.toml",
     "patches/*.py",
@@ -561,7 +565,6 @@ inputs = [
     "patches/launch_control/launch-control-layout.toml",
     "patches/map_switching/map-switching-payloads.toml",
     "patches/launch_control/launch-control-payloads.toml",
-    "patches/jk08a-runtime-reservations.toml",
     "patches/checksum-layouts.toml",
     "patches/features.toml",
     "patches/*.py",
@@ -637,7 +640,6 @@ inputs = [
     "patches/can_telemetry/can-telemetry-identity.h",
     "patches/map_switching/map-switching-payloads.toml",
     "patches/launch_control/launch-control-payloads.toml",
-    "patches/jk08a-runtime-reservations.toml",
     "tools/mapkit/",
     "tools/protocols/",
     "tools/romcore/",
@@ -841,12 +843,14 @@ inputs = [
     "patches/live_tuning/live-tuning-layout.toml",
     "patches/live_tuning/live-tuning-1me3b-layout.toml",
     "patches/live_tuning/live_tuning.py",
+    "patches/_layout_build_spec_ms.py",
     "patches/rom-address-profiles.toml",
     "patches/checksum-layouts.toml",
     "defs/telemetry/can-telemetry-schema.json",
     "rom-images/roms.csv",
     "rom-images/homology.toml",
     "tools/protocols/live_tuning_protocol.py",
+    "tools/rom_builder/",
     "tools/romcore/",
     "tools/mapkit/",
 ]

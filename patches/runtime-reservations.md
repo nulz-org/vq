@@ -1,56 +1,64 @@
-# Exact-family runtime ownership and growth reserves
+# Runtime Flash and RAM allocation policy
 
-`jk08a-runtime-reservations.toml` is the canonical cross-runtime ownership
-ledger for Map Switching, Rolling Launch, custom CAN telemetry, Rotational
-Idle, and Live Tuning in the exact JK00A/JK03A/JK03B/JK08A family. The
-corresponding validator is `jk08a_runtime_reservations.py`; the unified ROM
-builder loads it before composing an image.
+Flash and RAM placement across all supported layouts is defined declaratively
+by two sources of truth:
 
-Each runtime layout remains authoritative for its active code, hooks, tables,
-configuration, and RAM records. The shared ledger adds two guarantees that an
-individual layout cannot provide:
+- `kb/feature/runtime.toml` (projected to `patches/rom-address-profiles.toml`,
+  `schema_version = 4`) declares each layout's `header_anchor_addr`,
+  `free_rom_windows`, and `free_ram_windows`.
+- `patches/features.toml` and each feature's `*-layout.toml` manifest declare
+  the exact active RAM spans, optional future reserves, and active Flash write
+  sets for `7mfk` (and standalone ROM manifests where declared).
 
-- active RAM records from different runtimes do not overlap;
-- every runtime has an exclusive, erased ROM and RAM reserve for future schema
-  revisions.
+`tools/rom_builder/allocator.py` validates N-window carving and deterministic
+placement for every layout:
 
-## Current allocation
+- Every Flash window must lie within `[0x008200..flash_size)` (strictly above
+  the non-CAN-flashable boot sector `0x000000..0x0081FF`).
+- Declared window `exclusions` (such as stock references inside the `jk78c`
+  `cal_envelope` window) are carved out before placement and stock `0xFF`
+  erasure checks.
+- Tail windows (`is_tail = true`) require explicit verification
+  (`verified = true`) and opt-in allocation.
+- Each layout's `VQBH` anchor slot `[header_anchor_addr..header_anchor_addr + 0x180)`
+  must fit inside a carved verified Flash window and remain erased (`0xFF`) in
+  the stock image.
+- Every RAM window must lie within valid on-chip SH705x RAM bounds
+  (`[0xFFFE8000..0xFFFFC000)`), and cross-feature active RAM spans declared in
+  `patches/features.toml` manifests must be pairwise disjoint and contained
+  within the `7mfk` `free_ram_windows`.
 
-| Runtime | Active RAM | Future RAM | Future ROM |
+## Canonical `7mfk` feature RAM and reserve map
+
+| Runtime | Active RAM (`*-layout.toml`) | Future RAM | Future ROM |
 | --- | ---: | ---: | ---: |
-| Map Switching | `0xFFFF5D00..0xFFFF5D3C`, `0xFFFF6000..0xFFFF6060` | `0xFFFF6060..0xFFFF6100` | `0x000D6D80..0x000D6E20`, `0x000D7A00..0x000D8000` |
-| Rolling Launch | `0xFFFF5D40..0xFFFF5D6C`, `0xFFFF6100..0xFFFF6120`, `0xFFFF6120..0xFFFF6140` | `0xFFFF6140..0xFFFF6200` | `0x000D9EC0..0x000DA000` |
+| Map Switching | `0xFFFF5D00..0xFFFF5D3C`, `0xFFFF6000..0xFFFF6060` | none | none |
+| Launch Control | `0xFFFF5D40..0xFFFF5D6C`, `0xFFFF6100..0xFFFF6120`, `0xFFFF6120..0xFFFF6140` | none | none |
 | CAN telemetry | `0xFFFF5E00..0xFFFF5FA0` | `0xFFFF5FA0..0xFFFF6000` | `0x000D5400..0x000D6000` |
 | Rotational Idle | `0xFFFF6200..0xFFFF6240` | `0xFFFF6240..0xFFFF6280` | `0x000D8D00..0x000D9000` |
 | Live Tuning | `0xFFFF6280..0xFFFF6FC0` | `0xFFFF6FC0..0xFFFF7000` | `0x000DC000..0x000DC400` |
 
-A runtime may own several disjoint spans. Unassigned gaps remain unowned and
-are not silently available to a patch. `patches/jk08a_runtime_reservations.py`
-prints the active RAM, future RAM, and future ROM totals.
+A feature may own several disjoint active RAM spans. Unassigned gaps within
+`free_ram_windows` remain unowned and are not implicitly available to a patch.
+Cross-feature validation in `patches/_build_rom_types.py`
+(`validate_canonical_runtime_allocations`) verifies pairwise disjointness of
+all feature active and future RAM spans, containment inside `7mfk`
+`free_ram_windows`, Flash write floor `>= 0x008200`, and non-overlap of future
+ROM reserves with active write sets, checksum fields, and the `VQBH` anchor
+slot.
 
-Live Tuning claims `0x000DA000..0x000DC400` (`0x000DA000..0x000DC000` active
-code, `LTCF v1` configuration, and scalar descriptor table;
-`0x000DC000..0x000DC400` exclusive erased `future_rom`) and
-`0xFFFF6280..0xFFFF7000` (`3,392 B` active RAM spanning control state, scalar
-shadow block, redirect table and metadata, staging buffer, and the `3,008 B`
-dynamic pool, plus `64 B` exclusive `future_ram` at `0xFFFF6FC0..0xFFFF7000`).
+## Multi-layout N-window inventory
 
-CAN telemetry v3 uses the active RAM allocation `[0xFFFF5E00..0xFFFF5FA0)` for
-its Multi-ID staggered frame buffers (`0x6F0..0x6F8`), state/event/knock-latch
-records, and Dynamic Watch (`0x6F9`) slot configuration. Its pointer table and
-`CTCF` v3 configuration live in the CAN telemetry ROM span declared in
-`can_telemetry/can-telemetry-layout.toml`, while the adjacent `future_rom`
-(`[0x000D5400..0x000D6000)`) and `future_ram` (`[0xFFFF5FA0..0xFFFF6000)`)
-reserves remain erased and outside the active write set.
+| Layout | `header_anchor_addr` | Verified Flash windows | Verified RAM windows |
+| --- | ---: | --- | --- |
+| `7mfk` | `0x000E1A00` | `primary` `0x000D2108..0x000E1C2A` | `primary` `0xFFFF5D00..0xFFFF7000` |
+| `1me3b` | `0x0017FE00` | `primary` `0x00139DC4..0x0013FF00`, `verified_tail` `0x00140000..0x0017FF80` | `primary` `0xFFFF0C00..0xFFFF1000`, `live_tuning` `0xFFFF1000..0xFFFF7000` |
+| `1nd` | `0x0017FE00` | `primary` `0x0012C990..0x0017FF80` (`is_tail`) | `primary` `0xFFFF0C00..0xFFFF1000` |
+| `1ek7a` | `0x0017FE00` | `primary` `0x00162000..0x00166000`, `verified_tail` `0x00166000..0x0017FF80` | `primary` `0xFFFF5600..0xFFFF5A00` |
+| `jk00c` | `0x000FFE00` | `primary` `0x000DE800..0x000E2700`, `extension` `0x000E2800..0x000E3900`, `verified_tail` `0x000FFE00..0x000FFF80` | `primary` `0xFFFF6000..0xFFFF6600` |
+| `jk00d` | `0x000FFE00` | `primary` `0x000DE800..0x000E2700`, `extension` `0x000E2800..0x000E3900`, `verified_tail` `0x000FFE00..0x000FFF80` | `primary` `0xFFFF6000..0xFFFF6600` |
+| `jk78c` | `0x000FF400` | `cal_envelope` `0x0001CAAC..0x00020000` (excluding `0x0001E30C..0x0001E310`, `0x0001FE00..0x00020000`), `verified_tail` `0x000FEC00..0x000FFF80` | `primary` `0xFFFF0C00..0xFFFF1000` |
 
-The original Map Switching `claimed_rom` interval is a compatibility envelope
-used by its historical layout checks. It includes gaps and overlaps later
-layer addresses, so it is not an exclusive ownership claim. Cross-runtime
-validation uses the exact composition write sets instead. Every future ROM
-reserve must be inside an audited free region, outside all exact write sets and
-checksum fields, and erased in the complete current composition.
-
-Changing a reserve requires updating the ledger and the owning runtime layout
-when that layout exposes the same boundary. Consuming reserved bytes requires
-a new schema version, a narrowed active write-set update, and the applicable
-static and executable verification gates.
+Every carved interval of every verified Flash window and each layout's `VQBH`
+anchor slot is verified erased (`0xFF`) against all registered stock images by
+`patches/rom_address_profiles.py`.

@@ -457,4 +457,4 @@ make verify-firmware
 | `../../tools/logs/trc_to_mlg.py` | PEAK TRC to MLVLG converter (with `.watch.json` sidecar support) |
 | `../../tools/nulz_vq_plugin/` | external `nulz.vq` plugin for [`nulz`](https://github.com/nulz-org/studio) providing CAN v3 decoding, Dynamic Watch configuration, Live Tuning, and bundled VQ data packs |
 | `../../tools/sh_elf_run/verify_can_telemetry.py` | executable instruction gate |
-| `../jk08a-runtime-reservations.toml` | cross-runtime ownership and future budgets |
+| `../runtime-reservations.md` | N-window Flash/RAM allocation policy and per-feature manifest RAM ownership |

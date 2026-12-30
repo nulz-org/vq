@@ -27,7 +27,7 @@ and `rotational_idle` (`RICF` v2):
   divider literal `0x000296C0`).
 - Stationary tachometer wrappers chain after `MSCF` v2 on `0x000C3F98` (`0x180`)
   and `0x000C3FA8` (`0x1F9`).
-- RAM ownership within `patches/jk08a-runtime-reservations.toml`:
+- RAM ownership declared in `patches/launch_control/launch-control-layout.toml`:
   - `0xFFFF5D40..0xFFFF5D6B` (44 bytes): base runtime state, counters, and six
     Bresenham cylinder accumulators (`+0x00` holds `phase`, preserving the
     `u8[0xFFFF5D40] == 0` idle check read by `rotational_idle`).

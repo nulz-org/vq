@@ -18,14 +18,22 @@ from patches._rom_address_profiles_schema import (
 )
 from patches.can_telemetry import can_telemetry_layout, can_telemetry_profile
 from patches.map_switching import map_switching_layout
-from tools.rom_builder import mailbox
+from tools.rom_builder import allocator, mailbox, vqbh
 
 if TYPE_CHECKING:
     from patches._rom_address_profiles_schema import AddressProfile
 
 
-def _rebased(value: int, delta: int) -> int:
-    return value + delta
+def _rebased(value: int, offset: int) -> int:
+    return value + offset
+
+
+def _envelope_rom_offset(profile: AddressProfile, map_layout: map_switching_layout.Layout) -> int:
+    return profile.injected_rom.start - map_layout.free_rom.start
+
+
+def _envelope_ram_offset(profile: AddressProfile, map_layout: map_switching_layout.Layout) -> int:
+    return profile.injected_ram.start - map_layout.ram.reservation.start
 
 
 def _map_family_sources(profile: AddressProfile) -> dict[str, str]:
@@ -54,7 +62,9 @@ def _map_family_sources(profile: AddressProfile) -> dict[str, str]:
 
 
 def _validate_extra_storage(
-    profile: AddressProfile, telemetry_layout: can_telemetry_layout.Layout
+    profile: AddressProfile,
+    map_layout: map_switching_layout.Layout,
+    telemetry_layout: can_telemetry_layout.Layout,
 ) -> None:
     extra = profile.extra_cvtc_storage
     if not profile.has_dual_cvtc:
@@ -63,10 +73,11 @@ def _validate_extra_storage(
         return
     if extra is None:
         raise AddressProfileError(f"{profile.rom}: missing extra CVTC storage")
+    rom_offset = _envelope_rom_offset(profile, map_layout)
     expected_extra_start = (
-        telemetry_layout.reserved_rom.start + profile.rom_delta
+        telemetry_layout.reserved_rom.start + rom_offset
         if profile.capabilities.can_telemetry
-        else _rebased(EXTRA_CVTC_ADAPTER_CANONICAL, profile.rom_delta)
+        else _rebased(EXTRA_CVTC_ADAPTER_CANONICAL, rom_offset)
     )
     if extra.adapter.start != expected_extra_start:
         raise AddressProfileError(
@@ -88,7 +99,10 @@ def _validate_extra_storage(
                 raise AddressProfileError(f"{profile.rom}: extra exhaust storage overlaps")
 
 
-def _validate_ignition_state_storage(profile: AddressProfile) -> None:
+def _validate_ignition_state_storage(
+    profile: AddressProfile,
+    map_layout: map_switching_layout.Layout,
+) -> None:
     storage = profile.ignition_state_storage
     if not profile.has_ignition_state_surfaces:
         if storage is not None:
@@ -96,7 +110,8 @@ def _validate_ignition_state_storage(profile: AddressProfile) -> None:
         return
     if storage is None:
         raise AddressProfileError(f"{profile.rom}: missing ignition state storage")
-    if storage.adapter.start != _rebased(IGNITION_STATE_ADAPTER_CANONICAL, profile.rom_delta):
+    rom_offset = _envelope_rom_offset(profile, map_layout)
+    if storage.adapter.start != _rebased(IGNITION_STATE_ADAPTER_CANONICAL, rom_offset):
         raise AddressProfileError(
             f"{profile.rom}: ignition state adapter does not follow the "
             "fuel-cut coordinator wrapper"
@@ -146,14 +161,14 @@ def _expected_map_hooks(
     if cruise_free is None or eeprom_persistence is None:
         raise AddressProfileError(f"{profile.rom}: missing cruise_free or eeprom_persistence")
     code = map_layout.code_region_by_key
-    rom_delta = profile.rom_delta
-    ram_delta = profile.ram_delta
+    rom_offset = _envelope_rom_offset(profile, map_layout)
+    ram_offset = _envelope_ram_offset(profile, map_layout)
     common = {
-        "selector_host_call": _rebased(code["selector_host"].entry, rom_delta),
+        "selector_host_call": _rebased(code["selector_host"].entry, rom_offset),
         "startup_initializer": cruise_free.startup_wrapper.start,
-        "overrun_cut_lookup": _rebased(code["full_dfco_adapter"].entry, rom_delta),
-        "overrun_restore_lookup": _rebased(code["full_dfco_adapter"].entry, rom_delta),
-        "cruise_feedback_serializer": _rebased(code["cruise_feedback_wrapper"].entry, rom_delta),
+        "overrun_cut_lookup": _rebased(code["full_dfco_adapter"].entry, rom_offset),
+        "overrun_restore_lookup": _rebased(code["full_dfco_adapter"].entry, rom_offset),
+        "cruise_feedback_serializer": _rebased(code["cruise_feedback_wrapper"].entry, rom_offset),
         "stationary_rx_dispatch": cruise_free.rom.start + 0x40,
         "tach_180_serializer": cruise_free.rom.start + 0x4A0,
         "tach_1f9_serializer": cruise_free.rom.start + 0x4C0,
@@ -161,69 +176,69 @@ def _expected_map_hooks(
     }
     if profile.cvtc_model == "single_exhaust":
         return common | {
-            "ignition_lookup_493e8": _rebased(code["ignition_adapter"].entry, rom_delta),
-            "ignition_lookup_4e1c0_a": _rebased(code["ignition_adapter"].entry, rom_delta),
-            "ignition_lookup_4e1c0_b": _rebased(code["ignition_adapter"].entry, rom_delta),
+            "ignition_lookup_493e8": _rebased(code["ignition_adapter"].entry, rom_offset),
+            "ignition_lookup_4e1c0_a": _rebased(code["ignition_adapter"].entry, rom_offset),
+            "ignition_lookup_4e1c0_b": _rebased(code["ignition_adapter"].entry, rom_offset),
             "fuel_compensation_lookup_2c648": _rebased(
-                code["fuel_compensation_adapter"].entry, rom_delta
+                code["fuel_compensation_adapter"].entry, rom_offset
             ),
             "fuel_compensation_lookup_3be3c": _rebased(
-                code["fuel_compensation_adapter"].entry, rom_delta
+                code["fuel_compensation_adapter"].entry, rom_offset
             ),
-            "exhaust_cvtc_target_lookup": _rebased(code["cvtc_target_adapter"].entry, rom_delta),
-            "rev_fuel_cut_base": _rebased(map_layout.ram.fuel_cut_shadow.start, ram_delta),
-            "rev_throttle_cluster_base": _rebased(map_layout.ram.throttle_shadow.start, ram_delta),
+            "exhaust_cvtc_target_lookup": _rebased(code["cvtc_target_adapter"].entry, rom_offset),
+            "rev_fuel_cut_base": _rebased(map_layout.ram.fuel_cut_shadow.start, ram_offset),
+            "rev_throttle_cluster_base": _rebased(map_layout.ram.throttle_shadow.start, ram_offset),
             "rev_throttle_scalar_base": _rebased(
                 map_layout.ram.throttle_shadow.start + map_layout.ram.throttle_selected_offset,
-                ram_delta,
+                ram_offset,
             ),
-            "idle_ignition_lookup": _rebased(code["idle_ignition_adapter"].entry, rom_delta),
+            "idle_ignition_lookup": _rebased(code["idle_ignition_adapter"].entry, rom_offset),
         }
     if profile.has_dual_cvtc:
         extra = profile.extra_cvtc_storage
         if extra is None:
             raise AddressProfileError(f"{profile.rom}: missing extra CVTC storage")
         return common | {
-            "ignition_lookup_knock": _rebased(code["ignition_adapter"].entry, rom_delta),
-            "ignition_lookup_primary_a": _rebased(code["ignition_adapter"].entry, rom_delta),
-            "ignition_lookup_primary_b": _rebased(code["ignition_adapter"].entry, rom_delta),
+            "ignition_lookup_knock": _rebased(code["ignition_adapter"].entry, rom_offset),
+            "ignition_lookup_primary_a": _rebased(code["ignition_adapter"].entry, rom_offset),
+            "ignition_lookup_primary_b": _rebased(code["ignition_adapter"].entry, rom_offset),
             "fuel_compensation_lookup_startup": _rebased(
-                code["fuel_compensation_adapter"].entry, rom_delta
+                code["fuel_compensation_adapter"].entry, rom_offset
             ),
             "fuel_compensation_lookup_runtime": _rebased(
-                code["fuel_compensation_adapter"].entry, rom_delta
+                code["fuel_compensation_adapter"].entry, rom_offset
             ),
-            "intake_cvtc_target_lookup": _rebased(code["cvtc_target_adapter"].entry, rom_delta),
+            "intake_cvtc_target_lookup": _rebased(code["cvtc_target_adapter"].entry, rom_offset),
             "exhaust_cvtc_target_lookup": extra.adapter.start,
-            "rev_fuel_cut_base": _rebased(map_layout.ram.fuel_cut_shadow.start, ram_delta),
-            "rev_throttle_cluster_base": _rebased(map_layout.ram.throttle_shadow.start, ram_delta),
+            "rev_fuel_cut_base": _rebased(map_layout.ram.fuel_cut_shadow.start, ram_offset),
+            "rev_throttle_cluster_base": _rebased(map_layout.ram.throttle_shadow.start, ram_offset),
             "rev_throttle_scalar_base": _rebased(
                 map_layout.ram.throttle_shadow.start + map_layout.ram.throttle_selected_offset,
-                ram_delta,
+                ram_offset,
             ),
-            "idle_ignition_lookup": _rebased(code["idle_ignition_adapter"].entry, rom_delta),
+            "idle_ignition_lookup": _rebased(code["idle_ignition_adapter"].entry, rom_offset),
         }
     hook_keys = expected_map_hook_keys(profile.cvtc_model, profile.ignition_coordinator)
     expected = common | {
         **{
-            key: _rebased(code["ignition_adapter"].entry, rom_delta)
+            key: _rebased(code["ignition_adapter"].entry, rom_offset)
             for key in hook_keys
             if key.startswith("ignition_lookup_")
         },
         "fuel_compensation_lookup_startup": _rebased(
-            code["fuel_compensation_adapter"].entry, rom_delta
+            code["fuel_compensation_adapter"].entry, rom_offset
         ),
         "fuel_compensation_lookup_runtime": _rebased(
-            code["fuel_compensation_adapter"].entry, rom_delta
+            code["fuel_compensation_adapter"].entry, rom_offset
         ),
-        "idle_ignition_lookup_pool_1": _rebased(code["idle_ignition_adapter"].entry, rom_delta),
-        "idle_ignition_lookup_pool_2": _rebased(code["cvtc_target_adapter"].entry, rom_delta),
-        "rev_fuel_cut_caps_base": _rebased(map_layout.ram.fuel_cut_shadow.start, ram_delta),
+        "idle_ignition_lookup_pool_1": _rebased(code["idle_ignition_adapter"].entry, rom_offset),
+        "idle_ignition_lookup_pool_2": _rebased(code["cvtc_target_adapter"].entry, rom_offset),
+        "rev_fuel_cut_caps_base": _rebased(map_layout.ram.fuel_cut_shadow.start, ram_offset),
         "rev_throttle_scalar_base": _rebased(
-            map_layout.ram.throttle_shadow.start + 0x18, ram_delta
+            map_layout.ram.throttle_shadow.start + 0x18, ram_offset
         ),
     }
-    fuel_curve_shadow = _rebased(map_layout.ram.fuel_cut_shadow.start + 4, ram_delta)
+    fuel_curve_shadow = _rebased(map_layout.ram.fuel_cut_shadow.start + 4, ram_offset)
     if profile.has_ignition_state_surfaces:
         state_storage = profile.ignition_state_storage
         if state_storage is None:
@@ -240,7 +255,7 @@ def _expected_map_hooks(
     else:
         expected["rev_fuel_cut_curves_base"] = fuel_curve_shadow
         expected["rev_fuel_cut_release_cap_base"] = _rebased(
-            map_layout.ram.fuel_cut_shadow.start + 2, ram_delta
+            map_layout.ram.fuel_cut_shadow.start + 2, ram_offset
         )
     return expected
 
@@ -256,18 +271,20 @@ def _validate_map_bindings(
 
 
 def _validate_can_hooks(
-    profile: AddressProfile, telemetry_layout: can_telemetry_layout.Layout
+    profile: AddressProfile,
+    map_layout: map_switching_layout.Layout,
+    telemetry_layout: can_telemetry_layout.Layout,
 ) -> None:
-    rom_delta = profile.rom_delta
+    rom_offset = _envelope_rom_offset(profile, map_layout)
     telemetry_code = telemetry_layout.code_region_by_key
     expected = {
-        "coherent_snapshot_call": _rebased(telemetry_code["main_wrapper"].entry, rom_delta),
-        "knock_interval_latch": _rebased(telemetry_code["knock_wrapper"].entry, rom_delta),
-        "knock_margin_latch": _rebased(telemetry_code["knock_margin_wrapper"].entry, rom_delta),
-        "startup_state_clear": _rebased(telemetry_code["startup_wrapper"].entry, rom_delta),
-        "hcan1_sle1_vector": _rebased(telemetry_code["sle1_isr"].entry, rom_delta),
-        "hcan1_primary_init": _rebased(telemetry_code["hcan1_init_wrapper"].entry, rom_delta),
-        "hcan1_recovery_init": _rebased(telemetry_code["hcan1_init_wrapper"].entry, rom_delta),
+        "coherent_snapshot_call": _rebased(telemetry_code["main_wrapper"].entry, rom_offset),
+        "knock_interval_latch": _rebased(telemetry_code["knock_wrapper"].entry, rom_offset),
+        "knock_margin_latch": _rebased(telemetry_code["knock_margin_wrapper"].entry, rom_offset),
+        "startup_state_clear": _rebased(telemetry_code["startup_wrapper"].entry, rom_offset),
+        "hcan1_sle1_vector": _rebased(telemetry_code["sle1_isr"].entry, rom_offset),
+        "hcan1_primary_init": _rebased(telemetry_code["hcan1_init_wrapper"].entry, rom_offset),
+        "hcan1_recovery_init": _rebased(telemetry_code["hcan1_init_wrapper"].entry, rom_offset),
     }
     hooks = profile.can_hook_by_key
     for key, replacement in expected.items():
@@ -326,7 +343,9 @@ def _validate_can_mailbox_symbols(
 
 
 def _validate_telemetry_sources(
-    profile: AddressProfile, telemetry_layout: can_telemetry_layout.Layout
+    profile: AddressProfile,
+    map_layout: map_switching_layout.Layout,
+    telemetry_layout: can_telemetry_layout.Layout,
 ) -> None:
     manifest = can_telemetry_profile.load_manifest()
     widths = {field.name: field.width for field in manifest.fields if field.kind == "ecu_ram"}
@@ -346,9 +365,10 @@ def _validate_telemetry_sources(
             raise AddressProfileError(
                 f"{profile.rom}: unavailable telemetry zero source is not cleared runtime RAM"
             )
+        ram_offset = _envelope_ram_offset(profile, map_layout)
         active_ram = AddressRange(
-            telemetry_layout.ram.active.start + profile.ram_delta,
-            telemetry_layout.ram.active.end + profile.ram_delta,
+            telemetry_layout.ram.active.start + ram_offset,
+            telemetry_layout.ram.active.end + ram_offset,
         )
         zero_width = max(widths[key] for key in profile.telemetry_unavailable)
         zero_span = AddressRange(
@@ -364,15 +384,53 @@ def _validate_telemetry_sources(
 
 
 def _validate_can_bindings(
-    profile: AddressProfile, telemetry_layout: can_telemetry_layout.Layout
+    profile: AddressProfile,
+    map_layout: map_switching_layout.Layout,
+    telemetry_layout: can_telemetry_layout.Layout,
 ) -> None:
     if profile.capabilities.can_telemetry:
-        _validate_can_hooks(profile, telemetry_layout)
+        _validate_can_hooks(profile, map_layout, telemetry_layout)
     if not profile.can_symbols:
         return
     _validate_can_mailbox_symbols(profile, telemetry_layout)
     if profile.capabilities.can_telemetry:
-        _validate_telemetry_sources(profile, telemetry_layout)
+        _validate_telemetry_sources(profile, map_layout, telemetry_layout)
+
+
+def _validate_memory_windows(profile: AddressProfile) -> None:
+    try:
+        carved_rom = allocator.carve_intervals(
+            profile.free_rom_windows,
+            space="flash",
+            flash_size=profile.rom_size,
+        )
+        carved_ram = allocator.carve_intervals(
+            profile.free_ram_windows,
+            space="ram",
+        )
+    except allocator.AllocationError as error:
+        raise AddressProfileError(f"{profile.rom}: invalid memory windows: {error}") from error
+    if not carved_rom:
+        raise AddressProfileError(f"{profile.rom}: no verified carved free_rom_windows")
+    if not carved_ram:
+        raise AddressProfileError(f"{profile.rom}: no verified carved free_ram_windows")
+    try:
+        anchor_slot = allocator.AddressInterval(
+            profile.header_anchor_addr,
+            profile.header_anchor_addr + vqbh.VQBH_SLOT_SIZE,
+            "header_anchor",
+        )
+    except allocator.AllocationError as error:
+        raise AddressProfileError(f"{profile.rom}: invalid header_anchor_addr: {error}") from error
+    if anchor_slot.start < allocator.MIN_PATCH_FLASH_ADDR or anchor_slot.end > profile.rom_size:
+        raise AddressProfileError(
+            f"{profile.rom}: header_anchor_addr {anchor_slot.start:#08x} out of flash bounds"
+        )
+    if not any(interval.contains(anchor_slot) for _name, interval in carved_rom):
+        raise AddressProfileError(
+            f"{profile.rom}: header_anchor_addr [{anchor_slot.start:#08x}..{anchor_slot.end:#08x}) "
+            "does not fit inside any carved verified free_rom_window"
+        )
 
 
 def _validate_rebased_ranges(
@@ -380,16 +438,22 @@ def _validate_rebased_ranges(
     map_layout: map_switching_layout.Layout,
     telemetry_layout: can_telemetry_layout.Layout,
 ) -> None:
-    expected_rom_start = map_layout.free_rom.start + profile.rom_delta
+    rom_offset = _envelope_rom_offset(profile, map_layout)
+    ram_offset = _envelope_ram_offset(profile, map_layout)
+    if rom_offset % 0x100 or ram_offset % 0x100:
+        raise AddressProfileError(
+            f"{profile.rom}: injected ROM and RAM offsets must preserve 256-byte alignment"
+        )
+    expected_rom_start = map_layout.free_rom.start + rom_offset
     active_rom_end = (
-        telemetry_layout.reserved_rom.start + profile.rom_delta
+        telemetry_layout.reserved_rom.start + rom_offset
         if profile.capabilities.can_telemetry
-        else telemetry_layout.owned_rom.start + profile.rom_delta
+        else telemetry_layout.owned_rom.start + rom_offset
     )
-    maximum_rom_end = telemetry_layout.owned_rom.end + profile.rom_delta
+    maximum_rom_end = telemetry_layout.owned_rom.end + rom_offset
     expected_ram = AddressRange(
-        map_layout.ram.reservation.start + profile.ram_delta,
-        telemetry_layout.ram.reservation.end + profile.ram_delta,
+        map_layout.ram.reservation.start + ram_offset,
+        telemetry_layout.ram.reservation.end + ram_offset,
     )
     if (
         profile.injected_rom.start != expected_rom_start
@@ -481,10 +545,6 @@ def _validate_archetype_geometry(profile: AddressProfile) -> None:
     table_end = table.mailbox_table_start + table.mailbox_record_count * mailbox.HCAN1_RECORD_STRIDE
     if table_end > profile.rom_size:
         raise AddressProfileError(f"{profile.rom}: hcan1_mailbox_table exceeds ROM")
-    if profile.rom_delta % 0x100 or profile.ram_delta % 0x100:
-        raise AddressProfileError(
-            f"{profile.rom}: ROM and RAM deltas must preserve 256-byte alignment"
-        )
     if profile.rom not in profile.roms or profile.canonical_rom not in profile.roms:
         raise AddressProfileError(f"{profile.rom}: ROM membership mismatch")
 
@@ -492,12 +552,13 @@ def _validate_archetype_geometry(profile: AddressProfile) -> None:
 def _validate_structure(profile: AddressProfile) -> None:
     _validate_archetype_attributes(profile)
     _validate_archetype_geometry(profile)
+    _validate_memory_windows(profile)
     map_layout = map_switching_layout.load_layout()
     telemetry_layout = can_telemetry_layout.load_layout()
     _validate_rebased_ranges(profile, map_layout, telemetry_layout)
     _validate_extension_rom_claims(profile)
     _validate_extension_ram_claims(profile)
-    _validate_extra_storage(profile, telemetry_layout)
-    _validate_ignition_state_storage(profile)
+    _validate_extra_storage(profile, map_layout, telemetry_layout)
+    _validate_ignition_state_storage(profile, map_layout)
     _validate_map_bindings(profile, map_layout)
-    _validate_can_bindings(profile, telemetry_layout)
+    _validate_can_bindings(profile, map_layout, telemetry_layout)

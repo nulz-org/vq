@@ -8,7 +8,7 @@
 //   - 0x000D9D00 lc_load_views (loads a, ready, e from r7, branches to lc_views)
 //   - 0x000D9D10 lc_views (computes packed r1=(mode_trim<<8)|status, r3=(e<<16)|wire_e)
 
-.org 0x000D9B00
+.org LC_STATE_CHECK_ORG
 lc_state_check:
 stc sr,r0
 mov.l r0,@-r15
@@ -277,7 +277,7 @@ mov #0x1,r1
 bra lc_check_return
 nop
 
-.org 0x000D9D00
+.org LC_LOAD_VIEWS_ORG
 lc_load_views:
 mov.b @(0xa,r7),r0
 extu.b r0,r1
@@ -288,7 +288,7 @@ extu.w r0,r3
 bra lc_views
 nop
 
-.org 0x000D9D10
+.org LC_COMMIT_VIEWS_ORG
 lc_views:
 mov.b @r7,r0
 cmp/eq 0x2,r0
@@ -332,16 +332,16 @@ nop
 
 .align 4
 lc_sc_state_address:
-.long 0xFFFF5D40
+.long LC_BASE_RAM
 lc_sc_extension_address:
-.long 0xFFFF6100
+.long LC_EXT_RAM
 lc_sc_byte_limits:
-.long 0x000D9DA0
+.long LC_BYTE_LIMITS_ORG
 lc_sc_q_entry:
-.long 0x000D6630
+.long LC_Q_ENTRY_ORG
 lc_sc_live_rpm_max2:
 .word 655
-.org 0x000D9DA0
+.org LC_BYTE_LIMITS_ORG
 lc_sc_byte_limit_table:
 .byte 0x00,0x02,0x01,0x1a,0x04,0x04,0x05,0x02,0x1e,0x28,0x1f,0x03
 .byte 0x80,0x02,0x81,0x1f,0x8a,0x28,0x8b,0x01

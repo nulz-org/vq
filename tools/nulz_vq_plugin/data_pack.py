@@ -421,6 +421,14 @@ class VqDataPack:
             return self._load_rom_defs_from_zip(self.zip_archive)
         return None
 
+    def vqbh_anchors_for_size(self, flash_size: int) -> tuple[int, ...] | None:
+        """Return sorted unique ``VQBH`` anchor addresses for layouts matching ``flash_size``."""
+        return _sharded.extract_vqbh_anchors_for_size(
+            flash_size=flash_size,
+            patch_overlays_index=self.load_patch_overlays_index(),
+            rom_defs_index=self.load_rom_defs_index(),
+        )
+
 
 def _resolve_optional_path(base: Path, raw: object, *, field_name: str) -> Path | None:
     if raw is None:

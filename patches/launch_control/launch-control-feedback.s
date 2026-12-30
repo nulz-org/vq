@@ -3,9 +3,10 @@
 // Preserves entry 0x000D41E0 and exact Flag.TRIGGER_HELD (0x0020) semantics
 // expected by rotational_idle ri_feedback_arbiter (0x000D8298).
 
-.org 0x000D41E0
+.org LC_FEEDBACK_ARBITER_ORG
 lc_feedback_arbiter:
 sts.l pr,@-r15
+.if SIBLING_HAS_MAP_SWITCHING
 mov.l @(lc_feedback_selector_state,pc),r1
 add 0x4,r1
 mov.l @r1,r0
@@ -16,6 +17,11 @@ nop
 mov.l @r15+,r0
 tst r0,r0
 bf lc_feedback_return
+.else
+mov.l @(lc_feedback_base_wrapper,pc),r0
+jsr @r0
+nop
+.endif
 
 mov.l @(lc_feedback_state,pc),r1
 mov.b @r1,r0
@@ -56,12 +62,14 @@ lds.l @r15+,pr
 rts
 nop
 
-.org 0x000D4270
+.org LC_FEEDBACK_ARBITER_POOL_ORG
 lc_feedback_base_wrapper:
-.long 0x000D35E0
+.long NEXT_FEEDBACK_SERIALIZER
+.if SIBLING_HAS_MAP_SWITCHING
 lc_feedback_selector_state:
-.long 0xFFFF5D00
+.long SIBLING_MS_SELECTOR_STATE
+.endif
 lc_feedback_state:
-.long 0xFFFF5D40
+.long LC_BASE_RAM
 lc_feedback_status_byte:
 .long 0xFFFF3ADA

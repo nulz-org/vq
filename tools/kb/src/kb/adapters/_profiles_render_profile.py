@@ -19,6 +19,7 @@ from kb.adapters._profiles_core import (
     ROM_BYTES,
     RUNTIME,
     RUNTIME_KEYS,
+    WINDOW_ADDRESS_KEYS,
 )
 from kb.model import SymbolKey
 from kb.repo import KbError
@@ -30,22 +31,11 @@ if TYPE_CHECKING:
     from kb.model import Meaning, Model, Symbol, Target
     from kb.repo import Layout
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 # The prefix of the domains of the hook and symbol rows of each feature, and
 # the hook and symbol tables of each feature in a profile.
 PREFIX = {"map_switching": "map", "rolling_launch": "rolling", "can_telemetry": "can"}
 PROFILE_SYMBOLS = {feature: f"{prefix}_symbols" for feature, prefix in PREFIX.items()}
-# The delta of a profile that relocates each allocation bound of `7mfk`.
-BOUND_DELTA = {
-    "free_rom_start": "rom_delta",
-    "free_rom_end": "rom_delta",
-    "injected_rom_start": "rom_delta",
-    "injected_rom_end": "rom_delta",
-    "free_ram_start": "ram_delta",
-    "free_ram_end": "ram_delta",
-    "injected_ram_start": "ram_delta",
-    "injected_ram_end": "ram_delta",
-}
 MAPPED, SPECIFIC, UNSUPPORTED = "mapped", "target-specific", "unsupported"
 
 ChainMap = dict[SymbolKey, list[tuple[str, str, dict[str, object]]]]
@@ -364,6 +354,15 @@ def _profile_runtime_and_maps(
                 name: _unhexed(item) if name in HCAN1_MAILBOX_TABLE_ADDRESS_KEYS else item
                 for name, item in runtime[key].items()
             }
+        elif key in ("free_rom_windows", "free_ram_windows") and isinstance(runtime[key], list):
+            profile[key] = [
+                {
+                    name: _unhexed(item) if name in WINDOW_ADDRESS_KEYS else item
+                    for name, item in entry.items()
+                }
+                for entry in runtime[key]
+                if isinstance(entry, dict)
+            ]
         else:
             profile[key] = _unhexed(runtime[key]) if key in ADDRESS_KEYS else runtime[key]
     maps = targets.get(FEATURES[0])

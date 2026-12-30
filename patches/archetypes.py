@@ -1,7 +1,7 @@
 """Archetype SH-2E template matrix for shared patch assembly units.
 
 Declares every shared symbolic ``.s`` unit under ``patches/``, its relative
-``.org`` offsets, and the explicit flag matrix covering all six conditional
+``.org`` offsets, and the explicit flag matrix covering all nine conditional
 assembly ``.if`` switches.
 """
 
@@ -27,7 +27,10 @@ CONDITIONAL_FLAGS: tuple[str, ...] = (
     "MS_FEEDBACK_PRESERVE_STOCK_MIL",
     "MS_LIMITER_THROTTLE_UNALIGNED",
     "MS_STARTUP_HAS_CAN_RETURN_PC",
+    "MS_STARTUP_HAS_MSPE",
     "MS_STARTUP_USE_COLD_PR",
+    "SIBLING_HAS_LAUNCH_CONTROL",
+    "SIBLING_HAS_MAP_SWITCHING",
 )
 
 
@@ -178,9 +181,36 @@ ARCHETYPE_SPECS: tuple[ArchetypeSpec, ...] = (
         source="map-switching-startup-wrapper.s",
         org_offsets=(("MS_STARTUP_WRAPPER_ORG", 0x0),),
         flag_variants=(
-            (("MS_STARTUP_HAS_CAN_RETURN_PC", 0), ("MS_STARTUP_USE_COLD_PR", 0)),
-            (("MS_STARTUP_HAS_CAN_RETURN_PC", 0), ("MS_STARTUP_USE_COLD_PR", 1)),
-            (("MS_STARTUP_HAS_CAN_RETURN_PC", 1), ("MS_STARTUP_USE_COLD_PR", 1)),
+            (
+                ("MS_STARTUP_HAS_CAN_RETURN_PC", 0),
+                ("MS_STARTUP_HAS_MSPE", 0),
+                ("MS_STARTUP_USE_COLD_PR", 0),
+            ),
+            (
+                ("MS_STARTUP_HAS_CAN_RETURN_PC", 0),
+                ("MS_STARTUP_HAS_MSPE", 1),
+                ("MS_STARTUP_USE_COLD_PR", 0),
+            ),
+            (
+                ("MS_STARTUP_HAS_CAN_RETURN_PC", 0),
+                ("MS_STARTUP_HAS_MSPE", 0),
+                ("MS_STARTUP_USE_COLD_PR", 1),
+            ),
+            (
+                ("MS_STARTUP_HAS_CAN_RETURN_PC", 0),
+                ("MS_STARTUP_HAS_MSPE", 1),
+                ("MS_STARTUP_USE_COLD_PR", 1),
+            ),
+            (
+                ("MS_STARTUP_HAS_CAN_RETURN_PC", 1),
+                ("MS_STARTUP_HAS_MSPE", 0),
+                ("MS_STARTUP_USE_COLD_PR", 1),
+            ),
+            (
+                ("MS_STARTUP_HAS_CAN_RETURN_PC", 1),
+                ("MS_STARTUP_HAS_MSPE", 1),
+                ("MS_STARTUP_USE_COLD_PR", 1),
+            ),
         ),
     ),
     ArchetypeSpec(
@@ -287,6 +317,306 @@ ARCHETYPE_SPECS: tuple[ArchetypeSpec, ...] = (
         unit_key="ecu_control",
         source="can-telemetry-ecu-control.s",
         org_offsets=(("CAN_ECU_CONTROL_ORG", 0x0),),
+    ),
+    # Launch Control (13 units, 17 templates)
+    ArchetypeSpec(
+        feature="launch_control",
+        unit_key="wrappers",
+        source="launch-control-wrappers.s",
+        org_offsets=(
+            ("LC_WRAPPERS_ORG", 0x0),
+            ("LC_SELECTOR_ARBITER_ORG", 0x20),
+            ("LC_STARTUP_WRAPPER_ORG", 0x40),
+        ),
+    ),
+    ArchetypeSpec(
+        feature="launch_control",
+        unit_key="ignition_adapter",
+        source="launch-control-ignition-adapter.s",
+        org_offsets=(
+            ("LC_IGNITION_ADAPTER_ORG", 0x0),
+            ("LC_IGNITION_ADAPTER_POOL_ORG", 0xA8),
+        ),
+    ),
+    ArchetypeSpec(
+        feature="launch_control",
+        unit_key="speed_controller",
+        source="launch-control-speed-controller.s",
+        org_offsets=(("LC_SPEED_CONTROLLER_ORG", 0x0),),
+    ),
+    ArchetypeSpec(
+        feature="launch_control",
+        unit_key="feedback_arbiter",
+        source="launch-control-feedback.s",
+        org_offsets=(
+            ("LC_FEEDBACK_ARBITER_ORG", 0x0),
+            ("LC_FEEDBACK_ARBITER_POOL_ORG", 0x90),
+        ),
+        flag_variants=(
+            (("SIBLING_HAS_MAP_SWITCHING", 0),),
+            (("SIBLING_HAS_MAP_SWITCHING", 1),),
+        ),
+    ),
+    ArchetypeSpec(
+        feature="launch_control",
+        unit_key="spark_cut",
+        source="launch-control-spark-cut.s",
+        org_offsets=(
+            ("LC_SPARK_CUT_ORG", 0x0),
+            ("LC_SPARK_CUT_ENTRY_ORG", 0x40),
+            ("LC_SPARK_CUT_POOL_ORG", 0x170),
+        ),
+    ),
+    ArchetypeSpec(
+        feature="launch_control",
+        unit_key="spark_events",
+        source="launch-control-spark-events.s",
+        org_offsets=(("LC_SPARK_EVENTS_ORG", 0x0),),
+    ),
+    ArchetypeSpec(
+        feature="launch_control",
+        unit_key="rpm",
+        source="launch-control-rpm.s",
+        org_offsets=(
+            ("LC_RPM_ORG", 0x0),
+            ("LC_RPM_POOL_ORG", 0xA0),
+        ),
+    ),
+    ArchetypeSpec(
+        feature="launch_control",
+        unit_key="actuation",
+        source="launch-control-actuation.s",
+        org_offsets=(
+            ("LC_ACTUATION_ORG", 0x0),
+            ("LC_IGN_PUBLISHER_ORG", 0x40),
+            ("LC_ACTUATION_ENTRY_ORG", 0x80),
+            ("LC_Q_ENTRY_ORG", 0x130),
+        ),
+    ),
+    ArchetypeSpec(
+        feature="launch_control",
+        unit_key="live_adjust",
+        source="launch-control-live-adjust.s",
+        org_offsets=(("LC_LIVE_ADJUST_ORG", 0x0),),
+        flag_variants=(
+            (("SIBLING_HAS_MAP_SWITCHING", 0),),
+            (("SIBLING_HAS_MAP_SWITCHING", 1),),
+        ),
+    ),
+    ArchetypeSpec(
+        feature="launch_control",
+        unit_key="validator",
+        source="launch-control-validator.s",
+        org_offsets=(("LC_VALIDATOR_ORG", 0x0),),
+    ),
+    ArchetypeSpec(
+        feature="launch_control",
+        unit_key="engine",
+        source="launch-control-engine.s",
+        org_offsets=(("LC_ENGINE_ORG", 0x0),),
+        flag_variants=(
+            (("SIBLING_HAS_MAP_SWITCHING", 0),),
+            (("SIBLING_HAS_MAP_SWITCHING", 1),),
+        ),
+    ),
+    ArchetypeSpec(
+        feature="launch_control",
+        unit_key="state_check",
+        source="launch-control-state-check.s",
+        org_offsets=(
+            ("LC_STATE_CHECK_ORG", 0x0),
+            ("LC_LOAD_VIEWS_ORG", 0x200),
+            ("LC_COMMIT_VIEWS_ORG", 0x210),
+            ("LC_BYTE_LIMITS_ORG", 0x2A0),
+        ),
+    ),
+    ArchetypeSpec(
+        feature="launch_control",
+        unit_key="tach_wrappers",
+        source="launch-control-tach.s",
+        org_offsets=(
+            ("LC_TACH_180_ORG", 0x0),
+            ("LC_TACH_1F9_ORG", 0x20),
+            ("LC_TACH_APPLY_ORG", 0x40),
+        ),
+        flag_variants=(
+            (("SIBLING_HAS_MAP_SWITCHING", 0),),
+            (("SIBLING_HAS_MAP_SWITCHING", 1),),
+        ),
+    ),
+    # Rotational Idle (5 units, 9 templates)
+    ArchetypeSpec(
+        feature="rotational_idle",
+        unit_key="isc_freeze",
+        source="rotational-idle-isc-freeze.s",
+        org_offsets=(
+            ("RI_ISC_WRAPPER_ORG", 0x0),
+            ("RI_ISC_LEARN_ORG", 0x70),
+        ),
+    ),
+    ArchetypeSpec(
+        feature="rotational_idle",
+        unit_key="wrappers",
+        source="rotational-idle-wrappers.s",
+        org_offsets=(
+            ("RI_STARTUP_WRAPPER_ORG", 0x0),
+            ("RI_PERIODIC_WRAPPER_ORG", 0x30),
+            ("RI_IDLE_AIR_WRAPPER_ORG", 0x58),
+            ("RI_STFT_WRAPPER_ORG", 0x98),
+            ("RI_LTFT_WRAPPER_ORG", 0xE8),
+            ("RI_IAVL_WRAPPER_ORG", 0x108),
+        ),
+    ),
+    ArchetypeSpec(
+        feature="rotational_idle",
+        unit_key="ignition_feedback",
+        source="rotational-idle-ignition-feedback.s",
+        org_offsets=(
+            ("RI_IGNITION_ADAPTER_ORG", 0x0),
+            ("RI_FEEDBACK_ARBITER_ORG", 0x58),
+        ),
+        flag_variants=(
+            (("SIBLING_HAS_LAUNCH_CONTROL", 0), ("SIBLING_HAS_MAP_SWITCHING", 0)),
+            (("SIBLING_HAS_LAUNCH_CONTROL", 0), ("SIBLING_HAS_MAP_SWITCHING", 1)),
+            (("SIBLING_HAS_LAUNCH_CONTROL", 1), ("SIBLING_HAS_MAP_SWITCHING", 0)),
+            (("SIBLING_HAS_LAUNCH_CONTROL", 1), ("SIBLING_HAS_MAP_SWITCHING", 1)),
+        ),
+    ),
+    ArchetypeSpec(
+        feature="rotational_idle",
+        unit_key="injector_cut",
+        source="rotational-idle-injector-cut.s",
+        org_offsets=(
+            ("RI_INJECTOR_HOOK_ORG", 0x0),
+            ("RI_CYCLE_PATTERNS_ORG", 0x180),
+        ),
+        flag_variants=(
+            (("SIBLING_HAS_LAUNCH_CONTROL", 0),),
+            (("SIBLING_HAS_LAUNCH_CONTROL", 1),),
+        ),
+    ),
+    ArchetypeSpec(
+        feature="rotational_idle",
+        unit_key="engine",
+        source="rotational-idle-engine.s",
+        org_offsets=(("RI_ENGINE_ORG", 0x0),),
+    ),
+    # Live Tuning 7MFK (3 units) and 1ME3B (3 units)
+    ArchetypeSpec(
+        feature="live_tuning",
+        unit_key="hooks",
+        source="live-tuning-hooks.s",
+        org_offsets=(
+            ("LT_HOOKS_ORG", 0x0),
+            ("LT_HOOKS_ORG + 0x30", 0x30),
+            ("LT_HOOKS_ORG + 0x50", 0x50),
+            ("LT_HOOKS_ORG + 0x70", 0x70),
+            ("LT_HOOKS_ORG + 0x90", 0x90),
+            ("LT_HOOKS_ORG + 0xB0", 0xB0),
+            ("LT_HOOKS_ORG + 0x100", 0x100),
+            ("LT_HOOKS_ORG + 0x118", 0x118),
+            ("LT_HOOKS_ORG + 0x130", 0x130),
+            ("LT_HOOKS_ORG + 0x148", 0x148),
+            ("LT_HOOKS_ORG + 0x160", 0x160),
+            ("LT_HOOKS_ORG + 0x178", 0x178),
+            ("LT_HOOKS_ORG + 0x190", 0x190),
+            ("LT_HOOKS_ORG + 0x1E0", 0x1E0),
+            ("LT_HOOKS_ORG + 0x1F8", 0x1F8),
+            ("LT_HOOKS_ORG + 0x210", 0x210),
+            ("LT_HOOKS_ORG + 0x228", 0x228),
+            ("LT_HOOKS_ORG + 0x280", 0x280),
+            ("LT_HOOKS_ORG + 0x294", 0x294),
+            ("LT_HOOKS_ORG + 0x2A8", 0x2A8),
+            ("LT_HOOKS_ORG + 0x2BC", 0x2BC),
+            ("LT_HOOKS_ORG + 0x2D0", 0x2D0),
+        ),
+    ),
+    ArchetypeSpec(
+        feature="live_tuning",
+        unit_key="wrappers",
+        source="live-tuning-wrappers.s",
+        org_offsets=(
+            ("LT_WRAPPERS_ORG", 0x0),
+            ("LT_WRAPPERS_ORG + 0x80", 0x80),
+            ("LT_WRAPPERS_ORG + 0x1C0", 0x1C0),
+            ("LT_WRAPPERS_ORG + 0x280", 0x280),
+        ),
+    ),
+    ArchetypeSpec(
+        feature="live_tuning",
+        unit_key="protocol",
+        source="live-tuning-protocol.s",
+        org_offsets=(("LT_PROTOCOL_ORG", 0x0),),
+    ),
+    ArchetypeSpec(
+        feature="live_tuning",
+        unit_key="hooks",
+        source="live-tuning-1me3b-hooks.s",
+        org_offsets=(
+            ("LT_HOOKS_ORG", 0x0),
+            ("LT_HOOKS_ORG + 0x10", 0x10),
+            ("LT_HOOKS_ORG + 0x20", 0x20),
+            ("LT_HOOKS_ORG + 0x30", 0x30),
+            ("LT_HOOKS_ORG + 0x40", 0x40),
+            ("LT_HOOKS_ORG + 0x50", 0x50),
+            ("LT_HOOKS_ORG + 0x60", 0x60),
+            ("LT_HOOKS_ORG + 0x70", 0x70),
+            ("LT_HOOKS_ORG + 0x80", 0x80),
+            ("LT_HOOKS_ORG + 0x90", 0x90),
+            ("LT_HOOKS_ORG + 0xA0", 0xA0),
+            ("LT_HOOKS_ORG + 0xB0", 0xB0),
+            ("LT_HOOKS_ORG + 0xC0", 0xC0),
+            ("LT_HOOKS_ORG + 0xD0", 0xD0),
+            ("LT_HOOKS_ORG + 0xE0", 0xE0),
+            ("LT_HOOKS_ORG + 0xF0", 0xF0),
+            ("LT_HOOKS_ORG + 0x100", 0x100),
+            ("LT_HOOKS_ORG + 0x110", 0x110),
+            ("LT_HOOKS_ORG + 0x1E0", 0x1E0),
+            ("LT_HOOKS_ORG + 0x1F0", 0x1F0),
+            ("LT_HOOKS_ORG + 0x200", 0x200),
+            ("LT_HOOKS_ORG + 0x210", 0x210),
+            ("LT_HOOKS_ORG + 0x220", 0x220),
+            ("LT_HOOKS_ORG + 0x230", 0x230),
+            ("LT_HOOKS_ORG + 0x240", 0x240),
+            ("LT_HOOKS_ORG + 0x250", 0x250),
+            ("LT_HOOKS_ORG + 0x260", 0x260),
+            ("LT_HOOKS_ORG + 0x270", 0x270),
+            ("LT_HOOKS_ORG + 0x320", 0x320),
+            ("LT_HOOKS_ORG + 0x330", 0x330),
+            ("LT_HOOKS_ORG + 0x340", 0x340),
+            ("LT_HOOKS_ORG + 0x350", 0x350),
+            ("LT_HOOKS_ORG + 0x360", 0x360),
+            ("LT_HOOKS_ORG + 0x370", 0x370),
+            ("LT_HOOKS_ORG + 0x380", 0x380),
+            ("LT_HOOKS_ORG + 0x390", 0x390),
+            ("LT_HOOKS_ORG + 0x3A0", 0x3A0),
+            ("LT_HOOKS_ORG + 0x3B0", 0x3B0),
+            ("LT_HOOKS_ORG + 0x3C0", 0x3C0),
+            ("LT_HOOKS_ORG + 0x3D0", 0x3D0),
+            ("LT_HOOKS_ORG + 0x3E0", 0x3E0),
+            ("LT_HOOKS_ORG + 0x3F0", 0x3F0),
+        ),
+    ),
+    ArchetypeSpec(
+        feature="live_tuning",
+        unit_key="wrappers",
+        source="live-tuning-1me3b-wrappers.s",
+        org_offsets=(
+            ("LT_WRAPPERS_ORG", 0x0),
+            ("LT_WRAPPERS_ORG + 0x10", 0x10),
+            ("LT_WRAPPERS_ORG + 0x20", 0x20),
+            ("LT_WRAPPERS_ORG + 0xA0", 0xA0),
+            ("LT_WRAPPERS_ORG + 0x180", 0x180),
+            ("LT_WRAPPERS_ORG + 0x300", 0x300),
+            ("LT_WRAPPERS_ORG + 0x3C0", 0x3C0),
+            ("LT_WRAPPERS_ORG + 0x460", 0x460),
+        ),
+    ),
+    ArchetypeSpec(
+        feature="live_tuning",
+        unit_key="protocol",
+        source="live-tuning-1me3b-protocol.s",
+        org_offsets=(("LT_PROTOCOL_ORG", 0x0),),
     ),
 )
 

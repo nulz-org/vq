@@ -12,7 +12,8 @@ from typing import TYPE_CHECKING
 from romcore import rom_checksums, rom_homology
 from romcore.rom import has_valid_boot_header_flags
 
-from patches import runtime_targets
+from patches import rom_address_profiles, runtime_targets
+from patches._build_rom_modular import vqbh_slot_range
 from patches._build_rom_types import (
     AUTO_ROM,
     MANIFEST_SCHEMA_VERSION,
@@ -476,6 +477,7 @@ def upgrade_image(
                 target.checksum_layout,
                 ri_layout=target.rotational_idle_layout,
                 lt_layout=target.live_tuning_layout,
+                extra_ranges=(vqbh_slot_range(rom_address_profiles.profile_for_rom(selected)),),
             ),
             target.checksum_layout,
         )

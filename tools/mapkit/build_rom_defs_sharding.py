@@ -15,6 +15,7 @@ from romcore import layout_model, rom_checksums, rom_defs_pack, rom_homology
 
 from tools.mapkit import definition_model
 from tools.rom_builder import identify as rom_identify
+from tools.rom_builder import vqbh
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_VERSION = rom_defs_pack.SCHEMA_VERSION
@@ -162,6 +163,8 @@ def build_code_layouts_index(
         canonical_bytes = images[info.canonical_rom].data
         code_fp = rom_identify.compute_code_fingerprint(canonical_bytes, spec)
         low_fp = rom_identify.compute_low_rom_fingerprint(canonical_bytes, spec)
+        anchor = vqbh.default_header_anchor_addr(code_layout_id, info.flash_size)
+        expected_erased = b"\xff" * vqbh.VQBH_SLOT_SIZE
 
         for member_rom in info.roms:
             member_bytes = images[member_rom].data
@@ -176,6 +179,11 @@ def build_code_layouts_index(
                 raise ValueError(
                     f"code_layout_id {code_layout_id!r}: member {member_rom!r} low-ROM fingerprint "
                     f"{member_low_fp} differs from canonical {info.canonical_rom!r} ({low_fp})"
+                )
+            if member_bytes[anchor : anchor + vqbh.VQBH_SLOT_SIZE] != expected_erased:
+                raise ValueError(
+                    f"code_layout_id {code_layout_id!r}: member {member_rom!r} VQBH anchor slot "
+                    f"[{anchor:#08x}..{anchor + vqbh.VQBH_SLOT_SIZE:#08x}) is not erased 0xFF"
                 )
 
         if code_fp in seen_code_fps:
@@ -202,6 +210,7 @@ def build_code_layouts_index(
             "masked_ranges": [[start, end] for start, end in masked_ranges],
             "code_fingerprint_sha256": code_fp,
             "low_rom_fingerprint_sha256": low_fp,
+            "header_anchor_addr": anchor,
             "qualified": not unqualified_1ux0e,
         }
         if unqualified_1ux0e:

@@ -37,10 +37,19 @@
       "checksum_layout_by_rom": {
         "1EK7A": "sh7059_1ek7a"
       },
+      "header_anchor_addr": 1572352,
       "sections": {
         "MS_SLOTS": {
           "base": 1451008,
-          "size": 12672
+          "size": 4960
+        },
+        "MS_SLOTS_ALT": {
+          "base": 1458048,
+          "size": 320
+        },
+        "MS_SLOTS_IGN_STATE": {
+          "base": 1462656,
+          "size": 1024
         },
         "MS_CFG": {
           "base": 1466368,
@@ -102,10 +111,19 @@
       "checksum_layout_by_rom": {
         "1ME3B": "sh7059_1me3b"
       },
+      "header_anchor_addr": 1572352,
       "sections": {
         "MS_SLOTS": {
           "base": 1291264,
-          "size": 12672
+          "size": 4960
+        },
+        "MS_SLOTS_ALT": {
+          "base": 1298304,
+          "size": 320
+        },
+        "MS_SLOTS_IGN_STATE": {
+          "base": 1302912,
+          "size": 1024
         },
         "MS_CFG": {
           "base": 1306624,
@@ -189,10 +207,19 @@
         "1ND3B": "sh7059_1nd",
         "JU66B": "sh7059_1nd"
       },
+      "header_anchor_addr": 1572352,
       "sections": {
         "MS_SLOTS": {
           "base": 1254400,
-          "size": 12672
+          "size": 4960
+        },
+        "MS_SLOTS_ALT": {
+          "base": 1261440,
+          "size": 320
+        },
+        "MS_SLOTS_IGN_STATE": {
+          "base": 1266048,
+          "size": 1024
         },
         "MS_CFG": {
           "base": 1269760,
@@ -260,10 +287,15 @@
         "JK03B": "sh7058_7mfkavn86",
         "JK08A": "sh7058_7mfkavn86"
       },
+      "header_anchor_addr": 924160,
       "sections": {
         "MS_SLOTS": {
           "base": 861184,
-          "size": 7360
+          "size": 4392
+        },
+        "MS_SLOTS_ALT": {
+          "base": 868224,
+          "size": 320
         },
         "MS_CFG": {
           "base": 878592,
@@ -271,6 +303,10 @@
         },
         "MS_PE": {
           "base": 881152,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 871936,
           "size": 16
         },
         "LC_CFG": {
@@ -390,10 +426,19 @@
       "checksum_layout_by_rom": {
         "JK00C": "sh7058_8mfk_jk00c"
       },
+      "header_anchor_addr": 1048064,
       "sections": {
         "MS_SLOTS": {
           "base": 912128,
-          "size": 12544
+          "size": 4392
+        },
+        "MS_SLOTS_ALT": {
+          "base": 919168,
+          "size": 320
+        },
+        "MS_SLOTS_CVTC": {
+          "base": 923648,
+          "size": 1024
         },
         "MS_CFG": {
           "base": 927744,
@@ -455,10 +500,19 @@
       "checksum_layout_by_rom": {
         "JK00D": "sh7058_8mfk_jk00d"
       },
+      "header_anchor_addr": 1048064,
       "sections": {
         "MS_SLOTS": {
           "base": 912128,
-          "size": 12544
+          "size": 4392
+        },
+        "MS_SLOTS_ALT": {
+          "base": 919168,
+          "size": 320
+        },
+        "MS_SLOTS_CVTC": {
+          "base": 923648,
+          "size": 1024
         },
         "MS_CFG": {
           "base": 927744,
@@ -520,10 +574,15 @@
       "checksum_layout_by_rom": {
         "JK78C": "sh7058_jk78c"
       },
+      "header_anchor_addr": 1045504,
       "sections": {
         "MS_SLOTS": {
           "base": 118272,
-          "size": 7360
+          "size": 4960
+        },
+        "MS_SLOTS_ALT": {
+          "base": 125312,
+          "size": 320
         },
         "MS_CFG": {
           "base": 1043456,

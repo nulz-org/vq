@@ -39,7 +39,7 @@ overrun_cut_base:
 overrun_restore_base:
 .long MS_OVERRUN_RESTORE_BASE
 overrun_stock_wrapper:
-.long MS_OVERRUN_STOCK_WRAPPER
+.long MS_OVERRUN_TARGET_INTERP
 overrun_cut_pointers:
 .long MS_OVERRUN_CUT_PTRS
 overrun_restore_pointers:
@@ -71,7 +71,7 @@ ignition_surface_hot_base:
 ignition_surface_cold_base:
 .long MS_IGNITION_SECONDARY_BASE
 ignition_stock_wrapper:
-.long MS_IGNITION_STOCK_WRAPPER
+.long MS_IGNITION_TARGET_INTERP
 ignition_surface_hot_pointers:
 .long MS_IGNITION_PRIMARY_PTRS
 ignition_surface_cold_pointers:
@@ -103,7 +103,7 @@ fuel_compensation_default_base:
 fuel_compensation_alternate_base:
 .long MS_FUEL_COMP_ALT_BASE
 fuel_compensation_stock_wrapper:
-.long MS_FUEL_COMP_STOCK_WRAPPER
+.long MS_FUEL_COMP_TARGET_INTERP
 fuel_compensation_default_pointers:
 .long MS_FUEL_COMP_PTRS
 fuel_compensation_alternate_pointers:
@@ -135,7 +135,7 @@ cold_idle_pool_2_base:
 warm_idle_pool_2_base:
 .long MS_WARM_IDLE_POOL_2_BASE
 idle_pool_2_stock_wrapper:
-.long MS_IDLE_POOL_2_STOCK_WRAPPER
+.long MS_IDLE_POOL_2_TARGET_INTERP
 cold_idle_pool_2_pointers:
 .long MS_COLD_IDLE_POOL_2_PTRS
 warm_idle_pool_2_pointers:

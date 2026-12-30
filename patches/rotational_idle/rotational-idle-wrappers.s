@@ -11,7 +11,7 @@
 // OFF after ignition reset, then tail-jumps into the existing startup chain
 // without pushing PR so warm operational reinit preserves PR == 0x00027C4C.
 // ---------------------------------------------------------------------------
-.org 0x000D8100
+.org RI_STARTUP_WRAPPER_ORG
 ri_startup_wrapper:
 mov.l @(ri_startup_ram,pc),r1
 mov #0x0,r0
@@ -27,9 +27,9 @@ nop
 
 .align 4
 ri_startup_ram:
-.long 0xFFFF6200
+.long RI_STATE_RAM
 ri_startup_chain:
-.long 0x000D42F0
+.long NEXT_STARTUP_INITIALIZER
 
 // ---------------------------------------------------------------------------
 // 2. ri_periodic_wrapper @ 0x000D8130 (40 bytes)
@@ -37,7 +37,7 @@ ri_startup_chain:
 // Runs stock + Rolling Launch first, then advances Rotational Idle once per
 // 10.24 ms scheduler tick.
 // ---------------------------------------------------------------------------
-.org 0x000D8130
+.org RI_PERIODIC_WRAPPER_ORG
 ri_periodic_wrapper:
 sts.l pr,@-r15
 mov.l @(ri_periodic_chain,pc),r0
@@ -52,9 +52,9 @@ nop
 
 .align 4
 ri_periodic_chain:
-.long 0x000D3860
+.long NEXT_PERIODIC_10MS
 ri_periodic_engine:
-.long 0x000D84E0
+.long RI_ENGINE_ORG
 
 // ---------------------------------------------------------------------------
 // 3. ri_idle_air_wrapper @ 0x000D8158 (64 bytes)
@@ -64,7 +64,7 @@ ri_periodic_engine:
 // opening_area_upper_builder derives 0xFFFF133E for both primary and trustful
 // ETC consumers.
 // ---------------------------------------------------------------------------
-.org 0x000D8158
+.org RI_IDLE_AIR_WRAPPER_ORG
 ri_idle_air_wrapper:
 mov.l @(ri_air_state,pc),r1
 mov.b @(0x6,r1),r0
@@ -90,7 +90,7 @@ nop
 
 .align 4
 ri_air_state:
-.long 0xFFFF6200
+.long RI_STATE_RAM
 ri_air_target_word:
 .long 0xFFFF122A
 ri_air_stock_task:
@@ -103,7 +103,7 @@ ri_air_stock_task:
 // override bit (0xFFFF99C4.bit1) with neutral 100% value (0xFFFF9925 = 100)
 // around the stock publisher call, then restores both bytes immediately.
 // ---------------------------------------------------------------------------
-.org 0x000D8198
+.org RI_STFT_WRAPPER_ORG
 ri_stft_wrapper:
 mov.l @(ri_stft_state,pc),r1
 mov.b @(0x7,r1),r0
@@ -140,7 +140,7 @@ nop
 
 .align 4
 ri_stft_state:
-.long 0xFFFF6200
+.long RI_STATE_RAM
 ri_stft_stock_task:
 .long 0x0005C910
 ri_stft_s30_flags:
@@ -153,7 +153,7 @@ ri_stft_s30_val:
 // Hooked at 0x00057E64 (replaces 0x00058740 ltft_learning_permit_producer).
 // Returns 0 (learning disabled) while ri_suppress_trims != 0.
 // ---------------------------------------------------------------------------
-.org 0x000D81E8
+.org RI_LTFT_WRAPPER_ORG
 ri_ltft_wrapper:
 mov.l @(ri_ltft_state,pc),r1
 mov.b @(0x7,r1),r0
@@ -169,7 +169,7 @@ nop
 
 .align 4
 ri_ltft_state:
-.long 0xFFFF6200
+.long RI_STATE_RAM
 ri_ltft_stock_fn:
 .long 0x00058740
 
@@ -179,7 +179,7 @@ ri_ltft_stock_fn:
 // Preserves u16[0xFFFF5708] and u16[0xFFFF570A] (as one aligned u32 at
 // 0xFFFF5708) across the stock task while ri_suppress_trims != 0.
 // ---------------------------------------------------------------------------
-.org 0x000D8208
+.org RI_IAVL_WRAPPER_ORG
 ri_iavl_wrapper:
 mov.l @(ri_iavl_state,pc),r1
 mov.b @(0x7,r1),r0
@@ -206,7 +206,7 @@ nop
 
 .align 4
 ri_iavl_state:
-.long 0xFFFF6200
+.long RI_STATE_RAM
 ri_iavl_words:
 .long 0xFFFF5708
 ri_iavl_stock_task:

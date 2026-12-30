@@ -35,7 +35,7 @@ overrun_cut_base:
 overrun_restore_base:
 .long MS_OVERRUN_RESTORE_BASE
 overrun_stock_wrapper:
-.long MS_OVERRUN_STOCK_WRAPPER
+.long MS_OVERRUN_TARGET_INTERP
 overrun_cut_pointers:
 .long MS_OVERRUN_CUT_PTRS
 overrun_restore_pointers:
@@ -67,7 +67,7 @@ high_octane_timing_state_base:
 high_detonation_timing_state_base:
 .long MS_IGNITION_SECONDARY_BASE
 ignition_stock_wrapper:
-.long MS_IGNITION_STOCK_WRAPPER
+.long MS_IGNITION_TARGET_INTERP
 high_octane_timing_state_pointers:
 .long MS_IGNITION_PRIMARY_PTRS
 high_detonation_timing_state_pointers:
@@ -90,7 +90,7 @@ nop
 fuel_compensation_base:
 .long MS_FUEL_COMP_BASE
 fuel_compensation_stock_wrapper:
-.long MS_FUEL_COMP_STOCK_WRAPPER
+.long MS_FUEL_COMP_TARGET_INTERP
 fuel_compensation_pointers:
 .long MS_FUEL_COMP_PTRS
 
@@ -111,6 +111,6 @@ nop
 cvtc_target_base:
 .long MS_CVTC_BASE
 cvtc_target_stock_wrapper:
-.long MS_CVTC_STOCK_WRAPPER
+.long MS_CVTC_TARGET_INTERP
 cvtc_target_pointers:
 .long MS_CVTC_PTRS

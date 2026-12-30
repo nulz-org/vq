@@ -8,7 +8,7 @@ from romcore import rom_homology
 from patches import rom_address_profiles
 from patches.can_telemetry import can_telemetry_profile
 from tools.mapkit import vq37_native_fuel_cut
-from tools.rom_builder import mailbox
+from tools.rom_builder import allocator, mailbox, vqbh
 
 
 @pytest.fixture(scope="module")
@@ -160,8 +160,13 @@ def test_canonical_7mfk_layout_is_folded_into_the_shared_registry(layouts, profi
     base = layouts["7mfk"]
     assert base.canonical_rom == "JK08A"
     assert base.roms == ("JK00A", "JK03A", "JK03B", "JK08A")
-    assert base.rom_delta == 0
-    assert base.ram_delta == 0
+    assert base.header_anchor_addr == 0x000E1A00
+    assert base.free_rom_windows == (
+        allocator.MemoryWindow("primary", 0x000D2108, 0x000E1C2A, True, False),
+    )
+    assert base.free_ram_windows == (
+        allocator.MemoryWindow("primary", 0xFFFF5D00, 0xFFFF7000, True, False),
+    )
     assert base.enabled_capabilities == {"map_switching", "rolling_launch", "can_telemetry"}
     assert base.telemetry_unavailable == ()
     assert base.telemetry_zero_source is None
@@ -176,8 +181,15 @@ def test_canonical_7mfk_layout_is_folded_into_the_shared_registry(layouts, profi
 def test_common_rebase_preserves_full_runtime_alignment(profiles):
     for rom in ("JK00C", "JK00D"):
         profile = profiles[rom]
-        assert profile.rom_delta == 0xC700
-        assert profile.ram_delta == 0x300
+        assert profile.header_anchor_addr == 0x000FFE00
+        assert [(w.name, w.start, w.end, w.is_tail) for w in profile.free_rom_windows] == [
+            ("primary", 0x000DE800, 0x000E2700, False),
+            ("extension", 0x000E2800, 0x000E3900, False),
+            ("verified_tail", 0x000FFE00, 0x000FFF80, True),
+        ]
+        assert [(w.name, w.start, w.end) for w in profile.free_ram_windows] == [
+            ("primary", 0xFFFF6000, 0xFFFF6600),
+        ]
         assert profile.free_rom == rom_address_profiles.AddressRange(0xDE800, 0xE2700)
         assert profile.injected_rom == rom_address_profiles.AddressRange(0xDE808, 0xE2700)
         assert profile.free_ram == rom_address_profiles.AddressRange(0xFFFF6000, 0xFFFF6600)
@@ -223,8 +235,13 @@ def test_1nd_profiles_share_exact_code_and_relocated_runtime_capabilities(profil
     assert three == replace(one, rom="1ND3B")
     assert one.family == "sh7059_1nd"
     assert one.rom_size == 0x180000
-    assert one.rom_delta == 0x60000
-    assert one.ram_delta == -0x5100
+    assert one.header_anchor_addr == 0x0017FE00
+    assert one.free_rom_windows == (
+        allocator.MemoryWindow("primary", 0x0012C990, 0x0017FF80, True, True),
+    )
+    assert one.free_ram_windows == (
+        allocator.MemoryWindow("primary", 0xFFFF0C00, 0xFFFF1000, True, False),
+    )
     assert one.injected_rom == rom_address_profiles.AddressRange(0x132108, 0x136000)
     assert one.injected_ram == rom_address_profiles.AddressRange(0xFFFF0C00, 0xFFFF0F00)
     assert one.enabled_capabilities == {"map_switching"}
@@ -472,16 +489,16 @@ def test_1me3b_unreferenced_ignition_routine_is_bound_to_the_image(profiles):
         rom_address_profiles.validate_stock_profile(profile, branched)
 
 
-def test_schema3_parser_rejects_invalid_top_level_and_duplicate_roms():
+def test_schema4_parser_rejects_invalid_top_level_and_duplicate_roms():
     with pytest.raises(
         rom_address_profiles.AddressProfileError, match="unsupported schema_version"
     ):
         rom_address_profiles.parse_registry(
-            {"schema_version": 2, "layout": {}}, "controlled schema v2"
+            {"schema_version": 3, "layout": {}}, "controlled schema v3"
         )
     with pytest.raises(rom_address_profiles.AddressProfileError, match="fields differ"):
         rom_address_profiles.parse_registry(
-            {"schema_version": 3, "profile": {}}, "controlled legacy profile root"
+            {"schema_version": 4, "profile": {}}, "controlled legacy profile root"
         )
     with rom_address_profiles.DEFAULT_REGISTRY.open("rb") as source:
         document = tomllib.load(source)
@@ -493,3 +510,34 @@ def test_schema3_parser_rejects_invalid_top_level_and_duplicate_roms():
     bad_enum["layout"]["jk00c"]["cvtc_model"] = "unknown_cvtc"
     with pytest.raises(rom_address_profiles.AddressProfileError, match="unsupported value"):
         rom_address_profiles.parse_registry(bad_enum, "controlled invalid cvtc_model")
+    bad_floor = copy.deepcopy(document)
+    bad_floor["layout"]["jk78c"]["free_rom_windows"][0]["start"] = 0x00008000
+    with pytest.raises(rom_address_profiles.AddressProfileError, match="invalid memory windows"):
+        rom_address_profiles.parse_registry(bad_floor, "controlled sub-0x8200 flash window")
+    bad_anchor = copy.deepcopy(document)
+    bad_anchor["layout"]["jk78c"]["header_anchor_addr"] = 0x0001E300
+    with pytest.raises(
+        rom_address_profiles.AddressProfileError,
+        match="does not fit inside any carved verified free_rom_window",
+    ):
+        rom_address_profiles.parse_registry(bad_anchor, "controlled anchor overlapping exclusion")
+
+
+def test_stock_validation_rejects_occupied_tail_window_and_vqbh_anchor(profiles):
+    images = rom_homology.load_images()
+    jk78c = profiles["JK78C"]
+    dirty_tail = bytearray(images["JK78C"].data)
+    dirty_tail[0x000FEC00] = 0x00
+    with pytest.raises(
+        rom_address_profiles.AddressProfileError,
+        match="verified free_rom_window 'verified_tail' is occupied",
+    ):
+        rom_address_profiles.validate_stock_profile(jk78c, dirty_tail)
+
+    dirty_anchor = bytearray(images["JK78C"].data)
+    dirty_anchor[jk78c.header_anchor_addr + vqbh.VQBH_SLOT_SIZE - 1] = 0xAA
+    with pytest.raises(
+        rom_address_profiles.AddressProfileError,
+        match="occupied",
+    ):
+        rom_address_profiles.validate_stock_profile(jk78c, dirty_anchor)

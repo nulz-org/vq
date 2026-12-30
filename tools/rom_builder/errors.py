@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 __all__ = [
+    "AllocationError",
+    "BuildPlanError",
     "ElfExtractError",
+    "FeatureGraphError",
     "IdentifyError",
     "MailboxAllocationError",
     "RelocationError",
+    "RollbackError",
     "RomBuilderError",
     "TemplateError",
 ]
@@ -16,8 +20,20 @@ class RomBuilderError(ValueError):
     """Base error for Layer-0 relocatable ROM builder operations."""
 
 
+class AllocationError(RomBuilderError):
+    """Raised when N-window Flash/RAM validation or atomic group packing fails."""
+
+
+class BuildPlanError(RomBuilderError):
+    """Raised when a Layer-0 ROM build plan or execution cannot satisfy invariants."""
+
+
 class ElfExtractError(RomBuilderError):
     """Raised when an SH-2E ELF relocatable object cannot be extracted safely."""
+
+
+class FeatureGraphError(RomBuilderError):
+    """Raised when feature selection, dependencies, or hook chaining fails validation."""
 
 
 class IdentifyError(RomBuilderError):
@@ -30,6 +46,10 @@ class MailboxAllocationError(RomBuilderError):
 
 class RelocationError(RomBuilderError):
     """Raised when a relocation fails alignment, range, opcode, or symbol checks."""
+
+
+class RollbackError(RomBuilderError):
+    """Raised when VQ build-header rollback cannot prove clean restoration to stock."""
 
 
 class TemplateError(RomBuilderError):

@@ -12,8 +12,8 @@ from pathlib import Path
 import pytest
 from romcore import rom_homology
 
-from patches import rom_address_profiles, runtime_targets, target_symbols
-from patches.map_switching import map_switching_assembly
+from patches import registry, rom_address_profiles, runtime_targets, target_symbols
+from patches.map_switching import map_switching_assembly, map_switching_layout
 from tools.rom_builder import mailbox
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -50,8 +50,6 @@ SHARED_TEMPLATES = (
     "can-telemetry-control.s",
     "can-telemetry-ecu-control.s",
 )
-
-LIVE_TUNING_TEMPLATES = ("live-tuning-1me3b-wrappers.s",)
 
 
 def test_target_symbols_loads_without_kb_or_site_packages():
@@ -146,20 +144,35 @@ def test_expand_includes_rejects_duplicate_else():
 
 def test_every_emitted_symbol_is_used_by_a_shared_template():
     used_tokens: set[str] = set()
-    for name in SHARED_TEMPLATES + LIVE_TUNING_TEMPLATES:
-        text = runtime_targets.resolve_patch_source(name).read_text(encoding="utf-8")
-        for line in text.splitlines():
-            code = line.split("//", 1)[0].split(";", 1)[0]
-            used_tokens.update(re.findall(r"\b[A-Z][A-Z0-9_]*\b", code))
-    # Standard HCAN1 bank-register bundles emitted uniformly by tools.rom_builder.mailbox.
+    for desc in registry.FEATURES:
+        for path in sorted((ROOT / desc.directory).glob("*.s")):
+            text = path.read_text(encoding="utf-8")
+            for line in text.splitlines():
+                code = line.split("//", 1)[0].split(";", 1)[0]
+                used_tokens.update(re.findall(r"\b[A-Z][A-Z0-9_]*\b", code))
+    # Standard HCAN1 bank-register bundles and builder-consumed compatibility aliases.
     regs = mailbox.bank_registers(26)
-    hcan_bundle_keys = set(mailbox.can_telemetry_symbols_for_registers(regs, regs)) | set(
-        mailbox.live_tuning_symbols_for_registers(regs, regs)
+    builder_bundle_keys = (
+        set(mailbox.can_telemetry_symbols_for_registers(regs, regs))
+        | set(mailbox.live_tuning_symbols_for_registers(regs, regs))
+        | {
+            "CAN_STARTUP_STOCK",
+            "MS_CVTC_STOCK_WRAPPER",
+            "MS_FUEL_COMP_STOCK_WRAPPER",
+            "MS_IDLE_IGNITION_STOCK_WRAPPER",
+            "MS_IDLE_POOL_2_STOCK_WRAPPER",
+            "MS_IGNITION_STATE_STOCK_LOOKUP",
+            "MS_IGNITION_STOCK_WRAPPER",
+            "MS_OVERRUN_STOCK_WRAPPER",
+            "MS_SECONDARY_CVTC_STOCK_WRAPPER",
+            "RI_CAN_CMD_RAM",
+            "SIBLING_HAS_CAN_TELEMETRY",
+        }
     )
     emitted: set[str] = set()
     for rom in target_symbols.SUPPORTED_ROMS:
         emitted.update(target_symbols.symbols_for_rom(rom))
-    unused = sorted(emitted - used_tokens - hcan_bundle_keys)
+    unused = sorted(emitted - used_tokens - builder_bundle_keys)
     assert unused == [], f"unused symbols emitted by target_symbols.py: {unused}"
 
 
@@ -210,7 +223,7 @@ def test_layout_first_symbols_and_dynamic_dual_bank_allocation():
 
 def test_relocated_can_telemetry_profile_symbols_and_tail_chain_parsing():
     base_profile = rom_address_profiles.profile_for_rom("JK00C")
-    delta = base_profile.rom_delta
+    rom_offset = base_profile.injected_rom.start - map_switching_layout.load_layout().free_rom.start
     fake_can_hooks = tuple(
         rom_address_profiles.HookBinding(
             key=key,
@@ -268,8 +281,8 @@ def test_relocated_can_telemetry_profile_symbols_and_tail_chain_parsing():
     parsed = map_switching_assembly.parse_source_text(
         completion_src,
         "can-telemetry-completion.s",
-        0x000D4800 + delta,
-        0x000D4C00 + delta,
+        0x000D4800 + rom_offset,
+        0x000D4C00 + rom_offset,
         symbols=syms,
     )
     assert "telemetry_stock_sle1_isr" in parsed.labels

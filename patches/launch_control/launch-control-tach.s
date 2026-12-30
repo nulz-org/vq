@@ -10,7 +10,7 @@
 // (12.5 RPM/count * 8 wire/RPM = 100 exact; target <= 655 -> wire <= 65500).
 // Any accelerator press or motion clears tach_display_timer immediately.
 
-.org 0x000D9DC0
+.org LC_TACH_180_ORG
 lc_tach_180_wrapper:
 sts.l pr,@-r15
 mov.l @(lc_tach_chain_180,pc),r0
@@ -25,11 +25,11 @@ nop
 
 .align 4
 lc_tach_chain_180:
-.long 0x000D6CA0
+.long NEXT_TACH_180
 lc_tach_payload_180:
 .long 0xFFFF3AFD
 
-.org 0x000D9DE0
+.org LC_TACH_1F9_ORG
 lc_tach_1f9_wrapper:
 sts.l pr,@-r15
 mov.l @(lc_tach_chain_1f9,pc),r0
@@ -44,12 +44,13 @@ nop
 
 .align 4
 lc_tach_chain_1f9:
-.long 0x000D6CC0
+.long NEXT_TACH_1F9
 lc_tach_payload_1f9:
 .long 0xFFFF3AE1
 
-.org 0x000D9E00
+.org LC_TACH_APPLY_ORG
 lc_tach_override_apply:
+.if SIBLING_HAS_MAP_SWITCHING
 sts.l pr,@-r15
 mov.l @(lc_tach_cf_ram,pc),r5
 mov.b @(0x6,r5),r0
@@ -106,18 +107,22 @@ nop
 
 .align 4
 lc_tach_cf_ram:
-.long 0xFFFF6000
+.long SIBLING_CF_RAM_BASE
 lc_tach_state:
-.long 0xFFFF5D40
+.long LC_BASE_RAM
 lc_tach_adj:
-.long 0xFFFF6120
+.long LC_ADJ_RAM
 lc_tach_mscf_cfg:
-.long 0x000D6800
+.long SIBLING_CF_ROM_BASE
 lc_tach_cf_validate:
-.long 0x000D6AE8
+.long SIBLING_CF_VALIDATE
 lc_tach_cf_accel:
-.long 0x000D6D5C
+.long SIBLING_CF_ACCEL
 lc_tach_cf_stat:
-.long 0x000D6D1C
+.long SIBLING_CF_STAT
 lc_tach_max_rpm:
 .word 655
+.else
+rts
+nop
+.endif

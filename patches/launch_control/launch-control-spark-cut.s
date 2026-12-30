@@ -3,7 +3,7 @@
 // Hooked at literal 0x000296C0 (stock unsigned divider 0x00021CE0).
 // Active in Phase.ACTIVE (1) for Branch.STATIONARY (1) and Branch.ROLLING (2).
 
-.org 0x000D6080
+.org LC_SPARK_CUT_ORG
 lc_cut_active:
 mov.b @(0x5,r2),r0
 cmp/eq 0x1,r0
@@ -30,7 +30,7 @@ mov #0x0,r2
 bra lc_cut_full
 nop
 
-.org 0x000D60C0
+.org LC_SPARK_CUT_ENTRY_ORG
 lc_spark_cut:
 mov.l r0,@-r15
 mov.l r2,@-r15
@@ -78,7 +78,7 @@ mov.l r0,@-r15
 mov.l @(lc_cut_state_address,pc),r5
 mov r5,r4
 add 0x1c,r4
-bsr 0x000D6268
+bsr LC_SPARK_EVENTS_ORG
 nop
 tst r2,r2
 bt lc_cut_chain
@@ -179,7 +179,7 @@ ldc r6,sr
 bra lc_cut_chain
 nop
 lc_cut_reset:
-bsr 0x000D6274
+bsr LC_SPARK_EVENTS_ORG + 0x0C
 nop
 lc_cut_chain:
 mov.l @r15+,r0
@@ -196,9 +196,9 @@ mov.l @(lc_cut_stock_divider,pc),r0
 jmp @r0
 mov.l @r15+,r0
 
-.org 0x000D61F0
+.org LC_SPARK_CUT_POOL_ORG
 lc_cut_state_address:
-.long 0xFFFF5D40
+.long LC_BASE_RAM
 lc_cut_sync_address:
 .long 0xFFFF8501
 lc_cut_apc_mode_address:
@@ -212,7 +212,7 @@ lc_cut_veto_address:
 lc_cut_dwell_mask_address:
 .long 0xFFFF13D1
 lc_cut_extension_address:
-.long 0xFFFF6100
+.long LC_EXT_RAM
 lc_cut_stock_divider:
 .long 0x00021CE0
 lc_cut_u_one:
@@ -220,6 +220,6 @@ lc_cut_u_one:
 lc_cut_one:
 .word 6000
 lc_cut_quiet_address:
-.long 0xFFFF5D5C
+.long LC_BASE_RAM + 0x1C
 lc_cut_misfire_latch_address:
 .long 0xFFFF436F

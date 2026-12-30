@@ -54,7 +54,7 @@ full_dfco_full_restore_base:
 full_dfco_intermediate_restore_base:
 .long MS_OVERRUN_INTERMEDIATE_RESTORE_BASE
 full_dfco_stock_wrapper:
-.long MS_OVERRUN_STOCK_WRAPPER
+.long MS_FULL_DFCO_TARGET_INTERP
 full_dfco_hold_pointers:
 .long MS_OVERRUN_HOLD_PTRS
 full_dfco_entry_pointers:

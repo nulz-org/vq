@@ -281,7 +281,11 @@ class FeatureStore:
             },
         },
         "runtime/feature": {
-            "1nd": {"status": "supported", "ram_delta": -0x5100, "rom_delta": 0x60000},
+            "1nd": {
+                "status": "supported",
+                "injected_ram_start": "ffff0c00",
+                "injected_rom_start": "00132108",
+            },
             "7mfk": {
                 "status": "supported",
                 "injected_rom_start": "000d2108",
@@ -289,8 +293,12 @@ class FeatureStore:
                 "injected_ram_start": "ffff5d00",
                 "injected_ram_end": "ffff6000",
             },
-            "jk00c": {"status": "supported", "ram_delta": 0x300, "rom_delta": 0xC700},
-            "jk78c": {"status": "supported", "ram_delta": -0x5100},
+            "jk00c": {
+                "status": "supported",
+                "injected_ram_start": "ffff6000",
+                "injected_rom_start": "000de808",
+            },
+            "jk78c": {"status": "supported", "injected_ram_start": "ffff0c00"},
         },
         "parity_demo/feature": {"7mfk": {"status": "unsupported", "note": ["Hardware absent."]}},
     }
@@ -448,15 +456,15 @@ class FeatureImpactTest(unittest.TestCase):
         self.assertEqual(
             self.impact("phase/field").data["insertion_points"],
             [
-                "  1nd    rolling_launch.phase at ffff0c40, 1 byte  [derived] ram_delta -0x5100",
+                "  1nd    rolling_launch.phase at ffff0c40, 1 byte  [derived] ram_offset -0x5100",
                 "  7mfk   rolling_launch.phase at ffff5d40, 1 byte",
                 "  jk00c  rolling_launch.phase at ffff6040, 1 byte",
-                "  jk78c  rolling_launch.phase at ffff0c40, 1 byte  [derived] ram_delta -0x5100",
+                "  jk78c  rolling_launch.phase at ffff0c40, 1 byte  [derived] ram_offset -0x5100",
             ],
         )
         self.assertEqual(
             self.impact("phase/field", "jk78c").data["insertion_points"],
-            ["  jk78c  rolling_launch.phase at ffff0c40, 1 byte  [derived] ram_delta -0x5100"],
+            ["  jk78c  rolling_launch.phase at ffff0c40, 1 byte  [derived] ram_offset -0x5100"],
         )
 
     def test_a_feature_states_its_target_and_hook_sites_on_every_layout(self):

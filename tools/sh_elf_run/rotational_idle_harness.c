@@ -806,12 +806,122 @@ static void test_can_handoff_and_telemetry_mirror(void) {
     CHECK_EQ("can_tog_bit6_clr", *u8p(TELEM_STATUS_BYTE), 0x15U);
 }
 
+static uint32_t find_engine_telem_status_slot(void) {
+    uint32_t addr;
+    for (addr = RI_ENGINE; addr < RI_ENGINE + 0x700U; addr += 4U) {
+        if (*u32p(addr + 0x00U) == RI_STATE &&
+            *u32p(addr + 0x04U) == RI_CONFIG_ADDR &&
+            *u32p(addr + 0x08U) == RPM_WORD &&
+            *u32p(addr + 0x0CU) == P0507_RELOAD_ROM &&
+            *u32p(addr + 0x10U) == P0507_TIMER_BYTE &&
+            *u32p(addr + 0x14U) == TELEM_STATUS_BYTE) {
+            return addr + 0x14U;
+        }
+    }
+    fail("find_engine_telem_status_slot", 0U, 1U);
+    return 0U;
+}
+
+static uint32_t find_sample_inputs_pool_base(void) {
+    uint32_t addr;
+    for (addr = RI_ENGINE; addr < RI_ENGINE + 0x800U; addr += 4U) {
+        if (*u32p(addr + 0x00U) == PN_SWITCH_BYTE &&
+            *u32p(addr + 0x04U) == TCM_TARGET_GEAR &&
+            *u32p(addr + 0x08U) == TCM_CURRENT_GEAR &&
+            *u32p(addr + 0x0CU) == BRAKE_BYTE &&
+            *u32p(addr + 0x10U) == ASCD_BTN_BYTE &&
+            *u32p(addr + 0x14U) == ASCD_MAIN_BYTE &&
+            *u32p(addr + 0x18U) == CF_RAM &&
+            *u32p(addr + 0x1CU) == RL_STATE &&
+            *u32p(addr + 0x20U) == APC_MODE_BYTE &&
+            *u32p(addr + 0x24U) == MS_STATE &&
+            *u32p(addr + 0x28U) == MSCF_CONFIG_ADDR) {
+            return addr;
+        }
+    }
+    fail("find_sample_inputs_pool_base", 0U, 1U);
+    return 0U;
+}
+
+static void test_absent_sibling_pointers(void) {
+    uint32_t telem_slot = find_engine_telem_status_slot();
+    uint32_t in_pool = find_sample_inputs_pool_base();
+    uint32_t cf_ram_slot = in_pool + 0x18U;
+    uint32_t rl_slot = in_pool + 0x1CU;
+    uint32_t ms_slot = in_pool + 0x24U;
+    uint32_t cf_val_slot = in_pool + 0x2CU;
+
+    uint32_t saved_telem = *u32p(telem_slot);
+    uint32_t saved_cf_ram = *u32p(cf_ram_slot);
+    uint32_t saved_rl = *u32p(rl_slot);
+    uint32_t saved_ms = *u32p(ms_slot);
+    uint32_t saved_cf_val = *u32p(cf_val_slot);
+
+    /* 1. Absent CAN telemetry_status (0): neither invalid-config fail-closed
+     *    nor ACTIVE epilogue touches TELEM_STATUS_BYTE or dereferences 0. */
+    *u32p(telem_slot) = 0U;
+    invoke_r0(RI_STARTUP_WRAPPER);
+    setup_safe_stationary_inputs();
+    *u8p(RI_CONFIG_ADDR) = 0x00U;
+    *u8p(TELEM_STATUS_BYTE) = 0x55U;
+    invoke_r0(RI_ENGINE);
+    CHECK_EQ("absent_telem_badcfg_phase", *u8p(RI_STATE + 0x00U), 0U);
+    CHECK_EQ("absent_telem_badcfg_untouched", *u8p(TELEM_STATUS_BYTE), 0x55U);
+
+    invoke_r0(RI_STARTUP_WRAPPER);
+    write_valid_config(0x03U);
+    setup_safe_stationary_inputs();
+    *u8p(TELEM_STATUS_BYTE) = 0x15U;
+    hold_toggle();
+    CHECK_EQ("absent_telem_active_phase", *u8p(RI_STATE + 0x00U), 1U);
+    CHECK_EQ("absent_telem_active_untouched", *u8p(TELEM_STATUS_BYTE), 0x15U);
+    *u32p(telem_slot) = saved_telem;
+
+    /* 2. Absent Launch Control state (0): RI ignores non-zero RL_STATE RAM
+     *    and activates cleanly. */
+    *u32p(rl_slot) = 0U;
+    invoke_r0(RI_STARTUP_WRAPPER);
+    write_valid_config(0x03U);
+    setup_safe_stationary_inputs();
+    *u8p(RL_STATE) = 1U;
+    hold_toggle();
+    CHECK_EQ("absent_rl_active", *u8p(RI_STATE + 0x00U), 1U);
+    *u32p(rl_slot) = saved_rl;
+
+    /* 3. Absent Map Switching slot (0): defaults to slot 0 even when MS_STATE
+     *    holds a disabled slot index (3). */
+    *u32p(ms_slot) = 0U;
+    invoke_r0(RI_STARTUP_WRAPPER);
+    write_valid_config(0x01U); /* only slot 0 enabled */
+    setup_safe_stationary_inputs();
+    *u8p(MS_STATE) = 3U;
+    hold_toggle();
+    CHECK_EQ("absent_ms_active", *u8p(RI_STATE + 0x00U), 1U);
+    CHECK_EQ("absent_ms_slot0", *u8p(RI_STATE + 0x03U), 0U);
+    *u32p(ms_slot) = saved_ms;
+
+    /* 4. Absent MSCF cruise-free pointers (cf_ram = 0, cf_validate = 0):
+     *    skips menu dereference and fails closed on stationary gate (7). */
+    *u32p(cf_ram_slot) = 0U;
+    *u32p(cf_val_slot) = 0U;
+    invoke_r0(RI_STARTUP_WRAPPER);
+    write_valid_config(0x03U);
+    setup_safe_stationary_inputs();
+    *u8p(CF_RAM + 0x0AU) = 1U;
+    hold_toggle();
+    CHECK_EQ("absent_cf_stays_idle", *u8p(RI_STATE + 0x00U), 0U);
+    CHECK_EQ("absent_cf_not_stationary", *u8p(RI_STATE + 0x01U), 7U);
+    *u32p(cf_ram_slot) = saved_cf_ram;
+    *u32p(cf_val_slot) = saved_cf_val;
+}
+
 int main(void) {
     test_wrappers();
     test_ignition_and_feedback();
     test_injector_rotator_and_misfire_release();
     test_engine_fsm_gates_and_pi();
     test_can_handoff_and_telemetry_mirror();
+    test_absent_sibling_pointers();
     printf("VQ_SH_ELF_ROTATIONAL_IDLE status=PASS checks=%lu\n",
            (unsigned long)checks_passed);
     return 0;

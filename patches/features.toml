@@ -1,8 +1,8 @@
 # Unified declarative registry of production firmware features in build order.
 #
 # Consumed by patches/registry.py, patches/build_rom.py,
-# patches/runtime_targets.py, patches/jk08a_runtime_reservations.py,
-# tools/kb/src/kb/adapters/layouts.py, and tools/romviz/patch_layer*.py.
+# patches/runtime_targets.py, tools/kb/src/kb/adapters/layouts.py,
+# and tools/romviz/patch_layer*.py.
 # Keeping feature metadata in TOML lets Layer 1 (kb) read the same feature
 # definitions without importing Layer 2 (patches).
 

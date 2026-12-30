@@ -66,13 +66,15 @@ RUNTIME_KEYS = (
     "telemetry_completion",
     "sh7059_ram_test_audited",
     "rom_size",
-    "rom_delta",
-    "ram_delta",
+    "header_anchor_addr",
     *ALLOCATION_KEYS,
+    "free_rom_windows",
+    "free_ram_windows",
     "telemetry_zero_source",
     "hcan1_mailbox_table",
     "ignition_unreferenced_routine",
 )
+WINDOW_ADDRESS_KEYS = frozenset({"start", "end", "exclusions"})
 HCAN1_MAILBOX_TABLE_ADDRESS_KEYS = frozenset({"mailbox_table_start"})
 HCAN1_MAILBOX_TABLE_ORDER = (
     "mailbox_table_start",
@@ -142,9 +144,10 @@ MAP_TABLE_ORDER = {
     "eeprom_persistence": EEPROM_PERSISTENCE_ORDER,
 }
 # Target keys whose values are addresses, or tables and lists of addresses; the
-# other keys hold sizes, deltas, masks, indices, and names.
+# other keys hold sizes, masks, indices, and names.
 ADDRESS_KEYS = frozenset(
     {
+        "header_anchor_addr",
         "free_rom_start",
         "free_rom_end",
         "injected_rom_start",
@@ -279,6 +282,15 @@ def profile_value(key: str, value: object) -> object:
             str(name): hexed(item) if name in HCAN1_MAILBOX_TABLE_ADDRESS_KEYS else item
             for name, item in value.items()
         }
+    if key in ("free_rom_windows", "free_ram_windows") and isinstance(value, list):
+        return [
+            {
+                str(name): hexed(item) if name in WINDOW_ADDRESS_KEYS else item
+                for name, item in entry.items()
+            }
+            for entry in value
+            if isinstance(entry, dict)
+        ]
     if key in MAP_TABLE_ADDRESS_KEYS and isinstance(value, dict):
         addr_keys = MAP_TABLE_ADDRESS_KEYS[key]
         return {

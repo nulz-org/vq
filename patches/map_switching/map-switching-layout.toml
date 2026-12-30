@@ -17,7 +17,7 @@ claimed_rom_start = 0x000D2108
 claimed_rom_end = 0x000D40C0
 # This legacy compatibility envelope contains gaps and later-layer addresses.
 # Exclusive active writes and future budgets are validated through the exact
-# composer write set and jk08a-runtime-reservations.toml.
+# composer write set and the per-feature layout manifests.
 
 [[claimed_rom_extension]]
 start = 0x000D6800

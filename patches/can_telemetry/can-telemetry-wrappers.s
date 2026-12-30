@@ -86,7 +86,7 @@ nop
 telemetry_startup_state:
 .long CAN_STATE_RAM
 telemetry_startup_stock:
-.long CAN_STARTUP_STOCK
+.long NEXT_STARTUP_INITIALIZER
 telemetry_startup_margin_latch:
 .long CAN_MARGIN_LATCH_RAM
 telemetry_startup_margin_idle:

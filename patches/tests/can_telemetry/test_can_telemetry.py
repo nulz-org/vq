@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, cast
 from unittest import mock
 
-from patches import jk08a_runtime_reservations
+from patches import _build_rom_types, registry
 from patches.can_telemetry import (
     can_telemetry,
     can_telemetry_assembly,
@@ -331,7 +331,7 @@ class CanTelemetryContractTest(unittest.TestCase):
         self.assertEqual(self.layout.reserved_rom.size, 0xC00)
         self.assertEqual(self.layout.ram.active.size, 0x1A0)
         self.assertEqual(self.layout.ram.future.size, 0x60)
-        self.assertEqual(self.layout.assembled_instruction_count, 1506)
+        self.assertEqual(self.layout.assembled_instruction_count, 1540)
         self.assertEqual(self.layout.assembled_data_bytes, 652)
 
     def test_static_assembly_and_default_composition_are_locked(self):
@@ -339,13 +339,13 @@ class CanTelemetryContractTest(unittest.TestCase):
         audit = can_telemetry_assembly.validate_instruction_semantics(
             self.layout, parsed, self.blobs
         )
-        self.assertEqual(audit.instructions, 1506)
+        self.assertEqual(audit.instructions, 1540)
         composition = can_telemetry_compose.compose(layout=self.layout, blobs=self.blobs)
         self.assertEqual(
             composition.sha256,
             self.layout.expected_composition_sha256,
         )
-        self.assertEqual(composition.instruction_count, 1506)
+        self.assertEqual(composition.instruction_count, 1540)
         self.assertEqual(composition.code_entry_count, 14)
         self.assertEqual(
             composition.data[self.layout.reserved_rom.start : self.layout.reserved_rom.end],
@@ -380,14 +380,12 @@ class CanTelemetryContractTest(unittest.TestCase):
             with self.subTest(item=item), self.assertRaises(ValueError):
                 can_telemetry_layout.validate_structure(item)
 
-    def test_shared_reservation_ledger_is_disjoint_and_erased(self):
-        ledger = jk08a_runtime_reservations.load_ledger()
-        self.assertEqual(
-            {item.owner for item in ledger.future_rom},
-            jk08a_runtime_reservations.OWNERS,
-        )
-        self.assertEqual(sum(item.span.size for item in ledger.future_rom), 6880)
-        self.assertEqual(sum(item.span.size for item in ledger.future_ram), 576)
+    def test_cross_feature_allocations_are_disjoint_and_valid(self):
+        active = _build_rom_types.validate_canonical_runtime_allocations()
+        owners = {item.label.split(".", 1)[0] for item in active}
+        self.assertEqual(owners, set(registry.FEATURE_KEYS))
+        self.assertEqual(self.layout.reserved_rom.size, 3072)
+        self.assertEqual(self.layout.ram.future.size, 96)
 
 
 class RuntimeStateSpanTest(unittest.TestCase):
@@ -398,36 +396,21 @@ class RuntimeStateSpanTest(unittest.TestCase):
         ("can_telemetry", 0xFFFF5E00, 0xFFFF5FA0),
     )
 
-    @staticmethod
-    def ledger(directory, rows):
-        path = Path(directory) / "reservations.toml"
-        path.write_text(
-            "".join(
-                f'[[active_ram]]\nowner = "{owner}"\nstart = 0x{start:08X}\nend = 0x{end:08X}\n\n'
-                for owner, start, end in rows
-            ),
-            encoding="utf-8",
-        )
-        return path
-
     def test_a_runtime_may_own_several_state_spans(self):
-        with tempfile.TemporaryDirectory() as directory:
-            spans = can_telemetry_profile._runtime_state_spans(self.ledger(directory, self.ROWS))
-            self.assertEqual(
-                spans,
-                tuple(
-                    (start, end)
-                    for owner, start, end in self.ROWS
-                    if owner in can_telemetry_profile.RUNTIME_STATE_OWNERS
-                ),
-            )
-            for owner in can_telemetry_profile.RUNTIME_STATE_OWNERS:
-                with self.subTest(missing=owner):
-                    path = self.ledger(directory, [row for row in self.ROWS if row[0] != owner])
-                    with self.assertRaisesRegex(
-                        ValueError, f"no active runtime state span of {owner}"
-                    ):
-                        can_telemetry_profile._runtime_state_spans(path)
+        spans = can_telemetry_profile._runtime_state_spans(self.ROWS)
+        self.assertEqual(
+            spans,
+            tuple(
+                (start, end)
+                for owner, start, end in self.ROWS
+                if owner in can_telemetry_profile.RUNTIME_STATE_OWNERS
+            ),
+        )
+        for owner in can_telemetry_profile.RUNTIME_STATE_OWNERS:
+            with self.subTest(missing=owner):
+                subset = tuple(row for row in self.ROWS if row[0] != owner)
+                with self.assertRaisesRegex(ValueError, f"no active runtime state span of {owner}"):
+                    can_telemetry_profile._runtime_state_spans(subset)
 
     def test_a_state_field_reads_the_rolling_launch_extension(self):
         spans = can_telemetry_profile._runtime_state_spans()

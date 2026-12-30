@@ -642,9 +642,9 @@ def _allocation_points(
 ) -> list[str]:
     """Per layout, the allocation `<feature>.<name>` that a field of another
     origin than `ecu_ram` reads: the address that the target of the feature
-    states there, or else its `7mfk` address moved by the `ram_delta` or the
-    `rom_delta` of the `runtime` target of the layout, whichever span of the
-    `7mfk` runtime holds it."""
+    states there, or else its `7mfk` address moved by the offset between the
+    layout's `injected_ram_start` or `injected_rom_start` and `7mfk`, whichever
+    span of the `7mfk` runtime holds it."""
     owner, _, name = str(node.get("source") or "").partition(".")
     stated = {
         row["layout"]: (row["allocations"] or {}).get(name)
@@ -669,25 +669,37 @@ def _allocation_points(
         ]
     address, width = int(base["address"], 16), int(base["width"])
     canonical = runtime.get(targets.CANONICAL) or {}
-    delta: str | None = None
+    space_name: str | None = None
+    canonical_base: int | None = None
     for space in ("ram", "rom"):
         start = canonical.get(f"injected_{space}_start")
         end = canonical.get(f"injected_{space}_end")
         if start and end and int(start, 16) <= address < int(end, 16):
-            delta = f"{space}_delta"
+            space_name = space
+            canonical_base = int(start, 16)
     lines: list[str] = []
     for layout in layouts:
         entry = stated.get(layout)
+        target_start = (
+            (runtime.get(layout) or {}).get(f"injected_{space_name}_start")
+            if space_name is not None
+            else None
+        )
         if entry is not None:
             lines.append(
                 f"  {layout:<6} {node['source']} at {entry['address']}, "
                 f"{_counted(entry['width'], 'byte')}"
             )
-        elif delta is not None and isinstance((runtime.get(layout) or {}).get(delta), int):
-            moved = int(runtime[layout][delta])
+        elif (
+            space_name is not None
+            and canonical_base is not None
+            and isinstance(target_start, str)
+            and target_start
+        ):
+            moved = int(target_start, 16) - canonical_base
             lines.append(
                 f"  {layout:<6} {node['source']} at {address + moved:08x}, "
-                f"{_counted(width, 'byte')}  [derived] {delta} {moved:+#x}"
+                f"{_counted(width, 'byte')}  [derived] {space_name}_offset {moved:+#x}"
             )
         else:
             lines.append(f"  {layout:<6} {node['source']} has no address on the layout")

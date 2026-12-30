@@ -146,6 +146,29 @@ _EXPLICIT_CAL_BLOCK_INDICES = frozenset({8})
 _AUTO_CAL_BLOCK_INDICES = frozenset(range(8, 32))
 
 
+def _wrap_voltage_reader(raw_reader: object) -> Callable[[], float | None] | None:
+    if not callable(raw_reader):
+        return None
+
+    def _read() -> float | None:
+        val = raw_reader()
+        return float(val) if isinstance(val, (int, float)) else None
+
+    return _read
+
+
+def _flash_error_result(exc: Exception) -> FlashResult:
+    interrupted_bytes = getattr(exc, "bytes_written", 0)
+    if isinstance(interrupted_bytes, int) and interrupted_bytes > 0:
+        return FlashResult(
+            ok=False,
+            bytes_transferred=interrupted_bytes,
+            detail=str(exc),
+            ecu_modified=True,
+        )
+    return FlashResult(ok=False, detail=str(exc), ecu_modified=False)
+
+
 def _matches_standard_can_frame(frame: object, can_id: int) -> bool:
     return bool(
         getattr(frame, "arbitration_id", None) == can_id

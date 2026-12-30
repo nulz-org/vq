@@ -15,6 +15,7 @@ from romcore import rom_checksums, rom_homology
 
 from patches import build_rom, registry, rom_address_profiles, runtime_targets
 from patches import jk08a_checksums as checksums
+from patches._build_rom_modular import vqbh_slot_range
 from patches.can_telemetry import can_telemetry, can_telemetry_layout
 from patches.launch_control import launch_control, launch_control_layout
 from patches.live_tuning import live_tuning, live_tuning_layout
@@ -377,6 +378,7 @@ class BuildRomTest(unittest.TestCase):
             telemetry_layout,
             ri_layout=ri_layout,
             lt_layout=lt_layout,
+            extra_ranges=(vqbh_slot_range(rom_address_profiles.profile_for_rom("JK08A")),),
         )
         permitted = component_offsets | set(checksums.checksum_byte_offsets())
         output_hashes = set()
@@ -436,6 +438,7 @@ class BuildRomTest(unittest.TestCase):
                     target.telemetry_layout,
                     checksum_layout,
                     lt_layout=target.live_tuning_layout,
+                    extra_ranges=(vqbh_slot_range(profile),),
                 )
                 permitted = component_offsets | set(
                     rom_checksums.checksum_byte_offsets(checksum_layout)
@@ -687,6 +690,7 @@ class BuildRomTest(unittest.TestCase):
             telemetry_layout,
             ri_layout=ri_layout,
             lt_layout=lt_layout,
+            extra_ranges=(vqbh_slot_range(rom_address_profiles.profile_for_rom("JK08A")),),
         ) | set(checksums.checksum_byte_offsets())
         changed = {
             offset
@@ -701,29 +705,34 @@ class BuildRomTest(unittest.TestCase):
         images = {**self.family_results, **self.relocated_results}
         for rom, result in images.items():
             target = runtime_targets.load_runtime_target(rom)
+            addr_profile = rom_address_profiles.profile_for_rom(rom)
+            vqbh_slot = vqbh_slot_range(addr_profile)
             calibrated = bytearray(target.stock_image.data)
             calibrated[target.map_layout.families[0].canonical_address] ^= 1
-            corrupt = bytearray(result.data)
+            legacy_no_vqbh = bytearray(result.data)
+            legacy_no_vqbh[vqbh_slot.start : vqbh_slot.end] = b"\xff" * vqbh_slot.size
+            corrupt_vqbh = bytearray(result.data)
+            corrupt_vqbh[vqbh_slot.start + 16] ^= 0xFF
+            corrupt_record = bytearray(result.data)
             if target.launch_control_layout is not None:
                 record = target.launch_control_layout.configuration
-                corrupt[record.start] ^= 0xA5
+                corrupt_record[record.start] ^= 0xA5
             elif target.telemetry_layout is not None:
                 record = target.telemetry_layout.configuration
-                corrupt[record.start] ^= 0xA5
+                corrupt_record[record.start] ^= 0xA5
             else:
                 assert target.map_layout.cruise_free is not None
-                corrupt[target.map_layout.cruise_free.config.start] ^= 0xA5
-            cases = {
-                "built image": result.data,
+                corrupt_record[target.map_layout.cruise_free.config.start] ^= 0xA5
+            non_vqbh_cases = {
+                "legacy built without VQBH": rom_checksums.recalculate(
+                    legacy_no_vqbh, target.checksum_layout
+                ),
                 "calibrated stock": rom_checksums.recalculate(
                     bytearray(calibrated), target.checksum_layout
                 ),
-                "corrupt runtime record": rom_checksums.recalculate(
-                    corrupt, target.checksum_layout
-                ),
                 "invalid checksum": calibrated,
             }
-            for name, source in cases.items():
+            for name, source in non_vqbh_cases.items():
                 with (
                     self.subTest(rom=rom, case=name),
                     mock.patch.object(map_switching_stage, "patch_image") as compose,
@@ -734,12 +743,26 @@ class BuildRomTest(unittest.TestCase):
                     ):
                         build_rom.build_image(bytes(source), source_name=name)
                     compose.assert_not_called()
+            for name, source in {
+                "corrupt VQBH CRC": rom_checksums.recalculate(corrupt_vqbh, target.checksum_layout),
+                "corrupt runtime record": rom_checksums.recalculate(
+                    corrupt_record, target.checksum_layout
+                ),
+            }.items():
+                with (
+                    self.subTest(rom=rom, case=name),
+                    self.assertRaises(build_rom.BuildError),
+                ):
+                    build_rom.build_image(bytes(source), source_name=name)
 
     def test_cli_refuses_a_built_image_before_writing_any_artifact(self):
         with tempfile.TemporaryDirectory() as directory:
             input_path = Path(directory) / "input.bin"
             output_path = Path(directory) / "output.bin"
-            input_path.write_bytes(self.base_result.data)
+            vqbh_slot = vqbh_slot_range(rom_address_profiles.profile_for_rom("JK08A"))
+            legacy_no_vqbh = bytearray(self.base_result.data)
+            legacy_no_vqbh[vqbh_slot.start : vqbh_slot.end] = b"\xff" * vqbh_slot.size
+            input_path.write_bytes(bytes(checksums.recalculate(legacy_no_vqbh)))
             error = io.StringIO()
             with contextlib.redirect_stderr(error), self.assertRaises(SystemExit) as stopped:
                 build_rom.main([str(input_path), "--output", str(output_path)])

@@ -15,7 +15,7 @@ from romcore import layout_model, rom_checksums, rom_defs_pack, rom_homology
 from patches import build_rom, runtime_targets
 from tools.mapkit import build_rom_defs_sharding
 from tools.nulz_vq_plugin import data_pack, rom_overlays, rom_resolver
-from tools.rom_builder import identify
+from tools.rom_builder import identify, vqbh
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFS = ROOT / "defs"
@@ -26,18 +26,36 @@ PATCH_OVERLAYS_DIR = DEFS / "patch-overlays"
 def _build_full_index_and_catalog(
     *,
     extra_layout_anchors: dict[str, int] | None = None,
+    strip_anchors: tuple[str, ...] = (),
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], identify.IdentifyCatalog]:
     base_index = json.loads((ROM_DEFS_DIR / "index.json").read_text(encoding="utf-8"))
     code_layouts = build_rom_defs_sharding.build_code_layouts_index()
+    ov_doc = json.loads((PATCH_OVERLAYS_DIR / "index.json").read_text(encoding="utf-8"))
     if extra_layout_anchors is not None:
         for entry in code_layouts:
             if entry["code_layout_id"] in extra_layout_anchors:
                 entry["header_anchor_addr"] = extra_layout_anchors[entry["code_layout_id"]]
+        for entry in ov_doc["layouts"]:
+            if entry["layout_id"] in extra_layout_anchors:
+                entry["header_anchor_addr"] = extra_layout_anchors[entry["layout_id"]]
+    if strip_anchors:
+        for entry in code_layouts:
+            if entry["code_layout_id"] in strip_anchors:
+                entry.pop("header_anchor_addr", None)
+        for entry in ov_doc["layouts"]:
+            if entry["layout_id"] in strip_anchors:
+                entry.pop("header_anchor_addr", None)
     enriched_index = {**base_index, "code_layouts": code_layouts}
     sup_doc = json.loads((ROM_DEFS_DIR / "supersessions.romdef.json").read_text(encoding="utf-8"))
-    ov_doc = json.loads((PATCH_OVERLAYS_DIR / "index.json").read_text(encoding="utf-8"))
     catalog = identify.catalog_from_dicts(enriched_index, sup_doc, ov_doc)
     return enriched_index, sup_doc, ov_doc, catalog
+
+
+def _erase_vqbh_slot(image: bytes, layout_id: str) -> bytes:
+    buf = bytearray(image)
+    anchor = vqbh.default_header_anchor_addr(layout_id, len(buf))
+    buf[anchor : anchor + vqbh.VQBH_SLOT_SIZE] = b"\xff" * vqbh.VQBH_SLOT_SIZE
+    return bytes(buf)
 
 
 def _write_enriched_pack_dir(
@@ -60,7 +78,7 @@ def _write_enriched_pack_dir(
     for ov_shard in PATCH_OVERLAYS_DIR.glob("*.overlay.json"):
         (target_dir / "patch-overlays" / ov_shard.name).write_bytes(ov_shard.read_bytes())
     (target_dir / "pack.toml").write_text(
-        '[pack]\nid = "nulz.vq"\nversion = "1.16.0"\n'
+        '[pack]\nid = "nulz.vq"\nversion = "1.17.0"\n'
         'rom_defs = "rom-defs"\npatch_overlays = "patch-overlays"\n',
         encoding="utf-8",
     )
@@ -76,7 +94,7 @@ def _write_enriched_pack_zip(
     with zipfile.ZipFile(zip_path, "w") as zf:
         zf.writestr(
             "data/pack.toml",
-            '[pack]\nid = "nulz.vq"\nversion = "1.16.0"\n'
+            '[pack]\nid = "nulz.vq"\nversion = "1.17.0"\n'
             'rom_defs = "rom-defs"\npatch_overlays = "patch-overlays"\n',
         )
         zf.writestr("data/rom-defs/index.json", json.dumps(enriched_index))
@@ -228,15 +246,26 @@ def test_known_stock_vs_calibration_variant_and_many_to_many_checksum_binding() 
 
 
 def test_patched_classification_via_legacy_vq_magic_and_vqbh_headers() -> None:
-    anchor = 0x0FE000
-    _idx, _sup, _ov, catalog = _build_full_index_and_catalog(extra_layout_anchors={"7mfk": anchor})
+    _idx, _sup, _ov, catalog = _build_full_index_and_catalog()
+    anchor = vqbh.default_header_anchor_addr("7mfk", 0x100000)
 
-    # 1. Legacy VQ magic probes across patched SH7058/SH7059 layouts and exact-code siblings.
-    for rom_name, exp_layout, exp_feats in (
-        ("JK08A", "7mfk", ("map_switching", "launch_control", "rotational_idle", "live_tuning")),
-        ("JK00A", "7mfk", ("map_switching", "launch_control", "rotational_idle", "live_tuning")),
-        ("1ND3B", "1nd", ("map_switching",)),
-        ("1EK7A", "1ek7a", ("map_switching",)),
+    # 1. Freshly built images stamp compact binary VQBH v2; erasing VQBH slot falls back
+    #    cleanly to legacy VQ magic probes across patched layouts and exact-code siblings.
+    for rom_name, exp_layout, exp_vqbh_feats, exp_legacy_feats in (
+        (
+            "JK08A",
+            "7mfk",
+            ("map_switching", "launch_control", "can_telemetry", "rotational_idle", "live_tuning"),
+            ("map_switching", "launch_control", "rotational_idle", "live_tuning"),
+        ),
+        (
+            "JK00A",
+            "7mfk",
+            ("map_switching", "launch_control", "can_telemetry", "rotational_idle", "live_tuning"),
+            ("map_switching", "launch_control", "rotational_idle", "live_tuning"),
+        ),
+        ("1ND3B", "1nd", ("map_switching",), ("map_switching",)),
+        ("1EK7A", "1ek7a", ("map_switching",), ("map_switching",)),
     ):
         target = runtime_targets.load_runtime_target(rom_name)
         built = build_rom.build_image(target.stock_image.data, rom=rom_name)
@@ -245,17 +274,28 @@ def test_patched_classification_via_legacy_vq_magic_and_vqbh_headers() -> None:
         assert res.code_layout_id == exp_layout
         assert res.checksum_layout_id == target.checksum_layout.key
         assert res.base_xmlid == rom_name
-        assert res.patch_format == "legacy_vq_magic"
-        assert res.vq_build_header is None
-        assert res.detected_features == exp_feats
-        assert res.details["patch_format"] == "legacy_vq_magic"
-        assert res.details["vq_build_header"] is None
+        assert res.patch_format == "vq_build_header"
+        assert res.vq_build_header is not None
+        assert res.vq_build_header["header_version"] == 2
+        assert res.detected_features == exp_vqbh_feats
+        assert res.details["patch_format"] == "vq_build_header"
+
+        legacy_res = identify.classify_rom_image(_erase_vqbh_slot(built.data, exp_layout), catalog)
+        assert legacy_res.match_kind == "patched"
+        assert legacy_res.code_layout_id == exp_layout
+        assert legacy_res.checksum_layout_id == target.checksum_layout.key
+        assert legacy_res.base_xmlid == rom_name
+        assert legacy_res.patch_format == "legacy_vq_magic"
+        assert legacy_res.vq_build_header is None
+        assert legacy_res.detected_features == exp_legacy_feats
+        assert legacy_res.details["patch_format"] == "legacy_vq_magic"
+        assert legacy_res.details["vq_build_header"] is None
 
     # 1b. Patched calibration variant (unknown embedded ROM ID) resolves to layout defaults.
     jk08a_built = build_rom.build_image(
         runtime_targets.load_runtime_target("JK08A").stock_image.data, rom="JK08A"
     ).data
-    patched_variant = bytearray(jk08a_built)
+    patched_variant = bytearray(_erase_vqbh_slot(jk08a_built, "7mfk"))
     _stamp_embedded_id(patched_variant, "9TST0")
     res_pvar = identify.classify_rom_image(patched_variant, catalog)
     assert res_pvar.match_kind == "patched"
@@ -265,18 +305,18 @@ def test_patched_classification_via_legacy_vq_magic_and_vqbh_headers() -> None:
     assert res_pvar.patch_format == "legacy_vq_magic"
 
     # 2. Foreign code carrying spoofed MSCF magic fails closed due to low-ROM fingerprint guard.
-    spoofed = bytearray(jk08a_built)
+    spoofed = bytearray(_erase_vqbh_slot(jk08a_built, "7mfk"))
     spoofed[0x001000] ^= 0xFF
     res_spoof = identify.classify_rom_image(spoofed, catalog)
     assert res_spoof.match_kind == "unsupported_code"
     assert res_spoof.reject_reason == "unknown_code_fingerprint"
 
-    # 3. Forward-compatible VQBH build-header roundtrip & classification.
+    # 3. Legacy JSON VQBH v1 roundtrip & classification at canonical 7mfk anchor.
     hdr = identify.encode_vq_build_header(
         "7mfk",
         "sh7058_7mfkavn86",
         features_mask=0x0F,
-        patch_pack_version="1.16.0",
+        patch_pack_version="1.17.0",
         extra={"features": ["map_switching", "live_tuning"]},
     )
     vqbh_img = bytearray(runtime_targets.load_runtime_target("JK08A").stock_image.data)
@@ -286,7 +326,7 @@ def test_patched_classification_via_legacy_vq_magic_and_vqbh_headers() -> None:
     assert parsed_hdr["code_layout_id"] == "7mfk"
     assert parsed_hdr["checksum_layout_id"] == "sh7058_7mfkavn86"
     assert parsed_hdr["features_mask"] == 0x0F
-    assert parsed_hdr["patch_pack_version"] == "1.16.0"
+    assert parsed_hdr["patch_pack_version"] == "1.17.0"
 
     res_vqbh = identify.classify_rom_image(vqbh_img, catalog)
     assert res_vqbh.match_kind == "patched"
@@ -295,7 +335,7 @@ def test_patched_classification_via_legacy_vq_magic_and_vqbh_headers() -> None:
     assert res_vqbh.base_xmlid == "JK08A"
     assert res_vqbh.patch_format == "vq_build_header"
     assert res_vqbh.vq_build_header is not None
-    assert res_vqbh.vq_build_header["patch_pack_version"] == "1.16.0"
+    assert res_vqbh.vq_build_header["patch_pack_version"] == "1.17.0"
     assert res_vqbh.detected_features == ("map_switching", "live_tuning")
     assert res_vqbh.details["patch_format"] == "vq_build_header"
     assert res_vqbh.details["vq_build_header"]["header_version"] == 1
@@ -442,10 +482,8 @@ def test_vq_rom_image_resolver_end_to_end_sdk_1_5_without_rom_shards(
     tmp_path: Path,
     mode: str,
 ) -> None:
-    anchor = 0x0FE000
-    enriched_index, sup_doc, ov_doc, _catalog = _build_full_index_and_catalog(
-        extra_layout_anchors={"7mfk": anchor}
-    )
+    enriched_index, sup_doc, ov_doc, _catalog = _build_full_index_and_catalog()
+    anchor = vqbh.default_header_anchor_addr("7mfk", 0x100000)
     if mode == "dir":
         pack_path = _write_enriched_pack_dir(tmp_path / "pack", enriched_index, sup_doc, ov_doc)
         dp = data_pack.load_data_pack(pack_path)
@@ -491,7 +529,7 @@ def test_vq_rom_image_resolver_end_to_end_sdk_1_5_without_rom_shards(
     assert var_res.base_definition is None
     assert var_res.overlay is None
 
-    # 3. patched (legacy VQ magic) -> attaches overlay + patch_format details
+    # 3. patched (compact binary VQBH v2 stamped by build_rom) -> attaches overlay
     jk08a_patched = build_rom.build_image(images["JK08A"].data, rom="JK08A").data
     patch_res = resolver.resolve_image(jk08a_patched)
     assert isinstance(patch_res, sdk.RomImageResolution)
@@ -501,24 +539,34 @@ def test_vq_rom_image_resolver_end_to_end_sdk_1_5_without_rom_shards(
     assert patch_res.base_xmlid == "JK08A"
     assert patch_res.overlay is not None
     assert patch_res.overlay.feature_by_id("map_switching") is not None
-    assert patch_res.details["patch_format"] == "legacy_vq_magic"
-    assert patch_res.details["vq_build_header"] is None
+    assert patch_res.details["patch_format"] == "vq_build_header"
+    assert patch_res.details["vq_build_header"] is not None
+    assert patch_res.details["vq_build_header"]["header_version"] == 2
 
-    # 4. patched (VQBH build-header)
+    # 3b. legacy pre-VQBH fallback (erased VQBH slot) -> legacy_vq_magic + overlay
+    legacy_res = resolver.resolve_image(_erase_vqbh_slot(jk08a_patched, "7mfk"))
+    assert isinstance(legacy_res, sdk.RomImageResolution)
+    assert legacy_res.match_kind == "patched"
+    assert legacy_res.overlay is not None
+    assert legacy_res.overlay.feature_by_id("map_switching") is not None
+    assert legacy_res.details["patch_format"] == "legacy_vq_magic"
+    assert legacy_res.details["vq_build_header"] is None
+
+    # 4. patched (legacy JSON VQBH v1 build-header)
     hdr = identify.encode_vq_build_header(
         "7mfk",
         "sh7058_7mfkavn86",
         features_mask=0x03,
-        patch_pack_version="1.16.0",
+        patch_pack_version="1.17.0",
         extra={"features": ["map_switching"]},
     )
-    vqbh_img = bytearray(jk08a_patched)
+    vqbh_img = bytearray(_erase_vqbh_slot(jk08a_patched, "7mfk"))
     vqbh_img[anchor : anchor + len(hdr)] = hdr
     vqbh_res = resolver.resolve_image(bytes(vqbh_img))
     assert isinstance(vqbh_res, sdk.RomImageResolution)
     assert vqbh_res.match_kind == "patched"
     assert vqbh_res.details["patch_format"] == "vq_build_header"
-    assert vqbh_res.details["vq_build_header"]["patch_pack_version"] == "1.16.0"
+    assert vqbh_res.details["vq_build_header"]["patch_pack_version"] == "1.17.0"
     assert vqbh_res.overlay is not None
 
     # 5. superseded -> mandatory full-write 34 82 details
@@ -637,7 +685,7 @@ def test_fail_closed_cross_layout_legacy_probe_vqbh_identity_and_multi_anchor() 
     assert res_wrong_anc.reject_reason == "vqbh_anchor_mismatch"
 
     # 3c. Two valid VQBH headers on explicit unpinned anchors fail closed as ambiguous.
-    _idx2, _sup2, _ov2, unpinned_cat = _build_full_index_and_catalog()
+    _idx2, _sup2, _ov2, unpinned_cat = _build_full_index_and_catalog(strip_anchors=("7mfk",))
     jk08a_dup = bytearray(images["JK08A"].data)
     jk08a_dup[anchor_jk00c : anchor_jk00c + len(hdr_7mfk)] = hdr_7mfk
     jk08a_dup[anchor_7mfk : anchor_7mfk + len(hdr_7mfk)] = hdr_7mfk

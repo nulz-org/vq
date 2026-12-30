@@ -1,0 +1,700 @@
+"""End-to-end tests for Layer-0 modular ROM builds, VQBH v2 stamping, and stockless rollback."""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import struct
+from dataclasses import replace
+from typing import TYPE_CHECKING
+
+import pytest
+from romcore import rom_checksums
+
+from patches import build_rom, layout_build_spec, rom_address_profiles, runtime_targets
+from patches.can_telemetry import can_telemetry
+from patches.live_tuning import live_tuning
+from patches.map_switching import map_switching_cruise_free
+from tools import hitachi_flasher
+from tools.rom_builder import (
+    VQBH_SLOT_SIZE,
+    AddressInterval,
+    BuildPlanError,
+    BuildRequest,
+    FeatureGraphError,
+    JournalEntry,
+    RollbackError,
+    VqBuildHeader,
+    encode_vqbh,
+    mask_from_features,
+    parse_vqbh,
+    plan_build,
+    rollback_vqbh_image,
+)
+from tools.rom_builder import build_rom as layer0_build_rom
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+ALL_SEVEN_CANONICAL_ROMS: tuple[str, ...] = (
+    "JK08A",
+    "1ME3B",
+    "JK78C",
+    "1ND0A",
+    "1EK7A",
+    "JK00C",
+    "JK00D",
+)
+
+_JK08A_VALID_SUBSETS: tuple[tuple[str, ...], ...] = (
+    ("map_switching",),
+    ("can_telemetry",),
+    ("map_switching", "can_telemetry"),
+    ("map_switching", "launch_control"),
+    ("map_switching", "rotational_idle"),
+    ("can_telemetry", "live_tuning"),
+    ("map_switching", "can_telemetry", "live_tuning"),
+    (
+        "map_switching",
+        "launch_control",
+        "can_telemetry",
+        "rotational_idle",
+        "live_tuning",
+    ),
+)
+
+
+def _u32_be(data: bytes | bytearray, addr: int) -> int:
+    return struct.unpack_from(">I", data, addr)[0]
+
+
+def _recalc_for_target(target: runtime_targets.RuntimeTarget):
+    def _recalc(data: bytes, _cs_id: str) -> bytes:
+        return bytes(rom_checksums.recalculate(data, target.checksum_layout))
+
+    return _recalc
+
+
+def _rollback_to_stock(data: bytes, rom: str) -> bytes:
+    target = runtime_targets.load_runtime_target(rom)
+    spec = layout_build_spec.build_layout_spec(rom)
+    rb = rollback_vqbh_image(
+        data,
+        anchor_addr=spec.header_anchor_addr,
+        hook_stock_by_address=spec.hook_stock_by_address,
+        expected_code_layout_id=spec.code_layout_id,
+    )
+    return bytes(rom_checksums.recalculate(rb.data, target.checksum_layout))
+
+
+@pytest.mark.parametrize("features", _JK08A_VALID_SUBSETS)
+def test_7mfk_valid_feature_subsets_and_chain_hooks(features: tuple[str, ...]) -> None:
+    target = runtime_targets.load_runtime_target("JK08A")
+    stock = target.stock_image.data
+    spec = layout_build_spec.build_layout_spec("JK08A")
+    bundle = layout_build_spec.load_default_bundle()
+
+    result = build_rom.build_image(stock, rom="JK08A", features=features)
+    assert result.features == features
+    assert result.header_anchor_addr == spec.header_anchor_addr
+    assert 0 < len(result.vqbh_bytes) <= VQBH_SLOT_SIZE
+    assert rom_checksums.verify(result.data, target.checksum_layout).valid
+
+    parsed = parse_vqbh(result.data, spec.header_anchor_addr)
+    assert parsed is not None
+    assert parsed.code_layout_id == "7mfk"
+    assert parsed.features == features
+    assert parsed.has_mspe is ("map_switching" in features)
+
+    plan = plan_build(stock, spec, bundle, BuildRequest(features=features))
+    for point, chain in plan.hook_chains.items():
+        for hook_addr in chain.hook_addresses:
+            assert _u32_be(result.data, hook_addr) == chain.top_entry, f"chain {point}"
+    for point, addrs in spec.chain_hook_addresses.items():
+        if point not in plan.hook_chains:
+            for hook_addr in addrs:
+                assert _u32_be(result.data, hook_addr) == spec.chain_hook_stocks[point]
+
+    if "map_switching" in features:
+        has_lt = "live_tuning" in features
+        if has_lt:
+            lt_hooks_base = plan.flash_plan.addr("lt_hooks")
+            assert plan.global_symbols["MS_FULL_DFCO_TARGET_INTERP"] == lt_hooks_base + 0x2A8
+            assert plan.global_symbols["MS_IDLE_IGNITION_TARGET_INTERP"] == lt_hooks_base + 0x2BC
+        else:
+            assert plan.global_symbols["MS_FULL_DFCO_TARGET_INTERP"] == 0x00026388
+            assert plan.global_symbols["MS_IDLE_IGNITION_TARGET_INTERP"] == 0x00026370
+        expected_dfco = plan.global_symbols["MS_FULL_DFCO_TARGET_INTERP"].to_bytes(4, "big")
+        expected_idle = plan.global_symbols["MS_IDLE_IGNITION_TARGET_INTERP"].to_bytes(4, "big")
+        dfco_span = plan.flash_plan.placements["full_dfco_adapter"]
+        idle_span = plan.flash_plan.placements["idle_ignition_adapter"]
+        assert expected_dfco in result.data[dfco_span.start : dfco_span.end]
+        assert expected_idle in result.data[idle_span.start : idle_span.end]
+
+    if "live_tuning" in features:
+        lt_cfg = live_tuning.decode_config(result.live_tuning_configuration)
+        has_mscf = bool(lt_cfg.cap_flags & live_tuning.CAP_MSCF_PRESENT)
+        assert has_mscf is ("map_switching" in features)
+
+    assert _rollback_to_stock(result.data, "JK08A") == stock
+
+
+@pytest.mark.parametrize(
+    "invalid_features",
+    [
+        ("live_tuning",),
+        ("map_switching", "live_tuning"),
+        ("launch_control",),
+        ("rotational_idle",),
+    ],
+)
+def test_7mfk_invalid_dependency_subsets_fail_closed(invalid_features: tuple[str, ...]) -> None:
+    target = runtime_targets.load_runtime_target("JK08A")
+    stock = target.stock_image.data
+    spec = layout_build_spec.build_layout_spec("JK08A")
+    bundle = layout_build_spec.load_default_bundle()
+
+    with pytest.raises(FeatureGraphError):
+        plan_build(stock, spec, bundle, BuildRequest(features=invalid_features))
+    with pytest.raises(build_rom.BuildError):
+        build_rom.build_image(stock, rom="JK08A", features=invalid_features)
+
+
+def test_7mfk_full_modular_wires_all_seven_chain_hooks_and_no_mspe() -> None:
+    target = runtime_targets.load_runtime_target("JK08A")
+    stock = target.stock_image.data
+    spec = layout_build_spec.build_layout_spec("JK08A")
+    bundle = layout_build_spec.load_default_bundle()
+    all_features = (
+        "map_switching",
+        "launch_control",
+        "can_telemetry",
+        "rotational_idle",
+        "live_tuning",
+    )
+
+    plan = plan_build(stock, spec, bundle, BuildRequest(features=all_features))
+    assert set(plan.hook_chains) == {
+        "startup_initializer",
+        "periodic_10ms",
+        "selector_host",
+        "feedback_serializer",
+        "ignition_command",
+        "tach_180",
+        "tach_1f9",
+    }
+
+    no_mspe = build_rom.build_image(
+        stock, rom="JK08A", features=("map_switching",), enable_mspe=False
+    )
+    parsed = parse_vqbh(no_mspe.data, spec.header_anchor_addr)
+    assert parsed is not None
+    assert not parsed.has_mspe
+    assert parsed.section_by_id.get("MS_PE") is None
+    ee_hook = rom_address_profiles.profile_for_rom("JK08A").map_hook_by_key["eeprom_periodic_task"]
+    assert _u32_be(no_mspe.data, ee_hook.address) == ee_hook.stock
+    assert _rollback_to_stock(no_mspe.data, "JK08A") == stock
+
+
+def test_1me3b_subsets_standalone_lt_and_six_mscf_adapters() -> None:
+    target = runtime_targets.load_runtime_target("1ME3B")
+    stock = target.stock_image.data
+    spec = layout_build_spec.build_layout_spec("1ME3B")
+    bundle = layout_build_spec.load_default_bundle()
+    cold_startup_hook = 0x0002E18C
+    warm_startup_hook = 0x0002E098
+    stock_startup_target = 0x0003357C
+
+    # 1) MS only
+    ms_res = build_rom.build_image(stock, rom="1ME3B", features=("map_switching",))
+    assert len(ms_res.vqbh_bytes) <= VQBH_SLOT_SIZE
+    assert _u32_be(ms_res.data, cold_startup_hook) != stock_startup_target
+    assert _u32_be(ms_res.data, warm_startup_hook) == stock_startup_target
+    assert _rollback_to_stock(ms_res.data, "1ME3B") == stock
+
+    # 2) Standalone LT (no MS)
+    lt_res = build_rom.build_image(stock, rom="1ME3B", features=("live_tuning",))
+    lt_only_cfg = live_tuning.decode_config(lt_res.live_tuning_configuration)
+    assert (lt_only_cfg.cap_flags & live_tuning.CAP_MSCF_PRESENT) == 0
+    lt_plan = plan_build(stock, spec, bundle, BuildRequest(features=("live_tuning",)))
+    lt_startup_entry = lt_plan.flash_plan.addr("lt_wrappers")
+    assert _u32_be(lt_res.data, cold_startup_hook) == lt_startup_entry
+    assert _u32_be(lt_res.data, warm_startup_hook) == lt_startup_entry
+    assert _rollback_to_stock(lt_res.data, "1ME3B") == stock
+
+    # 3) MS + LT: CAP_MSCF_PRESENT=1, all 6 MSCF adapters bound to lt_hooks, both startup hooks set
+    both_res = build_rom.build_image(stock, rom="1ME3B", features=("map_switching", "live_tuning"))
+    both_cfg = live_tuning.decode_config(both_res.live_tuning_configuration)
+    assert (both_cfg.cap_flags & live_tuning.CAP_MSCF_PRESENT) != 0
+    both_plan = plan_build(
+        stock, spec, bundle, BuildRequest(features=("map_switching", "live_tuning"))
+    )
+    lt_hooks_base = both_plan.flash_plan.addr("lt_hooks")
+    expected_lt_bindings = {
+        "MS_IGNITION_TARGET_INTERP": lt_hooks_base + 0x090,
+        "MS_FUEL_COMP_TARGET_INTERP": lt_hooks_base + 0x080,
+        "MS_IGNITION_STATE_TARGET_INTERP": lt_hooks_base + 0x060,
+        "MS_FULL_DFCO_TARGET_INTERP": lt_hooks_base + 0x370,
+        "MS_IDLE_IGNITION_TARGET_INTERP": lt_hooks_base + 0x360,
+        "MS_IDLE_POOL_2_TARGET_INTERP": lt_hooks_base + 0x360,
+    }
+    for sym, addr in expected_lt_bindings.items():
+        assert both_plan.global_symbols[sym] == addr
+    both_startup_entry = both_plan.flash_plan.addr("lt_wrappers")
+    assert _u32_be(both_res.data, cold_startup_hook) == both_startup_entry
+    assert _u32_be(both_res.data, warm_startup_hook) == both_startup_entry
+    assert _rollback_to_stock(both_res.data, "1ME3B") == stock
+
+
+def test_jk78c_two_window_guards_and_cal_only_write_validation() -> None:
+    target = runtime_targets.load_runtime_target("JK78C")
+    stock = target.stock_image.data
+    profile = rom_address_profiles.profile_for_rom("JK78C")
+    assert profile.header_anchor_addr == 0x000FF400
+
+    for enable_mspe in (True, False):
+        res = build_rom.build_image(
+            stock, rom="JK78C", features=("map_switching",), enable_mspe=enable_mspe
+        )
+        assert len(res.vqbh_bytes) <= VQBH_SLOT_SIZE
+        assert res.data[0x01E30C:0x01E310] == b"\xff" * 4
+        assert res.data[0x01FE00:0x020000] == b"\xff" * 0x200
+        hdr = parse_vqbh(res.data, 0x000FF400)
+        assert hdr is not None
+        assert hdr.has_mspe is enable_mspe
+        assert _rollback_to_stock(res.data, "JK78C") == stock
+
+        with pytest.raises(
+            hitachi_flasher.FlashSafetyViolationError,
+            match=r"full write \(34 82\)|full write|34 82",
+        ):
+            hitachi_flasher.validate_write_image(
+                res.data,
+                mode="cal_only",
+                reference_image=stock,
+            )
+
+    # 2-window JK78C with MS + CT (via capability-enabled profile)
+    prof_ct = replace(profile, capabilities=replace(profile.capabilities, can_telemetry=True))
+    spec_ct = layout_build_spec.build_layout_spec("JK78C", profile=prof_ct)
+    bundle = layout_build_spec.load_default_bundle()
+    built_ct = layer0_build_rom(
+        stock,
+        spec_ct,
+        bundle,
+        BuildRequest(features=("map_switching", "can_telemetry"), enable_mspe=True),
+        checksum_recalculator=_recalc_for_target(target),
+    )
+    assert len(built_ct.header_bytes) <= VQBH_SLOT_SIZE
+    assert built_ct.data[0x01E30C:0x01E310] == b"\xff" * 4
+    assert built_ct.data[0x01FE00:0x020000] == b"\xff" * 0x200
+    assert parse_vqbh(built_ct.data, 0x000FF400) is not None
+    with pytest.raises(
+        hitachi_flasher.FlashSafetyViolationError,
+        match=r"full write \(34 82\)|full write|34 82",
+    ):
+        hitachi_flasher.validate_write_image(
+            built_ct.data,
+            mode="cal_only",
+            reference_image=stock,
+        )
+
+    # Contrast with 7mfk: cal-only edit on a 7mfk modular build PASSES cal_only validation.
+    target_7mfk = runtime_targets.load_runtime_target("JK08A")
+    built_7mfk = build_rom.build_image(
+        target_7mfk.stock_image.data, rom="JK08A", features=("map_switching", "can_telemetry")
+    )
+    cal_addr = target_7mfk.map_layout.families[0].canonical_address
+    edited_7mfk = bytearray(built_7mfk.data)
+    edited_7mfk[cal_addr] ^= 0x01
+    edited_7mfk = bytes(rom_checksums.recalculate(edited_7mfk, target_7mfk.checksum_layout))
+    digest, _key32, _a_val, _c_ners = hitachi_flasher.validate_write_image(
+        edited_7mfk,
+        mode="cal_only",
+        reference_image=built_7mfk.data,
+    )
+    assert len(digest) == 64
+
+
+def test_7mfk_stockless_vqbh_rollback_and_rebuild_preserves_edits() -> None:
+    target = runtime_targets.load_runtime_target("JK08A")
+    stock = target.stock_image.data
+    anchor = rom_address_profiles.profile_for_rom("JK08A").header_anchor_addr
+    assert target.telemetry_layout is not None
+    mb_addr = target.telemetry_layout.mailbox_record_address
+    assert stock[mb_addr : mb_addr + 4] == b"\x05\x00\x00\x00"
+
+    full = build_rom.build_image(stock, rom="JK08A")
+    hdr_full = parse_vqbh(full.data, anchor)
+    assert hdr_full is not None
+
+    # Mutate Map 2..5 slots, MS_CFG, and CAN_CFG on the built image without keeping stock around.
+    mutated = bytearray(full.data)
+    slots_sec = hdr_full.section_by_id.get("MS_SLOTS")
+    alt_sec = hdr_full.section_by_id.get("MS_SLOTS_ALT")
+    ms_cfg_sec = hdr_full.section_by_id.get("MS_CFG")
+    can_cfg_sec = hdr_full.section_by_id.get("CAN_CFG")
+    assert slots_sec is not None
+    assert alt_sec is not None
+    assert ms_cfg_sec is not None
+    assert can_cfg_sec is not None
+
+    mutated[slots_sec.flash_addr + 7] ^= 0x5A
+    mutated[slots_sec.end - 5] ^= 0x3C
+    mutated[alt_sec.flash_addr + 3] ^= 0x29
+    expected_slots = bytes(mutated[slots_sec.flash_addr : slots_sec.end])
+    expected_alt = bytes(mutated[alt_sec.flash_addr : alt_sec.end])
+
+    custom_ms_cfg = map_switching_cruise_free.CruiseFreeConfig(
+        cancel_hold_ticks=60, menu_timeout_ticks=400
+    ).to_bytes()
+    custom_can_cfg = can_telemetry.Configuration(True, 0x6B0, 5).to_bytes()
+    mutated[ms_cfg_sec.flash_addr : ms_cfg_sec.end] = custom_ms_cfg
+    mutated[can_cfg_sec.flash_addr : can_cfg_sec.end] = custom_can_cfg
+    mutated_img = bytes(rom_checksums.recalculate(mutated, target.checksum_layout))
+
+    # Step 1: Stockless rebuild to MS+CT
+    rebuilt_ms_ct = build_rom.build_image(
+        mutated_img, rom="JK08A", features=("map_switching", "can_telemetry")
+    )
+    assert rebuilt_ms_ct.rolled_back is True
+    assert {"MS_SLOTS", "MS_SLOTS_ALT", "MS_CFG", "CAN_CFG"}.issubset(
+        set(rebuilt_ms_ct.preserved_sections)
+    )
+    hdr_ms_ct = parse_vqbh(rebuilt_ms_ct.data, anchor)
+    assert hdr_ms_ct is not None
+    assert hdr_ms_ct.base_can_id == 0x6B0
+    assert rebuilt_ms_ct.telemetry_configuration == custom_can_cfg
+    assert rebuilt_ms_ct.map_switching_configuration == custom_ms_cfg
+    assert (
+        rebuilt_ms_ct.data[mb_addr : mb_addr + 4]
+        == can_telemetry.Configuration(True, 0x6B0, 5).mailbox_record()
+    )
+
+    # Step 2: Stockless rebuild to MS+CT+LT
+    rebuilt_ms_ct_lt = build_rom.build_image(
+        rebuilt_ms_ct.data, rom="JK08A", features=("map_switching", "can_telemetry", "live_tuning")
+    )
+    assert rebuilt_ms_ct_lt.rolled_back is True
+    assert rebuilt_ms_ct_lt.telemetry_configuration == custom_can_cfg
+    assert rebuilt_ms_ct_lt.map_switching_configuration == custom_ms_cfg
+    lt_cfg = live_tuning.decode_config(rebuilt_ms_ct_lt.live_tuning_configuration)
+    assert (lt_cfg.cap_flags & live_tuning.CAP_MSCF_PRESENT) != 0
+
+    # Step 3: Stockless rebuild to MS only -> mailbox record reverts to 0x05000000, edits preserved
+    rebuilt_ms = build_rom.build_image(
+        rebuilt_ms_ct_lt.data, rom="JK08A", features=("map_switching",)
+    )
+    assert rebuilt_ms.rolled_back is True
+    assert rebuilt_ms.data[mb_addr : mb_addr + 4] == b"\x05\x00\x00\x00"
+    assert rebuilt_ms.map_switching_configuration == custom_ms_cfg
+    hdr_ms = parse_vqbh(rebuilt_ms.data, anchor)
+    assert hdr_ms is not None
+    ms_slots_after = hdr_ms.section_by_id.get("MS_SLOTS")
+    ms_alt_after = hdr_ms.section_by_id.get("MS_SLOTS_ALT")
+    assert ms_slots_after is not None and ms_alt_after is not None
+    assert rebuilt_ms.data[ms_slots_after.flash_addr : ms_slots_after.end] == expected_slots
+    assert rebuilt_ms.data[ms_alt_after.flash_addr : ms_alt_after.end] == expected_alt
+
+
+def test_1me3b_stockless_vqbh_rebuild_and_exact_stock_rollback() -> None:
+    target = runtime_targets.load_runtime_target("1ME3B")
+    stock = target.stock_image.data
+    anchor = rom_address_profiles.profile_for_rom("1ME3B").header_anchor_addr
+    cold_startup_hook = 0x0002E18C
+    warm_startup_hook = 0x0002E098
+    stock_startup_target = 0x0003357C
+
+    both = build_rom.build_image(stock, rom="1ME3B", features=("map_switching", "live_tuning"))
+    hdr = parse_vqbh(both.data, anchor)
+    assert hdr is not None
+
+    mutated = bytearray(both.data)
+    slots_sec = hdr.section_by_id.get("MS_SLOTS")
+    alt_sec = hdr.section_by_id.get("MS_SLOTS_ALT")
+    ign_sec = hdr.section_by_id.get("MS_SLOTS_IGN_STATE")
+    ms_cfg_sec = hdr.section_by_id.get("MS_CFG")
+    lt_cfg_sec = hdr.section_by_id.get("LT_CFG")
+    assert (
+        slots_sec is not None
+        and alt_sec is not None
+        and ign_sec is not None
+        and ms_cfg_sec is not None
+        and lt_cfg_sec is not None
+    )
+
+    mutated[slots_sec.flash_addr + 11] ^= 0x42
+    mutated[alt_sec.flash_addr + 5] ^= 0x19
+    mutated[ign_sec.flash_addr + 9] ^= 0x77
+    expected_slots = bytes(mutated[slots_sec.flash_addr : slots_sec.end])
+    expected_alt = bytes(mutated[alt_sec.flash_addr : alt_sec.end])
+    expected_ign = bytes(mutated[ign_sec.flash_addr : ign_sec.end])
+
+    custom_ms_cfg = map_switching_cruise_free.CruiseFreeConfig(
+        cancel_hold_ticks=55, debounce_ticks=4
+    ).to_bytes()
+    custom_lt = live_tuning.default_1me3b_config(
+        build_fingerprint=0xCAFEBABE, session_key=0x11223344
+    )
+    mutated[ms_cfg_sec.flash_addr : ms_cfg_sec.end] = custom_ms_cfg
+    mutated[lt_cfg_sec.flash_addr : lt_cfg_sec.end] = live_tuning.encode_config(custom_lt)
+    mutated_img = bytes(rom_checksums.recalculate(mutated, target.checksum_layout))
+
+    # Rebuild MS only -> warm startup hook reverts to stock, Map 2..5 + MS_CFG preserved
+    rebuilt_ms = build_rom.build_image(mutated_img, rom="1ME3B", features=("map_switching",))
+    assert rebuilt_ms.rolled_back is True
+    assert rebuilt_ms.map_switching_configuration == custom_ms_cfg
+    assert _u32_be(rebuilt_ms.data, warm_startup_hook) == stock_startup_target
+    hdr_ms = parse_vqbh(rebuilt_ms.data, anchor)
+    assert hdr_ms is not None
+    for sid, expected in (
+        ("MS_SLOTS", expected_slots),
+        ("MS_SLOTS_ALT", expected_alt),
+        ("MS_SLOTS_IGN_STATE", expected_ign),
+    ):
+        sec = hdr_ms.section_by_id.get(sid)
+        assert sec is not None
+        assert rebuilt_ms.data[sec.flash_addr : sec.end] == expected
+
+    # Rebuild LT only from mutated MS+LT -> LT_CFG fingerprint/key preserved, CAP_MSCF_PRESENT=0
+    rebuilt_lt = build_rom.build_image(mutated_img, rom="1ME3B", features=("live_tuning",))
+    assert rebuilt_lt.rolled_back is True
+    lt_after = live_tuning.decode_config(rebuilt_lt.live_tuning_configuration)
+    assert lt_after.build_fingerprint == 0xCAFEBABE
+    assert lt_after.session_key == 0x11223344
+    assert (lt_after.cap_flags & live_tuning.CAP_MSCF_PRESENT) == 0
+
+    # Rollback to stock reproduces exact stock 1ME3B bit-for-bit (including both startup hooks)
+    restored = _rollback_to_stock(rebuilt_lt.data, "1ME3B")
+    assert _u32_be(restored, cold_startup_hook) == stock_startup_target
+    assert _u32_be(restored, warm_startup_hook) == stock_startup_target
+    assert restored == stock
+
+
+@pytest.mark.parametrize("rom", ALL_SEVEN_CANONICAL_ROMS)
+def test_all_seven_layouts_default_build_stamps_vqbh_and_rolls_back_bit_for_bit(rom: str) -> None:
+    target = runtime_targets.load_runtime_target(rom)
+    stock = target.stock_image.data
+    profile = rom_address_profiles.profile_for_rom(rom)
+
+    built = build_rom.build_image(stock, rom=rom)
+    assert built.header_anchor_addr == profile.header_anchor_addr
+    assert 0 < len(built.vqbh_bytes) <= VQBH_SLOT_SIZE
+    assert rom_checksums.verify(built.data, target.checksum_layout).valid
+
+    hdr = parse_vqbh(built.data, profile.header_anchor_addr)
+    assert hdr is not None
+    assert hdr.code_layout_id == profile.layout_id
+    assert hdr.features == built.features
+
+    assert _rollback_to_stock(built.data, rom) == stock
+
+
+def test_cli_features_and_no_mspe_flags(tmp_path: Path) -> None:
+    target = runtime_targets.load_runtime_target("JK08A")
+    anchor = rom_address_profiles.profile_for_rom("JK08A").header_anchor_addr
+    stock_path = tmp_path / "JK08A-stock.bin"
+    out_path = tmp_path / "JK08A-modular.bin"
+    stock_path.write_bytes(target.stock_image.data)
+
+    stdout = io.StringIO()
+    with contextlib.redirect_stdout(stdout):
+        rc = build_rom.main(
+            [
+                str(stock_path),
+                "--features",
+                "map_switching,can_telemetry",
+                "--no-mspe",
+                "--output",
+                str(out_path),
+            ]
+        )
+    assert rc == 0
+    built_bytes = out_path.read_bytes()
+    hdr = parse_vqbh(built_bytes, anchor)
+    assert hdr is not None
+    assert hdr.features == ("map_switching", "can_telemetry")
+    assert hdr.has_mspe is False
+
+    # Reject invalid flag combinations
+    stderr = io.StringIO()
+    with contextlib.redirect_stderr(stderr), pytest.raises(SystemExit) as exc:
+        build_rom.main([str(stock_path), "--features", "map_switching", "--upgrade"])
+    assert exc.value.code == 2
+
+
+@pytest.mark.parametrize("rom", ("JK08A", "JK78C"))
+def test_no_mspe_startup_wrapper_omits_eeprom_vectors_and_calls_cruise_free_init(rom: str) -> None:
+    target = runtime_targets.load_runtime_target(rom)
+    stock = target.stock_image.data
+    spec = layout_build_spec.build_layout_spec(rom)
+    bundle = layout_build_spec.load_default_bundle()
+
+    req = BuildRequest(features=("map_switching",), enable_mspe=False)
+    built = layer0_build_rom(
+        stock, spec, bundle, req, checksum_recalculator=_recalc_for_target(target)
+    )
+    sw = built.plan.flash_plan.placements["startup_wrapper"]
+    sw_bytes = built.data[sw.start : sw.end]
+    words = [struct.unpack_from(">I", sw_bytes, off)[0] for off in range(0, len(sw_bytes), 4)]
+
+    # Must NEVER reference vector table addresses 0x00000010 / 0x00000130 or EE_ROM_BASE.
+    assert 0x00000010 not in words
+    assert 0x00000130 not in words
+    assert "EE_ROM_BASE" not in built.plan.global_symbols
+    assert built.plan.global_symbols["MS_STARTUP_HAS_MSPE"] == 0
+
+    cf_init_addr = built.plan.flash_plan.addr("ms_cfg") + 0x20
+    commit_addr = built.plan.flash_plan.addr("limiter_commit")
+    selector_addr = built.plan.ram_plan.addr("ms_selector")
+    assert cf_init_addr in words
+    assert commit_addr in words
+    assert selector_addr in words
+    assert _rollback_to_stock(built.data, rom) == stock
+
+
+def test_jk78c_no_mspe_with_can_telemetry_fits_startup_wrapper_without_eeprom_refs() -> None:
+    target = runtime_targets.load_runtime_target("JK78C")
+    stock = target.stock_image.data
+    profile = rom_address_profiles.profile_for_rom("JK78C")
+    prof_ct = replace(profile, capabilities=replace(profile.capabilities, can_telemetry=True))
+    spec = layout_build_spec.build_layout_spec("JK78C", profile=prof_ct)
+    bundle = layout_build_spec.load_default_bundle()
+
+    built = layer0_build_rom(
+        stock,
+        spec,
+        bundle,
+        BuildRequest(features=("map_switching", "can_telemetry"), enable_mspe=False),
+        checksum_recalculator=_recalc_for_target(target),
+    )
+    sw = built.plan.flash_plan.placements["startup_wrapper"]
+    sw_bytes = built.data[sw.start : sw.end]
+    words = [struct.unpack_from(">I", sw_bytes, off)[0] for off in range(0, len(sw_bytes), 4)]
+    assert 0x00000010 not in words
+    assert 0x00000130 not in words
+    assert built.plan.flash_plan.addr("ms_cfg") + 0x20 in words
+    assert built.plan.flash_plan.addr("limiter_commit") in words
+    assert built.plan.ram_plan.addr("ms_selector") in words
+
+
+def test_forged_jk78c_vqbh_rollback_is_rejected_by_plan_build_and_build_rom() -> None:
+    target = runtime_targets.load_runtime_target("JK78C")
+    stock = target.stock_image.data
+    spec = layout_build_spec.build_layout_spec("JK78C")
+    bundle = layout_build_spec.load_default_bundle()
+    anchor = spec.header_anchor_addr
+
+    forged_headers = (
+        VqBuildHeader(
+            code_layout_id="jk78c",
+            checksum_layout_id=spec.checksum_layout_id,
+            features_mask=mask_from_features(("map_switching",)),
+            flash_windows=(AddressInterval(0x00008300, 0x00008400),),
+        ),
+        VqBuildHeader(
+            code_layout_id="jk78c",
+            checksum_layout_id=spec.checksum_layout_id,
+            features_mask=mask_from_features(("map_switching",)),
+            flash_windows=(AddressInterval(0x0001E200, 0x0001E400),),
+        ),
+        VqBuildHeader(
+            code_layout_id="jk78c",
+            checksum_layout_id=spec.checksum_layout_id,
+            features_mask=mask_from_features(("map_switching",)),
+            write_journal=(JournalEntry(0x00008500, b"\x00\x00\x00\x00"),),
+        ),
+        VqBuildHeader(
+            code_layout_id="jk78c",
+            checksum_layout_id=spec.checksum_layout_id,
+            features_mask=mask_from_features(("map_switching",)),
+            ram_windows=(AddressInterval(0x00000000, 0xFFFFFFFF),),
+        ),
+    )
+    req = BuildRequest(features=("map_switching",))
+    for forged in forged_headers:
+        img = bytearray(stock)
+        blob = encode_vqbh(forged)
+        img[anchor : anchor + len(blob)] = blob
+        forged_bytes = bytes(img)
+        with pytest.raises(RollbackError):
+            plan_build(forged_bytes, spec, bundle, req)
+        with pytest.raises(RollbackError):
+            layer0_build_rom(forged_bytes, spec, bundle, req)
+
+
+def test_1me3b_canonical_vqbh_rolls_back_and_rebuilds_cleanly_with_bounds() -> None:
+    target = runtime_targets.load_runtime_target("1ME3B")
+    stock = target.stock_image.data
+    canonical = build_rom.build_image(stock, rom="1ME3B")
+    rebuilt = build_rom.build_image(canonical.data, rom="1ME3B", features=("map_switching",))
+    assert rebuilt.rolled_back is True
+    assert _rollback_to_stock(rebuilt.data, "1ME3B") == stock
+
+
+def test_layer0_base_can_id_and_can_cfg_synchronization_on_7mfk() -> None:
+    target = runtime_targets.load_runtime_target("JK08A")
+    stock = target.stock_image.data
+    spec = layout_build_spec.build_layout_spec("JK08A")
+    bundle = layout_build_spec.load_default_bundle()
+    assert target.telemetry_layout is not None
+    mb_addr = target.telemetry_layout.mailbox_record_address
+    recalc = _recalc_for_target(target)
+
+    # 1. Explicit base_can_id=0x6A0 updates CAN_CFG.can_id + CRC + mailbox + VQBH
+    built_a = layer0_build_rom(
+        stock,
+        spec,
+        bundle,
+        BuildRequest(features=("can_telemetry",), base_can_id=0x6A0),
+        checksum_recalculator=recalc,
+    )
+    cfg_a_span = built_a.plan.flash_plan.placements["can_cfg"]
+    cfg_a = can_telemetry.Configuration.from_bytes(built_a.data[cfg_a_span.start : cfg_a_span.end])
+    assert cfg_a.is_valid()
+    assert cfg_a.can_id == 0x6A0
+    assert built_a.header.base_can_id == 0x6A0
+    assert built_a.data[mb_addr : mb_addr + 4] == cfg_a.mailbox_record()
+
+    # 2. Explicit CAN_CFG(0x6B0) updates mailbox + VQBH to 0x6B0
+    cfg_b_obj = can_telemetry.Configuration(True, 0x6B0, 3)
+    built_b = layer0_build_rom(
+        stock,
+        spec,
+        bundle,
+        BuildRequest(features=("can_telemetry",), configs={"CAN_CFG": cfg_b_obj.to_bytes()}),
+        checksum_recalculator=recalc,
+    )
+    cfg_b_span = built_b.plan.flash_plan.placements["can_cfg"]
+    cfg_b = can_telemetry.Configuration.from_bytes(built_b.data[cfg_b_span.start : cfg_b_span.end])
+    assert cfg_b == cfg_b_obj
+    assert built_b.header.base_can_id == 0x6B0
+    assert built_b.data[mb_addr : mb_addr + 4] == cfg_b_obj.mailbox_record()
+
+    # 3. Conflicting base_can_id=0x6A0 and CAN_CFG(0x6B0) raises BuildPlanError
+    with pytest.raises(BuildPlanError, match="conflicts"):
+        plan_build(
+            stock,
+            spec,
+            bundle,
+            BuildRequest(
+                features=("can_telemetry",),
+                base_can_id=0x6A0,
+                configs={"CAN_CFG": cfg_b_obj.to_bytes()},
+            ),
+        )
+
+
+def test_1me3b_standalone_live_tuning_rejects_non_default_base_can_id() -> None:
+    target = runtime_targets.load_runtime_target("1ME3B")
+    stock = target.stock_image.data
+    spec = layout_build_spec.build_layout_spec("1ME3B")
+    bundle = layout_build_spec.load_default_bundle()
+
+    with pytest.raises(BuildPlanError, match="standalone Live Tuning uses fixed CAN base ID"):
+        plan_build(
+            stock,
+            spec,
+            bundle,
+            BuildRequest(features=("live_tuning",), base_can_id=0x6A0),
+        )

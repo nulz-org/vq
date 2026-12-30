@@ -132,7 +132,17 @@ class VqRomImageResolver:
                 if matched_base is not None
                 else types.SimpleNamespace(rom_id=types.SimpleNamespace(xmlid=result.base_xmlid))
             )
-            ov_res = self._overlay_provider.resolve_overlay(raw, stub)
+            anchor_val = result.details.get("anchor_addr")
+            resolve_at_anchor = getattr(self._overlay_provider, "resolve_overlay_at_anchor", None)
+            if (
+                result.patch_format == "vq_build_header"
+                and isinstance(anchor_val, int)
+                and not isinstance(anchor_val, bool)
+                and callable(resolve_at_anchor)
+            ):
+                ov_res = resolve_at_anchor(raw, stub, anchor_addr=anchor_val)
+            else:
+                ov_res = self._overlay_provider.resolve_overlay(raw, stub)
             overlay = ov_res.overlay if ov_res is not None else None
             warnings = tuple(result.warnings) + (
                 tuple(ov_res.warnings) if ov_res is not None else ()

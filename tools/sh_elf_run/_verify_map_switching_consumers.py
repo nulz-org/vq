@@ -189,13 +189,29 @@ def _source_value(statement: core_assembly.SourceStatement) -> int:
     return int(values[0].replace("_", ""), 0)
 
 
-def assemble_unit(
+_SOURCE_FEATURE_PREFIXES: tuple[tuple[str, str], ...] = (
+    ("map-switching-", "map_switching"),
+    ("launch-control-", "launch_control"),
+    ("can-telemetry-", "can_telemetry"),
+    ("rotational-idle-", "rotational_idle"),
+    ("live-tuning-", "live_tuning"),
+)
+
+
+def _infer_feature_from_source(source: str) -> str | None:
+    return next(
+        (feat for prefix, feat in _SOURCE_FEATURE_PREFIXES if source.startswith(prefix)), None
+    )
+
+
+def assemble_unit(  # noqa: PLR0913
     unit: _AssemblyUnitLike,
     parsed: core_assembly.ParsedSource,
     build_dir: Path,
     source_text: str | None = None,
     *,
     rom: str = "JK08A",
+    feature: str | None = None,
 ) -> bytes:
     """Assemble one source with GNU ``sh-elf-as`` and its ``.equ`` symbol header."""
     run_cmd = _active_run_command()
@@ -209,7 +225,10 @@ def assemble_unit(
         raw_source = source_path.read_text(encoding="utf-8")
         # Canonical sources omit an inline .equ header; prepend target symbols.
         if "\n.equ " not in raw_source and not raw_source.startswith(".equ "):
-            source_text = target_symbols.render_equ_header(rom) + "\n" + raw_source
+            eff_feature = feature or _infer_feature_from_source(unit.source)
+            source_text = (
+                target_symbols.render_equ_header(rom, feature=eff_feature) + "\n" + raw_source
+            )
         else:
             source_text = raw_source
     source = preprocess_gnu_source(source_text)
@@ -218,17 +237,7 @@ def assemble_unit(
         [AS, "--big", "--isa=sh2e", "--fatal-warnings", "-o", object_path, "-"],
         input_text=source,
     )
-    run_cmd(
-        [
-            LD,
-            "-EB",
-            "-Ttext=0",
-            "--entry=0",
-            "-o",
-            elf_path,
-            object_path,
-        ]
-    )
+    run_cmd([LD, "-EB", "-Ttext=0", "--entry=0", "-o", elf_path, object_path])
     run_cmd([OBJCOPY, "-O", "binary", "--only-section=.text", elf_path, binary_path])
     raw_size = binary_path.stat().st_size
     with binary_path.open("rb") as stream:

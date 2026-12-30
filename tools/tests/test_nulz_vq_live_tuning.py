@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import struct
 import types
 from dataclasses import dataclass
@@ -16,9 +17,12 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
 from patches.live_tuning import live_tuning as lt_patch
+from tools.nulz_vq_plugin import data_pack as plugin_dp
 from tools.nulz_vq_plugin import live_tuning as plugin_lt
+from tools.nulz_vq_plugin import live_tuning_types as plugin_lt_types
 from tools.nulz_vq_plugin import rom_overlays
 from tools.protocols import live_tuning_protocol as ltp
+from tools.rom_builder import AddressInterval, SectionEntry, VqBuildHeader, encode_vqbh, vqbh
 
 ROOT = Path(__file__).resolve().parents[2]
 ROM_DEFS_PATH = ROOT / "defs" / "rom-defs"
@@ -566,9 +570,17 @@ def test_vq_rom_defs_unifies_paired_dtc_switches_with_short_descriptions():
 def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters():
 
     assert "1ME3B" in plugin_lt.VQ_LIVE_TUNING_SUPPORTED_ECUS
-    assert "ME3B_LTCF_CONFIG_ADDR" in plugin_lt.__all__
-    assert plugin_lt.ME3B_LTCF_CONFIG_ADDR == lt_patch.ME3B_CONFIG_ADDR
-    assert plugin_lt.ME3B_POOL_BASE == lt_patch.ME3B_POOL_BASE
+    for removed in (
+        "_POOL_BASE_BY_ROM",
+        "_LTCF_CONFIG_ADDR_BY_ROM",
+        "ME3B_POOL_BASE",
+        "ME3B_LTCF_CONFIG_ADDR",
+        "DEFAULT_POOL_BASE",
+        "LTCF_CONFIG_ADDR",
+    ):
+        assert not hasattr(plugin_lt, removed)
+        assert not hasattr(plugin_lt_types, removed)
+        assert removed not in plugin_lt.__all__
 
     cfg = lt_patch.default_1me3b_config()
     image = bytearray(0x180000)
@@ -799,14 +811,32 @@ def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters():
     with pytest.raises(sdk.LiveTuningError, match="build_fingerprint mismatch"):
         bad_mgr.arm()
 
-    # Synthetic 1ME3B definition omitting pool_base and direct_scalars falls back
-    # to 1ME3B pool_base (0xFFFF1180) and 10 1ME3B scalar specs.
+    # Synthetic 1ME3B definition omitting pool_base/pool_size/config_addr resolves them
+    # from VQBH v2 stamped in session.stock_bytes and falls back to 10 1ME3B scalar specs.
+    vqbh_image = bytearray(image)
+    me3b_anchor = vqbh.default_header_anchor_addr("1me3b", len(vqbh_image))
+    me3b_hdr = encode_vqbh(
+        VqBuildHeader(
+            code_layout_id="1me3b",
+            checksum_layout_id="sh7059_1me3b",
+            features_mask=vqbh.mask_from_features(["map_switching", "live_tuning"], has_mspe=True),
+            patch_pack_version="1",
+            base_xmlid="1ME3B",
+            sections=(SectionEntry("LT_CFG", lt_patch.ME3B_CONFIG_ADDR, lt_patch.CONFIG_SIZE),),
+            lt_pool_ram_base=lt_patch.ME3B_POOL_BASE,
+            lt_pool_size=cfg.pool_size,
+            base_can_id=0x6F0,
+            flash_windows=(AddressInterval(0x0013B400, 0x00142400, "upper"),),
+            anchor_addr=me3b_anchor,
+        )
+    )
+    vqbh_image[me3b_anchor : me3b_anchor + len(me3b_hdr)] = me3b_hdr
     synth_meta = sdk.LiveTuningRomMeta(
         protocol="vq_ramtune_v1",
         allowed_windows=cfg.allowed_windows,
         protocol_meta={
             "config_addr": 0,
-            "pool_size": cfg.pool_size,
+            "pool_size": 0,
             "pool_base": 0,
             "max_slots": cfg.max_slots,
             "max_slot_length": ltp.MAX_SLOT_LENGTH,
@@ -819,14 +849,104 @@ def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters():
         live_tuning=synth_meta,
         tables=[],
     )
-    synth_session: Any = _FakeRomSession(synth_def, bytes(image))
+    synth_session: Any = _FakeRomSession(synth_def, bytes(vqbh_image))
     synth_mgr = plugin_lt.VqLiveTuningManager(synth_session, transport)
     assert synth_mgr._pool_base == lt_patch.ME3B_POOL_BASE == 0xFFFF1180
+    assert synth_mgr._pool_size == cfg.pool_size == 16384
     assert synth_mgr._config_addr() == lt_patch.ME3B_CONFIG_ADDR == 0x00142300
     assert len(synth_mgr._all_scalar_specs()) == 10
     assert synth_mgr._scalar_spec(0).rom_addr == 0x00009170
     assert synth_mgr._scalar_spec(9).name == "rev_limit_fuel_cut_curves"
     assert synth_mgr._scalar_spec(9).shadow_off == 0x04
+
+
+def test_live_tuning_manager_resolves_relocated_vqbh_and_fails_closed_without_meta():
+    reloc_pool_base = 0xFFFF607C
+    reloc_pool_size = 3008
+    reloc_lt_cfg = 0x000D5248
+    cfg = lt_patch.default_jk08a_config()
+    image = bytearray(0x100000)
+    image[reloc_lt_cfg : reloc_lt_cfg + lt_patch.CONFIG_SIZE] = lt_patch.encode_config(cfg)
+    anchor = vqbh.default_header_anchor_addr("7mfk", len(image))
+    hdr_blob = encode_vqbh(
+        VqBuildHeader(
+            code_layout_id="7mfk",
+            checksum_layout_id="sh7058_7mfkavn86",
+            features_mask=vqbh.mask_from_features(["can_telemetry", "live_tuning"]),
+            patch_pack_version="1",
+            base_xmlid="JK08A",
+            sections=(SectionEntry("LT_CFG", reloc_lt_cfg, lt_patch.CONFIG_SIZE),),
+            lt_pool_ram_base=reloc_pool_base,
+            lt_pool_size=reloc_pool_size,
+            base_can_id=0x6F0,
+            flash_windows=(AddressInterval(0x000D2108, 0x000D5300, "upper"),),
+            anchor_addr=anchor,
+        )
+    )
+    image[anchor : anchor + len(hdr_blob)] = hdr_blob
+
+    empty_pm_meta = sdk.LiveTuningRomMeta(
+        protocol="vq_ramtune_v1",
+        allowed_windows=((0x8200, 0x20000),),
+        capabilities=frozenset({"ram_overlay", "direct_scalar"}),
+        protocol_meta={},
+    )
+    rom_def = _FakeRomDef(
+        rom_id=types.SimpleNamespace(xmlid="JK08A"),
+        live_tuning=empty_pm_meta,
+        tables=[],
+    )
+    model = lt_patch.LiveTuningModel(rom="JK08A", config=cfg, rom_bytes=bytes(image))
+    transport = _ModelTransport(model)
+
+    # 1. Resolves relocated pool_base, pool_size, and config_addr from VQBH v2 alone.
+    sess: Any = _FakeRomSession(rom_def, bytes(image))
+    mgr = plugin_lt.VqLiveTuningManager(sess, transport)
+    assert mgr._pool_base == reloc_pool_base
+    assert mgr._pool_size == reloc_pool_size
+    assert mgr._config_addr() == reloc_lt_cfg
+    status = mgr.arm()
+    assert status.armed is True
+    assert status.fingerprint_hex == f"0x{cfg.build_fingerprint:08X}"
+    assert mgr.pool_size == reloc_pool_size
+
+    # 2. Corrupt VQBH in session.stock_bytes fails closed on construction.
+    corrupt_img = bytearray(image)
+    corrupt_img[anchor + len(hdr_blob) - 1] ^= 0xFF
+    corrupt_sess: Any = _FakeRomSession(rom_def, bytes(corrupt_img))
+    with pytest.raises(sdk.LiveTuningError, match="Corrupt VQBH"):
+        plugin_lt.VqLiveTuningManager(corrupt_sess, transport)
+
+    # 3. Missing both protocol_meta and VQBH fails closed on arm() for pool_base, pool_size,
+    #    and config_addr.
+    no_vqbh_img = bytearray(image)
+    no_vqbh_img[anchor : anchor + vqbh.VQBH_SLOT_SIZE] = b"\xff" * vqbh.VQBH_SLOT_SIZE
+    no_meta_sess: Any = _FakeRomSession(rom_def, bytes(no_vqbh_img))
+    no_meta_mgr = plugin_lt.VqLiveTuningManager(no_meta_sess, transport)
+    assert no_meta_mgr._pool_base == 0
+    assert no_meta_mgr._pool_size == 0
+    assert no_meta_mgr._config_addr() is None
+    with pytest.raises(sdk.LiveTuningError, match="pool_base unavailable"):
+        no_meta_mgr.arm()
+
+    no_size_mgr = plugin_lt.VqLiveTuningManager(no_meta_sess, transport, pool_base=reloc_pool_base)
+    with pytest.raises(sdk.LiveTuningError, match="pool_size unavailable"):
+        no_size_mgr.arm()
+
+    no_cfg_meta = sdk.LiveTuningRomMeta(
+        protocol="vq_ramtune_v1",
+        allowed_windows=((0x8200, 0x20000),),
+        protocol_meta={"pool_base": reloc_pool_base, "pool_size": reloc_pool_size},
+    )
+    no_cfg_def = _FakeRomDef(
+        rom_id=types.SimpleNamespace(xmlid="JK08A"),
+        live_tuning=no_cfg_meta,
+        tables=[],
+    )
+    no_cfg_sess: Any = _FakeRomSession(no_cfg_def, bytes(no_vqbh_img))
+    no_cfg_mgr = plugin_lt.VqLiveTuningManager(no_cfg_sess, transport)
+    with pytest.raises(sdk.LiveTuningError, match="config_addr unavailable"):
+        no_cfg_mgr.arm()
 
 
 def test_live_tuning_calm_flash_only_vs_strict_fail_closed_rejections():
@@ -1333,3 +1453,45 @@ def test_live_tuning_shared_dtc_byte_bit_level_rejection_and_recovery() -> None:
     assert "Knock Sensors" not in mgr.last_error
     assert mgr.table_state(fb_neighbor.id) == sdk.LiveSyncState.FAILED
     assert mgr.table_state(knock.id) == sdk.LiveSyncState.IDLE
+
+
+def test_live_tuning_provider_forwards_data_pack_vqbh_anchors(tmp_path: Path) -> None:
+    """live_tuning_types drops hardcoded anchor table and forwards data_pack anchors."""
+    assert not hasattr(plugin_lt_types, "_VQBH_CANDIDATE_ANCHORS_BY_SIZE")
+    anchor, pool, size, cfg_addr = 0x000F0000, 0xFFFF6200, 2048, 0x000D5400
+    (tmp_path / "rom-defs").mkdir()
+    idx = {
+        "schema_version": 1,
+        "pack_format": "sharded-v1",
+        "shards": [{"file": "c.romdef.json", "roms": ["JK08A"]}],
+        "code_layouts": [{"flash_size": 0x100000, "header_anchor_addr": anchor}],
+    }
+    (tmp_path / "rom-defs" / "index.json").write_text(json.dumps(idx), encoding="utf-8")
+    custom_pack = plugin_dp.load_data_pack(tmp_path)
+    image = bytearray(0x100000)
+    blob = encode_vqbh(
+        VqBuildHeader(
+            code_layout_id="custom1m",
+            checksum_layout_id="sh7058_7mfkavn86",
+            features_mask=vqbh.mask_from_features(["live_tuning"]),
+            sections=(SectionEntry("LT_CFG", cfg_addr, lt_patch.CONFIG_SIZE),),
+            lt_pool_ram_base=pool,
+            lt_pool_size=size,
+            anchor_addr=anchor,
+        )
+    )
+    image[anchor : anchor + len(blob)] = blob
+    rom_def = _FakeRomDef(
+        rom_id=types.SimpleNamespace(xmlid="JK08A"),
+        live_tuning=sdk.LiveTuningRomMeta(protocol="vq_ramtune_v1", protocol_meta={}),
+        tables=[],
+    )
+    sess: Any = _FakeRomSession(rom_def, bytes(image))
+    dummy: Any = types.SimpleNamespace()
+    no_dp = plugin_lt.VqLiveTuningProvider().create_manager(sess, dummy, transport=dummy)
+    assert (no_dp._pool_base, no_dp._pool_size, no_dp._config_addr()) == (0, 0, None)
+    p_late = plugin_lt.VqLiveTuningProvider()
+    p_late.set_data_pack(custom_pack)
+    for provider in (plugin_lt.VqLiveTuningProvider(data_pack=custom_pack), p_late):
+        mgr = provider.create_manager(sess, dummy, transport=dummy)
+        assert (mgr._pool_base, mgr._pool_size, mgr._config_addr()) == (pool, size, cfg_addr)

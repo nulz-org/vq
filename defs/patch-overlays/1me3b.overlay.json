@@ -9,7 +9,15 @@
   "sections": {
     "MS_SLOTS": {
       "base": 1291264,
-      "size": 12672
+      "size": 4960
+    },
+    "MS_SLOTS_ALT": {
+      "base": 1298304,
+      "size": 320
+    },
+    "MS_SLOTS_IGN_STATE": {
+      "base": 1302912,
+      "size": 1024
     },
     "MS_CFG": {
       "base": 1306624,
@@ -108,8 +116,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x13ED8:DFCO Hold RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7040
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 0
     },
     {
       "id": "patch:map_switching:slot2:0x13F38:DFCO Entry RPM Threshold",
@@ -300,8 +308,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x14174:DFCO Low-Speed Intermediate Restore RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7104
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 64
     },
     {
       "id": "patch:map_switching:slot2:0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8",
@@ -488,8 +496,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x13A1E:Timing-State Addend - Default/Post-Transition",
-      "section_id": "MS_SLOTS",
-      "offset": 7296
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 256
     },
     {
       "id": "patch:map_switching:slot2:0x13A26:Timing-State Addend - Warm DFCO Transition - Default",
@@ -544,8 +552,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x13A26:Timing-State Addend - Warm DFCO Transition - Default",
-      "section_id": "MS_SLOTS",
-      "offset": 7328
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 288
     },
     {
       "id": "patch:map_switching:slot2:0x13A2E:Timing-State Addend - Warm DFCO Transition - Alternate",
@@ -798,8 +806,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x0A544:Ignition Timing Surface - VVEL State Code 3",
-      "section_id": "MS_SLOTS",
-      "offset": 11648
+      "section_id": "MS_SLOTS_IGN_STATE",
+      "offset": 0
     },
     {
       "id": "patch:map_switching:slot2:0x0A644:Ignition Timing Surface - VVEL State Code 4",
@@ -864,8 +872,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x0A644:Ignition Timing Surface - VVEL State Code 4",
-      "section_id": "MS_SLOTS",
-      "offset": 11904
+      "section_id": "MS_SLOTS_IGN_STATE",
+      "offset": 256
     },
     {
       "id": "patch:map_switching:slot2:0x0A5C4:Ignition Timing Surface - VVEL State Code 5",
@@ -930,8 +938,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x0A5C4:Ignition Timing Surface - VVEL State Code 5",
-      "section_id": "MS_SLOTS",
-      "offset": 12160
+      "section_id": "MS_SLOTS_IGN_STATE",
+      "offset": 512
     },
     {
       "id": "patch:map_switching:slot2:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7",
@@ -996,8 +1004,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7",
-      "section_id": "MS_SLOTS",
-      "offset": 12416
+      "section_id": "MS_SLOTS_IGN_STATE",
+      "offset": 768
     },
     {
       "id": "patch:map_switching:slot2:0x09266:Engine Speed Limit - Fuel Cut Caps",
@@ -1207,8 +1215,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x13ED8:DFCO Hold RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7056
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 16
     },
     {
       "id": "patch:map_switching:slot3:0x13F38:DFCO Entry RPM Threshold",
@@ -1399,8 +1407,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x14174:DFCO Low-Speed Intermediate Restore RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7120
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 80
     },
     {
       "id": "patch:map_switching:slot3:0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8",
@@ -1587,8 +1595,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x13A1E:Timing-State Addend - Default/Post-Transition",
-      "section_id": "MS_SLOTS",
-      "offset": 7304
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 264
     },
     {
       "id": "patch:map_switching:slot3:0x13A26:Timing-State Addend - Warm DFCO Transition - Default",
@@ -1643,8 +1651,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x13A26:Timing-State Addend - Warm DFCO Transition - Default",
-      "section_id": "MS_SLOTS",
-      "offset": 7336
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 296
     },
     {
       "id": "patch:map_switching:slot3:0x13A2E:Timing-State Addend - Warm DFCO Transition - Alternate",
@@ -1897,8 +1905,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x0A544:Ignition Timing Surface - VVEL State Code 3",
-      "section_id": "MS_SLOTS",
-      "offset": 11712
+      "section_id": "MS_SLOTS_IGN_STATE",
+      "offset": 64
     },
     {
       "id": "patch:map_switching:slot3:0x0A644:Ignition Timing Surface - VVEL State Code 4",
@@ -1963,8 +1971,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x0A644:Ignition Timing Surface - VVEL State Code 4",
-      "section_id": "MS_SLOTS",
-      "offset": 11968
+      "section_id": "MS_SLOTS_IGN_STATE",
+      "offset": 320
     },
     {
       "id": "patch:map_switching:slot3:0x0A5C4:Ignition Timing Surface - VVEL State Code 5",
@@ -2029,8 +2037,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x0A5C4:Ignition Timing Surface - VVEL State Code 5",
-      "section_id": "MS_SLOTS",
-      "offset": 12224
+      "section_id": "MS_SLOTS_IGN_STATE",
+      "offset": 576
     },
     {
       "id": "patch:map_switching:slot3:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7",
@@ -2095,8 +2103,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7",
-      "section_id": "MS_SLOTS",
-      "offset": 12480
+      "section_id": "MS_SLOTS_IGN_STATE",
+      "offset": 832
     },
     {
       "id": "patch:map_switching:slot3:0x09266:Engine Speed Limit - Fuel Cut Caps",
@@ -2306,8 +2314,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x13ED8:DFCO Hold RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7072
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 32
     },
     {
       "id": "patch:map_switching:slot4:0x13F38:DFCO Entry RPM Threshold",
@@ -2498,8 +2506,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x14174:DFCO Low-Speed Intermediate Restore RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7136
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 96
     },
     {
       "id": "patch:map_switching:slot4:0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8",
@@ -2686,8 +2694,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x13A1E:Timing-State Addend - Default/Post-Transition",
-      "section_id": "MS_SLOTS",
-      "offset": 7312
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 272
     },
     {
       "id": "patch:map_switching:slot4:0x13A26:Timing-State Addend - Warm DFCO Transition - Default",
@@ -2742,8 +2750,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x13A26:Timing-State Addend - Warm DFCO Transition - Default",
-      "section_id": "MS_SLOTS",
-      "offset": 7344
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 304
     },
     {
       "id": "patch:map_switching:slot4:0x13A2E:Timing-State Addend - Warm DFCO Transition - Alternate",
@@ -2996,8 +3004,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x0A544:Ignition Timing Surface - VVEL State Code 3",
-      "section_id": "MS_SLOTS",
-      "offset": 11776
+      "section_id": "MS_SLOTS_IGN_STATE",
+      "offset": 128
     },
     {
       "id": "patch:map_switching:slot4:0x0A644:Ignition Timing Surface - VVEL State Code 4",
@@ -3062,8 +3070,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x0A644:Ignition Timing Surface - VVEL State Code 4",
-      "section_id": "MS_SLOTS",
-      "offset": 12032
+      "section_id": "MS_SLOTS_IGN_STATE",
+      "offset": 384
     },
     {
       "id": "patch:map_switching:slot4:0x0A5C4:Ignition Timing Surface - VVEL State Code 5",
@@ -3128,8 +3136,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x0A5C4:Ignition Timing Surface - VVEL State Code 5",
-      "section_id": "MS_SLOTS",
-      "offset": 12288
+      "section_id": "MS_SLOTS_IGN_STATE",
+      "offset": 640
     },
     {
       "id": "patch:map_switching:slot4:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7",
@@ -3194,8 +3202,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7",
-      "section_id": "MS_SLOTS",
-      "offset": 12544
+      "section_id": "MS_SLOTS_IGN_STATE",
+      "offset": 896
     },
     {
       "id": "patch:map_switching:slot4:0x09266:Engine Speed Limit - Fuel Cut Caps",
@@ -3405,8 +3413,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x13ED8:DFCO Hold RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7088
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 48
     },
     {
       "id": "patch:map_switching:slot5:0x13F38:DFCO Entry RPM Threshold",
@@ -3597,8 +3605,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x14174:DFCO Low-Speed Intermediate Restore RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7152
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 112
     },
     {
       "id": "patch:map_switching:slot5:0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8",
@@ -3785,8 +3793,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x13A1E:Timing-State Addend - Default/Post-Transition",
-      "section_id": "MS_SLOTS",
-      "offset": 7320
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 280
     },
     {
       "id": "patch:map_switching:slot5:0x13A26:Timing-State Addend - Warm DFCO Transition - Default",
@@ -3841,8 +3849,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x13A26:Timing-State Addend - Warm DFCO Transition - Default",
-      "section_id": "MS_SLOTS",
-      "offset": 7352
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 312
     },
     {
       "id": "patch:map_switching:slot5:0x13A2E:Timing-State Addend - Warm DFCO Transition - Alternate",
@@ -4095,8 +4103,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x0A544:Ignition Timing Surface - VVEL State Code 3",
-      "section_id": "MS_SLOTS",
-      "offset": 11840
+      "section_id": "MS_SLOTS_IGN_STATE",
+      "offset": 192
     },
     {
       "id": "patch:map_switching:slot5:0x0A644:Ignition Timing Surface - VVEL State Code 4",
@@ -4161,8 +4169,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x0A644:Ignition Timing Surface - VVEL State Code 4",
-      "section_id": "MS_SLOTS",
-      "offset": 12096
+      "section_id": "MS_SLOTS_IGN_STATE",
+      "offset": 448
     },
     {
       "id": "patch:map_switching:slot5:0x0A5C4:Ignition Timing Surface - VVEL State Code 5",
@@ -4227,8 +4235,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x0A5C4:Ignition Timing Surface - VVEL State Code 5",
-      "section_id": "MS_SLOTS",
-      "offset": 12352
+      "section_id": "MS_SLOTS_IGN_STATE",
+      "offset": 704
     },
     {
       "id": "patch:map_switching:slot5:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7",
@@ -4293,8 +4301,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7",
-      "section_id": "MS_SLOTS",
-      "offset": 12608
+      "section_id": "MS_SLOTS_IGN_STATE",
+      "offset": 960
     },
     {
       "id": "patch:map_switching:slot5:0x09266:Engine Speed Limit - Fuel Cut Caps",
@@ -4907,18 +4915,18 @@
           "size": 4128
         },
         {
-          "section_id": "MS_SLOTS",
-          "offset": 7040,
+          "section_id": "MS_SLOTS_ALT",
+          "offset": 0,
           "size": 128
         },
         {
-          "section_id": "MS_SLOTS",
-          "offset": 7296,
+          "section_id": "MS_SLOTS_ALT",
+          "offset": 256,
           "size": 64
         },
         {
-          "section_id": "MS_SLOTS",
-          "offset": 11648,
+          "section_id": "MS_SLOTS_IGN_STATE",
+          "offset": 0,
           "size": 1024
         }
       ]

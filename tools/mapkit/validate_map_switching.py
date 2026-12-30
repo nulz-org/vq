@@ -58,7 +58,8 @@ def _validate_ms_slot_views_and_configs(
     slot_tables = [
         t
         for t in overlay_by_name.values()
-        if t.get("feature_id") == "map_switching" and t.get("section_id") == "MS_SLOTS"
+        if t.get("feature_id") == "map_switching"
+        and str(t.get("section_id") or "").startswith("MS_SLOTS")
     ]
     if len(slot_tables) != 56:
         raise ValueError(f"7mfk overlay expected 56 Map 2..5 slot views, got {len(slot_tables)}")

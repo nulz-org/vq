@@ -19,8 +19,9 @@
 //
 // Preserves r3, r4, r8..r15, PR. Clobbers r0..r2, r5..r7, MACL, T.
 
-.org 0x000D9000
+.org LC_LIVE_ADJUST_ORG
 lc_step_live_adjust:
+.if SIBLING_HAS_MAP_SWITCHING
 sts.l pr,@-r15
 mov.l r3,@-r15
 mov.l r4,@-r15
@@ -262,18 +263,22 @@ nop
 lc_adj_brake_addr:
 .long 0xFFFF2451
 lc_adj_mscf_cfg:
-.long 0x000D6800
+.long SIBLING_CF_ROM_BASE
 lc_adj_cf_ram:
-.long 0xFFFF6000
+.long SIBLING_CF_RAM_BASE
 lc_adj_cf_validate:
-.long 0x000D6AE8
+.long SIBLING_CF_VALIDATE
 lc_adj_cf_accel:
-.long 0x000D6D5C
+.long SIBLING_CF_ACCEL
 lc_adj_cf_stat:
-.long 0x000D6D1C
+.long SIBLING_CF_STAT
 lc_adj_sel_ram:
-.long 0xFFFF5D00
+.long SIBLING_MS_SELECTOR_STATE
 lc_adj_ascd_addr:
 .long 0xFFFF41AE
 lc_adj_tach_ticks:
 .word 195
+.else
+rts
+nop
+.endif

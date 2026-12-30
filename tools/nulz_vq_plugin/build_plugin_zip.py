@@ -102,6 +102,7 @@ HITACHI_FLASHER_MODULES: tuple[str, ...] = (
     "simulator_app_diag.py",
     "simulator_bootloader.py",
     "simulator_eep.py",
+    "vqbh_probe.py",
 )
 
 PROTOCOL_MODULES: tuple[str, ...] = (
@@ -112,11 +113,16 @@ PROTOCOL_MODULES: tuple[str, ...] = (
 
 ROM_BUILDER_MODULES: tuple[str, ...] = (
     "__init__.py",
+    "_builder_types.py",
     "_identify_parse.py",
+    "allocator.py",
+    "builder.py",
     "errors.py",
+    "feature_graph.py",
     "identify.py",
     "mailbox.py",
     "relocator.py",
+    "vqbh.py",
 )
 
 DATA_PACK_ASSETS: tuple[tuple[str, str], ...] = (

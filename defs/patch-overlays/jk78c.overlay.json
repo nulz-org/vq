@@ -9,7 +9,11 @@
   "sections": {
     "MS_SLOTS": {
       "base": 118272,
-      "size": 7360
+      "size": 4960
+    },
+    "MS_SLOTS_ALT": {
+      "base": 125312,
+      "size": 320
     },
     "MS_CFG": {
       "base": 1043456,
@@ -100,8 +104,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x13C5A:DFCO Hold RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7040
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 0
     },
     {
       "id": "patch:map_switching:slot2:0x13C86:DFCO Entry RPM Threshold",
@@ -292,8 +296,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x13E72:DFCO Low-Speed Intermediate Restore RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7104
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 64
     },
     {
       "id": "patch:map_switching:slot2:0x0A10A:Ignition Timing Surface - Hot Coolant",
@@ -480,8 +484,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x137E0:Timing-State Addend - Default/Post-Transition",
-      "section_id": "MS_SLOTS",
-      "offset": 7296
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 256
     },
     {
       "id": "patch:map_switching:slot2:0x137E8:Timing-State Addend - Warm DFCO Transition - Default",
@@ -536,8 +540,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x137E8:Timing-State Addend - Warm DFCO Transition - Default",
-      "section_id": "MS_SLOTS",
-      "offset": 7328
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 288
     },
     {
       "id": "patch:map_switching:slot2:0x137F0:Timing-State Addend - Warm DFCO Transition - Alternate",
@@ -935,8 +939,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x13C5A:DFCO Hold RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7056
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 16
     },
     {
       "id": "patch:map_switching:slot3:0x13C86:DFCO Entry RPM Threshold",
@@ -1127,8 +1131,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x13E72:DFCO Low-Speed Intermediate Restore RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7120
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 80
     },
     {
       "id": "patch:map_switching:slot3:0x0A10A:Ignition Timing Surface - Hot Coolant",
@@ -1315,8 +1319,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x137E0:Timing-State Addend - Default/Post-Transition",
-      "section_id": "MS_SLOTS",
-      "offset": 7304
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 264
     },
     {
       "id": "patch:map_switching:slot3:0x137E8:Timing-State Addend - Warm DFCO Transition - Default",
@@ -1371,8 +1375,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x137E8:Timing-State Addend - Warm DFCO Transition - Default",
-      "section_id": "MS_SLOTS",
-      "offset": 7336
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 296
     },
     {
       "id": "patch:map_switching:slot3:0x137F0:Timing-State Addend - Warm DFCO Transition - Alternate",
@@ -1770,8 +1774,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x13C5A:DFCO Hold RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7072
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 32
     },
     {
       "id": "patch:map_switching:slot4:0x13C86:DFCO Entry RPM Threshold",
@@ -1962,8 +1966,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x13E72:DFCO Low-Speed Intermediate Restore RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7136
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 96
     },
     {
       "id": "patch:map_switching:slot4:0x0A10A:Ignition Timing Surface - Hot Coolant",
@@ -2150,8 +2154,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x137E0:Timing-State Addend - Default/Post-Transition",
-      "section_id": "MS_SLOTS",
-      "offset": 7312
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 272
     },
     {
       "id": "patch:map_switching:slot4:0x137E8:Timing-State Addend - Warm DFCO Transition - Default",
@@ -2206,8 +2210,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x137E8:Timing-State Addend - Warm DFCO Transition - Default",
-      "section_id": "MS_SLOTS",
-      "offset": 7344
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 304
     },
     {
       "id": "patch:map_switching:slot4:0x137F0:Timing-State Addend - Warm DFCO Transition - Alternate",
@@ -2605,8 +2609,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x13C5A:DFCO Hold RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7088
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 48
     },
     {
       "id": "patch:map_switching:slot5:0x13C86:DFCO Entry RPM Threshold",
@@ -2797,8 +2801,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x13E72:DFCO Low-Speed Intermediate Restore RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7152
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 112
     },
     {
       "id": "patch:map_switching:slot5:0x0A10A:Ignition Timing Surface - Hot Coolant",
@@ -2985,8 +2989,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x137E0:Timing-State Addend - Default/Post-Transition",
-      "section_id": "MS_SLOTS",
-      "offset": 7320
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 280
     },
     {
       "id": "patch:map_switching:slot5:0x137E8:Timing-State Addend - Warm DFCO Transition - Default",
@@ -3041,8 +3045,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x137E8:Timing-State Addend - Warm DFCO Transition - Default",
-      "section_id": "MS_SLOTS",
-      "offset": 7352
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 312
     },
     {
       "id": "patch:map_switching:slot5:0x137F0:Timing-State Addend - Warm DFCO Transition - Alternate",

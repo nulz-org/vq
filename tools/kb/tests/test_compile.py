@@ -1050,7 +1050,7 @@ class ProfileAdapterTest(unittest.TestCase):
         fields = profiles.telemetry_fields(model())
         text = (repo.ROOT / profiles.PROFILES).read_text(encoding="utf-8")
         document = tomllib.loads(text)
-        self.assertEqual(document["schema_version"], 3)
+        self.assertEqual(document["schema_version"], 4)
         self.assertNotIn("profile", document)
         self.assertEqual(
             sorted(document["layout"]),
@@ -1058,6 +1058,9 @@ class ProfileAdapterTest(unittest.TestCase):
         )
         for layout_id, row in document["layout"].items():
             self.assertNotIn("inherits", row, layout_id)
+            self.assertIn("header_anchor_addr", row, layout_id)
+            self.assertIn("free_rom_windows", row, layout_id)
+            self.assertIn("free_ram_windows", row, layout_id)
             self.assertIn("hcan1_mailbox_table", row, layout_id)
         canonical = document["layout"]["7mfk"]
         self.assertEqual(canonical["canonical_rom"], "JK08A")
@@ -1102,7 +1105,8 @@ class ProfileAdapterTest(unittest.TestCase):
         self.assertEqual(rolling.props["allocations"]["flags"]["address"], "ffff5d42")
         self.assertEqual(m.targets[("rolling_launch", "jk00d")].status, "planned")
         runtime = m.targets[("runtime", "1nd")]
-        self.assertEqual(runtime.props["rom_delta"], 0x60000)
+        self.assertEqual(runtime.props["header_anchor_addr"], "0017fe00")
+        self.assertEqual(runtime.props["injected_rom_start"], "00132108")
         self.assertEqual(runtime.props["free_ram_start"], "ffff0c00")
         self.assertIn(("feature", "map_switching"), m.entities)
 

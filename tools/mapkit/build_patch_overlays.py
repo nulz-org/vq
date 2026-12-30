@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import argparse
 import sys
-from collections.abc import Mapping
 from contextlib import nullcontext
 from copy import deepcopy
 from dataclasses import dataclass
@@ -24,28 +23,29 @@ from romcore import rom_checksums
 from kb import api as kb_api
 from patches import launch_control as lc_patch
 from patches import live_tuning as lt_patch
+from patches import rom_address_profiles, runtime_targets
 from patches import rotational_idle as ri_patch
-from patches import runtime_targets
+from patches._layout_build_spec_ms import partition_map_families
 from tools.mapkit import (
     build_rom_defs,
     calibrator_descriptions,
     definition_model,
-    editor_ranges,
     map_switching_config,
-    stock_calibrations,
 )
 from tools.mapkit import launch_control as lc_def
 from tools.mapkit import rotational_idle as ri_def
 from tools.mapkit.build_patch_overlays_live import build_live_tuning_overlay
+from tools.mapkit.build_patch_overlays_validate import validate_overlay_tables
 from tools.mapkit.build_rom_defs_sharding import (
     check_sharded_pack,
     dump_pretty_json,
     load_rom_layout_map,
     write_sharded_pack,
 )
+from tools.rom_builder import vqbh
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Sequence
+    from collections.abc import Iterable, Mapping, Sequence
 
 
 class _GraphSession(Protocol):
@@ -128,33 +128,44 @@ def _patched_layout_targets() -> tuple[_LayoutTarget, ...]:
     return tuple(targets)
 
 
-def _build_sections(target: runtime_targets.RuntimeTarget) -> dict[str, dict[str, int]]:
+def _build_sections(
+    target: runtime_targets.RuntimeTarget,
+    addr_profile: rom_address_profiles.AddressProfile,
+) -> dict[str, dict[str, int]]:
     ml = target.map_layout
-    copy_spans = [(addr, addr + fam.byte_length) for fam in ml.families for addr in fam.copies]
-    ms_base = min(start for start, _end in copy_spans)
-    ms_end = max(end for _start, end in copy_spans)
     sections: dict[str, dict[str, int]] = {
-        "MS_SLOTS": {"base": ms_base, "size": ms_end - ms_base},
+        sec.section_id: {"base": sec.canonical_base, "size": sec.size}
+        for sec in partition_map_families(ml, addr_profile)
     }
-    if ml.cruise_free is not None:
-        sections["MS_CFG"] = {
-            "base": ml.cruise_free.config.start,
-            "size": ml.cruise_free.config.size,
-        }
-    if ml.eeprom_persistence is not None:
-        sections["MS_PE"] = {
-            "base": ml.eeprom_persistence.config.start,
-            "size": ml.eeprom_persistence.config.size,
-        }
-    if target.launch_control_layout is not None:
-        lc_cfg = target.launch_control_layout.configuration
-        sections["LC_CFG"] = {"base": lc_cfg.start, "size": lc_cfg.size}
-    if target.rotational_idle_layout is not None:
-        ri_cfg = target.rotational_idle_layout.configuration
-        sections["RI_CFG"] = {"base": ri_cfg.start, "size": ri_cfg.size}
-    if target.live_tuning_layout is not None:
-        lt_cfg = target.live_tuning_layout.configuration
-        sections["LT_CFG"] = {"base": lt_cfg.start, "size": lt_cfg.size}
+    optional_spans = (
+        ("MS_CFG", ml.cruise_free.config if ml.cruise_free is not None else None),
+        ("MS_PE", ml.eeprom_persistence.config if ml.eeprom_persistence is not None else None),
+        (
+            "CAN_CFG",
+            target.telemetry_layout.configuration if target.telemetry_layout is not None else None,
+        ),
+        (
+            "LC_CFG",
+            target.launch_control_layout.configuration
+            if target.launch_control_layout is not None
+            else None,
+        ),
+        (
+            "RI_CFG",
+            target.rotational_idle_layout.configuration
+            if target.rotational_idle_layout is not None
+            else None,
+        ),
+        (
+            "LT_CFG",
+            target.live_tuning_layout.configuration
+            if target.live_tuning_layout is not None
+            else None,
+        ),
+    )
+    for sec_id, span in optional_spans:
+        if span is not None:
+            sections[sec_id] = {"base": span.start, "size": span.size}
     return sections
 
 
@@ -337,6 +348,7 @@ def _build_map_switching_tables(
     target: runtime_targets.RuntimeTarget,
     stock_entry: Mapping[str, Any],
     sections: Mapping[str, Mapping[str, int]],
+    addr_profile: rom_address_profiles.AddressProfile,
 ) -> tuple[dict[str, str], list[dict[str, Any]]]:
     """Build Map 1 table renames, Map 2..5 slot copies, MSCF controls, and MSPE controls."""
     stock_by_addr: dict[int, list[dict[str, Any]]] = {}
@@ -345,7 +357,11 @@ def _build_map_switching_tables(
         if addr is not None and tbl["type"] in ("1D", "2D", "3D"):
             stock_by_addr.setdefault(int(addr), []).append(tbl)
 
-    ms_base = int(sections["MS_SLOTS"]["base"])
+    section_by_family: dict[str, str] = {
+        fam.key: sec.section_id
+        for sec in partition_map_families(target.map_layout, addr_profile)
+        for fam in sec.families
+    }
     renames: dict[str, str] = {}
     tables: list[dict[str, Any]] = []
 
@@ -361,7 +377,8 @@ def _build_map_switching_tables(
 
     for slot_index in range(2, target.map_layout.slot_count + 1):
         for fam in target.map_layout.families:
-            offset = fam.copies[slot_index - 2] - ms_base
+            sec_id = section_by_family[fam.key]
+            offset = fam.copies[slot_index - 2] - int(sections[sec_id]["base"])
             for stock_tbl in stock_by_addr[fam.canonical_address]:
                 stock_id = str(stock_tbl["id"])
                 slot_name = f"Map {slot_index} - {stock_tbl['name']}"
@@ -376,7 +393,7 @@ def _build_map_switching_tables(
                 )
                 slot_tbl["feature_id"] = "map_switching"
                 slot_tbl["compare_base_table_id"] = stock_id
-                slot_tbl["section_id"] = "MS_SLOTS"
+                slot_tbl["section_id"] = sec_id
                 slot_tbl["offset"] = offset
                 tables.append(slot_tbl)
 
@@ -420,36 +437,59 @@ def _serialize_1d_control(
     }
 
 
+def _serialize_map_enable_bitwise(  # noqa: PLR0913
+    *,
+    table_id: str,
+    name: str,
+    category: str,
+    canonical_rom: str,
+    feature_id: str,
+    section_id: str,
+    offset: int,
+    bit_label: str,
+    slot_count: int,
+) -> dict[str, Any]:
+    return {
+        "id": table_id,
+        "type": "BitwiseSwitch",
+        "name": name,
+        "category": category,
+        "description": calibrator_descriptions.switch_description(
+            name, target_rom=canonical_rom, strict=True
+        ),
+        "feature_id": feature_id,
+        "compare_base_table_id": None,
+        "section_id": section_id,
+        "offset": offset,
+        "storage_type": "uint8",
+        "endian": "big",
+        "size_x": 1,
+        "size_y": 1,
+        "bit_mask": None,
+        "scaling": None,
+        "x_axis": None,
+        "y_axis": None,
+        "states": None,
+        "bits": [
+            {"name": f"Map {slot} - {bit_label}", "position": slot - 1}
+            for slot in range(1, slot_count + 1)
+        ],
+    }
+
+
 def _build_launch_control_tables(canonical_rom: str) -> list[dict[str, Any]]:
     tables: list[dict[str, Any]] = [
-        {
-            "id": f"patch:launch_control:{key}",
-            "type": "BitwiseSwitch",
-            "name": f"Launch Control {branch} Enable by Map",
-            "category": "Launch Control / Map Enable",
-            "description": calibrator_descriptions.switch_description(
-                f"Launch Control {branch} Enable by Map",
-                target_rom=canonical_rom,
-                strict=True,
-            ),
-            "feature_id": "launch_control",
-            "compare_base_table_id": None,
-            "section_id": "LC_CFG",
-            "offset": offset,
-            "storage_type": "uint8",
-            "endian": "big",
-            "size_x": 1,
-            "size_y": 1,
-            "bit_mask": None,
-            "scaling": None,
-            "x_axis": None,
-            "y_axis": None,
-            "states": None,
-            "bits": [
-                {"name": f"Map {slot} - {branch} Launch Enable", "position": slot - 1}
-                for slot in range(1, lc_patch.SLOT_COUNT + 1)
-            ],
-        }
+        _serialize_map_enable_bitwise(
+            table_id=f"patch:launch_control:{key}",
+            name=f"Launch Control {branch} Enable by Map",
+            category="Launch Control / Map Enable",
+            canonical_rom=canonical_rom,
+            feature_id="launch_control",
+            section_id="LC_CFG",
+            offset=offset,
+            bit_label=f"{branch} Launch Enable",
+            slot_count=lc_patch.SLOT_COUNT,
+        )
         for key, offset, branch in (
             ("stationary_enable_mask", lc_def.STATIONARY_ENABLE_MASK_OFFSET, "Stationary"),
             ("rolling_enable_mask", lc_def.ROLLING_ENABLE_MASK_OFFSET, "Rolling"),
@@ -463,170 +503,24 @@ def _build_launch_control_tables(canonical_rom: str) -> list[dict[str, Any]]:
 
 
 def _build_rotational_idle_tables(canonical_rom: str) -> list[dict[str, Any]]:
-    enable_name = "Rotational Idle Enable by Map"
     tables: list[dict[str, Any]] = [
-        {
-            "id": "patch:rotational_idle:enable_mask",
-            "type": "BitwiseSwitch",
-            "name": enable_name,
-            "category": "Rotational Idle / Map Enable",
-            "description": calibrator_descriptions.switch_description(
-                enable_name, target_rom=canonical_rom, strict=True
-            ),
-            "feature_id": "rotational_idle",
-            "compare_base_table_id": None,
-            "section_id": "RI_CFG",
-            "offset": ri_def.ENABLE_MASK_OFFSET,
-            "storage_type": "uint8",
-            "endian": "big",
-            "size_x": 1,
-            "size_y": 1,
-            "bit_mask": None,
-            "scaling": None,
-            "x_axis": None,
-            "y_axis": None,
-            "states": None,
-            "bits": [
-                {"name": f"Map {slot} - Rotational Idle Enable", "position": slot - 1}
-                for slot in range(1, ri_patch.SLOT_COUNT + 1)
-            ],
-        }
+        _serialize_map_enable_bitwise(
+            table_id="patch:rotational_idle:enable_mask",
+            name="Rotational Idle Enable by Map",
+            category="Rotational Idle / Map Enable",
+            canonical_rom=canonical_rom,
+            feature_id="rotational_idle",
+            section_id="RI_CFG",
+            offset=ri_def.ENABLE_MASK_OFFSET,
+            bit_label="Rotational Idle Enable",
+            slot_count=ri_patch.SLOT_COUNT,
+        )
     ]
     tables.extend(
         _serialize_1d_control(ctrl, feature_id="rotational_idle", section_id="RI_CFG")
         for ctrl in sorted(ri_def.ALL_CONTROLS, key=lambda item: (item.order, item.offset))
     )
     return tables
-
-
-def _check_overlay_overlap(
-    canonical_rom: str,
-    tid: str,
-    span: tuple[int, int, int | None],
-    occupied_by_coord: list[tuple[int, int, int | None, str]],
-) -> None:
-    abs_addr, abs_end, mask = span
-    byte_len = abs_end - abs_addr
-    for o_start, o_end, o_mask, o_id in occupied_by_coord:
-        if max(abs_addr, o_start) >= min(abs_end, o_end):
-            continue
-        disjoint_masks = (
-            abs_addr == o_start
-            and byte_len == (o_end - o_start)
-            and mask is not None
-            and o_mask is not None
-            and (int(mask) & int(o_mask)) == 0
-        )
-        if not disjoint_masks:
-            raise ValueError(
-                f"{canonical_rom}: overlay table {tid!r} overlaps {o_id!r} at {abs_addr:#x}"
-            )
-
-
-@dataclass
-class _ValidationCtx:
-    canonical_rom: str
-    stock_ids: set[str]
-    stock_spans: list[tuple[int, int, str]]
-    sections: Mapping[str, Mapping[str, int]]
-    seen_ids: set[str]
-    occupied_by_coord: list[tuple[int, int, int | None, str]]
-
-
-def _validate_single_overlay_table(
-    ctx: _ValidationCtx,
-    tbl: Mapping[str, Any],
-) -> dict[str, Any]:
-    canonical_rom = ctx.canonical_rom
-    tid = str(tbl["id"])
-    if not tid.startswith("patch:"):
-        raise ValueError(f"{canonical_rom}: overlay table id {tid!r} must start with 'patch:'")
-    if tid in ctx.seen_ids or tid in ctx.stock_ids:
-        raise ValueError(f"{canonical_rom}: duplicate or colliding overlay table id {tid!r}")
-    ctx.seen_ids.add(tid)
-
-    compare_base = tbl.get("compare_base_table_id")
-    if compare_base is not None and (compare_base not in ctx.stock_ids or compare_base == tid):
-        raise ValueError(
-            f"{canonical_rom}: {tid!r} has invalid compare_base_table_id {compare_base!r}"
-        )
-    if "address" in tbl:
-        raise ValueError(
-            f"{canonical_rom}: overlay table {tid!r} must use (section_id, offset), not address"
-        )
-    sec_id = str(tbl["section_id"])
-    sec = ctx.sections.get(sec_id)
-    if sec is None:
-        raise ValueError(f"{canonical_rom}: {tid!r} references unknown section {sec_id!r}")
-    off = int(tbl["offset"])
-    width = editor_ranges.STORAGE_BYTES[str(tbl["storage_type"])]
-    byte_len = width * int(tbl.get("size_x", 1)) * int(tbl.get("size_y", 1))
-    if not (off >= 0 and off + byte_len <= int(sec["size"])):
-        raise ValueError(
-            f"{canonical_rom}: {tid!r} ({sec_id}+{off:#x}, {byte_len}B) exceeds section size"
-        )
-    abs_addr = int(sec["base"]) + off
-    hit = stock_calibrations.span_overlaps(ctx.stock_spans, abs_addr, abs_addr + byte_len)
-    if hit is not None:
-        raise ValueError(
-            f"{canonical_rom}: overlay table {tid!r} at {abs_addr:#x} overlaps stock {hit}"
-        )
-    mask = tbl.get("bit_mask")
-    _check_overlay_overlap(
-        canonical_rom, tid, (abs_addr, abs_addr + byte_len, mask), ctx.occupied_by_coord
-    )
-    ctx.occupied_by_coord.append((abs_addr, abs_addr + byte_len, mask, tid))
-
-    desc = str(tbl.get("description") or "")
-    if not desc.strip():
-        raise ValueError(f"{canonical_rom}: overlay table {tid!r} has empty description")
-    hygiene = calibrator_descriptions.find_hygiene_violations(desc)
-    if hygiene:
-        raise ValueError(f"{canonical_rom}: overlay table {tid!r} hygiene failed: {hygiene}")
-
-    resolved = dict(tbl)
-    resolved["address"] = abs_addr
-    return resolved
-
-
-def _validate_overlay_tables(
-    canonical_rom: str,
-    stock_entry: Mapping[str, Any],
-    shard: Mapping[str, Any],
-    sections: Mapping[str, Mapping[str, int]],
-) -> None:
-    ctx = _ValidationCtx(
-        canonical_rom=canonical_rom,
-        stock_ids={str(t["id"]) for t in stock_entry["tables"]},
-        stock_spans=stock_calibrations.collect_table_spans(stock_entry["tables"]),
-        sections=sections,
-        seen_ids=set(),
-        occupied_by_coord=[],
-    )
-    resolved_tables = [_validate_single_overlay_table(ctx, tbl) for tbl in shard["tables"]]
-    editor_ranges.require_json_coverage(canonical_rom, {"tables": resolved_tables})
-
-    for feat_renames in (shard.get("table_renames") or {}).values():
-        for stock_id in feat_renames:
-            if stock_id not in ctx.stock_ids:
-                raise ValueError(
-                    f"{canonical_rom}: table_renames references unknown stock table {stock_id!r}"
-                )
-
-    lt = shard.get("live_tuning")
-    if isinstance(lt, Mapping):
-        valid_ids = ctx.stock_ids | ctx.seen_ids
-        for tid in lt.get("table_live_tuning") or {}:
-            if tid not in valid_ids:
-                raise ValueError(
-                    f"{canonical_rom}: table_live_tuning references unknown table {tid!r}"
-                )
-        for ax_entry in lt.get("axis_live_tuning") or ():
-            if ax_entry["table_id"] not in valid_ids:
-                raise ValueError(
-                    f"{canonical_rom}: axis_live_tuning references unknown table "
-                    f"{ax_entry['table_id']!r}"
-                )
 
 
 def _validate_stock_probes_negative(
@@ -648,6 +542,15 @@ def _build_layout_overlay(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     canonical_rom = layout_target.canonical_rom
     target = runtime_targets.load_runtime_target(canonical_rom)
+    addr_profile = rom_address_profiles.profile_for_rom(canonical_rom)
+    expected_anchor = vqbh.default_header_anchor_addr(
+        layout_target.layout_id, len(target.stock_image.data)
+    )
+    if addr_profile.header_anchor_addr != expected_anchor:
+        raise ValueError(
+            f"{canonical_rom}: header_anchor_addr {addr_profile.header_anchor_addr:#08x} != "
+            f"default {expected_anchor:#08x}"
+        )
     stock_model = definition_model.build_target_model(
         canonical_rom,
         facts_cache=facts_cache,
@@ -657,11 +560,13 @@ def _build_layout_overlay(
     stock_cs = rom_checksums.layout_for_rom(canonical_rom, for_build=False)
     stock_entry = build_rom_defs.build_rom_entry(stock_model, checksum_layout=stock_cs)
 
-    sections = _build_sections(target)
+    sections = _build_sections(target, addr_profile)
     probes = _build_probes(target, sections)
     _validate_stock_probes_negative(target, probes, sections)
 
-    ms_renames, overlay_tables = _build_map_switching_tables(target, stock_entry, sections)
+    ms_renames, overlay_tables = _build_map_switching_tables(
+        target, stock_entry, sections, addr_profile
+    )
     if target.launch_control_layout is not None:
         overlay_tables.extend(_build_launch_control_tables(canonical_rom))
     if target.rotational_idle_layout is not None:
@@ -689,7 +594,7 @@ def _build_layout_overlay(
     if lt_overlay is not None:
         shard_payload["live_tuning"] = lt_overlay
 
-    _validate_overlay_tables(canonical_rom, stock_entry, shard_payload, sections)
+    validate_overlay_tables(canonical_rom, stock_entry, shard_payload, sections)
 
     index_entry: dict[str, Any] = {
         "layout_id": layout_target.layout_id,
@@ -701,6 +606,7 @@ def _build_layout_overlay(
         "checksum_layout_by_rom": {
             r: rom_checksums.layout_for_rom(r, for_build=False).key for r in layout_target.roms
         },
+        "header_anchor_addr": addr_profile.header_anchor_addr,
         "sections": sections,
         "probes": probes,
     }

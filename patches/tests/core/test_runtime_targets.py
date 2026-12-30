@@ -125,7 +125,7 @@ def test_the_ignition_state_template_uses_symbolic_equ_bindings():
     ).read_text(encoding="utf-8")
     for token in (
         "MS_IGNITION_STATE_ADAPTER_ORG",
-        "MS_IGNITION_STATE_STOCK_LOOKUP",
+        "MS_IGNITION_STATE_TARGET_INTERP",
         "MS_IGNITION_STATE_3_BASE",
         "MS_IGNITION_STATE_3_PTRS",
         "MS_IGNITION_STATE_4_BASE",
@@ -139,6 +139,7 @@ def test_the_ignition_state_template_uses_symbolic_equ_bindings():
         assert token in source
     syms = target_symbols.symbols_for_rom("1ND0A")
     profile = runtime_targets.rom_address_profiles.profile_for_rom("1ND0A")
+    rom_offset = profile.injected_rom.start - map_switching.load_layout().free_rom.start
     template = runtime_targets.ignition_state_template()
     assert set(template) == set(runtime_targets.IGNITION_STATE_FAMILY_NAMES)
     assert syms["MS_IGNITION_STATE_STOCK_LOOKUP"] == runtime_targets.IGNITION_STATE_TEMPLATE_LOOKUP
@@ -153,7 +154,7 @@ def test_the_ignition_state_template_uses_symbolic_equ_bindings():
     ):
         suffix = "6_7" if idx == 6 else str(idx)
         assert syms[f"MS_IGNITION_STATE_{suffix}_BASE"] == table
-        assert syms[f"MS_IGNITION_STATE_{suffix}_PTRS"] == pointers + profile.rom_delta
+        assert syms[f"MS_IGNITION_STATE_{suffix}_PTRS"] == pointers + rom_offset
 
 
 def test_runtime_registry_covers_all_supported_families():
@@ -189,7 +190,7 @@ def test_runtime_registry_covers_all_supported_families():
         "JK78C",
     }
     bundle = runtime_targets.load_template_bundle()
-    assert len(bundle.templates) == 29
+    assert len(bundle.templates) == 64
     assert runtime_targets.DEFAULT_TEMPLATES.stat().st_size <= rom_builder.MAX_TEMPLATE_BUNDLE_BYTES
     assert runtime_targets.load_runtime_target("7mfk").rom == "JK08A"
     assert runtime_targets.load_runtime_target("1nd").rom == "1ND0A"
@@ -594,9 +595,10 @@ def test_sh7059_state_code_ignition_families_use_their_own_adapter(rom):
         "1nd": (0x00074FB0, 0x000285B4),
     }[profile.layout_id]
     assert (hook.address, hook.stock) == expected_hook
+    rom_offset = profile.injected_rom.start - map_switching.load_layout().free_rom.start
     assert hook.replacement == code["ignition_state_adapter"].entry
     assert code["ignition_state_adapter"].span.start == (
-        runtime_targets.rom_address_profiles.IGNITION_STATE_ADAPTER_CANONICAL + profile.rom_delta
+        runtime_targets.rom_address_profiles.IGNITION_STATE_ADAPTER_CANONICAL + rom_offset
     )
     runtime_targets._validate_ignition_state_pool(target, profile)
 
@@ -818,10 +820,17 @@ def jk78c_inputs():
 
 
 def test_jk78c_builder_accepts_only_the_stock_image(jk78c_inputs):
-    _target, images, expected = jk78c_inputs
+    target, images, expected = jk78c_inputs
     assert build_rom.build_image(images["base"], rom="JK78C").data == expected
+    rebuilt = build_rom.build_image(images["runtime"], rom="JK78C")
+    assert rebuilt.rolled_back is True
+    assert rebuilt.features == ("map_switching",)
+    non_vqbh = bytearray(images["runtime"])
+    anchor = rom_address_profiles.profile_for_rom("JK78C").header_anchor_addr
+    non_vqbh[anchor : anchor + 256] = b"\xff" * 256
+    non_vqbh = rom_checksums.recalculate(non_vqbh, target.checksum_layout)
     with pytest.raises(build_rom.BuildError, match="not the registered JK78C stock"):
-        build_rom.build_image(images["runtime"], rom="JK78C")
+        build_rom.build_image(bytes(non_vqbh), rom="JK78C")
 
 
 @pytest.mark.parametrize("state", ("base", "runtime"))

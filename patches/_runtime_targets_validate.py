@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 from patches import (
     can_telemetry,
     ignition_literal_consumers,
+    map_switching,
     rom_address_profiles,
     target_symbols,
 )
@@ -61,8 +62,9 @@ def _project_can(  # noqa: PLR0913
         )
         mailbox_record_address = can_symbols["mailbox_record_address"]
         mailbox_record_stock = can_symbols["mailbox_record_stock"]
-    delta = profile.rom_delta
-    ram_delta = profile.ram_delta
+    base_map = map_switching.load_layout()
+    rom_offset = profile.injected_rom.start - base_map.free_rom.start
+    ram_offset = profile.injected_ram.start - base_map.ram.reservation.start
     equ_header = target_symbols.render_equ_header(
         profile.rom,
         symbols=target_symbols.symbols_for_profile(profile, mailbox_allocation=mailbox_allocation),
@@ -78,8 +80,8 @@ def _project_can(  # noqa: PLR0913
     code_regions = tuple(
         replace(
             item,
-            span=_shift_range(item.span, delta),
-            entry=item.entry + delta,
+            span=_shift_range(item.span, rom_offset),
+            entry=item.entry + rom_offset,
         )
         for item in base.code_regions
     )
@@ -87,7 +89,7 @@ def _project_can(  # noqa: PLR0913
         _projected_unit(
             unit,
             source_texts[unit.key],
-            (unit.span.start + delta, unit.span.end + delta),
+            (unit.span.start + rom_offset, unit.span.end + rom_offset),
             payloads,
         )
         for unit in base.assembly_units
@@ -108,23 +110,23 @@ def _project_can(  # noqa: PLR0913
         proven_free=core_layout.AddressRange(
             profile.free_ram.start, profile.free_ram.end, "ram.proven_free"
         ),
-        lower_runtime_end=base.ram.lower_runtime_end + ram_delta,
-        reservation=_shift_range(base.ram.reservation, ram_delta),
-        active=_shift_range(base.ram.active, ram_delta),
-        future=_shift_range(base.ram.future, ram_delta),
-        state=_shift_range(base.ram.state, ram_delta),
-        bank_a=_shift_range(base.ram.bank_a, ram_delta),
-        bank_b=_shift_range(base.ram.bank_b, ram_delta),
-        watch=_shift_range(base.ram.watch, ram_delta),
+        lower_runtime_end=base.ram.lower_runtime_end + ram_offset,
+        reservation=_shift_range(base.ram.reservation, ram_offset),
+        active=_shift_range(base.ram.active, ram_offset),
+        future=_shift_range(base.ram.future, ram_offset),
+        state=_shift_range(base.ram.state, ram_offset),
+        bank_a=_shift_range(base.ram.bank_a, ram_offset),
+        bank_b=_shift_range(base.ram.bank_b, ram_offset),
+        watch=_shift_range(base.ram.watch, ram_offset),
     )
     extra = profile.extra_cvtc_storage
     state_storage = profile.ignition_state_storage
     extra_end = (
         max(item.end for item in state_storage.ranges)
         if state_storage is not None
-        else base.reserved_rom.start + delta + 0x80
+        else base.reserved_rom.start + rom_offset + 0x80
         if profile.is_vq37
-        else base.reserved_rom.start + delta
+        else base.reserved_rom.start + rom_offset
         if extra is None
         else max(
             extra.adapter.end,
@@ -140,12 +142,12 @@ def _project_can(  # noqa: PLR0913
         expected_composition_sha256=telemetry_stage_sha256,
         free_rom=core_layout.AddressRange(profile.free_rom.start, profile.free_rom.end, "free_rom"),
         owned_rom=core_layout.AddressRange(
-            base.owned_rom.start + delta,
+            base.owned_rom.start + rom_offset,
             profile.injected_rom.end,
             "owned_rom",
         ),
         reserved_rom=core_layout.AddressRange(extra_end, profile.injected_rom.end, "reserved_rom"),
-        configuration=_shift_range(base.configuration, delta),
+        configuration=_shift_range(base.configuration, rom_offset),
         mailbox_record_address=mailbox_record_address,
         mailbox_record_stock=mailbox_record_stock,
         mailbox_index=mailbox_index,

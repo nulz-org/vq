@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from patches._rom_address_profiles_schema import AddressProfileError
 from patches._rom_address_profiles_structure import _map_family_sources
 from patches.map_switching import map_switching_layout
-from tools.rom_builder import mailbox
+from tools.rom_builder import allocator, mailbox, vqbh
 
 if TYPE_CHECKING:
     from patches._rom_address_profiles_schema import AddressProfile, EepromPersistenceProfile
@@ -243,6 +243,30 @@ def validate_stock_profile(
         first = next(index for index, value in enumerate(free) if value != 0xFF)
         raise AddressProfileError(
             f"{profile.rom}: audited free ROM is occupied at {profile.free_rom.start + first:#x}"
+        )
+    try:
+        carved_rom = allocator.carve_intervals(
+            profile.free_rom_windows,
+            space="flash",
+            flash_size=profile.rom_size,
+        )
+    except allocator.AllocationError as error:
+        raise AddressProfileError(f"{profile.rom}: invalid free_rom_windows: {error}") from error
+    for window_name, interval in carved_rom:
+        chunk = data[interval.start : interval.end]
+        if chunk != bytes([0xFF]) * interval.size:
+            first = next(index for index, value in enumerate(chunk) if value != 0xFF)
+            raise AddressProfileError(
+                f"{profile.rom}: verified free_rom_window {window_name!r} is occupied at "
+                f"{interval.start + first:#x}"
+            )
+    anchor_end = profile.header_anchor_addr + vqbh.VQBH_SLOT_SIZE
+    anchor_bytes = data[profile.header_anchor_addr : anchor_end]
+    if anchor_bytes != bytes([0xFF]) * vqbh.VQBH_SLOT_SIZE:
+        first = next(index for index, value in enumerate(anchor_bytes) if value != 0xFF)
+        raise AddressProfileError(
+            f"{profile.rom}: VQBH anchor slot is occupied at "
+            f"{profile.header_anchor_addr + first:#x}"
         )
 
     _validate_stock_hooks_and_dids(profile, data)

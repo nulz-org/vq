@@ -67,7 +67,7 @@ def _validate_unit_source(
         path,
         unit.span.start,
         unit.span.end,
-        symbols=target_symbols.symbols_for_rom("JK08A"),
+        symbols=target_symbols.symbols_for_rom("JK08A", feature="rotational_idle"),
     )
     for statement in parsed_unit.statements:
         if statement.kind != "instruction":

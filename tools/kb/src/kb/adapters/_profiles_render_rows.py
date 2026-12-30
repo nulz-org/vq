@@ -8,7 +8,6 @@ from typing import TYPE_CHECKING
 from kb import match
 from kb.adapters._profiles_core import CANONICAL, FEATURES, RUNTIME
 from kb.adapters._profiles_render_profile import (
-    BOUND_DELTA,
     MAPPED,
     PREFIX,
     SPECIFIC,
@@ -147,6 +146,18 @@ def _map_domain(row: dict[str, str]) -> dict[str, str]:
     return row
 
 
+_BOUND_SPACE = {
+    "free_rom_start": "rom",
+    "free_rom_end": "rom",
+    "injected_rom_start": "rom",
+    "injected_rom_end": "rom",
+    "free_ram_start": "ram",
+    "free_ram_end": "ram",
+    "injected_ram_start": "ram",
+    "injected_ram_end": "ram",
+}
+
+
 def _allocation_rows(
     model: Model,
     targets: Mapping[str, Target],
@@ -159,9 +170,17 @@ def _allocation_rows(
     for key, text in runtime.get("notes", {}).items():
         target_addr = int(runtime[key], 16)
         source_addr = int(bounds[key], 16) if key in bounds else None
+        space = _BOUND_SPACE.get(key)
+        start_key = f"injected_{space}_start" if space is not None else None
+        offset = (
+            int(runtime[start_key], 16) - int(bounds[start_key], 16)
+            if start_key is not None and start_key in runtime and start_key in bounds
+            else None
+        )
         mapped = (
             source_addr is not None
-            and (source_addr + runtime[BOUND_DELTA[key]]) % (1 << 32) == target_addr
+            and offset is not None
+            and (source_addr + offset) % (1 << 32) == target_addr
         )
         rows.append(
             _row(

@@ -6,7 +6,7 @@
 // where active_max_trim is base+0x1E (0 below Stationary approach band) and
 // floor_command is slot+0x08 (slots at 0x000D6350, stride 12).
 
-.org 0x000D3EA0
+.org LC_IGNITION_ADAPTER_ORG
 lc_ignition_adapter:
 sts.l pr,@-r15
 sts.l macl,@-r15
@@ -76,16 +76,16 @@ mov.l @(lc_ign_stock_consumer,pc),r0
 jmp @r0
 nop
 
-.org 0x000D3F48
+.org LC_IGNITION_ADAPTER_POOL_ORG
 lc_ign_state_address:
-.long 0xFFFF5D40
+.long LC_BASE_RAM
 lc_ign_apc_mode_address:
 .long 0xFFFF24C9
 lc_ign_slot_table:
-.long 0x000D6350
+.long LC_CFG_ADDR + 0x30
 lc_ign_command_address:
 .long 0xFFFF2022
 lc_ign_publisher:
-.long 0x000D6540
+.long LC_IGN_PUBLISHER_ORG
 lc_ign_stock_consumer:
-.long 0x0002A892
+.long NEXT_IGNITION_COMMAND

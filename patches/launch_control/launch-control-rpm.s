@@ -7,7 +7,7 @@
 // (+0x16) == 0 or err >= -stationary_trim_band_native (else 0), computes firing
 // fraction p via lc_rpm_fraction, and tail-jumps to lc_control_publisher.
 
-.org 0x000D6400
+.org LC_RPM_ORG
 lc_rpm_controller:
 sts.l pr,@-r15
 mov.l @(lc_rpm_extension_address,pc),r7
@@ -68,11 +68,11 @@ nop
 
 .align 4
 lc_rpm_extension_address:
-.long 0xFFFF6100
+.long LC_EXT_RAM
 lc_rpm_control_publisher:
-.long 0x000D6500
+.long LC_ACTUATION_ORG
 
-.org 0x000D64A0
+.org LC_RPM_POOL_ORG
 lc_rpm_fraction:
 mov #0x0,r0
 cmp/pz r4

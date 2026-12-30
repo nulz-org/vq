@@ -14,16 +14,18 @@
 //   and tail-jumps directly to stock consumer 0x0002A892.
 // Otherwise tail-jumps to 0x000D3EA0 with incoming r4 unchanged.
 // ---------------------------------------------------------------------------
-.org 0x000D8240
+.org RI_IGNITION_ADAPTER_ORG
 ri_ignition_adapter:
 mov.l @(ri_ign_state,pc),r1
 mov.b @(0x8,r1),r0
 tst r0,r0
 bt ri_ign_chain_rl
+.if SIBLING_HAS_LAUNCH_CONTROL
 mov.l @(ri_ign_rl_state,pc),r2
 mov.b @r2,r0
 tst r0,r0
 bf ri_ign_chain_rl
+.endif
 mov.l @(ri_ign_apc_mode,pc),r2
 mov.b @r2,r0
 tst 0x40,r0
@@ -50,9 +52,11 @@ nop
 
 .align 4
 ri_ign_state:
-.long 0xFFFF6200
+.long RI_STATE_RAM
+.if SIBLING_HAS_LAUNCH_CONTROL
 ri_ign_rl_state:
-.long 0xFFFF5D40
+.long SIBLING_LC_STATE
+.endif
 ri_ign_apc_mode:
 .long 0xFFFF24C9
 ri_ign_apc_output:
@@ -60,7 +64,7 @@ ri_ign_apc_output:
 ri_ign_stock_consumer:
 .long 0x0002A892
 ri_ign_rl_adapter:
-.long 0x000D3EA0
+.long NEXT_IGNITION_COMMAND
 
 // ---------------------------------------------------------------------------
 // 2. ri_feedback_arbiter @ 0x000D8298 (168 bytes)
@@ -77,16 +81,19 @@ ri_ign_rl_adapter:
 //       IDLE with failed held button     -> state 5 (0x50: CRUISE alone)
 //       normal IDLE                      -> stock preserved
 // ---------------------------------------------------------------------------
-.org 0x000D8298
+.org RI_FEEDBACK_ARBITER_ORG
 ri_feedback_arbiter:
 sts.l pr,@-r15
+.if SIBLING_HAS_MAP_SWITCHING
 mov.l @(ri_fb_ms_state,pc),r1
 add 0x4,r1
 mov.l @r1,r0
 mov.l r0,@-r15
+.endif
 mov.l @(ri_fb_rl_arbiter,pc),r0
 jsr @r0
 nop
+.if SIBLING_HAS_MAP_SWITCHING
 mov.l @r15+,r0
 tst r0,r0
 bf ri_fb_return
@@ -95,7 +102,9 @@ mov.l @(ri_fb_cf_ram,pc),r1
 mov.b @(0xA,r1),r0
 tst r0,r0
 bf ri_fb_return
+.endif
 
+.if SIBLING_HAS_LAUNCH_CONTROL
 mov.l @(ri_fb_rl_state,pc),r1
 mov.b @r1,r0
 tst r0,r0
@@ -107,6 +116,7 @@ mov.w @(0x2,r1),r0
 extu.w r0,r0
 tst 0x20,r0
 bf ri_fb_return
+.endif
 
 ri_fb_rl_free:
 mov.l @(ri_fb_ri_state,pc),r1
@@ -162,16 +172,22 @@ rts
 nop
 
 .align 4
+.if SIBLING_HAS_MAP_SWITCHING
 ri_fb_ms_state:
-.long 0xFFFF5D00
+.long SIBLING_MS_SELECTOR_STATE
+.endif
 ri_fb_rl_arbiter:
-.long 0x000D41E0
+.long NEXT_FEEDBACK_SERIALIZER
+.if SIBLING_HAS_MAP_SWITCHING
 ri_fb_cf_ram:
-.long 0xFFFF6000
+.long SIBLING_CF_RAM_BASE
+.endif
+.if SIBLING_HAS_LAUNCH_CONTROL
 ri_fb_rl_state:
-.long 0xFFFF5D40
+.long SIBLING_LC_STATE
+.endif
 ri_fb_ri_state:
-.long 0xFFFF6200
+.long RI_STATE_RAM
 ri_fb_mil_byte:
 .long 0xFFFF3AD8
 ri_fb_status_byte:

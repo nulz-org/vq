@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import struct
 from typing import TYPE_CHECKING, cast
 
 from .crypto import (
@@ -32,8 +33,6 @@ from .protocol_types import (
     PATCH_CONFIG_MAGICS,
     SESSION_DEFAULT,
     SESSION_ENGINEERING,
-    SH7058_CANONICAL_MSCF_ADDRS,
-    SH7059_CANONICAL_MSCF_ADDRS,
     CancelCheck,
     EcuIdentity,
     FlashCancelledError,
@@ -42,10 +41,20 @@ from .protocol_types import (
     FlashSafetyViolationError,
     ProgressCallback,
     log,
+    validate_cal_only_patch_windows,
+)
+from .vqbh_probe import (
+    VQ_BUILD_HEADER_MAGIC,
+    VQ_BUILD_HEADER_MAX_SIZE,
+    VQ_BUILD_HEADER_PREFIX_SIZE,
+    default_vqbh_anchors_for_size,
+    find_vqbh_in_image,
+    parse_vqbh_bytes,
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
+    from typing import Any
 
     from .isotp import PduTransport
     from .protocol import HitachiCanFlasher
@@ -118,14 +127,50 @@ def _append_runtime32_probes(
                 code_probes.append((addr, 4, field_label))
 
 
-def _collect_cal_only_code_probes(
+def _append_vqbh_probes(
     raw: bytes,
-    rom_checksum_layout: object,
-) -> list[tuple[int, int, str]]:
-    code_probes: list[tuple[int, int, str]] = [
-        (CODE_START, CODE_FINGERPRINT_PROBE_LEN, "SUM16_B+code_head"),
-    ]
+    code_probes: list[tuple[int, int, str]],
+    *,
+    vqbh_anchors: Sequence[int] = (),
+) -> None:
+    found = find_vqbh_in_image(raw, anchors=vqbh_anchors)
+    if found is None:
+        return
+    anchor, hdr = found
+    header_size = int(hdr.get("header_size") or 0)
+    hdr_probe_len = min(32, header_size, len(raw) - anchor)
+    if hdr_probe_len >= 4 and not _is_probe_covered(anchor, hdr_probe_len, code_probes):
+        code_probes.append((anchor, hdr_probe_len, f"VQBH@0x{anchor:06X}"))
 
+    raw_sections = hdr.get("sections")
+    if not isinstance(raw_sections, dict):
+        return
+    added = 0
+    for sec_id, sec_meta in raw_sections.items():
+        if added >= MAX_EXTRA_PATCH_PROBES:
+            break
+        if not isinstance(sec_meta, dict):
+            continue
+        sec_addr = sec_meta.get("base")
+        sec_size = sec_meta.get("size")
+        if (
+            type(sec_addr) is not int
+            or type(sec_size) is not int
+            or sec_addr < CODE_START
+            or sec_size <= 0
+            or sec_addr >= len(raw)
+        ):
+            continue
+        probe_len = min(32, sec_size, len(raw) - sec_addr)
+        if probe_len >= 1 and not _is_probe_covered(sec_addr, probe_len, code_probes):
+            code_probes.append((sec_addr, probe_len, f"VQBH:{sec_id}@0x{sec_addr:06X}"))
+            added += 1
+
+
+def _append_scanned_magic_probes(
+    raw: bytes,
+    code_probes: list[tuple[int, int, str]],
+) -> None:
     # Dynamically scan target_image[CAL_END:] at 16-byte aligned offsets for patch config magics.
     scanned_probes: list[tuple[int, int, str]] = []
     for magic, probe_len, tag in PATCH_CONFIG_MAGICS:
@@ -147,19 +192,37 @@ def _collect_cal_only_code_probes(
                 pos = (idx + 15) & ~0xF
     code_probes.extend(scanned_probes)
 
-    # Reverse direction: probe canonical MCU MSCF addresses so a stock target_image
-    # compared against a patched ECU mismatches on the ECU's MSCF bytes.
-    canonical_mscf: tuple[int, ...] = ()
-    if len(raw) == 0x100000:
-        canonical_mscf = SH7058_CANONICAL_MSCF_ADDRS
-    elif len(raw) == 0x180000:
-        canonical_mscf = SH7059_CANONICAL_MSCF_ADDRS
-    for addr in canonical_mscf:
-        if addr + CODE_FINGERPRINT_PROBE_LEN <= len(raw) and not _is_probe_covered(
-            addr, CODE_FINGERPRINT_PROBE_LEN, code_probes
-        ):
-            code_probes.append((addr, CODE_FINGERPRINT_PROBE_LEN, f"MSCF_canon@0x{addr:06X}"))
 
+def _append_vqbh_anchor_probes(
+    raw: bytes,
+    code_probes: list[tuple[int, int, str]],
+    *,
+    vqbh_anchors: Sequence[int] = (),
+) -> None:
+    # Reverse direction: probe deterministic VQBH anchor addresses so a stock target_image
+    # compared against a VQBH-patched ECU mismatches immediately on the ECU's VQBH bytes.
+    candidates = tuple(dict.fromkeys((*default_vqbh_anchors_for_size(len(raw)), *vqbh_anchors)))
+    for addr in candidates:
+        if (
+            addr >= CODE_START
+            and addr + CODE_FINGERPRINT_PROBE_LEN <= len(raw)
+            and not _is_probe_covered(addr, CODE_FINGERPRINT_PROBE_LEN, code_probes)
+        ):
+            code_probes.append((addr, CODE_FINGERPRINT_PROBE_LEN, f"VQBH_anchor@0x{addr:06X}"))
+
+
+def _collect_cal_only_code_probes(
+    raw: bytes,
+    rom_checksum_layout: object,
+    *,
+    vqbh_anchors: Sequence[int] = (),
+) -> list[tuple[int, int, str]]:
+    code_probes: list[tuple[int, int, str]] = [
+        (CODE_START, CODE_FINGERPRINT_PROBE_LEN, "SUM16_B+code_head"),
+    ]
+    _append_vqbh_probes(raw, code_probes, vqbh_anchors=vqbh_anchors)
+    _append_scanned_magic_probes(raw, code_probes)
+    _append_vqbh_anchor_probes(raw, code_probes, vqbh_anchors=vqbh_anchors)
     _append_runtime32_probes(raw, rom_checksum_layout, code_probes)
     return code_probes
 
@@ -421,6 +484,64 @@ class _HitachiReadMixin:
         )
 
     # ------------------------------------------------------------------
+    # Live VQ build-header (VQBH) O(1) CAN read (10 FB -> SID 0x23)
+    # ------------------------------------------------------------------
+
+    def read_vq_build_header(
+        self,
+        anchor_addr: int,
+        *,
+        rom_size: int | None = None,
+    ) -> dict[str, Any] | None:
+        """Read and CRC32-verify a ``VQBH`` header from the live ECU via ``10 FB -> 0x23``.
+
+        Reads up to ``MAX_READ_CHUNK_SIZE`` (63 B) at ``anchor_addr`` in a single
+        ``SID 0x23`` request. Returns ``None`` immediately (1 CAN read) if the
+        first 4 bytes are not ``b'VQBH'``; otherwise reads the remaining
+        ``header_size`` bytes in ``<= 63 B`` chunks and returns the decoded dict.
+        """
+        if anchor_addr < 0:
+            raise ValueError(f"anchor_addr must be non-negative, got {anchor_addr}")
+        if rom_size is not None:
+            if rom_size <= 0:
+                raise ValueError(f"rom_size must be positive, got {rom_size}")
+            if anchor_addr + 4 > rom_size:
+                return None
+            first_len = min(MAX_READ_CHUNK_SIZE, rom_size - anchor_addr)
+        else:
+            first_len = MAX_READ_CHUNK_SIZE
+
+        self.transport.flush()
+        self._enter_session(SESSION_ENGINEERING, quiet=True)
+        try:
+            chunk1 = self._read_mem_once(anchor_addr, first_len)
+            if chunk1[:4] != VQ_BUILD_HEADER_MAGIC:
+                return None
+            if len(chunk1) < VQ_BUILD_HEADER_PREFIX_SIZE:
+                raise FlashSafetyViolationError(
+                    f"corrupt VQBH at 0x{anchor_addr:06X}: truncated prefix"
+                )
+            header_size = struct.unpack_from(">H", chunk1, 6)[0]
+            if not (VQ_BUILD_HEADER_PREFIX_SIZE < header_size <= VQ_BUILD_HEADER_MAX_SIZE):
+                raise FlashSafetyViolationError(
+                    f"corrupt VQBH size {header_size} at 0x{anchor_addr:06X}"
+                )
+            if rom_size is not None and anchor_addr + header_size > rom_size:
+                raise FlashSafetyViolationError(
+                    f"corrupt VQBH size {header_size} at 0x{anchor_addr:06X}: "
+                    f"exceeds rom_size 0x{rom_size:X}"
+                )
+            buf = bytearray(chunk1)
+            while len(buf) < header_size:
+                step = min(MAX_READ_CHUNK_SIZE, header_size - len(buf))
+                buf.extend(self._read_mem_once(anchor_addr + len(buf), step))
+        finally:
+            with contextlib.suppress(FlashProtocolError, TransportError):
+                self._enter_session(SESSION_DEFAULT, quiet=True)
+
+        return parse_vqbh_bytes(bytes(buf[:header_size]), 0, reported_anchor_addr=anchor_addr)
+
+    # ------------------------------------------------------------------
     # Fast ~20-40 ms SUM16_B + code-region header probe for Cal-Only auto-detect
     # ------------------------------------------------------------------
 
@@ -430,6 +551,8 @@ class _HitachiReadMixin:
         *,
         baseline_image: bytes | bytearray | None = None,
         rom_checksum_layout: object = None,
+        patch_windows: Sequence[tuple[int, int]] | None = None,
+        vqbh_anchors: Sequence[int] = (),
     ) -> bool:
         """Fail-closed ~20-40 ms ``10 FB -> SID 0x23`` probe for ``34 81`` Cal-Only eligibility.
 
@@ -439,27 +562,51 @@ class _HitachiReadMixin:
         a ``SUM16 B`` collision in ``[0x020000..end)`` (e.g., Map 2..5 tables or
         code edits) cannot be ruled out locally and could trigger ``P0605``.
 
+        Before issuing any CAN traffic, verifies via
+        ``validate_cal_only_patch_windows`` that neither ``target_image`` nor
+        ``baseline_image`` (nor explicit ``patch_windows``) places any patch
+        window inside ``[0x008200..0x020000)`` and that any ``VQBH`` header is
+        valid.
+
         When ``baseline_image`` matches ``target_image`` across
         ``[0x020000..end)``, probes the live ECU at:
         - ``0x020000`` (16 B: ``SUM16 B`` + code base header),
         - ``0x008200`` (16 B: ``SUM16 A`` + calibration base header bytes ``+2..+15``),
+        - ``VQBH`` build-header + ``VQBH.sections`` at ``>= 0x020000`` (when present),
         - dynamically scanned 16-byte aligned patch config blocks in
-          ``target_image[0x020000:]`` (``MSCF`` 32 B, ``LTCF`` 32 B,
+          ``target_image[0x020000:]`` (``VQBH``/``MSCF``/``LTCF`` 32 B,
           ``MSPE``/``LCCF``/``RICF`` 16 B, capped at ``MAX_EXTRA_PATCH_PROBES``),
-        - canonical MCU ``MSCF`` addresses (16 B each, deduplicated) to catch the
-          reverse direction where the ECU has a patch installed and
+        - deterministic ``VQBH`` anchor addresses (16 B each, deduplicated) to catch
+          the reverse direction where the ECU has a ``VQBH`` patch installed and
           ``target_image`` is stock, and
         - optional ``rom_checksum_layout`` ``runtime32`` fields at ``>= 0x020000``.
 
         Returns ``True`` ONLY when ``baseline_image`` proves zero edits at
-        ``>= 0x020000`` AND every probed ECU byte matches ``target_image``.
+        ``>= 0x020000``, no patch window resides inside ``[0x008200..0x01FFFF]``,
+        AND every probed ECU byte matches ``target_image``.
         Any mismatch or rejected probe fails closed to ``False`` (full ``34 82``).
         """
         raw = bytes(target_image)
         if not _baseline_matches_cal_only(raw, baseline_image):
             return False
 
-        code_probes = _collect_cal_only_code_probes(raw, rom_checksum_layout)
+        try:
+            validate_cal_only_patch_windows(
+                raw,
+                reference_image=baseline_image,
+                patch_windows=patch_windows,
+                vqbh_anchors=vqbh_anchors,
+            )
+        except FlashSafetyViolationError as exc:
+            log.info(
+                "Cal-only patch-window guard rejected 34 81 (%s) -> selecting 34 82 Full Flash",
+                exc,
+            )
+            return False
+
+        code_probes = _collect_cal_only_code_probes(
+            raw, rom_checksum_layout, vqbh_anchors=vqbh_anchors
+        )
         cal_hdr_probe_len = max(CODE_FINGERPRINT_PROBE_LEN, EMBEDDED_ROM_ID_BLOCK_END - CAL_START)
         total_bytes = sum(length for _addr, length, _label in code_probes) + cal_hdr_probe_len
 
@@ -509,10 +656,16 @@ class _HitachiReadMixin:
         return True
 
     def _verify_live_cal_only_match(
-        self, raw: bytes, *, rom_checksum_layout: object = None
+        self,
+        raw: bytes,
+        *,
+        rom_checksum_layout: object = None,
+        vqbh_anchors: Sequence[int] = (),
     ) -> None:
         """Fail-closed live ``10 FB -> 0x23`` check of cal header, ROM ID, and code probes."""
-        code_probes = _collect_cal_only_code_probes(raw, rom_checksum_layout)
+        code_probes = _collect_cal_only_code_probes(
+            raw, rom_checksum_layout, vqbh_anchors=vqbh_anchors
+        )
         cal_hdr_probe_len = max(CODE_FINGERPRINT_PROBE_LEN, EMBEDDED_ROM_ID_BLOCK_END - CAL_START)
         rom_id_slice_start = EMBEDDED_ROM_ID_START - CAL_START
         rom_id_slice_end = EMBEDDED_ROM_ID_BLOCK_END - CAL_START

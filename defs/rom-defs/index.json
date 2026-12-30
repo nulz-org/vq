@@ -400,6 +400,7 @@
       ],
       "code_fingerprint_sha256": "aa7a1f58c4a488e7018f3217613400693090ab2447775f3aed926d22759d2aba",
       "low_rom_fingerprint_sha256": "b8a5512709d0c15ae3fbf6b9829f354a148a9ad9fa72d0546d818befd0201f6d",
+      "header_anchor_addr": 1048064,
       "qualified": true
     },
     {
@@ -433,6 +434,7 @@
       ],
       "code_fingerprint_sha256": "6835417e7750a4b9b378488a32775e7e591b6455e843755b214b9314b321c2ad",
       "low_rom_fingerprint_sha256": "7cc9bad1fe1186b524cdb54948eea7025d2af916a4cb9ecdb46ec595ee4089dd",
+      "header_anchor_addr": 1048064,
       "qualified": true
     },
     {
@@ -476,6 +478,7 @@
       ],
       "code_fingerprint_sha256": "ae2197995a93285aef0851dc56e92f2ddb8380c75a1e9016022c1153a29f731e",
       "low_rom_fingerprint_sha256": "797d9ef1bd5b786ef275b9557eb57390ca3a3af7039c7a5752f7e34019326855",
+      "header_anchor_addr": 1572352,
       "qualified": true
     },
     {
@@ -516,6 +519,7 @@
       ],
       "code_fingerprint_sha256": "3c510085b393e4c96161a67cd463dce04ea15da8c52629fe139a971a56720ad8",
       "low_rom_fingerprint_sha256": "19a1fea654d44ac94a495d748b3e0366b6421bd05bf37e4df53eed0410cdd341",
+      "header_anchor_addr": 1048064,
       "qualified": true
     },
     {
@@ -548,6 +552,7 @@
       ],
       "code_fingerprint_sha256": "b21dece47dd49dc9e622c12e378f546b5a18be04252198e63816baf71c17eaf0",
       "low_rom_fingerprint_sha256": "85ae78824e98d31c142033fcdc62cb47023142ad07fe193569504a1a5897d488",
+      "header_anchor_addr": 1048064,
       "qualified": true
     },
     {
@@ -580,6 +585,7 @@
       ],
       "code_fingerprint_sha256": "99ebf19aa0a49870727fd09656789b3b3c166e515e83cf72f29c5eb226b421a2",
       "low_rom_fingerprint_sha256": "85ae78824e98d31c142033fcdc62cb47023142ad07fe193569504a1a5897d488",
+      "header_anchor_addr": 1048064,
       "qualified": true
     },
     {
@@ -620,6 +626,7 @@
       ],
       "code_fingerprint_sha256": "4ad7ba8d8406a32b459bf8bc367d8ceccc9093791073c1b0fd0d685711be0c19",
       "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "header_anchor_addr": 1572352,
       "qualified": true
     },
     {
@@ -652,6 +659,7 @@
       ],
       "code_fingerprint_sha256": "7fdf2bc7bf5f359c3f003874650f389934facab560e92a593ade2f2c4ce141de",
       "low_rom_fingerprint_sha256": "4e8d2192bb2ca4c188fdf1d9b2fcec17ff797ee22c9f6593d5bf65601923add8",
+      "header_anchor_addr": 1048064,
       "qualified": true
     },
     {
@@ -692,6 +700,7 @@
       ],
       "code_fingerprint_sha256": "d7d2c714b07a98f525a70d86128ad752d810da59f58f956adb4e542b1cdc109d",
       "low_rom_fingerprint_sha256": "b6990e81ae6df283b15d5f3bc88883e28dec884b49d05baca7d2f3d0ab8e6492",
+      "header_anchor_addr": 1572352,
       "qualified": true
     },
     {
@@ -732,6 +741,7 @@
       ],
       "code_fingerprint_sha256": "a8c8f0eb2f7331b7de4968b42b3698dfadc8dc8638da06e1b73c632e8a0eb1a7",
       "low_rom_fingerprint_sha256": "431dfb6213143d0b2cc03e532cd881703e9be19e82b94670b6d8ef85267d366f",
+      "header_anchor_addr": 1572352,
       "qualified": true
     },
     {
@@ -774,6 +784,7 @@
       ],
       "code_fingerprint_sha256": "2c812a321ba43d1022d0977898e2b9bc9b78e45725b7208da91eb6d6c2ae6f30",
       "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "header_anchor_addr": 1572352,
       "qualified": true
     },
     {
@@ -807,6 +818,7 @@
       ],
       "code_fingerprint_sha256": "8db6de6cffe605ef5abb31ea204f7e68e8d1e4f56e88fc3cd9311059d9924538",
       "low_rom_fingerprint_sha256": "b07f35902902a9e9f768a526c146d379f1b9e84fc063d6717b4377754026df56",
+      "header_anchor_addr": 1048064,
       "qualified": true
     },
     {
@@ -849,6 +861,7 @@
       ],
       "code_fingerprint_sha256": "bdb2f0f413661ea85b4d42ac665fe1a7024787b10b9c3088e76959f93cf43905",
       "low_rom_fingerprint_sha256": "85dca315e9e83c213b6a3b8a410eab88e9b2da7788f1d3d2fc14821162bb46b2",
+      "header_anchor_addr": 1572352,
       "qualified": true
     },
     {
@@ -881,6 +894,7 @@
       ],
       "code_fingerprint_sha256": "3cbf60c41bb2b16974e0b64fe281418916bc11681b282c810bf023947eed93ba",
       "low_rom_fingerprint_sha256": "0f1d37f7418416b4fba6e81e0de7f405fc334cfdf9b03b6bd0dd317d75434750",
+      "header_anchor_addr": 1048064,
       "qualified": true
     },
     {
@@ -915,6 +929,7 @@
       ],
       "code_fingerprint_sha256": "3d9b98ab0e0c00ba72fb05b53826128636197b558d90dc1dc5563cfdffcaf193",
       "low_rom_fingerprint_sha256": "0f1d37f7418416b4fba6e81e0de7f405fc334cfdf9b03b6bd0dd317d75434750",
+      "header_anchor_addr": 1048064,
       "qualified": true
     },
     {
@@ -947,6 +962,7 @@
       ],
       "code_fingerprint_sha256": "b77b6323633e9c7f4a3e81a13979b0a99db92832fae9466ea459616f80139476",
       "low_rom_fingerprint_sha256": "0f1d37f7418416b4fba6e81e0de7f405fc334cfdf9b03b6bd0dd317d75434750",
+      "header_anchor_addr": 1048064,
       "qualified": true
     },
     {
@@ -987,6 +1003,7 @@
       ],
       "code_fingerprint_sha256": "e919049c62981e94c39dcb046dbfd950d52c582822d59cedb03382fe747388ea",
       "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "header_anchor_addr": 1572352,
       "qualified": true
     },
     {
@@ -1058,6 +1075,7 @@
       ],
       "code_fingerprint_sha256": "65c1b4e59f4a9cc4f7ff6480829461a9c97b485f9302539e0e4a904d45f7c6b5",
       "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "header_anchor_addr": 1572352,
       "qualified": true
     },
     {
@@ -1102,6 +1120,7 @@
       ],
       "code_fingerprint_sha256": "78d83cf25061cc8ded362600ff79fdf16c76ff4c06a1fdee0e2f47d5b8ff9ddb",
       "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "header_anchor_addr": 1572352,
       "qualified": true
     },
     {
@@ -1161,6 +1180,7 @@
       ],
       "code_fingerprint_sha256": "7c3397ae1d88f737dffb35f05a38ec30bfecc9e75743acc0bcda9ca5b433f794",
       "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "header_anchor_addr": 1572352,
       "qualified": true
     },
     {
@@ -1206,6 +1226,7 @@
       ],
       "code_fingerprint_sha256": "beeee5a15739839b678ff510a468c350502f5448f54ffa84145ecae58278004a",
       "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "header_anchor_addr": 1572352,
       "qualified": true
     },
     {
@@ -1251,6 +1272,7 @@
       ],
       "code_fingerprint_sha256": "6b0add0e93764b70ef4893af6ccaf30f9153a07f6edeed0bd82df914105f18e4",
       "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "header_anchor_addr": 1572352,
       "qualified": true
     },
     {
@@ -1296,6 +1318,7 @@
       ],
       "code_fingerprint_sha256": "289682ed10ac1748868dbfa9fbba102adacca93999876bb856bedc72345e8290",
       "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "header_anchor_addr": 1572352,
       "qualified": true
     },
     {
@@ -1341,6 +1364,7 @@
       ],
       "code_fingerprint_sha256": "0bcdfe719fe17462a11431cea895fe9b4ab24edd57462433d60ed4682118c787",
       "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "header_anchor_addr": 1572352,
       "qualified": false,
       "excluded_reason": "unqualified_1ux0e_image"
     },
@@ -1396,6 +1420,7 @@
       ],
       "code_fingerprint_sha256": "1f315f616a4102f8aa288ecdd55147da1c3069d4dcd9298b00ec719257af099a",
       "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "header_anchor_addr": 1572352,
       "qualified": true
     },
     {
@@ -1431,6 +1456,7 @@
       ],
       "code_fingerprint_sha256": "1e3a700ce37691280375d389356be05e1acde3694f4c1104ab48a5b5e423cc29",
       "low_rom_fingerprint_sha256": "f009b463ad157b01c476cd88d398f8f15f83e5f1e9890ccc8d711c5d102e30ce",
+      "header_anchor_addr": 924160,
       "qualified": true
     },
     {
@@ -1496,6 +1522,7 @@
       ],
       "code_fingerprint_sha256": "947ed2873b05e65417352f4d0fbe5027db6d5ede4e1a79caa84c0981213b8ba6",
       "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "header_anchor_addr": 1572352,
       "qualified": true
     },
     {
@@ -1528,6 +1555,7 @@
       ],
       "code_fingerprint_sha256": "79221718d0976757f135bf44e19bc7865ef6b1f8da92812b03907e15ae3a4576",
       "low_rom_fingerprint_sha256": "f009b463ad157b01c476cd88d398f8f15f83e5f1e9890ccc8d711c5d102e30ce",
+      "header_anchor_addr": 1048064,
       "qualified": true
     },
     {
@@ -1560,6 +1588,7 @@
       ],
       "code_fingerprint_sha256": "c8d5516a776ec7852b3fbd6e25d96d91a8a9281d6f199b5b611ce4814ada1260",
       "low_rom_fingerprint_sha256": "f009b463ad157b01c476cd88d398f8f15f83e5f1e9890ccc8d711c5d102e30ce",
+      "header_anchor_addr": 1048064,
       "qualified": true
     },
     {
@@ -1592,6 +1621,7 @@
       ],
       "code_fingerprint_sha256": "0b6c85f94cb28395ef861193f980afe4bf55766496c38212257096d28809c9f7",
       "low_rom_fingerprint_sha256": "f7061b90dbb738cf645e220a09dcfafdeb90b911b077f2bec2f4099437cf6342",
+      "header_anchor_addr": 1048064,
       "qualified": true
     },
     {
@@ -1624,6 +1654,7 @@
       ],
       "code_fingerprint_sha256": "9e60123d016430d5102b72066dd5edbadf3f0c0c4dcd2dcf16b63ed83f925d6b",
       "low_rom_fingerprint_sha256": "bb8a00260edbf507445bbc8f96f1cc9436cdc842579a89b338794d1cbd84e027",
+      "header_anchor_addr": 1048064,
       "qualified": true
     },
     {
@@ -1656,6 +1687,7 @@
       ],
       "code_fingerprint_sha256": "382f50d19ba6df31d9b7bcf20f4676f36f036942b215058d12f737df415d9d06",
       "low_rom_fingerprint_sha256": "f7061b90dbb738cf645e220a09dcfafdeb90b911b077f2bec2f4099437cf6342",
+      "header_anchor_addr": 1045504,
       "qualified": true
     },
     {
@@ -1688,6 +1720,7 @@
       ],
       "code_fingerprint_sha256": "9fb47c951e555c06d4069924dbcc6db3cc9b108356cd4508d4b60d983fbc738d",
       "low_rom_fingerprint_sha256": "01516c88aac0086fe751c521a97860f8f80cfced0c9f1b66de58469f998fe8ae",
+      "header_anchor_addr": 1048064,
       "qualified": true
     },
     {
@@ -1755,6 +1788,7 @@
       ],
       "code_fingerprint_sha256": "973f07e32972d04d24eea9179bf9c91c1b300e8662ff61f4b55c25b954fb130b",
       "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "header_anchor_addr": 1572352,
       "qualified": true
     }
   ]

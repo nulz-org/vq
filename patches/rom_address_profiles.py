@@ -201,9 +201,9 @@ __all__ = [
 
 
 def parse_layout_registry(document: object, source: str) -> dict[str, AddressProfile]:
-    """Parse a schema-3 ``[layout.<layout_id>]`` registry without file caching."""
+    """Parse a schema-4 ``[layout.<layout_id>]`` registry without file caching."""
     root = _require_table(document, {"schema_version", "layout"}, source)
-    if root["schema_version"] != 3:
+    if root["schema_version"] != 4:
         raise AddressProfileError(f"{source}: unsupported schema_version")
     rows = root["layout"]
     if not isinstance(rows, dict) or not rows:
@@ -238,7 +238,7 @@ def _expand_by_rom(layouts: dict[str, AddressProfile]) -> dict[str, AddressProfi
 
 
 def parse_registry(document: object, source: str) -> dict[str, AddressProfile]:
-    """Parse a schema-3 layout registry and index every member ROM explicitly."""
+    """Parse a schema-4 layout registry and index every member ROM explicitly."""
     return _expand_by_rom(parse_layout_registry(document, source))
 
 

@@ -23,8 +23,9 @@ from typing import TYPE_CHECKING
 
 from romcore import rom_checksums
 
-from patches import map_switching, registry, runtime_targets
+from patches import map_switching, registry, rom_address_profiles, runtime_targets
 from patches.core.layout import AddressRange
+from tools.rom_builder import vqbh
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -62,6 +63,11 @@ def _offsets(spans: Iterable[tuple[int, int]]) -> frozenset[int]:
     return frozenset(chain.from_iterable(range(start, start + size) for start, size in spans))
 
 
+def _vqbh_slot_span(target: runtime_targets.RuntimeTarget) -> tuple[int, int]:
+    profile = rom_address_profiles.profile_for_rom(target.rom)
+    return (profile.header_anchor_addr, vqbh.VQBH_SLOT_SIZE)
+
+
 def write_offsets(target: runtime_targets.RuntimeTarget) -> frozenset[int]:
     """Return every byte that the builder composes for ``target``."""
     ranges = tuple(
@@ -71,7 +77,7 @@ def write_offsets(target: runtime_targets.RuntimeTarget) -> frozenset[int]:
             if (layout := target.layout_for(desc.key)) is not None
         )
     )
-    return _offsets((item.start, item.size) for item in ranges)
+    return _offsets((*((item.start, item.size) for item in ranges), _vqbh_slot_span(target)))
 
 
 def stock_pinned_offsets(target: runtime_targets.RuntimeTarget) -> frozenset[int]:
@@ -127,6 +133,7 @@ def stock_pinned_offsets(target: runtime_targets.RuntimeTarget) -> frozenset[int
                 spans.append((lt.can.rx_mailbox_record_address, 4))
             spans.append((lt.can.tx_mailbox_record_address, 4))
         spans += [(item.address, item.width) for item in lt.hooks]
+    spans.append(_vqbh_slot_span(target))
     return _offsets(spans)
 
 
