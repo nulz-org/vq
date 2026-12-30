@@ -46,6 +46,7 @@ PLUGIN_ROOT_FILES: tuple[str, ...] = (
     "dtc_catalog.py",
     "diagnostics.py",
     "presets.py",
+    "presets_tabs.py",
     "events.py",
     "protocols.py",
     "protocols_ncs_dids.py",
