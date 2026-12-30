@@ -57,6 +57,8 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
         assert "data/vq-dtc-catalog.json" in names
         assert "dtc_catalog.py" in names
         assert "data_pack_sharded.py" in names
+        assert "presets.py" in names
+        assert "presets_tabs.py" in names
         assert "rom_overlays.py" in names
         assert "data/rom-defs/index.json" in names
         assert "data/patch-overlays/index.json" in names

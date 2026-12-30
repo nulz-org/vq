@@ -8,6 +8,8 @@ from pathlib import Path
 from typing import Any, cast
 
 import pytest
+from nulz_studio_sdk import Workspace
+from nulz_studio_sdk.workspace import GRID_COLS
 from nulz_telemetry import compute_wire_crc16, load_telemetry_def
 
 from tools.logs import build_telemetry_def
@@ -486,31 +488,234 @@ def test_presets_and_event_rules_match_decoder_catalog_and_trigger() -> None:
     assert proto_keys == dec_keys
     assert dec.channel_defs() == dec.supported_parameters()
 
-    # 1. Every channel referenced in VQ HR Standard preset tabs and alerts must exist.
+    # 1. VQ Default Preset identity, 7-tab 28-col geometry, virtuals, alerts, and catalog coverage.
     preset_provider = presets.VqPresetProvider()
-    virtual_keys = {f"fx:{vp.alias}" for vp in preset_provider.default_virtuals()}
+    assert presets.VQ_PRESET_ID == "vq-default-preset"
+    assert presets.VQ_PRESET_NAME == "VQ Default Preset"
+    assert preset_provider.default_preset_id == "vq-default-preset"
+    provided_presets = preset_provider.presets()
+    assert len(provided_presets) == 1
+    assert provided_presets[0].id == "vq-default-preset"
+    assert provided_presets[0].name == "VQ Default Preset"
+    assert provided_presets[0].builtin is True
+
+    virtuals = preset_provider.default_virtuals()
+    virtual_keys = {f"fx:{vp.alias}" for vp in virtuals}
+    assert virtual_keys == {
+        "fx:maf_avg",
+        "fx:maf_delta",
+        "fx:stft_delta",
+        "fx:afr_delta",
+        "fx:cvtc_in_delta",
+        "fx:cvtc_ex_delta",
+    }
+    ex_delta = next(vp for vp in virtuals if vp.alias == "cvtc_ex_delta")
+    assert ex_delta.formula == "cvtc_ex1 - cvtc_ex2"
+    assert ex_delta.unit == "degCA"
+
     aliases = set(preset_provider.channel_aliases().values())
-    ws = presets.vq_standard_workspace()
+    ws = presets.vq_default_workspace()
+    assert [tab.name for tab in ws.tabs] == [
+        "Overview",
+        "Fuel",
+        "Ignition & Knock",
+        "CVTC & Throttle",
+        "Transmission & Torque",
+        "Pull & Dyno",
+        "Dynamics",
+    ]
+    assert ws.active_tab_id == ws.tabs[0].id
+    # Strict JSON round-trip enforces bounds, unique IDs, option sanitization, and zero overlaps.
+    assert Workspace.from_json(ws.to_json()) == ws
+
+    transport_counters = {
+        "protocol_version",
+        "schema_crc16",
+        "snapshot_overrun_count",
+        "tx_abort_count",
+    }
+    referenced_virtuals: set[str] = set()
+    paired_widget_ids: set[str] = set()
+    all_mode_widget_ids: set[str] = set()
     knock_alert_values: list[str] = []
+    widgets_by_id: dict[str, Any] = {}
+    unit_by_key = {p.key: p.unit for p in proto.supported_parameters()}
+    unit_by_key.update({f"fx:{vp.alias}": vp.unit for vp in virtuals})
+    label_by_key = {p.key: p.label for p in proto.supported_parameters()}
+
+    def _bank_pair_key(key: str) -> tuple[str, int] | None:
+        if key.endswith("_b1"):
+            return (key[:-3], 1)
+        if key.endswith("_b2"):
+            return (key[:-3], 2)
+        if key in ("injection_0", "injection_1"):
+            return ("injection", int(key[-1]) + 1)
+        lbl = label_by_key.get(key, "")
+        if lbl.endswith(" B1"):
+            return (lbl[:-3].lower(), 1)
+        if lbl.endswith(" B2"):
+            return (lbl[:-3].lower(), 2)
+        return None
+
     for tab in ws.tabs:
+        assert max(w.x + w.w for w in tab.widgets) == GRID_COLS, tab.name
+        for idx, first in enumerate(tab.widgets):
+            for second in tab.widgets[idx + 1 :]:
+                assert not first.rect.overlaps(second.rect), (
+                    f"overlap in {tab.name}: {first.id} vs {second.id}"
+                )
         for widget in tab.widgets:
+            widgets_by_id[widget.id] = widget
+            if widget.type == "plot":
+                panes = widget.options.get("panes") or ()
+                y_mode = str(widget.options.get("yMode", "auto"))
+                if len(panes) >= 2:
+                    assert 10 <= widget.h <= 12, f"{widget.id} plot height {widget.h}"
+                for pane in panes:
+                    pane_units = [unit_by_key[k] for k in pane]
+                    if y_mode == "dual" and len(pane) >= 2:
+                        assert pane_units[0] not in set(pane_units[1:]), (
+                            f"{widget.id} dual pane mixes same unit across axes: {pane}"
+                        )
+                    elif y_mode == "auto":
+                        assert len(set(pane_units)) == 1, (
+                            f"{widget.id} auto pane mixes units {pane_units}: {pane}"
+                        )
+            if widget.type == "table":
+                assert 9 <= widget.h <= 12, f"{widget.id} table height {widget.h}"
+                if widget.alerts:
+                    assert widget.alert_mode == "any", f"{widget.id} table must use alert_mode=any"
+            if widget.options.get("paired"):
+                assert widget.type == "table", f"non-table paired widget {widget.id}"
+                paired_widget_ids.add(widget.id)
+                bank_slots: dict[str, set[int]] = {}
+                for ch_key in widget.ids:
+                    parsed = _bank_pair_key(ch_key)
+                    assert parsed is not None, (
+                        f"unpaired channel {ch_key!r} inside paired table {widget.id}"
+                    )
+                    bank_slots.setdefault(parsed[0], set()).add(parsed[1])
+                for base, banks in bank_slots.items():
+                    assert banks == {1, 2}, (
+                        f"incomplete bank pair {base!r}={banks} in paired table {widget.id}"
+                    )
+            if widget.alert_mode == "all":
+                all_mode_widget_ids.add(widget.id)
             for ch_key in widget.ids:
+                assert ch_key not in transport_counters, f"transport counter {ch_key} in preset"
                 if ch_key.startswith("fx:"):
                     assert ch_key in virtual_keys, f"unknown virtual {ch_key} in {widget.id}"
+                    referenced_virtuals.add(ch_key)
                 else:
                     assert ch_key in proto_keys, f"missing channel {ch_key} in {widget.id}"
+            for pane in widget.options.get("panes") or ():
+                for pane_key in pane:
+                    assert pane_key in widget.ids, f"pane key {pane_key} not in {widget.id}.ids"
             for alert in widget.options.get("alerts") or ():
                 ach = alert.get("channel")
                 if ach and ach != "*" and not ach.startswith("fx:"):
                     assert ach in proto_keys, f"missing alert channel {ach} in {widget.id}"
                 if ach == "knock_surface_state":
                     knock_alert_values.append(str(alert.get("value")))
+
+    assert referenced_virtuals == virtual_keys
+    assert paired_widget_ids == {"ovr-banks-table", "fuel-paired-table", "cvtc-paired-table"}
+    assert all_mode_widget_ids == {"fuel-afr-b1", "fuel-afr-b2"}
     assert "HIGH_DETONATION" in knock_alert_values
+    assert widgets_by_id["pd-road-dyno"].options.get("preset") == "vq25hr_v36_5at"
+    assert widgets_by_id["pd-timers"].options.get("ranges") == [
+        {"from": 0.0, "to": 100.0},
+        {"from": 100.0, "to": 200.0},
+    ]
+    assert widgets_by_id["ign-knock-bars"].options.get("orientation") == "vertical"
+    assert widgets_by_id["ign-knock-bars"].options.get("min") == 0.0
+    assert widgets_by_id["ign-knock-bars"].options.get("max") == 50.0
     # Every default virtual formula references known aliases from telemetry def.
-    for vp in preset_provider.default_virtuals():
-        for tok in ("mafb1", "mafb2", "stft1", "stft2", "afr1", "afr2", "cvtc_in1", "cvtc_in2"):
+    for vp in virtuals:
+        for tok in (
+            "mafb1",
+            "mafb2",
+            "stft1",
+            "stft2",
+            "afr1",
+            "afr2",
+            "cvtc_in1",
+            "cvtc_in2",
+            "cvtc_ex1",
+            "cvtc_ex2",
+        ):
             if tok in vp.formula:
                 assert tok in aliases, f"missing alias {tok} for virtual {vp.alias}"
+
+    # 1b. Every channel in VQ Default Preset produces live values in VqDemoSourceProvider,
+    #     and load-gated AFR cards never false-alert during DFCO or normal demo WOT.
+    demo_provider = demo.VqDemoSourceProvider()
+    demo_dec = protocols.VqCanFrameDecoder()
+    demo_provider.reset()
+    seen_preset_channels: set[str] = set()
+    saw_dfco = False
+    for wid, afr_ch in (("fuel-afr-b1", "measured_afr_b1"), ("fuel-afr-b2", "measured_afr_b2")):
+        card = widgets_by_id[wid]
+        assert card.ids == (afr_ch,)
+        assert {(r.channel, r.op, r.value) for r in card.alerts} == {
+            ("normalized_load", ">", "70"),
+            (afr_ch, ">", "13.6"),
+        }
+
+    def _afr_card_alerted(card_id: str, values: dict[str, Any]) -> bool:
+        card = widgets_by_id[card_id]
+        for rule in card.alerts:
+            raw = values.get(rule.channel)
+            if not isinstance(raw, (int, float)) or isinstance(raw, bool):
+                return False
+            if not (float(raw) > float(rule.value)):
+                return False
+        return True
+
+    for tick in range(int(demo.VQ_DEMO_CYCLE_SECONDS / demo.VQ_DEMO_INTERVAL_SECONDS)):
+        t = tick * demo.VQ_DEMO_INTERVAL_SECONDS
+        for frame in demo_provider.step(t, demo.VQ_DEMO_INTERVAL_SECONDS if tick > 0 else 0.0):
+            demo_dec.decode_frame(frame.arbitration_id, bytes(frame.data), timestamp=t)
+        vals = demo_dec._latest_values
+        for k, v in vals.items():
+            if v is not None:
+                seen_preset_channels.add(k)
+        if (
+            vals.get("fuel_inhibit_mask")
+            == "CYLINDER_1 | CYLINDER_2 | CYLINDER_3 | CYLINDER_4 | CYLINDER_5 | CYLINDER_6"
+            and float(vals["measured_afr_b1"]) > 18.0
+            and float(vals["measured_afr_b2"]) > 18.0
+        ):
+            saw_dfco = True
+        assert not _afr_card_alerted("fuel-afr-b1", vals), f"false AFR B1 alert at t={t:.2f}s"
+        assert not _afr_card_alerted("fuel-afr-b2", vals), f"false AFR B2 alert at t={t:.2f}s"
+
+    assert saw_dfco is True
+    # Confirm load-gated AFR cards do trigger when genuinely lean under load.
+    assert _afr_card_alerted("fuel-afr-b1", {"normalized_load": 85.0, "measured_afr_b1": 14.8})
+    assert _afr_card_alerted("fuel-afr-b2", {"normalized_load": 85.0, "measured_afr_b2": 14.9})
+    assert not _afr_card_alerted("fuel-afr-b1", {"normalized_load": 18.0, "measured_afr_b1": 20.1})
+
+    preset_raw_channels = {
+        ch for tab in ws.tabs for w in tab.widgets for ch in w.ids if not ch.startswith("fx:")
+    }
+    assert preset_raw_channels.issubset(seen_preset_channels), (
+        f"preset channels never live in demo: {sorted(preset_raw_channels - seen_preset_channels)}"
+    )
+    # Verify all 6 virtual input pairs produced live values in the demo cycle.
+    for dep in (
+        "maf_b1",
+        "maf_b2",
+        "stft_b1",
+        "stft_b2",
+        "measured_afr_b1",
+        "measured_afr_b2",
+        "intake_cvtc_actual_b1",
+        "intake_cvtc_actual_b2",
+        "exhaust_cvtc_actual_b1",
+        "exhaust_cvtc_actual_b2",
+    ):
+        assert dep in seen_preset_channels, dep
 
     # 2. Event rules fire cleanly on decoded CAN frames (MAP switch & Launch Control).
     class _ModelView:

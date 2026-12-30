@@ -44,7 +44,7 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
     32-second VQ HR drive cycle emitting valid `0x6F0..0x6F8` Telemetry v3
     frames (`schema_crc16 == 0x94E7`) and all 22 stock Nissan CAN frames
     through `VqCanFrameDecoder`, driving every widget, `fx:*` virtual, alert,
-    and `VqEventRuleProvider` transition in `VQ HR Standard`.
+    and `VqEventRuleProvider` transition in `VQ Default Preset`.
 - **ROM Checksums (`checksum`)**:
   - `hitachi-sh705x` - Authoritative Hitachi SH7058/SH7059 `sum16` +
     `runtime32` verification and recalculation.
@@ -79,9 +79,12 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
     readback verification, Region 0/1/2/3 reconnect recovery, and fail-closed
     bus disconnect / ECU reset disarming.
 - **Workspace & Dyno Presets (`preset`)**:
-  - `VQ HR Standard` 3-tab workspace layout (Primary, Extended, Dynamics),
-    bank-average/delta virtuals, channel descriptions, and short formula
-    aliases.
+  - `VQ Default Preset` (`vq-default-preset`) 7-tab workspace layout
+    (`Overview`, `Fuel`, `Ignition & Knock`, `CVTC & Throttle`,
+    `Transmission & Torque`, `Pull & Dyno`, `Dynamics`), bank-average/delta
+    virtuals (`fx:maf_avg`, `fx:maf_delta`, `fx:stft_delta`, `fx:afr_delta`,
+    `fx:cvtc_in_delta`, `fx:cvtc_ex_delta`), channel descriptions, and short
+    formula aliases.
   - Road Dyno profiles: `vq25hr_v36_5at` (V36 Skyline 250GT 5AT) and
     `vq37vhr_370z_6mt` (Nissan 370Z 6MT).
 - **Event Rules (`event_rule`)**: Knock retard, MAP switch, and Rolling Launch
