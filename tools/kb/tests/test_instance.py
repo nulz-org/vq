@@ -1189,6 +1189,45 @@ class WatchdogTest(unittest.TestCase):
             self.assertIn("idle auto-stop: main 45m, worktree 4h; watchdog inactive", rendered)
             self.assertIn("running: 2 of [instances] max_running 3", rendered)
 
+    def test_linked_container_matches_bind_mount_owner_on_linux_and_uses_root_elsewhere(self):
+        for platform, expect_owner in (("linux", True), ("darwin", False)):
+            with self.subTest(platform=platform), tempfile.TemporaryDirectory() as tmp:
+                base = Path(tmp)
+                main = base / "main"
+                wt = base / "wt"
+                main.mkdir()
+                wt.mkdir()
+                _write_compose(wt)
+                _write_config(wt)
+                service = instance.compose(wt)
+                docker_calls: list[tuple[str, ...]] = []
+
+                with (
+                    mock.patch.object(instance.sys, "platform", platform),
+                    mock.patch.object(instance, "running_count", return_value=0),
+                    mock.patch.object(instance, "_free_port", return_value=17687),
+                    mock.patch.object(instance, "common_dir", return_value=main / ".git"),
+                    mock.patch.object(
+                        instance,
+                        "_docker",
+                        side_effect=lambda *args, calls=docker_calls, **_kw: (
+                            calls.append(args),
+                            _completed(),
+                        )[1],
+                    ),
+                ):
+                    port = instance._launch_linked_container(
+                        wt, "kb-test00000001", None, None, service
+                    )
+
+                self.assertEqual(port, 17687)
+                self.assertEqual(len(docker_calls), 1)
+                args = docker_calls[0]
+                user_arg = args[args.index("--user") + 1]
+                lib_stat = (wt / instance.DATA / "lib").stat()
+                expected = f"{lib_stat.st_uid}:{lib_stat.st_gid}" if expect_owner else "root"
+                self.assertEqual(user_arg, expected)
+
 
 if __name__ == "__main__":
     unittest.main()
