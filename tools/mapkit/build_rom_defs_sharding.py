@@ -121,8 +121,8 @@ def load_rom_layout_map(
 _load_rom_layout_map = load_rom_layout_map
 
 
-def _dump_compact_json(payload: Mapping[str, Any]) -> str:
-    return json.dumps(payload, separators=(",", ":"), ensure_ascii=True) + "\n"
+def dump_pretty_json(payload: Mapping[str, Any]) -> str:
+    return json.dumps(payload, indent=2, ensure_ascii=True) + "\n"
 
 
 def build_sharded_pack(
@@ -165,7 +165,7 @@ def build_sharded_pack(
             "generated_by": generated_by,
             "roms": shard_roms,
         }
-        files[shard_file] = _dump_compact_json(shard_payload)
+        files[shard_file] = dump_pretty_json(shard_payload)
         shards_manifest.append(
             {
                 "file": shard_file,
@@ -181,7 +181,7 @@ def build_sharded_pack(
             "generated_by": generated_by,
             "supersessions": supersessions,
         }
-        files[sup_file] = _dump_compact_json(sup_payload)
+        files[sup_file] = dump_pretty_json(sup_payload)
 
     index_payload: dict[str, Any] = {
         "schema_version": schema_version,
@@ -194,7 +194,7 @@ def build_sharded_pack(
 
     # Validate the generated index before returning.
     rom_defs_pack.parse_sharded_index(index_payload)
-    files[rom_defs_pack.INDEX_FILENAME] = _dump_compact_json(index_payload)
+    files[rom_defs_pack.INDEX_FILENAME] = dump_pretty_json(index_payload)
     return files
 
 

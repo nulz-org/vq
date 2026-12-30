@@ -38,8 +38,8 @@ from tools.mapkit import launch_control as lc_def
 from tools.mapkit import rotational_idle as ri_def
 from tools.mapkit.build_patch_overlays_live import build_live_tuning_overlay
 from tools.mapkit.build_rom_defs_sharding import (
-    _dump_compact_json,
     check_sharded_pack,
+    dump_pretty_json,
     load_rom_layout_map,
     write_sharded_pack,
 )
@@ -722,7 +722,7 @@ def render_sharded_files(
                 graph=session,
             )
             layouts_index.append(index_entry)
-            files[index_entry["file"]] = _dump_compact_json(shard_payload)
+            files[index_entry["file"]] = dump_pretty_json(shard_payload)
 
     index_payload: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
@@ -731,7 +731,7 @@ def render_sharded_files(
         "features": {key: dict(meta) for key, meta in FEATURE_CATALOG.items()},
         "layouts": layouts_index,
     }
-    files[INDEX_FILENAME] = _dump_compact_json(index_payload)
+    files[INDEX_FILENAME] = dump_pretty_json(index_payload)
     return index_payload, files
 
 

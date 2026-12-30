@@ -1,1 +1,372 @@
-{"schema_version":1,"pack_format":"sharded-v1","generated_by":"tools/mapkit/build_rom_defs.py","shards":[{"file":"1ba0a.romdef.json","roms":["1BA0A"]},{"file":"1bf0a.romdef.json","roms":["1BF0A","1BF2A"]},{"file":"1bu4a.romdef.json","roms":["1BU4A","1BU5A","1WW2A","1WW3A"]},{"file":"1ca4a.romdef.json","roms":["1CA4A","1CA5A","1CJ0A","1CJ1A","1CL0A"]},{"file":"1cj0c.romdef.json","roms":["1CJ0C"]},{"file":"1cj1b.romdef.json","roms":["1CJ1B"]},{"file":"1ek7a.romdef.json","roms":["1EK7A"]},{"file":"1mb6a.romdef.json","roms":["1MB6A"]},{"file":"1me3b.romdef.json","roms":["1ME3B"]},{"file":"1mh2a.romdef.json","roms":["1MH2A"]},{"file":"1my2a.romdef.json","roms":["1MY2A","1MY3A"]},{"file":"1nb0a.romdef.json","roms":["1NB0A","1NB0B"]},{"file":"1nd.romdef.json","roms":["1ND0A","1ND3B","JU66B"]},{"file":"1nf2d.romdef.json","roms":["1NF2D"]},{"file":"1nh0c.romdef.json","roms":["1NH0C","1NH1C","1UV1B"]},{"file":"1nh0d.romdef.json","roms":["1NH0D"]},{"file":"1nk6a.romdef.json","roms":["1NK6A"]},{"file":"1pn5a.romdef.json","roms":["1PN5A","1PN5B","1PP9A","1A45B","1A46C","1A46D","1A47B","3GY0D","3GY1D","3GY2D","3GY3D","3LW0C","3LW1C","3LW2C","3LW3C","3LW4C","3LW5C","3LW6C","CT60C","CT61C","CT62C","CT63C","CT64C","JK35C","JK36C","JK37C","JK38C","JK39C","JK50C","JK51C"]},{"file":"1ww3b.romdef.json","roms":["1WW3B","3EV2A","3EV3A"]},{"file":"3wj0c.romdef.json","roms":["1A45C","1A46E","1A47A","1A47C","3GM0C","3GM1C","3GM2C","3GM3C","3WJ0C","3WJ1C","3WJ2C","3WJ3C","3WJ4C","3WJ5C","3WJ6C","3WK0C","3WK1C","3WK2C","3WK3C","3WK4C"]},{"file":"6ga0b.romdef.json","roms":["6GA0B","6GA1B","6GA2B","6GA3B","6GA4B","6GA5B"]},{"file":"6gc0b.romdef.json","roms":["6GC0B","6GC1B","6GC2A","6GC3A","6GC4A","6GC5B"]},{"file":"6ge0c.romdef.json","roms":["6GE0C","6GE1C","6GE2C","6GE3C","6GE4C","6GE5C"]},{"file":"6gg0c.romdef.json","roms":["6GG0C","6GG1C","6GG2C","6GG3C","6GG4C","6GG5C"]},{"file":"6wa0b.romdef.json","roms":["1A47D","6WA0B","6WA1B","6WA2B","6WA3B","6WA4B","6WA5B","6WA6B","6WJ0B","6WJ1B","KK00B","KK01B","KK02B","KK03B","KK04B"]},{"file":"7mfk.romdef.json","roms":["JK00A","JK03A","JK03B","JK08A"]},{"file":"ey00e.romdef.json","roms":["1A45A","1A46A","1A46B","1EH0D","1EH1D","1JT0E","1JT1E","1JT2E","1JT3E","1JT4E","1JT5E","1JT6E","1TH0D","1TH1D","1VZ4E","EY00E","EY01E","EY02E","EY03E","EY04E","EY05E","EY06E","JJ78A","JJ78B","JJ79A","JJ79B"]},{"file":"jk00c.romdef.json","roms":["JK00C"]},{"file":"jk00d.romdef.json","roms":["JK00D"]},{"file":"jk04c.romdef.json","roms":["JK04C","JK04D"]},{"file":"jk71b.romdef.json","roms":["JK71B"]},{"file":"jk75c.romdef.json","roms":["JK75C"]},{"file":"jk78c.romdef.json","roms":["JK78C"]},{"file":"jl20a.romdef.json","roms":["JL20A"]},{"file":"jl26b.romdef.json","roms":["1A44H","1A45D","1A45E","1EW0E","1NY4E","1NY5E","1TG0E","1TG1E","1TG2E","1VU4E","1VU5E","3WN6C","3WN7C","3WN8C","3WP4C","3WP5C","3WP6C","3WP7E","JL26B","JL27B","JL28B","JL29B","JL36B","JL37B","JL38B","JL39B","JL48B","JL49B"]}],"supersessions_file":"supersessions.romdef.json"}
+{
+  "schema_version": 1,
+  "pack_format": "sharded-v1",
+  "generated_by": "tools/mapkit/build_rom_defs.py",
+  "shards": [
+    {
+      "file": "1ba0a.romdef.json",
+      "roms": [
+        "1BA0A"
+      ]
+    },
+    {
+      "file": "1bf0a.romdef.json",
+      "roms": [
+        "1BF0A",
+        "1BF2A"
+      ]
+    },
+    {
+      "file": "1bu4a.romdef.json",
+      "roms": [
+        "1BU4A",
+        "1BU5A",
+        "1WW2A",
+        "1WW3A"
+      ]
+    },
+    {
+      "file": "1ca4a.romdef.json",
+      "roms": [
+        "1CA4A",
+        "1CA5A",
+        "1CJ0A",
+        "1CJ1A",
+        "1CL0A"
+      ]
+    },
+    {
+      "file": "1cj0c.romdef.json",
+      "roms": [
+        "1CJ0C"
+      ]
+    },
+    {
+      "file": "1cj1b.romdef.json",
+      "roms": [
+        "1CJ1B"
+      ]
+    },
+    {
+      "file": "1ek7a.romdef.json",
+      "roms": [
+        "1EK7A"
+      ]
+    },
+    {
+      "file": "1mb6a.romdef.json",
+      "roms": [
+        "1MB6A"
+      ]
+    },
+    {
+      "file": "1me3b.romdef.json",
+      "roms": [
+        "1ME3B"
+      ]
+    },
+    {
+      "file": "1mh2a.romdef.json",
+      "roms": [
+        "1MH2A"
+      ]
+    },
+    {
+      "file": "1my2a.romdef.json",
+      "roms": [
+        "1MY2A",
+        "1MY3A"
+      ]
+    },
+    {
+      "file": "1nb0a.romdef.json",
+      "roms": [
+        "1NB0A",
+        "1NB0B"
+      ]
+    },
+    {
+      "file": "1nd.romdef.json",
+      "roms": [
+        "1ND0A",
+        "1ND3B",
+        "JU66B"
+      ]
+    },
+    {
+      "file": "1nf2d.romdef.json",
+      "roms": [
+        "1NF2D"
+      ]
+    },
+    {
+      "file": "1nh0c.romdef.json",
+      "roms": [
+        "1NH0C",
+        "1NH1C",
+        "1UV1B"
+      ]
+    },
+    {
+      "file": "1nh0d.romdef.json",
+      "roms": [
+        "1NH0D"
+      ]
+    },
+    {
+      "file": "1nk6a.romdef.json",
+      "roms": [
+        "1NK6A"
+      ]
+    },
+    {
+      "file": "1pn5a.romdef.json",
+      "roms": [
+        "1PN5A",
+        "1PN5B",
+        "1PP9A",
+        "1A45B",
+        "1A46C",
+        "1A46D",
+        "1A47B",
+        "3GY0D",
+        "3GY1D",
+        "3GY2D",
+        "3GY3D",
+        "3LW0C",
+        "3LW1C",
+        "3LW2C",
+        "3LW3C",
+        "3LW4C",
+        "3LW5C",
+        "3LW6C",
+        "CT60C",
+        "CT61C",
+        "CT62C",
+        "CT63C",
+        "CT64C",
+        "JK35C",
+        "JK36C",
+        "JK37C",
+        "JK38C",
+        "JK39C",
+        "JK50C",
+        "JK51C"
+      ]
+    },
+    {
+      "file": "1ww3b.romdef.json",
+      "roms": [
+        "1WW3B",
+        "3EV2A",
+        "3EV3A"
+      ]
+    },
+    {
+      "file": "3wj0c.romdef.json",
+      "roms": [
+        "1A45C",
+        "1A46E",
+        "1A47A",
+        "1A47C",
+        "3GM0C",
+        "3GM1C",
+        "3GM2C",
+        "3GM3C",
+        "3WJ0C",
+        "3WJ1C",
+        "3WJ2C",
+        "3WJ3C",
+        "3WJ4C",
+        "3WJ5C",
+        "3WJ6C",
+        "3WK0C",
+        "3WK1C",
+        "3WK2C",
+        "3WK3C",
+        "3WK4C"
+      ]
+    },
+    {
+      "file": "6ga0b.romdef.json",
+      "roms": [
+        "6GA0B",
+        "6GA1B",
+        "6GA2B",
+        "6GA3B",
+        "6GA4B",
+        "6GA5B"
+      ]
+    },
+    {
+      "file": "6gc0b.romdef.json",
+      "roms": [
+        "6GC0B",
+        "6GC1B",
+        "6GC2A",
+        "6GC3A",
+        "6GC4A",
+        "6GC5B"
+      ]
+    },
+    {
+      "file": "6ge0c.romdef.json",
+      "roms": [
+        "6GE0C",
+        "6GE1C",
+        "6GE2C",
+        "6GE3C",
+        "6GE4C",
+        "6GE5C"
+      ]
+    },
+    {
+      "file": "6gg0c.romdef.json",
+      "roms": [
+        "6GG0C",
+        "6GG1C",
+        "6GG2C",
+        "6GG3C",
+        "6GG4C",
+        "6GG5C"
+      ]
+    },
+    {
+      "file": "6wa0b.romdef.json",
+      "roms": [
+        "1A47D",
+        "6WA0B",
+        "6WA1B",
+        "6WA2B",
+        "6WA3B",
+        "6WA4B",
+        "6WA5B",
+        "6WA6B",
+        "6WJ0B",
+        "6WJ1B",
+        "KK00B",
+        "KK01B",
+        "KK02B",
+        "KK03B",
+        "KK04B"
+      ]
+    },
+    {
+      "file": "7mfk.romdef.json",
+      "roms": [
+        "JK00A",
+        "JK03A",
+        "JK03B",
+        "JK08A"
+      ]
+    },
+    {
+      "file": "ey00e.romdef.json",
+      "roms": [
+        "1A45A",
+        "1A46A",
+        "1A46B",
+        "1EH0D",
+        "1EH1D",
+        "1JT0E",
+        "1JT1E",
+        "1JT2E",
+        "1JT3E",
+        "1JT4E",
+        "1JT5E",
+        "1JT6E",
+        "1TH0D",
+        "1TH1D",
+        "1VZ4E",
+        "EY00E",
+        "EY01E",
+        "EY02E",
+        "EY03E",
+        "EY04E",
+        "EY05E",
+        "EY06E",
+        "JJ78A",
+        "JJ78B",
+        "JJ79A",
+        "JJ79B"
+      ]
+    },
+    {
+      "file": "jk00c.romdef.json",
+      "roms": [
+        "JK00C"
+      ]
+    },
+    {
+      "file": "jk00d.romdef.json",
+      "roms": [
+        "JK00D"
+      ]
+    },
+    {
+      "file": "jk04c.romdef.json",
+      "roms": [
+        "JK04C",
+        "JK04D"
+      ]
+    },
+    {
+      "file": "jk71b.romdef.json",
+      "roms": [
+        "JK71B"
+      ]
+    },
+    {
+      "file": "jk75c.romdef.json",
+      "roms": [
+        "JK75C"
+      ]
+    },
+    {
+      "file": "jk78c.romdef.json",
+      "roms": [
+        "JK78C"
+      ]
+    },
+    {
+      "file": "jl20a.romdef.json",
+      "roms": [
+        "JL20A"
+      ]
+    },
+    {
+      "file": "jl26b.romdef.json",
+      "roms": [
+        "1A44H",
+        "1A45D",
+        "1A45E",
+        "1EW0E",
+        "1NY4E",
+        "1NY5E",
+        "1TG0E",
+        "1TG1E",
+        "1TG2E",
+        "1VU4E",
+        "1VU5E",
+        "3WN6C",
+        "3WN7C",
+        "3WN8C",
+        "3WP4C",
+        "3WP5C",
+        "3WP6C",
+        "3WP7E",
+        "JL26B",
+        "JL27B",
+        "JL28B",
+        "JL29B",
+        "JL36B",
+        "JL37B",
+        "JL38B",
+        "JL39B",
+        "JL48B",
+        "JL49B"
+      ]
+    }
+  ],
+  "supersessions_file": "supersessions.romdef.json"
+}

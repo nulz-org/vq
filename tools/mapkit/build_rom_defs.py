@@ -30,9 +30,9 @@ from tools.mapkit import (
 )
 from tools.mapkit.build_rom_defs_sharding import (
     _deduplicate_exact_code_siblings,
-    _dump_compact_json,
     build_sharded_pack,
     check_sharded_pack,
+    dump_pretty_json,
     write_sharded_pack,
 )
 from tools.mapkit.build_rom_defs_tables import (
@@ -470,7 +470,7 @@ def build_pack(
 
 def render_json(*, graph: _GraphSession | None = None) -> str:
     pack = build_pack(graph=graph)
-    return _dump_compact_json(pack)
+    return dump_pretty_json(pack)
 
 
 def render_sharded_files(
