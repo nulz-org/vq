@@ -7,8 +7,16 @@ from romcore import rom_checksums
 
 from patches import (
     build_rom,
+    rom_address_profiles,
     runtime_endpoints,
     runtime_targets,
+)
+
+CANONICAL_ROMS = rom_address_profiles.profile_for_layout(runtime_targets.CANONICAL_LAYOUT).roms
+NON_CANONICAL_ROMS = tuple(
+    rom
+    for layout_id in runtime_targets.NON_CANONICAL_LAYOUTS
+    for rom in rom_address_profiles.profile_for_layout(layout_id).roms
 )
 from patches.map_switching import map_switching_compose
 
@@ -53,7 +61,7 @@ def installed_rolling_layer(rom, configuration):
     return bytes(data)
 
 
-@pytest.mark.parametrize("rom", runtime_targets.RELOCATED_ROMS)
+@pytest.mark.parametrize("rom", NON_CANONICAL_ROMS)
 def test_a_relocated_rom_has_no_rolling_launch_endpoint(rom):
     assert target(rom).launch_control_layout is None
 
@@ -96,7 +104,7 @@ def test_absent_rolling_layer_refuses_each_leftover_endpoint_word(address, value
         absent_state(bytes(data))
 
 
-@pytest.mark.parametrize("rom", runtime_targets.EXACT_ROMS)
+@pytest.mark.parametrize("rom", CANONICAL_ROMS)
 def test_corrupt_configuration_is_a_named_state_on_every_rom(rom):
     layout = target(rom).launch_control_layout
     corrupt = bytes([0xA5]) * layout.configuration.size

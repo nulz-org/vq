@@ -851,6 +851,12 @@ status = "supported"
 address = "ffff5d00"
 width = 1
 
+[target.basis]
+maps = """
+Canonical 7MFKAVN86 five-slot Map Switching layout, cruise-free selector, \
+and two-copy EEPROM persistence bindings verified in \
+patches/map_switching/map-switching-layout.toml."""
+
 [target.symbols]
 ascd_state = "ascd_state/ram"
 button_state = "button_state/ram"

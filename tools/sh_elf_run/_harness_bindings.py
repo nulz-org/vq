@@ -9,8 +9,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from patches import rom_address_profiles, runtime_bindings, runtime_targets, target_symbols
+from patches import rom_address_profiles, runtime_targets, target_symbols
 from tools.mapkit import vq37_native_fuel_cut
+from tools.rom_builder import mailbox
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -41,9 +42,8 @@ def _adapter_family_rows(
     profile: rom_address_profiles.AddressProfile,
 ) -> list[str]:
     fam = target.map_layout.family_by_key
-    variant = target.map_layout.variant
-    vq37 = variant in runtime_targets.VQ37_MAP_VARIANTS
-    dual_cvtc = variant == "dual-cvtc"
+    vq37 = profile.is_vq37
+    dual_cvtc = profile.has_dual_cvtc
 
     def row(label: str, adapter: str, key: str) -> str:
         item = fam[key]
@@ -104,7 +104,7 @@ def _adapter_family_rows(
         else:
             rows.append(row("exhaust_cvtc_target", "CVTC_TARGET_ADAPTER", "exhaust_cvtc_target"))
 
-    if profile.ignition_state_storage is not None:
+    if profile.has_ignition_state_surfaces:
         rows.extend(
             row(state_key, "IGNITION_STATE_ADAPTER", state_key)
             for state_key in (
@@ -145,15 +145,14 @@ def _pass_through_rows(
     profile: rom_address_profiles.AddressProfile,
 ) -> list[str]:
     fam = target.map_layout.family_by_key
-    variant = target.map_layout.variant
-    vq37 = variant in runtime_targets.VQ37_MAP_VARIANTS
-    dual_cvtc = variant == "dual-cvtc"
+    vq37 = profile.is_vq37
+    dual_cvtc = profile.has_dual_cvtc
     symbols = profile.map_symbol_by_key
 
     def pt(label: str, adapter: str, addr: int) -> str:
         return f'    {{"{label}", {adapter}, {_fmt_u32(addr)}}},'
 
-    gated = variant in rom_address_profiles.GATED_IGNITION_MAP_VARIANTS
+    gated = profile.has_gated_ignition
     ignition_cold = symbols["ignition_gated_surface_1"] if gated else 0x0000991A
     rows = [
         pt("overrun_bosch_cut", "OVER_RUN_ADAPTER", fam["over_run_fuel_hold"].canonical_address),
@@ -193,7 +192,7 @@ def _pass_through_rows(
                 fam["exhaust_cvtc_target"].canonical_address + 1,
             )
         )
-    if profile.ignition_state_storage is not None:
+    if profile.has_ignition_state_surfaces:
         rows.append(
             pt(
                 "ignition_state_unknown",
@@ -220,9 +219,8 @@ def write_map_bindings_header(
     symbols = profile.map_symbol_by_key
     code = layout.code_region_by_key
     fam = layout.family_by_key
-    variant = layout.variant
-    vq37 = variant in runtime_targets.VQ37_MAP_VARIANTS
-    ascd_mask = runtime_targets.ascd_main_mask(runtime_bindings.layout_of(target.rom))
+    vq37 = profile.is_vq37
+    ascd_mask = runtime_targets.ascd_main_mask(profile.layout_id)
     throttle_fam = fam["rev_limit_throttle_cut"]
     fuel_stock = 0x0000934E if vq37 else fam["rev_limit_fuel_cut"].canonical_address
     throttle_runtime = symbols.get("throttle_runtime", 0xFFFF1796)
@@ -257,6 +255,22 @@ def write_map_bindings_header(
         f"#define THROTTLE_STOCK {_fmt_u32(throttle_fam.stock_container_start)}",
         f"#define THROTTLE_SELECTED_OFFSET {layout.ram.throttle_selected_offset}U",
     ]
+    if profile.is_vq37:
+        lines.extend(
+            (
+                "#ifndef ARCH_CVTC_VVEL_INTAKE",
+                "#define ARCH_CVTC_VVEL_INTAKE 1",
+                "#endif",
+            )
+        )
+    if profile.has_dual_cvtc:
+        lines.extend(
+            (
+                "#ifndef ARCH_CVTC_DUAL",
+                "#define ARCH_CVTC_DUAL 1",
+                "#endif",
+            )
+        )
     if "cvtc_target_adapter" in code:
         lines.append(f"#define CVTC_TARGET_ADAPTER {_fmt_u32(code['cvtc_target_adapter'].entry)}")
     if "secondary_cvtc_target_adapter" in code:
@@ -269,13 +283,23 @@ def write_map_bindings_header(
             "#define IDLE_IGNITION_POOL_2_ADAPTER "
             f"{_fmt_u32(code['idle_ignition_pool_2_adapter'].entry)}"
         )
-    if "ignition_state_adapter" in code:
-        lines.append("#define TARGET_IGNITION_STATE 1")
-        lines.append(
-            f"#define IGNITION_STATE_ADAPTER {_fmt_u32(code['ignition_state_adapter'].entry)}"
+    if profile.has_ignition_state_surfaces:
+        lines.extend(
+            (
+                "#ifndef ARCH_IGN_STATE",
+                "#define ARCH_IGN_STATE 1",
+                "#endif",
+                f"#define IGNITION_STATE_ADAPTER {_fmt_u32(code['ignition_state_adapter'].entry)}",
+            )
         )
-    if variant in rom_address_profiles.GATED_IGNITION_MAP_VARIANTS:
-        lines.append("#define TARGET_GATED_IGNITION 1")
+    if profile.has_gated_ignition:
+        lines.extend(
+            (
+                "#ifndef ARCH_IGN_GATED",
+                "#define ARCH_IGN_GATED 1",
+                "#endif",
+            )
+        )
 
     if vq37:
         native = vq37_native_fuel_cut.load_registry()[target.rom]
@@ -290,27 +314,25 @@ def write_map_bindings_header(
                 f"#define NATIVE_RPM {_fmt_u32(native.rpm_address)}",
                 f"#define NATIVE_STATE {_fmt_u32(native.state_address)}",
                 f"#define NATIVE_DELAY {_fmt_u32(native.delay_address)}",
-                "#define TARGET_FUEL_CAP_SLOTS_INIT "
+                "#define ARCH_FUEL_CAP_SLOTS_INIT "
                 + ", ".join(_fmt_u32(a) for a in (caps.canonical_address, *caps.copies)),
-                "#define TARGET_FUEL_CURVE_SLOTS_INIT "
+                "#define ARCH_FUEL_CURVE_SLOTS_INIT "
                 + ", ".join(_fmt_u32(a) for a in (curves.canonical_address, *curves.copies)),
             )
         )
     else:
         fuel = fam["rev_limit_fuel_cut"]
         lines.append(
-            "#define TARGET_FUEL_SLOTS_INIT "
+            "#define ARCH_FUEL_SLOTS_INIT "
             + ", ".join(_fmt_u32(a) for a in (fuel.canonical_address, *fuel.copies))
         )
 
     lines.append(
-        "#define TARGET_THROTTLE_SLOTS_INIT "
+        "#define ARCH_THROTTLE_SLOTS_INIT "
         + ", ".join(_fmt_u32(a) for a in (throttle_fam.canonical_address, *throttle_fam.copies))
     )
-    lines.extend(
-        _macro_block("TARGET_ADAPTER_FAMILIES_INIT", _adapter_family_rows(target, profile))
-    )
-    lines.extend(_macro_block("TARGET_PASS_THROUGHS_INIT", _pass_through_rows(target, profile)))
+    lines.extend(_macro_block("ARCH_ADAPTER_FAMILIES_INIT", _adapter_family_rows(target, profile)))
+    lines.extend(_macro_block("ARCH_PASS_THROUGHS_INIT", _pass_through_rows(target, profile)))
 
     header_name = f"{target.rom.lower()}-map-bindings.h"
     (build_dir / header_name).write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -322,6 +344,7 @@ def write_can_bindings_header(
     build_dir: Path,
     *,
     profile: rom_address_profiles.AddressProfile | None = None,
+    mailbox_allocation: mailbox.MailboxAllocation | None = None,
 ) -> str:
     """Write ``<rom>-can-bindings.h`` with typed CAN telemetry harness constants."""
     layout = target.telemetry_layout
@@ -335,7 +358,18 @@ def write_can_bindings_header(
     )
     code = layout.code_region_by_key
     can_sym = active_profile.can_symbol_by_key
-    syms = target_symbols.symbols_for_profile(active_profile)
+    alloc = (
+        mailbox.allocate_mailboxes(
+            target.stock_image.data,
+            active_profile.hcan1_mailbox_table,
+            preferred_tx=layout.mailbox_index,
+            preferred_rx=layout.control_mailbox,
+            require_table_tx=True,
+        )
+        if mailbox_allocation is None
+        else mailbox_allocation
+    )
+    syms = target_symbols.symbols_for_profile(active_profile, mailbox_allocation=alloc)
     lines = [
         f"#define TELEMETRY_STATE {_fmt_u32(layout.ram.state.start)}",
         f"#define TELEMETRY_ACTIVE_SIZE 0x{layout.ram.active.size:x}U",
@@ -395,7 +429,7 @@ def write_can_bindings_header(
         f"#define MAILBOX26_MASK 0x{layout.mailbox_mask:04x}U",
         "#define MAILBOX28_MASK 0x1000U",
     ]
-    if "stock_activity_state" in can_sym:
+    if not active_profile.uses_tail_chain_completion and "stock_activity_state" in can_sym:
         lines.append(f"#define STOCK_ACTIVITY {_fmt_u32(can_sym['stock_activity_state'])}")
     header_name = f"{target.rom.lower()}-can-bindings.h"
     (build_dir / header_name).write_text("\n".join(lines) + "\n", encoding="utf-8")

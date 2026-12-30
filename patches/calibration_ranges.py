@@ -123,10 +123,9 @@ def stock_pinned_offsets(target: runtime_targets.RuntimeTarget) -> frozenset[int
             (lt.reserved_rom.start, lt.reserved_rom.size),
         ]
         if lt.standalone_can and lt.can is not None:
-            spans += [
-                (lt.can.rx_mailbox_record_address, 4),
-                (lt.can.tx_mailbox_record_address, 4),
-            ]
+            if lt.can.rx_mailbox_record_address is not None:
+                spans.append((lt.can.rx_mailbox_record_address, 4))
+            spans.append((lt.can.tx_mailbox_record_address, 4))
         spans += [(item.address, item.width) for item in lt.hooks]
     return _offsets(spans)
 

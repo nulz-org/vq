@@ -404,7 +404,7 @@ def test_1ek7a_rebuilt_image_requires_its_exact_stock_prefix():
     data = bytearray(built("1EK7A"))
     assert data[0x6EFE:0x6F00] == bytes.fromhex("7c56")
     data[0x6EFE:0x6F00] = bytes.fromhex("73da")
-    with pytest.raises(preflash.PreflashError, match=r"below 0x8200 differ from stock"):
+    with pytest.raises(preflash.PreflashError, match=r"outside the calibration ranges"):
         preflash.check_image(data, "1EK7A")
 
 

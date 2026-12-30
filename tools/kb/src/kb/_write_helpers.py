@@ -79,8 +79,16 @@ MEANING_OWNED = ("retired", "former", *(name for name, _ in store.ARRAYS))
 # also takes the keys that a target of its feature states.
 TARGET_KEYS = ("layout", "status", "note", "basis", "requires", "unsupported")
 FEATURE_TARGET_KEYS: dict[str, tuple[str, ...]] = {
+    "runtime": (
+        "mcu",
+        "cvtc_model",
+        "ignition_coordinator",
+        "interp_model",
+        "telemetry_completion",
+        "sh7059_ram_test_audited",
+        "hcan1_mailbox_table",
+    ),
     "map_switching": ("cruise_free", "eeprom_persistence"),
-    "can_telemetry": ("image_mailboxes",),
 }
 ENTRY_OWNED = ("layout", "address", "name", "former")
 SYMBOL_KEYS: dict[str, Any] = {

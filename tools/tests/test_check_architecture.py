@@ -22,6 +22,7 @@ def test_clean_layered_tree_passes(tmp_path: Path) -> None:
     _write(tmp_path, "tools/protocols/live_tuning_protocol.py", "from .crc16 import crc16\n")
     _write(tmp_path, "tools/rom_builder/errors.py", "class E(ValueError): pass\n")
     _write(tmp_path, "tools/rom_builder/relocator.py", "from .errors import E\n")
+    _write(tmp_path, "tools/rom_builder/identify.py", "from .errors import E\n")
     _write(tmp_path, "tools/hitachi_flasher/crypto.py", "KEY = 1\n")
     _write(tmp_path, "tools/hitachi_flasher/protocol.py", "from .crypto import KEY\n")
     _write(tmp_path, "tools/kb/src/kb/family.py", "from romcore import rom\n")
@@ -40,7 +41,8 @@ def test_clean_layered_tree_passes(tmp_path: Path) -> None:
     _write(
         tmp_path,
         "tools/mapkit/model.py",
-        "from romcore import rom\nfrom patches import build\n",
+        "from romcore import rom\nfrom patches import build\n"
+        "from tools.rom_builder import identify\n",
     )
     _write(
         tmp_path,

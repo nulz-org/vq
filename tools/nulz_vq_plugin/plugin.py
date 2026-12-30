@@ -45,12 +45,13 @@ from .protocols import (
     VqTelemetryV3Protocol,
 )
 from .rom_overlays import VqRomDefinitionOverlayProvider
+from .rom_resolver import VqRomImageResolver
 from .service_actions import build_vq_service_action_provider
 from .watch import NissanNcsDynamicWatchProvider, VqDynamicWatchProvider
 
 VQ_PLUGIN_ID = "nulz.vq"
 VQ_PLUGIN_NAME = "Nissan VQ HR / Hitachi Platform"
-VQ_PLUGIN_VERSION = "1.15.0"
+VQ_PLUGIN_VERSION = "1.16.0"
 
 VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
     "protocol",
@@ -68,6 +69,7 @@ VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
     "dynamic_watch",
     "rom_definition_source",
     "rom_overlay_provider",
+    "rom_image_resolver",
     "toolbar",
     "status_pill",
     "menu",
@@ -134,6 +136,10 @@ class VqPlatformPlugin:
             default_base_can_id_getter=lambda: VQ_DEFAULT_CAN_ID,
         )
         self.overlay_provider = VqRomDefinitionOverlayProvider(data_pack=self.data_pack)
+        self.rom_resolver = VqRomImageResolver(
+            data_pack=self.data_pack,
+            overlay_provider=self.overlay_provider,
+        )
         self.preset_provider = VqPresetProvider(data_pack=self.data_pack)
         self.diagnostics_provider = VqDiagnosticsProvider(data_pack=self.data_pack)
         self.mcp_extension = VqMcpExtensionProvider()
@@ -151,6 +157,7 @@ class VqPlatformPlugin:
         self.demo_source.set_data_pack(resolved)
         self.telemetry_protocol.set_data_pack(resolved)
         self.overlay_provider.set_data_pack(resolved)
+        self.rom_resolver.set_data_pack(resolved)
         self.preset_provider.set_data_pack(resolved)
         self.diagnostics_provider.set_data_pack(resolved)
 
@@ -173,6 +180,8 @@ class VqPlatformPlugin:
             ctx.register_rom_definition_source(rom_defs_source)
         if hasattr(ctx, "register_rom_overlay_provider"):
             ctx.register_rom_overlay_provider(self.overlay_provider)
+        if hasattr(ctx, "register_rom_image_resolver"):
+            ctx.register_rom_image_resolver(self.rom_resolver)
 
         ctx.register_checksum(HitachiSh705xChecksumProvider())
         ctx.register_checksum(NissanXmlChecksumProvider())

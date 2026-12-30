@@ -103,14 +103,23 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
     Work Support (`0x3B`, including `3B 81` VIN with CRC-16/X-25 LE), plus 2
     KOEO/state-gated RE5R05A TCM K-Line `0x14` NVM reset actions (Level 11
     adaptation/history reset and Level 12 full factory init).
-- **Bundled Data Pack, Stock ROM Definitions & Patch Overlays (`rom_definition_source`, `rom_overlay_provider`)**:
+- **Bundled Data Pack, Stock ROM Definitions, Image Resolver & Patch Overlays (`rom_definition_source`, `rom_image_resolver`, `rom_overlay_provider`)**:
   - `data/pack.toml` declares the bundled data-pack metadata (`id`, `name`,
     `rom_defs_name`, `version`) and `[pack.assets]` paths alongside the strictly
-    stock sharded `data/rom-defs/` bundle (including flat rectangular
+    stock sharded `data/rom-defs/` bundle (including `code_layouts` code
+    fingerprints, flat rectangular
     `1D`/`2D`/`3D`/`Switch` `31000-JK04C`/`31000-JK04D` TCM definitions tagged
     by `COBB0202` vs `DAC14933` partition; packed Q4/Q16 curves and 4D pointer
     cubes use `romcore.bosch_gs19_codecs` pending a packed-curve codec extension
     in `nulz_studio_sdk`) and the sharded `data/patch-overlays/` bundle.
+  - `nulz.vq.rom_resolver` (`VqRomImageResolver`) classifies raw ECU ROM images
+    fail-closed via `vq_rom_builder.identify`: rejecting synthetic donor-prefix
+    and unqualified `1UX0E` images before classification, matching exact
+    `code_fingerprint_sha256` across `0x000000..0x006FFF` and
+    `0x020000..flash_end`, detecting `VQBH`/`MSCF`/`LTCF` patched builds, and
+    resolving `superseded` ROMs via `supersessions.romdef.json` (`required_key32`
+    + `allowed_bootloader_sha256` -> target layout with mandatory full write
+    `34 82`).
   - `nulz.vq.patch_overlays` (`VqRomDefinitionOverlayProvider`) inspects real
     binary signatures in the opened ROM image (`selector_host_call` + `MSCF` +
     optional `MSPE`, `LCCF`, `RICF`, `LTCF`/`LT01`) from `patch-overlays/index.json`
@@ -149,8 +158,8 @@ This creates two deterministic release artifacts:
 - `dist/nulz-plugin-vq/nulz-plugin-vq-v<version>.zip` - Self-contained plugin
   package bundling the Python plugin modules, relocatable `hitachi_flasher/`,
   relocatable `vq_protocols/` (`crc16.py`, `live_tuning_protocol.py`),
-  relocatable `vq_rom_builder/` (Layer-0 SH-2E runtime relocator: `errors.py`,
-  `relocator.py`), and
+  relocatable `vq_rom_builder/` (Layer-0 SH-2E runtime builder primitives:
+  `errors.py`, `identify.py`, `mailbox.py`, `relocator.py`), and
   `data/` (`pack.toml`, `can-telemetry-schema.json`, `vq-telemetry-def.json`,
   `can-telemetry-watch-catalog.json`, `vq-dtc-catalog.json`,
   `rom-defs/*.romdef.json`, `patch-overlays/*.overlay.json`).

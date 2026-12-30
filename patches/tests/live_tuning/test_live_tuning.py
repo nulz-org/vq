@@ -106,6 +106,20 @@ def test_layout_matches_model_constants_and_budget(layout: lt_layout.Layout):
     assert len(layout.assembly_units) == 3
     assert len(layout.code_regions) == 27
     assert len(layout.hooks) == 70
+    assert layout.tx_bank_registers.bank == 1
+    assert layout.rx_bank_registers.bank == 1
+    assert (layout.txpr_address, layout.txcr_address, layout.txack_address) == (
+        0xFFFFD820,
+        0xFFFFD828,
+        0xFFFFD830,
+    )
+    assert (layout.aback_address, layout.tx_mbimr_address) == (0xFFFFD838, 0xFFFFD850)
+    assert (layout.rxpr_address, layout.rfpr_address, layout.rx_mbimr_address) == (
+        0xFFFFD840,
+        0xFFFFD848,
+        0xFFFFD850,
+    )
+    assert layout.umsr_address == 0xFFFFD858
 
 
 def test_every_hook_stock_word_matches_composed_4layer_jk08a_rom(

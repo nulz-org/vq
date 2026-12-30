@@ -39,6 +39,7 @@ PLUGIN_ROOT_FILES: tuple[str, ...] = (
     "data_pack.py",
     "data_pack_sharded.py",
     "rom_overlays.py",
+    "rom_resolver.py",
     "demo.py",
     "demo_model.py",
     "checksums.py",
@@ -110,7 +111,10 @@ PROTOCOL_MODULES: tuple[str, ...] = (
 
 ROM_BUILDER_MODULES: tuple[str, ...] = (
     "__init__.py",
+    "_identify_parse.py",
     "errors.py",
+    "identify.py",
+    "mailbox.py",
     "relocator.py",
 )
 

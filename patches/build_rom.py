@@ -497,6 +497,8 @@ def build_image(
         retained_checksum_calculations=tuple(
             (field, getattr(output_verification.calculated, field))
             for field in output_verification.retained
+            if getattr(output_verification.stored, field)
+            != getattr(output_verification.calculated, field)
         ),
         changed_bytes=changed,
         permitted_write_bytes=permitted,

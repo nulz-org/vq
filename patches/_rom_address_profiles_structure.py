@@ -1,4 +1,4 @@
-"""Structural validation of relocated ROM address profiles."""
+"""Structural validation of layout-first ROM address profiles."""
 
 from __future__ import annotations
 
@@ -11,16 +11,14 @@ from patches._rom_address_profiles_schema import (
     IGNITION_STATE_ADAPTER_CANONICAL,
     IGNITION_STATE_FAMILY_BYTES,
     IGNITION_STATE_FAMILY_KEYS,
-    IGNITION_STATE_MAP_VARIANTS,
-    MAP_HOOK_KEYS_BY_VARIANT,
-    SH7059_FAMILIES,
-    VQ37_MAP_VARIANTS,
+    SINGLE_CVTC_MAP_FAMILY_KEYS,
     AddressProfileError,
     AddressRange,
-    Capabilities,
+    expected_map_hook_keys,
 )
 from patches.can_telemetry import can_telemetry_layout, can_telemetry_profile
 from patches.map_switching import map_switching_layout
+from tools.rom_builder import mailbox
 
 if TYPE_CHECKING:
     from patches._rom_address_profiles_schema import AddressProfile
@@ -31,11 +29,13 @@ def _rebased(value: int, delta: int) -> int:
 
 
 def _map_family_sources(profile: AddressProfile) -> dict[str, str]:
-    if profile.map_variant == "dual-cvtc":
+    if profile.cvtc_model == "single_exhaust":
+        return {key: key for key in SINGLE_CVTC_MAP_FAMILY_KEYS}
+    if profile.has_dual_cvtc:
         result = {key: key for key in DUAL_CVTC_MAP_FAMILY_KEYS if key != "intake_cvtc_target"}
         result["intake_cvtc_target"] = "exhaust_cvtc_target"
         return result
-    if profile.map_variant in VQ37_MAP_VARIANTS:
+    if profile.is_vq37:
         return {
             "over_run_fuel_hold": "over_run_fuel_hold",
             "over_run_fuel_cut": "over_run_fuel_cut",
@@ -50,14 +50,14 @@ def _map_family_sources(profile: AddressProfile) -> dict[str, str]:
             "fuel_compensation_main_alternate": "fuel_compensation_main",
             "rev_limit_throttle_cut": "rev_limit_throttle_cut",
         }
-    raise AddressProfileError(f"{profile.rom}: unsupported map variant {profile.map_variant!r}")
+    raise AddressProfileError(f"{profile.rom}: unsupported cvtc_model {profile.cvtc_model!r}")
 
 
 def _validate_extra_storage(
     profile: AddressProfile, telemetry_layout: can_telemetry_layout.Layout
 ) -> None:
     extra = profile.extra_cvtc_storage
-    if profile.map_variant != "dual-cvtc":
+    if not profile.has_dual_cvtc:
         if extra is not None:
             raise AddressProfileError(f"{profile.rom}: unexpected extra CVTC storage")
         return
@@ -90,7 +90,7 @@ def _validate_extra_storage(
 
 def _validate_ignition_state_storage(profile: AddressProfile) -> None:
     storage = profile.ignition_state_storage
-    if profile.map_variant not in IGNITION_STATE_MAP_VARIANTS:
+    if not profile.has_ignition_state_surfaces:
         if storage is not None:
             raise AddressProfileError(f"{profile.rom}: unexpected ignition state storage")
         return
@@ -122,9 +122,9 @@ def _validate_map_family_spans(
         (key, canonical_families[source_key].byte_length)
         for key, source_key in _map_family_sources(profile).items()
     ]
-    if profile.map_variant in VQ37_MAP_VARIANTS:
+    if profile.is_vq37:
         sized_keys.extend((("rev_limit_fuel_cut_caps", 4), ("rev_limit_fuel_cut_curves", 32)))
-    if profile.map_variant in IGNITION_STATE_MAP_VARIANTS:
+    if profile.has_ignition_state_surfaces:
         sized_keys.extend((key, IGNITION_STATE_FAMILY_BYTES) for key in IGNITION_STATE_FAMILY_KEYS)
     spans: list[AddressRange] = []
     for key, byte_length in sized_keys:
@@ -159,7 +159,27 @@ def _expected_map_hooks(
         "tach_1f9_serializer": cruise_free.rom.start + 0x4C0,
         "eeprom_periodic_task": eeprom_persistence.rom.start + 0x1A0,
     }
-    if profile.map_variant == "dual-cvtc":
+    if profile.cvtc_model == "single_exhaust":
+        return common | {
+            "ignition_lookup_493e8": _rebased(code["ignition_adapter"].entry, rom_delta),
+            "ignition_lookup_4e1c0_a": _rebased(code["ignition_adapter"].entry, rom_delta),
+            "ignition_lookup_4e1c0_b": _rebased(code["ignition_adapter"].entry, rom_delta),
+            "fuel_compensation_lookup_2c648": _rebased(
+                code["fuel_compensation_adapter"].entry, rom_delta
+            ),
+            "fuel_compensation_lookup_3be3c": _rebased(
+                code["fuel_compensation_adapter"].entry, rom_delta
+            ),
+            "exhaust_cvtc_target_lookup": _rebased(code["cvtc_target_adapter"].entry, rom_delta),
+            "rev_fuel_cut_base": _rebased(map_layout.ram.fuel_cut_shadow.start, ram_delta),
+            "rev_throttle_cluster_base": _rebased(map_layout.ram.throttle_shadow.start, ram_delta),
+            "rev_throttle_scalar_base": _rebased(
+                map_layout.ram.throttle_shadow.start + map_layout.ram.throttle_selected_offset,
+                ram_delta,
+            ),
+            "idle_ignition_lookup": _rebased(code["idle_ignition_adapter"].entry, rom_delta),
+        }
+    if profile.has_dual_cvtc:
         extra = profile.extra_cvtc_storage
         if extra is None:
             raise AddressProfileError(f"{profile.rom}: missing extra CVTC storage")
@@ -183,10 +203,11 @@ def _expected_map_hooks(
             ),
             "idle_ignition_lookup": _rebased(code["idle_ignition_adapter"].entry, rom_delta),
         }
+    hook_keys = expected_map_hook_keys(profile.cvtc_model, profile.ignition_coordinator)
     expected = common | {
         **{
             key: _rebased(code["ignition_adapter"].entry, rom_delta)
-            for key in MAP_HOOK_KEYS_BY_VARIANT[profile.map_variant]
+            for key in hook_keys
             if key.startswith("ignition_lookup_")
         },
         "fuel_compensation_lookup_startup": _rebased(
@@ -203,7 +224,7 @@ def _expected_map_hooks(
         ),
     }
     fuel_curve_shadow = _rebased(map_layout.ram.fuel_cut_shadow.start + 4, ram_delta)
-    if profile.map_variant in IGNITION_STATE_MAP_VARIANTS:
+    if profile.has_ignition_state_surfaces:
         state_storage = profile.ignition_state_storage
         if state_storage is None:
             raise AddressProfileError(f"{profile.rom}: missing ignition state storage")
@@ -214,7 +235,7 @@ def _expected_map_hooks(
                 "rev_fuel_cut_release_curve_base": fuel_curve_shadow + 0x10,
             }
         )
-        if profile.map_variant in map_switching_layout.FUSED_IGNITION_VARIANTS:
+        if profile.has_fused_ignition:
             expected["ignition_state_lookup_earlier"] = state_storage.adapter.start
     else:
         expected["rev_fuel_cut_curves_base"] = fuel_curve_shadow
@@ -252,7 +273,11 @@ def _validate_can_hooks(
     for key, replacement in expected.items():
         if hooks[key].replacement != replacement:
             raise AddressProfileError(f"{profile.rom}.{key}: CAN replacement differs")
-    startup_base = profile.map_hook_by_key["startup_initializer"].replacement
+    startup_base = (
+        profile.rolling_hook_by_key["startup_state_clear"].replacement
+        if profile.capabilities.rolling_launch
+        else profile.map_hook_by_key["startup_initializer"].replacement
+    )
     if hooks["startup_state_clear"].base != startup_base:
         raise AddressProfileError(f"{profile.rom}: CAN startup hook chain is open")
     for key in CAN_HOOK_KEYS - {"startup_state_clear"}:
@@ -264,16 +289,11 @@ def _validate_can_mailbox_symbols(
     profile: AddressProfile, telemetry_layout: can_telemetry_layout.Layout
 ) -> None:
     symbols = profile.can_symbol_by_key
-    if profile.telemetry_completion_variant != "mailbox26-tail-chain":
-        raise AddressProfileError(
-            f"{profile.rom}: unsupported telemetry completion variant "
-            f"{profile.telemetry_completion_variant!r}"
-        )
     mailbox_index = symbols["mailbox_index"]
-    if not 16 <= mailbox_index <= 31 or mailbox_index in {27, 28, 29, 30}:
+    if not 1 <= mailbox_index <= 31 or mailbox_index in mailbox.RESERVED_DIAG_MAILBOXES:
         raise AddressProfileError(
             f"{profile.rom}: telemetry mailbox_index {mailbox_index} must be "
-            "a non-diagnostic mailbox in HCAN1 group 16..31"
+            "a non-diagnostic mailbox in HCAN1 1..31"
         )
     if profile.capabilities.can_telemetry:
         control_mailbox = dict(telemetry_layout.control_mailbox_overrides).get(
@@ -284,13 +304,15 @@ def _validate_can_mailbox_symbols(
                 f"{profile.rom}: telemetry mailbox_index {mailbox_index} "
                 "conflicts with control mailbox"
             )
-    mailbox_data = 0xFFFFD900 + mailbox_index * 0x20 + 8
-    mailbox_mask = 1 << (mailbox_index - 16)
-    feedback_record = 0xA308AA20 if profile.family in SH7059_FAMILIES else 0x0308AA20
+    regs = mailbox.bank_registers(mailbox_index)
+    expected_record_addr = profile.hcan1_mailbox_table.record_address_for(mailbox_index)
+    feedback_record = 0xA308AA20 if profile.is_sh7059 else 0x0308AA20
     if (
-        symbols["mailbox_data"] != mailbox_data
-        or symbols["mailbox_mask"] != mailbox_mask
-        or symbols["mailbox_record_stock"] != 0x05000000
+        expected_record_addr is None
+        or symbols["mailbox_record_address"] != expected_record_addr
+        or symbols["mailbox_data"] != regs.mailbox_data
+        or symbols["mailbox_mask"] != regs.mailbox_mask
+        or symbols["mailbox_record_stock"] != mailbox.STOCK_INACTIVE_RECORD
         or symbols["occupied_mailbox_record_stock"] != 0x04000000
         or symbols["feedback_config_record_value"] != feedback_record
     ):
@@ -312,10 +334,9 @@ def _validate_telemetry_sources(
     telemetry_addresses = list(telemetry.values())
     if len(telemetry_addresses) != len(set(telemetry_addresses)):
         raise AddressProfileError(f"{profile.rom}: duplicate telemetry sources")
-    if profile.family in SH7059_FAMILIES:
-        lower_bound, upper_bound = 0xFFFE8000, 0xFFFF0000
-    else:
-        lower_bound, upper_bound = 0xFFFF0000, 0xFFFFC000
+    lower_bound, upper_bound = (
+        (0xFFFE8000, 0xFFFF0000) if profile.is_sh7059 else (0xFFFF0000, 0xFFFFC000)
+    )
     for key, address in telemetry.items():
         span = AddressRange(address, address + widths[key])
         if address < lower_bound or span.end > upper_bound or span.overlaps(profile.free_ram):
@@ -325,21 +346,16 @@ def _validate_telemetry_sources(
             raise AddressProfileError(
                 f"{profile.rom}: unavailable telemetry zero source is not cleared runtime RAM"
             )
-        active_reserved_span = getattr(telemetry_layout.ram, "active_reserved", None)
-        if not isinstance(active_reserved_span, map_switching_layout.AddressRange):
-            raise AddressProfileError(
-                f"{profile.rom}: unavailable telemetry zero source is not cleared runtime RAM"
-            )
-        active_reserved = AddressRange(
-            active_reserved_span.start + profile.ram_delta,
-            active_reserved_span.end + profile.ram_delta,
+        active_ram = AddressRange(
+            telemetry_layout.ram.active.start + profile.ram_delta,
+            telemetry_layout.ram.active.end + profile.ram_delta,
         )
         zero_width = max(widths[key] for key in profile.telemetry_unavailable)
         zero_span = AddressRange(
             profile.telemetry_zero_source,
             profile.telemetry_zero_source + zero_width,
         )
-        if not active_reserved.contains(zero_span):
+        if not active_ram.contains(zero_span):
             raise AddressProfileError(
                 f"{profile.rom}: unavailable telemetry zero source is not cleared runtime RAM"
             )
@@ -391,11 +407,11 @@ def _validate_rebased_ranges(
         raise AddressProfileError(f"{profile.rom}: injected RAM is not audited free")
 
 
-def _validate_extension_claims(profile: AddressProfile) -> None:
-    if profile.cruise_free is None or profile.eeprom_persistence is None:
-        return
+def _validate_extension_rom_claims(profile: AddressProfile) -> None:
     cf = profile.cruise_free
     ee = profile.eeprom_persistence
+    if cf is None or ee is None:
+        return
     if cf.rom.end > profile.rom_size or ee.rom.end > profile.rom_size:
         raise AddressProfileError(f"{profile.rom}: extension ROM exceeds image")
     if cf.rom.overlaps(ee.rom):
@@ -404,6 +420,26 @@ def _validate_extension_claims(profile: AddressProfile) -> None:
         )
     if cf.rom.overlaps(profile.injected_rom) or ee.rom.overlaps(profile.injected_rom):
         raise AddressProfileError(f"{profile.rom}: extension ROM overlaps base injected ROM")
+    if profile.is_canonical_7mfk:
+        if not profile.injected_rom.contains(cf.startup_wrapper):
+            raise AddressProfileError(
+                f"{profile.rom}: canonical startup_wrapper lies outside injected ROM"
+            )
+        if not profile.free_rom.contains(cf.rom) or not profile.free_rom.contains(ee.rom):
+            raise AddressProfileError(
+                f"{profile.rom}: canonical extension ROM lies outside audited free_rom"
+            )
+    elif ee.startup_cold_return_pc == 0:
+        raise AddressProfileError(
+            f"{profile.rom}: non-canonical eeprom_persistence requires startup_cold_return_pc"
+        )
+
+
+def _validate_extension_ram_claims(profile: AddressProfile) -> None:
+    cf = profile.cruise_free
+    ee = profile.eeprom_persistence
+    if cf is None or ee is None:
+        return
     if cf.ram.end != ee.ram.start:
         raise AddressProfileError(
             f"{profile.rom}: cruise_free and eeprom_persistence RAM must be contiguous"
@@ -415,33 +451,52 @@ def _validate_extension_claims(profile: AddressProfile) -> None:
         raise AddressProfileError(f"{profile.rom}: extension RAM overlaps base injected RAM")
 
 
-def _validate_structure(profile: AddressProfile) -> None:
-    map_only = Capabilities(map_switching=True, rolling_launch=False, can_telemetry=False)
-    contracts = {
-        "dual-cvtc": ("sh7058_8mfk", 0x100000, "mailbox26-tail-chain", map_only),
-        "sh7059-1nd": ("sh7059_1nd", 0x180000, "mailbox26-tail-chain", map_only),
-        "sh7059-1me3b": ("sh7059_1me3b", 0x180000, "mailbox26-tail-chain", map_only),
-        "sh7059-1ek7a": ("sh7059_1ek7a", 0x180000, "mailbox26-tail-chain", map_only),
-        "sh7058-jk78": ("sh7058_jk78c", 0x100000, "mailbox26-tail-chain", map_only),
-    }
-    family, rom_size, can_variant, capabilities = contracts[profile.map_variant]
-    if profile.layout_source != "JK08A" or profile.family != family:
-        raise AddressProfileError(f"{profile.rom}: unsupported runtime family or layout source")
-    if profile.rom_size != rom_size:
-        raise AddressProfileError(f"{profile.rom}: unexpected ROM size")
-    if profile.telemetry_completion_variant != can_variant:
-        raise AddressProfileError(f"{profile.rom}: unsupported runtime variant")
-    if profile.capabilities != capabilities:
-        raise AddressProfileError(f"{profile.rom}: capability contract differs")
+def _validate_archetype_attributes(profile: AddressProfile) -> None:
+    if profile.layout_source != "JK08A":
+        raise AddressProfileError(f"{profile.rom}: unsupported layout source")
+    expected_rom_size = 0x180000 if profile.is_sh7059 else 0x100000
+    if profile.rom_size != expected_rom_size:
+        raise AddressProfileError(f"{profile.rom}: unexpected ROM size for {profile.mcu}")
+    if not profile.is_sh7059 and profile.sh7059_ram_test_audited:
+        raise AddressProfileError(f"{profile.rom}: sh7059_ram_test_audited requires mcu='SH7059'")
+    # Trigger compatibility variant derivation to reject inconsistent archetype tuples.
+    _ = profile.map_variant
+    if profile.cvtc_model in ("single_exhaust", "dual_cvtc"):
+        if profile.ignition_coordinator != "dual_octane":
+            raise AddressProfileError(
+                f"{profile.rom}: {profile.cvtc_model} requires ignition_coordinator='dual_octane'"
+            )
+    elif profile.ignition_coordinator == "dual_octane":
+        raise AddressProfileError(
+            f"{profile.rom}: vvel_intake cannot use ignition_coordinator='dual_octane'"
+        )
+    if not profile.is_canonical_7mfk and not profile.uses_tail_chain_completion:
+        raise AddressProfileError(
+            f"{profile.rom}: non-canonical layout requires telemetry_completion='tail_chain'"
+        )
+
+
+def _validate_archetype_geometry(profile: AddressProfile) -> None:
+    table = profile.hcan1_mailbox_table
+    table_end = table.mailbox_table_start + table.mailbox_record_count * mailbox.HCAN1_RECORD_STRIDE
+    if table_end > profile.rom_size:
+        raise AddressProfileError(f"{profile.rom}: hcan1_mailbox_table exceeds ROM")
     if profile.rom_delta % 0x100 or profile.ram_delta % 0x100:
         raise AddressProfileError(
             f"{profile.rom}: ROM and RAM deltas must preserve 256-byte alignment"
         )
+    if profile.rom not in profile.roms or profile.canonical_rom not in profile.roms:
+        raise AddressProfileError(f"{profile.rom}: ROM membership mismatch")
 
+
+def _validate_structure(profile: AddressProfile) -> None:
+    _validate_archetype_attributes(profile)
+    _validate_archetype_geometry(profile)
     map_layout = map_switching_layout.load_layout()
     telemetry_layout = can_telemetry_layout.load_layout()
     _validate_rebased_ranges(profile, map_layout, telemetry_layout)
-    _validate_extension_claims(profile)
+    _validate_extension_rom_claims(profile)
+    _validate_extension_ram_claims(profile)
     _validate_extra_storage(profile, telemetry_layout)
     _validate_ignition_state_storage(profile)
     _validate_map_bindings(profile, map_layout)

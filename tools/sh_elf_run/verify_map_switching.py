@@ -23,7 +23,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from patches import map_switching, runtime_targets
+from patches import map_switching, registry, rom_address_profiles, runtime_targets
 from tools.sh_elf_run import _verify_map_switching_consumers as _consumers
 from tools.sh_elf_run import _verify_map_switching_coverage as _coverage
 from tools.sh_elf_run import _verify_map_switching_harness as _harness
@@ -636,6 +636,15 @@ def _run_native_feature_stages(*, verbose: bool) -> _harness.NativeStageResults:
     )
 
 
+def _has_standalone_live_tuning(relocated_roms: tuple[str, ...]) -> bool:
+    lt_feature = registry.feature("live_tuning")
+    return any(
+        lt_feature.supports_rom(item, profile=rom_address_profiles.profile_for_rom(item))
+        and getattr(lt_feature.load_layout(item), "standalone_can", False)
+        for item in relocated_roms
+    )
+
+
 def _run_relocated_stages(
     relocated_roms: tuple[str, ...],
     *,
@@ -656,7 +665,7 @@ def _run_relocated_stages(
                 f"relocated runtime-target executable gate failed: {error}"
             ) from error
     live_tuning_1me3b_result: dict[str, int] | None = None
-    if "1ME3B" in relocated_roms:
+    if _has_standalone_live_tuning(relocated_roms):
         try:
             from tools.sh_elf_run import verify_live_tuning_1me3b  # noqa: PLC0415
 
@@ -685,11 +694,12 @@ def verify(*, verbose: bool = False, rom: str | None = None) -> None:
         raise VerificationError(
             f"unsupported ROM {rom!r}; supported ROMs: {', '.join(runtime_targets.SUPPORTED_ROMS)}"
         )
-    native = rom is None or rom in runtime_targets.EXACT_ROMS
-    relocated_roms = (
-        runtime_targets.RELOCATED_ROMS
-        if rom is None
-        else tuple(item for item in (rom,) if item in runtime_targets.RELOCATED_ROMS)
+    all_profiles = rom_address_profiles.load_registry()
+    native = rom is None or all_profiles[rom].is_canonical_7mfk
+    relocated_roms = tuple(
+        item
+        for item in (runtime_targets.SUPPORTED_ROMS if rom is None else (rom,))
+        if not all_profiles[item].is_canonical_7mfk
     )
     with stage("toolchain"):
         simulator, gcc_version = require_toolchain_version()

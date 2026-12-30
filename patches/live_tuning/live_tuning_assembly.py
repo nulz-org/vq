@@ -163,6 +163,11 @@ def render_payloads(layout: layout_model.Layout, blobs: Mapping[str, bytes]) -> 
     )
 
 
+def wrappers_symbols(layout: layout_model.Layout) -> dict[str, int]:
+    """Return combined ROM + independent TX/RX HCAN1 bank symbols for Live Tuning units."""
+    return {**target_symbols.symbols_for_rom(layout.rom), **layout.hcan_symbols()}
+
+
 def _expected_standalone_ctrl0_literals(layout: layout_model.Layout) -> dict[str, int]:
     if layout.can is None:
         raise ValueError(f"{layout.rom}: standalone_can layout missing [can] config")
@@ -173,6 +178,124 @@ def _expected_standalone_ctrl0_literals(layout: layout_model.Layout) -> dict[str
     }
 
 
+def _expected_hcan_long_literals(layout: layout_model.Layout) -> dict[str, int]:
+    tx = layout.tx_bank_registers
+    rx = layout.rx_bank_registers
+    if layout.standalone_can:
+        return {
+            "lt_init_mb22": rx.mailbox_ctrl,
+            "lt_init_mb26": tx.mailbox_ctrl,
+            "lt_init_rxpr1": rx.rxpr,
+            "lt_init_txack1": tx.txack,
+            "lt_init_tx_mbimr": tx.mbimr,
+            "lt_main_rxpr1": rx.rxpr,
+            "lt_main_mb22": rx.mailbox_ctrl,
+            "lt_main_txpr1": tx.txpr,
+            "lt_isr_txack1": tx.txack,
+            "lt_isr_irr1": tx.irr1,
+            "lt_submit_txpr1": tx.txpr,
+            "lt_submit_mb26": tx.mailbox_ctrl,
+        }
+    return {
+        "lt_main_rxpr1": rx.rxpr,
+        "lt_main_mb31": rx.mailbox_ctrl,
+        "lt_main_txpr1": tx.txpr,
+        "lt_isr_txack1": tx.txack,
+        "lt_isr_irr1": tx.irr1,
+        "lt_submit_txpr1": tx.txpr,
+        "lt_submit_mb26": tx.mailbox_ctrl,
+    }
+
+
+def _expected_hcan_word_literals(layout: layout_model.Layout) -> dict[str, int]:
+    tx_mask = layout.tx_bank_registers.mailbox_mask
+    rx_mask = layout.rx_bank_registers.mailbox_mask
+    if layout.standalone_can:
+        return {
+            **_expected_standalone_ctrl0_literals(layout),
+            "lt_init_mb22_mask": rx_mask,
+            "lt_init_mb26_mask": tx_mask,
+            "lt_main_mb22_mask": rx_mask,
+            "lt_main_mb26_mask": tx_mask,
+            "lt_isr_mb26_mask": tx_mask,
+            "lt_submit_mb26_mask": tx_mask,
+        }
+    return {
+        "lt_main_mb31_mask": rx_mask,
+        "lt_main_mb26_mask": tx_mask,
+        "lt_isr_mb26_mask": tx_mask,
+        "lt_submit_mb26_mask": tx_mask,
+    }
+
+
+def _check_literal_table(
+    parsed_wrappers: common.ParsedSource,
+    unit_start: int,
+    expected: Mapping[str, int],
+    *,
+    kind: str,
+    blob: bytes | None,
+) -> None:
+    width = 2 if kind == "word" else 4
+    stmts = parsed_wrappers.statement_by_address
+    hex_w = width * 2 + 2
+    for label, expected_val in expected.items():
+        addr = parsed_wrappers.labels.get(label)
+        if addr is None:
+            raise ValueError(f"wrappers: missing HCAN1 literal label {label}")
+        stmt = stmts.get(addr)
+        if stmt is None or stmt.kind != kind or stmt.size != width:
+            raise ValueError(
+                f"wrappers: label {label} at {addr:#010x} must be a single .{kind} literal"
+            )
+        source_val = int(stmt.text, 0)
+        if source_val != expected_val:
+            raise ValueError(
+                f"wrappers: {label} source literal {source_val:#0{hex_w}x} != "
+                f"expected {expected_val:#0{hex_w}x}"
+            )
+        if blob is not None:
+            offset = addr - unit_start
+            blob_val = int.from_bytes(blob[offset : offset + width], "big")
+            if blob_val != expected_val:
+                raise ValueError(
+                    f"wrappers: {label} payload literal {blob_val:#0{hex_w}x} != "
+                    f"expected {expected_val:#0{hex_w}x}"
+                )
+
+
+def validate_hcan_wrapper_literals(
+    layout: layout_model.Layout,
+    parsed_wrappers: common.ParsedSource,
+    blob: bytes | None = None,
+) -> None:
+    """Validate all independent TX/RX HCAN1 bank register, mailbox, and mask literals."""
+    unit = layout.assembly_unit_by_key["wrappers"]
+    _check_literal_table(
+        parsed_wrappers,
+        unit.span.start,
+        _expected_hcan_word_literals(layout),
+        kind="word",
+        blob=blob,
+    )
+    _check_literal_table(
+        parsed_wrappers,
+        unit.span.start,
+        _expected_hcan_long_literals(layout),
+        kind="long",
+        blob=blob,
+    )
+    if layout.standalone_can:
+        texts = [
+            stmt.text.lower() for stmt in parsed_wrappers.statements if stmt.kind == "instruction"
+        ]
+        if "mov.l @(lt_init_tx_mbimr,pc),r2" not in texts:
+            raise ValueError(
+                "wrappers: lt_hcan1_init_wrapper must load lt_init_tx_mbimr independently "
+                "from lt_init_rxpr1 for cross-bank TX MBIMR unmasking"
+            )
+
+
 def validate_standalone_can_literals(
     layout: layout_model.Layout,
     parsed_wrappers: common.ParsedSource,
@@ -180,35 +303,9 @@ def validate_standalone_can_literals(
 ) -> None:
     if not layout.standalone_can:
         return
-    can_cfg = layout.can
-    if can_cfg is None:
+    if layout.can is None:
         raise ValueError(f"{layout.rom}: standalone_can layout missing [can] config")
-    expected = _expected_standalone_ctrl0_literals(layout)
-    unit = layout.assembly_unit_by_key["wrappers"]
-    stmts = parsed_wrappers.statement_by_address
-    for label, expected_word in expected.items():
-        addr = parsed_wrappers.labels.get(label)
-        if addr is None:
-            raise ValueError(f"wrappers: missing standalone CAN literal label {label}")
-        stmt = stmts.get(addr)
-        if stmt is None or stmt.kind != "word" or stmt.size != 2:
-            raise ValueError(
-                f"wrappers: label {label} at {addr:#010x} must be a single .word literal"
-            )
-        source_word = int(stmt.text, 0)
-        if source_word != expected_word:
-            raise ValueError(
-                f"wrappers: {label} source literal {source_word:#06x} != "
-                f"expected {expected_word:#06x} for base_can_id={can_cfg.base_can_id:#05x}"
-            )
-        if blob is not None:
-            offset = addr - unit.span.start
-            blob_word = int.from_bytes(blob[offset : offset + 2], "big")
-            if blob_word != expected_word:
-                raise ValueError(
-                    f"wrappers: {label} payload literal {blob_word:#06x} != "
-                    f"expected {expected_word:#06x} for base_can_id={can_cfg.base_can_id:#05x}"
-                )
+    validate_hcan_wrapper_literals(layout, parsed_wrappers, blob)
 
 
 def _validate_unit_source(
@@ -222,7 +319,7 @@ def _validate_unit_source(
         path,
         unit.span.start,
         unit.span.end,
-        symbols=target_symbols.symbols_for_rom(layout.rom),
+        symbols=wrappers_symbols(layout),
     )
     for statement in parsed_unit.statements:
         if statement.kind != "instruction":
@@ -271,8 +368,7 @@ def validate_assembly_sources(
         unit.key: _validate_unit_source(unit, layout, source_labels, patches_dir)
         for unit in layout.assembly_units
     }
-    if layout.standalone_can:
-        validate_standalone_can_literals(layout, parsed["wrappers"])
+    validate_hcan_wrapper_literals(layout, parsed["wrappers"])
     return parsed
 
 
@@ -304,8 +400,7 @@ def validate_instruction_semantics(
                 allow_tail_restore=True,
             )
         )
-    if layout.standalone_can:
-        validate_standalone_can_literals(layout, parsed_by_unit["wrappers"], blobs["wrappers"])
+    validate_hcan_wrapper_literals(layout, parsed_by_unit["wrappers"], blobs["wrappers"])
     return common.InstructionAudit(
         instructions=sum(item.instructions for item in audits),
         delayed_transfers=sum(item.delayed_transfers for item in audits),

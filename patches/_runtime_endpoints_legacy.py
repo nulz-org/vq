@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from patches import runtime_targets
+from patches import rom_address_profiles
 
 HISTORICAL_FEEDBACK_FRAME_COUNTS = ((10, 10), (15, 15))
 # Exact JK08A engine fingerprints that emit ASCD state 6 during the ON phase:
@@ -71,9 +71,9 @@ HISTORICAL_JK08A_CRUISE_FREE_PAIRS = frozenset(
         ),
     }
 )
-HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM = {
-    **dict.fromkeys(runtime_targets.EXACT_ROMS, HISTORICAL_JK08A_CRUISE_FREE_PAIRS),
-    "JK00C": frozenset(
+HISTORICAL_CRUISE_FREE_PAIRS_BY_LAYOUT: dict[str, frozenset[tuple[str, str]]] = {
+    "7mfk": HISTORICAL_JK08A_CRUISE_FREE_PAIRS,
+    "jk00c": frozenset(
         {
             (
                 "e92eb5a8ff323401e12021003fcc75d4179ecb7bda54e74ad65e920259f315b9",
@@ -81,7 +81,7 @@ HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM = {
             ),
         }
     ),
-    "JK00D": frozenset(
+    "jk00d": frozenset(
         {
             (
                 "24fb2c8fbcbc8a8d72b347b00403c550fa4f89d3500e8f25eb059f18ed717e90",
@@ -89,7 +89,7 @@ HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM = {
             ),
         }
     ),
-    "1ND0A": frozenset(
+    "1nd": frozenset(
         {
             (
                 "2bd9dc61e0767a97d2a5dee21141c521d8aa767f47d244cbc092b0afeda6b91c",
@@ -97,23 +97,7 @@ HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM = {
             ),
         }
     ),
-    "1ND3B": frozenset(
-        {
-            (
-                "2bd9dc61e0767a97d2a5dee21141c521d8aa767f47d244cbc092b0afeda6b91c",
-                "6f1279949c94dd93ab48da03d53fe80f03699da2325c691abfcfdf13ea51c22d",
-            ),
-        }
-    ),
-    "JU66B": frozenset(
-        {
-            (
-                "2bd9dc61e0767a97d2a5dee21141c521d8aa767f47d244cbc092b0afeda6b91c",
-                "6f1279949c94dd93ab48da03d53fe80f03699da2325c691abfcfdf13ea51c22d",
-            ),
-        }
-    ),
-    "1ME3B": frozenset(
+    "1me3b": frozenset(
         {
             (
                 "a2e2edc14b48184522e49709e0065d601b1124d7ac4ce2d1acde31337482ff74",
@@ -121,7 +105,7 @@ HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM = {
             ),
         }
     ),
-    "1EK7A": frozenset(
+    "1ek7a": frozenset(
         {
             (
                 "bf8798f85666fb57398dcc4d528358d98522fb841cf9ee5af748a7079fcbd78a",
@@ -129,7 +113,7 @@ HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM = {
             ),
         }
     ),
-    "JK78C": frozenset(
+    "jk78c": frozenset(
         {
             (
                 "d64bf6a9ada86eb36a755dccc65b73d0539b3b239a50c9786c4a5f0a180e1db8",
@@ -137,6 +121,11 @@ HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM = {
             ),
         }
     ),
+}
+HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM: dict[str, frozenset[tuple[str, str]]] = {
+    rom: pairs
+    for layout_id, pairs in HISTORICAL_CRUISE_FREE_PAIRS_BY_LAYOUT.items()
+    for rom in rom_address_profiles.profile_for_layout(layout_id).roms
 }
 EEPROM_UNIT_KEYS = frozenset(
     {

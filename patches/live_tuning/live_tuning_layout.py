@@ -13,6 +13,7 @@ from patches.core import layout as common
 from patches.core import romviz_export as rv
 from patches.live_tuning import live_tuning
 from tools.protocols import live_tuning_protocol
+from tools.rom_builder import mailbox
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -39,30 +40,74 @@ EXPECTED_REDIRECT_META_SIZE = 64
 EXPECTED_STAGING_SIZE = 64
 EXPECTED_POOL_SIZE = 3008
 EXPECTED_1ME3B_POOL_SIZE = 16384
-EXPECTED_ACTIVE_RAM_SIZE = (
+_RAM_FIXED_SIZE = (
     EXPECTED_CONTROL_STATE_SIZE
     + EXPECTED_SCALAR_SHADOW_SIZE
     + EXPECTED_REDIRECT_TABLE_SIZE
     + EXPECTED_REDIRECT_META_SIZE
     + EXPECTED_STAGING_SIZE
-    + EXPECTED_POOL_SIZE
 )
-EXPECTED_1ME3B_ACTIVE_RAM_SIZE = (
-    EXPECTED_CONTROL_STATE_SIZE
-    + EXPECTED_SCALAR_SHADOW_SIZE
-    + EXPECTED_REDIRECT_TABLE_SIZE
-    + EXPECTED_REDIRECT_META_SIZE
-    + EXPECTED_STAGING_SIZE
-    + EXPECTED_1ME3B_POOL_SIZE
-)
+EXPECTED_ACTIVE_RAM_SIZE = _RAM_FIXED_SIZE + EXPECTED_POOL_SIZE
+EXPECTED_1ME3B_ACTIVE_RAM_SIZE = _RAM_FIXED_SIZE + EXPECTED_1ME3B_POOL_SIZE
 EXPECTED_FUTURE_RAM_SIZE = 64
 
 
+class _HcanBankMixin:
+    @property
+    def tx_bank_registers(self) -> mailbox.Hcan1BankRegisters:
+        raise NotImplementedError
+
+    @property
+    def rx_bank_registers(self) -> mailbox.Hcan1BankRegisters:
+        raise NotImplementedError
+
+    @property
+    def txpr_address(self) -> int:
+        return self.tx_bank_registers.txpr
+
+    @property
+    def txcr_address(self) -> int:
+        return self.tx_bank_registers.txcr
+
+    @property
+    def txack_address(self) -> int:
+        return self.tx_bank_registers.txack
+
+    @property
+    def aback_address(self) -> int:
+        return self.tx_bank_registers.aback
+
+    @property
+    def tx_mbimr_address(self) -> int:
+        return self.tx_bank_registers.mbimr
+
+    @property
+    def rxpr_address(self) -> int:
+        return self.rx_bank_registers.rxpr
+
+    @property
+    def rfpr_address(self) -> int:
+        return self.rx_bank_registers.rfpr
+
+    @property
+    def rx_mbimr_address(self) -> int:
+        return self.rx_bank_registers.mbimr
+
+    @property
+    def umsr_address(self) -> int:
+        return self.rx_bank_registers.umsr
+
+    def hcan_symbols(self) -> dict[str, int]:
+        return mailbox.live_tuning_symbols_for_registers(
+            self.tx_bank_registers, self.rx_bank_registers
+        )
+
+
 @dataclass(frozen=True)
-class StandaloneCanConfig:
+class StandaloneCanConfig(_HcanBankMixin):
     base_can_id: int
     rx_mailbox_index: int
-    rx_mailbox_record_address: int
+    rx_mailbox_record_address: int | None
     tx_mailbox_index: int
     tx_mailbox_record_address: int
     mailbox_table_start: int
@@ -76,6 +121,26 @@ class StandaloneCanConfig:
     @property
     def control_can_id(self) -> int:
         return self.base_can_id + 0x0F
+
+    @property
+    def tx_bank_registers(self) -> mailbox.Hcan1BankRegisters:
+        return mailbox.bank_registers(self.tx_mailbox_index)
+
+    @property
+    def rx_bank_registers(self) -> mailbox.Hcan1BankRegisters:
+        return mailbox.bank_registers(self.rx_mailbox_index)
+
+    def mailbox_table_spec(self) -> mailbox.Hcan1MailboxTableSpec:
+        off_table = self.mailbox_record_count <= 30
+        valid_tx_types = (
+            mailbox.SH7058_VALID_TX_TYPES if off_table else mailbox.SH7059_VALID_TX_TYPES
+        )
+        return mailbox.Hcan1MailboxTableSpec(
+            mailbox_table_start=self.mailbox_table_start,
+            mailbox_record_count=self.mailbox_record_count,
+            valid_tx_types=valid_tx_types,
+            off_table_mb31_available=off_table,
+        )
 
 
 @dataclass(frozen=True)
@@ -103,7 +168,7 @@ class RamLayout:
 
 
 @dataclass(frozen=True)
-class Layout:
+class Layout(_HcanBankMixin):
     schema_version: int
     rom: str
     byte_order: str
@@ -122,26 +187,41 @@ class Layout:
     hooks: tuple[common.Hook, ...]
     standalone_can: bool = False
     can: StandaloneCanConfig | None = None
+    tx_mailbox_index: int = 26
+    rx_mailbox_index: int = 31
+
+    @property
+    def tx_bank_registers(self) -> mailbox.Hcan1BankRegisters:
+        return (
+            self.can.tx_bank_registers
+            if self.can is not None
+            else mailbox.bank_registers(self.tx_mailbox_index)
+        )
+
+    @property
+    def rx_bank_registers(self) -> mailbox.Hcan1BankRegisters:
+        return (
+            self.can.rx_bank_registers
+            if self.can is not None
+            else mailbox.bank_registers(self.rx_mailbox_index)
+        )
 
     @property
     def claimed_rom_ranges(self) -> tuple[common.AddressRange, ...]:
-        return tuple(
-            sorted(
-                [unit.span for unit in self.assembly_units]
-                + [self.configuration, self.scalar_table],
-                key=lambda item: (item.start, item.end, item.key),
-            )
-        )
+        spans = [unit.span for unit in self.assembly_units]
+        spans.extend((self.configuration, self.scalar_table))
+        return tuple(sorted(spans, key=lambda item: (item.start, item.end, item.key)))
 
     @property
     def write_ranges(self) -> tuple[common.AddressRange, ...]:
-        ranges = list(self.claimed_rom_ranges)
-        ranges.extend(
-            common.AddressRange(hook.address, hook.address + hook.width, f"hook.{hook.key}")
-            for hook in self.hooks
-        )
-        ranges.sort(key=lambda item: (item.start, item.end, item.key))
-        return tuple(ranges)
+        ranges = [
+            *self.claimed_rom_ranges,
+            *(
+                common.AddressRange(hook.address, hook.address + hook.width, f"hook.{hook.key}")
+                for hook in self.hooks
+            ),
+        ]
+        return tuple(sorted(ranges, key=lambda item: (item.start, item.end, item.key)))
 
     @property
     def code_region_by_key(self) -> dict[str, common.CodeRegion]:
@@ -208,208 +288,153 @@ def load_layout(path: str | Path = DEFAULT_MANIFEST) -> Layout:
     return _load_layout_cached(resolved_path.resolve(), st.st_mtime_ns, st.st_size)
 
 
+_RAM_SUBREGION_NAMES = (
+    "control_state",
+    "scalar_shadow",
+    "redirect_table",
+    "redirect_meta",
+    "staging",
+    "pool",
+)
+_RAM_KEYS = (
+    *(f"{s}_{e}" for s in ("proven_free", "active", "future") for e in ("start", "end")),
+    *(f"{n}_{k}" for n in _RAM_SUBREGION_NAMES for k in ("start", "size")),
+)
+_ROOT_KEYS = (
+    "schema_version",
+    "rom",
+    "byte_order",
+    "payloads_ready",
+    "source_sha256",
+    "base_composition_sha256",
+    "expected_composition_sha256",
+    *(f"{s}_{e}" for s in ("free_rom", "owned_rom", "reserved_rom") for e in ("start", "end")),
+    *(f"{b}_{k}" for b in ("configuration", "scalar_table") for k in ("address", "size")),
+    "ram",
+    "code_region",
+    "assembly_unit",
+    "hook",
+)
+_CAN_KEYS = (
+    "base_can_id",
+    "rx_mailbox_index",
+    "tx_mailbox_index",
+    "tx_mailbox_record_address",
+    "mailbox_table_start",
+    "mailbox_record_count",
+    "hardcoded_diag_ids",
+)
+_UNIT_KEYS = (
+    "key",
+    "source",
+    "start",
+    "end",
+    "fill",
+    "language",
+    "expected_sha256",
+    "instruction_count",
+    "data_bytes",
+    "code_regions",
+)
+_HOOK_KEYS = ("key", "address", "width", "stock", "replacement", "purpose")
+
+
+def _parse_ram_layout(ram_raw: dict[str, int], context: str) -> RamLayout:
+    _require_keys(ram_raw, _RAM_KEYS, context)
+
+    def _span(name: str) -> common.AddressRange:
+        start = ram_raw[f"{name}_start"]
+        return common.AddressRange(start, start + ram_raw[f"{name}_size"], f"ram.{name}")
+
+    def _bounds(name: str) -> common.AddressRange:
+        return common.AddressRange(ram_raw[f"{name}_start"], ram_raw[f"{name}_end"], f"ram.{name}")
+
+    return RamLayout(
+        proven_free=_bounds("proven_free"),
+        active=_bounds("active"),
+        future=_bounds("future"),
+        **{name: _span(name) for name in _RAM_SUBREGION_NAMES},
+    )
+
+
+def _parse_standalone_can(can_raw: dict[str, object], context: str) -> StandaloneCanConfig:
+    _require_keys(can_raw, _CAN_KEYS, context, optional=("rx_mailbox_record_address",))
+    diag_ids = can_raw["hardcoded_diag_ids"]
+    if not isinstance(diag_ids, list) or any(type(v) is not int for v in diag_ids):
+        raise ValueError(f"{context}: hardcoded_diag_ids must be an integer list")
+    raw_rx_addr = can_raw.get("rx_mailbox_record_address")
+    if raw_rx_addr is not None and type(raw_rx_addr) is not int:
+        raise ValueError(f"{context}: rx_mailbox_record_address must be an integer")
+
+    def _int_field(key: str) -> int:
+        val = can_raw[key]
+        if type(val) is not int:
+            raise ValueError(f"{context}: {key} must be an integer")
+        return val
+
+    return StandaloneCanConfig(
+        base_can_id=_int_field("base_can_id"),
+        rx_mailbox_index=_int_field("rx_mailbox_index"),
+        rx_mailbox_record_address=raw_rx_addr,
+        tx_mailbox_index=_int_field("tx_mailbox_index"),
+        tx_mailbox_record_address=_int_field("tx_mailbox_record_address"),
+        mailbox_table_start=_int_field("mailbox_table_start"),
+        mailbox_record_count=_int_field("mailbox_record_count"),
+        hardcoded_diag_ids=tuple(diag_ids),
+    )
+
+
 @cache
 def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
     with path.open("rb") as source:
         raw = tomllib.load(source)
-    _require_keys(
-        raw,
-        (
-            "schema_version",
-            "rom",
-            "byte_order",
-            "payloads_ready",
-            "source_sha256",
-            "base_composition_sha256",
-            "expected_composition_sha256",
-            "free_rom_start",
-            "free_rom_end",
-            "owned_rom_start",
-            "owned_rom_end",
-            "reserved_rom_start",
-            "reserved_rom_end",
-            "configuration_address",
-            "configuration_size",
-            "scalar_table_address",
-            "scalar_table_size",
-            "ram",
-            "code_region",
-            "assembly_unit",
-            "hook",
-        ),
-        path.name,
-        optional=("standalone_can", "can"),
-    )
-    if type(raw["payloads_ready"]) is not bool:
-        raise ValueError(f"{path.name}: payloads_ready must be a boolean")
+    _require_keys(raw, _ROOT_KEYS, path.name, optional=("standalone_can", "can"))
     standalone_can = raw.get("standalone_can", False)
-    if type(standalone_can) is not bool:
-        raise ValueError(f"{path.name}: standalone_can must be a boolean")
-    can_cfg = None
-    if "can" in raw:
-        can_raw = raw["can"]
-        _require_keys(
-            can_raw,
-            (
-                "base_can_id",
-                "rx_mailbox_index",
-                "rx_mailbox_record_address",
-                "tx_mailbox_index",
-                "tx_mailbox_record_address",
-                "mailbox_table_start",
-                "mailbox_record_count",
-                "hardcoded_diag_ids",
-            ),
-            f"{path.name} [can]",
+    for flag_name, flag_val in (
+        ("payloads_ready", raw["payloads_ready"]),
+        ("standalone_can", standalone_can),
+    ):
+        if type(flag_val) is not bool:
+            raise ValueError(f"{path.name}: {flag_name} must be a boolean")
+    can_cfg = _parse_standalone_can(raw["can"], f"{path.name} [can]") if "can" in raw else None
+    ram = _parse_ram_layout(raw["ram"], f"{path.name} [ram]")
+
+    for idx, row in enumerate(raw["code_region"]):
+        _require_keys(row, ("key", "start", "end", "entry"), f"code_region[{idx}]")
+    code_regions = tuple(
+        common.CodeRegion(
+            r["key"], common.AddressRange(r["start"], r["end"], f"code.{r['key']}"), r["entry"]
         )
-        diag_ids = can_raw["hardcoded_diag_ids"]
-        if not isinstance(diag_ids, list) or any(type(v) is not int for v in diag_ids):
-            raise ValueError(f"{path.name} [can]: hardcoded_diag_ids must be an integer list")
-        can_cfg = StandaloneCanConfig(
-            base_can_id=can_raw["base_can_id"],
-            rx_mailbox_index=can_raw["rx_mailbox_index"],
-            rx_mailbox_record_address=can_raw["rx_mailbox_record_address"],
-            tx_mailbox_index=can_raw["tx_mailbox_index"],
-            tx_mailbox_record_address=can_raw["tx_mailbox_record_address"],
-            mailbox_table_start=can_raw["mailbox_table_start"],
-            mailbox_record_count=can_raw["mailbox_record_count"],
-            hardcoded_diag_ids=tuple(diag_ids),
-        )
-    ram_raw = raw["ram"]
-    _require_keys(
-        ram_raw,
-        (
-            "proven_free_start",
-            "proven_free_end",
-            "active_start",
-            "active_end",
-            "future_start",
-            "future_end",
-            "control_state_start",
-            "control_state_size",
-            "scalar_shadow_start",
-            "scalar_shadow_size",
-            "redirect_table_start",
-            "redirect_table_size",
-            "redirect_meta_start",
-            "redirect_meta_size",
-            "staging_start",
-            "staging_size",
-            "pool_start",
-            "pool_size",
-        ),
-        f"{path.name} [ram]",
+        for r in raw["code_region"]
     )
-    ram = RamLayout(
-        proven_free=common.AddressRange(
-            ram_raw["proven_free_start"],
-            ram_raw["proven_free_end"],
-            "ram.proven_free",
-        ),
-        active=common.AddressRange(
-            ram_raw["active_start"],
-            ram_raw["active_end"],
-            "ram.active",
-        ),
-        future=common.AddressRange(
-            ram_raw["future_start"],
-            ram_raw["future_end"],
-            "ram.future",
-        ),
-        control_state=common.AddressRange(
-            ram_raw["control_state_start"],
-            ram_raw["control_state_start"] + ram_raw["control_state_size"],
-            "ram.control_state",
-        ),
-        scalar_shadow=common.AddressRange(
-            ram_raw["scalar_shadow_start"],
-            ram_raw["scalar_shadow_start"] + ram_raw["scalar_shadow_size"],
-            "ram.scalar_shadow",
-        ),
-        redirect_table=common.AddressRange(
-            ram_raw["redirect_table_start"],
-            ram_raw["redirect_table_start"] + ram_raw["redirect_table_size"],
-            "ram.redirect_table",
-        ),
-        redirect_meta=common.AddressRange(
-            ram_raw["redirect_meta_start"],
-            ram_raw["redirect_meta_start"] + ram_raw["redirect_meta_size"],
-            "ram.redirect_meta",
-        ),
-        staging=common.AddressRange(
-            ram_raw["staging_start"],
-            ram_raw["staging_start"] + ram_raw["staging_size"],
-            "ram.staging",
-        ),
-        pool=common.AddressRange(
-            ram_raw["pool_start"],
-            ram_raw["pool_start"] + ram_raw["pool_size"],
-            "ram.pool",
-        ),
-    )
-
-    code_regions = []
-    for index, row in enumerate(raw["code_region"]):
-        _require_keys(row, ("key", "start", "end", "entry"), f"code_region[{index}]")
-        code_regions.append(
-            common.CodeRegion(
-                key=row["key"],
-                span=common.AddressRange(row["start"], row["end"], f"code.{row['key']}"),
-                entry=row["entry"],
-            )
-        )
-
-    assembly_units = []
-    for index, row in enumerate(raw["assembly_unit"]):
-        _require_keys(
-            row,
-            (
-                "key",
-                "source",
-                "start",
-                "end",
-                "fill",
-                "language",
-                "expected_sha256",
-                "instruction_count",
-                "data_bytes",
-                "code_regions",
+    for idx, row in enumerate(raw["assembly_unit"]):
+        _require_keys(row, _UNIT_KEYS, f"assembly_unit[{idx}]")
+    assembly_units = tuple(
+        common.AssemblyUnit(
+            key=r["key"],
+            source=r["source"],
+            span=common.AddressRange(r["start"], r["end"], f"assembly.{r['key']}"),
+            fill=r["fill"],
+            language=r["language"],
+            expected_sha256=_require_sha256(
+                r["expected_sha256"], f"assembly_unit[{i}].expected_sha256"
             ),
-            f"assembly_unit[{index}]",
+            instruction_count=r["instruction_count"],
+            data_bytes=r["data_bytes"],
+            code_regions=tuple(r["code_regions"]),
         )
-        assembly_units.append(
-            common.AssemblyUnit(
-                key=row["key"],
-                source=row["source"],
-                span=common.AddressRange(row["start"], row["end"], f"assembly.{row['key']}"),
-                fill=row["fill"],
-                language=row["language"],
-                expected_sha256=_require_sha256(
-                    row["expected_sha256"], f"assembly_unit[{index}].expected_sha256"
-                ),
-                instruction_count=row["instruction_count"],
-                data_bytes=row["data_bytes"],
-                code_regions=tuple(row["code_regions"]),
-            )
-        )
+        for i, r in enumerate(raw["assembly_unit"])
+    )
+    for idx, row in enumerate(raw["hook"]):
+        _require_keys(row, _HOOK_KEYS, f"hook[{idx}]")
+    hooks = tuple(common.Hook(**r) for r in raw["hook"])
 
-    hooks = []
-    for index, row in enumerate(raw["hook"]):
-        _require_keys(
-            row,
-            ("key", "address", "width", "stock", "replacement", "purpose"),
-            f"hook[{index}]",
-        )
-        hooks.append(
-            common.Hook(
-                key=row["key"],
-                address=row["address"],
-                width=row["width"],
-                stock=row["stock"],
-                replacement=row["replacement"],
-                purpose=row["purpose"],
-            )
-        )
+    def _rom_bounds(name: str) -> common.AddressRange:
+        return common.AddressRange(raw[f"{name}_start"], raw[f"{name}_end"], name)
+
+    def _rom_block(name: str) -> common.AddressRange:
+        start = raw[f"{name}_address"]
+        return common.AddressRange(start, start + raw[f"{name}_size"], name)
 
     layout = Layout(
         schema_version=raw["schema_version"],
@@ -423,30 +448,50 @@ def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
         expected_composition_sha256=_require_sha256(
             raw["expected_composition_sha256"], "expected_composition_sha256"
         ),
-        free_rom=common.AddressRange(raw["free_rom_start"], raw["free_rom_end"], "free_rom"),
-        owned_rom=common.AddressRange(raw["owned_rom_start"], raw["owned_rom_end"], "owned_rom"),
-        reserved_rom=common.AddressRange(
-            raw["reserved_rom_start"], raw["reserved_rom_end"], "reserved_rom"
-        ),
-        configuration=common.AddressRange(
-            raw["configuration_address"],
-            raw["configuration_address"] + raw["configuration_size"],
-            "configuration",
-        ),
-        scalar_table=common.AddressRange(
-            raw["scalar_table_address"],
-            raw["scalar_table_address"] + raw["scalar_table_size"],
-            "scalar_table",
-        ),
+        free_rom=_rom_bounds("free_rom"),
+        owned_rom=_rom_bounds("owned_rom"),
+        reserved_rom=_rom_bounds("reserved_rom"),
+        configuration=_rom_block("configuration"),
+        scalar_table=_rom_block("scalar_table"),
         ram=ram,
-        code_regions=tuple(code_regions),
-        assembly_units=tuple(assembly_units),
-        hooks=tuple(hooks),
+        code_regions=code_regions,
+        assembly_units=assembly_units,
+        hooks=hooks,
         standalone_can=standalone_can,
         can=can_cfg,
+        tx_mailbox_index=can_cfg.tx_mailbox_index if can_cfg is not None else 26,
+        rx_mailbox_index=can_cfg.rx_mailbox_index if can_cfg is not None else 31,
     )
     validate_structure(layout)
     return layout
+
+
+def _is_valid_non_diag_mailbox(mb: object, *, upper: int = 31) -> bool:
+    return type(mb) is int and 1 <= mb <= upper and mb not in mailbox.RESERVED_DIAG_MAILBOXES
+
+
+def _validate_standalone_can_mailboxes(can_cfg: StandaloneCanConfig) -> None:
+    if can_cfg.rx_mailbox_index == can_cfg.tx_mailbox_index:
+        raise ValueError("standalone_can RX and TX mailbox indices must differ")
+    spec = can_cfg.mailbox_table_spec()
+    if not _is_valid_non_diag_mailbox(
+        can_cfg.tx_mailbox_index, upper=min(31, can_cfg.mailbox_record_count)
+    ):
+        raise ValueError(
+            "standalone_can tx_mailbox_index must be a non-diagnostic in-table HCAN1 mailbox"
+        )
+    if can_cfg.tx_mailbox_record_address != spec.record_address_for(can_cfg.tx_mailbox_index):
+        raise ValueError("standalone_can tx_mailbox_record_address mismatch")
+    if not _is_valid_non_diag_mailbox(can_cfg.rx_mailbox_index):
+        raise ValueError("standalone_can rx_mailbox_index must be a non-diagnostic HCAN1 mailbox")
+    expected_rx_addr = spec.record_address_for(can_cfg.rx_mailbox_index)
+    if expected_rx_addr is None:
+        if not (spec.off_table_mb31_available and can_cfg.rx_mailbox_index == 31):
+            raise ValueError("standalone_can rx_mailbox_index out of table range")
+        if can_cfg.rx_mailbox_record_address is not None:
+            raise ValueError("standalone_can off-table MB31 rx_mailbox_record_address must be None")
+    elif can_cfg.rx_mailbox_record_address != expected_rx_addr:
+        raise ValueError("standalone_can rx_mailbox_record_address mismatch")
 
 
 def _validate_standalone_can_config(can_cfg: StandaloneCanConfig) -> None:
@@ -466,101 +511,80 @@ def _validate_standalone_can_config(can_cfg: StandaloneCanConfig) -> None:
         or can_cfg.control_can_id in can_cfg.hardcoded_diag_ids
     ):
         raise ValueError("standalone_can IDs conflict with hardcoded diagnostic IDs")
-    if can_cfg.rx_mailbox_index == can_cfg.tx_mailbox_index:
-        raise ValueError("standalone_can RX and TX mailbox indices must differ")
-    max_mailbox_index = min(31, can_cfg.mailbox_record_count)
-    if not (1 <= can_cfg.rx_mailbox_index <= max_mailbox_index):
-        raise ValueError("standalone_can rx_mailbox_index out of range (must be 1..31)")
-    if not (1 <= can_cfg.tx_mailbox_index <= max_mailbox_index):
-        raise ValueError("standalone_can tx_mailbox_index out of range (must be 1..31)")
-    if can_cfg.rx_mailbox_record_address != (
-        can_cfg.mailbox_table_start + (can_cfg.rx_mailbox_index - 1) * 4
-    ):
-        raise ValueError("standalone_can rx_mailbox_record_address mismatch")
-    if can_cfg.tx_mailbox_record_address != (
-        can_cfg.mailbox_table_start + (can_cfg.tx_mailbox_index - 1) * 4
-    ):
-        raise ValueError("standalone_can tx_mailbox_record_address mismatch")
+    _validate_standalone_can_mailboxes(can_cfg)
 
 
 def _validate_rom_bounds(layout: Layout) -> None:
-    if layout.source_sha256 == PLACEHOLDER_SHA256:
-        raise ValueError("source_sha256 cannot be placeholder")
-    if layout.base_composition_sha256 == PLACEHOLDER_SHA256:
-        raise ValueError("base_composition_sha256 cannot be placeholder")
+    for name, digest in (
+        ("source_sha256", layout.source_sha256),
+        ("base_composition_sha256", layout.base_composition_sha256),
+    ):
+        if digest == PLACEHOLDER_SHA256:
+            raise ValueError(f"{name} cannot be placeholder")
     if layout.payloads_ready and layout.expected_composition_sha256 == PLACEHOLDER_SHA256:
         raise ValueError("expected_composition_sha256 must be locked when payloads_ready=True")
     if not layout.free_rom.contains(layout.owned_rom):
         raise ValueError("owned_rom lies outside free_rom")
-    for span, label in (
-        (layout.reserved_rom, "reserved_rom"),
-        (layout.configuration, "configuration"),
-        (layout.scalar_table, "scalar_table"),
-    ):
+    for span in (layout.reserved_rom, layout.configuration, layout.scalar_table):
         if not layout.owned_rom.contains(span):
-            raise ValueError(f"{label} lies outside owned_rom")
-    if layout.configuration.size != EXPECTED_CONFIG_SIZE:
-        raise ValueError(
-            f"configuration size {layout.configuration.size} != {EXPECTED_CONFIG_SIZE}"
-        )
-    if layout.scalar_table.size != EXPECTED_SCALAR_TABLE_SIZE:
-        raise ValueError(
-            f"scalar_table size {layout.scalar_table.size} != {EXPECTED_SCALAR_TABLE_SIZE}"
-        )
-    if (
-        layout.configuration.start % 4 != 0
-        or layout.scalar_table.start % 4 != 0
-        or layout.reserved_rom.start % 4 != 0
-        or layout.reserved_rom.end % 4 != 0
+            raise ValueError(f"{span.key} lies outside owned_rom")
+    for span, expected_size in (
+        (layout.configuration, EXPECTED_CONFIG_SIZE),
+        (layout.scalar_table, EXPECTED_SCALAR_TABLE_SIZE),
     ):
+        if span.size != expected_size:
+            raise ValueError(f"{span.key} size {span.size} != {expected_size}")
+    aligned = (
+        layout.configuration.start,
+        layout.scalar_table.start,
+        layout.reserved_rom.start,
+        layout.reserved_rom.end,
+    )
+    if any(addr % 4 != 0 for addr in aligned):
         raise ValueError("ROM configuration, scalar_table, and reserved_rom must be 4-byte aligned")
 
 
 def _validate_ram_subregions(ram: RamLayout, expected_pool_size: int) -> None:
-    expected_subregion_sizes = (
-        (ram.control_state, EXPECTED_CONTROL_STATE_SIZE),
-        (ram.scalar_shadow, EXPECTED_SCALAR_SHADOW_SIZE),
-        (ram.redirect_table, EXPECTED_REDIRECT_TABLE_SIZE),
-        (ram.redirect_meta, EXPECTED_REDIRECT_META_SIZE),
-        (ram.staging, EXPECTED_STAGING_SIZE),
-        (ram.pool, expected_pool_size),
+    expected_sizes = (
+        EXPECTED_CONTROL_STATE_SIZE,
+        EXPECTED_SCALAR_SHADOW_SIZE,
+        EXPECTED_REDIRECT_TABLE_SIZE,
+        EXPECTED_REDIRECT_META_SIZE,
+        EXPECTED_STAGING_SIZE,
+        expected_pool_size,
     )
-    for span, expected_size in expected_subregion_sizes:
+    for span, expected_size in zip(ram.subregions, expected_sizes, strict=True):
         if span.size != expected_size:
             raise ValueError(f"{span.key} size {span.size} != {expected_size}")
         if span.start % 4 != 0 or span.end % 4 != 0:
             raise ValueError(f"{span.key} must be 4-byte aligned")
         if not ram.active.contains(span):
             raise ValueError(f"{span.key} lies outside active RAM")
-    ordered_subregions = sorted(ram.subregions, key=lambda item: (item.start, item.end))
-    for left, right in pairwise(ordered_subregions):
+    ordered = sorted(ram.subregions, key=lambda item: (item.start, item.end))
+    for left, right in pairwise(ordered):
         if left.overlaps(right):
             raise ValueError(f"RAM subregions overlap: {left.key} and {right.key}")
         if left.end != right.start:
             raise ValueError(f"gap between RAM subregions {left.key} and {right.key}")
-    if (
-        ordered_subregions[0].start != ram.active.start
-        or ordered_subregions[-1].end != ram.active.end
-    ):
+    if ordered[0].start != ram.active.start or ordered[-1].end != ram.active.end:
         raise ValueError("RAM subregions must partition active RAM exactly")
 
 
 def _validate_ram_layout(
-    layout: Layout,
-    expected_active_ram_size: int,
-    expected_pool_size: int,
+    layout: Layout, expected_active_ram_size: int, expected_pool_size: int
 ) -> None:
     ram = layout.ram
-    if not ram.proven_free.contains(ram.active):
-        raise ValueError("active RAM lies outside proven_free")
-    if not ram.proven_free.contains(ram.future):
-        raise ValueError("future RAM lies outside proven_free")
+    for span, label in ((ram.active, "active"), (ram.future, "future")):
+        if not ram.proven_free.contains(span):
+            raise ValueError(f"{label} RAM lies outside proven_free")
     if ram.active.overlaps(ram.future):
         raise ValueError("active RAM overlaps future RAM")
-    if ram.active.size != expected_active_ram_size:
-        raise ValueError(f"active RAM size {ram.active.size} != {expected_active_ram_size}")
-    if ram.future.size != EXPECTED_FUTURE_RAM_SIZE:
-        raise ValueError(f"future RAM size {ram.future.size} != {EXPECTED_FUTURE_RAM_SIZE}")
+    for span, size, label in (
+        (ram.active, expected_active_ram_size, "active"),
+        (ram.future, EXPECTED_FUTURE_RAM_SIZE, "future"),
+    ):
+        if span.size != size:
+            raise ValueError(f"{label} RAM size {span.size} != {size}")
     _validate_ram_subregions(ram, expected_pool_size)
 
 
@@ -698,14 +722,21 @@ def validate_structure(layout: Layout) -> None:
     if layout.rom == "JK08A":
         if layout.standalone_can or layout.can is not None:
             raise ValueError("JK08A Live Tuning layout must not enable standalone_can")
-        expected_pool_size = EXPECTED_POOL_SIZE
-        expected_active_ram_size = EXPECTED_ACTIVE_RAM_SIZE
+        if not _is_valid_non_diag_mailbox(layout.tx_mailbox_index) or not (
+            _is_valid_non_diag_mailbox(layout.rx_mailbox_index)
+        ):
+            raise ValueError("layered Live Tuning TX/RX mailboxes must be non-diagnostic in 1..31")
+        if layout.tx_mailbox_index == layout.rx_mailbox_index:
+            raise ValueError("layered Live Tuning TX and RX mailbox indices must differ")
+        expected_pool_size, expected_active_ram_size = EXPECTED_POOL_SIZE, EXPECTED_ACTIVE_RAM_SIZE
     else:
         if not layout.standalone_can or layout.can is None:
             raise ValueError(f"{layout.rom} Live Tuning layout requires standalone_can and [can]")
         _validate_standalone_can_config(layout.can)
-        expected_pool_size = EXPECTED_1ME3B_POOL_SIZE
-        expected_active_ram_size = EXPECTED_1ME3B_ACTIVE_RAM_SIZE
+        expected_pool_size, expected_active_ram_size = (
+            EXPECTED_1ME3B_POOL_SIZE,
+            EXPECTED_1ME3B_ACTIVE_RAM_SIZE,
+        )
 
     _validate_rom_bounds(layout)
     _validate_ram_layout(layout, expected_active_ram_size, expected_pool_size)
@@ -715,10 +746,7 @@ def validate_structure(layout: Layout) -> None:
 
 
 def validate_assembled_blob(
-    unit: common.AssemblyUnit,
-    blob: bytes,
-    *,
-    payloads_ready: bool = True,
+    unit: common.AssemblyUnit, blob: bytes, *, payloads_ready: bool = True
 ) -> bytes:
     return common.validate_assembled_blob(unit, blob, payloads_ready=payloads_ready)
 
@@ -726,44 +754,42 @@ def validate_assembled_blob(
 def export_romviz(layout: Layout, label: str = "Live Tuning") -> rv.RomvizPatchExport:
     """Project this Live Tuning layout into a read-only ``romviz`` export DTO."""
     code_regions, data_units = rv.export_code_and_data(layout)
-    claimed = (rv.RomvizSpan(layout.owned_rom.start, layout.owned_rom.end, "owned"),)
-    flash_blocks = (
-        rv.RomvizFlashBlock(
-            node_id_suffix="patch-configuration:configuration",
-            label=f"{label} configuration",
-            full_label=f"{label} configuration",
-            start=layout.configuration.start,
-            end=layout.configuration.end,
-            description=f"Flash configuration record for {label}.",
-            is_container=True,
-        ),
-        rv.RomvizFlashBlock(
-            node_id_suffix="patch-data:scalar-table",
-            label=f"{label} scalar table",
-            full_label=f"{label} scalar table",
-            start=layout.scalar_table.start,
-            end=layout.scalar_table.end,
-            description=f"Direct scalar descriptor table for {label}.",
-            is_container=True,
-        ),
-    )
-    ram_blocks = (
-        rv.RomvizRamBlock(
-            key="active",
-            label="Active RAM",
-            start=layout.ram.active.start,
-            end=layout.ram.active.end,
-            description=f"Dedicated active runtime RAM allocation for {label}.",
-        ),
-    )
+    cfg, tbl, act = layout.configuration, layout.scalar_table, layout.ram.active
     return rv.RomvizPatchExport(
         feature_key="live_tuning",
         slot_count=5,
-        claimed_ranges=claimed,
+        claimed_ranges=(rv.RomvizSpan(layout.owned_rom.start, layout.owned_rom.end, "owned"),),
         code_regions=code_regions,
         data_units=data_units,
-        flash_blocks=flash_blocks,
-        ram_blocks=ram_blocks,
+        flash_blocks=(
+            rv.RomvizFlashBlock(
+                "patch-configuration:configuration",
+                f"{label} configuration",
+                f"{label} configuration",
+                cfg.start,
+                cfg.end,
+                f"Flash configuration record for {label}.",
+                is_container=True,
+            ),
+            rv.RomvizFlashBlock(
+                "patch-data:scalar-table",
+                f"{label} scalar table",
+                f"{label} scalar table",
+                tbl.start,
+                tbl.end,
+                f"Direct scalar descriptor table for {label}.",
+                is_container=True,
+            ),
+        ),
+        ram_blocks=(
+            rv.RomvizRamBlock(
+                "active",
+                "Active RAM",
+                act.start,
+                act.end,
+                f"Dedicated active runtime RAM allocation for {label}.",
+            ),
+        ),
         site_hooks=(),
         families=(),
         hooks=rv.export_hooks(layout),

@@ -162,6 +162,37 @@ class ProfileHistoryTest(unittest.TestCase):
         self.assertEqual(len(changes), 2)
         self.assertTrue(all(item["commit"] == merged for item in changes))
 
+    def test_schema_v3_layout_sections_preserve_v2_history_and_track_v3_corrections(self):
+        v2_fix = self.commit(CORRECTED, "Bind the diagnostic mirror byte")
+        v3_initial = """\
+schema_version = 3
+
+[layout.jk00c.rolling_symbols]
+apc_output = 0xffff11f5
+rpm = 0xffff1b06
+
+[layout.jk00d.rolling_symbols]
+apc_output = 0xffff11f5
+rpm = 0xffff1b06
+"""
+        self.commit(v3_initial, "Migrate profiles to schema_version = 3")
+        v3_fix = self.commit(
+            v3_initial.replace("0xffff11f5", "0xffff11f6", 1),
+            "Adjust jk00c diagnostic mirror byte",
+        )
+        changes = history.profile_changes(HistoryGraph(), "apc_output/ram", root=self.root)
+        self.assertEqual(
+            [
+                (item["commit"], item["layout"], item["profile"], item["old"], item["new"])
+                for item in changes
+            ],
+            [
+                (v2_fix, "jk00c", "JK00C", "ffff2064", "ffff11f5"),
+                (v2_fix, "jk00d", "JK00D", "ffff206c", "ffff11f5"),
+                (v3_fix, "jk00c", "jk00c", "ffff11f5", "ffff11f6"),
+            ],
+        )
+
 
 class FormerReferenceTest(unittest.TestCase):
     def setUp(self):

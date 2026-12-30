@@ -171,11 +171,13 @@ mov.w r0,@(0x12,r1)
 mov.w @(lt_init_ctrl2_tx,pc),r0
 mov.w r0,@(0x4,r1)
 
-// Unmask MB26 (clear bit 10 in MBIMR1) so SLE1 fires on TX/abort completion.
-mov.w @(0x10,r2),r0
+// Unmask TX mailbox in its own bank MBIMR (independent of RX bank) so SLE1
+// fires on TX/abort completion even when TX and RX reside on different banks.
+mov.l @(lt_init_tx_mbimr,pc),r2
+mov.w @r2,r0
 not r3,r4
 and r4,r0
-mov.w r0,@(0x10,r2)
+mov.w r0,@r2
 
 // Reset LT TX/pending state bytes (resp_pending, lt_tx_active, lt_tx_age).
 mov.l @(lt_init_state,pc),r1
@@ -204,13 +206,15 @@ lt_init_magic:
 lt_init_integrity:
 .long 0x4C543031
 lt_init_mb22:
-.long 0xFFFFDBC0
+.long LT_RX_MAILBOX
 lt_init_mb26:
-.long 0xFFFFDC40
+.long LT_TX_MAILBOX
 lt_init_rxpr1:
-.long 0xFFFFD840
+.long LT_RXPR
 lt_init_txack1:
-.long 0xFFFFD830
+.long LT_TXACK
+lt_init_tx_mbimr:
+.long LT_TX_MBIMR
 lt_init_state:
 .long 0xFFFF1000
 lt_init_ctrl0_rx:
@@ -222,9 +226,9 @@ lt_init_ctrl0_tx:
 lt_init_ctrl2_tx:
 .word 0x0008
 lt_init_mb22_mask:
-.word 0x0040
+.word LT_RX_MASK
 lt_init_mb26_mask:
-.word 0x0400
+.word LT_TX_MASK
 
 // ---------------------------------------------------------------------------
 // 3. lt_main_wrapper @ 0x00140680..0x00140800 (384 bytes)
@@ -396,19 +400,19 @@ lt_main_magic:
 lt_main_integrity:
 .long 0x4C543031
 lt_main_rxpr1:
-.long 0xFFFFD840
+.long LT_RXPR
 lt_main_mb22:
-.long 0xFFFFDBC0
+.long LT_RX_MAILBOX
 lt_main_control_dispatch:
 .long 0x00140A00
 lt_main_state:
 .long 0xFFFF1000
 lt_main_txpr1:
-.long 0xFFFFD820
+.long LT_TXPR
 lt_main_mb22_mask:
-.word 0x0040
+.word LT_RX_MASK
 lt_main_mb26_mask:
-.word 0x0400
+.word LT_TX_MASK
 
 // ---------------------------------------------------------------------------
 // 4. lt_sle1_isr @ 0x00140800..0x001408C0 (192 bytes)
@@ -479,13 +483,13 @@ mov.l @r15+,r0
 lt_isr_state:
 .long 0xFFFF1000
 lt_isr_txack1:
-.long 0xFFFFD830
+.long LT_TXACK
 lt_isr_irr1:
-.long 0xFFFFD808
+.long LT_IRR1
 lt_stock_sle1_isr:
 .long 0x00127910
 lt_isr_mb26_mask:
-.word 0x0400
+.word LT_TX_MASK
 lt_isr_irr1_mask:
 .word 0x0100
 
@@ -551,15 +555,15 @@ nop
 lt_submit_state:
 .long 0xFFFF1000
 lt_submit_txpr1:
-.long 0xFFFFD820
+.long LT_TXPR
 lt_submit_mb26:
-.long 0xFFFFDC40
+.long LT_TX_MAILBOX
 lt_submit_ctrl0_tx:
 .word 0x6FE0
 lt_submit_ctrl2_tx:
 .word 0x0008
 lt_submit_mb26_mask:
-.word 0x0400
+.word LT_TX_MASK
 
 // ---------------------------------------------------------------------------
 // 6. lt_crc16_ccitt @ 0x00140960..0x00140A00 (160 bytes)

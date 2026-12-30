@@ -76,6 +76,23 @@ def test_provider_recalculate_updates_runtime_b_and_preserves_low_rom_prefix() -
     assert report.valid is True
 
 
+def test_provider_is_prefix_free_on_exact_code_siblings_even_with_pinned_prefix() -> None:
+    provider = HitachiSh705xChecksumProvider()
+    # Attach 1PN5A's build_stock_prefix and run against sibling 1PN5B whose [:0x8200] differs.
+    defn_with_prefix = _definition_for("1PN5A", for_build=True)
+    sibling = bytearray(romkit.load("1PN5B").data)
+    assert provider.verify(sibling, defn_with_prefix).valid is True
+
+    sibling[0x9000] ^= 0x42
+    recalculated = provider.recalculate(sibling, defn_with_prefix)
+    assert recalculated[:0x8200] == romkit.load("1PN5B").data[:0x8200]
+    assert provider.verify(recalculated, defn_with_prefix).valid is True
+
+    # Opt-in strict_stock_prefix rejects differing [:0x8200] bytes.
+    with pytest.raises(ChecksumError, match="stock prefix below 0x8200 differs"):
+        provider.verify(sibling, defn_with_prefix, strict_stock_prefix=True)
+
+
 def test_flash_provider_omits_unsafe_raw_recalculate_and_keeps_dual_sum16_verify() -> None:
     provider = HitachiCanFlashProvider()
     assert not hasattr(provider, "recalculate_image_checksums")

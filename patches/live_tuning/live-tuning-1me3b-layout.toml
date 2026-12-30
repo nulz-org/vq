@@ -11,7 +11,7 @@ payloads_ready = true
 standalone_can = true
 source_sha256 = "f905b78901b4ca96002a31c2fca8f1cd00dee57b02bea1921a341caa6db2a6f3"
 base_composition_sha256 = "1082eec1a44147e3726b72fb2401dea0d8612801acada67ae2e5f9e73a893815"
-expected_composition_sha256 = "229ffeea05d95f11e85400608f5b7d33a07a52f8bf8f2271aca7a6bcb99adae1"
+expected_composition_sha256 = "b107160a65423736ae97f7b75fb827da3557c42d266d06f99b22b8eb4700cb0f"
 free_rom_start = 0x00140000
 free_rom_end = 0x0017FF80
 owned_rom_start = 0x00140000
@@ -421,9 +421,9 @@ start = 0x00140500
 end = 0x00140A00
 fill = 0xFF
 language = "SuperH:BE:32:SH-2A"
-expected_sha256 = "e4686a1a62ce42e8e0d25f4aa1be30d9da021b775fe1ac4f435ca47e3fb63ad2"
-instruction_count = 349
-data_bytes = 156
+expected_sha256 = "417bb154d2cb5e86c265d705e649fbbef6aeca015db049a6e7abf1693cf36e4e"
+instruction_count = 350
+data_bytes = 160
 code_regions = [
     "lt_startup_wrapper",
     "lt_early_ram_init",

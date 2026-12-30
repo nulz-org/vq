@@ -253,11 +253,13 @@ for `1EK7A`. The exact byte state that produced `0x7c56` remains unknown.
 [PCMFlash manual, section 3.2.4](https://eu.pcmflash.ru/legal/manual.pdf#page=26)
 [PCMFlash module and protocol list](https://forum.pcmflash.ru/forum/viewtopic.php?t=15670)
 
-The builder and calibration transfer require the SHA-256 of the exact
-registered byte prefix `[0x000000, 0x008200)`, including `0x7c56` at `0x006efe`.
-They retain those bytes and close the checksum fields in the application
-region. Strict checksum verification reports the stored and calculated
-vector values independently of the build policy.
+By default, prefix-free verification and recalculation retain unrewritable
+low-ROM `vector_sum16` fields below `0x008200` (such as `0x7c56` at `0x006efe`)
+without requiring a per-ROM `build_stock_prefix` SHA-256 match, while keeping
+`boot_sum16` verification strict and closing all application checksum fields.
+Opt-in `strict_stock_prefix=True` requires the exact registered byte prefix
+`[0x000000, 0x008200)`, and strict checksum verification reports the stored and
+calculated vector values independently of the build policy.
 
 ## JK78C exact-code layout
 

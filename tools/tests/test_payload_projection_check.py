@@ -148,12 +148,12 @@ def test_reconstruction_failure_cannot_publish_or_replace_output(manifest, monke
 def test_each_unit_uses_the_primary_fill_aware_assembler(projected, tmp_path, monkeypatch):
     units = (SimpleNamespace(key="first"), SimpleNamespace(key="second"))
     source_texts = {"first": "relocated first", "second": "relocated second"} if projected else {}
-    layout = SimpleNamespace(assembly_units=units, source_text_by_unit=source_texts)
+    layout = SimpleNamespace(rom="1ME3B", assembly_units=units, source_text_by_unit=source_texts)
     parsed: dict[str, Any] = {"first": object(), "second": object()}
     calls = []
 
-    def assemble(unit, instructions, directory, *, source_text):
-        calls.append((unit.key, instructions, directory, source_text))
+    def assemble(unit, instructions, directory, *, source_text, rom):
+        calls.append((unit.key, instructions, directory, source_text, rom))
         return b"first" if unit.key == "first" else b"second"
 
     monkeypatch.setattr(generator.verify_map_switching, "assemble_unit", assemble)
@@ -162,14 +162,14 @@ def test_each_unit_uses_the_primary_fill_aware_assembler(projected, tmp_path, mo
         "second": b"second",
     }
     assert calls == [
-        ("first", parsed["first"], tmp_path, source_texts.get("first")),
-        ("second", parsed["second"], tmp_path, source_texts.get("second")),
+        ("first", parsed["first"], tmp_path, source_texts.get("first"), "1ME3B"),
+        ("second", parsed["second"], tmp_path, source_texts.get("second"), "1ME3B"),
     ]
 
 
 def test_relocated_unit_cannot_fall_back_to_canonical_source(tmp_path, monkeypatch):
     layout = SimpleNamespace(
-        assembly_units=(SimpleNamespace(key="missing"),), source_text_by_unit={}
+        rom="JK08A", assembly_units=(SimpleNamespace(key="missing"),), source_text_by_unit={}
     )
     monkeypatch.setattr(
         generator.verify_map_switching,

@@ -8,7 +8,7 @@ from functools import cache
 from itertools import chain
 from typing import TYPE_CHECKING
 
-from romcore import rom_checksums, rom_homology
+from romcore import layout_model, rom_checksums, rom_homology
 
 from patches import (
     byte_diff,
@@ -16,11 +16,12 @@ from patches import (
     launch_control,
     map_switching,
     registry,
+    rom_address_profiles,
     runtime_targets,
 )
 from patches import jk08a_checksums as canonical_checksums
 from patches.can_telemetry import can_telemetry
-from patches.live_tuning import live_tuning
+from patches.live_tuning import live_tuning, live_tuning_layout
 from patches.map_switching.map_switching_cruise_free import CruiseFreeConfig
 from patches.map_switching.map_switching_eeprom import EepromPersistenceConfig
 from patches.rotational_idle.rotational_idle import Calibration as RotationalIdleCalibration
@@ -32,7 +33,6 @@ if TYPE_CHECKING:
     from patches.can_telemetry import can_telemetry_layout
     from patches.core.layout import AddressRange
     from patches.launch_control import launch_control_layout
-    from patches.live_tuning import live_tuning_layout
     from patches.live_tuning.live_tuning import LiveTuningConfig
     from patches.map_switching import map_switching_layout
     from patches.rotational_idle import rotational_idle_layout
@@ -169,13 +169,27 @@ class SeriesContext:
     images: dict[str, rom_homology.Image]
 
 
+def _uses_standalone_live_tuning(rom_or_family: str) -> bool:
+    key = str(rom_or_family).strip()
+    if not key:
+        return False
+    upper = key.upper()
+    lower = key.lower()
+    lt_feature = registry.feature("live_tuning")
+    for profile in rom_address_profiles.load_layout_registry().values():
+        if profile.is_canonical_7mfk:
+            continue
+        if (
+            upper in profile.roms or lower in (profile.layout_id, profile.family.lower())
+        ) and lt_feature.supports_rom(profile.canonical_rom, profile=profile):
+            layout = live_tuning_layout.load_layout(profile.canonical_rom)
+            return bool(layout.standalone_can)
+    return False
+
+
 def default_live_tuning_for_scope(rom: str) -> LiveTuningConfig:
     """Return the canonical default Live Tuning config for ``rom`` or family."""
-    key = str(rom).strip()
-    if (
-        key.upper() in runtime_targets.SH7059_1ME3B_ROMS
-        or key.lower() == runtime_targets.SH7059_1ME3B_FAMILY
-    ):
+    if _uses_standalone_live_tuning(rom):
         return live_tuning.default_1me3b_config()
     return live_tuning.default_jk08a_config()
 
@@ -190,11 +204,7 @@ def _make_live_tuning_for_scope(
     session_key: int | None,
 ) -> LiveTuningConfig:
     """Build a Live Tuning config matching ``rom`` or family with overrides."""
-    key = str(rom).strip()
-    if (
-        key.upper() in runtime_targets.SH7059_1ME3B_ROMS
-        or key.lower() == runtime_targets.SH7059_1ME3B_FAMILY
-    ):
+    if _uses_standalone_live_tuning(rom):
         return live_tuning.default_1me3b_config(
             build_fingerprint=build_fingerprint,
             session_key=session_key,
@@ -270,68 +280,6 @@ class BuildResult:
     supersession: dict[str, object] | None = None
 
 
-@dataclass(frozen=True)
-class _ExpectedFamily:
-    kind: str
-    canonical: str
-    mcu: str
-    flash_size: int
-    same_address_inheritance: bool
-    members: tuple[str, ...]
-
-
-_EXPECTED_FAMILIES: dict[str, _ExpectedFamily] = {
-    runtime_targets.EXACT_FAMILY: _ExpectedFamily(
-        kind="exact-code",
-        canonical=CANONICAL_ROM,
-        mcu="SH7058",
-        flash_size=0x100000,
-        same_address_inheritance=True,
-        members=runtime_targets.EXACT_ROMS,
-    ),
-    runtime_targets.RELOCATED_8MFK_FAMILY: _ExpectedFamily(
-        kind="near-code",
-        canonical="JK00D",
-        mcu="SH7058",
-        flash_size=0x100000,
-        same_address_inheritance=False,
-        members=runtime_targets.RELOCATED_8MFK_ROMS,
-    ),
-    runtime_targets.SH7059_1ND_FAMILY: _ExpectedFamily(
-        kind="exact-code",
-        canonical="1ND0A",
-        mcu="SH7059",
-        flash_size=0x180000,
-        same_address_inheritance=True,
-        members=runtime_targets.SH7059_1ND_ROMS,
-    ),
-    runtime_targets.SH7059_1ME3B_FAMILY: _ExpectedFamily(
-        kind="distinct-code",
-        canonical="1ME3B",
-        mcu="SH7059",
-        flash_size=0x180000,
-        same_address_inheritance=False,
-        members=runtime_targets.SH7059_1ME3B_ROMS,
-    ),
-    runtime_targets.SH7059_1EK7A_FAMILY: _ExpectedFamily(
-        kind="distinct-code",
-        canonical="1EK7A",
-        mcu="SH7059",
-        flash_size=0x180000,
-        same_address_inheritance=False,
-        members=runtime_targets.SH7059_1EK7A_ROMS,
-    ),
-    runtime_targets.SH7058_JK78C_FAMILY: _ExpectedFamily(
-        kind="distinct-code",
-        canonical="JK78C",
-        mcu="SH7058",
-        flash_size=0x100000,
-        same_address_inheritance=False,
-        members=runtime_targets.SH7058_JK78C_ROMS,
-    ),
-}
-
-
 def sha256(data: bytes | bytearray) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -355,35 +303,43 @@ def _series_context(rom: str = CANONICAL_ROM) -> SeriesContext:
         _settings, families, relationships = rom_homology.load_homology()
         rom_homology.validate_families(images, families)
         rom_homology.validate_relationships(families, relationships)
-    except rom_homology.HomologyError as error:
+        identity_model = layout_model.load_layout_model()
+    except (rom_homology.HomologyError, layout_model.LayoutModelError) as error:
         raise BuildError(f"ROM family registry is invalid: {error}") from error
 
     rom = str(rom).upper()
-    family_key = next(
-        (key for key, row in families.items() if rom in _family_members(row)),
-        None,
-    )
-    if family_key is None:
-        raise BuildError(f"ROM family registry has no runtime family for {rom}")
+    try:
+        profile = rom_address_profiles.profile_for_rom(rom)
+        binding = identity_model.binding_for_rom(rom)
+    except (rom_address_profiles.AddressProfileError, layout_model.LayoutModelError) as error:
+        raise BuildError(f"ROM family registry has no runtime family for {rom}") from error
+
+    family_key = profile.family
     family = families.get(family_key)
     if not isinstance(family, dict):
         raise BuildError(f"ROM family registry has no runtime family for {rom}")
     members = _family_members(family)
-    expected = _EXPECTED_FAMILIES.get(family_key)
-    if expected is None or any(
+    layouts = rom_address_profiles.load_layout_registry()
+    profile_family_members = tuple(
+        sorted(
+            member for item in layouts.values() if item.family == family_key for member in item.roms
+        )
+    )
+    canonical = family.get("canonical")
+    if not isinstance(canonical, str) or any(
         (
-            family.get("kind") != expected.kind,
-            family.get("canonical") != expected.canonical,
-            family.get("mcu") != expected.mcu,
-            family.get("flash_size") != expected.flash_size,
-            family.get("same_address_inheritance") is not expected.same_address_inheritance,
-            members != expected.members,
+            binding.family != family_key,
+            binding.code_layout_id != profile.layout_id,
+            family.get("mcu") != profile.mcu,
+            family.get("flash_size") != profile.rom_size,
+            tuple(sorted(members)) != profile_family_members,
+            canonical not in members,
         )
     ):
         raise BuildError("ROM family registry differs from the locked builder contract")
     return SeriesContext(
         key=family_key,
-        canonical_rom=expected.canonical,
+        canonical_rom=canonical,
         members=members,
         images={member: images[member] for member in members},
     )
@@ -523,7 +479,7 @@ def _require_stock(
 ) -> rom_checksums.ChecksumVerification:
     """Require the registered stock image of ``target`` and return the
     verification of its checksums."""
-    if target.family == runtime_targets.EXACT_FAMILY:
+    if target.layout_id == runtime_targets.CANONICAL_LAYOUT:
         jk08a_runtime_reservations.load_ledger()
     if source != target.stock_image.data:
         raise BuildError(
@@ -548,9 +504,8 @@ def _probe_rom(source: bytes, rom: str, images: dict[str, rom_homology.Image]) -
 
 def _rom_probes() -> dict[str, Callable[[bytes], bool]]:
     """Return the immutable-byte probe registry."""
-    _series_context(CANONICAL_ROM)
-    _series_context("JK00D")
-    _series_context("1ND0A")
+    for profile in rom_address_profiles.load_layout_registry().values():
+        _series_context(profile.canonical_rom)
     images = rom_homology.load_images()
     return {
         rom: (lambda source, rom=rom: _probe_rom(source, rom, images)) for rom in SUPPORTED_ROMS

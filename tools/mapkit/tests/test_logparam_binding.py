@@ -686,7 +686,8 @@ class ProjectedDefinitionChannelTest(unittest.TestCase):
             with self.subTest(rom=rom):
                 self.assertFalse(bound & missing)
             checked += 1
-        self.assertEqual(checked, 8)
+        self.assertEqual(checked, len(self.profiles))
+        self.assertEqual(checked, 12)
 
 
 if __name__ == "__main__":

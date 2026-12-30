@@ -698,6 +698,9 @@ def _build_layout_overlay(
         "roms": list(layout_target.roms),
         "flash_size": len(target.stock_image.data),
         "checksum_layout_id": target.checksum_layout.key,
+        "checksum_layout_by_rom": {
+            r: rom_checksums.layout_for_rom(r, for_build=False).key for r in layout_target.roms
+        },
         "sections": sections,
         "probes": probes,
     }

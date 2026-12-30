@@ -13,7 +13,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
 
-from patches import rom_address_profiles, runtime_targets
+from patches import rom_address_profiles
 from tools.romviz.patch_layer_common import (
     PATCH_LABELS,
     PROFILE_LABELS,
@@ -432,7 +432,7 @@ def _apply_patch_spec(
         source_name = f"{patch_source} [profile.{profile.rom}]"
         context = PatchContext(patch_id, patch_label, status, roms, source_name)
         use_projected = (
-            profile.rom in runtime_targets.RELOCATED_ROMS
+            not profile.is_canonical_7mfk
             and path.resolve() == rom_address_profiles.DEFAULT_REGISTRY.resolve()
         )
         if use_projected:

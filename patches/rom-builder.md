@@ -70,11 +70,11 @@ fail-closed. With `--allow-supersession`:
 3. **Target runtime build and low-ROM splice:** The builder runs the normal
    stock composition and preservation checks on the registered stock `target`
    (`stock_v3 -> built_v3`), then splices `backup_v2[0x0000:0x8200] +
-   built_v3[0x8200:]`. For layouts with a pinned `build_stock_prefix` (such as
-   `2FZ35YN21` retained `vector_sum16`), the builder verifies `prefix.end <=
-   0x8200` and matching retained `vector_sum16` at `0x6EFE`, then rebinds the
-   prefix SHA-256 to `backup_v2[:prefix.end]` before final checksum
-   verification across all writable and low-ROM domains.
+   built_v3[0x8200:]`. For layouts with an unrewritable low-ROM `vector_sum16`
+   (below `0x8200`, such as `2FZ35YN21`), the builder checks that the stored
+   value at `0x6EFE` matches the target stock reference while keeping
+   `boot_sum16` verification strict and prefix-free across all writable and
+   low-ROM domains.
 4. **Manifest provenance:** Output manifests include a `supersession` object
    recording `source_rom_id`, `target_rom_id`, `source_sha256`,
    `bootloader_sha256`, `bootloader_preserved = true`,
@@ -427,12 +427,14 @@ and relocated payloads for every relocated target, and
 
 ## SH7059 1ND correspondence
 
-`1nd-runtime-correspondence.csv` records the reviewed 1ND0A runtime allocation,
+`[layout.1nd]` in `patches/rom-address-profiles.toml` (projected from
+`kb/feature/`) records the reviewed 1ND0A runtime allocation,
 stock hooks, target-specific map topology, CAN bindings, and the 34 ECU-RAM
 telemetry fields (51 total wire fields in CAN Telemetry v3; see
 `can_telemetry/can-telemetry.md#telemetry-slots`). 1ND3B and JU66B share the
-exact executable image and therefore the same addresses. The file distinguishes
-direct mappings from target-specific adapters and unsupported source semantics.
+exact executable image and therefore the same addresses. `kb/feature/`
+distinguishes direct mappings from target-specific adapters and unsupported
+source semantics.
 
 The 1ND knock function `0x06D948` stores the signed Q8 knock timing state
 `0xFFFE8214` at `0x06DD78` only while bit 5 of `ROM8[0x8A2B]` is clear.
@@ -495,11 +497,11 @@ stock identities, stage hashes, and six-field checksum closure.
 
 ## SH7059 1ME3B correspondence
 
-`1me3b-runtime-correspondence.csv` records the reviewed 1ME3B runtime
+`[layout.1me3b]` in `patches/rom-address-profiles.toml` (projected from
+`kb/feature/`) records the reviewed 1ME3B runtime
 allocation, stock hooks, target-specific map topology, CAN bindings, and all 60
-ECU-RAM telemetry fields. It distinguishes direct mappings from
-target-specific adapters and unsupported source semantics, and its test
-requires every target and stock word to equal the validated address profile.
+ECU-RAM telemetry fields, distinguishing direct mappings from
+target-specific adapters and unsupported source semantics.
 
 The 1ME3B address profile binds the eighteen 1ND families. Stock
 `ROM8[0x8A7D]` = `0x1C` has bit 3 set for the state-code dispatch. The two
@@ -542,7 +544,8 @@ the evidence of each status.
 
 ## SH7059 1EK7A correspondence
 
-`1ek7a-runtime-correspondence.csv` records the stock hooks, native map
+`[layout.1ek7a]` in `patches/rom-address-profiles.toml` (projected from
+`kb/feature/`) records the stock hooks, native map
 families, CAN bindings, and supported telemetry sources. The runtime uses
 its own SH7059 flash and RAM reservations. The fused ignition coordinator
 routes the hot and cold surfaces and the four state-code surfaces through
@@ -607,9 +610,10 @@ parity remains untested.
 
 ## SH7058 JK78C correspondence
 
-`jk78c-runtime-correspondence.csv` records the reviewed JK78C runtime
+`[layout.jk78c]` in `patches/rom-address-profiles.toml` (projected from
+`kb/feature/`) records the reviewed JK78C runtime
 allocation, stock hooks, VQ37 map topology, CAN bindings, and the 34 ECU-RAM
-telemetry fields (51 total wire fields in CAN Telemetry v3). It distinguishes
+telemetry fields (51 total wire fields in CAN Telemetry v3), distinguishing
 direct mappings from target-specific adapters and unsupported source semantics.
 
 The JK78C address profile binds fourteen families, the 1ND set without the

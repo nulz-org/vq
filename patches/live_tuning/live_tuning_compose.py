@@ -14,23 +14,23 @@ from patches import (
     map_switching,
     rotational_idle,
     runtime_targets,
-    target_symbols,
 )
 from patches.core import assembly as assembly_common
 from patches.core import layout as common
 from patches.core import stock_can_bus
 from patches.live_tuning import live_tuning, live_tuning_assembly, live_tuning_layout
 from tools.protocols import live_tuning_protocol
+from tools.rom_builder import mailbox
 
 TELEMETRY_BASE_ID_ADDRESS = 0x000D4E08
 HCAN1_MAILBOX_TABLE_START = 0x0000975A
 HCAN1_MAILBOX_RECORD_COUNT = 30
-HCAN1_RECORD_STRIDE = 4
-HCAN1_RX_TYPES = frozenset((1, 2))
-HCAN1_TX_TYPES = frozenset((3, 4))
-SH7059_HCAN1_TX_TYPES = frozenset((3, 4, 0x23, 0x53, 0xA3, 0xB3, 0xC3))
-HCAN1_INACTIVE_TYPE = 5
-STOCK_INACTIVE_MAILBOX_RECORD = b"\x05\x00\x00\x00"
+HCAN1_RECORD_STRIDE = mailbox.HCAN1_RECORD_STRIDE
+HCAN1_RX_TYPES = mailbox.HCAN1_RX_TYPES
+HCAN1_TX_TYPES = frozenset(mailbox.SH7058_VALID_TX_TYPES)
+SH7059_HCAN1_TX_TYPES = frozenset(mailbox.SH7059_VALID_TX_TYPES)
+HCAN1_INACTIVE_TYPE = mailbox.HCAN1_INACTIVE_TYPE
+STOCK_INACTIVE_MAILBOX_RECORD = mailbox.STOCK_INACTIVE_RECORD.to_bytes(4, "big")
 
 
 @dataclass(frozen=True)
@@ -153,21 +153,30 @@ def _validate_standalone_mailboxes_inactive(
     base_bytes: bytes,
     layout: live_tuning_layout.Layout,
     can_cfg: live_tuning_layout.StandaloneCanConfig,
+    scan: mailbox.MailboxTableScan,
 ) -> None:
-    table_end = can_cfg.mailbox_table_start + can_cfg.mailbox_record_count * HCAN1_RECORD_STRIDE
-    if len(base_bytes) < table_end:
-        raise ValueError(f"{layout.rom}: base image is too small for HCAN1 mailbox table checks")
-
     for role, mb_idx, rec_addr in (
         ("RX", can_cfg.rx_mailbox_index, can_cfg.rx_mailbox_record_address),
         ("TX", can_cfg.tx_mailbox_index, can_cfg.tx_mailbox_record_address),
     ):
+        if rec_addr is None:
+            if mb_idx not in scan.off_table_free_mailboxes:
+                raise ValueError(
+                    f"{layout.rom}: standalone Live Tuning {role} mailbox {mb_idx} "
+                    "is not available off-table"
+                )
+            continue
         actual = base_bytes[rec_addr : rec_addr + HCAN1_RECORD_STRIDE]
         if actual != STOCK_INACTIVE_MAILBOX_RECORD:
             raise ValueError(
                 f"{layout.rom}: standalone Live Tuning {role} mailbox {mb_idx} "
                 f"ROM record at {rec_addr:#010x} is not inactive "
                 f"(expected {STOCK_INACTIVE_MAILBOX_RECORD.hex()}, got {actual.hex()})"
+            )
+        if mb_idx not in scan.table_free_mailboxes:
+            raise ValueError(
+                f"{layout.rom}: standalone Live Tuning {role} mailbox {mb_idx} "
+                f"is occupied or reserved (aliased_entries={scan.aliased_to_mb1_entries})"
             )
 
 
@@ -197,33 +206,25 @@ def _validate_standalone_can_id_values(
     return resp_id, ctrl_id
 
 
-def _validate_standalone_can_table_conflicts(
-    base_bytes: bytes,
-    layout: live_tuning_layout.Layout,
-    can_cfg: live_tuning_layout.StandaloneCanConfig,
+def _validate_hcan1_scan_conflicts(
+    rom: str,
+    scan: mailbox.MailboxTableScan,
     checked_ids: tuple[tuple[str, int], ...],
+    *,
+    resp_id: int,
+    ctrl_id: int,
 ) -> None:
-    for index in range(can_cfg.mailbox_record_count):
-        address = can_cfg.mailbox_table_start + index * HCAN1_RECORD_STRIDE
-        kind = base_bytes[address]
-        if kind == HCAN1_INACTIVE_TYPE:
+    for record in scan.records:
+        if record.is_inactive:
             continue
-        if kind in HCAN1_RX_TYPES:
-            direction = "RX"
-        elif kind in SH7059_HCAN1_TX_TYPES:
-            direction = "TX"
-        else:
-            raise ValueError(
-                f"{layout.rom}: unreviewed stock HCAN1 record type {kind:#04x} at {address:#x}"
-            )
-        stock_id = struct.unpack_from(">H", base_bytes, address + 2)[0] >> 5
-        mailbox = 1 if (kind & 0xF0) or index > 30 else index + 1
         for role, cid in checked_ids:
-            if cid == stock_id:
+            if cid == record.can_id:
                 raise ValueError(
-                    f"{layout.rom}: Live Tuning {role} CAN ID {cid:#05x} conflicts with "
-                    f"stock HCAN1 mailbox {mailbox} ({direction}, ROM record {index + 1})"
+                    f"{rom}: Live Tuning {role} CAN ID {cid:#05x} conflicts with "
+                    f"stock HCAN1 mailbox {record.physical_mailbox} "
+                    f"({record.direction}, ROM record {record.entry_index + 1})"
                 )
+    mailbox.verify_can_id_window(scan, base_can_id=resp_id, window_end=ctrl_id)
 
 
 def validate_standalone_can_ids(
@@ -233,41 +234,22 @@ def validate_standalone_can_ids(
     can_cfg = layout.can
     if can_cfg is None:
         raise ValueError(f"{layout.rom}: standalone_can layout missing [can] config")
-    _validate_standalone_mailboxes_inactive(base_bytes, layout, can_cfg)
+    scan = mailbox.scan_mailbox_table(base_bytes, can_cfg.mailbox_table_spec())
+    _validate_standalone_mailboxes_inactive(base_bytes, layout, can_cfg, scan)
     resp_id, ctrl_id = _validate_standalone_can_id_values(layout, can_cfg)
     checked_ids = (("response", resp_id), ("control", ctrl_id))
-    _validate_standalone_can_table_conflicts(base_bytes, layout, can_cfg, checked_ids)
+    _validate_hcan1_scan_conflicts(
+        layout.rom,
+        scan,
+        checked_ids,
+        resp_id=resp_id,
+        ctrl_id=ctrl_id,
+    )
     stock_can_bus.validate_against_stock_bus(layout.rom, "Live Tuning", checked_ids)
     return resp_id
 
 
 _validate_standalone_can_ids = validate_standalone_can_ids
-
-
-def _validate_jk08a_hcan1_conflicts(
-    base_bytes: bytes,
-    checked_ids: tuple[tuple[str, int], ...],
-) -> None:
-    for index in range(HCAN1_MAILBOX_RECORD_COUNT):
-        address = HCAN1_MAILBOX_TABLE_START + index * HCAN1_RECORD_STRIDE
-        kind = base_bytes[address]
-        if kind == HCAN1_INACTIVE_TYPE:
-            continue
-        if kind in HCAN1_RX_TYPES:
-            direction = "RX"
-        elif kind in HCAN1_TX_TYPES:
-            direction = "TX"
-        else:
-            raise ValueError(
-                f"JK08A: unreviewed stock HCAN1 record type {kind:#04x} at {address:#x}"
-            )
-        stock_id = struct.unpack_from(">H", base_bytes, address + 2)[0] >> 5
-        for role, cid in checked_ids:
-            if cid == stock_id:
-                raise ValueError(
-                    f"JK08A: Live Tuning {role} CAN ID {cid:#05x} conflicts with "
-                    f"stock HCAN1 mailbox {index + 1} ({direction}, ROM record {index + 1})"
-                )
 
 
 def _validate_live_tuning_can_id(
@@ -296,7 +278,20 @@ def _validate_live_tuning_can_id(
                 "(reserved diagnostic range)"
             )
 
-    _validate_jk08a_hcan1_conflicts(base_bytes, checked_ids)
+    spec = mailbox.Hcan1MailboxTableSpec(
+        mailbox_table_start=HCAN1_MAILBOX_TABLE_START,
+        mailbox_record_count=HCAN1_MAILBOX_RECORD_COUNT,
+        valid_tx_types=mailbox.SH7058_VALID_TX_TYPES,
+        off_table_mb31_available=True,
+    )
+    scan = mailbox.scan_mailbox_table(base_bytes, spec)
+    _validate_hcan1_scan_conflicts(
+        "JK08A",
+        scan,
+        checked_ids,
+        resp_id=resp_id,
+        ctrl_id=ctrl_id,
+    )
     stock_can_bus.validate_against_stock_bus("JK08A", "Live Tuning", checked_ids)
     return resp_id
 
@@ -388,7 +383,7 @@ def compose(
             Path(__file__).resolve().parent / wrappers_unit.source,
             wrappers_unit.span.start,
             wrappers_unit.span.end,
-            symbols=target_symbols.symbols_for_rom(layout.rom),
+            symbols=live_tuning_assembly.wrappers_symbols(layout),
         )
         live_tuning_assembly.validate_standalone_can_literals(
             layout, parsed_wrappers, validated_blobs["wrappers"]

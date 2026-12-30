@@ -39,6 +39,12 @@ width = 1
 address = "ffff5d40"
 width = 1
 
+[target.basis]
+rolling = """
+Canonical 7MFKAVN86 dual-branch Launch Control (LCCF v1) hooks, diagnostic \
+DIDs, and runtime symbol bindings verified in \
+patches/launch_control/launch-control-layout.toml."""
+
 [target.symbols]
 apc_mode = "apc_mode/ram"
 apc_output = "apc_output/ram"

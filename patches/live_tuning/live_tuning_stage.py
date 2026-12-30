@@ -141,6 +141,8 @@ def _require_standalone_can_mailboxes(
         ("RX", can_cfg.rx_mailbox_index, can_cfg.rx_mailbox_record_address),
         ("TX", can_cfg.tx_mailbox_index, can_cfg.tx_mailbox_record_address),
     ):
+        if rec_addr is None:
+            continue
         actual = source[rec_addr : rec_addr + live_tuning_compose.HCAN1_RECORD_STRIDE]
         if actual != live_tuning_compose.STOCK_INACTIVE_MAILBOX_RECORD:
             raise PatchError(

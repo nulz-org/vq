@@ -12,6 +12,7 @@ from patches.can_telemetry import can_telemetry, can_telemetry_profile
 from patches.can_telemetry import can_telemetry_layout as layout_model
 from patches.core import assembly as common
 from patches.core import layout as core_layout
+from tools.rom_builder import mailbox
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -103,7 +104,32 @@ def _validate_instruction_forms(parsed: common.ParsedSource) -> None:
             )
 
 
-def _expected_long_literals(rom_symbols: Mapping[str, int]) -> dict[str, dict[str, int]]:
+def _expected_long_literals(
+    layout: layout_model.Layout,
+    rom_symbols: Mapping[str, int],
+) -> dict[str, dict[str, int]]:
+    tail_chain = layout.variant.endswith("-tail-chain")
+    completion_literals: dict[str, int] = {
+        "telemetry_completion_state": layout.ram.state.start,
+        "telemetry_completion_txack1": layout.txack_address,
+        "telemetry_completion_aback1": layout.aback_address,
+        "telemetry_completion_irr1": mailbox.HCAN1_IRR1,
+        "telemetry_completion_request_frame": layout.code_region_by_key["request_frame"].entry,
+        "telemetry_cmd_watch_ram": layout.ram.watch.start,
+        "telemetry_cmd_slot_check": layout.code_region_by_key["watch_slot"].entry,
+    }
+    if tail_chain:
+        completion_literals["telemetry_stock_sle1_isr"] = rom_symbols["CAN_STOCK_SLE1_ISR"]
+    else:
+        completion_literals.update(
+            {
+                "telemetry_isr_txack1": mailbox.HCAN1_MB28_TXACK,
+                "telemetry_isr_aback1": mailbox.HCAN1_MB28_ABACK,
+                "telemetry_isr_irr1": mailbox.HCAN1_IRR1,
+                "telemetry_stock_activity_state": rom_symbols["CAN_STOCK_ACTIVITY_STATE"],
+                "telemetry_stock_mailbox28_complete": rom_symbols["CAN_STOCK_MB28_COMPLETE"],
+            }
+        )
     return {
         "wrappers": {
             "telemetry_main_stock": 0x00020DFE,
@@ -142,36 +168,23 @@ def _expected_long_literals(rom_symbols: Mapping[str, int]) -> dict[str, dict[st
             "telemetry_request_state": 0xFFFF5E00,
             "telemetry_request_bank_a_literal": 0xFFFF5E20,
             "telemetry_request_bank_b": 0xFFFF5E68,
-            "telemetry_mailbox_ctrl": 0xFFFFDC40,
-            "telemetry_txpr1": 0xFFFFD820,
+            "telemetry_mailbox_ctrl": layout.mailbox_address,
+            "telemetry_txpr1": layout.txpr_address,
             "telemetry_watch_ram": 0xFFFF5EB0,
         },
-        "completion": {
-            "telemetry_isr_txack1": 0xFFFFD830,
-            "telemetry_isr_aback1": 0xFFFFD838,
-            "telemetry_isr_irr1": 0xFFFFD808,
-            "telemetry_stock_activity_state": 0xFFFFA56F,
-            "telemetry_stock_mailbox28_complete": 0x000C6B68,
-            "telemetry_completion_state": 0xFFFF5E00,
-            "telemetry_completion_txack1": 0xFFFFD830,
-            "telemetry_completion_aback1": 0xFFFFD838,
-            "telemetry_completion_irr1": 0xFFFFD808,
-            "telemetry_completion_request_frame": 0x000D46D0,
-            "telemetry_cmd_watch_ram": 0xFFFF5EB0,
-            "telemetry_cmd_slot_check": 0x000D4470,
-        },
+        "completion": completion_literals,
         "control": {
             "telemetry_control_stock_hcan1_init": 0x000C338A,
             "telemetry_control_config_valid_init": 0x000D4400,
-            "telemetry_control_mailbox31": 0xFFFFDCE0,
-            "telemetry_control_rxpr1": 0xFFFFD840,
-            "telemetry_control_rfpr1": 0xFFFFD848,
-            "telemetry_control_mbimr1": 0xFFFFD850,
-            "telemetry_control_umsr1": 0xFFFFD858,
-            "telemetry_control_rxpr1_poll": 0xFFFFD840,
-            "telemetry_control_rfpr1_poll": 0xFFFFD848,
-            "telemetry_control_umsr1_poll": 0xFFFFD858,
-            "telemetry_control_mailbox31_poll": 0xFFFFDCE0,
+            "telemetry_control_mailbox31": layout.control_mailbox_address,
+            "telemetry_control_rxpr1": layout.control_rxpr_address,
+            "telemetry_control_rfpr1": layout.control_rfpr_address,
+            "telemetry_control_mbimr1": layout.control_mbimr_address,
+            "telemetry_control_umsr1": layout.control_umsr_address,
+            "telemetry_control_rxpr1_poll": layout.control_rxpr_address,
+            "telemetry_control_rfpr1_poll": layout.control_rfpr_address,
+            "telemetry_control_umsr1_poll": layout.control_umsr_address,
+            "telemetry_control_mailbox31_poll": layout.control_mailbox_address,
             "telemetry_control_state": 0xFFFF5E00,
             "telemetry_control_watch_ram": 0xFFFF5EB0,
             "telemetry_control_config_poll": 0x000D4E00,
@@ -209,12 +222,26 @@ def _manifest_identity(manifest: can_telemetry_profile.Manifest) -> dict[str, in
     }
 
 
-def _expected_word_literals(identity: Mapping[str, int]) -> dict[str, dict[str, int]]:
+def _expected_word_literals(
+    layout: layout_model.Layout,
+    identity: Mapping[str, int],
+) -> dict[str, dict[str, int]]:
+    completion_words = {
+        "telemetry_completion_mailbox26_mask": layout.mailbox_mask,
+    }
+    if not layout.variant.endswith("-tail-chain"):
+        completion_words["telemetry_mailbox28_mask"] = 0x1000
     return {
         "capture": {
             "telemetry_config_magic": identity["magic"],
             "telemetry_config_can_id_max": identity["can_id_max"],
             "telemetry_config_crc": identity["crc16"],
+            "telemetry_mailbox26_mask": layout.mailbox_mask,
+        },
+        "completion": completion_words,
+        "control": {
+            "telemetry_control_mailbox31_mask": layout.control_mailbox_mask,
+            "telemetry_control_mailbox31_mask_poll": layout.control_mailbox_mask,
         },
     }
 
@@ -508,13 +535,15 @@ def validate_assembly_sources(
     can_telemetry_profile.generate(check=True)
     manifest = can_telemetry_profile.load_manifest()
     identity = _manifest_identity(manifest)
-    rom_symbols = target_symbols.symbols_for_rom(layout.rom)
-    expected_literals = layout.source_literal_by_unit or _expected_long_literals(rom_symbols)
+    rom_symbols = {**target_symbols.symbols_for_rom(layout.rom), **layout.hcan_symbols()}
+    expected_literals = layout.source_literal_by_unit or _expected_long_literals(
+        layout, rom_symbols
+    )
     ctx = _ValidationContext(
         layout=layout,
         manifest=manifest,
         identity=identity,
-        expected_words=_expected_word_literals(identity),
+        expected_words=_expected_word_literals(layout, identity),
         expected_literals=expected_literals,
         source_dir=layout_model.DEFAULT_MANIFEST.parent,
         rom_symbols=rom_symbols,

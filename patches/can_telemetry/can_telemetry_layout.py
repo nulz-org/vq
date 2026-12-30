@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Literal, TypeVar
 from patches.can_telemetry import can_telemetry, can_telemetry_profile
 from patches.core import layout as common
 from patches.core import romviz_export as rv
+from tools.rom_builder import mailbox
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Mapping
@@ -77,6 +78,7 @@ class Layout:
     variant: str = "combined-mailbox26"
     source_texts: tuple[tuple[str, str], ...] = ()
     source_literals: tuple[tuple[str, tuple[tuple[str, int], ...]], ...] = ()
+    mailbox_table_spec: mailbox.Hcan1MailboxTableSpec | None = None
 
     @property
     def code_region_by_key(self) -> dict[str, common.CodeRegion]:
@@ -103,60 +105,106 @@ class Layout:
         return dict(self.source_texts)
 
     @property
+    def tx_regs(self) -> mailbox.Hcan1BankRegisters:
+        return mailbox.bank_registers(self.mailbox_index)
+
+    @property
+    def rx_regs(self) -> mailbox.Hcan1BankRegisters:
+        return mailbox.bank_registers(self.control_mailbox)
+
+    @property
     def mailbox_address(self) -> int:
-        return 0xFFFFD900 + self.mailbox_index * 0x20
+        return self.tx_regs.mailbox_ctrl
 
     @property
     def mailbox_data_address(self) -> int:
-        return self.mailbox_address + 8
+        return self.tx_regs.mailbox_data
 
     @property
     def mailbox_mask(self) -> int:
-        return 1 << (self.mailbox_index & 15)
+        return self.tx_regs.mailbox_mask
 
     @property
     def mailbox_register_offset(self) -> int:
-        return 0 if self.mailbox_index >= 16 else 2
+        return self.tx_regs.register_offset
 
     @property
     def txpr_address(self) -> int:
-        return 0xFFFFD820 + self.mailbox_register_offset
+        return self.tx_regs.txpr
+
+    @property
+    def txcr_address(self) -> int:
+        return self.tx_regs.txcr
 
     @property
     def txack_address(self) -> int:
-        return 0xFFFFD830 + self.mailbox_register_offset
+        return self.tx_regs.txack
 
     @property
     def aback_address(self) -> int:
-        return 0xFFFFD838 + self.mailbox_register_offset
+        return self.tx_regs.aback
+
+    @property
+    def tx_mbimr_address(self) -> int:
+        return self.tx_regs.mbimr
 
     @property
     def control_mailbox_address(self) -> int:
-        return 0xFFFFD900 + self.control_mailbox * 0x20
+        return self.rx_regs.mailbox_ctrl
 
     @property
     def control_mailbox_mask(self) -> int:
-        return 1 << (self.control_mailbox & 15)
+        return self.rx_regs.mailbox_mask
 
     @property
     def control_register_offset(self) -> int:
-        return 0 if self.control_mailbox >= 16 else 2
+        return self.rx_regs.register_offset
 
     @property
     def control_rxpr_address(self) -> int:
-        return 0xFFFFD840 + self.control_register_offset
+        return self.rx_regs.rxpr
 
     @property
     def control_rfpr_address(self) -> int:
-        return 0xFFFFD848 + self.control_register_offset
+        return self.rx_regs.rfpr
 
     @property
     def control_mbimr_address(self) -> int:
-        return 0xFFFFD850 + self.control_register_offset
+        return self.rx_regs.mbimr
 
     @property
     def control_umsr_address(self) -> int:
-        return 0xFFFFD858 + self.control_register_offset
+        return self.rx_regs.umsr
+
+    def hcan_symbols(self) -> dict[str, int]:
+        return mailbox.can_telemetry_symbols_for_registers(self.tx_regs, self.rx_regs)
+
+    def resolve_mailbox_table_spec(self, rom_size: int) -> mailbox.Hcan1MailboxTableSpec:
+        if self.mailbox_table_spec is not None:
+            return self.mailbox_table_spec
+        table_start = (
+            self.mailbox_record_address - (self.mailbox_index - 1) * mailbox.HCAN1_RECORD_STRIDE
+        )
+        if table_start < 0:
+            raise ValueError(f"{self.rom}: stock HCAN1 mailbox table is outside the image")
+        if rom_size == 0x100000:
+            return mailbox.Hcan1MailboxTableSpec(
+                mailbox_table_start=table_start,
+                mailbox_record_count=30,
+                valid_tx_types=mailbox.SH7058_VALID_TX_TYPES,
+                off_table_mb31_available=True,
+            )
+        if rom_size == 0x180000:
+            return mailbox.Hcan1MailboxTableSpec(
+                mailbox_table_start=table_start,
+                mailbox_record_count=36,
+                valid_tx_types=mailbox.SH7059_VALID_TX_TYPES,
+                off_table_mb31_available=False,
+            )
+        raise ValueError(
+            f"{self.rom}: stock HCAN1 mailbox format has not been reviewed for "
+            f"ROM size {rom_size:#x}; telemetry is unavailable"
+        )
 
     @property
     def source_literal_by_unit(self) -> dict[str, dict[str, int]]:
@@ -346,17 +394,17 @@ def _validate_mailboxes_and_header(layout: Layout) -> None:
     if (
         type(layout.mailbox_index) is not int
         or not 1 <= layout.mailbox_index <= 31
-        or layout.mailbox_index in {27, 28, 29, 30}
+        or layout.mailbox_index in mailbox.RESERVED_DIAG_MAILBOXES
     ):
         raise ValueError(
             "telemetry transmit mailbox must be a non-diagnostic HCAN1 mailbox in 1..31"
         )
-    for mailbox in (
+    for mb in (
         layout.control_mailbox,
         *(value for _rom, value in layout.control_mailbox_overrides),
     ):
-        if type(mailbox) is not int or not 0 <= mailbox <= 31 or mailbox in {27, 28, 29, 30}:
-            raise ValueError("control mailbox must be a non-diagnostic HCAN1 mailbox in 0..31")
+        if type(mb) is not int or not 1 <= mb <= 31 or mb in mailbox.RESERVED_DIAG_MAILBOXES:
+            raise ValueError("control mailbox must be a non-diagnostic HCAN1 mailbox in 1..31")
     if layout.mailbox_index == layout.control_mailbox:
         raise ValueError("telemetry transmit and control mailboxes must differ")
     if layout.schema_version != 3:

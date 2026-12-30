@@ -349,6 +349,8 @@ def _validate_stock_prefix(
     layout: _ChecksumLayoutLike,
     sum16_by_key: dict[str, _Sum16DomainLike],
     field_ranges: list[tuple[int, int, str]],
+    *,
+    strict_stock_prefix: bool = False,
 ) -> None:
     prefix = layout.build_stock_prefix
     if prefix is None:
@@ -372,12 +374,18 @@ def _validate_stock_prefix(
                 f"{layout.key}: retained_sum16 {prefix.retained_sum16!r} field "
                 f"{retained.field:#x} lies outside stock prefix [0, {prefix.end:#x})"
             )
-    digest = sha256(bytes(data[: prefix.end])).hexdigest()
-    if digest != prefix.sha256:
-        raise ChecksumError(f"{layout.key}: stock prefix below {prefix.end:#x} differs")
+    if strict_stock_prefix:
+        digest = sha256(bytes(data[: prefix.end])).hexdigest()
+        if digest != prefix.sha256:
+            raise ChecksumError(f"{layout.key}: stock prefix below {prefix.end:#x} differs")
 
 
-def _validate_layout_image(data: bytes | bytearray, layout: _ChecksumLayoutLike) -> None:
+def _validate_layout_image(
+    data: bytes | bytearray,
+    layout: _ChecksumLayoutLike,
+    *,
+    strict_stock_prefix: bool = False,
+) -> None:
     if layout.rom_size <= 0:
         raise ChecksumError(f"layout {layout.key} has non-positive rom_size {layout.rom_size}")
     if len(data) != layout.rom_size:
@@ -394,7 +402,13 @@ def _validate_layout_image(data: bytes | bytearray, layout: _ChecksumLayoutLike)
             f"{layout.key}: recalculation_order {list(order)!r} must list every "
             f"checksum domain key exactly once ({sorted(seen_keys)!r})"
         )
-    _validate_stock_prefix(data, layout, sum16_by_key, field_ranges)
+    _validate_stock_prefix(
+        data,
+        layout,
+        sum16_by_key,
+        field_ranges,
+        strict_stock_prefix=strict_stock_prefix,
+    )
 
 
 _HITACHI_LOW_ROM_IMMUTABLE_END = 0x007000
@@ -425,24 +439,28 @@ class HitachiSh705xChecksumProvider:
     def can_handle(self, definition: _RomDefinitionLike) -> bool:
         return getattr(definition, "checksum_layout", None) is not None
 
-    def verify(self, image: bytes | bytearray, definition: _RomDefinitionLike) -> ChecksumReport:
+    def verify(
+        self,
+        image: bytes | bytearray,
+        definition: _RomDefinitionLike,
+        *,
+        strict_stock_prefix: bool = False,
+    ) -> ChecksumReport:
         layout = getattr(definition, "checksum_layout", None)
         if layout is None:
             raise ChecksumError(f"{definition.rom_id.xmlid} has no Hitachi checksum layout")
-        _validate_layout_image(image, layout)
+        _validate_layout_image(image, layout, strict_stock_prefix=strict_stock_prefix)
         retained_key = (
             layout.build_stock_prefix.retained_sum16
-            if layout.build_stock_prefix is not None
+            if strict_stock_prefix and layout.build_stock_prefix is not None
             else None
         )
         statuses: list[ChecksumDomainStatus] = []
         for domain in layout.sum16_domains:
             stored = _read_u(image, domain.field, 2)
             calculated = _calc_sum16(image, domain.start, domain.end, domain.exclusions)
-            is_retained = (
-                domain.key == retained_key
-                if layout.build_stock_prefix is not None
-                else _is_unrewritable_vector_sum16(domain)
+            is_retained = _is_unrewritable_vector_sum16(domain) or (
+                retained_key is not None and domain.key == retained_key
             )
             statuses.append(
                 ChecksumDomainStatus(
@@ -482,12 +500,18 @@ class HitachiSh705xChecksumProvider:
             provider_id=self.provider_id,
         )
 
-    def recalculate(self, image: bytes | bytearray, definition: _RomDefinitionLike) -> bytes:
+    def recalculate(
+        self,
+        image: bytes | bytearray,
+        definition: _RomDefinitionLike,
+        *,
+        strict_stock_prefix: bool = False,
+    ) -> bytes:
         layout = getattr(definition, "checksum_layout", None)
         if layout is None:
             raise ChecksumError(f"{definition.rom_id.xmlid} has no Hitachi checksum layout")
         data = bytearray(image)
-        _validate_layout_image(data, layout)
+        _validate_layout_image(data, layout, strict_stock_prefix=strict_stock_prefix)
         # CAN 34 81/82 never erases or writes [0x0000..0x81FF]; keep low-ROM
         # fields read-only during recalculation while still verifying boot_sum16.
         prefix_end = (
@@ -518,7 +542,7 @@ class HitachiSh705xChecksumProvider:
                 raise ChecksumError(f"unknown domain {key!r} in recalculation_order")
 
         result = bytes(data)
-        report = self.verify(result, definition)
+        report = self.verify(result, definition, strict_stock_prefix=strict_stock_prefix)
         if not report.valid:
             bad = ", ".join(f"{d.key}={d.stored:#x}/{d.calculated:#x}" for d in report.mismatches)
             raise ChecksumError(f"recalculated {layout.key} failed verification: {bad}")

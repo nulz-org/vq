@@ -2,8 +2,8 @@
 #include <stdint.h>
 #include <stdio.h>
 
-#ifdef TARGET_BINDINGS_HEADER
-#include TARGET_BINDINGS_HEADER
+#ifdef ARCH_BINDINGS_HEADER
+#include ARCH_BINDINGS_HEADER
 #endif
 
 #ifdef P3_BINDINGS_HEADER
@@ -13,14 +13,14 @@
 #define ARRAY_SIZE(values) (sizeof(values) / sizeof((values)[0]))
 
 #define TEST_RAM_BASE 0x01000000U
-#ifndef TARGET_BINDINGS_HEADER
+#ifndef ARCH_BINDINGS_HEADER
 #define RAM_SENTINEL_BASE 0xffff5cf0U
 #define RAM_SENTINEL_SIZE 0x60U
 #define RAM_RESERVATION_START 0xffff5d00U
 #define RAM_RESERVATION_END 0xffff5d3cU
 #define SELECTOR_STATE 0xffff5d00U
 #define FUEL_SHADOW 0xffff5d10U
-#ifdef TARGET_VQ37
+#ifdef ARCH_CVTC_VVEL_INTAKE
 #define FUEL_SHADOW_SIZE 36U
 #define THROTTLE_SHADOW 0xffff5d38U
 #define THROTTLE_SHADOW_SIZE 2U
@@ -40,13 +40,7 @@
 /* The ASCD task keeps the MAIN switch state in one bit of this flag byte, at
    the position of the layout; the other bits hold flags of other ASCD
    functions, which neither abort the selector nor fail the launch gate. */
-#ifdef TARGET_1ND
-#define ASCD_MAIN 0x20U
-#elif defined(TARGET_1ME3B)
-#define ASCD_MAIN 0x02U
-#elif defined(TARGET_JK78)
-#define ASCD_MAIN 0x10U
-#else
+#ifndef ASCD_MAIN
 #define ASCD_MAIN 0x80U
 #endif
 #define ASCD_FOREIGN_FLAGS ((uint8_t)~ASCD_MAIN)
@@ -62,24 +56,19 @@
 #define IGNITION_ADAPTER 0x000d2340U
 #define FUEL_COMP_ADAPTER 0x000d2380U
 #define CVTC_TARGET_ADAPTER 0x000d23c0U
-#ifdef TARGET_VQ37
+#ifdef ARCH_CVTC_VVEL_INTAKE
 /* VQ37 removes exhaust camshaft timing control, so the second idle-ignition
    literal-pool copy reuses the canonical CVTC target adapter slot. */
 #define IDLE_IGNITION_POOL_2_ADAPTER 0x000d23c0U
 #endif
-#ifdef TARGET_DUAL_CVTC
+#ifdef ARCH_CVTC_DUAL
 #define SECONDARY_CVTC_TARGET_ADAPTER 0x000d5000U
 #endif
-#if defined(TARGET_1ND) || defined(TARGET_1ME3B) || defined(TARGET_1EK7A)
+#ifdef ARCH_IGN_STATE
 /* The SH7059 ignition coordinators read four 8x8 state-code surfaces through
    a lookup of their own, so the layout carries a separate adapter behind the
    VQ37 fuel-cut coordinator wrapper. */
-#define TARGET_IGNITION_STATE 1
 #define IGNITION_STATE_ADAPTER 0x000d5080U
-#endif
-#if defined(TARGET_1ND) || defined(TARGET_JK78)
-/* These coordinators carry a second, configuration-gated half. */
-#define TARGET_GATED_IGNITION 1
 #endif
 #define FEEDBACK_WRAPPER 0x000d35e0U
 #define LIMITER_COMMIT 0x000d3660U
@@ -158,7 +147,7 @@
 #define EE_VALID_MARKER 0xa65dc39eU
 #endif
 
-#ifndef TARGET_BINDINGS_HEADER
+#ifndef ARCH_BINDINGS_HEADER
 #define FUEL_STOCK 0x0000934eU
 #define THROTTLE_STOCK 0x00009424U
 #define THROTTLE_SELECTED_OFFSET 8U
@@ -211,8 +200,8 @@ struct feedback_case {
 };
 
 static const struct family adapter_families[] = {
-#ifdef TARGET_ADAPTER_FAMILIES_INIT
-    TARGET_ADAPTER_FAMILIES_INIT
+#ifdef ARCH_ADAPTER_FAMILIES_INIT
+    ARCH_ADAPTER_FAMILIES_INIT
 #else
     {
         "legacy_over_run_fuel_cut", OVER_RUN_ADAPTER, 0x00012718U, 16U,
@@ -246,7 +235,7 @@ static const struct family adapter_families[] = {
         {0x0001298cU, 0x000d3fc0U, 0x000d3fd0U, 0x000d3fe0U,
          0x000d3ff0U},
     },
-#ifdef TARGET_VQ37
+#ifdef ARCH_CVTC_VVEL_INTAKE
     /* VQ37 executes the mode-selected half of its ignition coordinator, so the
        target renderer rewrites the two canonical 16x16 ignition bases to the
        two executed surfaces of that half and reuses the canonical storage. */
@@ -281,7 +270,7 @@ static const struct family adapter_families[] = {
         {0x0000a29aU, 0x000d3100U, 0x000d3200U, 0x000d3300U,
          0x000d3400U},
     },
-#ifdef TARGET_VQ37
+#ifdef ARCH_CVTC_VVEL_INTAKE
     /* VQ37 reads a second 16x16 compensation surface through the same index
        byte, axis pair, and interpolator as the default surface, so the target
        renderer reuses the canonical exhaust-target allocation for it. */
@@ -291,7 +280,7 @@ static const struct family adapter_families[] = {
         {0x0000b33aU, 0x000d2d00U, 0x000d2e00U, 0x000d2f00U,
          0x000d3000U},
     },
-#elif defined(TARGET_DUAL_CVTC)
+#elif defined(ARCH_CVTC_DUAL)
     /* The dual-CVTC layout reuses the canonical exhaust-target allocation
        for the target intake-cam family, so the target renderer rewrites
        0x0000b33a to the target intake-cam target base. */
@@ -309,7 +298,7 @@ static const struct family adapter_families[] = {
          0x000d3000U},
     },
 #endif
-#ifdef TARGET_DUAL_CVTC
+#ifdef ARCH_CVTC_DUAL
     /* The second CVTC family has no canonical counterpart; the runtime
        verifier rewrites 0x0000b43a to the target exhaust-cam target base. */
     {
@@ -319,7 +308,7 @@ static const struct family adapter_families[] = {
          0x000d5400U},
     },
 #endif
-#ifdef TARGET_IGNITION_STATE
+#ifdef ARCH_IGN_STATE
     /* The state-code surfaces have no canonical counterpart; the runtime
        verifier rewrites 0x0000f610, 0x0000f710, 0x0000f690, and 0x0000f6d0
        to the four target bases. */
@@ -360,7 +349,7 @@ static const struct family adapter_families[] = {
         {0x0001219eU, 0x000d40a0U, 0x000d40a8U, 0x000d40b0U,
          0x000d40b8U},
     },
-#ifdef TARGET_VQ37
+#ifdef ARCH_CVTC_VVEL_INTAKE
     /* The VQ37 idle-ignition function holds two literal-pool copies of the same
        stock lookup pointer, and which branches each copy serves is image-
        specific, so both copies are redirected and every reachable table is
@@ -382,14 +371,14 @@ static const struct family adapter_families[] = {
 };
 
 static const struct pass_through pass_throughs[] = {
-#ifdef TARGET_PASS_THROUGHS_INIT
-    TARGET_PASS_THROUGHS_INIT
+#ifdef ARCH_PASS_THROUGHS_INIT
+    ARCH_PASS_THROUGHS_INIT
 #else
     {"overrun_bosch_cut", OVER_RUN_ADAPTER, 0x000126e4U},
     {"overrun_bosch_restore", OVER_RUN_ADAPTER, 0x0001298cU},
     {"full_dfco_unknown", FULL_DFCO_ADAPTER, 0x0001298dU},
     {"ignition_cold", IGNITION_ADAPTER, 0x0000991aU},
-#ifdef TARGET_GATED_IGNITION
+#ifdef ARCH_IGN_GATED
     /* The gated coordinator half reads three byte-identical surfaces through
        hooked literals. The target renderer rewrites 0x0000991a, 0x0000e91a,
        and 0x0000ea1a to those three bases; each must reach the stock lookup
@@ -398,27 +387,27 @@ static const struct pass_through pass_throughs[] = {
     {"ignition_gated_surface_3", IGNITION_ADAPTER, 0x0000ea1aU},
 #endif
     {"fuel_compensation_unknown", FUEL_COMP_ADAPTER, 0x0000a29bU},
-#ifdef TARGET_VQ37
+#ifdef ARCH_CVTC_VVEL_INTAKE
     {"idle_ignition_pool_2_hidden", IDLE_IGNITION_POOL_2_ADAPTER,
      0x000121a6U},
 #else
     {"cvtc_target_unknown", CVTC_TARGET_ADAPTER, 0x0000b33bU},
 #endif
-#ifdef TARGET_DUAL_CVTC
+#ifdef ARCH_CVTC_DUAL
     {"secondary_cvtc_target_unknown",
      SECONDARY_CVTC_TARGET_ADAPTER, 0x0000b43bU},
 #endif
-#ifdef TARGET_IGNITION_STATE
+#ifdef ARCH_IGN_STATE
     {"ignition_state_unknown", IGNITION_STATE_ADAPTER, 0x0000f611U},
 #endif
     {"idle_ignition_hidden", IDLE_IGNITION_ADAPTER, 0x000121a6U},
 #endif
 };
 
-#ifdef TARGET_VQ37
+#ifdef ARCH_CVTC_VVEL_INTAKE
 static const uint32_t fuel_cap_slots[] = {
-#ifdef TARGET_FUEL_CAP_SLOTS_INIT
-    TARGET_FUEL_CAP_SLOTS_INIT
+#ifdef ARCH_FUEL_CAP_SLOTS_INIT
+    ARCH_FUEL_CAP_SLOTS_INIT
 #else
     0x00009040U, 0x000d24f4U, 0x000d24f8U, 0x000d24fcU,
     0x000d353cU,
@@ -426,8 +415,8 @@ static const uint32_t fuel_cap_slots[] = {
 };
 
 static const uint32_t fuel_curve_slots[] = {
-#ifdef TARGET_FUEL_CURVE_SLOTS_INIT
-    TARGET_FUEL_CURVE_SLOTS_INIT
+#ifdef ARCH_FUEL_CURVE_SLOTS_INIT
+    ARCH_FUEL_CURVE_SLOTS_INIT
 #else
     0x00016bf4U, 0x000d36e0U, 0x000d3700U, 0x000d3720U,
     0x000d3740U,
@@ -435,8 +424,8 @@ static const uint32_t fuel_curve_slots[] = {
 };
 #else
 static const uint32_t fuel_slots[] = {
-#ifdef TARGET_FUEL_SLOTS_INIT
-    TARGET_FUEL_SLOTS_INIT
+#ifdef ARCH_FUEL_SLOTS_INIT
+    ARCH_FUEL_SLOTS_INIT
 #else
     0x0000934eU, 0x000d3500U, 0x000d3508U, 0x000d3510U,
     0x000d3518U,
@@ -445,8 +434,8 @@ static const uint32_t fuel_slots[] = {
 #endif
 
 static const uint32_t throttle_slots[] = {
-#ifdef TARGET_THROTTLE_SLOTS_INIT
-    TARGET_THROTTLE_SLOTS_INIT
+#ifdef ARCH_THROTTLE_SLOTS_INIT
+    ARCH_THROTTLE_SLOTS_INIT
 #else
     0x0000942cU, 0x000d3520U, 0x000d3522U, 0x000d3524U,
     0x000d3526U,
@@ -672,7 +661,7 @@ static const uint8_t payload_seed[] = {
 
 static volatile uint8_t *ram_pointer(uint32_t original)
 {
-#ifdef TARGET_DUAL_BANK_MMIO
+#ifdef ARCH_DUAL_BANK_MMIO
     if (original >= 0xfffff000U)
         return (volatile uint8_t *)(uintptr_t)(0x01028000U + (original - 0xfffff000U));
     if (original >= 0xffff0000U)
@@ -715,7 +704,7 @@ static void read_bytes(
         target[index] = source[index];
 }
 
-#if defined(TARGET_VQ37) || defined(VERIFY_7MFK_FUEL_CUT) || defined(VERIFY_7MFK_THROTTLE_SCALAR) || defined(VERIFY_CRUISE_FREE) || defined(VERIFY_EEPROM_PERSISTENCE)
+#if defined(ARCH_CVTC_VVEL_INTAKE) || defined(VERIFY_7MFK_FUEL_CUT) || defined(VERIFY_7MFK_THROTTLE_SCALAR) || defined(VERIFY_CRUISE_FREE) || defined(VERIFY_EEPROM_PERSISTENCE)
 static uint16_t read_be16(const volatile uint8_t *source)
 {
     return (uint16_t)(((uint16_t)source[0] << 8) | source[1]);
@@ -910,7 +899,7 @@ static int verify_ram_guards(const char *name)
 
 static void expected_limiter_ram(uint8_t expected[RAM_SENTINEL_SIZE], int slot)
 {
-#ifndef TARGET_VQ37
+#ifndef ARCH_CVTC_VVEL_INTAKE
     uint8_t throttle[28];
 #endif
     size_t index;
@@ -923,7 +912,7 @@ static void expected_limiter_ram(uint8_t expected[RAM_SENTINEL_SIZE], int slot)
     expected[selector_offset] = (uint8_t)slot;
     for (index = 1; index < 8; ++index)
         expected[selector_offset + index] = 0;
-#ifdef TARGET_VQ37
+#ifdef ARCH_CVTC_VVEL_INTAKE
     read_bytes(
         expected + fuel_offset, rom_pointer(fuel_cap_slots[slot]), 4);
     read_bytes(
@@ -953,7 +942,7 @@ static int verify_limiter_memory(const char *name, int slot)
             name, "limiter_ram", ram_pointer(RAM_SENTINEL_BASE),
             expected, sizeof(expected)))
         return 0;
-#ifdef TARGET_VQ37
+#ifdef ARCH_CVTC_VVEL_INTAKE
     runtime[0] = 0xa5;
     runtime[1] = 0xa5;
 #else
@@ -1538,7 +1527,7 @@ static int run_throttle_cluster_cases(void)
 }
 #endif
 
-#ifdef TARGET_VQ37
+#ifdef ARCH_CVTC_VVEL_INTAKE
 static int verify_native_fuel_cut(
     const char *field, uint16_t rpm, uint32_t expected_return,
     uint8_t expected_state)
@@ -1653,7 +1642,7 @@ static int verify_optional_selector_shadows(
             name, "throttle_shadow", ram_pointer(THROTTLE_SHADOW),
             expected + throttle_offset, THROTTLE_SHADOW_SIZE))
         return 0;
-#ifdef TARGET_VQ37
+#ifdef ARCH_CVTC_VVEL_INTAKE
     runtime[0] = 0xa5;
     runtime[1] = 0xa5;
 #else
@@ -3700,7 +3689,7 @@ int main(void)
         + ARRAY_SIZE(pass_throughs) + 14U + ARRAY_SIZE(selector_cases)
         + ARRAY_SIZE(feedback_cases);
 
-#ifdef TARGET_VQ37
+#ifdef ARCH_CVTC_VVEL_INTAKE
     total_cases += 20U;
 #endif
 
@@ -3720,7 +3709,7 @@ int main(void)
     if (!run_throttle_cluster_cases())
         return 1;
 #endif
-#ifdef TARGET_VQ37
+#ifdef ARCH_CVTC_VVEL_INTAKE
     if (!run_native_fuel_cut_cases())
         return 1;
 #endif
@@ -3741,16 +3730,16 @@ int main(void)
 #endif
 #endif
 #ifndef VERIFY_SELECTOR_FEEDBACK_GUARDS
-#ifdef TARGET_1ND
+#if defined(ARCH_CVTC_VVEL_INTAKE) && defined(ARCH_IGN_STATE) && defined(ARCH_IGN_GATED)
     if (total_cases != 197U)
         return fail_value("summary", "case_count", total_cases, 197);
-#elif defined(TARGET_1ME3B) || defined(TARGET_1EK7A)
+#elif defined(ARCH_CVTC_VVEL_INTAKE) && defined(ARCH_IGN_STATE)
     if (total_cases != 195U)
         return fail_value("summary", "case_count", total_cases, 195);
-#elif defined(TARGET_VQ37)
+#elif defined(ARCH_CVTC_VVEL_INTAKE)
     if (total_cases != 168U)
         return fail_value("summary", "case_count", total_cases, 168);
-#elif defined(TARGET_DUAL_CVTC)
+#elif defined(ARCH_CVTC_DUAL)
     if (total_cases != 140U)
         return fail_value("summary", "case_count", total_cases, 140);
 #else
@@ -3765,16 +3754,16 @@ int main(void)
     printf(
         "VQ_SH_ELF_MAP_SWITCHING status=PASS cases=%lu "
         "selector=%lu "
-#ifdef TARGET_1ND
+#if defined(ARCH_CVTC_VVEL_INTAKE) && defined(ARCH_IGN_STATE) && defined(ARCH_IGN_GATED)
         "adapters=136 limiter=14 native_fuel=20 feedback=%lu "
         "feedback_invocations=%lu entries=14\n",
-#elif defined(TARGET_1ME3B) || defined(TARGET_1EK7A)
+#elif defined(ARCH_CVTC_VVEL_INTAKE) && defined(ARCH_IGN_STATE)
         "adapters=134 limiter=14 native_fuel=20 feedback=%lu "
         "feedback_invocations=%lu entries=14\n",
-#elif defined(TARGET_VQ37)
+#elif defined(ARCH_CVTC_VVEL_INTAKE)
         "adapters=107 limiter=14 native_fuel=20 feedback=%lu "
         "feedback_invocations=%lu entries=13\n",
-#elif defined(TARGET_DUAL_CVTC)
+#elif defined(ARCH_CVTC_DUAL)
         "adapters=99 limiter=14 feedback=%lu feedback_invocations=%lu "
         "entries=13\n",
 #else

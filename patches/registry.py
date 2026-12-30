@@ -173,8 +173,11 @@ class FeatureDescriptor:
             return True
         if rom_key in self.manifest_roms:
             return True
-        if profile is not None and self.kb_profile:
-            return bool(getattr(profile.capabilities, self.kb_feature, False))
+        if profile is not None:
+            if getattr(profile, "is_canonical_7mfk", False):
+                return True
+            if self.kb_profile:
+                return bool(getattr(profile.capabilities, self.kb_feature, False))
         return False
 
     def load_layout(self, rom: str | None = None, *, path: Path | str | None = None) -> object:

@@ -1,8 +1,8 @@
-"""Load and verify exact stock-address profiles for relocated runtimes.
+"""Load and verify layout-first stock-address profiles for all registered runtimes.
 
-The registry has no implicit ROM selection. A caller must request one exact
-ROM label, and every stock hook is verified against that ROM image before the
-profile can participate in composition.
+The registry has no implicit ROM selection. Each ``[layout.<layout_id>]`` entry
+declares its canonical ROM, member ROMs, orthogonal archetype attributes,
+HCAN1 mailbox table geometry, and explicit stock anchors.
 """
 
 from __future__ import annotations
@@ -15,20 +15,19 @@ from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from romcore import rom_homology
+from romcore import layout_model, rom_homology
 
-from patches._rom_address_profiles_parse import (
-    _address_table,
-    _parse_profile,
-    _require_table,
-)
+from patches._rom_address_profiles_parse import _parse_profile, _require_table
 from patches._rom_address_profiles_schema import (
     CAN_COMPLETION_VARIANTS,
     CAN_HOOK_KEYS,
     CAN_SYMBOL_KEYS_BY_VARIANT,
     CAN_SYMBOL_KEYS_COMMON,
+    CAN_SYMBOL_KEYS_DUAL_CVTC,
+    CAN_SYMBOL_KEYS_INLINE_MB28,
     CAPABILITY_KEYS,
     CRUISE_FREE_PROFILE_KEYS,
+    CVTC_MODELS,
     DEFAULT_REGISTRY,
     DUAL_CVTC_MAP_FAMILY_KEYS,
     DUAL_CVTC_MAP_HOOK_KEYS,
@@ -38,6 +37,8 @@ from patches._rom_address_profiles_schema import (
     EXTRA_CVTC_ADAPTER_CANONICAL,
     EXTRA_STORAGE_KEYS,
     GATED_IGNITION_MAP_VARIANTS,
+    HCAN1_MAILBOX_TABLE_KEYS,
+    IGNITION_COORDINATORS,
     IGNITION_STATE_ADAPTER_BYTES,
     IGNITION_STATE_ADAPTER_CANONICAL,
     IGNITION_STATE_FAMILY_BYTES,
@@ -45,9 +46,11 @@ from patches._rom_address_profiles_schema import (
     IGNITION_STATE_FAMILY_STORAGE_KEYS,
     IGNITION_STATE_MAP_VARIANTS,
     IGNITION_STATE_STORAGE_KEYS,
+    INTERP_MODELS,
     MAP_FAMILY_KEYS_BY_VARIANT,
     MAP_HOOK_KEYS_BY_VARIANT,
     MAP_SYMBOL_KEYS_BY_VARIANT,
+    MCU_VALUES,
     PACKAGE3_MAP_HOOK_KEYS,
     PACKAGE3_MAP_SYMBOL_KEYS,
     PROFILE_BASE_FIELDS,
@@ -56,7 +59,12 @@ from patches._rom_address_profiles_schema import (
     ROLLING_HOOK_KEYS_BY_VARIANT,
     ROLLING_SYMBOL_KEYS,
     ROLLING_SYMBOL_KEYS_BY_VARIANT,
-    SH7059_FAMILIES,
+    SINGLE_CVTC_MAP_FAMILY_KEYS,
+    SINGLE_CVTC_MAP_HOOK_KEYS,
+    SINGLE_CVTC_MAP_SYMBOL_KEYS,
+    SINGLE_CVTC_ROLLING_DIAGNOSTIC_KEYS,
+    SINGLE_CVTC_ROLLING_HOOK_KEYS,
+    TELEMETRY_COMPLETIONS,
     UNREFERENCED_ROUTINE_KEYS,
     VQ37_1ND_MAP_FAMILY_KEYS,
     VQ37_1ND_MAP_HOOK_KEYS,
@@ -80,9 +88,15 @@ from patches._rom_address_profiles_schema import (
     FamilyStorage,
     HookBinding,
     IgnitionStateStorage,
+    expected_can_symbol_keys,
+    expected_map_family_keys,
+    expected_map_hook_keys,
+    expected_map_symbol_keys,
+    expected_rolling_diagnostic_keys,
+    expected_rolling_hook_keys,
+    expected_rolling_symbol_keys,
 )
 from patches._rom_address_profiles_stock import validate_stock_profile
-from patches._rom_address_profiles_structure import _validate_structure
 from patches.can_telemetry import can_telemetry_layout, can_telemetry_profile
 from patches.map_switching import map_switching_layout
 
@@ -96,8 +110,11 @@ __all__ = [
     "CAN_HOOK_KEYS",
     "CAN_SYMBOL_KEYS_BY_VARIANT",
     "CAN_SYMBOL_KEYS_COMMON",
+    "CAN_SYMBOL_KEYS_DUAL_CVTC",
+    "CAN_SYMBOL_KEYS_INLINE_MB28",
     "CAPABILITY_KEYS",
     "CRUISE_FREE_PROFILE_KEYS",
+    "CVTC_MODELS",
     "DEFAULT_REGISTRY",
     "DUAL_CVTC_MAP_FAMILY_KEYS",
     "DUAL_CVTC_MAP_HOOK_KEYS",
@@ -107,6 +124,8 @@ __all__ = [
     "EXTRA_CVTC_ADAPTER_CANONICAL",
     "EXTRA_STORAGE_KEYS",
     "GATED_IGNITION_MAP_VARIANTS",
+    "HCAN1_MAILBOX_TABLE_KEYS",
+    "IGNITION_COORDINATORS",
     "IGNITION_STATE_ADAPTER_BYTES",
     "IGNITION_STATE_ADAPTER_CANONICAL",
     "IGNITION_STATE_FAMILY_BYTES",
@@ -114,9 +133,11 @@ __all__ = [
     "IGNITION_STATE_FAMILY_STORAGE_KEYS",
     "IGNITION_STATE_MAP_VARIANTS",
     "IGNITION_STATE_STORAGE_KEYS",
+    "INTERP_MODELS",
     "MAP_FAMILY_KEYS_BY_VARIANT",
     "MAP_HOOK_KEYS_BY_VARIANT",
     "MAP_SYMBOL_KEYS_BY_VARIANT",
+    "MCU_VALUES",
     "PACKAGE3_MAP_HOOK_KEYS",
     "PACKAGE3_MAP_SYMBOL_KEYS",
     "PROFILE_BASE_FIELDS",
@@ -126,7 +147,12 @@ __all__ = [
     "ROLLING_SYMBOL_KEYS",
     "ROLLING_SYMBOL_KEYS_BY_VARIANT",
     "ROOT",
-    "SH7059_FAMILIES",
+    "SINGLE_CVTC_MAP_FAMILY_KEYS",
+    "SINGLE_CVTC_MAP_HOOK_KEYS",
+    "SINGLE_CVTC_MAP_SYMBOL_KEYS",
+    "SINGLE_CVTC_ROLLING_DIAGNOSTIC_KEYS",
+    "SINGLE_CVTC_ROLLING_HOOK_KEYS",
+    "TELEMETRY_COMPLETIONS",
     "UNREFERENCED_ROUTINE_KEYS",
     "VQ37_1ND_MAP_FAMILY_KEYS",
     "VQ37_1ND_MAP_HOOK_KEYS",
@@ -152,127 +178,156 @@ __all__ = [
     "IgnitionStateStorage",
     "can_telemetry_layout",
     "can_telemetry_profile",
+    "expected_can_symbol_keys",
+    "expected_map_family_keys",
+    "expected_map_hook_keys",
+    "expected_map_symbol_keys",
+    "expected_rolling_diagnostic_keys",
+    "expected_rolling_hook_keys",
+    "expected_rolling_symbol_keys",
+    "layout_id_for_rom",
+    "load_layout_registry",
     "load_registry",
     "main",
     "map_switching_layout",
+    "parse_layout_registry",
     "parse_registry",
+    "profile_for_layout",
     "profile_for_rom",
     "rom_homology",
     "validate_all_stock_profiles",
     "validate_stock_profile",
 ]
 
-_INHERITED_CAN_OVERRIDE_KEYS = frozenset(
-    {
-        "mailbox_data",
-        "mailbox_index",
-        "mailbox_mask",
-        "mailbox_record_address",
-    }
-)
 
-
-@cache
-def load_registry(path: Path | str = DEFAULT_REGISTRY) -> dict[str, AddressProfile]:
-    """Load all exact profiles without selecting a default ROM."""
-    path = Path(path)
-    try:
-        with path.open("rb") as source:
-            document = tomllib.load(source)
-    except (OSError, tomllib.TOMLDecodeError) as error:
-        raise AddressProfileError(
-            f"address profile registry cannot be loaded: {path}: {error}"
-        ) from error
-    return parse_registry(document, str(path))
-
-
-def _apply_inheritance(
-    rom: str,
-    row: dict[str, object],
-    base_profile: AddressProfile,
-    context: str,
-) -> AddressProfile:
-    if "can_symbols" not in row:
-        return replace(base_profile, rom=rom)
-    overrides = dict(
-        _address_table(
-            row["can_symbols"],
-            _INHERITED_CAN_OVERRIDE_KEYS,
-            f"{context}.can_symbols",
-        )
-    )
-    merged_can = tuple((key, overrides.get(key, value)) for key, value in base_profile.can_symbols)
-    profile = replace(base_profile, rom=rom, can_symbols=merged_can)
-    _validate_structure(profile)
-    return profile
-
-
-def parse_registry(document: object, source: str) -> dict[str, AddressProfile]:
-    """Parse an explicit current projection without using the file-load cache."""
-    root = _require_table(document, {"schema_version", "profile"}, source)
-    if root["schema_version"] != 2:
+def parse_layout_registry(document: object, source: str) -> dict[str, AddressProfile]:
+    """Parse a schema-3 ``[layout.<layout_id>]`` registry without file caching."""
+    root = _require_table(document, {"schema_version", "layout"}, source)
+    if root["schema_version"] != 3:
         raise AddressProfileError(f"{source}: unsupported schema_version")
-    rows = root["profile"]
+    rows = root["layout"]
     if not isinstance(rows, dict) or not rows:
-        raise AddressProfileError(f"{source}: no exact profiles")
+        raise AddressProfileError(f"{source}: no layout profiles")
+    layouts: dict[str, AddressProfile] = {}
+    seen_roms: dict[str, str] = {}
+    for layout_id, row in sorted(rows.items()):
+        if not isinstance(layout_id, str) or not layout_id.strip():
+            raise AddressProfileError(f"{source}: invalid layout identifier {layout_id!r}")
+        context = f"{source} [layout.{layout_id}]"
+        profile = _parse_profile(layout_id, row, context)
+        for rom in profile.roms:
+            previous = seen_roms.get(rom)
+            if previous is not None:
+                raise AddressProfileError(
+                    f"{source}: ROM {rom!r} is declared in both layout {previous!r} "
+                    f"and layout {layout_id!r}"
+                )
+            seen_roms[rom] = layout_id
+        layouts[layout_id] = profile
+    return layouts
+
+
+def _expand_by_rom(layouts: dict[str, AddressProfile]) -> dict[str, AddressProfile]:
     profiles: dict[str, AddressProfile] = {}
-
-    def resolve(rom: str, stack: tuple[str, ...] = ()) -> AddressProfile:
-        if rom in profiles:
-            return profiles[rom]
-        if rom not in rows:
-            raise AddressProfileError(f"{source}: inherited profile {rom!r} does not exist")
-        if rom in stack:
-            chain = " -> ".join((*stack, rom))
-            raise AddressProfileError(f"{source}: profile inheritance cycle {chain}")
-        row = rows[rom]
-        context = f"{source} [profile.{rom}]"
-        if isinstance(row, dict) and "inherits" in row and set(row) <= {"inherits", "can_symbols"}:
-            base_rom = row["inherits"]
-            if not isinstance(base_rom, str) or not base_rom:
-                raise AddressProfileError(f"{context}.inherits: expected a ROM label")
-            profile = _apply_inheritance(rom, row, resolve(base_rom, (*stack, rom)), context)
-        else:
-            profile = _parse_profile(rom, row, context)
-        profiles[rom] = profile
-        return profile
-
-    for rom in rows:
-        resolve(rom)
+    for layout_profile in layouts.values():
+        for rom in layout_profile.roms:
+            profiles[rom] = (
+                layout_profile if rom == layout_profile.rom else replace(layout_profile, rom=rom)
+            )
     return profiles
 
 
+def parse_registry(document: object, source: str) -> dict[str, AddressProfile]:
+    """Parse a schema-3 layout registry and index every member ROM explicitly."""
+    return _expand_by_rom(parse_layout_registry(document, source))
+
+
+@cache
+def _load_layout_registry_cached(resolved: Path) -> dict[str, AddressProfile]:
+    try:
+        with resolved.open("rb") as source:
+            document = tomllib.load(source)
+    except (OSError, tomllib.TOMLDecodeError) as error:
+        raise AddressProfileError(
+            f"address profile registry cannot be loaded: {resolved}: {error}"
+        ) from error
+    return parse_layout_registry(document, str(resolved))
+
+
+def load_layout_registry(path: Path | str = DEFAULT_REGISTRY) -> dict[str, AddressProfile]:
+    """Load all layout profiles keyed by ``layout_id``."""
+    return _load_layout_registry_cached(Path(path).resolve())
+
+
+@cache
+def _load_registry_cached(resolved: Path) -> dict[str, AddressProfile]:
+    return _expand_by_rom(_load_layout_registry_cached(resolved))
+
+
+def load_registry(path: Path | str = DEFAULT_REGISTRY) -> dict[str, AddressProfile]:
+    """Load all exact profiles indexed by ROM label without selecting a default ROM."""
+    return _load_registry_cached(Path(path).resolve())
+
+
+def profile_for_layout(layout_id: str, path: Path | str = DEFAULT_REGISTRY) -> AddressProfile:
+    """Return one explicitly selected canonical layout profile."""
+    if not isinstance(layout_id, str) or not layout_id:
+        raise AddressProfileError("an exact layout identifier is required")
+    layouts = load_layout_registry(path)
+    try:
+        return layouts[layout_id.lower()]
+    except KeyError as error:
+        raise AddressProfileError(
+            f"no runtime address profile is registered for layout {layout_id!r}"
+        ) from error
+
+
 def profile_for_rom(rom: str, path: Path | str = DEFAULT_REGISTRY) -> AddressProfile:
-    """Return one explicitly selected profile or reject the ROM label."""
+    """Return one explicitly selected ROM-bound profile or reject the ROM label."""
     if not isinstance(rom, str) or not rom:
         raise AddressProfileError("an exact ROM label is required")
-    profiles = load_registry(Path(path))
+    profiles = load_registry(path)
     try:
         return profiles[rom.upper()]
     except KeyError as error:
         raise AddressProfileError(f"no runtime address profile is registered for {rom}") from error
 
 
+def layout_id_for_rom(rom: str, path: Path | str = DEFAULT_REGISTRY) -> str:
+    """Return the registered ``layout_id`` owning ``rom``."""
+    return profile_for_rom(rom, path).layout_id
+
+
 def validate_all_stock_profiles(path: Path | str = DEFAULT_REGISTRY) -> dict[str, AddressProfile]:
-    """Verify the registry, ROM identities, family membership, and anchors."""
-    profiles = load_registry(Path(path))
+    """Verify all layout profiles, ROM identities, homology/layout membership, and stock anchors."""
+    layouts = load_layout_registry(path)
+    profiles = load_registry(path)
     images = rom_homology.load_images()
     _settings, families, _relationships = rom_homology.load_homology()
     rom_homology.validate_families(images, families)
-    family_by_rom: dict[str, str] = {}
-    for key, row in families.items():
-        members = row["members"]
-        if isinstance(members, (list, tuple)):
-            for rom_name in members:
-                if isinstance(rom_name, str):
-                    family_by_rom[rom_name] = key
+    identity_model = layout_model.load_layout_model()
+
+    for layout_id, layout_profile in layouts.items():
+        try:
+            info = identity_model.code_layout(layout_id)
+        except layout_model.LayoutModelError as error:
+            raise AddressProfileError(
+                f"{layout_id}: layout is absent from ECM layout model: {error}"
+            ) from error
+        if (
+            info.family != layout_profile.family
+            or info.canonical_rom != layout_profile.canonical_rom
+            or info.mcu != layout_profile.mcu
+            or info.flash_size != layout_profile.rom_size
+            or info.roms != layout_profile.roms
+        ):
+            raise AddressProfileError(
+                f"{layout_id}: profile metadata differs from ECM layout model"
+            )
+
     for rom, profile in profiles.items():
         if rom not in images:
             raise AddressProfileError(f"{rom}: stock image is not registered")
-        if family_by_rom.get(rom) != profile.family:
-            raise AddressProfileError(
-                f"{rom}: profile family {profile.family} differs from homology"
-            )
         validate_stock_profile(profile, images[rom].data)
     return profiles
 
@@ -285,17 +340,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not args.check:
         parser.error("--check is required")
     try:
+        layouts = load_layout_registry(args.registry)
         profiles = validate_all_stock_profiles(args.registry)
     except (AddressProfileError, ValueError) as error:
         print(f"status=FAIL reason={error}", file=sys.stderr)
         return 1
-    telemetry_count = sum(len(item.telemetry_sources) for item in profiles.values())
+    telemetry_count = sum(len(item.telemetry_sources) for item in layouts.values())
     hook_count = sum(
         len(item.map_hooks) + len(item.rolling_hooks) + len(item.can_hooks)
-        for item in profiles.values()
+        for item in layouts.values()
     )
     print(
-        f"status=PASS profiles={len(profiles)} hooks={hook_count} "
+        f"status=PASS layouts={len(layouts)} profiles={len(profiles)} hooks={hook_count} "
         f"telemetry_sources={telemetry_count}"
     )
     return 0

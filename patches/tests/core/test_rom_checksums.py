@@ -1,6 +1,7 @@
 import unittest
 from pathlib import Path
 
+from romcore import rom as romkit
 from romcore import rom_checksums
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -180,15 +181,21 @@ class RomChecksumsTest(unittest.TestCase):
         changed = bytearray(self.stocks["1ND0A"])
         changed[0x1000] ^= 0x55
         changed[0x6500] ^= 0xAA
-        fixed = rom_checksums.recalculate(changed, layout)
-        self.assertTrue(rom_checksums.verify(fixed, layout).valid)
+        fixed = rom_checksums.recalculate(changed, layout, rewrite_low_rom=True)
+        self.assertTrue(rom_checksums.verify(fixed, layout, retain_unrewritable_vector=False).valid)
         self.assertNotEqual(fixed[0x5FFE:0x6000], changed[0x5FFE:0x6000])
         self.assertNotEqual(fixed[0x6EFE:0x6F00], changed[0x6EFE:0x6F00])
 
     def test_1ek7a_read_reproduces_calibration_and_application_checksums(self):
         stock = (ROOT / "rom-images/23710-1EK7A/11EK7A-20261122-stock.bin").read_bytes()
         layout = rom_checksums.layout_for_rom("1EK7A")
-        result = rom_checksums.verify(stock, layout)
+        # Default runtime mode is prefix-free and retains unrewritable vector_sum16.
+        runtime_result = rom_checksums.verify(stock, layout)
+        self.assertTrue(runtime_result.valid)
+        self.assertEqual(runtime_result.retained, ("vector_sum16",))
+
+        # Opt-in raw mathematical audit reports vector_sum16 mismatch and can close offline.
+        result = rom_checksums.verify(stock, layout, retain_unrewritable_vector=False)
         self.assertEqual(result.stored.sum16_a, 0x99C0)
         self.assertEqual(result.stored.sum16_b, 0x020D)
         self.assertEqual(result.stored.boot_sum16, 0x93D6)
@@ -198,14 +205,14 @@ class RomChecksumsTest(unittest.TestCase):
         self.assertEqual(result.calculated.vector_sum16, 0x73DA)
         self.assertEqual(result.mismatches, ("vector_sum16",))
         with self.assertRaisesRegex(rom_checksums.ChecksumError, "vector_sum16"):
-            rom_checksums.require_valid(stock, layout)
-        fixed = rom_checksums.recalculate(stock, layout)
+            rom_checksums.require_valid(stock, layout, retain_unrewritable_vector=False)
+        fixed = rom_checksums.recalculate(stock, layout, rewrite_low_rom=True)
         self.assertEqual(fixed, stock[:0x6EFE] + b"\x73\xda" + stock[0x6F00:])
-        self.assertTrue(rom_checksums.verify(fixed, layout).valid)
+        self.assertTrue(rom_checksums.verify(fixed, layout, retain_unrewritable_vector=False).valid)
 
         edited = bytearray(stock)
         edited[0x9000] ^= 1
-        result = rom_checksums.verify(edited, layout)
+        result = rom_checksums.verify(edited, layout, retain_unrewritable_vector=False)
         self.assertEqual(
             set(result.mismatches),
             {
@@ -215,23 +222,27 @@ class RomChecksumsTest(unittest.TestCase):
                 "vector_sum16",
             },
         )
-        fixed = rom_checksums.recalculate(edited, layout)
-        self.assertTrue(rom_checksums.verify(fixed, layout).valid)
-        self.assertEqual(fixed[0x9000], edited[0x9000])
+        fixed_runtime = rom_checksums.recalculate(edited, layout)
+        self.assertTrue(rom_checksums.verify(fixed_runtime, layout).valid)
+        self.assertEqual(fixed_runtime[:0x8200], stock[:0x8200])
+        self.assertEqual(fixed_runtime[0x9000], edited[0x9000])
 
     def test_1ek7a_build_preserves_the_exact_stock_prefix(self):
         stock = (ROOT / "rom-images/23710-1EK7A/11EK7A-20261122-stock.bin").read_bytes()
         layout = rom_checksums.layout_for_rom("1EK7A", for_build=True)
-        self.assertEqual(rom_checksums.require_valid(stock, layout).retained, ("vector_sum16",))
+        self.assertEqual(
+            rom_checksums.require_valid(stock, layout, strict_stock_prefix=True).retained,
+            ("vector_sum16",),
+        )
 
         edited = bytearray(stock)
         edited[0x9000] ^= 1
         with self.assertRaisesRegex(rom_checksums.ChecksumError, "runtime_a"):
-            rom_checksums.require_valid(edited, layout)
-        fixed = rom_checksums.recalculate(edited, layout)
+            rom_checksums.require_valid(edited, layout, strict_stock_prefix=True)
+        fixed = rom_checksums.recalculate(edited, layout, strict_stock_prefix=True)
         self.assertEqual(fixed[:0x8200], stock[:0x8200])
         self.assertEqual(fixed[0x9000], edited[0x9000])
-        self.assertTrue(rom_checksums.require_valid(fixed, layout).valid)
+        self.assertTrue(rom_checksums.require_valid(fixed, layout, strict_stock_prefix=True).valid)
 
         edited = bytearray(fixed)
         edited[0x6401] += 1
@@ -245,7 +256,42 @@ class RomChecksumsTest(unittest.TestCase):
                 self.subTest(check=check.__name__),
                 self.assertRaisesRegex(rom_checksums.ChecksumError, "bytes below 0x8200"),
             ):
-                check(edited, layout)
+                check(edited, layout, strict_stock_prefix=True)
+
+    def test_prefix_free_recalculation_handles_exact_code_siblings_and_synthetic_variants(self):
+        # Exact-code siblings 1PN5B and 1PP9A differ in [:0x8200] from 1PN5A; runtime
+        # prefix-free verification and recalculation succeed using the canonical
+        # sh7059_1pn5a checksum layout even when build_stock_prefix is attached.
+        canonical_layout = rom_checksums.layout_by_key("sh7059_1pn5a", for_build=True)
+        for sibling_rom in ("1PN5A", "1PN5B", "1PP9A"):
+            stock = romkit.load(sibling_rom).data
+            with self.subTest(rom=sibling_rom):
+                self.assertTrue(rom_checksums.verify(stock, canonical_layout).valid)
+                edited = bytearray(stock)
+                edited[0x9000] ^= 0x33
+                edited[0x20500] ^= 0x55
+                fixed = rom_checksums.recalculate(edited, canonical_layout)
+                self.assertEqual(fixed[:0x8200], stock[:0x8200])
+                self.assertTrue(rom_checksums.verify(fixed, canonical_layout).valid)
+
+        # Synthetic calibration variant with distinct [:0x8200] factory stamp and unknown ROM ID.
+        variant = bytearray(romkit.load("1PN5A").data)
+        variant[0x7010] ^= 0x5A
+        variant[0x8204:0x820F] = b"11PN9Z00000"
+        variant[0x820F:0x821A] = b"11PN9Z00000"
+        variant[0x9200] ^= 0x77
+        recalculated = rom_checksums.recalculate(variant, canonical_layout)
+        self.assertEqual(recalculated[:0x8200], bytes(variant[:0x8200]))
+        self.assertTrue(rom_checksums.verify(recalculated, canonical_layout).valid)
+
+        # boot_sum16 corruption below 0x5FFE is always rejected even in prefix-free mode.
+        bad_boot = bytearray(recalculated)
+        bad_boot[0x1200] ^= 0xFF
+        bad_ver = rom_checksums.verify(bad_boot, canonical_layout)
+        self.assertFalse(bad_ver.valid)
+        self.assertEqual(bad_ver.mismatches, ("boot_sum16",))
+        with self.assertRaisesRegex(rom_checksums.ChecksumError, "boot_sum16"):
+            rom_checksums.recalculate(bad_boot, canonical_layout)
 
     def test_1pn5a_cluster_reproduces_checksums_and_stock_prefixes(self):
         cases = (
@@ -287,7 +333,7 @@ class RomChecksumsTest(unittest.TestCase):
             with self.subTest(rom=rom):
                 stock = (ROOT / rel).read_bytes()
                 layout = rom_checksums.layout_for_rom(rom)
-                result = rom_checksums.verify(stock, layout)
+                result = rom_checksums.verify(stock, layout, retain_unrewritable_vector=False)
                 self.assertEqual(result.stored.sum16_a, s_a)
                 self.assertEqual(result.stored.sum16_b, s_b)
                 self.assertEqual(result.stored.boot_sum16, boot)
@@ -299,7 +345,9 @@ class RomChecksumsTest(unittest.TestCase):
 
                 build_layout = rom_checksums.layout_for_rom(rom, for_build=True)
                 self.assertEqual(
-                    rom_checksums.require_valid(stock, build_layout).retained,
+                    rom_checksums.require_valid(
+                        stock, build_layout, strict_stock_prefix=True
+                    ).retained,
                     ("vector_sum16",),
                 )
                 edited = bytearray(stock)
@@ -454,7 +502,7 @@ class RomChecksumsTest(unittest.TestCase):
             with self.subTest(rom=rom):
                 stock = (ROOT / rel).read_bytes()
                 layout = rom_checksums.layout_for_rom(rom)
-                result = rom_checksums.verify(stock, layout)
+                result = rom_checksums.verify(stock, layout, retain_unrewritable_vector=False)
                 self.assertEqual(result.stored.sum16_a, s_a)
                 self.assertEqual(result.stored.sum16_b, s_b)
                 self.assertEqual(result.stored.boot_sum16, boot)
@@ -466,7 +514,9 @@ class RomChecksumsTest(unittest.TestCase):
 
                 build_layout = rom_checksums.layout_for_rom(rom, for_build=True)
                 self.assertEqual(
-                    rom_checksums.require_valid(stock, build_layout).retained,
+                    rom_checksums.require_valid(
+                        stock, build_layout, strict_stock_prefix=True
+                    ).retained,
                     ("vector_sum16",),
                 )
                 edited = bytearray(stock)

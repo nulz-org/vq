@@ -123,7 +123,16 @@ def _keys(
     return found
 
 
-def _address(
+def _parse_address_value(value: object, subject: str) -> int | None:
+    if value is None:
+        return None
+    parsed: object = int(value, 16) if isinstance(value, str) else value
+    if isinstance(parsed, bool) or not isinstance(parsed, int) or not 0 <= parsed <= 0xFFFFFFFF:
+        raise KbError(f"historical profile {subject}: invalid address {parsed!r}", code=3)
+    return parsed
+
+
+def _profile_address(
     profiles: Mapping[str, object],
     image: str,
     table: str,
@@ -138,15 +147,30 @@ def _address(
     value = raw_table.get(key) if isinstance(raw_table, dict) else None
     inherits = profile.get("inherits")
     if value is None and isinstance(inherits, str) and inherits:
-        return _address(profiles, inherits, table, key, (*seen, image))
-    if value is None:
-        return None
-    parsed: object = int(value, 16) if isinstance(value, str) else value
-    if isinstance(parsed, bool) or not isinstance(parsed, int) or not 0 <= parsed <= 0xFFFFFFFF:
-        raise KbError(
-            f"historical profile {image}.{table}.{key}: invalid address {parsed!r}", code=3
-        )
-    return parsed
+        return _profile_address(profiles, inherits, table, key, (*seen, image))
+    return _parse_address_value(value, f"{image}.{table}.{key}")
+
+
+def _address(
+    document: Mapping[str, object],
+    image: str,
+    table: str,
+    key: str,
+    *,
+    layout: str | None = None,
+) -> int | None:
+    raw_layouts = document.get("layout")
+    if isinstance(raw_layouts, dict):
+        if layout is None:
+            return None
+        raw_layout = raw_layouts.get(layout)
+        entry = raw_layout if isinstance(raw_layout, dict) else {}
+        raw_table = entry.get(table)
+        value = raw_table.get(key) if isinstance(raw_table, dict) else None
+        return _parse_address_value(value, f"{layout}.{table}.{key}")
+    raw_profiles = document.get("profile")
+    profiles = raw_profiles if isinstance(raw_profiles, dict) else document
+    return _profile_address(profiles, image, table, key)
 
 
 def _snapshots(patch: str, commit: str) -> tuple[dict[str, object], dict[str, object]]:
@@ -165,19 +189,15 @@ def _snapshots(patch: str, commit: str) -> tuple[dict[str, object], dict[str, ob
         if line[0] in " +":
             after.append(line[1:])
     try:
-        before_doc = tomllib.loads("\n".join(before)).get("profile", {})
-        after_doc = tomllib.loads("\n".join(after)).get("profile", {})
+        before_doc = tomllib.loads("\n".join(before))
+        after_doc = tomllib.loads("\n".join(after))
     except tomllib.TOMLDecodeError as error:
         raise KbError(
             f"profile history at {commit}: unreadable snapshot: {error}", code=3
         ) from error
     return (
-        {str(key): value for key, value in before_doc.items()}
-        if isinstance(before_doc, dict)
-        else {},
-        {str(key): value for key, value in after_doc.items()}
-        if isinstance(after_doc, dict)
-        else {},
+        {str(key): value for key, value in before_doc.items()},
+        {str(key): value for key, value in after_doc.items()},
     )
 
 
@@ -238,8 +258,8 @@ def profile_changes(
             raise KbError(f"profile history: invalid commit {commit!r}", code=3)
         before, after = _snapshots(patch, commit)
         for (image, table, key), on in sorted(keys.items()):
-            old = _address(before, image, table, key)
-            new = _address(after, image, table, key)
+            old = _address(before, image, table, key, layout=on)
+            new = _address(after, image, table, key, layout=on)
             if old is None or new is None or old == new:
                 continue
             identity = (commit, on, table, key, old, new)
@@ -249,7 +269,7 @@ def profile_changes(
                     {
                         "commit": commit,
                         "source": source_path,
-                        "profile": image,
+                        "profile": on if isinstance(after.get("layout"), dict) else image,
                         "layout": on,
                         "table": table,
                         "key": key,

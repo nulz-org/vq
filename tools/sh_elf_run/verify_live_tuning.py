@@ -117,7 +117,9 @@ def assemble_all_units(
     tracked = live_tuning.load_payloads(layout)
     assembled: dict[str, bytes] = {}
     for unit in layout.assembly_units:
-        blob = base_verifier.assemble_unit(unit, parsed_by_unit[unit.key], build_dir)
+        blob = base_verifier.assemble_unit(
+            unit, parsed_by_unit[unit.key], build_dir, rom=layout.rom
+        )
         digest = hashlib.sha256(blob).hexdigest()
         if blob != tracked[unit.key]:
             first = next(

@@ -81,10 +81,12 @@ rte
 nop
 
 .align 4
+// Stock mailbox 28 (ISO-TP 0x7E8) is always Bank 1 (TXACK1/ABACK1),
+// independent of the telemetry TX mailbox bank in telemetry_handle_completion.
 telemetry_isr_txack1:
-.long CAN_TXACK
+.long 0xFFFFD830
 telemetry_isr_aback1:
-.long CAN_ABACK
+.long 0xFFFFD838
 telemetry_isr_irr1:
 .long CAN_IRR1
 telemetry_stock_activity_state:

@@ -10,6 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from patches import rom_address_profiles
+
 if TYPE_CHECKING:
     from collections.abc import Collection, Iterable, Iterator
 
@@ -218,8 +220,8 @@ class IgnitionBinding:
 
 
 BINDINGS = {
-    ROM: IgnitionBinding(
-        "sh7059-1me3b",
+    "1me3b": IgnitionBinding(
+        "sh7059-fused",
         LOOKUP,
         LITERALS,
         CONSUMERS,
@@ -231,8 +233,8 @@ BINDINGS = {
         (0x13DC6, 0x13DCE),
         0x22,
     ),
-    "1EK7A": IgnitionBinding(
-        "sh7059-1ek7a",
+    "1ek7a": IgnitionBinding(
+        "sh7059-fused",
         0x2A73C,
         (0x7AB08, 0x7ADDC, 0x7B08C, 0x7B394, 0x7B50C),
         CONSUMERS_1EK7A,
@@ -253,11 +255,24 @@ class LiteralConsumerError(ValueError):
     """The image or a declaration changes a required lookup-call operand."""
 
 
-def binding_for_rom(rom: str) -> IgnitionBinding:
+def binding_for_layout(layout_id: str) -> IgnitionBinding:
     try:
-        return BINDINGS[rom]
+        return BINDINGS[str(layout_id).lower()]
     except KeyError as error:
+        raise LiteralConsumerError(
+            f"{layout_id}: no exact ignition lookup consumer binding"
+        ) from error
+
+
+def binding_for_rom(rom: str) -> IgnitionBinding:
+    key = str(rom).lower()
+    if key in BINDINGS:
+        return BINDINGS[key]
+    try:
+        layout_id = rom_address_profiles.layout_id_for_rom(rom)
+    except rom_address_profiles.AddressProfileError as error:
         raise LiteralConsumerError(f"{rom}: no exact ignition lookup consumer binding") from error
+    return binding_for_layout(layout_id)
 
 
 def _word(data: bytes, address: int, size: int = 2) -> int:
@@ -370,9 +385,16 @@ def _require_literal_loads(
         )
 
 
+def _binding_for_profile(profile: AddressProfile) -> IgnitionBinding:
+    layout_id = getattr(profile, "layout_id", None)
+    if isinstance(layout_id, str) and layout_id:
+        return binding_for_layout(layout_id)
+    return binding_for_rom(profile.rom)
+
+
 def require_hooks(profile: AddressProfile, adapter_entry: int) -> None:
     """Require every declared site to redirect to the same existing adapter."""
-    binding = binding_for_rom(profile.rom)
+    binding = _binding_for_profile(profile)
     hooks = tuple(hook for hook in profile.map_hooks if hook.key.startswith("ignition_lookup_"))
     if (
         type(adapter_entry) is not int
@@ -476,7 +498,7 @@ def _aligned_literal_sites(data: bytes, value: int) -> Iterator[int]:
 
 def require_state_hooks(profile: AddressProfile, adapter_entry: int) -> None:
     """Bind both state lookup pointers without excluding the earlier region."""
-    binding = binding_for_rom(profile.rom)
+    binding = _binding_for_profile(profile)
     keys = ("ignition_state_lookup", "ignition_state_lookup_earlier")
     hooks = tuple(hook for hook in profile.map_hooks if hook.key in keys)
     if (

@@ -13,7 +13,7 @@ from unittest import mock
 import pytest
 from romcore import rom_checksums, rom_homology
 
-from patches import build_rom, runtime_targets
+from patches import build_rom, registry, rom_address_profiles, runtime_targets
 from patches import jk08a_checksums as checksums
 from patches.can_telemetry import can_telemetry, can_telemetry_layout
 from patches.launch_control import launch_control, launch_control_layout
@@ -162,13 +162,12 @@ class ProfileSchemaTest(unittest.TestCase):
                 parse(profile_text(stationary_rpm_native=value))
 
     def test_builtin_profile_is_the_disabled_record_of_every_family(self):
-        for rom in (
-            build_rom.ROM_SERIES,
-            *(
-                runtime_targets.load_runtime_target(item).family
-                for item in runtime_targets.RELOCATED_ROMS
-            ),
-        ):
+        layout_families = tuple(
+            dict.fromkeys(
+                profile.family for profile in rom_address_profiles.load_layout_registry().values()
+            )
+        )
+        for rom in (build_rom.ROM_SERIES, *layout_families):
             with self.subTest(rom=rom):
                 profile = build_rom.builtin_profile(rom)
                 self.assertEqual(profile.name, build_rom.DISABLED_PROFILE_NAME)
@@ -329,6 +328,14 @@ class BuildRomTest(unittest.TestCase):
         cls.map_layout = map_switching_layout.load_layout()
         cls.base_result = build_rom.build_image(cls.stock, source_name="exact stock")
         cls.family_images = rom_homology.load_images()
+        cls.canonical_roms = rom_address_profiles.profile_for_layout(
+            runtime_targets.CANONICAL_LAYOUT
+        ).roms
+        cls.non_canonical_roms = tuple(
+            rom
+            for layout_id in runtime_targets.NON_CANONICAL_LAYOUTS
+            for rom in rom_address_profiles.profile_for_layout(layout_id).roms
+        )
         cls.family_results = {
             rom: (
                 cls.base_result
@@ -338,14 +345,14 @@ class BuildRomTest(unittest.TestCase):
                     source_name=f"exact {rom} stock",
                 )
             )
-            for rom in runtime_targets.EXACT_ROMS
+            for rom in cls.canonical_roms
         }
         cls.relocated_results = {
             rom: build_rom.build_image(
                 cls.family_images[rom].data,
                 source_name=f"exact {rom} stock",
             )
-            for rom in runtime_targets.RELOCATED_ROMS
+            for rom in cls.non_canonical_roms
         }
 
     def test_auto_and_explicit_selection_build_identical_jk08a(self):
@@ -378,7 +385,7 @@ class BuildRomTest(unittest.TestCase):
             build_rom.builtin_profile().rom,
             build_rom.ROM_SERIES,
         )
-        for rom in runtime_targets.EXACT_ROMS:
+        for rom in self.canonical_roms:
             with self.subTest(rom=rom):
                 source = self.family_images[rom].data
                 result = self.family_results[rom]
@@ -411,14 +418,16 @@ class BuildRomTest(unittest.TestCase):
                             canonical,
                         )
                 output_hashes.add(result.output_sha256)
-        self.assertEqual(len(output_hashes), len(runtime_targets.EXACT_ROMS))
+        self.assertEqual(len(output_hashes), len(self.canonical_roms))
 
     def test_relocated_family_builds_are_target_specific(self):
         output_hashes = set()
-        for rom in runtime_targets.RELOCATED_ROMS:
+        lt_feature = registry.feature("live_tuning")
+        for rom in self.non_canonical_roms:
             with self.subTest(rom=rom):
                 source = self.family_images[rom].data
                 target = runtime_targets.load_runtime_target(rom)
+                profile = rom_address_profiles.profile_for_rom(rom)
                 result = self.relocated_results[rom]
                 checksum_layout = target.checksum_layout
                 component_offsets = build_rom._component_offsets(
@@ -449,44 +458,24 @@ class BuildRomTest(unittest.TestCase):
                 self.assertEqual(
                     result.map_instruction_count,
                     2230
-                    if rom
-                    in (
-                        runtime_targets.SH7059_1ND_ROMS
-                        + runtime_targets.SH7059_1ME3B_ROMS
-                        + runtime_targets.SH7059_1EK7A_ROMS
-                    )
+                    if profile.has_ignition_state_surfaces
                     else 2200
-                    if rom in runtime_targets.VQ37_RUNTIME_ROMS
+                    if profile.is_vq37
                     else 2216,
                 )
                 self.assertIsNone(target.launch_control_layout)
                 self.assertEqual(result.rolling_instruction_count, 0)
                 self.assertIsNone(target.telemetry_layout)
                 self.assertEqual(result.telemetry_instruction_count, 0)
-                if rom in runtime_targets.SH7059_1ME3B_ROMS:
+                if lt_feature.supports_rom(rom, profile=profile):
                     self.assertIsNotNone(target.live_tuning_layout)
                     assert target.live_tuning_layout is not None
                     self.assertTrue(target.live_tuning_layout.standalone_can)
-                    self.assertEqual(result.live_tuning_instruction_count, 2134)
+                    self.assertEqual(result.live_tuning_instruction_count, 2135)
                 else:
                     self.assertIsNone(target.live_tuning_layout)
                     self.assertEqual(result.live_tuning_instruction_count, 0)
-                self.assertEqual(
-                    target.map_layout.variant,
-                    (
-                        (
-                            "sh7059-1nd"
-                            if rom in runtime_targets.SH7059_1ND_ROMS
-                            else "sh7059-1me3b"
-                            if rom in runtime_targets.SH7059_1ME3B_ROMS
-                            else "sh7059-1ek7a"
-                            if rom in runtime_targets.SH7059_1EK7A_ROMS
-                            else "sh7058-jk78"
-                        )
-                        if rom in runtime_targets.VQ37_RUNTIME_ROMS
-                        else "dual-cvtc"
-                    ),
-                )
+                self.assertEqual(target.map_layout.variant, profile.map_variant)
 
                 changed = {
                     offset
@@ -509,7 +498,7 @@ class BuildRomTest(unittest.TestCase):
                             canonical,
                         )
                 output_hashes.add(result.output_sha256)
-        self.assertEqual(len(output_hashes), len(runtime_targets.RELOCATED_ROMS))
+        self.assertEqual(len(output_hashes), len(self.non_canonical_roms))
 
     def test_1ek7a_manifest_reports_the_retained_checksum_reference(self):
         result = self.relocated_results["1EK7A"]
@@ -521,10 +510,12 @@ class BuildRomTest(unittest.TestCase):
         )
 
     def test_a_relocated_target_refuses_a_profile_that_enables_rolling_launch(self):
-        pairs = (
-            (runtime_targets.RELOCATED_8MFK_FAMILY, "JK00C"),
-            (runtime_targets.SH7059_1ND_FAMILY, "1ND0A"),
-            (runtime_targets.SH7058_JK78C_FAMILY, "JK78C"),
+        pairs = tuple(
+            (
+                rom_address_profiles.profile_for_layout(lid).family,
+                rom_address_profiles.profile_for_layout(lid).canonical_rom,
+            )
+            for lid in ("jk00c", "1nd", "jk78c")
         )
         for family, rom in pairs:
             with self.subTest(rom=rom):
@@ -541,10 +532,12 @@ class BuildRomTest(unittest.TestCase):
             build_fingerprint=0x22334455, session_key=0x66778899
         )
         default_lt = live_tuning.default_jk08a_config()
-        pairs = (
-            (runtime_targets.RELOCATED_8MFK_FAMILY, "JK00C"),
-            (runtime_targets.SH7059_1ND_FAMILY, "1ND0A"),
-            (runtime_targets.SH7058_JK78C_FAMILY, "JK78C"),
+        pairs = tuple(
+            (
+                rom_address_profiles.profile_for_layout(lid).family,
+                rom_address_profiles.profile_for_layout(lid).canonical_rom,
+            )
+            for lid in ("jk00c", "1nd", "jk78c")
         )
         for family, rom in pairs:
             for label, cfg in (("custom", custom_lt), ("explicit-default", default_lt)):
@@ -597,7 +590,7 @@ class BuildRomTest(unittest.TestCase):
 
     def test_1me3b_build_installs_standalone_live_tuning_2nd_layer_and_upgrades_mscf(self):
         result = self.relocated_results["1ME3B"]
-        self.assertEqual(result.live_tuning_instruction_count, 2134)
+        self.assertEqual(result.live_tuning_instruction_count, 2135)
         self.assertEqual(result.live_tuning_code_entry_count, 51)
         self.assertEqual(
             result.live_tuning_configuration,
@@ -609,7 +602,7 @@ class BuildRomTest(unittest.TestCase):
             manifest["stages"]["live_tuning_sha256"],
             result.output_sha256,
         )
-        self.assertEqual(manifest["audit"]["live_tuning_instruction_count"], 2134)
+        self.assertEqual(manifest["audit"]["live_tuning_instruction_count"], 2135)
         self.assertEqual(manifest["audit"]["live_tuning_code_entry_count"], 51)
         lt_summary = manifest["output"]["configuration"]["live_tuning"]
         default_lt = live_tuning.default_1me3b_config()
@@ -655,7 +648,7 @@ class BuildRomTest(unittest.TestCase):
         mscf_only = bytes(rom_checksums.recalculate(mscf_only, target_1me3b.checksum_layout))
         upgraded = build_rom.upgrade_image(mscf_only, rom="1ME3B")
         self.assertEqual(upgraded.data[cal_addr], mscf_only[cal_addr])
-        self.assertEqual(upgraded.live_tuning_instruction_count, 2134)
+        self.assertEqual(upgraded.live_tuning_instruction_count, 2135)
         self.assertEqual(
             runtime_endpoints.classify_runtime(
                 upgraded.data, target_1me3b, "upgraded 1ME3B"
@@ -1136,13 +1129,16 @@ class SupersessionBuildTest(unittest.TestCase):
                 evidence="Synthetic 2FZ35YN21 prefix test",
             )
         }
-        # Confirm v2's [:0x8200] prefix SHA-256 differs from 1EK7A's pinned build_stock_prefix.
+        # Runtime targets use prefix-free checksum verification; confirm the opt-in
+        # build_stock_prefix still differs from v2's [:0x8200] prefix SHA-256.
         target = runtime_targets.load_runtime_target("1EK7A")
-        self.assertIsNotNone(target.checksum_layout.build_stock_prefix)
-        assert target.checksum_layout.build_stock_prefix is not None
+        self.assertIsNone(target.checksum_layout.build_stock_prefix)
+        strict_layout = rom_checksums.layout_for_rom("1EK7A", for_build=True)
+        self.assertIsNotNone(strict_layout.build_stock_prefix)
+        assert strict_layout.build_stock_prefix is not None
         self.assertNotEqual(
             build_rom.sha256(v2[:0x8200]),
-            target.checksum_layout.build_stock_prefix.sha256,
+            strict_layout.build_stock_prefix.sha256,
         )
 
         result = build_rom.build_superseded_image(

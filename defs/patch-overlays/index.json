@@ -34,6 +34,9 @@
       ],
       "flash_size": 1572864,
       "checksum_layout_id": "sh7059_1ek7a",
+      "checksum_layout_by_rom": {
+        "1EK7A": "sh7059_1ek7a"
+      },
       "sections": {
         "MS_SLOTS": {
           "base": 1451008,
@@ -96,6 +99,9 @@
       ],
       "flash_size": 1572864,
       "checksum_layout_id": "sh7059_1me3b",
+      "checksum_layout_by_rom": {
+        "1ME3B": "sh7059_1me3b"
+      },
       "sections": {
         "MS_SLOTS": {
           "base": 1291264,
@@ -178,6 +184,11 @@
       ],
       "flash_size": 1572864,
       "checksum_layout_id": "sh7059_1nd",
+      "checksum_layout_by_rom": {
+        "1ND0A": "sh7059_1nd",
+        "1ND3B": "sh7059_1nd",
+        "JU66B": "sh7059_1nd"
+      },
       "sections": {
         "MS_SLOTS": {
           "base": 1254400,
@@ -243,6 +254,12 @@
       ],
       "flash_size": 1048576,
       "checksum_layout_id": "sh7058_7mfkavn86",
+      "checksum_layout_by_rom": {
+        "JK00A": "sh7058_7mfkavn86",
+        "JK03A": "sh7058_7mfkavn86",
+        "JK03B": "sh7058_7mfkavn86",
+        "JK08A": "sh7058_7mfkavn86"
+      },
       "sections": {
         "MS_SLOTS": {
           "base": 861184,
@@ -370,6 +387,9 @@
       ],
       "flash_size": 1048576,
       "checksum_layout_id": "sh7058_8mfk_jk00c",
+      "checksum_layout_by_rom": {
+        "JK00C": "sh7058_8mfk_jk00c"
+      },
       "sections": {
         "MS_SLOTS": {
           "base": 912128,
@@ -432,6 +452,9 @@
       ],
       "flash_size": 1048576,
       "checksum_layout_id": "sh7058_8mfk_jk00d",
+      "checksum_layout_by_rom": {
+        "JK00D": "sh7058_8mfk_jk00d"
+      },
       "sections": {
         "MS_SLOTS": {
           "base": 912128,
@@ -494,6 +517,9 @@
       ],
       "flash_size": 1048576,
       "checksum_layout_id": "sh7058_jk78c",
+      "checksum_layout_by_rom": {
+        "JK78C": "sh7058_jk78c"
+      },
       "sections": {
         "MS_SLOTS": {
           "base": 118272,

@@ -29,22 +29,17 @@ _P = ParamSpec("_P")
 _R = TypeVar("_R")
 
 DEFAULT_TEMPLATES = Path(__file__).with_name("archetype-templates.json")
-EXACT_FAMILY = "sh7058_7mfkavn86"
-RELOCATED_8MFK_FAMILY = "sh7058_8mfk"
-SH7059_1ND_FAMILY = "sh7059_1nd"
-SH7059_1ME3B_FAMILY = "sh7059_1me3b"
-SH7059_1EK7A_FAMILY = "sh7059_1ek7a"
-SH7058_JK78C_FAMILY = "sh7058_jk78c"
-EXACT_ROMS = ("JK00A", "JK03A", "JK03B", "JK08A")
-RELOCATED_8MFK_ROMS = ("JK00C", "JK00D")
-SH7059_1ND_ROMS = ("1ND0A", "1ND3B", "JU66B")
-SH7059_1ME3B_ROMS = ("1ME3B",)
-SH7059_1EK7A_ROMS = ("1EK7A",)
-SH7058_JK78C_ROMS = ("JK78C",)
-VQ37_RUNTIME_ROMS = SH7059_1ND_ROMS + SH7059_1ME3B_ROMS + SH7059_1EK7A_ROMS + SH7058_JK78C_ROMS
+CANONICAL_LAYOUT = "7mfk"
+SUPPORTED_LAYOUTS: tuple[str, ...] = tuple(sorted(rom_address_profiles.load_layout_registry()))
+NON_CANONICAL_LAYOUTS: tuple[str, ...] = tuple(
+    layout_id for layout_id in SUPPORTED_LAYOUTS if layout_id != CANONICAL_LAYOUT
+)
+SUPPORTED_ROMS: tuple[str, ...] = tuple(
+    rom
+    for layout_id in SUPPORTED_LAYOUTS
+    for rom in rom_address_profiles.profile_for_layout(layout_id).roms
+)
 VQ37_MAP_VARIANTS = rom_address_profiles.VQ37_MAP_VARIANTS
-RELOCATED_ROMS = RELOCATED_8MFK_ROMS + VQ37_RUNTIME_ROMS
-SUPPORTED_ROMS = EXACT_ROMS + RELOCATED_ROMS
 ZERO_SHA256 = "0" * 64
 
 CAN_DYNAMIC_WINDOW_START = target_symbols.CAN_DYNAMIC_WINDOW_START
@@ -118,6 +113,7 @@ def ignition_state_template() -> dict[str, tuple[int, int]]:
 @dataclass(frozen=True)
 class RuntimeTarget:
     rom: str
+    layout_id: str
     family: str
     stock_image: romkit.Image
     checksum_layout: rom_checksums.ChecksumLayout

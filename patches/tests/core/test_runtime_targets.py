@@ -4,15 +4,34 @@ import sys
 from dataclasses import replace
 
 import pytest
+from romcore import rom_checksums
 
-from patches import map_switching, runtime_bindings, runtime_targets
+from patches import (
+    build_rom,
+    extract_calibration,
+    map_switching,
+    rom_address_profiles,
+    runtime_bindings,
+    runtime_targets,
+)
+from patches.can_telemetry import can_telemetry_compose
 from patches.launch_control import launch_control
-from patches.map_switching import map_switching_assembly
+from patches.map_switching import map_switching_assembly, map_switching_compose
 from tools import rom_builder
 from tools.mapkit import vq37_native_fuel_cut
 
-FUSED_IGNITION_ROMS = runtime_targets.SH7059_1ME3B_ROMS + runtime_targets.SH7059_1EK7A_ROMS
-SH7059_ROMS = runtime_targets.SH7059_1ND_ROMS + FUSED_IGNITION_ROMS
+LAYOUTS = rom_address_profiles.load_layout_registry()
+CANONICAL_ROMS = LAYOUTS[runtime_targets.CANONICAL_LAYOUT].roms
+NON_CANONICAL_ROMS = tuple(
+    rom for layout_id in runtime_targets.NON_CANONICAL_LAYOUTS for rom in LAYOUTS[layout_id].roms
+)
+DUAL_CVTC_ROMS = tuple(
+    rom for profile in LAYOUTS.values() if profile.has_dual_cvtc for rom in profile.roms
+)
+VQ37_ROMS = tuple(rom for profile in LAYOUTS.values() if profile.is_vq37 for rom in profile.roms)
+SH7059_ROMS = tuple(
+    rom for profile in LAYOUTS.values() if profile.is_sh7059 for rom in profile.roms
+)
 
 
 def test_the_module_reads_numeric_bindings_without_kb_or_site_packages():
@@ -31,8 +50,8 @@ def test_the_module_reads_numeric_bindings_without_kb_or_site_packages():
         "runtime_targets.map_hook_keys('JK00C')\n"
         "runtime_targets.ignition_state_template()\n"
         "runtime_targets.load_template_bundle()\n"
-        "for rom in runtime_targets.EXACT_ROMS:\n"
-        "    runtime_targets.load_runtime_target(rom)\n"
+        "for layout_id in runtime_targets.SUPPORTED_LAYOUTS:\n"
+        "    runtime_targets.load_layout_target(layout_id)\n"
         "assert not any(name == 'kb' or name.startswith('kb.') for name in sys.modules)\n"
     )
     result = subprocess.run(
@@ -138,7 +157,24 @@ def test_the_ignition_state_template_uses_symbolic_equ_bindings():
 
 
 def test_runtime_registry_covers_all_supported_families():
-    assert runtime_targets.SUPPORTED_ROMS == (
+    assert set(runtime_targets.SUPPORTED_LAYOUTS) == {
+        "7mfk",
+        "jk00c",
+        "jk00d",
+        "jk78c",
+        "1nd",
+        "1me3b",
+        "1ek7a",
+    }
+    assert set(runtime_targets.NON_CANONICAL_LAYOUTS) == {
+        "jk00c",
+        "jk00d",
+        "jk78c",
+        "1nd",
+        "1me3b",
+        "1ek7a",
+    }
+    assert set(runtime_targets.SUPPORTED_ROMS) == {
         "JK00A",
         "JK03A",
         "JK03B",
@@ -151,32 +187,27 @@ def test_runtime_registry_covers_all_supported_families():
         "1ME3B",
         "1EK7A",
         "JK78C",
-    )
-    assert set(runtime_targets.RELOCATED_ROMS) == {
-        "JK00C",
-        "JK00D",
-        "1ND0A",
-        "1ND3B",
-        "JU66B",
-        "1ME3B",
-        "1EK7A",
-        "JK78C",
     }
     bundle = runtime_targets.load_template_bundle()
     assert len(bundle.templates) == 29
     assert runtime_targets.DEFAULT_TEMPLATES.stat().st_size <= rom_builder.MAX_TEMPLATE_BUNDLE_BYTES
-    for rom in runtime_targets.EXACT_ROMS:
+    assert runtime_targets.load_runtime_target("7mfk").rom == "JK08A"
+    assert runtime_targets.load_runtime_target("1nd").rom == "1ND0A"
+    for rom in CANONICAL_ROMS:
         target = runtime_targets.load_runtime_target(rom)
         assert target.rom == rom
-        assert target.family == runtime_targets.EXACT_FAMILY
+        assert target.layout_id == "7mfk"
+        assert target.family == LAYOUTS["7mfk"].family
         assert target.map_layout.variant == "single-cvtc"
 
 
 @pytest.mark.parametrize("rom", runtime_targets.SUPPORTED_ROMS)
 def test_only_exact_targets_carry_the_schema6_executable_payloads(rom):
     target = runtime_targets.load_runtime_target(rom)
+    profile = rom_address_profiles.profile_for_rom(rom)
     assert target.rom == rom
-    if rom in runtime_targets.EXACT_ROMS:
+    assert target.layout_id == profile.layout_id
+    if profile.is_canonical_7mfk:
         layout = target.launch_control_layout
         assert layout is not None
         assert layout.payloads_ready
@@ -186,12 +217,12 @@ def test_only_exact_targets_carry_the_schema6_executable_payloads(rom):
         assert not target.launch_control_payloads
 
 
-@pytest.mark.parametrize("rom", runtime_targets.RELOCATED_8MFK_ROMS)
+@pytest.mark.parametrize("rom", DUAL_CVTC_ROMS)
 def test_relocated_8mfk_target_has_complete_projected_runtime(rom):
     target = runtime_targets.load_runtime_target(rom)
     profile = runtime_targets.rom_address_profiles.profile_for_rom(rom)
 
-    assert target.family == runtime_targets.RELOCATED_8MFK_FAMILY
+    assert target.family == profile.family
     assert target.stock_image.rom == rom
     assert target.map_layout.rom == rom
     assert target.map_layout.variant == "dual-cvtc"
@@ -209,7 +240,7 @@ def test_relocated_8mfk_target_has_complete_projected_runtime(rom):
     assert exhaust.pointer_table == profile.extra_cvtc_storage.pointer_table
 
 
-@pytest.mark.parametrize("rom", runtime_targets.RELOCATED_8MFK_ROMS)
+@pytest.mark.parametrize("rom", DUAL_CVTC_ROMS)
 def test_relocated_8mfk_sources_cover_alignment_variants(rom):
     target = runtime_targets.load_runtime_target(rom)
     limiter = target.map_layout.source_text_by_unit["limiter_commit"]
@@ -230,22 +261,13 @@ def test_relocated_8mfk_sources_cover_alignment_variants(rom):
     )
 
 
-@pytest.mark.parametrize("rom", runtime_targets.VQ37_RUNTIME_ROMS)
+@pytest.mark.parametrize("rom", VQ37_ROMS)
 def test_vq37_target_has_complete_target_specific_runtime(rom):
     target = runtime_targets.load_runtime_target(rom)
     profile = runtime_targets.rom_address_profiles.profile_for_rom(rom)
     native = vq37_native_fuel_cut.load_registry()[rom]
 
-    expected = (
-        (runtime_targets.SH7059_1ND_FAMILY, "sh7059-1nd")
-        if rom in runtime_targets.SH7059_1ND_ROMS
-        else (runtime_targets.SH7059_1ME3B_FAMILY, "sh7059-1me3b")
-        if rom in runtime_targets.SH7059_1ME3B_ROMS
-        else (runtime_targets.SH7059_1EK7A_FAMILY, "sh7059-1ek7a")
-        if rom in runtime_targets.SH7059_1EK7A_ROMS
-        else (runtime_targets.SH7058_JK78C_FAMILY, "sh7058-jk78")
-    )
-    assert (target.family, target.map_layout.variant) == expected
+    assert (target.family, target.map_layout.variant) == (profile.family, profile.map_variant)
     assert target.launch_control_layout is None
     assert not target.launch_control_payloads
     assert target.telemetry_layout is None
@@ -280,7 +302,7 @@ def test_vq37_target_has_complete_target_specific_runtime(rom):
     assert target.map_layout.ram.throttle_shadow.start == profile.injected_ram.start + 0x38
 
 
-@pytest.mark.parametrize("rom", runtime_targets.VQ37_RUNTIME_ROMS)
+@pytest.mark.parametrize("rom", VQ37_ROMS)
 def test_vq37_sources_encode_target_variants(rom):
     target = runtime_targets.load_runtime_target(rom)
     profile = runtime_targets.rom_address_profiles.profile_for_rom(rom)
@@ -298,7 +320,7 @@ def test_vq37_sources_encode_target_variants(rom):
     assert "idle_ignition_pool_2_adapter" in adapters
 
     map_parsed = map_switching_assembly.validate_assembly_sources(target.map_layout)
-    has_state_adapter = rom in SH7059_ROMS
+    has_state_adapter = profile.has_ignition_state_surfaces
     assert ("ignition_state_adapter" in target.map_layout.source_text_by_unit) == has_state_adapter
     assert map_switching_assembly.validate_instruction_semantics(
         target.map_layout, map_parsed, target.map_payloads
@@ -345,14 +367,22 @@ def test_data_driven_telemetry_bit_moves_encode_v3_descriptors():
     assert jk00c_blob[offset : offset + 4] == bytes([0xFF, 0xFF, 0xFF, 0xFF])
 
 
-@pytest.mark.parametrize("rom", ("JK00C", "1ND0A", "JK78C", "1ME3B"))
+@pytest.mark.parametrize("rom", ("JK00C", "1ND0A", "JU66B", "JK78C", "1ME3B"))
 def test_write_can_bindings_header_uses_target_cruise_free_and_mailbox_bindings(rom, tmp_path):
+    from tools.rom_builder import mailbox
     from tools.sh_elf_run._archetype_templates import _synthetic_can_profile
     from tools.sh_elf_run._harness_bindings import write_can_bindings_header
 
     profile = _synthetic_can_profile(rom)
     base_target = runtime_targets.load_runtime_target(rom)
-    can_layout = runtime_targets.project_can_layout(profile, "0" * 64)
+    with pytest.raises(runtime_targets.RuntimeTargetError, match="mailbox_allocation"):
+        runtime_targets.project_can_layout(profile, "0" * 64)
+    alloc = mailbox.allocate_mailboxes(
+        base_target.stock_image.data,
+        profile.hcan1_mailbox_table,
+        require_table_tx=True,
+    )
+    can_layout = runtime_targets.project_can_layout(profile, "0" * 64, mailbox_allocation=alloc)
     synth_target = replace(base_target, telemetry_layout=can_layout)
     header_name = write_can_bindings_header(synth_target, tmp_path, profile=profile)
     text = (tmp_path / header_name).read_text(encoding="utf-8")
@@ -375,9 +405,9 @@ def test_write_can_bindings_header_uses_target_cruise_free_and_mailbox_bindings(
 
 @pytest.mark.slow
 def test_all_relocated_stage_hashes_recompose_exactly():
-    targets = runtime_targets.validate_all_relocated_targets()
+    targets = runtime_targets.validate_all_layout_targets()
 
-    assert set(targets) == set(runtime_targets.RELOCATED_ROMS)
+    assert set(targets) == set(runtime_targets.SUPPORTED_LAYOUTS)
 
 
 def test_target_payload_tamper_is_rejected_by_unit_lock():
@@ -424,20 +454,19 @@ def test_projected_hook_must_remain_bound_to_profile():
         runtime_targets.validate_relocated_target(damaged)
 
 
-@pytest.mark.parametrize("rom", runtime_targets.VQ37_RUNTIME_ROMS)
+@pytest.mark.parametrize("rom", VQ37_ROMS)
 def test_vq37_ignition_families_are_the_executed_coordinator_half(rom):
     target = runtime_targets.load_runtime_target(rom)
-    symbols = runtime_targets.rom_address_profiles.profile_for_rom(rom).map_symbol_by_key
+    profile = runtime_targets.rom_address_profiles.profile_for_rom(rom)
+    symbols = profile.map_symbol_by_key
     families = target.map_layout.family_by_key
-    expected = (
-        (0x0000A410, 0x0000A510)
-        if rom in runtime_targets.SH7059_1ND_ROMS
-        else (0x0000A344, 0x0000A444)
-        if rom in runtime_targets.SH7059_1ME3B_ROMS
-        else (0x0000A3FC, 0x0000A4FC)
-        if rom in runtime_targets.SH7059_1EK7A_ROMS
-        else (0x0000A10A, 0x0000A20A)
-    )
+    expected_by_layout = {
+        "1nd": (0x0000A410, 0x0000A510),
+        "1me3b": (0x0000A344, 0x0000A444),
+        "1ek7a": (0x0000A3FC, 0x0000A4FC),
+        "jk78c": (0x0000A10A, 0x0000A20A),
+    }
+    expected = expected_by_layout[profile.layout_id]
 
     assert "high_octane_timing_state" not in families
     assert "high_detonation_timing_state" not in families
@@ -451,7 +480,7 @@ def test_vq37_ignition_families_are_the_executed_coordinator_half(rom):
     assert (hot.adapter, cold.adapter) == ("ignition_adapter", "ignition_adapter")
     assert hot.byte_length == cold.byte_length == 256
     data = target.stock_image.data
-    if rom in FUSED_IGNITION_ROMS:
+    if profile.has_fused_ignition:
         # Bit 3 of the fused coordinator's configuration selects state dispatch.
         assert data[symbols["ignition_coordinator_config_byte"]] & 0x08
         assert not any(key.startswith("ignition_gated_") for key in symbols)
@@ -527,28 +556,27 @@ def test_sh7059_state_code_ignition_families_use_their_own_adapter(rom):
     storage = profile.ignition_state_storage
     families = target.map_layout.family_by_key
     code = target.map_layout.code_region_by_key
-    expected = (
-        {
+    expected_by_layout = {
+        "1me3b": {
             "ignition_surface_state_3": 0x0000A544,
             "ignition_surface_state_4": 0x0000A644,
             "ignition_surface_state_5": 0x0000A5C4,
             "ignition_surface_state_6_7": 0x0000A604,
-        }
-        if rom in runtime_targets.SH7059_1ME3B_ROMS
-        else {
+        },
+        "1ek7a": {
             "ignition_surface_state_3": 0x0000A5FC,
             "ignition_surface_state_4": 0x0000A6FC,
             "ignition_surface_state_5": 0x0000A67C,
             "ignition_surface_state_6_7": 0x0000A6BC,
-        }
-        if rom in runtime_targets.SH7059_1EK7A_ROMS
-        else {
+        },
+        "1nd": {
             "ignition_surface_state_3": 0x0000A610,
             "ignition_surface_state_4": 0x0000A710,
             "ignition_surface_state_5": 0x0000A690,
             "ignition_surface_state_6_7": 0x0000A6D0,
-        }
-    )
+        },
+    }
+    expected = expected_by_layout[profile.layout_id]
 
     assert storage is not None
     assert tuple(item.key for item in storage.families) == tuple(expected)
@@ -560,13 +588,12 @@ def test_sh7059_state_code_ignition_families_use_their_own_adapter(rom):
         assert family.copies == item.copies
         assert family.pointer_table == item.pointer_table
     hook = next(item for item in target.map_layout.hooks if item.key == "ignition_state_lookup")
-    assert (hook.address, hook.stock) == (
-        (0x00079994, 0x000293D8)
-        if rom in runtime_targets.SH7059_1ME3B_ROMS
-        else (0x0007B07C, 0x00029F6C)
-        if rom in runtime_targets.SH7059_1EK7A_ROMS
-        else (0x00074FB0, 0x000285B4)
-    )
+    expected_hook = {
+        "1me3b": (0x00079994, 0x000293D8),
+        "1ek7a": (0x0007B07C, 0x00029F6C),
+        "1nd": (0x00074FB0, 0x000285B4),
+    }[profile.layout_id]
+    assert (hook.address, hook.stock) == expected_hook
     assert hook.replacement == code["ignition_state_adapter"].entry
     assert code["ignition_state_adapter"].span.start == (
         runtime_targets.rom_address_profiles.IGNITION_STATE_ADAPTER_CANONICAL + profile.rom_delta
@@ -766,3 +793,59 @@ def test_rom_homology_image_cache_invalidates_on_file_mutation(tmp_path, monkeyp
     reloaded = rom_homology.load_images(registry)
     assert reloaded["ZZ99Z"].data == payload_b
     assert set(isolated_cache.values()) == {sha_a, sha_b}
+
+
+def test_jk78c_erased_stock_references_remain_outside_runtime_writes():
+    target = runtime_targets.load_layout_target("jk78c")
+    writes = map_switching_compose.composition_write_ranges(target.map_layout)
+    if target.telemetry_layout is not None:
+        writes += can_telemetry_compose.composition_write_ranges(target.telemetry_layout)
+    # 0x1E30C feeds CMP/HI at 0xDA35C and 0xDA468, not a ROM dereference.
+    # Disjoint audit values remain candidates without assuming pointer semantics.
+    protected_candidates = (0x0001FE00, 0x0001FFFE, 0x0001FFFF)
+    assert all(
+        not any(span.start <= address < span.end for span in writes)
+        for address in protected_candidates
+    )
+
+
+@pytest.fixture(scope="module")
+def jk78c_inputs():
+    target = runtime_targets.load_layout_target("jk78c")
+    stock = target.stock_image.data
+    result = build_rom.build_image(stock, rom="JK78C")
+    return target, {"base": stock, "runtime": result.data}, result.data
+
+
+def test_jk78c_builder_accepts_only_the_stock_image(jk78c_inputs):
+    _target, images, expected = jk78c_inputs
+    assert build_rom.build_image(images["base"], rom="JK78C").data == expected
+    with pytest.raises(build_rom.BuildError, match="not the registered JK78C stock"):
+        build_rom.build_image(images["runtime"], rom="JK78C")
+
+
+@pytest.mark.parametrize("state", ("base", "runtime"))
+def test_jk78c_erased_envelope_extracts_stock_and_complete_runtime(jk78c_inputs, state):
+    _target, images, _expected = jk78c_inputs
+    extraction = extract_calibration.extract(images[state], rom="JK78C")
+    assert extraction.calibration.elements == ()
+
+
+@pytest.mark.parametrize("state", ("base", "runtime"))
+@pytest.mark.parametrize("address", (0x0001CAB0, 0x0001FFFF))
+def test_jk78c_rejects_foreign_bytes_outside_runtime_writes(jk78c_inputs, state, address):
+    target, images, _expected = jk78c_inputs
+    writes = map_switching_compose.composition_write_ranges(target.map_layout)
+    if target.telemetry_layout is not None:
+        writes += can_telemetry_compose.composition_write_ranges(target.telemetry_layout)
+    assert target.map_layout.free_rom.start <= address < target.map_layout.free_rom.end
+    assert not any(span.start <= address < span.end for span in writes)
+    source = bytearray(images[state])
+    assert source[address] == 0xFF
+    source[address] = 0x00
+    source = rom_checksums.recalculate(source, target.checksum_layout)
+    with pytest.raises(
+        extract_calibration.ExtractionError,
+        match=f"change at {address:#x} is outside the calibration ranges of JK78C",
+    ):
+        extract_calibration.extract(bytes(source), rom="JK78C")

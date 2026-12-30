@@ -256,10 +256,6 @@ hook = "startup_initializer/hook"
 note = "Telemetry clear can chain from the startup literal"
 replacement = "001342f0"
 
-[target.image_mailboxes.JU66B]
-mailbox_index = 31
-mailbox_record_address = "00009760"
-
 [target.notes]
 feedback_payload_offset = "Target serializer writes the eight payload bytes at base plus 0x142"
 mailbox_index = "Target uses physical mailbox 26"
@@ -367,6 +363,27 @@ width = 1
 [target.allocations.watch_state]
 address = "ffff5eb0"
 width = 1
+
+[target.basis]
+can = """
+Canonical JK08A HCAN1 initialization, SLE1 vector, inline mailbox-28 \
+completion helper, mailbox 26 TX / mailbox 31 control RX records, and knock \
+event hooks bind the transport runtime in \
+patches/can_telemetry/can-telemetry-layout.toml."""
+telemetry = """
+All 34 ECU-RAM telemetry fields bind directly to canonical 7mfk source \
+meanings in kb/field/ with zero unavailable channels."""
+
+[target.roles.feedback_payload_base_literal]
+note = """
+Stock CAN 0x551 serializer literal holding feedback_payload_base on 7mfk."""
+symbol = "feedback_payload_base_literal/const"
+
+[target.roles.stock_activity_state]
+note = """
+Stock mailbox-28 diagnostic TX owner byte preserved by inline completion on \
+7mfk."""
+symbol = "hcan1_mb28_diag_tx_owner_state_byte/ram"
 
 [target.symbols]
 coherent_snapshot = "coherent_snapshot/fn"

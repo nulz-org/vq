@@ -15,10 +15,10 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from kb.repo import KbError
-from romcore import rom_homology
+from romcore import layout_model, rom_homology
 
 from kb import spec as kb_spec
-from patches import runtime_targets
+from patches import rom_address_profiles
 from patches.core import stock_can_bus
 from tools import rom_supersessions
 from tools.mapkit import dtc_projection, tcm_definitions, tcm_jk04c_types
@@ -233,22 +233,44 @@ def _homology_members() -> dict[str, frozenset[str]]:
     }
 
 
-RUNTIME_FAMILIES = (
-    (runtime_targets.EXACT_FAMILY, runtime_targets.EXACT_ROMS),
-    (runtime_targets.RELOCATED_8MFK_FAMILY, runtime_targets.RELOCATED_8MFK_ROMS),
-    (runtime_targets.SH7059_1ND_FAMILY, runtime_targets.SH7059_1ND_ROMS),
-    (runtime_targets.SH7059_1ME3B_FAMILY, runtime_targets.SH7059_1ME3B_ROMS),
-    (runtime_targets.SH7059_1EK7A_FAMILY, runtime_targets.SH7059_1EK7A_ROMS),
-    (runtime_targets.SH7058_JK78C_FAMILY, runtime_targets.SH7058_JK78C_ROMS),
-)
+def runtime_families() -> tuple[tuple[str, tuple[str, ...]], ...]:
+    """Return ``(family, roms)`` tuples derived from ``patches/rom-address-profiles.toml``."""
+    return tuple(
+        (profile.family, profile.roms)
+        for _layout_id, profile in sorted(rom_address_profiles.load_layout_registry().items())
+    )
+
+
+RUNTIME_FAMILIES: tuple[tuple[str, tuple[str, ...]], ...] = runtime_families()
 
 
 def _check_runtime_families(members: Mapping[str, frozenset[str]]) -> None:
-    for family, roms in RUNTIME_FAMILIES:
-        if not set(roms) <= members.get(family, frozenset()):
+    layouts = rom_address_profiles.load_layout_registry()
+    identity_model = layout_model.load_layout_model()
+    for layout_id, profile in sorted(layouts.items()):
+        if not set(profile.roms) <= members.get(profile.family, frozenset()):
             raise SourceError(
-                f"patches/runtime_targets.py places {sorted(roms)} in {family}, "
-                f"{HOMOLOGY_REGISTRY} declares {sorted(members.get(family, ()))}"
+                f"patches/rom-address-profiles.toml [layout.{layout_id}] places "
+                f"{sorted(profile.roms)} in {profile.family}, "
+                f"{HOMOLOGY_REGISTRY} declares {sorted(members.get(profile.family, ()))}"
+            )
+        try:
+            model_layout = identity_model.code_layout(layout_id)
+        except layout_model.LayoutModelError as error:
+            raise SourceError(
+                f"patches/rom-address-profiles.toml [layout.{layout_id}] is absent from "
+                f"romcore.layout_model: {error}"
+            ) from error
+        if (
+            model_layout.family != profile.family
+            or model_layout.canonical_rom != profile.canonical_rom
+            or model_layout.mcu != profile.mcu
+            or model_layout.flash_size != profile.rom_size
+            or model_layout.roms != profile.roms
+        ):
+            raise SourceError(
+                f"patches/rom-address-profiles.toml [layout.{layout_id}] differs from "
+                "romcore.layout_model"
             )
 
 

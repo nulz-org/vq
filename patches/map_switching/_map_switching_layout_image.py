@@ -206,6 +206,7 @@ def _validate_extensions_and_regions(layout: Layout, code: Mapping[str, CodeRegi
         "single-cvtc": (10, 2),
         "dual-cvtc": (11, 2),
         "sh7059-1nd": (11 + len(IGNITION_STATE_FAMILY_KEYS), 3),
+        "sh7059-fused": (11 + len(IGNITION_STATE_FAMILY_KEYS), 3),
         "sh7059-1me3b": (11 + len(IGNITION_STATE_FAMILY_KEYS), 3),
         "sh7059-1ek7a": (11 + len(IGNITION_STATE_FAMILY_KEYS), 3),
         "sh7058-jk78": (11, 3),

@@ -277,3 +277,49 @@ def test_tracked_sharded_defs_json_is_pretty_printed():
             raw = path.read_text(encoding="utf-8")
             assert raw.count("\n") > 1, f"{path} must be multi-line pretty-printed JSON"
             assert raw == json.dumps(json.loads(raw), indent=2, ensure_ascii=True) + "\n"
+
+
+def test_build_code_layouts_index_and_sharded_pack_inclusion(tmp_path: Path) -> None:
+    code_layouts = build_rom_defs.build_code_layouts_index()
+    assert len(code_layouts) == 34
+    assert len({entry["code_fingerprint_sha256"] for entry in code_layouts}) == 34
+
+    ca4a = next(entry for entry in code_layouts if entry["code_layout_id"] == "1ca4a")
+    assert ca4a["canonical_rom"] == "1CA4A"
+    assert [0x0C00, 0x0D04] in ca4a["masked_ranges"]
+
+    # Sharded pack attaches validated code_layouts into index.json while keeping
+    # rom_defs_pack.parse_sharded_index compatible.
+    sample_layout = {
+        "code_layout_id": "basea",
+        "family": "test_basea",
+        "canonical_rom": "BASEA",
+        "mcu": "SH7058",
+        "flash_size": 0x100000,
+        "shard_file": "basea.romdef.json",
+        "default_checksum_layout_id": "layout_BASEA",
+        "checksum_layout_ids": ["layout_BASEA", "layout_SIBA"],
+        "roms": {"BASEA": "layout_BASEA", "SIBA": "layout_SIBA"},
+        "masked_ranges": [[0x20000, 0x20002]],
+        "code_fingerprint_sha256": "a" * 64,
+        "low_rom_fingerprint_sha256": "b" * 64,
+    }
+    pack_doc = {
+        "schema_version": 1,
+        "generated_by": "test",
+        "roms": [
+            _minimal_rom_entry(
+                "BASEA",
+                tables=[{"id": "0x08000:A", "type": "1D", "name": "A", "address": 0x8000}],
+            ),
+            _minimal_rom_entry("SIBA", inherits="BASEA"),
+        ],
+        "code_layouts": [sample_layout],
+    }
+    files = build_rom_defs.build_sharded_pack(pack_doc, homology_path=tmp_path / "none.toml")
+    out_dir = tmp_path / "rom-defs"
+    build_rom_defs.write_sharded_pack(out_dir, files)
+    idx_doc = json.loads((out_dir / "index.json").read_text(encoding="utf-8"))
+    assert idx_doc["code_layouts"] == [sample_layout]
+    loaded = rom_defs_pack.load_resolved_pack(out_dir)
+    assert set(loaded) == {"BASEA", "SIBA"}
