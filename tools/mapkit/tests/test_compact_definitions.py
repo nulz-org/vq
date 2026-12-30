@@ -267,3 +267,13 @@ def test_sharded_pack_lazy_loading_check_stale_and_single_layout_isolation(tmp_p
     )
     with pytest.raises(ValueError, match="must not declare 'roms'"):
         rom_defs_pack.load_pack_document(out_dir)
+
+
+def test_tracked_sharded_defs_json_is_pretty_printed():
+    for rel_dir in ("rom-defs", "patch-overlays"):
+        files = sorted((DEFS / rel_dir).glob("*.json"))
+        assert files
+        for path in files:
+            raw = path.read_text(encoding="utf-8")
+            assert raw.count("\n") > 1, f"{path} must be multi-line pretty-printed JSON"
+            assert raw == json.dumps(json.loads(raw), indent=2, ensure_ascii=True) + "\n"
