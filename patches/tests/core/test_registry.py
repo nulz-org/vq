@@ -18,7 +18,6 @@ from patches import (
     registry,
     rom_address_profiles,
     rotational_idle,
-    runtime_targets,
 )
 from patches.core import layout as core_layout
 
@@ -57,7 +56,7 @@ def test_registry_declares_five_features_in_build_order_with_existing_assets() -
 def test_registry_supports_rom_replaces_hardcoded_1me3b_branch() -> None:
     profiles = rom_address_profiles.load_registry()
     lt = registry.feature("live_tuning")
-    assert lt.supports_rom("JK08A", exact_roms=runtime_targets.EXACT_ROMS)
+    assert lt.supports_rom("JK08A", profile=profiles["JK08A"])
     assert lt.supports_rom("1ME3B", profile=profiles["1ME3B"])
     assert not lt.supports_rom("1EK7A", profile=profiles["1EK7A"])
     assert lt.manifest_path("1ME3B", root=ROOT).name == "live-tuning-1me3b-layout.toml"
@@ -67,7 +66,7 @@ def test_registry_supports_rom_replaces_hardcoded_1me3b_branch() -> None:
     assert ms.supports_rom("1ND0A", profile=profiles["1ND0A"])
 
     can = registry.feature("can_telemetry")
-    assert can.supports_rom("JK08A", exact_roms=runtime_targets.EXACT_ROMS)
+    assert can.supports_rom("JK08A", profile=profiles["JK08A"])
     assert not can.supports_rom("1ND0A", profile=profiles["1ND0A"])
     assert not can.supports_rom("1EK7A", profile=profiles["1EK7A"])
 

@@ -334,7 +334,14 @@ class VqRomDefinitionOverlayProvider:
             return None
 
         layout_id = str(layout_entry["layout_id"])
-        cs_layout_id = str(layout_entry.get("checksum_layout_id") or "")
+        default_cs_layout_id = str(layout_entry.get("checksum_layout_id") or "")
+        cs_by_rom = layout_entry.get("checksum_layout_by_rom")
+        if isinstance(cs_by_rom, Mapping):
+            cs_layout_id = str(
+                cs_by_rom.get(xmlid) or cs_by_rom.get(xmlid.upper()) or default_cs_layout_id
+            )
+        else:
+            cs_layout_id = default_cs_layout_id
         flash_size = int(layout_entry["flash_size"])
         raw = bytes(image)
         if len(raw) != flash_size:
@@ -393,6 +400,8 @@ class VqRomDefinitionOverlayProvider:
                 "provider_id": self.provider_id,
                 "layout_id": layout_id,
                 "features": tuple(active_features),
+                "patch_format": "legacy_vq_magic",
+                "vq_build_header": None,
             },
         )
 

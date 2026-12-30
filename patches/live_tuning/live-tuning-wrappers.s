@@ -213,9 +213,9 @@ lt_main_stock_task:
 lt_main_config_valid:
 .long 0x000D4400
 lt_main_rxpr1:
-.long 0xFFFFD840
+.long LT_RXPR
 lt_main_mb31:
-.long 0xFFFFDCE0
+.long LT_RX_MAILBOX
 lt_main_control_dispatch:
 .long 0x000DA600
 lt_main_telemetry_poll:
@@ -223,13 +223,13 @@ lt_main_telemetry_poll:
 lt_main_state:
 .long 0xFFFF6280
 lt_main_txpr1:
-.long 0xFFFFD820
+.long LT_TXPR
 lt_main_telemetry_capture:
 .long 0x000D4340
 lt_main_mb31_mask:
-.word 0x8000
+.word LT_RX_MASK
 lt_main_mb26_mask:
-.word 0x0400
+.word LT_TX_MASK
 
 // ---------------------------------------------------------------------------
 // 3. lt_sle1_isr @ 0x000DA4C0..0x000DA580 (192 bytes)
@@ -316,15 +316,15 @@ mov.l @r15+,r0
 lt_isr_state:
 .long 0xFFFF6280
 lt_isr_txack1:
-.long 0xFFFFD830
+.long LT_TXACK
 lt_isr_irr1:
-.long 0xFFFFD808
+.long LT_IRR1
 lt_isr_telem_completion:
 .long 0x000D4880
 lt_stock_sle1_isr:
 .long 0x000C7914
 lt_isr_mb26_mask:
-.word 0x0400
+.word LT_TX_MASK
 lt_isr_irr1_mask:
 .word 0x0100
 
@@ -390,10 +390,10 @@ lt_submit_state:
 lt_submit_telem_tx_active:
 .long 0xFFFF5E02
 lt_submit_txpr1:
-.long 0xFFFFD820
+.long LT_TXPR
 lt_submit_telem_config:
 .long 0x000D4E00
 lt_submit_mb26:
-.long 0xFFFFDC40
+.long LT_TX_MAILBOX
 lt_submit_mb26_mask:
-.word 0x0400
+.word LT_TX_MASK

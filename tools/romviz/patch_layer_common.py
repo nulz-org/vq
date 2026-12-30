@@ -564,7 +564,8 @@ def _discover_address_profile_spec(
     if not default_registry.is_file():
         return None
     profiles_by_rom = rom_address_profiles.load_registry(default_registry)
-    if rom not in profiles_by_rom:
+    profile = profiles_by_rom.get(rom)
+    if profile is None or profile.is_canonical_7mfk:
         return None
     return {
         "id": "runtime-address-profile",

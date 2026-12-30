@@ -33,7 +33,7 @@ def _load_expected_roms():
     return roms, active, relocated
 
 
-ROMS, ACTIVE_FLASH_ROMS, RELOCATED_ROMS = _load_expected_roms()
+ROMS, ACTIVE_FLASH_ROMS, PROJECTED_ROMS = _load_expected_roms()
 
 
 class DefinitionTargetsTest(unittest.TestCase):
@@ -51,7 +51,7 @@ class DefinitionTargetsTest(unittest.TestCase):
                 self.assertEqual(target.image.rom, rom)
                 self.assertEqual(
                     target.definition_projection is not None,
-                    rom in RELOCATED_ROMS,
+                    rom in PROJECTED_ROMS,
                 )
                 address = target.romid["internalidaddress"]
                 internal_id = target.romid["internalidstring"]

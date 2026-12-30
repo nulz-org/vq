@@ -35,23 +35,23 @@ def test_1me3b_profile_binds_every_declared_lookup_literal():
 @pytest.mark.parametrize("key", MISSING_EARLIER_HOOKS)
 def test_1me3b_parser_rejects_each_missing_earlier_hook(key):
     document = profile_document()
-    del document["profile"]["1ME3B"]["map_hooks"][key]
+    del document["layout"]["1me3b"]["map_hooks"][key]
     with pytest.raises(rom_address_profiles.AddressProfileError) as caught:
         rom_address_profiles.parse_registry(document, "controlled current projection")
-    assert "[profile.1ME3B].map_hooks" in str(caught.value)
+    assert "[layout.1me3b].map_hooks" in str(caught.value)
     assert f"missing=['{key}']" in str(caught.value)
 
 
 def test_earlier_state_hook_is_rejected_on_a_variant_without_it():
     document = profile_document()
-    hook = document["profile"]["1ME3B"]["map_hooks"]["ignition_state_lookup_earlier"]
-    document["profile"]["JK78C"]["map_hooks"]["ignition_state_lookup_earlier"] = copy.deepcopy(hook)
+    hook = document["layout"]["1me3b"]["map_hooks"]["ignition_state_lookup_earlier"]
+    document["layout"]["jk78c"]["map_hooks"]["ignition_state_lookup_earlier"] = copy.deepcopy(hook)
     with pytest.raises(rom_address_profiles.AddressProfileError) as caught:
         rom_address_profiles.parse_registry(document, "controlled current projection")
-    assert "[profile.JK78C].map_hooks" in str(caught.value)
+    assert "[layout.jk78c].map_hooks" in str(caught.value)
     assert "extra=['ignition_state_lookup_earlier']" in str(caught.value)
 
 
 def test_1me3b_image_stages_match_the_current_composition_locks():
     target = runtime_targets.load_runtime_target("1ME3B")
-    runtime_targets.validate_relocated_target(target)
+    runtime_targets.validate_layout_target(target)

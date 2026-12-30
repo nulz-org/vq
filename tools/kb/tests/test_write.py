@@ -494,7 +494,7 @@ class PlanTest(_PlanBase):
                     SymbolKey("7mfk", "ram", 0xFFFF121A),
                     "1me3b",
                     "absent",
-                    "patches/1me3b-runtime-correspondence.csv",
+                    "patches/rom-address-profiles.toml",
                     evidence=evidence,
                 )
 
@@ -517,7 +517,7 @@ class PlanTest(_PlanBase):
                 )
         self.assertEqual(caught.exception.code, 3, str(caught.exception))
         self.assertIn(
-            "symbols: patches/1me3b-runtime-correspondence.csv: "
+            "symbols: patches/rom-address-profiles.toml: "
             "knock_timing_state/ram: "
             "status absent on 1me3b, where the meaning has 1me3b-fffec000/ram",
             str(caught.exception),

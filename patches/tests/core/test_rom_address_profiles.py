@@ -1,3 +1,5 @@
+import copy
+import tomllib
 from dataclasses import replace
 
 import pytest
@@ -5,6 +7,13 @@ from romcore import rom_homology
 
 from patches import rom_address_profiles
 from patches.can_telemetry import can_telemetry_profile
+from tools.mapkit import vq37_native_fuel_cut
+from tools.rom_builder import mailbox
+
+
+@pytest.fixture(scope="module")
+def layouts():
+    return rom_address_profiles.load_layout_registry()
 
 
 @pytest.fixture(scope="module")
@@ -12,10 +21,28 @@ def profiles():
     return rom_address_profiles.validate_all_stock_profiles()
 
 
-def test_registry_has_only_explicit_exact_profiles(profiles):
-    assert set(profiles) == {"JK00C", "JK00D", "JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A"}
+def test_registry_has_all_layouts_and_member_roms(layouts, profiles):
+    assert set(layouts) == {"7mfk", "jk00c", "jk00d", "jk78c", "1nd", "1me3b", "1ek7a"}
+    assert set(profiles) == {
+        "JK00A",
+        "JK03A",
+        "JK03B",
+        "JK08A",
+        "JK00C",
+        "JK00D",
+        "JK78C",
+        "1ND0A",
+        "1ND3B",
+        "JU66B",
+        "1ME3B",
+        "1EK7A",
+    }
     assert rom_address_profiles.profile_for_rom("jk00c") is profiles["JK00C"]
     assert rom_address_profiles.profile_for_rom("jk78c") is profiles["JK78C"]
+    assert rom_address_profiles.profile_for_rom("jk08a") is profiles["JK08A"]
+    assert rom_address_profiles.profile_for_layout("7MFK") is layouts["7mfk"]
+    assert rom_address_profiles.layout_id_for_rom("ju66b") == "1nd"
+    assert rom_address_profiles.layout_id_for_rom("JK08A") == "7mfk"
     with pytest.raises(
         rom_address_profiles.AddressProfileError,
         match="exact ROM label is required",
@@ -25,7 +52,125 @@ def test_registry_has_only_explicit_exact_profiles(profiles):
         rom_address_profiles.AddressProfileError,
         match="no runtime address profile",
     ):
-        rom_address_profiles.profile_for_rom("JK08A")
+        rom_address_profiles.profile_for_rom("ZZ99Z")
+    with pytest.raises(
+        rom_address_profiles.AddressProfileError,
+        match="exact layout identifier is required",
+    ):
+        rom_address_profiles.profile_for_layout("")
+    with pytest.raises(
+        rom_address_profiles.AddressProfileError,
+        match="registered for layout",
+    ):
+        rom_address_profiles.profile_for_layout("unknown")
+
+
+def test_orthogonal_archetype_attributes_and_computed_properties(layouts):
+    expected = {
+        "7mfk": (
+            "SH7058",
+            "single_exhaust",
+            "dual_octane",
+            "split",
+            "inline_mb28",
+            "single-cvtc",
+            "inline-mb28",
+        ),
+        "jk00c": (
+            "SH7058",
+            "dual_cvtc",
+            "dual_octane",
+            "split",
+            "tail_chain",
+            "dual-cvtc",
+            "mailbox26-tail-chain",
+        ),
+        "jk00d": (
+            "SH7058",
+            "dual_cvtc",
+            "dual_octane",
+            "split",
+            "tail_chain",
+            "dual-cvtc",
+            "mailbox26-tail-chain",
+        ),
+        "jk78c": (
+            "SH7058",
+            "vvel_intake",
+            "vq37_gated_no_state",
+            "split",
+            "tail_chain",
+            "sh7058-jk78",
+            "mailbox26-tail-chain",
+        ),
+        "1nd": (
+            "SH7059",
+            "vvel_intake",
+            "vq37_gated_state",
+            "split",
+            "tail_chain",
+            "sh7059-1nd",
+            "mailbox26-tail-chain",
+        ),
+        "1me3b": (
+            "SH7059",
+            "vvel_intake",
+            "vq37_fused_state",
+            "fused",
+            "tail_chain",
+            "sh7059-fused",
+            "mailbox26-tail-chain",
+        ),
+        "1ek7a": (
+            "SH7059",
+            "vvel_intake",
+            "vq37_fused_state",
+            "fused",
+            "tail_chain",
+            "sh7059-fused",
+            "mailbox26-tail-chain",
+        ),
+    }
+    for layout_id, row in expected.items():
+        profile = layouts[layout_id]
+        assert (
+            profile.mcu,
+            profile.cvtc_model,
+            profile.ignition_coordinator,
+            profile.interp_model,
+            profile.telemetry_completion,
+            profile.map_variant,
+            profile.telemetry_completion_variant,
+        ) == row
+        assert profile.is_canonical_7mfk == (layout_id == "7mfk")
+        assert profile.is_sh7059 == (profile.mcu == "SH7059")
+        assert profile.is_vq37 == (profile.cvtc_model == "vvel_intake")
+        assert profile.has_dual_cvtc == (profile.cvtc_model == "dual_cvtc")
+        assert profile.has_gated_ignition == (
+            profile.ignition_coordinator in ("vq37_gated_no_state", "vq37_gated_state")
+        )
+        assert profile.has_fused_ignition == (profile.ignition_coordinator == "vq37_fused_state")
+        assert profile.has_ignition_state_surfaces == (
+            profile.ignition_coordinator in ("vq37_gated_state", "vq37_fused_state")
+        )
+        assert profile.uses_tail_chain_completion == (profile.telemetry_completion == "tail_chain")
+
+
+def test_canonical_7mfk_layout_is_folded_into_the_shared_registry(layouts, profiles):
+    base = layouts["7mfk"]
+    assert base.canonical_rom == "JK08A"
+    assert base.roms == ("JK00A", "JK03A", "JK03B", "JK08A")
+    assert base.rom_delta == 0
+    assert base.ram_delta == 0
+    assert base.enabled_capabilities == {"map_switching", "rolling_launch", "can_telemetry"}
+    assert base.telemetry_unavailable == ()
+    assert base.telemetry_zero_source is None
+    assert base.cruise_free is not None
+    assert base.cruise_free.startup_wrapper == rom_address_profiles.AddressRange(0xD22A0, 0xD2300)
+    assert base.eeprom_persistence is not None
+    assert base.eeprom_persistence.startup_cold_return_pc == 0
+    for rom in base.roms:
+        assert profiles[rom] == replace(base, rom=rom)
 
 
 def test_common_rebase_preserves_full_runtime_alignment(profiles):
@@ -97,7 +242,8 @@ def test_1nd_profiles_share_exact_code_and_relocated_runtime_capabilities(profil
     assert one.telemetry_zero_source == 0xFFFF0DE0
 
 
-def test_1nd_uses_physical_mailbox_26_and_type_a3_feedback(profiles):
+def test_1nd_uses_physical_mailbox_26_and_dynamic_allocation_for_ju66b(profiles):
+    images = rom_homology.load_images()
     for rom in ("1ND0A", "1ND3B"):
         profile = profiles[rom]
         symbols = profile.can_symbol_by_key
@@ -108,14 +254,98 @@ def test_1nd_uses_physical_mailbox_26_and_type_a3_feedback(profiles):
         assert symbols["feedback_payload_base_literal"] == 0x116EAC
         assert symbols["feedback_payload_offset"] == 0x142
         assert profile.telemetry_completion_variant == "mailbox26-tail-chain"
+        alloc = mailbox.allocate_mailboxes(
+            images[rom].data,
+            profile.hcan1_mailbox_table,
+            require_table_tx=True,
+        )
+        assert (alloc.tx_mailbox, alloc.rx_mailbox) == (26, 31)
+        assert alloc.tx_record_address == 0x0000974C
+
+    # JU66B shares the 1nd code layout; its stock MB26 record at 0x974C holds RX 0x1A5,
+    # so dynamic HCAN1 mailbox allocation selects Bank 0 TX=MB15 (0x9720) + Bank 1 RX=MB31.
     ju66b = profiles["JU66B"]
-    ju_symbols = ju66b.can_symbol_by_key
-    assert ju_symbols["mailbox_index"] == 31
-    assert ju_symbols["mailbox_mask"] == 0x8000
-    assert ju_symbols["mailbox_data"] == 0xFFFFDCE8
-    assert ju_symbols["mailbox_record_address"] == 0x00009760
-    assert ju_symbols["feedback_config_record_value"] == 0xA308AA20
-    assert ju66b.telemetry_completion_variant == "mailbox26-tail-chain"
+    assert ju66b == replace(profiles["1ND0A"], rom="JU66B")
+    assert int.from_bytes(images["JU66B"].data[0x974C:0x9750], "big") == 0x010534A0
+    ju_alloc = mailbox.allocate_mailboxes(
+        images["JU66B"].data,
+        ju66b.hcan1_mailbox_table,
+        require_table_tx=True,
+    )
+    assert (ju_alloc.tx_mailbox, ju_alloc.rx_mailbox) == (15, 31)
+    assert ju_alloc.tx_record_address == 0x00009720
+    assert ju_alloc.tx_regs.bank == 0
+    assert ju_alloc.tx_regs.txpr == 0xFFFFD822
+    assert ju_alloc.rx_regs.bank == 1
+    assert ju_alloc.rx_regs.rxpr == 0xFFFFD840
+
+
+def test_telemetry_sources_cover_complete_schema_and_mcu_ram_bounds(layouts):
+    manifest = can_telemetry_profile.load_manifest()
+    expected = {field.name for field in manifest.fields if field.kind == "ecu_ram"}
+    expected_unavailable = {
+        "7mfk": set(),
+        "jk00c": set(),
+        "jk00d": set(),
+        "jk78c": {
+            "exhaust_cvtc_actual_b1_raw",
+            "exhaust_cvtc_actual_b2_raw",
+            "exhaust_cvtc_target_raw",
+        },
+        "1nd": {
+            "exhaust_cvtc_actual_b1_raw",
+            "exhaust_cvtc_actual_b2_raw",
+            "exhaust_cvtc_target_raw",
+        },
+        "1me3b": {
+            "exhaust_cvtc_actual_b1_raw",
+            "exhaust_cvtc_actual_b2_raw",
+            "exhaust_cvtc_target_raw",
+            "knock_timing_state_raw",
+        },
+        "1ek7a": {
+            "exhaust_cvtc_actual_b1_raw",
+            "exhaust_cvtc_actual_b2_raw",
+            "exhaust_cvtc_target_raw",
+            "knock_timing_state_raw",
+        },
+    }
+    for layout_id, profile in layouts.items():
+        mapped = profile.telemetry_source_by_name
+        unavailable = set(profile.telemetry_unavailable)
+        assert set(mapped).isdisjoint(unavailable)
+        assert set(mapped) | unavailable == expected
+        assert unavailable == expected_unavailable[layout_id]
+        lower, upper = (0xFFFE8000, 0xFFFF0000) if profile.is_sh7059 else (0xFFFF0000, 0xFFFFC000)
+        for addr in mapped.values():
+            assert lower <= addr < upper
+
+
+def test_vq37_profiles_match_native_fuel_cut_registry(profiles):
+    native_registry = vq37_native_fuel_cut.load_registry()
+    for rom, profile in profiles.items():
+        if not profile.is_vq37:
+            continue
+        native = native_registry[rom]
+        assert profile.map_family_by_key["rev_limit_fuel_cut_caps"] == native.caps_address
+        assert profile.map_family_by_key["rev_limit_fuel_cut_curves"] == native.curves_address
+        hook_keys = (
+            (
+                "rev_fuel_cut_caps_base",
+                "rev_fuel_cut_activation_curve_base",
+                "rev_fuel_cut_release_curve_base",
+            )
+            if profile.has_ignition_state_surfaces
+            else (
+                "rev_fuel_cut_caps_base",
+                "rev_fuel_cut_release_cap_base",
+                "rev_fuel_cut_curves_base",
+            )
+        )
+        assert tuple(
+            (profile.map_hook_by_key[key].address, profile.map_hook_by_key[key].stock)
+            for key in hook_keys
+        ) == tuple((binding.site, binding.target) for binding in native.pointer_bindings)
 
 
 def test_stock_hook_mutation_is_rejected(profiles):
@@ -242,15 +472,24 @@ def test_1me3b_unreferenced_ignition_routine_is_bound_to_the_image(profiles):
         rom_address_profiles.validate_stock_profile(profile, branched)
 
 
-@pytest.mark.parametrize(
-    "profiles,reason",
-    (
-        ({"A": {"inherits": "missing"}}, "inherited profile"),
-        ({"A": {"inherits": "B"}, "B": {"inherits": "A"}}, "inheritance cycle"),
-    ),
-)
-def test_current_projection_parser_preserves_inheritance_errors(profiles, reason):
-    with pytest.raises(rom_address_profiles.AddressProfileError, match=reason):
+def test_schema3_parser_rejects_invalid_top_level_and_duplicate_roms():
+    with pytest.raises(
+        rom_address_profiles.AddressProfileError, match="unsupported schema_version"
+    ):
         rom_address_profiles.parse_registry(
-            {"schema_version": 2, "profile": profiles}, "controlled current projection"
+            {"schema_version": 2, "layout": {}}, "controlled schema v2"
         )
+    with pytest.raises(rom_address_profiles.AddressProfileError, match="fields differ"):
+        rom_address_profiles.parse_registry(
+            {"schema_version": 3, "profile": {}}, "controlled legacy profile root"
+        )
+    with rom_address_profiles.DEFAULT_REGISTRY.open("rb") as source:
+        document = tomllib.load(source)
+    dup = copy.deepcopy(document)
+    dup["layout"]["jk00c"]["roms"].append("JK08A")
+    with pytest.raises(rom_address_profiles.AddressProfileError, match="duplicate ROM"):
+        rom_address_profiles.parse_registry(dup, "controlled duplicate ROM")
+    bad_enum = copy.deepcopy(document)
+    bad_enum["layout"]["jk00c"]["cvtc_model"] = "unknown_cvtc"
+    with pytest.raises(rom_address_profiles.AddressProfileError, match="unsupported value"):
+        rom_address_profiles.parse_registry(bad_enum, "controlled invalid cvtc_model")

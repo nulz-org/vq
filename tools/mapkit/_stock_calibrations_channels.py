@@ -102,11 +102,11 @@ def resolve_axis_channel_key(rom_name: str, channel_key: str | None) -> str | No
     if not required:
         return channel_key
     rom = rom_name.upper()
-    if rom in runtime_targets.EXACT_ROMS:
-        return channel_key
     if rom not in runtime_targets.SUPPORTED_ROMS:
         return None
     profile = rom_address_profiles.profile_for_rom(rom)
+    if profile.is_canonical_7mfk:
+        return channel_key
     available = profile.capabilities.can_telemetry and not (
         required & set(profile.telemetry_unavailable)
     )

@@ -8,7 +8,6 @@ from typing import TYPE_CHECKING
 from patches import (
     can_telemetry,
     ignition_literal_consumers,
-    map_switching,
     rom_address_profiles,
     target_symbols,
 )
@@ -20,11 +19,11 @@ from patches._runtime_targets_render import (
     _source_literals,
 )
 from patches._runtime_targets_types import (
-    VQ37_MAP_VARIANTS,
     ZERO_SHA256,
     RuntimeTargetError,
 )
 from patches.core import layout as core_layout
+from tools.rom_builder import mailbox
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -32,22 +31,41 @@ if TYPE_CHECKING:
     from patches._runtime_targets_types import RuntimeTarget
 
 
-def _project_can(
+def _project_can(  # noqa: PLR0913
     profile: rom_address_profiles.AddressProfile,
     source_sha256: str,
     *,
     payloads: Mapping[str, bytes] | None = None,
     rolling_stage_sha256: str = ZERO_SHA256,
     telemetry_stage_sha256: str = ZERO_SHA256,
+    mailbox_allocation: mailbox.MailboxAllocation | None = None,
 ) -> can_telemetry.Layout:
     base = can_telemetry.load_layout()
     can_symbols = profile.can_symbol_by_key
-    mailbox_index = can_symbols["mailbox_index"]
-    control_mailbox = dict(base.control_mailbox_overrides).get(profile.rom, base.control_mailbox)
+    if mailbox_allocation is not None:
+        if mailbox_allocation.tx_record_address is None:
+            raise RuntimeTargetError(f"{profile.rom}: allocated TX mailbox has no ROM record")
+        mailbox_index = mailbox_allocation.tx_mailbox
+        control_mailbox = mailbox_allocation.rx_mailbox
+        mailbox_record_address = mailbox_allocation.tx_record_address
+        mailbox_record_stock = mailbox.STOCK_INACTIVE_RECORD
+    else:
+        if not profile.is_canonical_7mfk:
+            raise RuntimeTargetError(
+                f"{profile.layout_id} ({profile.rom}): non-canonical CAN telemetry "
+                "requires an explicit mailbox_allocation"
+            )
+        mailbox_index = can_symbols["mailbox_index"]
+        control_mailbox = dict(base.control_mailbox_overrides).get(
+            profile.rom, base.control_mailbox
+        )
+        mailbox_record_address = can_symbols["mailbox_record_address"]
+        mailbox_record_stock = can_symbols["mailbox_record_stock"]
     delta = profile.rom_delta
     ram_delta = profile.ram_delta
     equ_header = target_symbols.render_equ_header(
-        profile.rom, symbols=target_symbols.symbols_for_profile(profile)
+        profile.rom,
+        symbols=target_symbols.symbols_for_profile(profile, mailbox_allocation=mailbox_allocation),
     )
     source_texts: dict[str, str] = {}
     for unit in base.assembly_units:
@@ -105,7 +123,7 @@ def _project_can(
         max(item.end for item in state_storage.ranges)
         if state_storage is not None
         else base.reserved_rom.start + delta + 0x80
-        if profile.map_variant in VQ37_MAP_VARIANTS
+        if profile.is_vq37
         else base.reserved_rom.start + delta
         if extra is None
         else max(
@@ -128,8 +146,8 @@ def _project_can(
         ),
         reserved_rom=core_layout.AddressRange(extra_end, profile.injected_rom.end, "reserved_rom"),
         configuration=_shift_range(base.configuration, delta),
-        mailbox_record_address=can_symbols["mailbox_record_address"],
-        mailbox_record_stock=can_symbols["mailbox_record_stock"],
+        mailbox_record_address=mailbox_record_address,
+        mailbox_record_stock=mailbox_record_stock,
         mailbox_index=mailbox_index,
         control_mailbox=control_mailbox,
         ram=ram,
@@ -138,6 +156,7 @@ def _project_can(
         hooks=hooks,
         variant=profile.telemetry_completion_variant,
         source_texts=tuple(sorted(source_texts.items())),
+        mailbox_table_spec=profile.hcan1_mailbox_table,
     )
     return replace(
         layout,
@@ -158,7 +177,19 @@ def _validate_projected_hooks(
     if actual_map_hooks != expected_map_hooks:
         raise RuntimeTargetError(f"{target.rom}: projected map hooks differ")
 
-    if target.launch_control_layout is not None or target.launch_control_payloads:
+    if profile.capabilities.rolling_launch:
+        if target.launch_control_layout is None:
+            raise RuntimeTargetError(f"{target.rom}: enabled Launch Control lacks layout")
+        actual_rolling_hooks = {
+            item.key: (item.address, item.stock, item.replacement)
+            for item in target.launch_control_layout.hooks
+        }
+        expected_rolling_hooks = {
+            item.key: (item.address, item.base, item.replacement) for item in profile.rolling_hooks
+        }
+        if actual_rolling_hooks != expected_rolling_hooks:
+            raise RuntimeTargetError(f"{target.rom}: projected rolling hooks differ")
+    elif target.launch_control_layout is not None or target.launch_control_payloads:
         raise RuntimeTargetError(f"{target.rom}: disabled Launch Control has runtime artifacts")
 
     if target.telemetry_layout is None:
@@ -177,29 +208,47 @@ def _validate_projected_hooks(
         raise RuntimeTargetError(f"{target.rom}: projected CAN hooks differ")
 
 
+def _mailbox_record_matches(
+    target: RuntimeTarget,
+    profile: rom_address_profiles.AddressProfile,
+) -> bool:
+    telemetry = target.telemetry_layout
+    if telemetry is None:
+        return True
+    can_symbols = profile.can_symbol_by_key
+    if (
+        telemetry.mailbox_record_address == can_symbols["mailbox_record_address"]
+        and telemetry.mailbox_record_stock == can_symbols["mailbox_record_stock"]
+    ):
+        return True
+    alloc = mailbox.allocate_mailboxes(
+        target.stock_image.data, profile.hcan1_mailbox_table, require_table_tx=True
+    )
+    return (
+        alloc.tx_record_address == telemetry.mailbox_record_address
+        and telemetry.mailbox_record_stock == mailbox.STOCK_INACTIVE_RECORD
+    )
+
+
 def _validate_projected_allocations(
     target: RuntimeTarget,
     profile: rom_address_profiles.AddressProfile,
 ) -> None:
-    can_symbols = profile.can_symbol_by_key
+    expected_rom_end = (
+        target.telemetry_layout.owned_rom.end
+        if profile.is_canonical_7mfk and target.telemetry_layout is not None
+        else target.map_layout.claimed_rom.end
+    )
     allocation_differs = any(
         (
             target.map_layout.claimed_rom.start != profile.injected_rom.start,
-            target.map_layout.claimed_rom.end != profile.injected_rom.end,
+            target.map_layout.claimed_rom.end > profile.injected_rom.end,
+            expected_rom_end != profile.injected_rom.end,
             target.map_layout.ram.reservation.start != profile.injected_ram.start,
-            *(
-                (
-                    target.telemetry_layout.mailbox_record_address
-                    != can_symbols["mailbox_record_address"],
-                    target.telemetry_layout.mailbox_record_stock
-                    != can_symbols["mailbox_record_stock"],
-                )
-                if target.telemetry_layout is not None
-                else ()
-            ),
+            not _mailbox_record_matches(target, profile),
         )
     )
-    if profile.map_variant == "dual-cvtc":
+    if profile.has_dual_cvtc:
         extra = profile.extra_cvtc_storage
         exhaust = target.map_layout.family_by_key["exhaust_cvtc_target"]
         allocation_differs = (
@@ -247,9 +296,9 @@ def _validate_projected_bindings(target: RuntimeTarget) -> None:
     _validate_projected_hooks(target, profile)
     _validate_projected_allocations(target, profile)
 
-    if profile.map_variant in rom_address_profiles.GATED_IGNITION_MAP_VARIANTS:
+    if profile.has_gated_ignition:
         _validate_vq37_ignition_halves(target, profile)
-    if profile.map_variant in map_switching.FUSED_IGNITION_VARIANTS:
+    if profile.has_fused_ignition:
         _validate_state_dispatch_coordinator(target, profile)
     if profile.ignition_state_storage is not None:
         _validate_ignition_state_pool(target, profile)
@@ -287,7 +336,7 @@ def _validate_ignition_state_pool(
     Neither binding derives routine reachability from an address interval.
     """
     data = bytes(target.stock_image.data)
-    if profile.map_variant in map_switching.FUSED_IGNITION_VARIANTS:
+    if profile.has_fused_ignition:
         adapter = target.map_layout.code_region_by_key["ignition_state_adapter"].entry
         families = target.map_layout.family_by_key
         try:
@@ -342,7 +391,7 @@ def _validate_state_dispatch_coordinator(
         ignition_literal_consumers.require_hooks(
             profile, target.map_layout.code_region_by_key["ignition_adapter"].entry
         )
-        binding = ignition_literal_consumers.binding_for_rom(target.rom)
+        binding = ignition_literal_consumers.binding_for_layout(profile.layout_id)
     except ignition_literal_consumers.LiteralConsumerError as error:
         raise RuntimeTargetError(f"{target.rom}: {error}") from error
     if tuple(_aligned_literal_sites(data, binding.lookup)) != binding.literals:

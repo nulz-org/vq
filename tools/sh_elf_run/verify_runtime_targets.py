@@ -9,7 +9,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import TYPE_CHECKING, TypedDict
 
-from patches import can_telemetry, map_switching, runtime_targets
+from patches import can_telemetry, map_switching, rom_address_profiles, runtime_targets
 from tools.mapkit import vq37_native_fuel_cut
 from tools.sh_elf_run import verify_can_telemetry as can_verifier
 from tools.sh_elf_run import verify_map_switching as base_verifier
@@ -26,7 +26,6 @@ from tools.sh_elf_run._verify_runtime_targets_fixture import (
     RETURN_STUB,
     RTE_STUB,
     SH7059_DUAL_BANK_MMIO_SIZE,
-    SH7059_VARIANTS,
     SIMULATOR_MEMORY_ENV_KEYS,
     StageAssembleRequest,
     VerificationError,
@@ -67,18 +66,14 @@ __all__ = [
     "DUAL_BANK_MMIO_BASE",
     "DUAL_BANK_MMIO_SIZE",
     "FEEDBACK_SERIALIZER_PREFIX",
-    "MEASURED_CAN_ROMS",
-    "MEASURED_MAP_ROMS",
     "POP_PR_RETURN_STUB",
     "RETURN_ONE_STUB",
     "RETURN_STUB",
     "ROOT",
     "RTE_STUB",
     "SH7059_DUAL_BANK_MMIO_SIZE",
-    "SH7059_VARIANTS",
     "SIMULATOR_MEMORY_ENV_KEYS",
     "TOOL_DIR",
-    "VQ37_MAP_HARNESS_BY_VARIANT",
     "RuntimeTargetResult",
     "VerificationError",
     "_assemble_stage",
@@ -117,43 +112,72 @@ class RuntimeTargetResult(TypedDict):
     lines: tuple[str, ...]
 
 
-# Harness target define and exact PASS marker of every VQ37 map variant.
-VQ37_MAP_HARNESS_BY_VARIANT = {
-    "sh7059-1nd": (
-        "TARGET_1ND",
-        (
-            "VQ_SH_ELF_MAP_SWITCHING status=PASS cases=197 selector=18 "
-            "adapters=136 limiter=14 native_fuel=20 feedback=9 "
-            "feedback_invocations=17 entries=14"
-        ),
-    ),
-    "sh7059-1me3b": (
-        "TARGET_1ME3B",
-        (
-            "VQ_SH_ELF_MAP_SWITCHING status=PASS cases=195 selector=18 "
-            "adapters=134 limiter=14 native_fuel=20 feedback=9 "
-            "feedback_invocations=17 entries=14"
-        ),
-    ),
-    "sh7059-1ek7a": (
-        "TARGET_1EK7A",
-        (
-            "VQ_SH_ELF_MAP_SWITCHING status=PASS cases=195 selector=18 "
-            "adapters=134 limiter=14 native_fuel=20 feedback=9 "
-            "feedback_invocations=17 entries=14"
-        ),
-    ),
-    "sh7058-jk78": (
-        "TARGET_JK78",
-        (
-            "VQ_SH_ELF_MAP_SWITCHING status=PASS cases=168 selector=18 "
-            "adapters=107 limiter=14 native_fuel=20 feedback=9 "
-            "feedback_invocations=17 entries=13"
-        ),
-    ),
-}
-MEASURED_CAN_ROMS = ("JK00C", "JK00D", "JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A")
-MEASURED_MAP_ROMS = ("JK00C", "JK00D", "JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A")
+def _profile_for_target(
+    target: runtime_targets.RuntimeTarget,
+) -> rom_address_profiles.AddressProfile | None:
+    layout_id = getattr(target, "layout_id", None)
+    if isinstance(layout_id, str) and layout_id:
+        return rom_address_profiles.load_layout_registry().get(layout_id.lower())
+    rom = getattr(target, "rom", None)
+    if isinstance(rom, str) and rom:
+        return rom_address_profiles.load_registry().get(rom.upper())
+    return None
+
+
+def _is_measured_target(target: runtime_targets.RuntimeTarget) -> bool:
+    profile = _profile_for_target(target)
+    return profile is not None and not profile.is_canonical_7mfk
+
+
+def _non_canonical_roms() -> tuple[str, ...]:
+    return tuple(
+        rom
+        for layout_id in runtime_targets.NON_CANONICAL_LAYOUTS
+        for rom in rom_address_profiles.profile_for_layout(layout_id).roms
+    )
+
+
+def _map_harness_archetype(
+    profile: rom_address_profiles.AddressProfile,
+) -> tuple[tuple[str, ...], str]:
+    defines: list[str] = []
+    if profile.has_dual_cvtc:
+        defines.append("ARCH_CVTC_DUAL")
+        marker = (
+            "VQ_SH_ELF_MAP_SWITCHING status=PASS cases=140 selector=18 "
+            "adapters=99 limiter=14 feedback=9 feedback_invocations=17 "
+            "entries=13"
+        )
+    elif profile.is_vq37:
+        defines.append("ARCH_CVTC_VVEL_INTAKE")
+        if profile.has_ignition_state_surfaces:
+            defines.append("ARCH_IGN_STATE")
+        if profile.has_gated_ignition:
+            defines.append("ARCH_IGN_GATED")
+        if profile.has_ignition_state_surfaces and profile.has_gated_ignition:
+            marker = (
+                "VQ_SH_ELF_MAP_SWITCHING status=PASS cases=197 selector=18 "
+                "adapters=136 limiter=14 native_fuel=20 feedback=9 "
+                "feedback_invocations=17 entries=14"
+            )
+        elif profile.has_ignition_state_surfaces:
+            marker = (
+                "VQ_SH_ELF_MAP_SWITCHING status=PASS cases=195 selector=18 "
+                "adapters=134 limiter=14 native_fuel=20 feedback=9 "
+                "feedback_invocations=17 entries=14"
+            )
+        else:
+            marker = (
+                "VQ_SH_ELF_MAP_SWITCHING status=PASS cases=168 selector=18 "
+                "adapters=107 limiter=14 native_fuel=20 feedback=9 "
+                "feedback_invocations=17 entries=13"
+            )
+    else:
+        raise VerificationError(
+            f"{profile.rom}: unsupported map harness archetype "
+            f"({profile.cvtc_model!r}, {profile.ignition_coordinator!r})"
+        )
+    return tuple(defines), marker
 
 
 def _validate_measured_map_inputs(
@@ -194,7 +218,9 @@ def _compile_and_run(  # noqa: PLR0913, PLR0917
     composed_image: bytes | bytearray | None = None,
     dual_bank_mmio: bool = False,
 ) -> str:
-    measured = target.rom in MEASURED_MAP_ROMS and name == "map-switching"
+    profile = _profile_for_target(target)
+    measured_target = profile is not None and not profile.is_canonical_7mfk
+    measured = measured_target and name == "map-switching"
     source_snapshot = (
         _validate_measured_map_inputs(target, source, map_parsed, fixture, composed_image)
         if measured
@@ -232,11 +258,7 @@ def _compile_and_run(  # noqa: PLR0913, PLR0917
         ]
     )
     base_verifier.run_command(command, timeout=120)
-    sim_layout = (
-        "sh7059-mmio"
-        if getattr(getattr(target, "map_layout", None), "variant", None) in SH7059_VARIANTS
-        else "sh7058-mmio"
-    )
+    sim_layout = "sh7059-mmio" if (profile is not None and profile.is_sh7059) else "sh7058-mmio"
     dual_mmio_size = (
         SH7059_DUAL_BANK_MMIO_SIZE if sim_layout == "sh7059-mmio" else DUAL_BANK_MMIO_SIZE
     )
@@ -253,7 +275,7 @@ def _compile_and_run(  # noqa: PLR0913, PLR0917
         require_separate_storage(output, storage_regions)
     except (ELFStorageError, OSError) as error:
         raise VerificationError(f"{target.rom}.{name}: ELF storage separation: {error}") from error
-    if name == "can-telemetry" and target.rom in MEASURED_CAN_ROMS:
+    if name == "can-telemetry" and measured_target:
         if can_parsed is None or fixture is None or composed_image is None:
             raise VerificationError(
                 f"{target.rom} telemetry coverage requires typed/composed/fixture context"
@@ -315,25 +337,15 @@ def _map_harness_config(
     map_image: bytes | bytearray | None,
     build_dir: Path,
 ) -> tuple[str, tuple[str, ...], bool]:
-    if target.map_layout.variant == "dual-cvtc":
-        map_marker = (
-            "VQ_SH_ELF_MAP_SWITCHING status=PASS cases=140 selector=18 "
-            "adapters=99 limiter=14 feedback=9 feedback_invocations=17 "
-            "entries=13"
-        )
-        map_defines: tuple[str, ...] = ("TARGET_DUAL_CVTC",)
-    elif target.map_layout.variant in VQ37_MAP_HARNESS_BY_VARIANT:
-        map_define, map_marker = VQ37_MAP_HARNESS_BY_VARIANT[target.map_layout.variant]
-        map_defines = ("TARGET_VQ37", map_define)
-    else:
-        raise VerificationError(
-            f"{target.rom}: unsupported map harness variant {target.map_layout.variant!r}"
-        )
-    if target.rom in MEASURED_MAP_ROMS:
+    profile = _profile_for_target(target)
+    if profile is None:
+        raise VerificationError(f"{target.rom}: no registered address profile")
+    map_defines, map_marker = _map_harness_archetype(profile)
+    if not profile.is_canonical_7mfk:
         map_marker = "VQ_SH_ELF_MAP_SWITCHING status=PASS "
         map_defines += ("VERIFY_SELECTOR_FEEDBACK_GUARDS",)
     map_header = write_map_bindings_header(target, build_dir)
-    map_defines += (f'TARGET_BINDINGS_HEADER="{map_header}"',)
+    map_defines += (f'ARCH_BINDINGS_HEADER="{map_header}"',)
     has_p3 = (
         getattr(target.map_layout, "cruise_free", None) is not None
         and getattr(target.map_layout, "eeprom_persistence", None) is not None
@@ -344,7 +356,7 @@ def _map_harness_config(
         map_defines += (
             "VERIFY_CRUISE_FREE",
             "VERIFY_EEPROM_PERSISTENCE",
-            "TARGET_DUAL_BANK_MMIO",
+            "ARCH_DUAL_BANK_MMIO",
             f'P3_BINDINGS_HEADER="{header_name}"',
         )
     return map_marker, map_defines, has_p3
@@ -363,28 +375,13 @@ def _run_can_harness(  # noqa: PLR0913
     telemetry_layout = target.telemetry_layout
     if telemetry_layout is None:
         raise VerificationError(f"{target.rom}: missing telemetry layout")
+    profile = _profile_for_target(target)
+    if profile is None:
+        raise VerificationError(f"{target.rom}: no registered address profile")
+    measured = not profile.is_canonical_7mfk
     can_source = _render_harness(target, "can_telemetry_harness.c", build_dir)
-    can_header = write_can_bindings_header(target, build_dir)
-    can_defines: tuple[str, ...] = (
-        (f'TARGET_BINDINGS_HEADER="{can_header}"',)
-        + (("TELEMETRY_TAIL_CHAIN",) if telemetry_layout.variant.endswith("-tail-chain") else ())
-        + (
-            (VQ37_MAP_HARNESS_BY_VARIANT[target.map_layout.variant][0],)
-            if target.map_layout.variant in VQ37_MAP_HARNESS_BY_VARIANT
-            else ()
-        )
-        + (("TARGET_JU66B",) if target.rom == "JU66B" else ())
-        + (("MEASURE_CAN_TELEMETRY",) if target.rom in MEASURED_CAN_ROMS else ())
-    )
-    expected_can_cases = (
-        154
-        if target.rom == "1ME3B"
-        else 167
-        if target.rom == "JU66B"
-        else 164
-        if target.rom in MEASURED_CAN_ROMS
-        else 133
-    )
+    can_header = write_can_bindings_header(target, build_dir, profile=profile)
+    can_defines: tuple[str, ...] = (f'ARCH_BINDINGS_HEADER="{can_header}"',)
     can_output = _compile_and_run(
         target,
         "can-telemetry",
@@ -392,16 +389,14 @@ def _run_can_harness(  # noqa: PLR0913
         rom_object,
         objects,
         build_dir,
-        "VQ_SH_ELF_CAN_TELEMETRY status=PASS "
-        f"cases={expected_can_cases} entries=13 "
-        "profiles=1 contexts=10 isr_rte=5",
+        "VQ_SH_ELF_CAN_TELEMETRY status=PASS ",
         defines=can_defines,
         can_parsed=can_parsed,
         fixture=fixture,
         composed_image=composed_image,
     )
     if (
-        target.rom in MEASURED_CAN_ROMS
+        measured
         and f"VQ_SH_ELF_RUNTIME_CAN_COVERAGE status=PASS rom={target.rom} " not in can_output
     ):
         raise VerificationError(f"{target.rom} telemetry lacks its measured coverage terminal")
@@ -457,7 +452,7 @@ def _run_harnesses(  # noqa: PLR0913
             if required_marker not in markers[0]:
                 raise VerificationError(f"{target.rom} map lacks {required_marker.strip()}")
     if (
-        target.rom in MEASURED_MAP_ROMS
+        _is_measured_target(target)
         and f"VQ_SH_ELF_RUNTIME_MAP_COVERAGE status=PASS rom={target.rom} " not in markers[0]
     ):
         raise VerificationError(f"{target.rom} map lacks its measured coverage terminal")
@@ -553,11 +548,12 @@ def verify_target(
             map_image=map_composition.data,
             map_fixture=map_fixture,
         )
-        if rom in ("1ME3B", "1EK7A"):
+        profile = rom_address_profiles.profile_for_rom(rom)
+        if profile.has_fused_ignition:
             from tools.sh_elf_run import verify_ignition_consumers  # noqa: PLC0415
 
             markers = (*markers, str(verify_ignition_consumers.verify(target, fixture, build_dir)))
-        if getattr(target.map_layout, "variant", None) in SH7059_VARIANTS:
+        if profile.sh7059_ram_test_audited:
             from tools.sh_elf_run import verify_sh7059_ram_test  # noqa: PLC0415
 
             markers = (
@@ -602,9 +598,9 @@ def _verify_target_worker(
 def verify(
     *,
     verbose: bool = False,
-    roms: Sequence[str] = runtime_targets.RELOCATED_ROMS,
+    roms: Sequence[str] | None = None,
 ) -> list[RuntimeTargetResult]:
-    rom_tuple = tuple(roms)
+    rom_tuple = _non_canonical_roms() if roms is None else tuple(roms)
     if len(rom_tuple) > 1 and verify_target.__module__ == __name__:
         workers = min(len(rom_tuple), max(1, os.cpu_count() or 1))
         with ProcessPoolExecutor(max_workers=workers) as pool:

@@ -102,6 +102,24 @@ def test_1me3b_layout_matches_model_constants_and_budget(
         36,
     )
     assert layout_1me3b.can.hardcoded_diag_ids == (0x7DF, 0x7E8, 0x7E0, 0x7D0)
+    assert layout_1me3b.tx_bank_registers.bank == 1
+    assert layout_1me3b.rx_bank_registers.bank == 1
+    assert (layout_1me3b.txpr_address, layout_1me3b.txcr_address, layout_1me3b.txack_address) == (
+        0xFFFFD820,
+        0xFFFFD828,
+        0xFFFFD830,
+    )
+    assert (layout_1me3b.aback_address, layout_1me3b.tx_mbimr_address) == (0xFFFFD838, 0xFFFFD850)
+    assert (
+        layout_1me3b.rxpr_address,
+        layout_1me3b.rfpr_address,
+        layout_1me3b.rx_mbimr_address,
+    ) == (
+        0xFFFFD840,
+        0xFFFFD848,
+        0xFFFFD850,
+    )
+    assert layout_1me3b.umsr_address == 0xFFFFD858
 
     assert (layout_1me3b.owned_rom.start, layout_1me3b.owned_rom.end) == (0x00140000, 0x00142800)
     assert (layout_1me3b.reserved_rom.start, layout_1me3b.reserved_rom.end) == (
@@ -220,6 +238,33 @@ def test_1me3b_hooks_match_mscf_base_and_layout_fails_closed(
                 rx_mailbox_record_address=layout_1me3b.can.mailbox_table_start - 4,
             ),
         ),
+        # Diagnostic mailboxes 27..30 are prohibited for standalone RX/TX.
+        replace(
+            layout_1me3b,
+            can=replace(
+                layout_1me3b.can,
+                rx_mailbox_index=28,
+                rx_mailbox_record_address=layout_1me3b.can.mailbox_table_start + 27 * 4,
+            ),
+        ),
+        replace(
+            layout_1me3b,
+            can=replace(
+                layout_1me3b.can,
+                tx_mailbox_index=29,
+                tx_mailbox_record_address=layout_1me3b.can.mailbox_table_start + 28 * 4,
+            ),
+        ),
+        # Off-table MB31 requires a 30-entry SH7058 table and rx_mailbox_record_address=None.
+        replace(
+            layout_1me3b,
+            can=replace(
+                layout_1me3b.can,
+                rx_mailbox_index=31,
+                rx_mailbox_record_address=None,
+                mailbox_record_count=36,
+            ),
+        ),
         replace(
             layout_1me3b,
             payloads_ready=True,
@@ -229,6 +274,15 @@ def test_1me3b_hooks_match_mscf_base_and_layout_fails_closed(
     for bad in bad_cases:
         with pytest.raises(ValueError):
             lt_layout.validate_structure(bad)
+
+    # Off-table MB31 is structurally valid on a 30-entry SH7058 table with record_address=None.
+    off_table_can = replace(
+        layout_1me3b.can,
+        mailbox_record_count=30,
+        rx_mailbox_index=31,
+        rx_mailbox_record_address=None,
+    )
+    lt_layout.validate_structure(replace(layout_1me3b, can=off_table_can))
 
 
 def test_1me3b_config_scalar_table_and_rom_helpers():
@@ -596,6 +650,7 @@ def test_1me3b_compose_apply_can_collision_and_mailbox_guards(
         live_tuning_compose.compose(base=composed_base_1me3b, layout=mismatched_can_layout)
 
     # Reject active/non-inactive MB22 or MB26 ROM records.
+    assert layout_1me3b.can.rx_mailbox_record_address is not None
     for mb_addr in (
         layout_1me3b.can.rx_mailbox_record_address,
         layout_1me3b.can.tx_mailbox_record_address,
@@ -618,6 +673,7 @@ def test_1me3b_compose_apply_can_collision_and_mailbox_guards(
     # Fail closed in live_tuning_stage if MB22 is non-inactive or an MSCF hook differs.
     bad_mb_src = bytearray(composed_base_1me3b)
     mb22 = layout_1me3b.can.rx_mailbox_record_address
+    assert mb22 is not None
     bad_mb_src[mb22 : mb22 + 4] = bytes((0x01, 0x08)) + struct.pack(">H", 0x650 << 5)
     bad_mb_rom = rom_checksums.recalculate(bad_mb_src, cs_layout)
     with pytest.raises(live_tuning_stage.PatchError, match="mailbox 22 ROM record"):

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 import sys
 import tomllib
 from array import array
@@ -13,22 +12,12 @@ from operator import xor
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from ._rom_checksums_parse import parse_layout
+
 if TYPE_CHECKING:
-    from collections.abc import Container, Iterator
+    from collections.abc import Container
 
 DEFAULT_REGISTRY = Path(__file__).resolve().parents[4] / "patches" / "checksum-layouts.toml"
-LAYOUT_FIELDS = frozenset(
-    {
-        "roms",
-        "rom_size",
-        "recalculation_order",
-        "sum16",
-        "runtime32",
-        "evidence",
-    }
-)
-SUM16_FIELDS = frozenset({"key", "field", "start", "end", "exclusions"})
-RUNTIME32_FIELDS = frozenset({"key", "xor_field", "sum_field", "start", "end", "exclusions"})
 VALUE_FIELDS = (
     "sum16_a",
     "sum16_b",
@@ -218,276 +207,7 @@ class ChecksumVerification:
         return not self.mismatches
 
 
-def _require_int(row: dict[str, object], key: str, context: str) -> int:
-    value = row[key]
-    if not isinstance(value, int) or type(value) is not int or value < 0:
-        raise ChecksumError(f"{context}.{key} must be a nonnegative integer")
-    return value
-
-
-def _validate_range(start: int, end: int, alignment: int, limit: int, context: str) -> None:
-    if start >= end or start % alignment or end % alignment or end > limit:
-        raise ChecksumError(
-            f"{context} must be a nonempty {alignment}-byte-aligned range inside 0x0..{limit:#x}"
-        )
-
-
-def _validate_key(value: object, context: str) -> str:
-    if (
-        not isinstance(value, str)
-        or not value
-        or not value[0].isalpha()
-        or not value.replace("_", "").isalnum()
-        or value.lower() != value
-    ):
-        raise ChecksumError(f"{context}.key must be a lowercase identifier")
-    return value
-
-
-def _parse_exclusions(
-    row: dict[str, object],
-    start: int,
-    end: int,
-    alignment: int,
-    context: str,
-) -> frozenset[int]:
-    raw = row["exclusions"]
-    if (
-        not isinstance(raw, list)
-        or len(raw) != len(set(raw))
-        or any(type(value) is not int for value in raw)
-    ):
-        raise ChecksumError(f"{context}.exclusions must be a unique integer array")
-    values = [value for value in raw if isinstance(value, int)]
-    if any(value % alignment or not start <= value < end for value in values):
-        raise ChecksumError(f"{context}.exclusions contains an unaligned or out-of-range value")
-    return frozenset(values)
-
-
-def _parse_domain_rows(
-    raw: object,
-    expected_fields: frozenset[str],
-    context: str,
-) -> Iterator[tuple[dict[str, object], str]]:
-    if not isinstance(raw, list) or not raw:
-        raise ChecksumError(f"{context} must be a nonempty array of tables")
-    for index, row in enumerate(raw, 1):
-        row_context = f"{context}[{index}]"
-        if not isinstance(row, dict) or set(row) != expected_fields:
-            actual = set(row) if isinstance(row, dict) else set()
-            raise ChecksumError(
-                f"{row_context}: fields differ; "
-                f"missing={sorted(expected_fields - actual)}; "
-                f"extra={sorted(actual - expected_fields)}"
-            )
-        typed_row: dict[str, object] = {
-            key: value for key, value in row.items() if isinstance(key, str)
-        }
-        yield typed_row, row_context
-
-
-def _parse_sum16_domains(
-    raw_rows: object,
-    rom_size: int,
-    context: str,
-) -> tuple[Sum16Domain, ...]:
-    sum16_domains: list[Sum16Domain] = []
-    for domain_row, domain_context in _parse_domain_rows(
-        raw_rows, SUM16_FIELDS, f"{context}.sum16"
-    ):
-        domain_key = _validate_key(domain_row["key"], domain_context)
-        field = _require_int(domain_row, "field", domain_context)
-        start = _require_int(domain_row, "start", domain_context)
-        end = _require_int(domain_row, "end", domain_context)
-        _validate_range(start, end, 2, rom_size, domain_context)
-        if field % 2 or field + 2 > rom_size:
-            raise ChecksumError(f"{domain_context}.field is not an in-image u16")
-        sum16_domains.append(
-            Sum16Domain(
-                key=domain_key,
-                field=field,
-                start=start,
-                end=end,
-                exclusions=_parse_exclusions(domain_row, start, end, 2, domain_context),
-            )
-        )
-    return tuple(sum16_domains)
-
-
-def _parse_runtime32_domains(
-    raw_rows: object,
-    rom_size: int,
-    context: str,
-) -> tuple[Runtime32Domain, ...]:
-    runtime32_domains: list[Runtime32Domain] = []
-    for domain_row, domain_context in _parse_domain_rows(
-        raw_rows, RUNTIME32_FIELDS, f"{context}.runtime32"
-    ):
-        domain_key = _validate_key(domain_row["key"], domain_context)
-        start = _require_int(domain_row, "start", domain_context)
-        end = _require_int(domain_row, "end", domain_context)
-        _validate_range(start, end, 4, rom_size, domain_context)
-        xor_field = _require_int(domain_row, "xor_field", domain_context)
-        sum_field = _require_int(domain_row, "sum_field", domain_context)
-        for name, field in (("xor_field", xor_field), ("sum_field", sum_field)):
-            if field % 4 or field + 4 > rom_size:
-                raise ChecksumError(f"{domain_context}.{name} is not an in-image u32")
-        runtime32_domains.append(
-            Runtime32Domain(
-                key=domain_key,
-                xor_field=xor_field,
-                sum_field=sum_field,
-                start=start,
-                end=end,
-                exclusions=_parse_exclusions(domain_row, start, end, 4, domain_context),
-            )
-        )
-    return tuple(runtime32_domains)
-
-
-def _validate_domain_exclusions(
-    sum16_domains: tuple[Sum16Domain, ...],
-    runtime32_domains: tuple[Runtime32Domain, ...],
-    order: tuple[str, ...],
-    context: str,
-) -> tuple[tuple[str, str, int, int], ...]:
-    checksum_fields = tuple(
-        (domain.key, domain.key, domain.field, 2) for domain in sum16_domains
-    ) + tuple(
-        field
-        for domain in runtime32_domains
-        for field in (
-            (domain.key, f"{domain.key}_xor", domain.xor_field, 4),
-            (domain.key, f"{domain.key}_sum", domain.sum_field, 4),
-        )
-    )
-    occupied: set[int] = set()
-    for _domain_key, field_name, field, width in checksum_fields:
-        field_bytes = set(range(field, field + width))
-        if occupied & field_bytes:
-            raise ChecksumError(f"{context}: checksum field {field_name} overlaps")
-        occupied.update(field_bytes)
-    order_index = {domain_key: index for index, domain_key in enumerate(order)}
-    for domain in sum16_domains:
-        required = {
-            offset
-            for field_domain, _name, field, width in checksum_fields
-            if (field_domain == domain.key or order_index[field_domain] > order_index[domain.key])
-            for offset in range(field, field + width, 2)
-            if domain.start <= offset < domain.end
-        }
-        if not required <= domain.exclusions:
-            missing = ", ".join(hex(value) for value in sorted(required - domain.exclusions))
-            raise ChecksumError(
-                f"{context}.{domain.key}.exclusions misses stored fields: {missing}"
-            )
-    for domain in runtime32_domains:
-        required = {
-            field & ~3
-            for field_domain, _name, field, width in checksum_fields
-            if (
-                domain.start <= field
-                and field + width <= domain.end
-                and (
-                    field_domain == domain.key
-                    or order_index[field_domain] > order_index[domain.key]
-                )
-            )
-        }
-        if not required <= domain.exclusions:
-            missing = ", ".join(hex(value) for value in sorted(required - domain.exclusions))
-            raise ChecksumError(
-                f"{context}.{domain.key}.exclusions misses stored field words: {missing}"
-            )
-    return checksum_fields
-
-
-def _parse_build_stock_prefix(
-    raw: object,
-    rom_size: int,
-    sum16_domains: tuple[Sum16Domain, ...],
-    checksum_fields: tuple[tuple[str, str, int, int], ...],
-    context: str,
-) -> BuildStockPrefix:
-    prefix_context = f"{context}.build_stock_prefix"
-    if not isinstance(raw, dict) or set(raw) != {"end", "sha256", "retained_sum16"}:
-        raise ChecksumError(f"{prefix_context}: expected end, sha256 and retained_sum16")
-    end = _require_int(raw, "end", prefix_context)
-    _validate_range(0, end, 2, rom_size, prefix_context)
-    digest = raw["sha256"]
-    if not isinstance(digest, str) or re.fullmatch(r"[a-f0-9]{64}", digest) is None:
-        raise ChecksumError(f"{prefix_context}.sha256 must be a lowercase SHA-256")
-    retained = raw["retained_sum16"]
-    if not isinstance(retained, str) or not any(
-        domain.key == retained and domain.end <= end and domain.field + 2 <= end
-        for domain in sum16_domains
-    ):
-        raise ChecksumError(f"{prefix_context}.retained_sum16 must lie entirely in the prefix")
-    if any(field < end < field + width for _, _, field, width in checksum_fields):
-        raise ChecksumError(f"{prefix_context}.end bisects a checksum field")
-    return BuildStockPrefix(end, digest, retained)
-
-
-def _parse_layout(key: str, row: object, context: str) -> ChecksumLayout:
-    actual = set(row) if isinstance(row, dict) else set()
-    required = LAYOUT_FIELDS
-    allowed = required | {"build_stock_prefix"}
-    if not isinstance(row, dict) or not required <= actual <= allowed:
-        raise ChecksumError(
-            f"{context}: fields differ; "
-            f"missing={sorted(required - actual)}; "
-            f"extra={sorted(actual - allowed)}"
-        )
-    roms = row["roms"]
-    if (
-        not isinstance(roms, list)
-        or not roms
-        or len(set(roms)) != len(roms)
-        or any(not isinstance(rom, str) or not rom for rom in roms)
-    ):
-        raise ChecksumError(f"{context}.roms must be a unique nonempty array")
-    evidence = row["evidence"]
-    if not isinstance(evidence, str) or not evidence.strip():
-        raise ChecksumError(f"{context}.evidence must be nonempty text")
-    rom_size = _require_int(row, "rom_size", context)
-    if rom_size <= 0:
-        raise ChecksumError(f"{context}.rom_size must be positive")
-
-    sum16_domains = _parse_sum16_domains(row["sum16"], rom_size, context)
-    runtime32_domains = _parse_runtime32_domains(row["runtime32"], rom_size, context)
-
-    domains: tuple[Sum16Domain | Runtime32Domain, ...] = sum16_domains + runtime32_domains
-    domain_keys = tuple(domain.key for domain in domains)
-    if len(set(domain_keys)) != len(domain_keys):
-        raise ChecksumError(f"{context}: checksum domain keys must be unique")
-    raw_order = row["recalculation_order"]
-    if (
-        not isinstance(raw_order, list)
-        or len(raw_order) != len(set(raw_order))
-        or set(raw_order) != set(domain_keys)
-    ):
-        raise ChecksumError(f"{context}.recalculation_order must contain every domain key once")
-    order = tuple(str(item) for item in raw_order)
-
-    checksum_fields = _validate_domain_exclusions(sum16_domains, runtime32_domains, order, context)
-    prefix = (
-        _parse_build_stock_prefix(
-            row["build_stock_prefix"], rom_size, sum16_domains, checksum_fields, context
-        )
-        if "build_stock_prefix" in row
-        else None
-    )
-
-    return ChecksumLayout(
-        key=key,
-        roms=tuple(roms),
-        rom_size=rom_size,
-        sum16_domains=sum16_domains,
-        runtime32_domains=runtime32_domains,
-        recalculation_order=order,
-        evidence=evidence,
-        build_stock_prefix=prefix,
-    )
+_parse_layout = parse_layout
 
 
 @cache
@@ -520,13 +240,30 @@ def load_registry(
     return layouts, by_rom
 
 
+def layout_by_key(
+    key: str,
+    path: Path | str = DEFAULT_REGISTRY,
+    *,
+    for_build: bool = False,
+) -> ChecksumLayout:
+    """Return exact checksum geometry by ``checksum_layout_id`` key."""
+    layouts, _by_rom = load_registry(Path(path))
+    try:
+        layout = layouts[key]
+    except KeyError as error:
+        raise ChecksumError(f"no checksum layout is registered for key {key!r}") from error
+    if not for_build and layout.build_stock_prefix is not None:
+        return replace(layout, build_stock_prefix=None)
+    return layout
+
+
 def layout_for_rom(
     rom: str,
     path: Path | str = DEFAULT_REGISTRY,
     *,
     for_build: bool = False,
 ) -> ChecksumLayout:
-    """Return exact checksum geometry, optionally enforcing the build prefix."""
+    """Return exact checksum geometry, optionally attaching ``build_stock_prefix``."""
     _layouts, by_rom = load_registry(Path(path))
     try:
         layout = by_rom[rom]
@@ -686,15 +423,55 @@ def is_unrewritable_vector_sum16(domain: Sum16Domain) -> bool:
     )
 
 
-def verify(image: bytes | bytearray, layout: ChecksumLayout) -> ChecksumVerification:
-    """Return stored and calculated values without mutating the image."""
-    data = _validated_data(image, layout)
-    _require_stock_prefix(data, layout)
+def _retained_domains(
+    layout: ChecksumLayout,
+    *,
+    strict_stock_prefix: bool,
+    retain_unrewritable_vector: bool,
+) -> tuple[str, ...]:
+    retained: list[str] = []
+    if retain_unrewritable_vector:
+        for domain in layout.sum16_domains:
+            if is_unrewritable_vector_sum16(domain) and domain.key not in retained:
+                retained.append(domain.key)
     prefix = layout.build_stock_prefix
+    if (
+        strict_stock_prefix
+        and prefix is not None
+        and prefix.retained_sum16
+        and prefix.retained_sum16 not in retained
+    ):
+        retained.append(prefix.retained_sum16)
+    return tuple(retained)
+
+
+def verify(
+    image: bytes | bytearray,
+    layout: ChecksumLayout,
+    *,
+    strict_stock_prefix: bool = False,
+    retain_unrewritable_vector: bool = True,
+) -> ChecksumVerification:
+    """Return stored and calculated values without mutating the image.
+
+    Runtime verification is prefix-free by default: it verifies ``boot_sum16``
+    and all writable domains while retaining unrewritable ``vector_sum16``
+    domains (``field < 0x7000`` with ``end > 0x7000``). Pass
+    ``strict_stock_prefix=True`` to opt into exact ``[:prefix.end]`` SHA-256
+    stock prefix matching, or ``retain_unrewritable_vector=False`` for raw
+    mathematical domain auditing.
+    """
+    data = _validated_data(image, layout)
+    if strict_stock_prefix:
+        _require_stock_prefix(data, layout)
     return ChecksumVerification(
         stored=stored_values(data, layout),
         calculated=calculate_values(data, layout),
-        retained=() if prefix is None else (prefix.retained_sum16,),
+        retained=_retained_domains(
+            layout,
+            strict_stock_prefix=strict_stock_prefix,
+            retain_unrewritable_vector=retain_unrewritable_vector,
+        ),
     )
 
 
@@ -702,9 +479,17 @@ def require_valid(
     image: bytes | bytearray,
     layout: ChecksumLayout,
     context: str = "ROM image",
+    *,
+    strict_stock_prefix: bool = False,
+    retain_unrewritable_vector: bool = True,
 ) -> ChecksumVerification:
     """Return verification or raise with every mismatched field."""
-    result = verify(image, layout)
+    result = verify(
+        image,
+        layout,
+        strict_stock_prefix=strict_stock_prefix,
+        retain_unrewritable_vector=retain_unrewritable_vector,
+    )
     if result.valid:
         return result
     details = ", ".join(
@@ -715,12 +500,29 @@ def require_valid(
     raise ChecksumError(f"{context}: checksum mismatch: {details}")
 
 
-def recalculate(image: bytes | bytearray, layout: ChecksumLayout) -> bytes:
-    """Close checksums in dependency order and preserve any build stock prefix."""
+def recalculate(
+    image: bytes | bytearray,
+    layout: ChecksumLayout,
+    *,
+    strict_stock_prefix: bool = False,
+    rewrite_low_rom: bool = False,
+) -> bytes:
+    """Close writable checksums in dependency order without rewriting protected low-ROM.
+
+    Runtime recalculation is prefix-free by default: bytes below ``prefix_end``
+    (``layout.build_stock_prefix.end`` or ``HITACHI_LOW_ROM_PROTECTED_END`` = ``0x8200``)
+    remain untouched while ``boot_sum16`` stays strictly verified and unrewritable
+    ``vector_sum16`` is retained. Pass ``strict_stock_prefix=True`` for opt-in
+    stock prefix pinning or ``rewrite_low_rom=True`` for offline full-ROM closure.
+    """
     data = bytearray(_validated_data(image, layout))
-    _require_stock_prefix(data, layout)
+    if strict_stock_prefix:
+        _require_stock_prefix(data, layout)
     prefix = layout.build_stock_prefix
-    prefix_end = 0 if prefix is None else prefix.end
+    if rewrite_low_rom:
+        prefix_end = 0
+    else:
+        prefix_end = HITACHI_LOW_ROM_PROTECTED_END if prefix is None else prefix.end
     sum16_by_key = {domain.key: domain for domain in layout.sum16_domains}
     runtime32_by_key = {domain.key: domain for domain in layout.runtime32_domains}
     for key in layout.recalculation_order:
@@ -739,7 +541,13 @@ def recalculate(image: bytes | bytearray, layout: ChecksumLayout) -> bytes:
                 _write_unsigned(data, rdomain.xor_field, 4, xor_value)
 
     result = bytes(data)
-    require_valid(result, layout, f"recalculated {layout.key} image")
+    require_valid(
+        result,
+        layout,
+        f"recalculated {layout.key} image",
+        strict_stock_prefix=strict_stock_prefix,
+        retain_unrewritable_vector=not rewrite_low_rom,
+    )
     return result
 
 

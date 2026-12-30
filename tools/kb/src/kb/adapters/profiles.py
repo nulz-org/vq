@@ -45,44 +45,20 @@ correspondences. `kb.model.TIERS` owns name precedence.
 From their conversion the registries are projections of the files, which
 `render_registries` gives:
 
-- `patches/rom-address-profiles.toml` has a profile for the image of each
-  layout other than `7mfk` with a `runtime` target, and an `inherits`
-  profile for each other image of the layout. A profile states the family of
-  its layout, the `7mfk` image as `layout_source`, the keys of the `runtime`
-  and `map_switching` targets, the status of each feature target as its
-  capability, and the addresses of the `families` symbols. A hook key takes
-  the address of its symbol, the stock word that the `target` link of its
-  meaning reaches, and its replacement, and a later feature than map
-  switching takes as `base` the replacement of the previous feature that
-  redirects the word, or else the stock word. The DID allocations of
-  `rolling_launch` give `rolling_diagnostics`, the symbols and the roles of a
-  target its symbol table with the `can_telemetry` numbers and the
-  image-byte words of its records, a field role or the symbol of the source
-  meaning of a field its telemetry source, a field whose source meaning has
-  a status on the layout `telemetry_unavailable`, and the `basis` of the
-  targets `evidence`.
-- `patches/<layout>-runtime-correspondence.csv` exists for each layout whose
-  `runtime` target states `notes`: an `allocation` row for each note, whose
-  source is the bound of the `7mfk` target and which is `mapped` where the
-  target is the source plus the relocation of the profile; for each feature a
-  row of each family, hook, symbol, role, required meaning, unsupported
-  entry, and number of its target; a `telemetry` row for each field with its
-  role, the symbol of its source meaning, or the status of that meaning; and
-  a `capability` row for each target that states a `note`. The row item of a
-  symbol is the first evidence item of its entry that is homology evidence
-  toward `7mfk`, which gives `mapped`, or identity evidence of its own layout
-  other than image bytes, which gives `target-specific`, and its note is the
-  text of the row. A role row is `target-specific` with the note of the role,
-  an unsupported entry or a status `unsupported` with its note, and a number
-  `mapped` where it equals the `7mfk` value; a `target-specific` map row
-  takes the domain `map_native`, and the hook row of a later feature than
-  the first that redirects its word the `note` of its hook key.
+- `patches/rom-address-profiles.toml` (schema_version = 3) has one
+  `[layout.<layout_id>]` entry for every layout with a `runtime` target,
+  including `7mfk`. Each entry states its family, canonical ROM, member ROMs,
+  `layout_source`, orthogonal archetype attributes, runtime allocations,
+  `hcan1_mailbox_table`, feature capabilities, map families, hook tables,
+  diagnostics, symbol tables, telemetry sources and unavailability, storage
+  extensions, and evidence basis.
 """
 
 from __future__ import annotations
 
 from kb.adapters._profiles_core import (
     ADDRESS_KEYS,
+    ALLOCATION_KEYS,
     CAN_KEYS,
     CANONICAL,
     CANONICAL_TABLES,
@@ -95,6 +71,8 @@ from kb.adapters._profiles_core import (
     EEPROM_PERSISTENCE_ORDER,
     EVIDENCE,
     FEATURES,
+    HCAN1_MAILBOX_TABLE_ADDRESS_KEYS,
+    HCAN1_MAILBOX_TABLE_ORDER,
     HOOK_DOMAINS,
     HOOK_TABLES,
     KEY_TABLE,
@@ -156,6 +134,7 @@ from kb.adapters._profiles_render import (
     HEADER,
     KEY_TABLES,
     LINE,
+    LIST_NUMBER_FORMAT,
     MAPPED,
     NUMBER_FORMAT,
     PREFIX,
@@ -172,7 +151,6 @@ from kb.adapters._profiles_render import (
     _chains,
     _field_source,
     _held,
-    _image_mailbox_override,
     _known,
     _map_domain,
     _number,
@@ -189,7 +167,6 @@ from kb.adapters._profiles_render import (
     _unhexed,
     address_profiles,
     correspondence_rows,
-    correspondences,
     profiles_document,
     render_correspondence,
     render_profiles,
@@ -201,6 +178,7 @@ from kb.adapters._profiles_render import (
 
 __all__ = [
     "ADDRESS_KEYS",
+    "ALLOCATION_KEYS",
     "BLOCK",
     "BOUND_DELTA",
     "CANONICAL",
@@ -217,6 +195,8 @@ __all__ = [
     "EEPROM_PERSISTENCE_ORDER",
     "EVIDENCE",
     "FEATURES",
+    "HCAN1_MAILBOX_TABLE_ADDRESS_KEYS",
+    "HCAN1_MAILBOX_TABLE_ORDER",
     "HEADER",
     "HOOK_DOMAINS",
     "HOOK_TABLES",
@@ -224,6 +204,7 @@ __all__ = [
     "KEY_TABLES",
     "KIND_ORDER",
     "LINE",
+    "LIST_NUMBER_FORMAT",
     "MAPPED",
     "MAP_DOMAINS",
     "MAP_KEYS",
@@ -272,7 +253,6 @@ __all__ = [
     "_held",
     "_hex",
     "_hook_row",
-    "_image_mailbox_override",
     "_known",
     "_map_domain",
     "_number",
@@ -293,7 +273,6 @@ __all__ = [
     "address_profiles",
     "correspondence",
     "correspondence_rows",
-    "correspondences",
     "declare",
     "inputs",
     "key_kind",

@@ -368,5 +368,1394 @@
       ]
     }
   ],
-  "supersessions_file": "supersessions.romdef.json"
+  "supersessions_file": "supersessions.romdef.json",
+  "code_layouts": [
+    {
+      "code_layout_id": "1ba0a",
+      "family": "sh7058_1ba0a",
+      "canonical_rom": "1BA0A",
+      "mcu": "SH7058",
+      "flash_size": 1048576,
+      "shard_file": "1ba0a.romdef.json",
+      "default_checksum_layout_id": "sh7058_1ba0a",
+      "checksum_layout_ids": [
+        "sh7058_1ba0a"
+      ],
+      "roms": {
+        "1BA0A": "sh7058_1ba0a"
+      },
+      "masked_ranges": [
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "aa7a1f58c4a488e7018f3217613400693090ab2447775f3aed926d22759d2aba",
+      "low_rom_fingerprint_sha256": "b8a5512709d0c15ae3fbf6b9829f354a148a9ad9fa72d0546d818befd0201f6d",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "1bf0a",
+      "family": "sh7058_1bf0a",
+      "canonical_rom": "1BF0A",
+      "mcu": "SH7058",
+      "flash_size": 1048576,
+      "shard_file": "1bf0a.romdef.json",
+      "default_checksum_layout_id": "sh7058_1bf0a",
+      "checksum_layout_ids": [
+        "sh7058_1bf0a"
+      ],
+      "roms": {
+        "1BF0A": "sh7058_1bf0a",
+        "1BF2A": "sh7058_1bf0a"
+      },
+      "masked_ranges": [
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "6835417e7750a4b9b378488a32775e7e591b6455e843755b214b9314b321c2ad",
+      "low_rom_fingerprint_sha256": "7cc9bad1fe1186b524cdb54948eea7025d2af916a4cb9ecdb46ec595ee4089dd",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "1bu4a",
+      "family": "sh7059_1bu4a",
+      "canonical_rom": "1BU4A",
+      "mcu": "SH7059",
+      "flash_size": 1572864,
+      "shard_file": "1bu4a.romdef.json",
+      "default_checksum_layout_id": "sh7059_1bu4a",
+      "checksum_layout_ids": [
+        "sh7059_1bu4a"
+      ],
+      "roms": {
+        "1BU4A": "sh7059_1bu4a",
+        "1BU5A": "sh7059_1bu4a",
+        "1WW2A": "sh7059_1bu4a",
+        "1WW3A": "sh7059_1bu4a"
+      },
+      "masked_ranges": [
+        [
+          24574,
+          24576
+        ],
+        [
+          28414,
+          28416
+        ],
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "ae2197995a93285aef0851dc56e92f2ddb8380c75a1e9016022c1153a29f731e",
+      "low_rom_fingerprint_sha256": "797d9ef1bd5b786ef275b9557eb57390ca3a3af7039c7a5752f7e34019326855",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "1ca4a",
+      "family": "sh7058_1ca4a",
+      "canonical_rom": "1CA4A",
+      "mcu": "SH7058",
+      "flash_size": 1048576,
+      "shard_file": "1ca4a.romdef.json",
+      "default_checksum_layout_id": "sh7058_1ca4a",
+      "checksum_layout_ids": [
+        "sh7058_1ca4a"
+      ],
+      "roms": {
+        "1CA4A": "sh7058_1ca4a",
+        "1CA5A": "sh7058_1ca4a",
+        "1CJ0A": "sh7058_1ca4a",
+        "1CJ1A": "sh7058_1ca4a",
+        "1CL0A": "sh7058_1ca4a"
+      },
+      "masked_ranges": [
+        [
+          3072,
+          3332
+        ],
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "3c510085b393e4c96161a67cd463dce04ea15da8c52629fe139a971a56720ad8",
+      "low_rom_fingerprint_sha256": "19a1fea654d44ac94a495d748b3e0366b6421bd05bf37e4df53eed0410cdd341",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "1cj0c",
+      "family": "sh7058_1cj0c",
+      "canonical_rom": "1CJ0C",
+      "mcu": "SH7058",
+      "flash_size": 1048576,
+      "shard_file": "1cj0c.romdef.json",
+      "default_checksum_layout_id": "sh7058_1cj0c",
+      "checksum_layout_ids": [
+        "sh7058_1cj0c"
+      ],
+      "roms": {
+        "1CJ0C": "sh7058_1cj0c"
+      },
+      "masked_ranges": [
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "b21dece47dd49dc9e622c12e378f546b5a18be04252198e63816baf71c17eaf0",
+      "low_rom_fingerprint_sha256": "85ae78824e98d31c142033fcdc62cb47023142ad07fe193569504a1a5897d488",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "1cj1b",
+      "family": "sh7058_1cj1b",
+      "canonical_rom": "1CJ1B",
+      "mcu": "SH7058",
+      "flash_size": 1048576,
+      "shard_file": "1cj1b.romdef.json",
+      "default_checksum_layout_id": "sh7058_1cj0c",
+      "checksum_layout_ids": [
+        "sh7058_1cj0c"
+      ],
+      "roms": {
+        "1CJ1B": "sh7058_1cj0c"
+      },
+      "masked_ranges": [
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "99ebf19aa0a49870727fd09656789b3b3c166e515e83cf72f29c5eb226b421a2",
+      "low_rom_fingerprint_sha256": "85ae78824e98d31c142033fcdc62cb47023142ad07fe193569504a1a5897d488",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "1ek7a",
+      "family": "sh7059_1ek7a",
+      "canonical_rom": "1EK7A",
+      "mcu": "SH7059",
+      "flash_size": 1572864,
+      "shard_file": "1ek7a.romdef.json",
+      "default_checksum_layout_id": "sh7059_1ek7a",
+      "checksum_layout_ids": [
+        "sh7059_1ek7a"
+      ],
+      "roms": {
+        "1EK7A": "sh7059_1ek7a"
+      },
+      "masked_ranges": [
+        [
+          24574,
+          24576
+        ],
+        [
+          28414,
+          28416
+        ],
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "4ad7ba8d8406a32b459bf8bc367d8ceccc9093791073c1b0fd0d685711be0c19",
+      "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "1mb6a",
+      "family": "sh7058_1mb6a",
+      "canonical_rom": "1MB6A",
+      "mcu": "SH7058",
+      "flash_size": 1048576,
+      "shard_file": "1mb6a.romdef.json",
+      "default_checksum_layout_id": "sh7058_1nh0c",
+      "checksum_layout_ids": [
+        "sh7058_1nh0c"
+      ],
+      "roms": {
+        "1MB6A": "sh7058_1nh0c"
+      },
+      "masked_ranges": [
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "7fdf2bc7bf5f359c3f003874650f389934facab560e92a593ade2f2c4ce141de",
+      "low_rom_fingerprint_sha256": "4e8d2192bb2ca4c188fdf1d9b2fcec17ff797ee22c9f6593d5bf65601923add8",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "1me3b",
+      "family": "sh7059_1me3b",
+      "canonical_rom": "1ME3B",
+      "mcu": "SH7059",
+      "flash_size": 1572864,
+      "shard_file": "1me3b.romdef.json",
+      "default_checksum_layout_id": "sh7059_1me3b",
+      "checksum_layout_ids": [
+        "sh7059_1me3b"
+      ],
+      "roms": {
+        "1ME3B": "sh7059_1me3b"
+      },
+      "masked_ranges": [
+        [
+          24574,
+          24576
+        ],
+        [
+          28414,
+          28416
+        ],
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "d7d2c714b07a98f525a70d86128ad752d810da59f58f956adb4e542b1cdc109d",
+      "low_rom_fingerprint_sha256": "b6990e81ae6df283b15d5f3bc88883e28dec884b49d05baca7d2f3d0ab8e6492",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "1mh2a",
+      "family": "sh7059_1mh2a",
+      "canonical_rom": "1MH2A",
+      "mcu": "SH7059",
+      "flash_size": 1572864,
+      "shard_file": "1mh2a.romdef.json",
+      "default_checksum_layout_id": "sh7059_1mh2a",
+      "checksum_layout_ids": [
+        "sh7059_1mh2a"
+      ],
+      "roms": {
+        "1MH2A": "sh7059_1mh2a"
+      },
+      "masked_ranges": [
+        [
+          24574,
+          24576
+        ],
+        [
+          28414,
+          28416
+        ],
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "a8c8f0eb2f7331b7de4968b42b3698dfadc8dc8638da06e1b73c632e8a0eb1a7",
+      "low_rom_fingerprint_sha256": "431dfb6213143d0b2cc03e532cd881703e9be19e82b94670b6d8ef85267d366f",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "1my2a",
+      "family": "sh7059_1my2a",
+      "canonical_rom": "1MY2A",
+      "mcu": "SH7059",
+      "flash_size": 1572864,
+      "shard_file": "1my2a.romdef.json",
+      "default_checksum_layout_id": "sh7059_1my2a",
+      "checksum_layout_ids": [
+        "sh7059_1my2a",
+        "sh7059_1my3a"
+      ],
+      "roms": {
+        "1MY2A": "sh7059_1my2a",
+        "1MY3A": "sh7059_1my3a"
+      },
+      "masked_ranges": [
+        [
+          24574,
+          24576
+        ],
+        [
+          28414,
+          28416
+        ],
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "2c812a321ba43d1022d0977898e2b9bc9b78e45725b7208da91eb6d6c2ae6f30",
+      "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "1nb0a",
+      "family": "sh7058_1nb0a",
+      "canonical_rom": "1NB0A",
+      "mcu": "SH7058",
+      "flash_size": 1048576,
+      "shard_file": "1nb0a.romdef.json",
+      "default_checksum_layout_id": "sh7058_1nb0a",
+      "checksum_layout_ids": [
+        "sh7058_1nb0a"
+      ],
+      "roms": {
+        "1NB0A": "sh7058_1nb0a",
+        "1NB0B": "sh7058_1nb0a"
+      },
+      "masked_ranges": [
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "8db6de6cffe605ef5abb31ea204f7e68e8d1e4f56e88fc3cd9311059d9924538",
+      "low_rom_fingerprint_sha256": "b07f35902902a9e9f768a526c146d379f1b9e84fc063d6717b4377754026df56",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "1nd",
+      "family": "sh7059_1nd",
+      "canonical_rom": "1ND0A",
+      "mcu": "SH7059",
+      "flash_size": 1572864,
+      "shard_file": "1nd.romdef.json",
+      "default_checksum_layout_id": "sh7059_1nd",
+      "checksum_layout_ids": [
+        "sh7059_1nd"
+      ],
+      "roms": {
+        "1ND0A": "sh7059_1nd",
+        "1ND3B": "sh7059_1nd",
+        "JU66B": "sh7059_1nd"
+      },
+      "masked_ranges": [
+        [
+          24574,
+          24576
+        ],
+        [
+          28414,
+          28416
+        ],
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "bdb2f0f413661ea85b4d42ac665fe1a7024787b10b9c3088e76959f93cf43905",
+      "low_rom_fingerprint_sha256": "85dca315e9e83c213b6a3b8a410eab88e9b2da7788f1d3d2fc14821162bb46b2",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "1nf2d",
+      "family": "sh7058_1nf2d",
+      "canonical_rom": "1NF2D",
+      "mcu": "SH7058",
+      "flash_size": 1048576,
+      "shard_file": "1nf2d.romdef.json",
+      "default_checksum_layout_id": "sh7058_1nh0d",
+      "checksum_layout_ids": [
+        "sh7058_1nh0d"
+      ],
+      "roms": {
+        "1NF2D": "sh7058_1nh0d"
+      },
+      "masked_ranges": [
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "3cbf60c41bb2b16974e0b64fe281418916bc11681b282c810bf023947eed93ba",
+      "low_rom_fingerprint_sha256": "0f1d37f7418416b4fba6e81e0de7f405fc334cfdf9b03b6bd0dd317d75434750",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "1nh0c",
+      "family": "sh7058_1nh0c",
+      "canonical_rom": "1NH0C",
+      "mcu": "SH7058",
+      "flash_size": 1048576,
+      "shard_file": "1nh0c.romdef.json",
+      "default_checksum_layout_id": "sh7058_1nh0c",
+      "checksum_layout_ids": [
+        "sh7058_1nh0c"
+      ],
+      "roms": {
+        "1NH0C": "sh7058_1nh0c",
+        "1NH1C": "sh7058_1nh0c",
+        "1UV1B": "sh7058_1nh0c"
+      },
+      "masked_ranges": [
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "3d9b98ab0e0c00ba72fb05b53826128636197b558d90dc1dc5563cfdffcaf193",
+      "low_rom_fingerprint_sha256": "0f1d37f7418416b4fba6e81e0de7f405fc334cfdf9b03b6bd0dd317d75434750",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "1nh0d",
+      "family": "sh7058_1nh0d",
+      "canonical_rom": "1NH0D",
+      "mcu": "SH7058",
+      "flash_size": 1048576,
+      "shard_file": "1nh0d.romdef.json",
+      "default_checksum_layout_id": "sh7058_1nh0d",
+      "checksum_layout_ids": [
+        "sh7058_1nh0d"
+      ],
+      "roms": {
+        "1NH0D": "sh7058_1nh0d"
+      },
+      "masked_ranges": [
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "b77b6323633e9c7f4a3e81a13979b0a99db92832fae9466ea459616f80139476",
+      "low_rom_fingerprint_sha256": "0f1d37f7418416b4fba6e81e0de7f405fc334cfdf9b03b6bd0dd317d75434750",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "1nk6a",
+      "family": "sh7059_1nk6a",
+      "canonical_rom": "1NK6A",
+      "mcu": "SH7059",
+      "flash_size": 1572864,
+      "shard_file": "1nk6a.romdef.json",
+      "default_checksum_layout_id": "sh7059_1nk6a",
+      "checksum_layout_ids": [
+        "sh7059_1nk6a"
+      ],
+      "roms": {
+        "1NK6A": "sh7059_1nk6a"
+      },
+      "masked_ranges": [
+        [
+          24574,
+          24576
+        ],
+        [
+          28414,
+          28416
+        ],
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "e919049c62981e94c39dcb046dbfd950d52c582822d59cedb03382fe747388ea",
+      "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "1pn5a",
+      "family": "sh7059_1pn5a",
+      "canonical_rom": "1PN5A",
+      "mcu": "SH7059",
+      "flash_size": 1572864,
+      "shard_file": "1pn5a.romdef.json",
+      "default_checksum_layout_id": "sh7059_1pn5a",
+      "checksum_layout_ids": [
+        "sh7059_1pn5a",
+        "sh7059_1pn5b",
+        "sh7059_1pp9a"
+      ],
+      "roms": {
+        "1A45B": "sh7059_1pn5a",
+        "1A46C": "sh7059_1pn5a",
+        "1A46D": "sh7059_1pn5a",
+        "1A47B": "sh7059_1pn5a",
+        "1PN5A": "sh7059_1pn5a",
+        "1PN5B": "sh7059_1pn5b",
+        "1PP9A": "sh7059_1pp9a",
+        "3GY0D": "sh7059_1pn5a",
+        "3GY1D": "sh7059_1pn5a",
+        "3GY2D": "sh7059_1pn5a",
+        "3GY3D": "sh7059_1pn5a",
+        "3LW0C": "sh7059_1pn5a",
+        "3LW1C": "sh7059_1pn5a",
+        "3LW2C": "sh7059_1pn5a",
+        "3LW3C": "sh7059_1pn5a",
+        "3LW4C": "sh7059_1pn5a",
+        "3LW5C": "sh7059_1pn5a",
+        "3LW6C": "sh7059_1pn5a",
+        "CT60C": "sh7059_1pn5a",
+        "CT61C": "sh7059_1pn5a",
+        "CT62C": "sh7059_1pn5a",
+        "CT63C": "sh7059_1pn5a",
+        "CT64C": "sh7059_1pn5a",
+        "JK35C": "sh7059_1pn5a",
+        "JK36C": "sh7059_1pn5a",
+        "JK37C": "sh7059_1pn5a",
+        "JK38C": "sh7059_1pn5a",
+        "JK39C": "sh7059_1pn5a",
+        "JK50C": "sh7059_1pn5a",
+        "JK51C": "sh7059_1pn5a"
+      },
+      "masked_ranges": [
+        [
+          24574,
+          24576
+        ],
+        [
+          28414,
+          28416
+        ],
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "65c1b4e59f4a9cc4f7ff6480829461a9c97b485f9302539e0e4a904d45f7c6b5",
+      "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "1ww3b",
+      "family": "sh7059_1ww3b",
+      "canonical_rom": "1WW3B",
+      "mcu": "SH7059",
+      "flash_size": 1572864,
+      "shard_file": "1ww3b.romdef.json",
+      "default_checksum_layout_id": "sh7059_1ww3b",
+      "checksum_layout_ids": [
+        "sh7059_1ww3b",
+        "sh7059_3ev2a",
+        "sh7059_3ev3a"
+      ],
+      "roms": {
+        "1WW3B": "sh7059_1ww3b",
+        "3EV2A": "sh7059_3ev2a",
+        "3EV3A": "sh7059_3ev3a"
+      },
+      "masked_ranges": [
+        [
+          24574,
+          24576
+        ],
+        [
+          28414,
+          28416
+        ],
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "78d83cf25061cc8ded362600ff79fdf16c76ff4c06a1fdee0e2f47d5b8ff9ddb",
+      "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "3wj0c",
+      "family": "sh7059_3wj0c",
+      "canonical_rom": "3WJ0C",
+      "mcu": "SH7059",
+      "flash_size": 1572864,
+      "shard_file": "3wj0c.romdef.json",
+      "default_checksum_layout_id": "sh7059_3wj0c",
+      "checksum_layout_ids": [
+        "sh7059_3wj0c"
+      ],
+      "roms": {
+        "1A45C": "sh7059_3wj0c",
+        "1A46E": "sh7059_3wj0c",
+        "1A47A": "sh7059_3wj0c",
+        "1A47C": "sh7059_3wj0c",
+        "3GM0C": "sh7059_3wj0c",
+        "3GM1C": "sh7059_3wj0c",
+        "3GM2C": "sh7059_3wj0c",
+        "3GM3C": "sh7059_3wj0c",
+        "3WJ0C": "sh7059_3wj0c",
+        "3WJ1C": "sh7059_3wj0c",
+        "3WJ2C": "sh7059_3wj0c",
+        "3WJ3C": "sh7059_3wj0c",
+        "3WJ4C": "sh7059_3wj0c",
+        "3WJ5C": "sh7059_3wj0c",
+        "3WJ6C": "sh7059_3wj0c",
+        "3WK0C": "sh7059_3wj0c",
+        "3WK1C": "sh7059_3wj0c",
+        "3WK2C": "sh7059_3wj0c",
+        "3WK3C": "sh7059_3wj0c",
+        "3WK4C": "sh7059_3wj0c"
+      },
+      "masked_ranges": [
+        [
+          24574,
+          24576
+        ],
+        [
+          28414,
+          28416
+        ],
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "7c3397ae1d88f737dffb35f05a38ec30bfecc9e75743acc0bcda9ca5b433f794",
+      "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "6ga0b",
+      "family": "sh7059_6ga0b",
+      "canonical_rom": "6GA0B",
+      "mcu": "SH7059",
+      "flash_size": 1572864,
+      "shard_file": "6ga0b.romdef.json",
+      "default_checksum_layout_id": "sh7059_6ga0b",
+      "checksum_layout_ids": [
+        "sh7059_6ga0b"
+      ],
+      "roms": {
+        "6GA0B": "sh7059_6ga0b",
+        "6GA1B": "sh7059_6ga0b",
+        "6GA2B": "sh7059_6ga0b",
+        "6GA3B": "sh7059_6ga0b",
+        "6GA4B": "sh7059_6ga0b",
+        "6GA5B": "sh7059_6ga0b"
+      },
+      "masked_ranges": [
+        [
+          24574,
+          24576
+        ],
+        [
+          28414,
+          28416
+        ],
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "beeee5a15739839b678ff510a468c350502f5448f54ffa84145ecae58278004a",
+      "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "6gc0b",
+      "family": "sh7059_6gc0b",
+      "canonical_rom": "6GC0B",
+      "mcu": "SH7059",
+      "flash_size": 1572864,
+      "shard_file": "6gc0b.romdef.json",
+      "default_checksum_layout_id": "sh7059_6gc0b",
+      "checksum_layout_ids": [
+        "sh7059_6gc0b"
+      ],
+      "roms": {
+        "6GC0B": "sh7059_6gc0b",
+        "6GC1B": "sh7059_6gc0b",
+        "6GC2A": "sh7059_6gc0b",
+        "6GC3A": "sh7059_6gc0b",
+        "6GC4A": "sh7059_6gc0b",
+        "6GC5B": "sh7059_6gc0b"
+      },
+      "masked_ranges": [
+        [
+          24574,
+          24576
+        ],
+        [
+          28414,
+          28416
+        ],
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "6b0add0e93764b70ef4893af6ccaf30f9153a07f6edeed0bd82df914105f18e4",
+      "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "6ge0c",
+      "family": "sh7059_6ge0c",
+      "canonical_rom": "6GE0C",
+      "mcu": "SH7059",
+      "flash_size": 1572864,
+      "shard_file": "6ge0c.romdef.json",
+      "default_checksum_layout_id": "sh7059_6ge0c",
+      "checksum_layout_ids": [
+        "sh7059_6ge0c"
+      ],
+      "roms": {
+        "6GE0C": "sh7059_6ge0c",
+        "6GE1C": "sh7059_6ge0c",
+        "6GE2C": "sh7059_6ge0c",
+        "6GE3C": "sh7059_6ge0c",
+        "6GE4C": "sh7059_6ge0c",
+        "6GE5C": "sh7059_6ge0c"
+      },
+      "masked_ranges": [
+        [
+          24574,
+          24576
+        ],
+        [
+          28414,
+          28416
+        ],
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "289682ed10ac1748868dbfa9fbba102adacca93999876bb856bedc72345e8290",
+      "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "6gg0c",
+      "family": "sh7059_6gg0c",
+      "canonical_rom": "6GG0C",
+      "mcu": "SH7059",
+      "flash_size": 1572864,
+      "shard_file": "6gg0c.romdef.json",
+      "default_checksum_layout_id": "sh7059_6gg0c",
+      "checksum_layout_ids": [
+        "sh7059_6gg0c"
+      ],
+      "roms": {
+        "6GG0C": "sh7059_6gg0c",
+        "6GG1C": "sh7059_6gg0c",
+        "6GG2C": "sh7059_6gg0c",
+        "6GG3C": "sh7059_6gg0c",
+        "6GG4C": "sh7059_6gg0c",
+        "6GG5C": "sh7059_6gg0c"
+      },
+      "masked_ranges": [
+        [
+          24574,
+          24576
+        ],
+        [
+          28414,
+          28416
+        ],
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "0bcdfe719fe17462a11431cea895fe9b4ab24edd57462433d60ed4682118c787",
+      "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "qualified": false,
+      "excluded_reason": "unqualified_1ux0e_image"
+    },
+    {
+      "code_layout_id": "6wa0b",
+      "family": "sh7059_6wa0b",
+      "canonical_rom": "6WA0B",
+      "mcu": "SH7059",
+      "flash_size": 1572864,
+      "shard_file": "6wa0b.romdef.json",
+      "default_checksum_layout_id": "sh7059_6wa0b",
+      "checksum_layout_ids": [
+        "sh7059_6wa0b"
+      ],
+      "roms": {
+        "1A47D": "sh7059_6wa0b",
+        "6WA0B": "sh7059_6wa0b",
+        "6WA1B": "sh7059_6wa0b",
+        "6WA2B": "sh7059_6wa0b",
+        "6WA3B": "sh7059_6wa0b",
+        "6WA4B": "sh7059_6wa0b",
+        "6WA5B": "sh7059_6wa0b",
+        "6WA6B": "sh7059_6wa0b",
+        "6WJ0B": "sh7059_6wa0b",
+        "6WJ1B": "sh7059_6wa0b",
+        "KK00B": "sh7059_6wa0b",
+        "KK01B": "sh7059_6wa0b",
+        "KK02B": "sh7059_6wa0b",
+        "KK03B": "sh7059_6wa0b",
+        "KK04B": "sh7059_6wa0b"
+      },
+      "masked_ranges": [
+        [
+          24574,
+          24576
+        ],
+        [
+          28414,
+          28416
+        ],
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "1f315f616a4102f8aa288ecdd55147da1c3069d4dcd9298b00ec719257af099a",
+      "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "7mfk",
+      "family": "sh7058_7mfkavn86",
+      "canonical_rom": "JK08A",
+      "mcu": "SH7058",
+      "flash_size": 1048576,
+      "shard_file": "7mfk.romdef.json",
+      "default_checksum_layout_id": "sh7058_7mfkavn86",
+      "checksum_layout_ids": [
+        "sh7058_7mfkavn86"
+      ],
+      "roms": {
+        "JK00A": "sh7058_7mfkavn86",
+        "JK03A": "sh7058_7mfkavn86",
+        "JK03B": "sh7058_7mfkavn86",
+        "JK08A": "sh7058_7mfkavn86"
+      },
+      "masked_ranges": [
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "1e3a700ce37691280375d389356be05e1acde3694f4c1104ab48a5b5e423cc29",
+      "low_rom_fingerprint_sha256": "f009b463ad157b01c476cd88d398f8f15f83e5f1e9890ccc8d711c5d102e30ce",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "ey00e",
+      "family": "sh7059_ey00e",
+      "canonical_rom": "EY00E",
+      "mcu": "SH7059",
+      "flash_size": 1572864,
+      "shard_file": "ey00e.romdef.json",
+      "default_checksum_layout_id": "sh7059_ey00e",
+      "checksum_layout_ids": [
+        "sh7059_ey00e"
+      ],
+      "roms": {
+        "1A45A": "sh7059_ey00e",
+        "1A46A": "sh7059_ey00e",
+        "1A46B": "sh7059_ey00e",
+        "1EH0D": "sh7059_ey00e",
+        "1EH1D": "sh7059_ey00e",
+        "1JT0E": "sh7059_ey00e",
+        "1JT1E": "sh7059_ey00e",
+        "1JT2E": "sh7059_ey00e",
+        "1JT3E": "sh7059_ey00e",
+        "1JT4E": "sh7059_ey00e",
+        "1JT5E": "sh7059_ey00e",
+        "1JT6E": "sh7059_ey00e",
+        "1TH0D": "sh7059_ey00e",
+        "1TH1D": "sh7059_ey00e",
+        "1VZ4E": "sh7059_ey00e",
+        "EY00E": "sh7059_ey00e",
+        "EY01E": "sh7059_ey00e",
+        "EY02E": "sh7059_ey00e",
+        "EY03E": "sh7059_ey00e",
+        "EY04E": "sh7059_ey00e",
+        "EY05E": "sh7059_ey00e",
+        "EY06E": "sh7059_ey00e",
+        "JJ78A": "sh7059_ey00e",
+        "JJ78B": "sh7059_ey00e",
+        "JJ79A": "sh7059_ey00e",
+        "JJ79B": "sh7059_ey00e"
+      },
+      "masked_ranges": [
+        [
+          24574,
+          24576
+        ],
+        [
+          28414,
+          28416
+        ],
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "947ed2873b05e65417352f4d0fbe5027db6d5ede4e1a79caa84c0981213b8ba6",
+      "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "jk00c",
+      "family": "sh7058_8mfk",
+      "canonical_rom": "JK00C",
+      "mcu": "SH7058",
+      "flash_size": 1048576,
+      "shard_file": "jk00c.romdef.json",
+      "default_checksum_layout_id": "sh7058_8mfk_jk00c",
+      "checksum_layout_ids": [
+        "sh7058_8mfk_jk00c"
+      ],
+      "roms": {
+        "JK00C": "sh7058_8mfk_jk00c"
+      },
+      "masked_ranges": [
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "79221718d0976757f135bf44e19bc7865ef6b1f8da92812b03907e15ae3a4576",
+      "low_rom_fingerprint_sha256": "f009b463ad157b01c476cd88d398f8f15f83e5f1e9890ccc8d711c5d102e30ce",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "jk00d",
+      "family": "sh7058_8mfk",
+      "canonical_rom": "JK00D",
+      "mcu": "SH7058",
+      "flash_size": 1048576,
+      "shard_file": "jk00d.romdef.json",
+      "default_checksum_layout_id": "sh7058_8mfk_jk00d",
+      "checksum_layout_ids": [
+        "sh7058_8mfk_jk00d"
+      ],
+      "roms": {
+        "JK00D": "sh7058_8mfk_jk00d"
+      },
+      "masked_ranges": [
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "c8d5516a776ec7852b3fbd6e25d96d91a8a9281d6f199b5b611ce4814ada1260",
+      "low_rom_fingerprint_sha256": "f009b463ad157b01c476cd88d398f8f15f83e5f1e9890ccc8d711c5d102e30ce",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "jk71b",
+      "family": "sh7058_jk71b",
+      "canonical_rom": "JK71B",
+      "mcu": "SH7058",
+      "flash_size": 1048576,
+      "shard_file": "jk71b.romdef.json",
+      "default_checksum_layout_id": "sh7058_jk71b",
+      "checksum_layout_ids": [
+        "sh7058_jk71b"
+      ],
+      "roms": {
+        "JK71B": "sh7058_jk71b"
+      },
+      "masked_ranges": [
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "0b6c85f94cb28395ef861193f980afe4bf55766496c38212257096d28809c9f7",
+      "low_rom_fingerprint_sha256": "f7061b90dbb738cf645e220a09dcfafdeb90b911b077f2bec2f4099437cf6342",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "jk75c",
+      "family": "sh7058_jk75c",
+      "canonical_rom": "JK75C",
+      "mcu": "SH7058",
+      "flash_size": 1048576,
+      "shard_file": "jk75c.romdef.json",
+      "default_checksum_layout_id": "sh7058_jk75c",
+      "checksum_layout_ids": [
+        "sh7058_jk75c"
+      ],
+      "roms": {
+        "JK75C": "sh7058_jk75c"
+      },
+      "masked_ranges": [
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "9e60123d016430d5102b72066dd5edbadf3f0c0c4dcd2dcf16b63ed83f925d6b",
+      "low_rom_fingerprint_sha256": "bb8a00260edbf507445bbc8f96f1cc9436cdc842579a89b338794d1cbd84e027",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "jk78c",
+      "family": "sh7058_jk78c",
+      "canonical_rom": "JK78C",
+      "mcu": "SH7058",
+      "flash_size": 1048576,
+      "shard_file": "jk78c.romdef.json",
+      "default_checksum_layout_id": "sh7058_jk78c",
+      "checksum_layout_ids": [
+        "sh7058_jk78c"
+      ],
+      "roms": {
+        "JK78C": "sh7058_jk78c"
+      },
+      "masked_ranges": [
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "382f50d19ba6df31d9b7bcf20f4676f36f036942b215058d12f737df415d9d06",
+      "low_rom_fingerprint_sha256": "f7061b90dbb738cf645e220a09dcfafdeb90b911b077f2bec2f4099437cf6342",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "jl20a",
+      "family": "sh7058_7mfkatn841",
+      "canonical_rom": "JL20A",
+      "mcu": "SH7058",
+      "flash_size": 1048576,
+      "shard_file": "jl20a.romdef.json",
+      "default_checksum_layout_id": "sh7058_7mfkatn841",
+      "checksum_layout_ids": [
+        "sh7058_7mfkatn841"
+      ],
+      "roms": {
+        "JL20A": "sh7058_7mfkatn841"
+      },
+      "masked_ranges": [
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "9fb47c951e555c06d4069924dbcc6db3cc9b108356cd4508d4b60d983fbc738d",
+      "low_rom_fingerprint_sha256": "01516c88aac0086fe751c521a97860f8f80cfced0c9f1b66de58469f998fe8ae",
+      "qualified": true
+    },
+    {
+      "code_layout_id": "jl26b",
+      "family": "sh7059_jl26b",
+      "canonical_rom": "JL26B",
+      "mcu": "SH7059",
+      "flash_size": 1572864,
+      "shard_file": "jl26b.romdef.json",
+      "default_checksum_layout_id": "sh7059_jl26b",
+      "checksum_layout_ids": [
+        "sh7059_jl26b"
+      ],
+      "roms": {
+        "1A44H": "sh7059_jl26b",
+        "1A45D": "sh7059_jl26b",
+        "1A45E": "sh7059_jl26b",
+        "1EW0E": "sh7059_jl26b",
+        "1NY4E": "sh7059_jl26b",
+        "1NY5E": "sh7059_jl26b",
+        "1TG0E": "sh7059_jl26b",
+        "1TG1E": "sh7059_jl26b",
+        "1TG2E": "sh7059_jl26b",
+        "1VU4E": "sh7059_jl26b",
+        "1VU5E": "sh7059_jl26b",
+        "3WN6C": "sh7059_jl26b",
+        "3WN7C": "sh7059_jl26b",
+        "3WN8C": "sh7059_jl26b",
+        "3WP4C": "sh7059_jl26b",
+        "3WP5C": "sh7059_jl26b",
+        "3WP6C": "sh7059_jl26b",
+        "3WP7E": "sh7059_jl26b",
+        "JL26B": "sh7059_jl26b",
+        "JL27B": "sh7059_jl26b",
+        "JL28B": "sh7059_jl26b",
+        "JL29B": "sh7059_jl26b",
+        "JL36B": "sh7059_jl26b",
+        "JL37B": "sh7059_jl26b",
+        "JL38B": "sh7059_jl26b",
+        "JL39B": "sh7059_jl26b",
+        "JL48B": "sh7059_jl26b",
+        "JL49B": "sh7059_jl26b"
+      },
+      "masked_ranges": [
+        [
+          24574,
+          24576
+        ],
+        [
+          28414,
+          28416
+        ],
+        [
+          131072,
+          131074
+        ],
+        [
+          132100,
+          132104
+        ],
+        [
+          132104,
+          132108
+        ]
+      ],
+      "code_fingerprint_sha256": "973f07e32972d04d24eea9179bf9c91c1b300e8662ff61f4b55c25b954fb130b",
+      "low_rom_fingerprint_sha256": "735242689647155c6b9ef9294706e6e8b37fd1a8fe7a5e519e3579913029f852",
+      "qualified": true
+    }
+  ]
 }

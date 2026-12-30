@@ -153,8 +153,15 @@ inputs = [
     "kb/const/",
     "kb/did/",
     "kb/field/",
+    "patches/features.toml",
+    "patches/map_switching/map-switching-layout.toml",
+    "patches/launch_control/launch-control-layout.toml",
+    "patches/can_telemetry/can-telemetry-layout.toml",
     "rom-images/homology.toml",
     "tools/kb/src/kb/adapters/profiles.py",
+    "tools/kb/src/kb/adapters/_profiles_core.py",
+    "tools/kb/src/kb/adapters/_profiles_render.py",
+    "tools/kb/src/kb/adapters/_profiles_render_profile.py",
 ]
 consumers = [
     "patches/rom_address_profiles.py",
@@ -168,28 +175,6 @@ consumers = [
     "tools/mapkit/tests/",
     "tools/memgraph/tests/test_periodic_scheduler_table.py",
     "tools/tests/test_single_source.py",
-]
-read = "guarded"
-
-[[projection]]
-path = "patches/*-runtime-correspondence.csv"
-generator = "kb.adapters.profiles:correspondences"
-inputs = [
-    "kb/feature/",
-    "kb/hook/",
-    "kb/fn/",
-    "kb/ram/",
-    "kb/reg/",
-    "kb/tbl/",
-    "kb/const/",
-    "kb/did/",
-    "kb/field/",
-    "tools/kb/src/kb/adapters/profiles.py",
-]
-consumers = [
-    "tools/single_source.py",
-    "patches/tests/",
-    "tools/memgraph/tests/test_periodic_scheduler_table.py",
 ]
 read = "guarded"
 
@@ -614,7 +599,6 @@ generator = "tools/sh_elf_run/generate-targets.sh"
 check = ["tools/sh_elf_run/generate-targets.sh", "--check"]
 inputs = [
     "patches/rom-address-profiles.toml",
-    "patches/*-runtime-correspondence.csv",
     "patches/map_switching/*.s",
     "patches/can_telemetry/*.s",
     "patches/launch_control/*.s",
@@ -818,6 +802,7 @@ inputs = [
     "rom-images/roms.csv",
     "rom-images/homology.toml",
     "tools/rom_supersessions.py",
+    "tools/rom_builder/",
     "tools/romcore/",
     "tools/mapkit/",
 ]

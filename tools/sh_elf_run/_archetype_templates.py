@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
+from romcore import rom_homology
+
 from patches import (
     archetypes,
     can_telemetry,
@@ -15,7 +17,7 @@ from patches import (
 )
 from patches.core import assembly as core_assembly
 from tools import rom_builder
-from tools.rom_builder import asm_prep, elf_parser
+from tools.rom_builder import asm_prep, elf_parser, mailbox
 from tools.sh_elf_run import verify_map_switching
 
 if TYPE_CHECKING:
@@ -28,16 +30,10 @@ __all__ = [
     "verify_relocation_equivalence",
 ]
 
-# Representative ROMs covering all 7 donor layouts:
-# 7mfk, jk00c, jk00d, jk78c, 1nd, 1me3b, 1ek7a.
-DONOR_REPRESENTATIVE_ROMS: tuple[str, ...] = (
-    "JK08A",
-    "JK00C",
-    "JK00D",
-    "JK78C",
-    "1ND0A",
-    "1ME3B",
-    "1EK7A",
+# Representative ROMs covering every registered code layout.
+DONOR_REPRESENTATIVE_ROMS: tuple[str, ...] = tuple(
+    profile.canonical_rom
+    for _layout_id, profile in sorted(rom_address_profiles.load_layout_registry().items())
 )
 
 
@@ -229,7 +225,11 @@ def _synthetic_can_profile(rom: str) -> rom_address_profiles.AddressProfile:
             else 0xFFFF1000 + idx * 4,
         )
         for idx, key in enumerate(
-            sorted(rom_address_profiles.CAN_SYMBOL_KEYS_BY_VARIANT[base.map_variant])
+            sorted(
+                rom_address_profiles.expected_can_symbol_keys(
+                    base.cvtc_model, base.telemetry_completion
+                )
+            )
         )
     )
     return replace(
@@ -245,11 +245,32 @@ def _verify_synthetic_can_variants(
     build_dir: Path,
     covered_ids: set[str],
 ) -> int:
-    """Prove remaining relocated CAN & startup-with-CAN .if variants match sh-elf-as."""
+    """Prove same-bank and cross-bank relocated CAN & startup-with-CAN .if variants match GAS."""
+    images = rom_homology.load_images()
     checked = 0
-    for rom in ("JK00C", "1ME3B"):
+    # JK00C (SH7058 same-bank TX=26/RX=31), 1ME3B (SH7059 same-bank TX=26/RX=22),
+    # and JU66B (SH7059 cross-bank TX=15 Bank 0 0xFFFFD822/0xFFFFD832,
+    # RX=31 Bank 1 0xFFFFD840/0xFFFFD850).
+    for rom in ("JK00C", "1ME3B", "JU66B"):
         profile = _synthetic_can_profile(rom)
-        symbols = target_symbols.symbols_for_profile(profile)
+        alloc = mailbox.allocate_mailboxes(
+            images[rom].data,
+            profile.hcan1_mailbox_table,
+            require_table_tx=True,
+        )
+        if rom == "JU66B" and (
+            alloc.tx_mailbox != 15
+            or alloc.rx_mailbox != 31
+            or alloc.tx_regs.txpr != 0xFFFFD822
+            or alloc.tx_regs.txack != 0xFFFFD832
+            or alloc.rx_regs.rxpr != 0xFFFFD840
+            or alloc.rx_regs.mbimr != 0xFFFFD850
+        ):
+            raise verify_map_switching.VerificationError(
+                f"JU66B cross-bank allocation unexpected: "
+                f"tx={alloc.tx_mailbox} rx={alloc.rx_mailbox}"
+            )
+        symbols = target_symbols.symbols_for_profile(profile, mailbox_allocation=alloc)
         equ_header = target_symbols.render_equ_header(rom, symbols=symbols)
 
         # 1. startup_wrapper with MS_STARTUP_USE_COLD_PR=1 and MS_STARTUP_HAS_CAN_RETURN_PC=1
@@ -291,7 +312,7 @@ def _verify_synthetic_can_variants(
         checked += 1
 
         # 2. Full _project_can + relocate_unit_payloads path (all 5 SH-2E units + tables)
-        can_layout = runtime_targets.project_can_layout(profile, "0" * 64)
+        can_layout = runtime_targets.project_can_layout(profile, "0" * 64, mailbox_allocation=alloc)
         can_relocated = runtime_targets.relocate_unit_payloads(
             can_layout.assembly_units,
             symbols=symbols,
@@ -400,8 +421,11 @@ def verify_relocation_equivalence(
     covered_ids: set[str] = set()
     counts: dict[str, int] = {}
     counts["7mfk"] = _verify_exact_7mfk(bundle, build_dir, covered_ids)
-    for rom in runtime_targets.RELOCATED_ROMS:
-        counts[rom] = _verify_relocated_rom(rom, bundle, build_dir, covered_ids)
+    for _layout_id, profile in sorted(rom_address_profiles.load_layout_registry().items()):
+        if profile.is_canonical_7mfk:
+            continue
+        for rom in profile.roms:
+            counts[rom] = _verify_relocated_rom(rom, bundle, build_dir, covered_ids)
     counts["synthetic_can"] = _verify_synthetic_can_variants(bundle, build_dir, covered_ids)
     counts["disp4_u_e2e"] = _verify_disp4_u_end_to_end(build_dir)
 

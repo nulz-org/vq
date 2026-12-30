@@ -4,11 +4,7 @@
 supported ROM, its family, or its layout; cases that name no ROM still run.
 """
 
-from typing import cast
-
-from romcore import rom_homology
-
-from patches import runtime_targets
+from patches import rom_address_profiles, runtime_targets
 
 
 def pytest_addoption(parser):
@@ -21,16 +17,11 @@ def pytest_addoption(parser):
 
 def rom_names():
     """Return the casefolded names of every supported ROM by ROM: the ROM,
-    its family, and the layouts that its family declares for it."""
-    _settings, families, _relationships = rom_homology.load_homology()
+    its family, and its code layout."""
     names = {}
-    for family, declaration in families.items():
-        layouts = cast("dict[str, str]", declaration.get("layouts", {}))
-        for rom in cast("list[str]", declaration["members"]):
-            if rom not in runtime_targets.SUPPORTED_ROMS:
-                continue
-            own = [key for key, owner in layouts.items() if owner == rom]
-            names[rom] = frozenset(name.casefold() for name in (rom, family, *(own or layouts)))
+    for layout_id, profile in rom_address_profiles.load_layout_registry().items():
+        for rom in profile.roms:
+            names[rom] = frozenset(name.casefold() for name in (rom, profile.family, layout_id))
     return names
 
 

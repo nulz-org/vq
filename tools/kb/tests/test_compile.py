@@ -1049,21 +1049,41 @@ class ProfileAdapterTest(unittest.TestCase):
     def test_the_registries_are_their_canonical_rendering(self):
         fields = profiles.telemetry_fields(model())
         text = (repo.ROOT / profiles.PROFILES).read_text(encoding="utf-8")
-        self.assertEqual(profiles.render_profiles(tomllib.loads(text), fields), text)
-        for path, rows in profiles.correspondence(repo.ROOT).values():
-            with self.subTest(path=path):
-                self.assertEqual(
-                    profiles.render_correspondence(rows, fields),
-                    (repo.ROOT / path).read_text(encoding="utf-8"),
-                )
+        document = tomllib.loads(text)
+        self.assertEqual(document["schema_version"], 3)
+        self.assertNotIn("profile", document)
+        self.assertEqual(
+            sorted(document["layout"]),
+            ["1ek7a", "1me3b", "1nd", "7mfk", "jk00c", "jk00d", "jk78c"],
+        )
+        for layout_id, row in document["layout"].items():
+            self.assertNotIn("inherits", row, layout_id)
+            self.assertIn("hcan1_mailbox_table", row, layout_id)
+        canonical = document["layout"]["7mfk"]
+        self.assertEqual(canonical["canonical_rom"], "JK08A")
+        self.assertEqual(canonical["roms"], ["JK00A", "JK03A", "JK03B", "JK08A"])
+        self.assertEqual(len(canonical["map_symbols"]), 36)
+        self.assertEqual(canonical["can_symbols"]["stock_activity_state"], 0xFFFFA56F)
+        self.assertEqual(canonical["can_symbols"]["feedback_payload_base_literal"], 0x000C5434)
+        self.assertIn("cruise_free", canonical)
+        self.assertIn("eeprom_persistence", canonical)
+        self.assertIn("rolling_hooks", canonical)
+        self.assertIn("rolling_diagnostics", canonical)
+        self.assertIn("rolling_symbols", canonical)
+        self.assertEqual(profiles.render_profiles(document, fields), text)
+        self.assertEqual(profiles.correspondence(repo.ROOT), {})
 
     def test_a_hook_row_names_the_7mfk_word_of_its_meaning(self):
         m = model()
-        for layout, (path, rows) in profiles.correspondence(repo.ROOT).items():
+        fields = profiles.telemetry_fields(m)
+        targets = profiles._targets(m)
+        stocks = profiles._stocks(m)
+        for layout in ("1ek7a", "1me3b", "1nd", "jk78c"):
+            rows = profiles.correspondence_rows(m, layout, targets[layout], fields, stocks)
             for row in rows:
                 if row["domain"] not in profiles.HOOK_DOMAINS:
                     continue
-                with self.subTest(path=path, key=row["key"]):
+                with self.subTest(layout=layout, key=row["key"]):
                     self.assertFalse(row["variant"])
                     target = m.meaning_of(SymbolKey(layout, "hook", int(row["target"], 16)))
                     if row["source"]:
@@ -1130,7 +1150,7 @@ class ProfileAdapterTest(unittest.TestCase):
     def test_rows_give_notes_bases_variants_and_unsupported_entries(self):
         m = model()
         runtime = m.targets[("runtime", "jk78c")].props
-        self.assertEqual(sorted(runtime["notes"]), sorted(profiles.RUNTIME_KEYS[3:11]))
+        self.assertEqual(sorted(runtime["notes"]), sorted(profiles.ALLOCATION_KEYS))
         self.assertEqual(sorted(runtime["basis"]), ["free_ram", "free_rom"])
         can = m.targets[("can_telemetry", "jk78c")].props
         self.assertEqual(sorted(can["notes"]), sorted(profiles.CAN_KEYS))
@@ -1146,14 +1166,30 @@ class ProfileAdapterTest(unittest.TestCase):
         unsupported = {m.meaning_of(item["symbol"]).key for item in maps["unsupported"]}
         self.assertIn("exhaust_cvtc_target/tbl", unsupported)
         self.assertTrue(maps["note"])
-        # The allocation rows give the canonical runtime envelope.
+        canonical_runtime = m.targets[("runtime", "7mfk")].props
         self.assertEqual(
-            m.targets[("runtime", "7mfk")].props,
+            {key: canonical_runtime[key] for key in profiles.ALLOCATION_KEYS},
             {
+                "free_rom_start": "000d2108",
+                "free_rom_end": "000e1c2a",
                 "injected_rom_start": "000d2108",
                 "injected_rom_end": "000d6000",
+                "free_ram_start": "ffff5d00",
+                "free_ram_end": "ffff7000",
                 "injected_ram_start": "ffff5d00",
                 "injected_ram_end": "ffff6000",
+            },
+        )
+        self.assertEqual(canonical_runtime["mcu"], "SH7058")
+        self.assertEqual(canonical_runtime["cvtc_model"], "single_exhaust")
+        self.assertEqual(canonical_runtime["telemetry_completion"], "inline_mb28")
+        self.assertEqual(
+            canonical_runtime["hcan1_mailbox_table"],
+            {
+                "mailbox_table_start": "0000975a",
+                "mailbox_record_count": 30,
+                "valid_tx_types": [3, 4],
+                "off_table_mb31_available": True,
             },
         )
 

@@ -250,9 +250,14 @@ def extract(
         raise ExtractionError(str(error)) from error
 
     ranges = calibration_ranges.load(selected)
+    writable_checksum_offsets = frozenset(
+        offset
+        for offset in ranges.checksum_offsets
+        if offset >= rom_checksums.HITACHI_LOW_ROM_PROTECTED_END
+    )
     permitted = (
         ranges.write_offsets
-        | ranges.checksum_offsets
+        | writable_checksum_offsets
         | frozenset(offset for item in ranges.window for offset in range(item.start, item.end))
     )
     outside = [

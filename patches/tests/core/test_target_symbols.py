@@ -10,9 +10,11 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from romcore import rom_homology
 
 from patches import rom_address_profiles, runtime_targets, target_symbols
 from patches.map_switching import map_switching_assembly
+from tools.rom_builder import mailbox
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -48,6 +50,8 @@ SHARED_TEMPLATES = (
     "can-telemetry-control.s",
     "can-telemetry-ecu-control.s",
 )
+
+LIVE_TUNING_TEMPLATES = ("live-tuning-1me3b-wrappers.s",)
 
 
 def test_target_symbols_loads_without_kb_or_site_packages():
@@ -142,16 +146,66 @@ def test_expand_includes_rejects_duplicate_else():
 
 def test_every_emitted_symbol_is_used_by_a_shared_template():
     used_tokens: set[str] = set()
-    for name in SHARED_TEMPLATES:
+    for name in SHARED_TEMPLATES + LIVE_TUNING_TEMPLATES:
         text = runtime_targets.resolve_patch_source(name).read_text(encoding="utf-8")
         for line in text.splitlines():
             code = line.split("//", 1)[0].split(";", 1)[0]
             used_tokens.update(re.findall(r"\b[A-Z][A-Z0-9_]*\b", code))
+    # Standard HCAN1 bank-register bundles emitted uniformly by tools.rom_builder.mailbox.
+    regs = mailbox.bank_registers(26)
+    hcan_bundle_keys = set(mailbox.can_telemetry_symbols_for_registers(regs, regs)) | set(
+        mailbox.live_tuning_symbols_for_registers(regs, regs)
+    )
     emitted: set[str] = set()
     for rom in target_symbols.SUPPORTED_ROMS:
         emitted.update(target_symbols.symbols_for_rom(rom))
-    unused = sorted(emitted - used_tokens)
+    unused = sorted(emitted - used_tokens - hcan_bundle_keys)
     assert unused == [], f"unused symbols emitted by target_symbols.py: {unused}"
+
+
+def test_layout_first_symbols_and_dynamic_dual_bank_allocation():
+    assert set(target_symbols.SUPPORTED_LAYOUTS) == {
+        "7mfk",
+        "jk00c",
+        "jk00d",
+        "jk78c",
+        "1nd",
+        "1me3b",
+        "1ek7a",
+    }
+    assert target_symbols.symbols_for_layout("7mfk") == target_symbols.symbols_for_rom("JK08A")
+    assert target_symbols.render_equ_header("7mfk").startswith(
+        "// Auto-generated SH-2E .equ symbol header for target 7mfk.\n"
+    )
+    assert target_symbols.render_equ_header("1ek7a").startswith(
+        "// Auto-generated SH-2E .equ symbol header for target 1ek7a.\n"
+    )
+    assert target_symbols.render_equ_header("1EK7A").startswith(
+        "// Auto-generated SH-2E .equ symbol header for target 1EK7A.\n"
+    )
+    # 7mfk and 1me3b emit LT_* HCAN1 bank-register symbols; layouts without live tuning do not.
+    assert "LT_TXPR" in target_symbols.symbols_for_layout("7mfk")
+    assert "LT_TXPR" in target_symbols.symbols_for_layout("1me3b")
+    assert "LT_TXPR" not in target_symbols.symbols_for_layout("1nd")
+
+    # JU66B uses Bank 0 TX=MB15 + Bank 1 RX=MB31 when allocated dynamically from its stock ROM.
+    stock = rom_homology.load_images()["JU66B"].data
+    ju_profile = rom_address_profiles.profile_for_rom("JU66B")
+    ju_can_profile = replace(
+        ju_profile,
+        capabilities=replace(ju_profile.capabilities, can_telemetry=True),
+    )
+    alloc = mailbox.allocate_mailboxes(
+        stock,
+        ju_profile.hcan1_mailbox_table,
+        require_table_tx=True,
+    )
+    ju_syms = target_symbols.symbols_for_profile(ju_can_profile, mailbox_allocation=alloc)
+    assert ju_syms["CAN_TXPR"] == 0xFFFFD822
+    assert ju_syms["CAN_MAILBOX_MASK"] == 0x8000
+    assert ju_syms["CAN_CTRL_RXPR"] == 0xFFFFD840
+    assert ju_syms["CAN_CTRL_MAILBOX_MASK"] == 0x8000
+    assert "LT_TXPR" not in target_symbols.symbols_for_rom("JU66B", image=stock)
 
 
 def test_relocated_can_telemetry_profile_symbols_and_tail_chain_parsing():
@@ -186,7 +240,15 @@ def test_relocated_can_telemetry_profile_symbols_and_tail_chain_parsing():
         can_hooks=fake_can_hooks,
         can_symbols=fake_can_symbols,
     )
-    syms = target_symbols.symbols_for_profile(synthetic)
+    with pytest.raises(ValueError, match="mailbox_allocation"):
+        target_symbols.symbols_for_profile(synthetic)
+    jk00c_stock = rom_homology.load_images()["JK00C"].data
+    jk00c_alloc = mailbox.allocate_mailboxes(
+        jk00c_stock,
+        base_profile.hcan1_mailbox_table,
+        require_table_tx=True,
+    )
+    syms = target_symbols.symbols_for_profile(synthetic, mailbox_allocation=jk00c_alloc)
     assert syms["CAN_COMPLETION_TAIL_CHAIN"] == 1
     assert syms["CAN_KNOCK_COUNT"] == synthetic.can_symbol_by_key["knock_count"]
     assert syms["CAN_KNOCK_MASK"] == synthetic.can_symbol_by_key["knock_mask"]

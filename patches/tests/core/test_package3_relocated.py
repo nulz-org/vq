@@ -23,7 +23,14 @@ EXPECTED_P3_MATRIX = {
 }
 
 
-@pytest.mark.parametrize("rom", runtime_targets.RELOCATED_ROMS)
+NON_CANONICAL_ROMS = tuple(
+    rom
+    for layout_id in runtime_targets.NON_CANONICAL_LAYOUTS
+    for rom in rom_address_profiles.profile_for_layout(layout_id).roms
+)
+
+
+@pytest.mark.parametrize("rom", NON_CANONICAL_ROMS)
 def test_package3_no_thunk_layout_and_hooks_match_matrix(rom):
     c_start, e_start, e_end, hook_addr, hook_stock, cr_start, er_start = EXPECTED_P3_MATRIX[rom]
     target = runtime_targets.load_runtime_target(rom)

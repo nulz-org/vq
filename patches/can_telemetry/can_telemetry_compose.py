@@ -19,14 +19,10 @@ from patches.can_telemetry import (
 from patches.core import layout as common
 from patches.core import stock_can_bus
 from tools.protocols import live_tuning_protocol
+from tools.rom_builder import mailbox
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
-
-_SH7058_ROMS = frozenset({"JK08A", "JK00C", "JK00D", "JK78C"})
-_SH7059_ROMS = frozenset({"1EK7A", "1ND0A", "1ND3B", "1ME3B", "JU66B"})
-_SH7058_TX_TYPES = frozenset({3, 4})
-_SH7059_TX_TYPES = frozenset({3, 4, 0x23, 0x53, 0xA3, 0xB3, 0xC3})
 
 
 @dataclass(frozen=True)
@@ -104,32 +100,30 @@ def validated_blobs(
     }
 
 
-def _stock_mailbox_table_spec(rom: str) -> tuple[int, frozenset[int]]:
-    if rom in _SH7058_ROMS:
-        return 30, _SH7058_TX_TYPES
-    if rom in _SH7059_ROMS:
-        return 36, _SH7059_TX_TYPES
-    raise ValueError(
-        f"{rom}: stock HCAN1 mailbox format has not been reviewed; telemetry is unavailable"
-    )
-
-
-def _stock_record_direction(
+def _require_telemetry_mailbox_free(
     rom: str,
-    address: int,
-    kind: int,
-    transmit_types: frozenset[int],
-) -> str | None:
-    if kind == 5:
-        return None
-    if kind in (1, 2):
-        return "RX"
-    if kind in transmit_types:
-        return "TX"
-    raise ValueError(
-        f"{rom}: unreviewed stock HCAN1 record type "
-        f"{kind:#04x} at {address:#x}; telemetry is unavailable"
-    )
+    role: str,
+    mailbox_index: int,
+    scan: mailbox.MailboxTableScan,
+) -> None:
+    record_address = scan.spec.record_address_for(mailbox_index)
+    if record_address is not None:
+        if mailbox_index not in scan.table_free_mailboxes:
+            record = scan.records[mailbox_index - 1]
+            if mailbox_index in scan.occupied_mailboxes and record.is_inactive:
+                raise ValueError(
+                    f"{rom}: telemetry {role} mailbox {mailbox_index} is occupied via "
+                    f"HCAN1 aliasing (entries {scan.aliased_to_mb1_entries})"
+                )
+            raise ValueError(
+                f"{rom}: telemetry {role} mailbox {mailbox_index} ROM record at "
+                f"{record_address:#010x} is not inactive "
+                f"(expected {mailbox.STOCK_INACTIVE_RECORD:#010x}, got {record.raw_word:#010x})"
+            )
+    elif mailbox_index not in scan.off_table_free_mailboxes:
+        raise ValueError(
+            f"{rom}: telemetry {role} mailbox {mailbox_index} is not available off-table"
+        )
 
 
 def _validate_can_ids(
@@ -149,28 +143,26 @@ def _validate_can_ids(
                 "must be below 0x700 (reserved diagnostic range)"
             )
 
-    record_count, transmit_types = _stock_mailbox_table_spec(layout.rom)
-    # Record i configures physical mailbox i + 1. The SH7059 initializer
-    # aliases high-nibble types and indices above 30 to physical mailbox 1.
-    start = layout.mailbox_record_address - (layout.mailbox_index - 1) * 4
-    if start < 0 or start + record_count * 4 > len(base):
-        raise ValueError(f"{layout.rom}: stock HCAN1 mailbox table is outside the image")
-    order = _byte_order(layout.byte_order)
-    for index in range(record_count):
-        address = start + index * 4
-        kind = base[address]
-        direction = _stock_record_direction(layout.rom, address, kind, transmit_types)
-        if direction is None:
+    spec = layout.resolve_mailbox_table_spec(len(base))
+    scan = mailbox.scan_mailbox_table(base, spec)
+    _require_telemetry_mailbox_free(layout.rom, "TX", layout.mailbox_index, scan)
+    _require_telemetry_mailbox_free(layout.rom, "control RX", layout.control_mailbox, scan)
+
+    for record in scan.records:
+        if record.is_inactive:
             continue
-        stock_id = int.from_bytes(base[address + 2 : address + 4], order) >> 5
-        mailbox = 1 if kind & 0xF0 or index > 30 else index + 1
         for role, identifier in identifiers:
-            if identifier == stock_id:
+            if identifier == record.can_id:
                 raise ValueError(
                     f"{layout.rom}: telemetry {role} CAN ID {identifier:#05x} "
-                    f"conflicts with stock HCAN1 mailbox {mailbox} "
-                    f"({direction}, ROM record {index + 1})"
+                    f"conflicts with stock HCAN1 mailbox {record.physical_mailbox} "
+                    f"({record.direction}, ROM record {record.entry_index + 1})"
                 )
+    mailbox.verify_can_id_window(
+        scan,
+        base_can_id=model.can_id,
+        window_end=model.control_can_id,
+    )
     stock_can_bus.validate_against_stock_bus(layout.rom, "telemetry", identifiers)
 
 

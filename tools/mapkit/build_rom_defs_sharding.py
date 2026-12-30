@@ -7,15 +7,14 @@ import os
 import re
 import tempfile
 import tomllib
+from collections.abc import Mapping
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
-from romcore import rom_defs_pack
+from romcore import layout_model, rom_checksums, rom_defs_pack, rom_homology
 
 from tools.mapkit import definition_model
-
-if TYPE_CHECKING:
-    from collections.abc import Mapping
+from tools.rom_builder import identify as rom_identify
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_VERSION = rom_defs_pack.SCHEMA_VERSION
@@ -121,8 +120,122 @@ def load_rom_layout_map(
 _load_rom_layout_map = load_rom_layout_map
 
 
+def _layout_masked_ranges(
+    info: layout_model.CodeLayoutInfo,
+    cs_layout: rom_checksums.ChecksumLayout,
+) -> tuple[tuple[int, int], ...]:
+    masks: list[tuple[int, int]] = list(info.low_rom_stamp_masks)
+    for _name, field_off, width in cs_layout.checksum_fields:
+        end_off = field_off + width
+        if end_off <= rom_identify.LOW_ROM_IMMUTABLE_END or (
+            field_off >= rom_identify.CODE_REGION_START and end_off <= info.flash_size
+        ):
+            masks.append((field_off, end_off))
+    return tuple(sorted(set(masks)))
+
+
+def build_code_layouts_index(
+    *,
+    homology_path: Path | None = None,
+    checksum_path: Path | None = None,
+    image_registry: Path | None = None,
+) -> list[dict[str, Any]]:
+    """Build deterministic ``code_layouts`` entries with verified ECM fingerprints."""
+    h_path = rom_homology.HOMOLOGY_REGISTRY if homology_path is None else Path(homology_path)
+    c_path = rom_checksums.DEFAULT_REGISTRY if checksum_path is None else Path(checksum_path)
+    img_path = rom_homology.IMAGE_REGISTRY if image_registry is None else Path(image_registry)
+
+    model = layout_model.load_layout_model(h_path, c_path)
+    images = rom_homology.load_images(img_path)
+
+    entries: list[dict[str, Any]] = []
+    seen_code_fps: dict[str, str] = {}
+    for code_layout_id, info in sorted(model.by_code_layout.items()):
+        cs_layout = rom_checksums.layout_by_key(
+            info.default_checksum_layout_id, c_path, for_build=False
+        )
+        masked_ranges = _layout_masked_ranges(info, cs_layout)
+        spec = rom_identify.CodeFingerprintSpec(
+            flash_size=info.flash_size,
+            masked_ranges=masked_ranges,
+        )
+        canonical_bytes = images[info.canonical_rom].data
+        code_fp = rom_identify.compute_code_fingerprint(canonical_bytes, spec)
+        low_fp = rom_identify.compute_low_rom_fingerprint(canonical_bytes, spec)
+
+        for member_rom in info.roms:
+            member_bytes = images[member_rom].data
+            member_code_fp = rom_identify.compute_code_fingerprint(member_bytes, spec)
+            if member_code_fp != code_fp:
+                raise ValueError(
+                    f"code_layout_id {code_layout_id!r}: member {member_rom!r} code fingerprint "
+                    f"{member_code_fp} differs from canonical {info.canonical_rom!r} ({code_fp})"
+                )
+            member_low_fp = rom_identify.compute_low_rom_fingerprint(member_bytes, spec)
+            if member_low_fp != low_fp:
+                raise ValueError(
+                    f"code_layout_id {code_layout_id!r}: member {member_rom!r} low-ROM fingerprint "
+                    f"{member_low_fp} differs from canonical {info.canonical_rom!r} ({low_fp})"
+                )
+
+        if code_fp in seen_code_fps:
+            raise ValueError(
+                f"duplicate code_fingerprint_sha256 {code_fp} shared by "
+                f"{seen_code_fps[code_fp]!r} and {code_layout_id!r}"
+            )
+        seen_code_fps[code_fp] = code_layout_id
+
+        unqualified_1ux0e = all(
+            rom_identify.is_unqualified_1ux0e_image(images[member_rom].data)
+            for member_rom in info.roms
+        )
+        entry: dict[str, Any] = {
+            "code_layout_id": code_layout_id,
+            "family": info.family,
+            "canonical_rom": info.canonical_rom,
+            "mcu": info.mcu,
+            "flash_size": info.flash_size,
+            "shard_file": f"{code_layout_id}{rom_defs_pack.ROMDEF_SUFFIX}",
+            "default_checksum_layout_id": info.default_checksum_layout_id,
+            "checksum_layout_ids": list(info.checksum_layout_ids),
+            "roms": dict(info.checksum_layout_by_rom),
+            "masked_ranges": [[start, end] for start, end in masked_ranges],
+            "code_fingerprint_sha256": code_fp,
+            "low_rom_fingerprint_sha256": low_fp,
+            "qualified": not unqualified_1ux0e,
+        }
+        if unqualified_1ux0e:
+            entry["excluded_reason"] = "unqualified_1ux0e_image"
+        entries.append(entry)
+    return entries
+
+
 def dump_pretty_json(payload: Mapping[str, Any]) -> str:
     return json.dumps(payload, indent=2, ensure_ascii=True) + "\n"
+
+
+def _attach_code_layouts(
+    pack: Mapping[str, Any],
+    files: Mapping[str, str],
+    supersessions: Mapping[str, Any],
+    index_payload: dict[str, Any],
+) -> None:
+    raw_code_layouts = pack.get("code_layouts")
+    if raw_code_layouts is None:
+        return
+    if not isinstance(raw_code_layouts, list):
+        raise TypeError("definition pack 'code_layouts' must be a list when present")
+    for cl_entry in raw_code_layouts:
+        if isinstance(cl_entry, Mapping):
+            cl_shard = str(cl_entry.get("shard_file") or "")
+            if cl_shard not in files:
+                raise ValueError(
+                    f"code_layouts entry {cl_entry.get('code_layout_id')!r} references "
+                    f"missing shard_file {cl_shard!r}"
+                )
+    index_payload["code_layouts"] = list(raw_code_layouts)
+    if raw_code_layouts:
+        rom_identify.catalog_from_dicts(index_payload, supersessions_doc=supersessions or None)
 
 
 def build_sharded_pack(
@@ -191,6 +304,7 @@ def build_sharded_pack(
     }
     if sup_file is not None:
         index_payload["supersessions_file"] = sup_file
+    _attach_code_layouts(pack, files, supersessions, index_payload)
 
     # Validate the generated index before returning.
     rom_defs_pack.parse_sharded_index(index_payload)

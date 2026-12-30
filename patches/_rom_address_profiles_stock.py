@@ -1,4 +1,4 @@
-"""Stock-image anchor verification for relocated ROM address profiles."""
+"""Stock-image anchor verification for layout-first ROM address profiles."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from patches._rom_address_profiles_schema import AddressProfileError
 from patches._rom_address_profiles_structure import _map_family_sources
 from patches.map_switching import map_switching_layout
+from tools.rom_builder import mailbox
 
 if TYPE_CHECKING:
     from patches._rom_address_profiles_schema import AddressProfile, EepromPersistenceProfile
@@ -83,20 +84,40 @@ def _validate_stock_hooks_and_dids(profile: AddressProfile, data: bytes) -> None
 
 
 def _validate_stock_can_anchors(profile: AddressProfile, data: bytes) -> None:
+    try:
+        mailbox.scan_mailbox_table(data, profile.hcan1_mailbox_table)
+        alloc = mailbox.allocate_mailboxes(data, profile.hcan1_mailbox_table, require_table_tx=True)
+    except mailbox.MailboxAllocationError as error:
+        raise AddressProfileError(f"{profile.rom}: HCAN1 mailbox table invalid: {error}") from error
+    if alloc.tx_record_address is None:
+        raise AddressProfileError(f"{profile.rom}: allocated TX mailbox has no ROM table record")
+    alloc_tx_stock = _read_u32(data, alloc.tx_record_address, f"{profile.rom}.allocated_tx_record")
+    if alloc_tx_stock != mailbox.STOCK_INACTIVE_RECORD:
+        raise AddressProfileError(
+            f"{profile.rom}.allocated_tx_record: stock is {alloc_tx_stock:#010x}, "
+            f"expected {mailbox.STOCK_INACTIVE_RECORD:#010x}"
+        )
+
     can = profile.can_symbol_by_key
     if not can:
         return
-    for key in (
-        "feedback_config_record",
-        "mailbox_record",
-        "occupied_mailbox_record",
-    ):
+    for key in ("feedback_config_record", "occupied_mailbox_record"):
         address = can[f"{key}_address"]
         expected = can[f"{key}_value"] if key == "feedback_config_record" else can[f"{key}_stock"]
         actual = _read_u32(data, address, f"{profile.rom}.{key}")
         if actual != expected:
             raise AddressProfileError(
                 f"{profile.rom}.{key}: stock is {actual:#010x}, expected {expected:#010x}"
+            )
+
+    canonical_mb_addr = can["mailbox_record_address"]
+    if profile.rom == profile.canonical_rom or alloc.tx_record_address == canonical_mb_addr:
+        actual_mb = _read_u32(data, canonical_mb_addr, f"{profile.rom}.mailbox_record")
+        expected_mb = can["mailbox_record_stock"]
+        if actual_mb != expected_mb:
+            raise AddressProfileError(
+                f"{profile.rom}.mailbox_record: stock is {actual_mb:#010x}, "
+                f"expected {expected_mb:#010x}"
             )
 
     actual_payload_base = _read_u32(
@@ -145,6 +166,8 @@ def _validate_stock_eeprom_cold_boot(
         raise AddressProfileError(
             f"{profile.rom}: startup_cold_return_pc must differ from startup_warm_return_pc"
         )
+    if ee.startup_cold_return_pc == 0 and profile.is_canonical_7mfk:
+        return
     cold_call = ee.startup_cold_return_pc - 4
     if cold_call < 0 or cold_call + 4 > len(data) or cold_call % 2:
         raise AddressProfileError(

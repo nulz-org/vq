@@ -617,12 +617,16 @@ def strip_rotational_idle_endpoint(
 
 @cache
 def _parsed_live_tuning_wrappers(
-    source_name: str, start: int, end: int
+    source_name: str,
+    start: int,
+    end: int,
+    symbols: tuple[tuple[str, int], ...],
 ) -> map_switching_assembly.ParsedSource:
     return map_switching_assembly.parse_source(
         Path(__file__).resolve().parent / "live_tuning" / source_name,
         start,
         end,
+        symbols=dict(symbols),
     )
 
 
@@ -683,6 +687,7 @@ def require_coherent_live_tuning_endpoint(
                 wrappers_unit.source,
                 wrappers_unit.span.start,
                 wrappers_unit.span.end,
+                tuple(sorted(live_tuning_assembly.wrappers_symbols(lt_layout).items())),
             )
             live_tuning_assembly.validate_standalone_can_literals(
                 lt_layout,

@@ -9,19 +9,23 @@ specs = ["patches/rom-builder.md", "patches/runtime-reservations.md"]
 [[target]]
 layout = "1ek7a"
 status = "supported"
+cvtc_model = "vvel_intake"
 free_ram_end = "ffff5a00"
 free_ram_start = "ffff5600"
 free_rom_end = "00166000"
 free_rom_start = "00162000"
+ignition_coordinator = "vq37_fused_state"
 injected_ram_end = "ffff5900"
 injected_ram_start = "ffff5600"
 injected_rom_end = "00166000"
 injected_rom_start = "00162108"
-map_variant = "sh7059-1ek7a"
+interp_model = "fused"
+mcu = "SH7059"
 ram_delta = -1792
 rom_delta = 589824
 rom_size = 1572864
-telemetry_completion_variant = "mailbox26-tail-chain"
+sh7059_ram_test_audited = true
+telemetry_completion = "tail_chain"
 telemetry_zero_source = "ffff57e0"
 
 [target.basis]
@@ -36,6 +40,12 @@ The stock image has an erased flash window from 0x00162000 through \
 0x00165FFF. The application checksums cover it. The runtime starts at \
 0x00162108."""
 
+[target.hcan1_mailbox_table]
+mailbox_record_count = 36
+mailbox_table_start = "00009944"
+off_table_mb31_available = false
+valid_tx_types = [3, 4, 35, 83, 163, 179, 195]
+
 [target.notes]
 free_ram_end = "Exclusive end of the reviewed RAM window."
 free_ram_start = "Start of the reviewed RAM window."
@@ -49,19 +59,23 @@ injected_rom_start = "Entry of the relocated runtime envelope."
 [[target]]
 layout = "1me3b"
 status = "supported"
+cvtc_model = "vvel_intake"
 free_ram_end = "ffff1000"
 free_ram_start = "ffff0c00"
 free_rom_end = "0013ff00"
 free_rom_start = "00139dc4"
+ignition_coordinator = "vq37_fused_state"
 injected_ram_end = "ffff0f00"
 injected_ram_start = "ffff0c00"
 injected_rom_end = "0013f000"
 injected_rom_start = "0013b108"
-map_variant = "sh7059-1me3b"
+interp_model = "fused"
+mcu = "SH7059"
 ram_delta = -20736
 rom_delta = 430080
 rom_size = 1572864
-telemetry_completion_variant = "mailbox26-tail-chain"
+sh7059_ram_test_audited = true
+telemetry_completion = "tail_chain"
 telemetry_zero_source = "ffff0de0"
 
 [target.basis]
@@ -73,6 +87,12 @@ AuditFreeRegion PASS for 0x00139dc4..0x0013feff: erased region with no \
 recovered stock ownership; scalar-alias references begin at 0x0013ffec, \
 above the declared end. Runtime uses the bounded 0x0013b108..0x0013efff \
 envelope."""
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 36
+mailbox_table_start = "000097cc"
+off_table_mb31_available = false
+valid_tx_types = [3, 4, 35, 83, 163, 179, 195]
 
 [target.ignition_unreferenced_routine]
 end = "000797cc"
@@ -93,19 +113,23 @@ injected_rom_start = "Uniform ROM relocation is 0x69000"
 [[target]]
 layout = "1nd"
 status = "supported"
+cvtc_model = "vvel_intake"
 free_ram_end = "ffff1000"
 free_ram_start = "ffff0c00"
 free_rom_end = "0017ff80"
 free_rom_start = "0012c990"
+ignition_coordinator = "vq37_gated_state"
 injected_ram_end = "ffff0f00"
 injected_ram_start = "ffff0c00"
 injected_rom_end = "00136000"
 injected_rom_start = "00132108"
-map_variant = "sh7059-1nd"
+interp_model = "split"
+mcu = "SH7059"
 ram_delta = -20736
 rom_delta = 393216
 rom_size = 1572864
-telemetry_completion_variant = "mailbox26-tail-chain"
+sh7059_ram_test_audited = true
+telemetry_completion = "tail_chain"
 telemetry_zero_source = "ffff0de0"
 
 [target.basis]
@@ -116,6 +140,12 @@ free_rom = """
 AuditFreeRegion PASS for 0x0012c990..0x0017ff7f: erased tail with no \
 recovered stock ownership; runtime uses the bounded 0x00132108..0x00135fff \
 envelope."""
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 36
+mailbox_table_start = "000096e8"
+off_table_mb31_available = false
+valid_tx_types = [3, 4, 35, 83, 163, 179, 195]
 
 [target.notes]
 free_ram_end = "Audited free RAM ends at this exclusive address"
@@ -130,27 +160,62 @@ injected_rom_start = "Uniform ROM relocation is 0x60000"
 [[target]]
 layout = "7mfk"
 status = "supported"
+cvtc_model = "single_exhaust"
+free_ram_end = "ffff7000"
+free_ram_start = "ffff5d00"
+free_rom_end = "000e1c2a"
+free_rom_start = "000d2108"
+ignition_coordinator = "dual_octane"
 injected_ram_end = "ffff6000"
 injected_ram_start = "ffff5d00"
 injected_rom_end = "000d6000"
 injected_rom_start = "000d2108"
+interp_model = "split"
+mcu = "SH7058"
+ram_delta = 0
+rom_delta = 0
+rom_size = 1048576
+sh7059_ram_test_audited = false
+telemetry_completion = "inline_mb28"
+
+[target.basis]
+free_ram = """
+Canonical cross-runtime ledger patches/jk08a-runtime-reservations.toml \
+reserves proven free RAM 0xffff5d00..0xffff6fff across Map Switching, Launch \
+Control, CAN Telemetry, Rotational Idle, and Live Tuning; base runtime \
+occupies 0xffff5d00..0xffff5fff."""
+free_rom = """
+Ghidra AuditFreeRegion verifies 0x000d2108..0x000e1c29 as erased flash \
+across the exact 7MFKAVN86 family; base runtime occupies \
+0x000d2108..0x000d5fff with active extensions and growth reserves tracked in \
+patches/jk08a-runtime-reservations.toml."""
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 30
+mailbox_table_start = "0000975a"
+off_table_mb31_available = true
+valid_tx_types = [3, 4]
 
 [[target]]
 layout = "jk00c"
 status = "supported"
+cvtc_model = "dual_cvtc"
 free_ram_end = "ffff6600"
 free_ram_start = "ffff6000"
 free_rom_end = "000e2700"
 free_rom_start = "000de800"
+ignition_coordinator = "dual_octane"
 injected_ram_end = "ffff6300"
 injected_ram_start = "ffff6000"
 injected_rom_end = "000e2700"
 injected_rom_start = "000de808"
-map_variant = "dual-cvtc"
+interp_model = "split"
+mcu = "SH7058"
 ram_delta = 768
 rom_delta = 50944
 rom_size = 1048576
-telemetry_completion_variant = "mailbox26-tail-chain"
+sh7059_ram_test_audited = false
+telemetry_completion = "tail_chain"
 telemetry_zero_source = "ffff61e0"
 
 [target.basis]
@@ -161,22 +226,32 @@ free_rom = """
 AuditFreeRegion PASS for 0x000de800..0x000e26ff: 16,128 bytes of 0xff with \
 zero instructions, data, functions, or references."""
 
+[target.hcan1_mailbox_table]
+mailbox_record_count = 30
+mailbox_table_start = "0000981e"
+off_table_mb31_available = true
+valid_tx_types = [3, 4]
+
 [[target]]
 layout = "jk00d"
 status = "supported"
+cvtc_model = "dual_cvtc"
 free_ram_end = "ffff6600"
 free_ram_start = "ffff6000"
 free_rom_end = "000e2700"
 free_rom_start = "000de800"
+ignition_coordinator = "dual_octane"
 injected_ram_end = "ffff6300"
 injected_ram_start = "ffff6000"
 injected_rom_end = "000e2700"
 injected_rom_start = "000de808"
-map_variant = "dual-cvtc"
+interp_model = "split"
+mcu = "SH7058"
 ram_delta = 768
 rom_delta = 50944
 rom_size = 1048576
-telemetry_completion_variant = "mailbox26-tail-chain"
+sh7059_ram_test_audited = false
+telemetry_completion = "tail_chain"
 telemetry_zero_source = "ffff61e0"
 
 [target.basis]
@@ -187,22 +262,32 @@ free_rom = """
 AuditFreeRegion PASS for 0x000de800..0x000e26ff: 16,128 bytes of 0xff with \
 zero instructions, data, functions, or references."""
 
+[target.hcan1_mailbox_table]
+mailbox_record_count = 30
+mailbox_table_start = "0000982e"
+off_table_mb31_available = true
+valid_tx_types = [3, 4]
+
 [[target]]
 layout = "jk78c"
 status = "supported"
+cvtc_model = "vvel_intake"
 free_ram_end = "ffff1000"
 free_ram_start = "ffff0c00"
 free_rom_end = "00020000"
 free_rom_start = "0001caac"
+ignition_coordinator = "vq37_gated_no_state"
 injected_ram_end = "ffff0f00"
 injected_ram_start = "ffff0c00"
 injected_rom_end = "00020000"
 injected_rom_start = "0001cb08"
-map_variant = "sh7058-jk78"
+interp_model = "split"
+mcu = "SH7058"
 ram_delta = -20736
 rom_delta = -742912
 rom_size = 1048576
-telemetry_completion_variant = "mailbox26-tail-chain"
+sh7059_ram_test_audited = false
+telemetry_completion = "tail_chain"
 telemetry_zero_source = "ffff0de0"
 
 [target.basis]
@@ -213,6 +298,12 @@ free_rom = """
 The 0x0001caac..0x0001ffff envelope is erased; recovered stock references at \
 0x0001e30c and in the final reserve remain outside every runtime write \
 range."""
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 30
+mailbox_table_start = "0000944a"
+off_table_mb31_available = true
+valid_tx_types = [3, 4]
 
 [target.notes]
 free_ram_end = "Audited free RAM ends at this exclusive address"

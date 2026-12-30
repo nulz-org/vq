@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -279,6 +281,33 @@ def _parse_overlay_roms(
     return roms
 
 
+def _parse_optional_cs_by_rom(raw: object, *, ctx: str, lid: str) -> dict[str, str] | None:
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise ValueError(f"{ctx} ({lid}): 'checksum_layout_by_rom' must be an object")  # noqa: TRY004
+    out: dict[str, str] = {}
+    for rk, cv in raw.items():
+        if not isinstance(rk, str) or not rk.strip():
+            raise ValueError(f"{ctx} ({lid}): checksum_layout_by_rom has invalid ROM key {rk!r}")
+        if not isinstance(cv, str) or not cv.strip():
+            raise ValueError(
+                f"{ctx} ({lid}): checksum_layout_by_rom[{rk!r}] must be a non-empty string"
+            )
+        out[rk.strip()] = cv.strip()
+    return out
+
+
+def _parse_optional_overlay_anchor(
+    raw: object, *, flash_size: int, ctx: str, lid: str
+) -> int | None:
+    if raw is None:
+        return None
+    if not isinstance(raw, int) or isinstance(raw, bool) or not (0 <= raw < flash_size):
+        raise ValueError(f"{ctx} ({lid}): invalid header_anchor_addr {raw!r}")
+    return raw
+
+
 def _parse_overlay_layout_entry(
     idx: int,
     entry: object,
@@ -318,7 +347,11 @@ def _parse_overlay_layout_entry(
     if not isinstance(probes, dict) or not probes:
         raise ValueError(f"{ctx} ({lid}): 'probes' must be a non-empty object")
 
-    return {
+    cs_by_rom = _parse_optional_cs_by_rom(entry.get("checksum_layout_by_rom"), ctx=ctx, lid=lid)
+    header_anchor_addr = _parse_optional_overlay_anchor(
+        entry.get("header_anchor_addr"), flash_size=flash_size, ctx=ctx, lid=lid
+    )
+    parsed_entry: dict[str, Any] = {
         "layout_id": lid,
         "file": fname,
         "canonical_rom": str(entry.get("canonical_rom") or roms[0]).strip(),
@@ -328,6 +361,11 @@ def _parse_overlay_layout_entry(
         "sections": sections,
         "probes": probes,
     }
+    if cs_by_rom is not None:
+        parsed_entry["checksum_layout_by_rom"] = cs_by_rom
+    if header_anchor_addr is not None:
+        parsed_entry["header_anchor_addr"] = header_anchor_addr
+    return parsed_entry
 
 
 def parse_patch_overlays_index_doc(
@@ -366,12 +404,179 @@ def parse_patch_overlays_index_doc(
     return result
 
 
+def parse_supersessions_doc(doc: object, *, source_label: str) -> dict[str, Any]:
+    """Validate a ``supersessions.romdef.json`` payload and return its ``supersessions`` map."""
+    if not isinstance(doc, dict):
+        raise ValueError(f"{source_label}: supersessions document must be a JSON object")  # noqa: TRY004
+    ver = doc.get("schema_version")
+    if not isinstance(ver, int) or isinstance(ver, bool) or ver != 1:
+        raise ValueError(f"{source_label}: unsupported schema_version {ver!r} (expected 1)")
+    if doc.get("roms"):
+        raise ValueError(f"{source_label}: supersessions file must not declare 'roms' entries")
+    sup = doc.get("supersessions")
+    if sup is not None and not isinstance(sup, dict):
+        raise ValueError(f"{source_label}: 'supersessions' must be a JSON object")
+    return dict(sup) if isinstance(sup, dict) else {}
+
+
+def load_rom_defs_index_from_disk(rom_defs_path: Path) -> dict[str, Any] | None:
+    """Lazily load and validate ``rom-defs/index.json`` from disk without reading shards."""
+    if rom_defs_path.is_dir():
+        idx_path = rom_defs_path / _DEFAULT_ROM_DEFS_INDEX
+        if idx_path.is_symlink():
+            raise ValueError(f"sharded ROM definitions index must not be a symlink: {idx_path}")
+        if not idx_path.is_file():
+            return None
+        doc = json.loads(idx_path.read_text(encoding="utf-8"))
+        parse_sharded_index_doc(doc, source_label=str(idx_path))
+        return doc
+    if rom_defs_path.is_file():
+        if rom_defs_path.is_symlink():
+            raise ValueError(f"ROM definitions file must not be a symlink: {rom_defs_path}")
+        doc = json.loads(rom_defs_path.read_text(encoding="utf-8"))
+        if not isinstance(doc, dict):
+            return None
+        if doc.get("pack_format") == _SHARDED_PACK_FORMAT:
+            parse_sharded_index_doc(doc, source_label=str(rom_defs_path))
+            return doc
+        return doc if "code_layouts" in doc else None
+    return None
+
+
+def load_rom_defs_index_from_zip(
+    zip_archive: Path,
+    *,
+    index_member: str,
+    single_member: str,
+) -> dict[str, Any] | None:
+    """Lazily load and validate ``rom-defs/index.json`` from a ZIP archive without shards."""
+    if index_member:
+        with zipfile.ZipFile(zip_archive, "r") as archive:
+            doc = json.loads(archive.read(index_member).decode("utf-8"))
+        parse_sharded_index_doc(doc, source_label=index_member)
+        return doc
+    if single_member:
+        with zipfile.ZipFile(zip_archive, "r") as archive:
+            if single_member not in archive.namelist():
+                return None
+            doc = json.loads(archive.read(single_member).decode("utf-8"))
+        return doc if isinstance(doc, dict) and "code_layouts" in doc else None
+    return None
+
+
+def _read_disk_supersessions_file(base_dir: Path, sup_file: str) -> dict[str, Any]:
+    target = base_dir / sup_file
+    if target.is_symlink() or not target.is_file():
+        raise FileNotFoundError(
+            f"sharded ROM definitions missing supersessions file {sup_file!r} in {base_dir}"
+        )
+    return parse_supersessions_doc(
+        json.loads(target.read_text(encoding="utf-8")),
+        source_label=str(target),
+    )
+
+
+def _load_supersessions_from_disk_dir(rom_defs_path: Path) -> dict[str, Any] | None:
+    idx_path = rom_defs_path / _DEFAULT_ROM_DEFS_INDEX
+    if idx_path.is_symlink():
+        raise ValueError(f"sharded ROM definitions index must not be a symlink: {idx_path}")
+    if idx_path.is_file():
+        doc = json.loads(idx_path.read_text(encoding="utf-8"))
+        _shards, sup_file = parse_sharded_index_doc(doc, source_label=str(idx_path))
+        if sup_file is None:
+            return {}
+        return _read_disk_supersessions_file(rom_defs_path, sup_file)
+    sup_fallback = rom_defs_path / "supersessions.romdef.json"
+    if sup_fallback.is_file() and not sup_fallback.is_symlink():
+        return _read_disk_supersessions_file(rom_defs_path, sup_fallback.name)
+    return {} if any(rom_defs_path.glob("*.romdef.json")) else None
+
+
+def load_supersessions_from_disk(rom_defs_path: Path) -> dict[str, Any] | None:
+    """Lazily load only ``supersessions`` from disk without reading any ROM definition shards."""
+    if rom_defs_path.is_dir():
+        return _load_supersessions_from_disk_dir(rom_defs_path)
+    if not rom_defs_path.is_file():
+        return None
+    doc = json.loads(rom_defs_path.read_text(encoding="utf-8"))
+    if not isinstance(doc, dict):
+        return None
+    if doc.get("pack_format") == _SHARDED_PACK_FORMAT:
+        _shards, sup_file = parse_sharded_index_doc(doc, source_label=str(rom_defs_path))
+        return (
+            {}
+            if sup_file is None
+            else _read_disk_supersessions_file(rom_defs_path.parent, sup_file)
+        )
+    sup = doc.get("supersessions")
+    return dict(sup) if isinstance(sup, dict) else {}
+
+
+def _load_supersessions_from_zip_index(zip_archive: Path, index_member: str) -> dict[str, Any]:
+    with zipfile.ZipFile(zip_archive, "r") as archive:
+        doc = json.loads(archive.read(index_member).decode("utf-8"))
+        _shards, sup_file = parse_sharded_index_doc(doc, source_label=index_member)
+        if sup_file is None:
+            return {}
+        base_prefix = index_member.rsplit("/", 1)[0] + "/" if "/" in index_member else ""
+        member = f"{base_prefix}{sup_file}"
+        if member not in archive.namelist() or is_ignored_zip_member(member):
+            raise FileNotFoundError(
+                f"sharded ROM definitions ZIP missing supersessions member {member!r}"
+            )
+        sup_doc = json.loads(archive.read(member).decode("utf-8"))
+    return parse_supersessions_doc(sup_doc, source_label=member)
+
+
+def _load_supersessions_from_zip_split(
+    zip_archive: Path, split_members: tuple[str, ...]
+) -> dict[str, Any]:
+    sup_member = next(
+        (m for m in split_members if m.rsplit("/", 1)[-1] == "supersessions.romdef.json"),
+        None,
+    )
+    if sup_member is None:
+        return {}
+    with zipfile.ZipFile(zip_archive, "r") as archive:
+        if sup_member not in archive.namelist():
+            return {}
+        sup_doc = json.loads(archive.read(sup_member).decode("utf-8"))
+    return parse_supersessions_doc(sup_doc, source_label=sup_member)
+
+
+def load_supersessions_from_zip(
+    zip_archive: Path,
+    *,
+    index_member: str,
+    single_member: str,
+    split_members: tuple[str, ...],
+) -> dict[str, Any] | None:
+    """Lazily load only ``supersessions`` from a ZIP archive without reading ROM shards."""
+    if index_member:
+        return _load_supersessions_from_zip_index(zip_archive, index_member)
+    if single_member:
+        with zipfile.ZipFile(zip_archive, "r") as archive:
+            if single_member not in archive.namelist():
+                return None
+            doc = json.loads(archive.read(single_member).decode("utf-8"))
+        sup = doc.get("supersessions") if isinstance(doc, dict) else None
+        return dict(sup) if isinstance(sup, dict) else {}
+    if split_members:
+        return _load_supersessions_from_zip_split(zip_archive, split_members)
+    return None
+
+
 __all__ = [
     "is_ignored_zip_member",
+    "load_rom_defs_index_from_disk",
+    "load_rom_defs_index_from_zip",
+    "load_supersessions_from_disk",
+    "load_supersessions_from_zip",
     "merge_rom_defs_documents",
     "normalize_zip_rel_path",
     "parse_patch_overlays_index_doc",
     "parse_sharded_index_doc",
+    "parse_supersessions_doc",
     "patch_overlays_index_path",
     "resolve_zip_dir_prefix",
     "resolve_zip_patch_overlays_index_member",

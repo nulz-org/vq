@@ -72,7 +72,7 @@ expect = [
     'knock_timing_state_raw/field\s+knock_timing_state/ram\s+l0\s+1me3b:00071d64',
 ]
 baseline = [
-    { run = ["rg", "-n", "--no-ignore", "^telemetry,.*,unsupported,", "patches/1me3b-runtime-correspondence.csv"] },
+    { run = ["rg", "-n", "--no-ignore", "telemetry_unavailable", "patches/rom-address-profiles.toml"] },
 ]
 
 [[question]]
@@ -164,7 +164,7 @@ expect = [
     'exhaust_cvtc_target_raw/field\s+exhaust_cvtc_target/ram\s+rom-bytes\s+jk78c:0001c0d0',
 ]
 baseline = [
-    { run = ["rg", "-n", "--no-ignore", "exhaust_cvtc_target", "patches/rom-address-profiles.toml", "patches/jk78c-runtime-correspondence.csv"] },
+    { run = ["rg", "-n", "--no-ignore", "exhaust_cvtc_target", "patches/rom-address-profiles.toml"] },
 ]
 
 [[question]]

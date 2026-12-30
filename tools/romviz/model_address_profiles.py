@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from patches import registry, rom_address_profiles, runtime_targets
+from patches import registry, rom_address_profiles
 from tools.romviz import patch_layer
 from tools.romviz.model_manifests import (
     ModelError,
@@ -311,7 +311,7 @@ def _address_profile_objects(spec: Mapping[str, Any], rom_size: int) -> list[dic
     _add_profile_hooks_and_dids(scope, profile, rom_size)
 
     if (
-        profile.rom in runtime_targets.RELOCATED_ROMS
+        not profile.is_canonical_7mfk
         and path.resolve() == rom_address_profiles.DEFAULT_REGISTRY.resolve()
     ):
         target = patch_layer.projected_relocated_target(profile.rom)

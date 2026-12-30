@@ -6,11 +6,13 @@ from collections import defaultdict
 from typing import TYPE_CHECKING
 
 from kb import match
+from kb.adapters import layouts
 from kb.adapters._profiles_core import (
     ADDRESS_KEYS,
     CAN_KEYS,
     CANONICAL,
     FEATURES,
+    HCAN1_MAILBOX_TABLE_ADDRESS_KEYS,
     MAP_KEYS,
     MAP_TABLE_ADDRESS_KEYS,
     PROFILE_HOOKS,
@@ -23,11 +25,12 @@ from kb.repo import KbError
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
+    from pathlib import Path
 
     from kb.model import Meaning, Model, Symbol, Target
     from kb.repo import Layout
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 # The prefix of the domains of the hook and symbol rows of each feature, and
 # the hook and symbol tables of each feature in a profile.
 PREFIX = {"map_switching": "map", "rolling_launch": "rolling", "can_telemetry": "can"}
@@ -152,34 +155,6 @@ def _bytes(symbol: Symbol) -> str:
     return values.pop() if values else ""
 
 
-def _image_mailbox_override(
-    image: str,
-    target: Target | None,
-    subject: str,
-) -> dict[str, int] | None:
-    """Per-image TX mailbox override for an exact-code sibling whose stock HCAN1
-    table occupies the layout's default telemetry transmit mailbox."""
-    overrides = (target.props.get("image_mailboxes") or {}) if target is not None else {}
-    entry = overrides.get(image) if isinstance(overrides, dict) else None
-    if entry is None:
-        return None
-    mailbox_index = entry.get("mailbox_index") if isinstance(entry, dict) else None
-    record_hex = entry.get("mailbox_record_address") if isinstance(entry, dict) else None
-    if (
-        type(mailbox_index) is not int
-        or not 16 <= mailbox_index <= 31
-        or mailbox_index in (27, 28, 29, 30)
-        or not isinstance(record_hex, str)
-    ):
-        raise KbError(f"{subject}: invalid image_mailboxes override for {image}", code=3)
-    return {
-        "mailbox_data": 0xFFFFD900 + mailbox_index * 0x20 + 8,
-        "mailbox_index": mailbox_index,
-        "mailbox_mask": 1 << (mailbox_index - 16),
-        "mailbox_record_address": int(record_hex, 16),
-    }
-
-
 def telemetry_unsupported(model: Model, target: Target) -> dict[str, object]:
     """Source roles that a target cannot encode in the shared wire contract.
 
@@ -201,25 +176,171 @@ def profiles_document(
     targets: Mapping[str, Mapping[str, Target]],
     stocks: Mapping[SymbolKey, int],
 ) -> dict[str, object]:
-    """The document of `patches/rom-address-profiles.toml`: a profile of the
-    image of each layout other than `7mfk` with a `runtime` target, and one
-    that inherits it for each other image of the layout."""
+    """The document of `patches/rom-address-profiles.toml`: one
+    `[layout.<layout_id>]` entry for every layout with a `runtime` target,
+    including `7mfk`."""
     found: dict[str, dict[str, object]] = {}
     for layout in model.layouts.values():
         held = targets.get(layout.id, {})
-        if layout.id == CANONICAL or RUNTIME not in held:
+        if RUNTIME not in held:
             continue
-        found[layout.image] = _profile(model, layout, held, fields, stocks)
-        can = held.get("can_telemetry")
-        for image in layout.images:
-            if image == layout.image:
-                continue
-            inherited: dict[str, object] = {"inherits": layout.image}
-            override = _image_mailbox_override(image, can, f"the targets of {layout.id}")
-            if override is not None:
-                inherited["can_symbols"] = override
-            found[image] = inherited
-    return {"schema_version": SCHEMA_VERSION, "profile": found}
+        found[layout.id] = _profile(model, layout, held, fields, stocks)
+    return {"schema_version": SCHEMA_VERSION, "layout": found}
+
+
+def _manifest_int(table: Mapping[str, object], key: str, subject: str) -> int:
+    value = table.get(key)
+    if type(value) is not int:
+        raise KbError(f"{subject}.{key}: expected integer, got {value!r}", code=3)
+    return value
+
+
+def _manifest_table(parent: Mapping[str, object], key: str, subject: str) -> dict[str, object]:
+    value = parent.get(key)
+    if not isinstance(value, dict):
+        raise KbError(f"{subject}.{key}: expected table", code=3)
+    return {str(k): v for k, v in value.items()}
+
+
+def _manifest_indexed(
+    parent: Mapping[str, object],
+    section: str,
+    subject: str,
+) -> dict[str, dict[str, object]]:
+    entries = parent.get(section)
+    if not isinstance(entries, list):
+        raise KbError(f"{subject}.{section}: expected table list", code=3)
+    indexed: dict[str, dict[str, object]] = {}
+    for item in entries:
+        if isinstance(item, dict) and isinstance(item.get("key"), str):
+            indexed[str(item["key"])] = {str(k): v for k, v in item.items()}
+    return indexed
+
+
+def _canonical_map_extensions(
+    root: Path,
+) -> tuple[dict[str, int], dict[str, object], dict[str, object]]:
+    """Synthesize canonical 7mfk Package-3 map_symbols, cruise_free, and
+    eeprom_persistence blocks from patches/map_switching/map-switching-layout.toml."""
+    subject = "map-switching-layout.toml"
+    doc = layouts.documents(root)["map_switching"]
+    cf = _manifest_table(doc, "cruise_free", subject)
+    ee = _manifest_table(doc, "eeprom_persistence", subject)
+    regions = _manifest_indexed(doc, "code_region", subject)
+    anchors = _manifest_indexed(doc, "anchor", subject)
+    startup = regions["startup_wrapper"]
+    cf_menu = regions["cruise_free_menu"]
+    ee_task = regions["eeprom_task_wrapper"]
+    package3_symbols: dict[str, int] = {
+        "rpm_coarse_address": _manifest_int(cf, "rpm_coarse_address", f"{subject}.cruise_free"),
+        "rpm_fine_address": _manifest_int(cf, "rpm_fine_address", f"{subject}.cruise_free"),
+        "brake_address": _manifest_int(cf, "brake_address", f"{subject}.cruise_free"),
+        "app1_address": _manifest_int(cf, "app1_address", f"{subject}.cruise_free"),
+        "app2_address": _manifest_int(cf, "app2_address", f"{subject}.cruise_free"),
+        "port_state_address": _manifest_int(cf, "port_state_address", f"{subject}.cruise_free"),
+        "hcan1_state_address": _manifest_int(cf, "hcan1_state_address", f"{subject}.cruise_free"),
+        "rx_state_address": _manifest_int(cf, "rx_state_address", f"{subject}.cruise_free"),
+        "rx_raw_speed_address": _manifest_int(cf, "rx_raw_speed_address", f"{subject}.cruise_free"),
+        "mil_byte_address": _manifest_int(cf, "mil_byte_address", f"{subject}.cruise_free"),
+        "tach_180_payload_address": _manifest_int(
+            cf, "tach_180_payload_address", f"{subject}.cruise_free"
+        ),
+        "tach_1f9_payload_address": _manifest_int(
+            cf, "tach_1f9_payload_address", f"{subject}.cruise_free"
+        ),
+        "stock_busy_address": _manifest_int(
+            ee, "stock_busy_address", f"{subject}.eeprom_persistence"
+        ),
+        "eeprom_shutdown_req_address": _manifest_int(
+            ee, "shutdown_req_address", f"{subject}.eeprom_persistence"
+        ),
+        "eeprom_shutdown_state_address": _manifest_int(
+            ee, "shutdown_state_address", f"{subject}.eeprom_persistence"
+        ),
+        "eeprom_reinit_mode_address": _manifest_int(
+            ee, "reinit_mode_address", f"{subject}.eeprom_persistence"
+        ),
+        "vbat_address": _manifest_int(ee, "vbat_address", f"{subject}.eeprom_persistence"),
+        "stock_sci2_acquire": _manifest_int(
+            ee, "stock_sci2_acquire", f"{subject}.eeprom_persistence"
+        ),
+        "stock_sci2_release": _manifest_int(
+            ee, "stock_sci2_release", f"{subject}.eeprom_persistence"
+        ),
+        "sci2_base_address": _manifest_int(
+            ee, "sci2_base_address", f"{subject}.eeprom_persistence"
+        ),
+        "pcdr_address": _manifest_int(ee, "pcdr_address", f"{subject}.eeprom_persistence"),
+        "pldr_address": _manifest_int(ee, "pldr_address", f"{subject}.eeprom_persistence"),
+    }
+    cf_ram_start = _manifest_int(cf, "ram_start", f"{subject}.cruise_free")
+    cf_ram_size = _manifest_int(cf, "ram_size", f"{subject}.cruise_free")
+    cruise_free: dict[str, object] = {
+        "rom_start": _manifest_int(cf, "config_address", f"{subject}.cruise_free"),
+        "rom_end": _manifest_int(cf_menu, "end", f"{subject}.code_region.cruise_free_menu"),
+        "ram_start": cf_ram_start,
+        "ram_end": cf_ram_start + cf_ram_size,
+        "startup_wrapper_start": _manifest_int(
+            startup, "start", f"{subject}.code_region.startup_wrapper"
+        ),
+        "startup_wrapper_end": _manifest_int(
+            startup, "end", f"{subject}.code_region.startup_wrapper"
+        ),
+        "brake_mask": _manifest_int(cf, "brake_mask", f"{subject}.cruise_free"),
+        "port_ready_mask": _manifest_int(cf, "port_ready_mask", f"{subject}.cruise_free"),
+        "hcan1_init_mask": _manifest_int(cf, "hcan1_init_mask", f"{subject}.cruise_free"),
+        "rx_new_frame_mask": _manifest_int(cf, "rx_new_frame_mask", f"{subject}.cruise_free"),
+        "mil_mask": _manifest_int(cf, "mil_mask", f"{subject}.cruise_free"),
+    }
+    ee_ram_start = _manifest_int(ee, "ram_start", f"{subject}.eeprom_persistence")
+    ee_ram_size = _manifest_int(ee, "ram_size", f"{subject}.eeprom_persistence")
+    ee_shared = ee.get("startup_shared_pointer", True)
+    if type(ee_shared) is not bool:
+        raise KbError(f"{subject}.eeprom_persistence.startup_shared_pointer: expected bool", code=3)
+    eeprom_persistence: dict[str, object] = {
+        "rom_start": _manifest_int(ee, "config_address", f"{subject}.eeprom_persistence"),
+        "rom_end": _manifest_int(ee_task, "end", f"{subject}.code_region.eeprom_task_wrapper"),
+        "ram_start": ee_ram_start,
+        "ram_end": ee_ram_start + ee_ram_size,
+        "page_a_address": _manifest_int(ee, "page_a_address", f"{subject}.eeprom_persistence"),
+        "page_b_address": _manifest_int(ee, "page_b_address", f"{subject}.eeprom_persistence"),
+        "pcdr_cs_mask": _manifest_int(ee, "pcdr_cs_mask", f"{subject}.eeprom_persistence"),
+        "pldr_ig_mask": _manifest_int(ee, "pldr_ig_mask", f"{subject}.eeprom_persistence"),
+        "ig_on_mask": _manifest_int(
+            {"v": ee.get("ig_on_mask", 0x80)}, "v", f"{subject}.eeprom_persistence.ig_on_mask"
+        ),
+        "start_mask": _manifest_int(
+            {"v": ee.get("start_mask", 0x40)}, "v", f"{subject}.eeprom_persistence.start_mask"
+        ),
+        "shutdown_req_mask": _manifest_int(
+            {"v": ee.get("shutdown_req_mask", 0x80)},
+            "v",
+            f"{subject}.eeprom_persistence.shutdown_req_mask",
+        ),
+        "vbat_min_raw": _manifest_int(ee, "vbat_min_raw", f"{subject}.eeprom_persistence"),
+        "startup_cold_return_pc": _manifest_int(
+            {"v": ee.get("startup_cold_return_pc", 0)},
+            "v",
+            f"{subject}.eeprom_persistence.startup_cold_return_pc",
+        ),
+        "startup_warm_return_pc": _manifest_int(
+            {"v": ee.get("startup_warm_return_pc", 0x00027C4C)},
+            "v",
+            f"{subject}.eeprom_persistence.startup_warm_return_pc",
+        ),
+        "startup_shared_pointer": ee_shared,
+        "acquire_entry_word": _manifest_int(
+            anchors["stock_sci2_acquire_entry"],
+            "value",
+            f"{subject}.anchor.stock_sci2_acquire_entry",
+        ),
+        "release_entry_word": _manifest_int(
+            anchors["stock_sci2_release_entry"],
+            "value",
+            f"{subject}.anchor.stock_sci2_release_entry",
+        ),
+    }
+    return package3_symbols, cruise_free, eeprom_persistence
 
 
 def _profile_runtime_and_maps(
@@ -231,15 +352,20 @@ def _profile_runtime_and_maps(
     runtime = targets[RUNTIME].props
     profile: dict[str, object] = {
         "family": layout.family,
+        "canonical_rom": layout.image,
+        "roms": sorted(layout.images),
         "layout_source": model.layouts[CANONICAL].image,
     }
-    profile.update(
-        {
-            key: _unhexed(runtime[key]) if key in ADDRESS_KEYS else runtime[key]
-            for key in RUNTIME_KEYS
-            if key in runtime
-        }
-    )
+    for key in RUNTIME_KEYS:
+        if key not in runtime:
+            continue
+        if key == "hcan1_mailbox_table" and isinstance(runtime[key], dict):
+            profile[key] = {
+                name: _unhexed(item) if name in HCAN1_MAILBOX_TABLE_ADDRESS_KEYS else item
+                for name, item in runtime[key].items()
+            }
+        else:
+            profile[key] = _unhexed(runtime[key]) if key in ADDRESS_KEYS else runtime[key]
     maps = targets.get(FEATURES[0])
     props = maps.props if maps is not None else {}
     for key in MAP_KEYS:
@@ -396,6 +522,16 @@ def _profile(
         profile["rolling_diagnostics"] = diagnostics
     symbol_tables, sources = _profile_symbols(model, layout.id, targets, fields, subject)
     profile.update(symbol_tables)
+    if layout.id == CANONICAL:
+        package3_symbols, cruise_free, eeprom_persistence = _canonical_map_extensions(model.root)
+        map_symbols = profile.get("map_symbols")
+        if isinstance(map_symbols, dict):
+            for key, value in package3_symbols.items():
+                map_symbols.setdefault(key, value)
+        else:
+            profile["map_symbols"] = dict(package3_symbols)
+        profile.setdefault("cruise_free", cruise_free)
+        profile.setdefault("eeprom_persistence", eeprom_persistence)
     if "can_telemetry" in targets:
         sources, unavailable = _profile_telemetry(
             model, layout.id, targets["can_telemetry"], fields, sources

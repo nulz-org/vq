@@ -1,18 +1,78 @@
-"""Schema constants and dataclasses for relocated ROM address profiles."""
+"""Schema constants and dataclasses for layout-first ROM address profiles."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from pathlib import Path
 
+from patches._rom_address_profiles_types import (
+    CAPABILITY_KEYS,
+    IGNITION_STATE_FAMILY_BYTES,
+    AddressProfile,
+    AddressProfileError,
+    AddressRange,
+    Capabilities,
+    CruiseFreeProfile,
+    DiagnosticBinding,
+    EepromPersistenceProfile,
+    ExtraCvtcStorage,
+    FamilyStorage,
+    HookBinding,
+    IgnitionStateStorage,
+)
 from patches.map_switching import map_switching_layout
 
+__all__ = [
+    "CAPABILITY_KEYS",
+    "IGNITION_STATE_FAMILY_BYTES",
+    "AddressProfile",
+    "AddressProfileError",
+    "AddressRange",
+    "Capabilities",
+    "CruiseFreeProfile",
+    "DiagnosticBinding",
+    "EepromPersistenceProfile",
+    "ExtraCvtcStorage",
+    "FamilyStorage",
+    "HookBinding",
+    "IgnitionStateStorage",
+]
+
 DEFAULT_REGISTRY = Path(__file__).with_name("rom-address-profiles.toml")
+
+MCU_VALUES = frozenset({"SH7058", "SH7059"})
+CVTC_MODELS = frozenset({"single_exhaust", "dual_cvtc", "vvel_intake"})
+IGNITION_COORDINATORS = frozenset(
+    {
+        "dual_octane",
+        "vq37_gated_no_state",
+        "vq37_gated_state",
+        "vq37_fused_state",
+    }
+)
+INTERP_MODELS = frozenset({"split", "fused"})
+TELEMETRY_COMPLETIONS = frozenset({"inline_mb28", "tail_chain"})
+
+HCAN1_MAILBOX_TABLE_KEYS = frozenset(
+    {
+        "mailbox_table_start",
+        "mailbox_record_count",
+        "valid_tx_types",
+        "off_table_mb31_available",
+    }
+)
 
 PROFILE_BASE_FIELDS = frozenset(
     {
         "family",
+        "canonical_rom",
+        "roms",
         "layout_source",
+        "mcu",
+        "cvtc_model",
+        "ignition_coordinator",
+        "interp_model",
+        "telemetry_completion",
+        "sh7059_ram_test_audited",
         "rom_size",
         "rom_delta",
         "ram_delta",
@@ -24,15 +84,12 @@ PROFILE_BASE_FIELDS = frozenset(
         "free_ram_end",
         "injected_ram_start",
         "injected_ram_end",
-        "map_variant",
-        "telemetry_completion_variant",
+        "hcan1_mailbox_table",
         "capabilities",
         "telemetry_unavailable",
         "evidence",
     }
 )
-
-CAPABILITY_KEYS = frozenset({"map_switching", "rolling_launch", "can_telemetry"})
 
 DUAL_CVTC_MAP_FAMILY_KEYS = frozenset(
     {
@@ -52,6 +109,8 @@ DUAL_CVTC_MAP_FAMILY_KEYS = frozenset(
     }
 )
 
+SINGLE_CVTC_MAP_FAMILY_KEYS = DUAL_CVTC_MAP_FAMILY_KEYS - {"intake_cvtc_target"}
+
 VQ37_MAP_VARIANTS = map_switching_layout.VQ37_VARIANTS
 # The SH7059 VQ37 images dispatch four 8x8 state-code ignition surfaces
 # through a lookup of their own and place ECU RAM below 0xFFFF0000.
@@ -59,7 +118,6 @@ IGNITION_STATE_MAP_VARIANTS = map_switching_layout.IGNITION_STATE_VARIANTS
 # These coordinators also reach a gated half of three equal-byte surfaces
 # through the hooked 16x16 literals.
 GATED_IGNITION_MAP_VARIANTS = frozenset({"sh7059-1nd", "sh7058-jk78"})
-SH7059_FAMILIES = frozenset({"sh7059_1nd", "sh7059_1me3b", "sh7059_1ek7a"})
 
 VQ37_MAP_FAMILY_KEYS = frozenset(
     {
@@ -81,13 +139,14 @@ VQ37_MAP_FAMILY_KEYS = frozenset(
 )
 
 IGNITION_STATE_FAMILY_KEYS = map_switching_layout.IGNITION_STATE_FAMILY_KEYS
-IGNITION_STATE_FAMILY_BYTES = 64
 
 VQ37_1ND_MAP_FAMILY_KEYS = VQ37_MAP_FAMILY_KEYS | frozenset(IGNITION_STATE_FAMILY_KEYS)
 
 MAP_FAMILY_KEYS_BY_VARIANT = {
+    "single-cvtc": SINGLE_CVTC_MAP_FAMILY_KEYS,
     "dual-cvtc": DUAL_CVTC_MAP_FAMILY_KEYS,
     "sh7059-1nd": VQ37_1ND_MAP_FAMILY_KEYS,
+    "sh7059-fused": VQ37_1ND_MAP_FAMILY_KEYS,
     "sh7059-1me3b": VQ37_1ND_MAP_FAMILY_KEYS,
     "sh7059-1ek7a": VQ37_1ND_MAP_FAMILY_KEYS,
     "sh7058-jk78": VQ37_MAP_FAMILY_KEYS,
@@ -100,6 +159,29 @@ PACKAGE3_MAP_HOOK_KEYS = frozenset(
         "tach_1f9_serializer",
         "eeprom_periodic_task",
     }
+)
+
+SINGLE_CVTC_MAP_HOOK_KEYS = (
+    frozenset(
+        {
+            "selector_host_call",
+            "startup_initializer",
+            "overrun_cut_lookup",
+            "overrun_restore_lookup",
+            "ignition_lookup_493e8",
+            "ignition_lookup_4e1c0_a",
+            "ignition_lookup_4e1c0_b",
+            "fuel_compensation_lookup_2c648",
+            "fuel_compensation_lookup_3be3c",
+            "exhaust_cvtc_target_lookup",
+            "rev_fuel_cut_base",
+            "rev_throttle_cluster_base",
+            "rev_throttle_scalar_base",
+            "cruise_feedback_serializer",
+            "idle_ignition_lookup",
+        }
+    )
+    | PACKAGE3_MAP_HOOK_KEYS
 )
 
 DUAL_CVTC_MAP_HOOK_KEYS = (
@@ -168,8 +250,10 @@ VQ37_JK78_MAP_HOOK_KEYS = VQ37_COMMON_MAP_HOOK_KEYS | {
 }
 
 MAP_HOOK_KEYS_BY_VARIANT = {
+    "single-cvtc": SINGLE_CVTC_MAP_HOOK_KEYS,
     "dual-cvtc": DUAL_CVTC_MAP_HOOK_KEYS,
     "sh7059-1nd": VQ37_1ND_MAP_HOOK_KEYS,
+    "sh7059-fused": VQ37_FUSED_MAP_HOOK_KEYS,
     "sh7059-1me3b": VQ37_FUSED_MAP_HOOK_KEYS,
     "sh7059-1ek7a": VQ37_FUSED_MAP_HOOK_KEYS,
     "sh7058-jk78": VQ37_JK78_MAP_HOOK_KEYS,
@@ -224,6 +308,8 @@ DUAL_CVTC_MAP_SYMBOL_KEYS = (
     | PACKAGE3_MAP_SYMBOL_KEYS
 )
 
+SINGLE_CVTC_MAP_SYMBOL_KEYS = DUAL_CVTC_MAP_SYMBOL_KEYS
+
 VQ37_MAP_SYMBOL_KEYS = (
     frozenset(
         {
@@ -254,8 +340,10 @@ VQ37_FUSED_MAP_SYMBOL_KEYS = VQ37_MAP_SYMBOL_KEYS - {
 }
 
 MAP_SYMBOL_KEYS_BY_VARIANT = {
+    "single-cvtc": SINGLE_CVTC_MAP_SYMBOL_KEYS,
     "dual-cvtc": DUAL_CVTC_MAP_SYMBOL_KEYS,
     "sh7059-1nd": VQ37_MAP_SYMBOL_KEYS,
+    "sh7059-fused": VQ37_FUSED_MAP_SYMBOL_KEYS,
     "sh7059-1me3b": VQ37_FUSED_MAP_SYMBOL_KEYS,
     "sh7059-1ek7a": VQ37_FUSED_MAP_SYMBOL_KEYS,
     "sh7058-jk78": VQ37_MAP_SYMBOL_KEYS,
@@ -271,14 +359,23 @@ ROLLING_HOOK_KEYS = frozenset(
     }
 )
 
+SINGLE_CVTC_ROLLING_HOOK_KEYS = ROLLING_HOOK_KEYS | {
+    "dwell_arming_divider",
+    "tach_180_override",
+    "tach_1f9_override",
+}
+
 VQ37_ROLLING_HOOK_KEYS = ROLLING_HOOK_KEYS | {
     "fuel_cut_coordinator",
 }
 
 ROLLING_HOOK_KEYS_BY_VARIANT = {
+    "single-cvtc": SINGLE_CVTC_ROLLING_HOOK_KEYS,
     "dual-cvtc": ROLLING_HOOK_KEYS,
     "sh7059-1nd": VQ37_ROLLING_HOOK_KEYS,
+    "sh7059-fused": VQ37_ROLLING_HOOK_KEYS,
     "sh7059-1me3b": VQ37_ROLLING_HOOK_KEYS,
+    "sh7059-1ek7a": VQ37_ROLLING_HOOK_KEYS,
     "sh7058-jk78": VQ37_ROLLING_HOOK_KEYS,
 }
 
@@ -293,6 +390,23 @@ ROLLING_DIAGNOSTIC_KEYS = frozenset(
         "target_speed",
         "torque_fraction",
         "speed_error",
+    }
+)
+
+SINGLE_CVTC_ROLLING_DIAGNOSTIC_KEYS = frozenset(
+    {
+        "phase_abort_reason",
+        "flags",
+        "map_branch_snapshot",
+        "run_ticks",
+        "rearm_ticks",
+        "integrator",
+        "torque_command",
+        "captured_rpm_native",
+        "target_speed",
+        "torque_fraction",
+        "speed_error",
+        "spark_cut_counters",
     }
 )
 
@@ -321,9 +435,12 @@ VQ37_ROLLING_SYMBOL_KEYS = ROLLING_SYMBOL_KEYS | {
 }
 
 ROLLING_SYMBOL_KEYS_BY_VARIANT = {
+    "single-cvtc": ROLLING_SYMBOL_KEYS,
     "dual-cvtc": ROLLING_SYMBOL_KEYS,
     "sh7059-1nd": VQ37_ROLLING_SYMBOL_KEYS,
+    "sh7059-fused": VQ37_ROLLING_SYMBOL_KEYS,
     "sh7059-1me3b": VQ37_ROLLING_SYMBOL_KEYS,
+    "sh7059-1ek7a": VQ37_ROLLING_SYMBOL_KEYS,
     "sh7058-jk78": VQ37_ROLLING_SYMBOL_KEYS,
 }
 
@@ -369,12 +486,19 @@ CAN_SYMBOL_KEYS_COMMON = frozenset(
     }
 )
 
-CAN_COMPLETION_VARIANTS = frozenset({"mailbox26-tail-chain"})
+CAN_SYMBOL_KEYS_DUAL_CVTC = CAN_SYMBOL_KEYS_COMMON | {"stock_isr_helper"}
+CAN_SYMBOL_KEYS_INLINE_MB28 = CAN_SYMBOL_KEYS_COMMON | {
+    "stock_isr_helper",
+    "stock_activity_state",
+}
 
-# The dual-CVTC profiles also bind the stock mailbox-28 completion helper.
+CAN_COMPLETION_VARIANTS = frozenset({"inline-mb28", "mailbox26-tail-chain"})
+
 CAN_SYMBOL_KEYS_BY_VARIANT = {
-    "dual-cvtc": CAN_SYMBOL_KEYS_COMMON | {"stock_isr_helper"},
+    "single-cvtc": CAN_SYMBOL_KEYS_INLINE_MB28,
+    "dual-cvtc": CAN_SYMBOL_KEYS_DUAL_CVTC,
     "sh7059-1nd": CAN_SYMBOL_KEYS_COMMON,
+    "sh7059-fused": CAN_SYMBOL_KEYS_COMMON,
     "sh7059-1me3b": CAN_SYMBOL_KEYS_COMMON,
     "sh7059-1ek7a": CAN_SYMBOL_KEYS_COMMON,
     "sh7058-jk78": CAN_SYMBOL_KEYS_COMMON,
@@ -432,190 +556,70 @@ EEPROM_PERSISTENCE_PROFILE_KEYS = frozenset(
 )
 
 
-class AddressProfileError(ValueError):
-    """Raised when an exact address profile is incomplete or inconsistent."""
+def expected_map_family_keys(cvtc_model: str, ignition_coordinator: str) -> frozenset[str]:
+    if cvtc_model == "single_exhaust":
+        return SINGLE_CVTC_MAP_FAMILY_KEYS
+    if cvtc_model == "dual_cvtc":
+        return DUAL_CVTC_MAP_FAMILY_KEYS
+    if cvtc_model == "vvel_intake":
+        if ignition_coordinator in ("vq37_gated_state", "vq37_fused_state"):
+            return VQ37_1ND_MAP_FAMILY_KEYS
+        return VQ37_MAP_FAMILY_KEYS
+    raise AddressProfileError(f"unsupported cvtc_model {cvtc_model!r}")
 
 
-@dataclass(frozen=True, order=True)
-class AddressRange:
-    start: int
-    end: int
-
-    def __post_init__(self) -> None:
-        if self.start < 0 or self.end <= self.start:
-            raise AddressProfileError(f"invalid half-open range [{self.start:#x}, {self.end:#x})")
-
-    @property
-    def size(self) -> int:
-        return self.end - self.start
-
-    def contains(self, other: AddressRange) -> bool:
-        return self.start <= other.start and other.end <= self.end
-
-    def overlaps(self, other: AddressRange) -> bool:
-        return self.start < other.end and other.start < self.end
+def expected_map_hook_keys(cvtc_model: str, ignition_coordinator: str) -> frozenset[str]:
+    if cvtc_model == "single_exhaust":
+        return SINGLE_CVTC_MAP_HOOK_KEYS
+    if cvtc_model == "dual_cvtc":
+        return DUAL_CVTC_MAP_HOOK_KEYS
+    if cvtc_model == "vvel_intake":
+        if ignition_coordinator == "vq37_fused_state":
+            return VQ37_FUSED_MAP_HOOK_KEYS
+        if ignition_coordinator == "vq37_gated_state":
+            return VQ37_1ND_MAP_HOOK_KEYS
+        if ignition_coordinator == "vq37_gated_no_state":
+            return VQ37_JK78_MAP_HOOK_KEYS
+    raise AddressProfileError(
+        f"unsupported map hook archetype ({cvtc_model!r}, {ignition_coordinator!r})"
+    )
 
 
-@dataclass(frozen=True)
-class HookBinding:
-    key: str
-    address: int
-    stock: int
-    base: int
-    replacement: int
+def expected_map_symbol_keys(cvtc_model: str, ignition_coordinator: str) -> frozenset[str]:
+    if cvtc_model in ("single_exhaust", "dual_cvtc"):
+        return DUAL_CVTC_MAP_SYMBOL_KEYS
+    if cvtc_model == "vvel_intake":
+        if ignition_coordinator == "vq37_fused_state":
+            return VQ37_FUSED_MAP_SYMBOL_KEYS
+        return VQ37_MAP_SYMBOL_KEYS
+    raise AddressProfileError(f"unsupported cvtc_model {cvtc_model!r}")
 
 
-@dataclass(frozen=True)
-class DiagnosticBinding:
-    key: str
-    did: int
-    pointer_address: int
-    target: int
-    width: int
+def expected_rolling_hook_keys(cvtc_model: str) -> frozenset[str]:
+    if cvtc_model == "single_exhaust":
+        return SINGLE_CVTC_ROLLING_HOOK_KEYS
+    if cvtc_model == "dual_cvtc":
+        return ROLLING_HOOK_KEYS
+    if cvtc_model == "vvel_intake":
+        return VQ37_ROLLING_HOOK_KEYS
+    raise AddressProfileError(f"unsupported cvtc_model {cvtc_model!r}")
 
 
-@dataclass(frozen=True)
-class ExtraCvtcStorage:
-    adapter: AddressRange
-    pointer_table: int
-    copies: tuple[int, ...]
+def expected_rolling_diagnostic_keys(cvtc_model: str) -> frozenset[str]:
+    if cvtc_model == "single_exhaust":
+        return SINGLE_CVTC_ROLLING_DIAGNOSTIC_KEYS
+    return ROLLING_DIAGNOSTIC_KEYS
 
 
-@dataclass(frozen=True)
-class FamilyStorage:
-    key: str
-    pointer_table: int
-    copies: tuple[int, ...]
+def expected_rolling_symbol_keys(cvtc_model: str) -> frozenset[str]:
+    if cvtc_model == "vvel_intake":
+        return VQ37_ROLLING_SYMBOL_KEYS
+    return ROLLING_SYMBOL_KEYS
 
 
-@dataclass(frozen=True)
-class IgnitionStateStorage:
-    adapter: AddressRange
-    families: tuple[FamilyStorage, ...]
-
-    @property
-    def family_by_key(self) -> dict[str, FamilyStorage]:
-        return {item.key: item for item in self.families}
-
-    @property
-    def ranges(self) -> tuple[AddressRange, ...]:
-        result = [self.adapter]
-        for item in self.families:
-            result.append(AddressRange(item.pointer_table, item.pointer_table + 20))
-            result.extend(
-                AddressRange(address, address + IGNITION_STATE_FAMILY_BYTES)
-                for address in item.copies
-            )
-        return tuple(result)
-
-
-@dataclass(frozen=True)
-class CruiseFreeProfile:
-    rom: AddressRange
-    ram: AddressRange
-    startup_wrapper: AddressRange
-    brake_mask: int
-    port_ready_mask: int
-    hcan1_init_mask: int
-    rx_new_frame_mask: int
-    mil_mask: int
-
-
-@dataclass(frozen=True)
-class EepromPersistenceProfile:
-    rom: AddressRange
-    ram: AddressRange
-    page_a_address: int
-    page_b_address: int
-    pcdr_cs_mask: int
-    pldr_ig_mask: int
-    ig_on_mask: int
-    start_mask: int
-    shutdown_req_mask: int
-    vbat_min_raw: int
-    startup_cold_return_pc: int
-    startup_warm_return_pc: int
-    startup_shared_pointer: bool
-    acquire_entry_word: int
-    release_entry_word: int
-
-
-@dataclass(frozen=True)
-class Capabilities:
-    map_switching: bool
-    rolling_launch: bool
-    can_telemetry: bool
-
-
-@dataclass(frozen=True)
-class AddressProfile:
-    rom: str
-    family: str
-    layout_source: str
-    rom_size: int
-    rom_delta: int
-    ram_delta: int
-    free_rom: AddressRange
-    injected_rom: AddressRange
-    free_ram: AddressRange
-    injected_ram: AddressRange
-    map_variant: str
-    telemetry_completion_variant: str
-    capabilities: Capabilities
-    map_families: tuple[tuple[str, int], ...]
-    map_hooks: tuple[HookBinding, ...]
-    map_symbols: tuple[tuple[str, int], ...]
-    rolling_hooks: tuple[HookBinding, ...]
-    rolling_diagnostics: tuple[DiagnosticBinding, ...]
-    rolling_symbols: tuple[tuple[str, int], ...]
-    can_hooks: tuple[HookBinding, ...]
-    can_symbols: tuple[tuple[str, int], ...]
-    telemetry_sources: tuple[tuple[str, int], ...]
-    telemetry_unavailable: tuple[str, ...]
-    telemetry_zero_source: int | None
-    extra_cvtc_storage: ExtraCvtcStorage | None
-    ignition_state_storage: IgnitionStateStorage | None
-    evidence: tuple[tuple[str, str], ...]
-    ignition_unreferenced_routine: AddressRange | None = None
-    cruise_free: CruiseFreeProfile | None = None
-    eeprom_persistence: EepromPersistenceProfile | None = None
-
-    @property
-    def map_family_by_key(self) -> dict[str, int]:
-        return dict(self.map_families)
-
-    @property
-    def map_hook_by_key(self) -> dict[str, HookBinding]:
-        return {item.key: item for item in self.map_hooks}
-
-    @property
-    def map_symbol_by_key(self) -> dict[str, int]:
-        return dict(self.map_symbols)
-
-    @property
-    def rolling_hook_by_key(self) -> dict[str, HookBinding]:
-        return {item.key: item for item in self.rolling_hooks}
-
-    @property
-    def rolling_diagnostic_by_key(self) -> dict[str, DiagnosticBinding]:
-        return {item.key: item for item in self.rolling_diagnostics}
-
-    @property
-    def rolling_symbol_by_key(self) -> dict[str, int]:
-        return dict(self.rolling_symbols)
-
-    @property
-    def can_hook_by_key(self) -> dict[str, HookBinding]:
-        return {item.key: item for item in self.can_hooks}
-
-    @property
-    def can_symbol_by_key(self) -> dict[str, int]:
-        return dict(self.can_symbols)
-
-    @property
-    def telemetry_source_by_name(self) -> dict[str, int]:
-        return dict(self.telemetry_sources)
-
-    @property
-    def enabled_capabilities(self) -> frozenset[str]:
-        return frozenset(key for key in CAPABILITY_KEYS if bool(getattr(self.capabilities, key)))
+def expected_can_symbol_keys(cvtc_model: str, telemetry_completion: str) -> frozenset[str]:
+    if telemetry_completion == "inline_mb28":
+        return CAN_SYMBOL_KEYS_INLINE_MB28
+    if cvtc_model == "dual_cvtc":
+        return CAN_SYMBOL_KEYS_DUAL_CVTC
+    return CAN_SYMBOL_KEYS_COMMON

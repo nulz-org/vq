@@ -162,11 +162,32 @@ def test_composition_checks_model_and_encoded_configuration(canonical_base, can_
 
 def test_unreviewed_layout_and_record_type_fail_closed(jk08a_target):
     layout = jk08a_target.telemetry_layout
+    # Unreviewed ROM size fails closed when no explicit mailbox_table_spec is supplied.
     with pytest.raises(ValueError, match="format has not been reviewed"):
         can_telemetry_compose._validated_configuration(
-            None, layout=replace(layout, rom="UNREVIEWED"), base=jk08a_target.stock_image.data
+            None,
+            layout=replace(layout, rom="UNREVIEWED"),
+            base=jk08a_target.stock_image.data[:0x80000],
         )
     source = bytearray(jk08a_target.stock_image.data)
     source[layout.mailbox_record_address - 25 * 4] = 0xA3
     with pytest.raises(ValueError, match="unreviewed stock HCAN1 record type"):
         can_telemetry_compose._validated_configuration(None, layout=layout, base=bytes(source))
+
+
+def test_control_mailbox_inactivity_and_aliasing_fail_closed(jk08a_target):
+    layout = jk08a_target.telemetry_layout
+    # Point control_mailbox at an occupied in-table stock mailbox (MB16 RX 0x245).
+    with pytest.raises(ValueError, match="control RX mailbox 16"):
+        can_telemetry_compose._validated_configuration(
+            None,
+            layout=replace(layout, control_mailbox=16),
+            base=jk08a_target.stock_image.data,
+        )
+    # Occupied TX mailbox record also fails closed.
+    dirty_tx = bytearray(jk08a_target.stock_image.data)
+    dirty_tx[layout.mailbox_record_address : layout.mailbox_record_address + 4] = (
+        b"\x03\x08\x20\x00"
+    )
+    with pytest.raises(ValueError, match="TX mailbox 26"):
+        can_telemetry_compose._validated_configuration(None, layout=layout, base=bytes(dirty_tx))

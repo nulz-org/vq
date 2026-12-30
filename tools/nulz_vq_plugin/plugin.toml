@@ -25,6 +25,7 @@ capabilities = [
     "dynamic_watch",
     "rom_definition_source",
     "rom_overlay_provider",
+    "rom_image_resolver",
     "toolbar",
     "status_pill",
     "menu",

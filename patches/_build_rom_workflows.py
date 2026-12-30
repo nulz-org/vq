@@ -228,23 +228,9 @@ def _verify_spliced_output(
         )
 
     verify_layout = target.checksum_layout
-    if verify_layout.build_stock_prefix is not None:
-        prefix = verify_layout.build_stock_prefix
-        if prefix.end > splice_offset:
-            raise BuildError(
-                f"{source_name}: target {target_rom} build_stock_prefix.end "
-                f"({prefix.end:#x}) exceeds low-ROM splice boundary ({splice_offset:#x})"
-            )
-        if prefix.retained_sum16 == "vector_sum16":
-            vector_domain = next(
-                (d for d in verify_layout.sum16_domains if d.key == "vector_sum16"),
-                None,
-            )
-            if vector_domain is None:
-                raise BuildError(
-                    f"{source_name}: target {target_rom} layout lacks vector_sum16 domain"
-                )
-            off = vector_domain.field
+    for domain in verify_layout.sum16_domains:
+        if rom_checksums.is_unrewritable_vector_sum16(domain):
+            off = domain.field
             expected_word = target.stock_image.data[off : off + 2]
             actual_word = source[off : off + 2]
             if actual_word != expected_word:
@@ -253,13 +239,13 @@ def _verify_spliced_output(
                     f"{off:#x} (0x{int.from_bytes(actual_word, 'big'):04x}) differs from "
                     f"target {target_rom} (0x{int.from_bytes(expected_word, 'big'):04x})"
                 )
-        verify_layout = replace(
-            verify_layout,
-            build_stock_prefix=replace(
-                prefix,
-                sha256=sha256(source[: prefix.end]),
-            ),
-        )
+    if verify_layout.build_stock_prefix is not None:
+        prefix = verify_layout.build_stock_prefix
+        if prefix.end > splice_offset:
+            raise BuildError(
+                f"{source_name}: target {target_rom} build_stock_prefix.end "
+                f"({prefix.end:#x}) exceeds low-ROM splice boundary ({splice_offset:#x})"
+            )
     try:
         spliced_verification = rom_checksums.require_valid(
             spliced,
@@ -365,6 +351,8 @@ def build_superseded_image(  # noqa: PLR0913
         retained_checksum_calculations=tuple(
             (field, getattr(spliced_verification.calculated, field))
             for field in spliced_verification.retained
+            if getattr(spliced_verification.stored, field)
+            != getattr(spliced_verification.calculated, field)
         ),
         supersession=supersession_meta,
     )

@@ -1,31 +1,28 @@
-"""TOML parsing helpers for relocated ROM address profiles."""
+"""TOML parsing helpers for layout-first ROM address profiles."""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
 from patches._rom_address_profiles_schema import (
-    CAN_COMPLETION_VARIANTS,
     CAN_HOOK_KEYS,
-    CAN_SYMBOL_KEYS_BY_VARIANT,
     CAPABILITY_KEYS,
     CRUISE_FREE_PROFILE_KEYS,
+    CVTC_MODELS,
     EEPROM_PERSISTENCE_PROFILE_KEYS,
     EVIDENCE_KEYS,
     EXTRA_STORAGE_KEYS,
+    HCAN1_MAILBOX_TABLE_KEYS,
+    IGNITION_COORDINATORS,
     IGNITION_STATE_ADAPTER_BYTES,
     IGNITION_STATE_FAMILY_BYTES,
     IGNITION_STATE_FAMILY_KEYS,
     IGNITION_STATE_FAMILY_STORAGE_KEYS,
-    IGNITION_STATE_MAP_VARIANTS,
     IGNITION_STATE_STORAGE_KEYS,
-    MAP_FAMILY_KEYS_BY_VARIANT,
-    MAP_HOOK_KEYS_BY_VARIANT,
-    MAP_SYMBOL_KEYS_BY_VARIANT,
+    INTERP_MODELS,
+    MCU_VALUES,
     PROFILE_BASE_FIELDS,
-    ROLLING_DIAGNOSTIC_KEYS,
-    ROLLING_HOOK_KEYS_BY_VARIANT,
-    ROLLING_SYMBOL_KEYS_BY_VARIANT,
+    TELEMETRY_COMPLETIONS,
     UNREFERENCED_ROUTINE_KEYS,
     AddressProfile,
     AddressProfileError,
@@ -38,9 +35,17 @@ from patches._rom_address_profiles_schema import (
     FamilyStorage,
     HookBinding,
     IgnitionStateStorage,
+    expected_can_symbol_keys,
+    expected_map_family_keys,
+    expected_map_hook_keys,
+    expected_map_symbol_keys,
+    expected_rolling_diagnostic_keys,
+    expected_rolling_hook_keys,
+    expected_rolling_symbol_keys,
 )
 from patches._rom_address_profiles_structure import _validate_structure
 from patches.can_telemetry import can_telemetry_profile
+from tools.rom_builder import mailbox
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -80,6 +85,59 @@ def _sint(
     if type(value) is not int or not minimum <= value <= maximum:
         raise AddressProfileError(f"{context}: expected an integer in {minimum}..{maximum}")
     return value
+
+
+def _bool(value: object, context: str) -> bool:
+    if type(value) is not bool:
+        raise AddressProfileError(f"{context}: expected a boolean")
+    return value
+
+
+def _enum_text(value: object, allowed: frozenset[str], context: str) -> str:
+    if not isinstance(value, str) or value not in allowed:
+        raise AddressProfileError(f"{context}: unsupported value {value!r}")
+    return value
+
+
+def _roms(value: object, canonical_rom: str, context: str) -> tuple[str, ...]:
+    if not isinstance(value, list) or not value:
+        raise AddressProfileError(f"{context}: expected a non-empty list of ROM labels")
+    labels: list[str] = []
+    for item in value:
+        if not isinstance(item, str) or not item.strip():
+            raise AddressProfileError(f"{context}: expected a non-empty list of ROM labels")
+        labels.append(item.upper())
+    normalized = tuple(labels)
+    if len(normalized) != len(set(normalized)):
+        raise AddressProfileError(f"{context}: duplicate ROM labels")
+    if canonical_rom not in normalized:
+        raise AddressProfileError(
+            f"{context}: canonical_rom {canonical_rom!r} is absent from roms {normalized!r}"
+        )
+    return normalized
+
+
+def _hcan1_mailbox_table(row: object, context: str) -> mailbox.Hcan1MailboxTableSpec:
+    table = _require_table(row, HCAN1_MAILBOX_TABLE_KEYS, context)
+    start = _uint(table["mailbox_table_start"], f"{context}.mailbox_table_start")
+    count = _uint(table["mailbox_record_count"], f"{context}.mailbox_record_count", maximum=64)
+    raw_types = table["valid_tx_types"]
+    if not isinstance(raw_types, list) or not raw_types:
+        raise AddressProfileError(f"{context}.valid_tx_types: expected a non-empty integer list")
+    tx_types = tuple(
+        _uint(item, f"{context}.valid_tx_types[{idx}]", maximum=0xFF)
+        for idx, item in enumerate(raw_types)
+    )
+    off_table = _bool(table["off_table_mb31_available"], f"{context}.off_table_mb31_available")
+    try:
+        return mailbox.Hcan1MailboxTableSpec(
+            mailbox_table_start=start,
+            mailbox_record_count=count,
+            valid_tx_types=tx_types,
+            off_table_mb31_available=off_table,
+        )
+    except mailbox.MailboxAllocationError as error:
+        raise AddressProfileError(f"{context}: {error}") from error
 
 
 def _capabilities(row: object, context: str) -> Capabilities:
@@ -133,10 +191,12 @@ def _hooks(
     return tuple(bindings)
 
 
-def _diagnostics(row: object, context: str) -> tuple[DiagnosticBinding, ...]:
-    table = _require_table(row, ROLLING_DIAGNOSTIC_KEYS, context)
+def _diagnostics(
+    row: object, expected: Iterable[str], context: str
+) -> tuple[DiagnosticBinding, ...]:
+    table = _require_table(row, expected, context)
     result: list[DiagnosticBinding] = []
-    for key in sorted(ROLLING_DIAGNOSTIC_KEYS):
+    for key in sorted(expected):
         values = table[key]
         if not isinstance(values, list) or len(values) != 4:
             raise AddressProfileError(f"{context}.{key}: expected DID, pointer, target, and width")
@@ -229,7 +289,9 @@ def _telemetry_source_keys() -> frozenset[str]:
     return frozenset(field.name for field in manifest.fields if field.kind == "ecu_ram")
 
 
-def _cruise_free_profile(row: object, context: str) -> CruiseFreeProfile:
+def _cruise_free_profile(
+    row: object, context: str, *, is_canonical_7mfk: bool
+) -> CruiseFreeProfile:
     table = _require_table(row, CRUISE_FREE_PROFILE_KEYS, context)
     result = CruiseFreeProfile(
         rom=AddressRange(
@@ -266,7 +328,10 @@ def _cruise_free_profile(row: object, context: str) -> CruiseFreeProfile:
         raise AddressProfileError(
             f"{context}.rx_new_frame_mask: expected 0x08 for stationary RX wrapper"
         )
-    if (
+    if is_canonical_7mfk:
+        if result.startup_wrapper.size < 0x60 or result.startup_wrapper.start % 4:
+            raise AddressProfileError(f"{context}: invalid canonical startup_wrapper slot")
+    elif (
         not result.rom.contains(result.startup_wrapper)
         or result.startup_wrapper.start != result.rom.start + 0x5C0
         or result.startup_wrapper.size < 0x100
@@ -278,9 +343,7 @@ def _cruise_free_profile(row: object, context: str) -> CruiseFreeProfile:
 
 def _eeprom_persistence_profile(row: object, context: str) -> EepromPersistenceProfile:
     table = _require_table(row, EEPROM_PERSISTENCE_PROFILE_KEYS, context)
-    shared = table["startup_shared_pointer"]
-    if type(shared) is not bool:
-        raise AddressProfileError(f"{context}.startup_shared_pointer: expected a boolean")
+    shared = _bool(table["startup_shared_pointer"], f"{context}.startup_shared_pointer")
     result = EepromPersistenceProfile(
         rom=AddressRange(
             _uint(table["rom_start"], f"{context}.rom_start"),
@@ -335,7 +398,8 @@ def _eeprom_persistence_profile(row: object, context: str) -> EepromPersistenceP
 
 def _profile_fields(
     capabilities: Capabilities,
-    map_variant: str,
+    cvtc_model: str,
+    ignition_coordinator: str,
     telemetry_unavailable: tuple[str, ...],
     row: Mapping[str, object] | None = None,
 ) -> frozenset[str]:
@@ -358,11 +422,11 @@ def _profile_fields(
         expected.add("can_hooks")
     if capabilities.can_telemetry or (row is not None and "telemetry_sources" in row):
         expected.add("telemetry_sources")
-    if map_variant == "dual-cvtc":
+    if cvtc_model == "dual_cvtc":
         expected.add("extra_cvtc_storage")
-    if map_variant in IGNITION_STATE_MAP_VARIANTS:
+    if ignition_coordinator in ("vq37_gated_state", "vq37_fused_state"):
         expected.add("ignition_state_storage")
-    if map_variant == "sh7059-1me3b":
+    if row is not None and "ignition_unreferenced_routine" in row:
         expected.add("ignition_unreferenced_routine")
     if telemetry_unavailable or (row is not None and "telemetry_zero_source" in row):
         expected.add("telemetry_zero_source")
@@ -388,7 +452,7 @@ def _nonempty_text(value: object, context: str) -> str:
     return value
 
 
-def _parse_profile(rom: str, row: object, context: str) -> AddressProfile:
+def _parse_profile(layout_id: str, row: object, context: str) -> AddressProfile:
     if not isinstance(row, dict):
         raise AddressProfileError(f"{context}: expected a TOML table")
     missing = PROFILE_BASE_FIELDS - set(row)
@@ -401,18 +465,25 @@ def _parse_profile(rom: str, row: object, context: str) -> AddressProfile:
         telemetry_keys,
         f"{context}.telemetry_unavailable",
     )
-    map_variant = row["map_variant"]
-    if not isinstance(map_variant, str) or map_variant not in MAP_FAMILY_KEYS_BY_VARIANT:
-        raise AddressProfileError(f"{context}.map_variant: unsupported value {map_variant!r}")
-    completion_variant = row["telemetry_completion_variant"]
-    if not isinstance(completion_variant, str) or completion_variant not in CAN_COMPLETION_VARIANTS:
-        raise AddressProfileError(
-            f"{context}.telemetry_completion_variant: unsupported value {completion_variant!r}"
-        )
+    mcu = _enum_text(row["mcu"], MCU_VALUES, f"{context}.mcu")
+    cvtc_model = _enum_text(row["cvtc_model"], CVTC_MODELS, f"{context}.cvtc_model")
+    ignition_coordinator = _enum_text(
+        row["ignition_coordinator"], IGNITION_COORDINATORS, f"{context}.ignition_coordinator"
+    )
+    interp_model = _enum_text(row["interp_model"], INTERP_MODELS, f"{context}.interp_model")
+    telemetry_completion = _enum_text(
+        row["telemetry_completion"], TELEMETRY_COMPLETIONS, f"{context}.telemetry_completion"
+    )
+    ram_test_audited = _bool(row["sh7059_ram_test_audited"], f"{context}.sh7059_ram_test_audited")
     table = _require_table(
         row,
-        _profile_fields(capabilities, map_variant, unavailable, row),
+        _profile_fields(capabilities, cvtc_model, ignition_coordinator, unavailable, row),
         context,
+    )
+    canonical_rom = _nonempty_text(table["canonical_rom"], f"{context}.canonical_rom").upper()
+    roms = _roms(table["roms"], canonical_rom, f"{context}.roms")
+    hcan1_mailbox_table = _hcan1_mailbox_table(
+        table["hcan1_mailbox_table"], f"{context}.hcan1_mailbox_table"
     )
     scalar_ints = {
         key: _uint(table[key], f"{context}.{key}")
@@ -432,8 +503,6 @@ def _parse_profile(rom: str, row: object, context: str) -> AddressProfile:
     scalar_ints["ram_delta"] = _sint(table["ram_delta"], f"{context}.ram_delta")
     family = _nonempty_text(table["family"], f"{context}.family")
     layout_source = _nonempty_text(table["layout_source"], f"{context}.layout_source")
-    _nonempty_text(map_variant, f"{context}.map_variant")
-    _nonempty_text(completion_variant, f"{context}.telemetry_completion_variant")
 
     evidence_keys = EVIDENCE_KEYS if capabilities.rolling_launch else EVIDENCE_KEYS - {"rolling"}
     evidence_table = _require_table(table["evidence"], evidence_keys, f"{context}.evidence")
@@ -441,11 +510,21 @@ def _parse_profile(rom: str, row: object, context: str) -> AddressProfile:
         (key, _nonempty_text(evidence_table[key], f"{context}.evidence.{key}"))
         for key in sorted(evidence_table)
     )
+    is_canonical_7mfk = layout_id == "7mfk"
 
     profile = AddressProfile(
-        rom=rom,
+        layout_id=layout_id,
+        canonical_rom=canonical_rom,
+        roms=roms,
+        rom=canonical_rom,
         family=family,
         layout_source=layout_source,
+        mcu=mcu,
+        cvtc_model=cvtc_model,
+        ignition_coordinator=ignition_coordinator,
+        interp_model=interp_model,
+        telemetry_completion=telemetry_completion,
+        sh7059_ram_test_audited=ram_test_audited,
         rom_size=scalar_ints["rom_size"],
         rom_delta=scalar_ints["rom_delta"],
         ram_delta=scalar_ints["ram_delta"],
@@ -459,13 +538,12 @@ def _parse_profile(rom: str, row: object, context: str) -> AddressProfile:
             scalar_ints["injected_ram_start"],
             scalar_ints["injected_ram_end"],
         ),
-        map_variant=map_variant,
-        telemetry_completion_variant=completion_variant,
+        hcan1_mailbox_table=hcan1_mailbox_table,
         capabilities=capabilities,
         map_families=(
             _address_table(
                 table["map_families"],
-                MAP_FAMILY_KEYS_BY_VARIANT[map_variant],
+                expected_map_family_keys(cvtc_model, ignition_coordinator),
                 f"{context}.map_families",
             )
             if capabilities.map_switching
@@ -474,7 +552,7 @@ def _parse_profile(rom: str, row: object, context: str) -> AddressProfile:
         map_hooks=(
             _hooks(
                 table["map_hooks"],
-                MAP_HOOK_KEYS_BY_VARIANT[map_variant],
+                expected_map_hook_keys(cvtc_model, ignition_coordinator),
                 f"{context}.map_hooks",
                 chained=False,
             )
@@ -484,7 +562,7 @@ def _parse_profile(rom: str, row: object, context: str) -> AddressProfile:
         map_symbols=(
             _address_table(
                 table["map_symbols"],
-                MAP_SYMBOL_KEYS_BY_VARIANT[map_variant],
+                expected_map_symbol_keys(cvtc_model, ignition_coordinator),
                 f"{context}.map_symbols",
             )
             if capabilities.map_switching
@@ -493,7 +571,7 @@ def _parse_profile(rom: str, row: object, context: str) -> AddressProfile:
         rolling_hooks=(
             _hooks(
                 table["rolling_hooks"],
-                ROLLING_HOOK_KEYS_BY_VARIANT[map_variant],
+                expected_rolling_hook_keys(cvtc_model),
                 f"{context}.rolling_hooks",
                 chained=True,
             )
@@ -503,6 +581,7 @@ def _parse_profile(rom: str, row: object, context: str) -> AddressProfile:
         rolling_diagnostics=(
             _diagnostics(
                 table["rolling_diagnostics"],
+                expected_rolling_diagnostic_keys(cvtc_model),
                 f"{context}.rolling_diagnostics",
             )
             if capabilities.rolling_launch
@@ -511,7 +590,7 @@ def _parse_profile(rom: str, row: object, context: str) -> AddressProfile:
         rolling_symbols=(
             _address_table(
                 table["rolling_symbols"],
-                ROLLING_SYMBOL_KEYS_BY_VARIANT[map_variant],
+                expected_rolling_symbol_keys(cvtc_model),
                 f"{context}.rolling_symbols",
             )
             if capabilities.rolling_launch
@@ -530,7 +609,7 @@ def _parse_profile(rom: str, row: object, context: str) -> AddressProfile:
         can_symbols=(
             _address_table(
                 table["can_symbols"],
-                CAN_SYMBOL_KEYS_BY_VARIANT[map_variant],
+                expected_can_symbol_keys(cvtc_model, telemetry_completion),
                 f"{context}.can_symbols",
             )
             if capabilities.map_switching or capabilities.can_telemetry
@@ -559,7 +638,7 @@ def _parse_profile(rom: str, row: object, context: str) -> AddressProfile:
                 table["extra_cvtc_storage"],
                 f"{context}.extra_cvtc_storage",
             )
-            if map_variant == "dual-cvtc"
+            if cvtc_model == "dual_cvtc"
             else None
         ),
         ignition_state_storage=(
@@ -567,7 +646,7 @@ def _parse_profile(rom: str, row: object, context: str) -> AddressProfile:
                 table["ignition_state_storage"],
                 f"{context}.ignition_state_storage",
             )
-            if map_variant in IGNITION_STATE_MAP_VARIANTS
+            if ignition_coordinator in ("vq37_gated_state", "vq37_fused_state")
             else None
         ),
         evidence=evidence,
@@ -576,13 +655,14 @@ def _parse_profile(rom: str, row: object, context: str) -> AddressProfile:
                 table["ignition_unreferenced_routine"],
                 f"{context}.ignition_unreferenced_routine",
             )
-            if map_variant == "sh7059-1me3b"
+            if "ignition_unreferenced_routine" in table
             else None
         ),
         cruise_free=(
             _cruise_free_profile(
                 table["cruise_free"],
                 f"{context}.cruise_free",
+                is_canonical_7mfk=is_canonical_7mfk,
             )
             if capabilities.map_switching
             else None

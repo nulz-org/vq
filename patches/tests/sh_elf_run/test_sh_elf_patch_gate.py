@@ -438,7 +438,7 @@ from tools.sh_elf_run import (
 if {load_targets!r}:
  targets=verify_runtime_targets.runtime_targets
  bundle=targets.load_template_bundle()
- for rom in targets.RELOCATED_ROMS:
+ for rom in targets.SUPPORTED_ROMS:
   target=targets.load_runtime_target(rom)
   assert target.rom==rom and bundle.templates
 assert not any(name=='kb' or name.startswith('kb.') for name in sys.modules)
@@ -774,3 +774,42 @@ def test_verify_branch_outcomes_enforces_both_outcomes_and_exact_allowlist(lt_1m
             {0x140010: {"taken", "fallthrough"}, 0x140548: {"taken", "fallthrough"}},
             allowed_single_outcome={"hooks": {0x140099: ("taken", "stale")}, "wrappers": {}},
         )
+
+
+def test_orthogonal_map_harness_archetypes_and_headers_emit_arch_macros_only(tmp_path):
+    from patches import rom_address_profiles, runtime_targets
+    from tools.sh_elf_run import (
+        _harness_bindings,
+        verify_runtime_targets,
+        verify_sh7059_ram_test,
+    )
+
+    expected = {
+        "jk00c": (("ARCH_CVTC_DUAL",), "cases=140", "adapters=99"),
+        "jk00d": (("ARCH_CVTC_DUAL",), "cases=140", "adapters=99"),
+        "jk78c": (("ARCH_CVTC_VVEL_INTAKE", "ARCH_IGN_GATED"), "cases=168", "adapters=107"),
+        "1nd": (
+            ("ARCH_CVTC_VVEL_INTAKE", "ARCH_IGN_STATE", "ARCH_IGN_GATED"),
+            "cases=197",
+            "adapters=136",
+        ),
+        "1me3b": (("ARCH_CVTC_VVEL_INTAKE", "ARCH_IGN_STATE"), "cases=195", "adapters=134"),
+        "1ek7a": (("ARCH_CVTC_VVEL_INTAKE", "ARCH_IGN_STATE"), "cases=195", "adapters=134"),
+    }
+    for layout_id, (exp_defines, exp_cases, exp_adapters) in expected.items():
+        profile = rom_address_profiles.profile_for_layout(layout_id)
+        defines, marker = verify_runtime_targets._map_harness_archetype(profile)
+        assert defines == exp_defines
+        assert exp_cases in marker and exp_adapters in marker
+        target = runtime_targets.load_layout_target(layout_id)
+        header_name = _harness_bindings.write_map_bindings_header(target, tmp_path)
+        header_text = (tmp_path / header_name).read_text(encoding="utf-8")
+        assert "#define TARGET_" not in header_text
+        assert "#ifndef TARGET_" not in header_text
+        for macro in exp_defines:
+            assert f"#define {macro} 1" in header_text
+        assert "#define ARCH_ADAPTER_FAMILIES_INIT" in header_text
+        assert "#define ARCH_PASS_THROUGHS_INIT" in header_text
+        assert "#define ARCH_THROTTLE_SLOTS_INIT" in header_text
+    assert set(verify_sh7059_ram_test.SPECS_BY_LAYOUT) == {"1nd", "1me3b", "1ek7a"}
+    assert set(verify_ignition_consumers.STOCK_SOURCES_BY_LAYOUT) == {"1me3b", "1ek7a"}

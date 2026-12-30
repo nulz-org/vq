@@ -8,14 +8,12 @@ from patches import (
     can_telemetry,
     registry,
     rom_address_profiles,
-    runtime_bindings,
     target_symbols,
 )
 from patches._runtime_targets_types import (
     BIT_MOVE_TABLE_OFFSET,
     ZERO_SHA256,
     RuntimeTargetError,
-    _binding,
     _sha256,
     bit_moves,
 )
@@ -79,7 +77,7 @@ def encode_relocated_telemetry_tables(
 ) -> bytes:
     """Encode the relocated 9x8 pointer table and bit-move descriptors directly in Python."""
     manifest, slot_addrs = _telemetry_table_slots(profile)
-    moves = bit_moves(_binding(runtime_bindings.layout_of, profile.rom))
+    moves = bit_moves(profile.layout_id)
     needed = BIT_MOVE_TABLE_OFFSET + (len(moves) + 1) * 4
     if span_size < needed:
         raise RuntimeTargetError(
@@ -119,7 +117,7 @@ def _render_relocated_telemetry_tables(profile: rom_address_profiles.AddressProf
             f"div={frame.rate_div}, phase={frame.phase})"
         )
         lines.append(f".long {addrs}")
-    moves = bit_moves(_binding(runtime_bindings.layout_of, profile.rom))
+    moves = bit_moves(profile.layout_id)
     lines.extend(
         (
             "",

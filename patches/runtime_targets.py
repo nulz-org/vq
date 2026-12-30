@@ -1,10 +1,10 @@
-"""Project and validate production runtime layouts for registered ROMs.
+"""Project and validate production runtime layouts for registered code layouts.
 
-The canonical SH-2E sources and layouts remain in JK08A coordinates. Exact
-address profiles provide every nonuniform stock binding, while the Layer-0
-SH-2E relocator (``tools.rom_builder``) materializes target machine-code
+The canonical SH-2E sources and layouts remain in JK08A (``7mfk``) coordinates.
+Layout-first address profiles provide every nonuniform stock binding, while the
+Layer-0 SH-2E relocator (``tools.rom_builder``) materializes target machine-code
 payloads directly from committed archetype ELF templates (``archetype-templates.json``)
-and per-target symbol bindings from ``patches/target_symbols.py``.
+and per-layout symbol bindings from ``patches/target_symbols.py``.
 """
 
 from __future__ import annotations
@@ -42,29 +42,18 @@ from patches._runtime_targets_types import (
     BIT_MOVE_TABLE_OFFSET,
     CAN_DYNAMIC_WINDOW_START,
     CANONICAL_ASCD_MAIN_MASK,
+    CANONICAL_LAYOUT,
     DEFAULT_TEMPLATES,
-    EXACT_FAMILY,
-    EXACT_ROMS,
     IGNITION_STATE_ADAPTER_SOURCE,
     IGNITION_STATE_FAMILY_NAMES,
     IGNITION_STATE_TEMPLATE_LAYOUT,
     IGNITION_STATE_TEMPLATE_LOOKUP,
     INTAKE_CVTC_TARGET_NAME,
-    RELOCATED_8MFK_FAMILY,
-    RELOCATED_8MFK_ROMS,
-    RELOCATED_ROMS,
-    SH7058_JK78C_FAMILY,
-    SH7058_JK78C_ROMS,
-    SH7059_1EK7A_FAMILY,
-    SH7059_1EK7A_ROMS,
-    SH7059_1ME3B_FAMILY,
-    SH7059_1ME3B_ROMS,
-    SH7059_1ND_FAMILY,
-    SH7059_1ND_ROMS,
+    NON_CANONICAL_LAYOUTS,
     SH7059_CAN_DYNAMIC_WINDOW_START,
+    SUPPORTED_LAYOUTS,
     SUPPORTED_ROMS,
     VQ37_MAP_VARIANTS,
-    VQ37_RUNTIME_ROMS,
     ZERO_SHA256,
     BitMove,
     RuntimeTarget,
@@ -92,6 +81,7 @@ from patches._runtime_targets_validate import (
 from patches.can_telemetry import can_telemetry_assembly
 from patches.map_switching import map_switching_assembly
 from tools import rom_builder
+from tools.rom_builder import mailbox
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -107,31 +97,20 @@ __all__ = [
     "ASCD_STATE",
     "BIT_MOVE_TABLE_OFFSET",
     "CANONICAL_ASCD_MAIN_MASK",
+    "CANONICAL_LAYOUT",
     "CAN_DYNAMIC_WINDOW_START",
     "DEFAULT_TEMPLATES",
-    "EXACT_FAMILY",
-    "EXACT_ROMS",
     "IGNITION_STATE_ADAPTER_SOURCE",
     "IGNITION_STATE_FAMILY_NAMES",
     "IGNITION_STATE_TEMPLATE_LAYOUT",
     "IGNITION_STATE_TEMPLATE_LOOKUP",
     "INTAKE_CVTC_TARGET_NAME",
-    "RELOCATED_8MFK_FAMILY",
-    "RELOCATED_8MFK_ROMS",
-    "RELOCATED_ROMS",
+    "NON_CANONICAL_LAYOUTS",
     "ROOT",
-    "SH7058_JK78C_FAMILY",
-    "SH7058_JK78C_ROMS",
-    "SH7059_1EK7A_FAMILY",
-    "SH7059_1EK7A_ROMS",
-    "SH7059_1ME3B_FAMILY",
-    "SH7059_1ME3B_ROMS",
-    "SH7059_1ND_FAMILY",
-    "SH7059_1ND_ROMS",
     "SH7059_CAN_DYNAMIC_WINDOW_START",
+    "SUPPORTED_LAYOUTS",
     "SUPPORTED_ROMS",
     "VQ37_MAP_VARIANTS",
-    "VQ37_RUNTIME_ROMS",
     "ZERO_SHA256",
     "BitMove",
     "RuntimeTarget",
@@ -146,18 +125,22 @@ __all__ = [
     "encode_relocated_telemetry_tables",
     "field_bits",
     "ignition_state_template",
+    "load_layout_target",
     "load_runtime_target",
     "load_template_bundle",
     "main",
     "map_hook_keys",
     "project_can_layout",
+    "project_layout_target",
     "project_relocated_target",
     "relocate_unit_payloads",
     "render_relocated_telemetry_tables",
     "resolve_patch_source",
     "runtime_bindings",
     "template_source_sha256",
+    "validate_all_layout_targets",
     "validate_all_relocated_targets",
+    "validate_layout_target",
     "validate_relocated_target",
     "validate_template_bundle_freshness",
 ]
@@ -204,24 +187,90 @@ def _bind_unit_digests(
     return tuple(replace(unit, expected_sha256=_sha256(payloads[unit.key])) for unit in units)
 
 
-def project_relocated_target(
-    rom: str,
+def _load_canonical_7mfk_target(
+    profile: rom_address_profiles.AddressProfile,
+    stock: rom_homology.Image,
+) -> RuntimeTarget:
+    rom = profile.rom
+    layouts = {desc.key: desc.load_layout(rom) for desc in registry.FEATURES}
+    payloads = {desc.key: desc.load_payloads(layouts[desc.key]) for desc in registry.FEATURES}
+    map_layout = layouts["map_switching"]
+    lc_layout = layouts["launch_control"]
+    ct_layout = layouts["can_telemetry"]
+    ri_layout = layouts["rotational_idle"]
+    lt_layout = layouts["live_tuning"]
+    if (
+        not isinstance(map_layout, map_switching.Layout)
+        or not isinstance(lc_layout, launch_control.Layout)
+        or not isinstance(ct_layout, can_telemetry.Layout)
+        or not isinstance(ri_layout, rotational_idle.Layout)
+        or not isinstance(lt_layout, live_tuning.Layout)
+    ):
+        raise RuntimeTargetError(f"{rom}: unexpected layout type returned by feature registry")
+    return RuntimeTarget(
+        rom=rom,
+        layout_id=profile.layout_id,
+        family=profile.family,
+        stock_image=romkit.Image(rom, str(stock.path), stock.data),
+        checksum_layout=rom_checksums.layout_for_rom(rom),
+        map_layout=map_layout,
+        launch_control_layout=lc_layout,
+        telemetry_layout=ct_layout,
+        map_payloads=payloads["map_switching"],
+        launch_control_payloads=payloads["launch_control"],
+        telemetry_payloads=payloads["can_telemetry"],
+        rotational_idle_layout=ri_layout,
+        rotational_idle_payloads=payloads["rotational_idle"],
+        live_tuning_layout=lt_layout,
+        live_tuning_payloads=payloads["live_tuning"],
+    )
+
+
+def project_layout_target(
+    layout_id: str,
     *,
+    rom: str | None = None,
     bundle: rom_builder.TemplateBundle | None = None,
     template_path: Path | str = DEFAULT_TEMPLATES,
 ) -> RuntimeTarget:
-    rom = str(rom).upper()
-    if rom not in RELOCATED_ROMS:
-        raise RuntimeTargetError(f"no relocated runtime target for {rom}")
-    active_bundle = load_template_bundle(template_path) if bundle is None else bundle
-    profile = rom_address_profiles.profile_for_rom(rom)
+    """Materialize one ``RuntimeTarget`` from its layout profile and optional member ROM."""
+    try:
+        layout_profile = rom_address_profiles.profile_for_layout(layout_id)
+    except rom_address_profiles.AddressProfileError as error:
+        raise RuntimeTargetError(str(error)) from error
+    target_rom = layout_profile.canonical_rom if rom is None else str(rom).upper()
+    if target_rom not in layout_profile.roms:
+        raise RuntimeTargetError(
+            f"ROM {target_rom!r} is not a member of layout {layout_profile.layout_id!r} "
+            f"(members: {', '.join(layout_profile.roms)})"
+        )
+    profile = (
+        layout_profile
+        if target_rom == layout_profile.rom
+        else replace(layout_profile, rom=target_rom)
+    )
     images = rom_homology.load_images()
-    stock = images[rom]
+    stock = images[target_rom]
     rom_address_profiles.validate_stock_profile(profile, stock.data)
-    stock_sha256 = _sha256(stock.data)
-    symbols = target_symbols.symbols_for_profile(profile)
 
-    raw_map_layout = _project_map(profile, stock_sha256, None)
+    if profile.is_canonical_7mfk:
+        return _load_canonical_7mfk_target(profile, stock)
+
+    active_bundle = load_template_bundle(template_path) if bundle is None else bundle
+    stock_sha256 = _sha256(stock.data)
+    can_enabled = registry.feature("can_telemetry").supports_rom(target_rom, profile=profile)
+    alloc: mailbox.MailboxAllocation | None = (
+        mailbox.allocate_mailboxes(
+            stock.data,
+            profile.hcan1_mailbox_table,
+            require_table_tx=True,
+        )
+        if can_enabled
+        else None
+    )
+    symbols = target_symbols.symbols_for_profile(profile, mailbox_allocation=alloc)
+
+    raw_map_layout = _project_map(profile, stock_sha256, None, mailbox_allocation=alloc)
     map_payloads = relocate_unit_payloads(
         raw_map_layout.assembly_units,
         symbols=symbols,
@@ -232,10 +281,11 @@ def project_relocated_target(
         assembly_units=_bind_unit_digests(raw_map_layout.assembly_units, map_payloads),
     )
 
-    # A relocated target carries no Launch Control stage, and telemetry
-    # composes on the map stage only when capabilities.can_telemetry is True.
-    if registry.feature("can_telemetry").supports_rom(rom, profile=profile):
-        raw_can_layout = _project_can(profile, stock_sha256)
+    # Non-canonical targets carry no Launch Control stage; telemetry composes on
+    # the map stage only when capabilities.can_telemetry is True, allocating
+    # collision-free HCAN1 mailboxes dynamically from the target stock table.
+    if can_enabled:
+        raw_can_layout = _project_can(profile, stock_sha256, mailbox_allocation=alloc)
         telemetry_payloads = relocate_unit_payloads(
             raw_can_layout.assembly_units,
             symbols=symbols,
@@ -253,18 +303,19 @@ def project_relocated_target(
     lt_feature = registry.feature("live_tuning")
     lt_layout: live_tuning.Layout | None = None
     lt_payloads: dict[str, bytes] | None = None
-    if lt_feature.supports_rom(rom, profile=profile):
-        loaded_lt = lt_feature.load_layout(rom)
+    if lt_feature.supports_rom(target_rom, profile=profile):
+        loaded_lt = lt_feature.load_layout(target_rom)
         if not isinstance(loaded_lt, live_tuning.Layout):
-            raise RuntimeTargetError(f"{rom}: unexpected live_tuning layout type")
+            raise RuntimeTargetError(f"{target_rom}: unexpected live_tuning layout type")
         lt_layout = loaded_lt
         lt_payloads = lt_feature.load_payloads(lt_layout)
 
     return RuntimeTarget(
-        rom=rom,
+        rom=target_rom,
+        layout_id=profile.layout_id,
         family=profile.family,
-        stock_image=romkit.Image(rom, str(stock.path), stock.data),
-        checksum_layout=rom_checksums.layout_for_rom(rom, for_build=True),
+        stock_image=romkit.Image(target_rom, str(stock.path), stock.data),
+        checksum_layout=rom_checksums.layout_for_rom(target_rom),
         map_layout=map_layout,
         launch_control_layout=None,
         telemetry_layout=telemetry_layout,
@@ -276,47 +327,54 @@ def project_relocated_target(
     )
 
 
+def project_relocated_target(
+    rom: str,
+    *,
+    bundle: rom_builder.TemplateBundle | None = None,
+    template_path: Path | str = DEFAULT_TEMPLATES,
+) -> RuntimeTarget:
+    """Project one non-canonical ROM target via its owning code layout."""
+    target_rom = str(rom).upper()
+    try:
+        profile = rom_address_profiles.profile_for_rom(target_rom)
+    except rom_address_profiles.AddressProfileError as error:
+        raise RuntimeTargetError(f"no relocated runtime target for {target_rom}") from error
+    if profile.is_canonical_7mfk:
+        raise RuntimeTargetError(f"no relocated runtime target for {target_rom}")
+    return project_layout_target(
+        profile.layout_id,
+        rom=target_rom,
+        bundle=bundle,
+        template_path=template_path,
+    )
+
+
 @cache
-def load_runtime_target(rom: str, template_path: Path | str = DEFAULT_TEMPLATES) -> RuntimeTarget:
-    rom = str(rom).upper()
-    if rom in EXACT_ROMS:
-        images = rom_homology.load_images()
-        layouts = {desc.key: desc.load_layout(rom) for desc in registry.FEATURES}
-        payloads = {desc.key: desc.load_payloads(layouts[desc.key]) for desc in registry.FEATURES}
-        map_layout = layouts["map_switching"]
-        lc_layout = layouts["launch_control"]
-        ct_layout = layouts["can_telemetry"]
-        ri_layout = layouts["rotational_idle"]
-        lt_layout = layouts["live_tuning"]
-        if (
-            not isinstance(map_layout, map_switching.Layout)
-            or not isinstance(lc_layout, launch_control.Layout)
-            or not isinstance(ct_layout, can_telemetry.Layout)
-            or not isinstance(ri_layout, rotational_idle.Layout)
-            or not isinstance(lt_layout, live_tuning.Layout)
-        ):
-            raise RuntimeTargetError(f"{rom}: unexpected layout type returned by feature registry")
-        stock = images[rom]
-        return RuntimeTarget(
-            rom=rom,
-            family=EXACT_FAMILY,
-            stock_image=romkit.Image(rom, str(stock.path), stock.data),
-            checksum_layout=rom_checksums.layout_for_rom(rom),
-            map_layout=map_layout,
-            launch_control_layout=lc_layout,
-            telemetry_layout=ct_layout,
-            map_payloads=payloads["map_switching"],
-            launch_control_payloads=payloads["launch_control"],
-            telemetry_payloads=payloads["can_telemetry"],
-            rotational_idle_layout=ri_layout,
-            rotational_idle_payloads=payloads["rotational_idle"],
-            live_tuning_layout=lt_layout,
-            live_tuning_payloads=payloads["live_tuning"],
-        )
-    if rom in RELOCATED_ROMS:
-        return project_relocated_target(rom, template_path=Path(template_path))
+def load_layout_target(
+    layout_id: str,
+    *,
+    rom: str | None = None,
+    template_path: Path | str = DEFAULT_TEMPLATES,
+) -> RuntimeTarget:
+    """Load and cache one layout-first ``RuntimeTarget``."""
+    return project_layout_target(layout_id, rom=rom, template_path=Path(template_path))
+
+
+def load_runtime_target(
+    rom_or_layout: str,
+    template_path: Path | str = DEFAULT_TEMPLATES,
+) -> RuntimeTarget:
+    """Load one ``RuntimeTarget`` by either ``layout_id`` or registered ROM label."""
+    raw = str(rom_or_layout)
+    lower = raw.lower()
+    if lower in SUPPORTED_LAYOUTS:
+        return load_layout_target(lower, template_path=Path(template_path))
+    upper = raw.upper()
+    if upper in SUPPORTED_ROMS:
+        layout_id = rom_address_profiles.layout_id_for_rom(upper)
+        return load_layout_target(layout_id, rom=upper, template_path=Path(template_path))
     raise RuntimeTargetError(
-        f"unsupported runtime target {rom!r}; supported ROMs: {', '.join(SUPPORTED_ROMS)}"
+        f"unsupported runtime target {rom_or_layout!r}; supported ROMs: {', '.join(SUPPORTED_ROMS)}"
     )
 
 
@@ -345,7 +403,7 @@ def validate_template_bundle_freshness(
                 "regenerate with make runtime-targets-generate"
             )
     # Cross-check canonical 7MFK payloads directly against Python relocation.
-    symbols_7mfk = target_symbols.symbols_for_rom("JK08A")
+    symbols_7mfk = target_symbols.symbols_for_layout(CANONICAL_LAYOUT)
     ms_layout = map_switching.load_layout()
     ms_tracked = map_switching.load_payloads(ms_layout)
     ms_relocated = relocate_unit_payloads(
@@ -367,8 +425,8 @@ def validate_template_bundle_freshness(
             )
 
 
-def validate_relocated_target(target: RuntimeTarget) -> RuntimeTarget:
-    """Validate one projected target through structure, instruction semantics, and composition."""
+def validate_layout_target(target: RuntimeTarget) -> RuntimeTarget:
+    """Validate one layout target through structure, instruction semantics, and composition."""
     _validate_projected_bindings(target)
     map_feat = registry.feature("map_switching")
     lc_feat = registry.feature("launch_control")
@@ -394,16 +452,20 @@ def validate_relocated_target(target: RuntimeTarget) -> RuntimeTarget:
             telemetry_parsed,
             target.telemetry_payloads,
         )
+    compatible = target.rom != target.map_layout.rom
     map_result = map_feat.compose(
         layout=target.map_layout,
         image=target.stock_image,
         blobs=target.map_payloads,
+        source_policy="compatible" if compatible else "exact",
+        stock_image=target.stock_image if compatible else None,
     )
     launch_result = (
         lc_feat.compose(
             layout=target.launch_control_layout,
             base=map_result.data,
             blobs=target.launch_control_payloads,
+            require_expected_sha256=not compatible,
         )
         if target.launch_control_layout is not None
         else None
@@ -416,6 +478,11 @@ def validate_relocated_target(target: RuntimeTarget) -> RuntimeTarget:
                 base_composition_sha256=(
                     launch_result.sha256 if launch_result is not None else map_result.sha256
                 ),
+                expected_composition_sha256=(
+                    ZERO_SHA256
+                    if compatible
+                    else target.telemetry_layout.expected_composition_sha256
+                ),
             ),
             base=telemetry_base,
             blobs=target.telemetry_payloads,
@@ -423,19 +490,25 @@ def validate_relocated_target(target: RuntimeTarget) -> RuntimeTarget:
     return target
 
 
-def validate_all_relocated_targets(
+validate_relocated_target = validate_layout_target
+
+
+def validate_all_layout_targets(
     path: Path | str = DEFAULT_TEMPLATES,
 ) -> dict[str, RuntimeTarget]:
-    """Validate archetype templates and all registered relocated target layouts and payloads."""
+    """Validate archetype templates and all registered layout targets and payloads."""
     bundle = load_template_bundle(Path(path))
     validate_template_bundle_freshness(bundle)
     profiles = rom_address_profiles.validate_all_stock_profiles()
-    if set(profiles) != set(RELOCATED_ROMS):
-        raise RuntimeTargetError("relocated address-profile set differs")
+    if set(profiles) != set(SUPPORTED_ROMS):
+        raise RuntimeTargetError("registered address-profile ROM set differs")
     return {
-        rom: validate_relocated_target(project_relocated_target(rom, bundle=bundle))
-        for rom in RELOCATED_ROMS
+        layout_id: validate_layout_target(project_layout_target(layout_id, bundle=bundle))
+        for layout_id in SUPPORTED_LAYOUTS
     }
+
+
+validate_all_relocated_targets = validate_all_layout_targets
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -446,7 +519,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not args.check:
         parser.error("--check is required")
     try:
-        targets = validate_all_relocated_targets(args.templates)
+        targets = validate_all_layout_targets(args.templates)
     except (OSError, ValueError, RuntimeTargetError) as error:
         print(f"status=FAIL reason={error}", file=sys.stderr)
         return 1
@@ -465,7 +538,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         for target in targets.values()
     )
     print(
-        f"status=PASS targets={len(targets)} "
+        f"status=PASS layouts={len(targets)} "
         f"map_families={sum(len(x.map_layout.families) for x in targets.values())} "
         f"instructions={instructions}"
     )

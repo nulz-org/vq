@@ -4,12 +4,12 @@
 
 #include "can-telemetry-identity.h"
 
-#ifdef TARGET_BINDINGS_HEADER
-#include TARGET_BINDINGS_HEADER
+#ifdef ARCH_BINDINGS_HEADER
+#include ARCH_BINDINGS_HEADER
 #endif
 
 #define TEST_RAM_BASE 0x01000000U
-#ifndef TARGET_BINDINGS_HEADER
+#ifndef ARCH_BINDINGS_HEADER
 #define TELEMETRY_STATE 0xffff5e00U
 #define TELEMETRY_ACTIVE_SIZE 0x1a0U
 #define BANK_A 0xffff5e20U

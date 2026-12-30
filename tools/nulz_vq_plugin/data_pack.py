@@ -17,33 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from .data_pack_sharded import (
-    is_ignored_zip_member as _is_ignored_zip_member,
-)
-from .data_pack_sharded import (
-    merge_rom_defs_documents as _merge_rom_defs_documents,
-)
-from .data_pack_sharded import (
-    normalize_zip_rel_path as _normalize_zip_rel_path,
-)
-from .data_pack_sharded import (
-    parse_patch_overlays_index_doc as _parse_patch_overlays_index_doc,
-)
-from .data_pack_sharded import (
-    parse_sharded_index_doc as _parse_sharded_index_doc,
-)
-from .data_pack_sharded import (
-    patch_overlays_index_path as _patch_overlays_index_path,
-)
-from .data_pack_sharded import (
-    resolve_zip_dir_prefix as _resolve_zip_dir_prefix,
-)
-from .data_pack_sharded import (
-    resolve_zip_patch_overlays_index_member as _resolve_zip_patch_overlays_index_member,
-)
-from .data_pack_sharded import (
-    validate_shard_filename as _validate_shard_filename,
-)
+from . import data_pack_sharded as _sharded
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -198,7 +172,7 @@ class VqDataPack:
 
     @property
     def has_patch_overlays(self) -> bool:
-        if _patch_overlays_index_path(self.patch_overlays_path) is not None:
+        if _sharded.patch_overlays_index_path(self.patch_overlays_path) is not None:
             return True
         return bool(
             self.zip_archive is not None
@@ -208,12 +182,12 @@ class VqDataPack:
 
     def load_patch_overlays_index(self) -> dict[str, Any] | None:
         """Load and validate ``patch-overlays/index.json`` without reading layout shards."""
-        idx_path = _patch_overlays_index_path(self.patch_overlays_path)
+        idx_path = _sharded.patch_overlays_index_path(self.patch_overlays_path)
         if idx_path is not None:
             if idx_path.is_symlink():
                 raise ValueError(f"patch overlays index must not be a symlink: {idx_path}")
             doc = json.loads(idx_path.read_text(encoding="utf-8"))
-            return _parse_patch_overlays_index_doc(doc, source_label=str(idx_path))
+            return _sharded.parse_patch_overlays_index_doc(doc, source_label=str(idx_path))
         if (
             self.zip_archive is not None
             and self.zip_archive.is_file()
@@ -221,16 +195,16 @@ class VqDataPack:
         ):
             with zipfile.ZipFile(self.zip_archive, "r") as archive:
                 doc = json.loads(archive.read(self.zip_patch_overlays_index_member).decode("utf-8"))
-            return _parse_patch_overlays_index_doc(
+            return _sharded.parse_patch_overlays_index_doc(
                 doc, source_label=self.zip_patch_overlays_index_member
             )
         return None
 
     def load_patch_overlay_shard(self, filename: str) -> dict[str, Any] | None:
         """Lazily load and validate one ``<layout>.overlay.json`` shard by plain filename."""
-        safe_name = _validate_shard_filename(filename, field_name="overlay shard")
+        safe_name = _sharded.validate_shard_filename(filename, field_name="overlay shard")
         if (
-            _patch_overlays_index_path(self.patch_overlays_path) is not None
+            _sharded.patch_overlays_index_path(self.patch_overlays_path) is not None
             and self.patch_overlays_path is not None
         ):
             target = self.patch_overlays_path / safe_name
@@ -251,7 +225,7 @@ class VqDataPack:
             )
             member = f"{base_prefix}{safe_name}"
             with zipfile.ZipFile(self.zip_archive, "r") as archive:
-                if member not in archive.namelist() or _is_ignored_zip_member(member):
+                if member not in archive.namelist() or _sharded.is_ignored_zip_member(member):
                     raise FileNotFoundError(f"patch overlay ZIP missing shard member {member!r}")
                 parsed = json.loads(archive.read(member).decode("utf-8"))
         else:
@@ -309,7 +283,7 @@ class VqDataPack:
         source_label: str,
         read_json: Callable[[str, str], object],
     ) -> dict[str, Any]:
-        shards, sup_file = _parse_sharded_index_doc(index_doc, source_label=source_label)
+        shards, sup_file = _sharded.parse_sharded_index_doc(index_doc, source_label=source_label)
         docs: list[Any] = []
         for fname, expected_roms in shards:
             shard_doc = read_json(fname, "shard")
@@ -330,7 +304,7 @@ class VqDataPack:
             if isinstance(sup_doc, dict) and sup_doc.get("roms"):
                 raise ValueError(f"supersessions file {sup_file!r} must not declare 'roms' entries")
             docs.append(sup_doc)
-        return _merge_rom_defs_documents(docs)
+        return _sharded.merge_rom_defs_documents(docs)
 
     def _load_sharded_from_dir(self, base_dir: Path, index_doc: dict[str, Any]) -> dict[str, Any]:
         def _read_dir(fname: str, kind: str) -> object:
@@ -353,7 +327,7 @@ class VqDataPack:
 
         def _read_zip(fname: str, kind: str) -> object:
             member = f"{base_prefix}{fname}"
-            if member not in available or _is_ignored_zip_member(member):
+            if member not in available or _sharded.is_ignored_zip_member(member):
                 raise FileNotFoundError(
                     f"sharded ROM definitions ZIP missing {kind} member {member!r}"
                 )
@@ -381,7 +355,7 @@ class VqDataPack:
                 files = _dir_romdef_files(rom_defs_path)
                 if files:
                     docs = [json.loads(p.read_text(encoding="utf-8")) for p in files]
-                    result = _merge_rom_defs_documents(docs)
+                    result = _sharded.merge_rom_defs_documents(docs)
         return result
 
     def _load_rom_defs_from_zip(self, zip_archive: Path) -> dict[str, Any] | None:
@@ -405,7 +379,36 @@ class VqDataPack:
                     for member in self.zip_rom_defs_members
                     if member in available
                 ]
-            return _merge_rom_defs_documents(docs) if docs else None
+            return _sharded.merge_rom_defs_documents(docs) if docs else None
+        return None
+
+    def load_rom_defs_index(self) -> dict[str, Any] | None:
+        """Lazily load ``rom-defs/index.json`` without reading any layout shards."""
+        if self.rom_defs_path is not None:
+            loaded = _sharded.load_rom_defs_index_from_disk(self.rom_defs_path)
+            if loaded is not None:
+                return loaded
+        if self.zip_archive is not None and self.zip_archive.is_file():
+            return _sharded.load_rom_defs_index_from_zip(
+                self.zip_archive,
+                index_member=self.zip_rom_defs_index_member,
+                single_member=self.zip_rom_defs_member,
+            )
+        return None
+
+    def load_supersessions(self) -> dict[str, Any] | None:
+        """Lazily load only ``supersessions`` without reading any ROM definition shards."""
+        if self.rom_defs_path is not None:
+            loaded = _sharded.load_supersessions_from_disk(self.rom_defs_path)
+            if loaded is not None:
+                return loaded
+        if self.zip_archive is not None and self.zip_archive.is_file():
+            return _sharded.load_supersessions_from_zip(
+                self.zip_archive,
+                index_member=self.zip_rom_defs_index_member,
+                single_member=self.zip_rom_defs_member,
+                split_members=self.zip_rom_defs_members,
+            )
         return None
 
     def load_rom_defs(self) -> dict[str, Any] | None:
@@ -437,15 +440,15 @@ def _resolve_optional_path(base: Path, raw: object, *, field_name: str) -> Path 
 
 def _resolve_zip_member(prefix: str, raw: object, names: set[str], fallback: str) -> str:
     if isinstance(raw, str) and raw.strip():
-        rel = _normalize_zip_rel_path(raw)
+        rel = _sharded.normalize_zip_rel_path(raw)
         if rel:
             cand = f"{prefix}{rel}" if prefix and not rel.startswith(prefix) else rel
-            if cand in names and not _is_ignored_zip_member(cand):
+            if cand in names and not _sharded.is_ignored_zip_member(cand):
                 return cand
-            if rel in names and not _is_ignored_zip_member(rel):
+            if rel in names and not _sharded.is_ignored_zip_member(rel):
                 return rel
     default_cand = f"{prefix}{fallback}" if prefix else fallback
-    if default_cand in names and not _is_ignored_zip_member(default_cand):
+    if default_cand in names and not _sharded.is_ignored_zip_member(default_cand):
         return default_cand
     return ""
 
@@ -456,9 +459,9 @@ def _resolve_zip_sharded_index_member(
     raw: object,
     names: set[str],
 ) -> str:
-    for dir_prefix in _resolve_zip_dir_prefix(prefix, raw, _DEFAULT_ROM_DEFS_DIR):
+    for dir_prefix in _sharded.resolve_zip_dir_prefix(prefix, raw, _DEFAULT_ROM_DEFS_DIR):
         cand = f"{dir_prefix}{_DEFAULT_ROM_DEFS_INDEX}"
-        if cand in names and not _is_ignored_zip_member(cand):
+        if cand in names and not _sharded.is_ignored_zip_member(cand):
             try:
                 doc = json.loads(archive.read(cand).decode("utf-8"))
             except (OSError, KeyError, UnicodeError, json.JSONDecodeError):
@@ -470,11 +473,11 @@ def _resolve_zip_sharded_index_member(
 
 def _resolve_zip_romdef_members(prefix: str, raw: object, names: set[str]) -> tuple[str, ...]:
     """Resolve split ``*.romdef.json`` members under a directory prefix inside a ZIP archive."""
-    for dir_prefix in _resolve_zip_dir_prefix(prefix, raw, _DEFAULT_ROM_DEFS_DIR):
+    for dir_prefix in _sharded.resolve_zip_dir_prefix(prefix, raw, _DEFAULT_ROM_DEFS_DIR):
         matched = sorted(
             name
             for name in names
-            if not _is_ignored_zip_member(name)
+            if not _sharded.is_ignored_zip_member(name)
             and name.startswith(dir_prefix)
             and name.endswith(_ROMDEF_SUFFIX)
             and "/" not in name[len(dir_prefix) :]
@@ -534,7 +537,7 @@ def load_data_pack_from_zip(zip_path: Path | str, *, subdir: str = "data") -> Vq
         rom_defs_members: tuple[str, ...] = (
             () if rom_defs_member else _resolve_zip_romdef_members(prefix, rom_defs_raw, names)
         )
-        patch_overlays_index_member = _resolve_zip_patch_overlays_index_member(
+        patch_overlays_index_member = _sharded.resolve_zip_patch_overlays_index_member(
             prefix,
             _pack_asset_value(pack_tbl, "patch_overlays"),
             names,
@@ -591,7 +594,7 @@ def _load_data_pack_from_manifest(manifest_file: Path, base_dir: Path) -> VqData
     )
     if patch_overlays_path is None:
         cand_ov = base_dir / _DEFAULT_PATCH_OVERLAYS_DIR
-        if _patch_overlays_index_path(cand_ov) is not None:
+        if _sharded.patch_overlays_index_path(cand_ov) is not None:
             patch_overlays_path = cand_ov.resolve()
     return VqDataPack(
         pack_id=pack_id,
@@ -628,7 +631,7 @@ def _load_data_pack_from_dir(base_dir: Path) -> VqDataPack:
         base_dir / _DEFAULT_PATCH_OVERLAYS_DIR,
         base_dir / _REPO_PATCH_OVERLAYS_DIR_REL,
     ):
-        if _patch_overlays_index_path(cand_ov_dir) is not None:
+        if _sharded.patch_overlays_index_path(cand_ov_dir) is not None:
             patch_overlays_found = cand_ov_dir.resolve()
             break
 

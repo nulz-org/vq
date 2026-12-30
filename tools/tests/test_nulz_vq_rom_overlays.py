@@ -171,6 +171,8 @@ def test_built_patched_images_materialize_expected_overlays_across_all_layouts(
     assert res.checksum_layout_id == target.checksum_layout.key
     assert res.base_xmlid == rom
     assert res.overlay is not None
+    assert res.details["patch_format"] == "legacy_vq_magic"
+    assert res.details["vq_build_header"] is None
 
     overlay = res.overlay
     assert tuple(f.id for f in overlay.detected_features) == expected_features
@@ -557,3 +559,36 @@ def test_corrupted_patch_overlays_index_fails_closed_repeatedly_in_dir_and_zip(
         zip_provider.resolve_overlay(stock, _fake_base_def("JK08A"))
     with pytest.raises(expected_exc):
         zip_provider.resolve_overlay(stock, _fake_base_def("JK08A"))
+
+
+def test_overlay_provider_uses_per_rom_checksum_layout_by_rom_override(tmp_path: Path) -> None:
+    ov_dir = tmp_path / "patch-overlays"
+    ov_dir.mkdir(parents=True)
+    tracked_index = json.loads((PATCH_OVERLAYS_PATH / "index.json").read_text(encoding="utf-8"))
+    for entry in tracked_index["layouts"]:
+        if entry["layout_id"] == "7mfk":
+            entry["checksum_layout_by_rom"] = {
+                "JK08A": "sh7058_7mfkavn86",
+                "JK00A": "sh7058_7mfkavn86_custom_sibling",
+            }
+    (ov_dir / "index.json").write_text(json.dumps(tracked_index, indent=2), encoding="utf-8")
+    (ov_dir / "7mfk.overlay.json").write_bytes(
+        (PATCH_OVERLAYS_PATH / "7mfk.overlay.json").read_bytes()
+    )
+
+    dp = data_pack.load_data_pack(tmp_path)
+    provider = rom_overlays.VqRomDefinitionOverlayProvider(data_pack=dp)
+
+    target = runtime_targets.load_runtime_target("JK00A")
+    stock_res = provider.resolve_overlay(target.stock_image.data, _fake_base_def("JK00A"))
+    assert stock_res is not None
+    assert stock_res.match_kind == "known_stock"
+    assert stock_res.checksum_layout_id == "sh7058_7mfkavn86_custom_sibling"
+
+    built = build_rom.build_image(target.stock_image.data, rom="JK00A").data
+    patched_res = provider.resolve_overlay(built, _fake_base_def("JK00A"))
+    assert patched_res is not None
+    assert patched_res.match_kind == "patched"
+    assert patched_res.checksum_layout_id == "sh7058_7mfkavn86_custom_sibling"
+    assert patched_res.details["patch_format"] == "legacy_vq_magic"
+    assert patched_res.details["vq_build_header"] is None

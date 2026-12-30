@@ -9,14 +9,11 @@ from typing import TYPE_CHECKING
 from kb import repo, store
 from kb.adapters import telemetry
 from kb.adapters._profiles_core import (
-    CANONICAL,
-    CORRESPONDENCE,
     EVIDENCE,
     FEATURES,
+    HCAN1_MAILBOX_TABLE_ORDER,
     MAP_TABLE_ORDER,
-    PATCHES,
     PROFILES,
-    RUNTIME,
     RUNTIME_KEYS,
 )
 from kb.adapters._profiles_render_profile import (
@@ -31,7 +28,6 @@ from kb.adapters._profiles_render_profile import (
     _chains,
     _field_source,
     _held,
-    _image_mailbox_override,
     _profile,
     _record_word,
     _stocks,
@@ -66,6 +62,7 @@ __all__ = [
     "HEADER",
     "KEY_TABLES",
     "LINE",
+    "LIST_NUMBER_FORMAT",
     "MAPPED",
     "NUMBER_FORMAT",
     "PREFIX",
@@ -82,7 +79,6 @@ __all__ = [
     "_chains",
     "_field_source",
     "_held",
-    "_image_mailbox_override",
     "_known",
     "_map_domain",
     "_number",
@@ -99,7 +95,6 @@ __all__ = [
     "_unhexed",
     "address_profiles",
     "correspondence_rows",
-    "correspondences",
     "profiles_document",
     "render_correspondence",
     "render_profiles",
@@ -110,17 +105,25 @@ __all__ = [
 ]
 
 HEADER = (
-    "# Exact stock-address and runtime-allocation profiles for near-code ROMs.\n"
+    "# Exact stock-address and runtime-allocation profiles keyed by code layout.\n"
     "#\n"
-    "# JK08A is an explicit coordinate source for the existing runtime layouts. It\n"
-    "# is not a default ROM selector. Every target profile names an exact stock ROM\n"
-    "# and all nonuniform stock addresses remain explicit below.\n"
+    "# JK08A (layout 7mfk) is an explicit coordinate source for the existing\n"
+    "# runtime layouts. It is not a default ROM selector. Each [layout.<id>]\n"
+    "# entry states its canonical ROM, member ROMs, orthogonal archetype\n"
+    "# attributes, HCAN1 mailbox table geometry, and explicit stock addresses.\n"
 )
-# Keys of a profile in the order of the file: the scalars, then the tables.
+# Keys of a layout profile in the order of the file: the scalars, then the tables.
 SCALAR_ORDER = (
     "family",
+    "canonical_rom",
+    "roms",
     "layout_source",
-    "inherits",
+    "mcu",
+    "cvtc_model",
+    "ignition_coordinator",
+    "interp_model",
+    "telemetry_completion",
+    "sh7059_ram_test_audited",
     "rom_size",
     "rom_delta",
     "ram_delta",
@@ -132,12 +135,11 @@ SCALAR_ORDER = (
     "free_ram_end",
     "injected_ram_start",
     "injected_ram_end",
-    "map_variant",
-    "telemetry_completion_variant",
     "telemetry_unavailable",
     "telemetry_zero_source",
 )
 TABLE_ORDER = (
+    "hcan1_mailbox_table",
     "capabilities",
     "map_families",
     "map_hooks",
@@ -173,6 +175,7 @@ NUMBER_FORMAT = {
     "feedback_payload_offset": "0x{:X}",
     "mailbox_mask": "0x{:04X}",
     "mailbox_index": "{}",
+    "mailbox_record_count": "{}",
     "brake_mask": "0x{:02X}",
     "port_ready_mask": "0x{:02X}",
     "hcan1_init_mask": "0x{:02X}",
@@ -189,8 +192,11 @@ NUMBER_FORMAT = {
     "acquire_entry_word": "0x{:04X}",
     "release_entry_word": "0x{:04X}",
 }
+LIST_NUMBER_FORMAT = {
+    "valid_tx_types": "0x{:02X}",
+}
 # Lists of names that sort by name.
-SORTED = ("telemetry_unavailable",)
+SORTED = ("roms", "telemetry_unavailable")
 LINE = 79
 CSV_FIELDS = ("domain", "key", "source", "target", "stock", "variant", "status", "evidence")
 # Domains in the order of their blocks; `map_native` rows share the block of `map`.
@@ -219,19 +225,19 @@ def telemetry_fields(model: Model) -> list[str]:
 
 def render_profiles(document: Mapping[str, object], fields: Sequence[str]) -> str:
     """The text of `patches/rom-address-profiles.toml` from its document: the
-    profiles by image id, the scalars and tables of a profile in the order of
-    the file, the keys of a symbol or hook table and the unavailable fields by
-    name, the diagnostics by DID number, and the telemetry sources in the
-    order of `fields`."""
+    layout entries sorted by layout id, the scalars and tables of each layout
+    in the order of the file, the keys of a symbol or hook table and the
+    unavailable fields by name, the diagnostics by DID number, and the
+    telemetry sources in the order of `fields`."""
     blocks = [HEADER + f"\nschema_version = {document['schema_version']}"]
-    raw_profiles = document.get("profile", {})
-    profiles_map = raw_profiles if isinstance(raw_profiles, dict) else {}
-    for rom in sorted(profiles_map):
-        profile = profiles_map[rom]
+    raw_layouts = document.get("layout", {})
+    layouts_map = raw_layouts if isinstance(raw_layouts, dict) else {}
+    for layout_id in sorted(layouts_map):
+        profile = layouts_map[layout_id]
         if not isinstance(profile, dict):
             continue
-        _known(profile, (*SCALAR_ORDER, *TABLE_ORDER), f"profile.{rom}")
-        lines = [f"[profile.{rom}]"]
+        _known(profile, (*SCALAR_ORDER, *TABLE_ORDER), f"layout.{layout_id}")
+        lines = [f"[layout.{layout_id}]"]
         for key in SCALAR_ORDER:
             if key in profile:
                 value = profile[key]
@@ -242,7 +248,7 @@ def render_profiles(document: Mapping[str, object], fields: Sequence[str]) -> st
             if table in profile:
                 table_value = profile[table]
                 if isinstance(table_value, dict):
-                    blocks += _table(f"profile.{rom}.{table}", table, table_value, fields)
+                    blocks += _table(f"layout.{layout_id}.{table}", table, table_value, fields)
     return "\n\n".join(blocks) + "\n"
 
 
@@ -284,6 +290,7 @@ def _table_order(
     if name == "rolling_diagnostics":
         return sorted(table, key=lambda key: _diagnostic_sort_key(table, key))
     fixed_orders: dict[str, Sequence[str]] = {
+        "hcan1_mailbox_table": HCAN1_MAILBOX_TABLE_ORDER,
         "telemetry_sources": fields,
         "evidence": tuple(EVIDENCE),
         **MAP_TABLE_ORDER,
@@ -303,7 +310,7 @@ def _table(
     known_named = (
         name == "capabilities"
         or name in KEY_TABLES
-        or name in ("rolling_diagnostics", "telemetry_sources", "evidence")
+        or name in ("hcan1_mailbox_table", "rolling_diagnostics", "telemetry_sources", "evidence")
         or name in MAP_TABLE_ORDER
     )
     if not known_named:
@@ -335,7 +342,8 @@ def _assignment(key: str, value: object) -> list[str]:
                 return [inline]
             return [f"{key} = [", *(f"    {item}," for item in items), "]"]
         if all(isinstance(item, int) and not isinstance(item, bool) for item in value):
-            rendered = ", ".join(f"0x{item:08X}" for item in value if isinstance(item, int))
+            fmt = LIST_NUMBER_FORMAT.get(key, "0x{:08X}")
+            rendered = ", ".join(fmt.format(item) for item in value if isinstance(item, int))
             return [f"{key} = [{rendered}]"]
     raise KbError(f"{key}: no rendering of {value!r}", code=3)
 
@@ -382,26 +390,15 @@ def render_correspondence(rows: Sequence[Mapping[str, str]], fields: Sequence[st
 
 
 def render_registries(model: Model) -> dict[str, str]:
-    """{path: text} of the address profiles and of the correspondence file of
-    each layout whose `runtime` target states the notes of its allocation
-    rows."""
+    """{path: text} of the address profiles projection."""
     fields = telemetry_fields(model)
     targets = _targets(model)
     stocks = _stocks(model)
-    found = {
+    return {
         PROFILES.as_posix(): render_profiles(
             profiles_document(model, fields, targets, stocks), fields
         )
     }
-    for layout, held in sorted(targets.items()):
-        runtime_target = held.get(RUNTIME)
-        if layout == CANONICAL or runtime_target is None or "notes" not in runtime_target.props:
-            continue
-        path = PATCHES / f"{layout}{CORRESPONDENCE[1:]}"
-        found[path.as_posix()] = render_correspondence(
-            correspondence_rows(model, layout, held, fields, stocks), fields
-        )
-    return found
 
 
 def _compiled_model(root: Path) -> Model:
@@ -413,10 +410,3 @@ def _compiled_model(root: Path) -> Model:
 def address_profiles(root: Path = repo.ROOT) -> str:
     """The text of `patches/rom-address-profiles.toml` from the model."""
     return render_registries(_compiled_model(root))[PROFILES.as_posix()]
-
-
-def correspondences(root: Path = repo.ROOT) -> dict[str, str]:
-    """{path: text} of the correspondence file of every layout from the model."""
-    found = render_registries(_compiled_model(root))
-    del found[PROFILES.as_posix()]
-    return found

@@ -48,10 +48,7 @@ CAN_KEYS = (*targets.NUMBERS, "feedback_payload_offset")
 # as one 32-bit word.
 RECORDS = frozenset(ROM_BYTES.values())
 RECORD_STORAGE = "uint32"
-RUNTIME_KEYS = (
-    "rom_size",
-    "rom_delta",
-    "ram_delta",
+ALLOCATION_KEYS = (
     "free_rom_start",
     "free_rom_end",
     "injected_rom_start",
@@ -60,10 +57,28 @@ RUNTIME_KEYS = (
     "free_ram_end",
     "injected_ram_start",
     "injected_ram_end",
-    "map_variant",
-    "telemetry_completion_variant",
+)
+RUNTIME_KEYS = (
+    "mcu",
+    "cvtc_model",
+    "ignition_coordinator",
+    "interp_model",
+    "telemetry_completion",
+    "sh7059_ram_test_audited",
+    "rom_size",
+    "rom_delta",
+    "ram_delta",
+    *ALLOCATION_KEYS,
     "telemetry_zero_source",
+    "hcan1_mailbox_table",
     "ignition_unreferenced_routine",
+)
+HCAN1_MAILBOX_TABLE_ADDRESS_KEYS = frozenset({"mailbox_table_start"})
+HCAN1_MAILBOX_TABLE_ORDER = (
+    "mailbox_table_start",
+    "mailbox_record_count",
+    "valid_tx_types",
+    "off_table_mb31_available",
 )
 MAP_KEYS = ("extra_cvtc_storage", "ignition_state_storage", "cruise_free", "eeprom_persistence")
 CRUISE_FREE_ADDRESS_KEYS = frozenset(
@@ -144,7 +159,7 @@ ADDRESS_KEYS = frozenset(
         "ignition_state_storage",
     }
 )
-DERIVED = ("family", "layout_source", "inherits")
+DERIVED = ("family", "canonical_rom", "roms", "layout_source", "inherits")
 OTHER_KEYS = (
     "capabilities",
     "rolling_diagnostics",
@@ -259,6 +274,11 @@ def parse_hex(text: str | None) -> int | None:
 
 
 def profile_value(key: str, value: object) -> object:
+    if key == "hcan1_mailbox_table" and isinstance(value, dict):
+        return {
+            str(name): hexed(item) if name in HCAN1_MAILBOX_TABLE_ADDRESS_KEYS else item
+            for name, item in value.items()
+        }
     if key in MAP_TABLE_ADDRESS_KEYS and isinstance(value, dict):
         addr_keys = MAP_TABLE_ADDRESS_KEYS[key]
         return {
@@ -297,8 +317,15 @@ class Profiles:
         by_image = {image: layout.id for layout in b.layouts.values() for image in layout.images}
         self.profiles: dict[str, tuple[str, dict[str, object]]] = {}
         src = PROFILES.as_posix()
-        raw_profiles = self.document.get("profile", {})
-        if isinstance(raw_profiles, dict):
+        raw_layouts = self.document.get("layout")
+        raw_profiles = self.document.get("profile")
+        if isinstance(raw_layouts, dict):
+            self._load_layouts(
+                b,
+                {str(k): as_object(v) for k, v in raw_layouts.items()},
+                src,
+            )
+        elif isinstance(raw_profiles, dict):
             self._load_profiles(
                 b,
                 by_image,
@@ -318,6 +345,26 @@ class Profiles:
         self.all_words: frozenset[tuple[str, int]] = frozenset(
             {*self.words, *((CANONICAL, word) for word in self.canonical_words)}
         )
+
+    def _load_layouts(
+        self,
+        b: Builder,
+        raw_layouts: Mapping[str, object],
+        src: str,
+    ) -> None:
+        known = {*RUNTIME_KEYS, *MAP_KEYS, *DERIVED, *OTHER_KEYS, *HOOK_TABLES, *SYMBOL_TABLES}
+        for layout_id, profile_raw in raw_layouts.items():
+            if not isinstance(profile_raw, dict):
+                continue
+            if layout_id not in b.layouts:
+                b.issue("schema", src, f"layout.{layout_id}", "an unknown layout")
+                continue
+            profile: dict[str, object] = {str(k): as_object(v) for k, v in profile_raw.items()}
+            unknown = sorted(set(profile) - known)
+            if unknown:
+                b.issue("schema", src, f"layout.{layout_id}", f"unknown keys {', '.join(unknown)}")
+            rom = str(profile.get("canonical_rom") or b.layouts[layout_id].image)
+            self.profiles[layout_id] = (rom, profile)
 
     def _load_profiles(
         self,

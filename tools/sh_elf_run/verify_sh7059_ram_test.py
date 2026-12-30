@@ -57,8 +57,8 @@ class HandlerBinding:
 
 
 # Exact stock Service 0xA0/01 witnesses per SH7059 layout family.
-SPECS_BY_ROM: dict[str, RomRamTestSpec] = {
-    "1ND0A": {
+SPECS_BY_LAYOUT: dict[str, RomRamTestSpec] = {
+    "1nd": {
         "entry": 0x12604C,
         "mode_cmp_pc": 0x126314,
         "chcr0_pc": 0x126342,
@@ -83,7 +83,7 @@ SPECS_BY_ROM: dict[str, RomRamTestSpec] = {
         "epilogue_clr2": (0xFFFEB817, 0x20),
         "epilogue_clr3": (0x00000000, 0x00),
     },
-    "1ME3B": {
+    "1me3b": {
         "entry": 0x13339C,
         "mode_cmp_pc": 0x133664,
         "chcr0_pc": 0x133692,
@@ -108,7 +108,7 @@ SPECS_BY_ROM: dict[str, RomRamTestSpec] = {
         "epilogue_clr2": (0xFFFEB977, 0x20),
         "epilogue_clr3": (0x00000000, 0x00),
     },
-    "1EK7A": {
+    "1ek7a": {
         "entry": 0x154458,
         "mode_cmp_pc": 0x154720,
         "chcr0_pc": 0x154750,
@@ -134,8 +134,6 @@ SPECS_BY_ROM: dict[str, RomRamTestSpec] = {
         "epilogue_clr3": (0x00000000, 0x00),
     },
 }
-SPECS_BY_ROM["1ND3B"] = SPECS_BY_ROM["1ND0A"]
-SPECS_BY_ROM["JU66B"] = SPECS_BY_ROM["1ND0A"]
 
 
 def _require_stock_witnesses(
@@ -430,9 +428,12 @@ def verify(
 ) -> str:
     """Run positive 24-word sweep + negative COUNT=23 early-stop control on SH7059."""
     rom = target.rom
-    if rom not in SPECS_BY_ROM:
-        raise rt.VerificationError(f"{rom}: unsupported ROM for SH7059 0xA0/01 gate")
-    spec = SPECS_BY_ROM[rom]
+    layout_id = target.layout_id
+    if layout_id not in SPECS_BY_LAYOUT:
+        raise rt.VerificationError(
+            f"{rom} ({layout_id}): unsupported layout for SH7059 0xA0/01 gate"
+        )
+    spec = SPECS_BY_LAYOUT[layout_id]
     _require_stock_witnesses(target, composed_image, map_fixture, spec)
 
     work = Path(build_dir) / f"{rom.lower()}-a001"

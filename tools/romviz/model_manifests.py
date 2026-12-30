@@ -439,7 +439,8 @@ def _check_manifest_patches(
 ) -> list[str]:
     errors: list[str] = []
     patches = manifest.get("patch", ())
-    if rom in sources.profiles_by_rom:
+    profile = sources.profiles_by_rom.get(rom)
+    if profile is not None and not profile.is_canonical_7mfk:
         address_patches = [spec for spec in patches if spec.get("kind") == "address-profile"]
         if not address_patches:
             errors.append(

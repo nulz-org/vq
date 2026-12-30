@@ -60,6 +60,7 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
         assert "presets.py" in names
         assert "presets_tabs.py" in names
         assert "rom_overlays.py" in names
+        assert "rom_resolver.py" in names
         assert "data/rom-defs/index.json" in names
         assert "data/patch-overlays/index.json" in names
         for layout_id in ("7mfk", "1me3b", "1ek7a", "1nd", "jk00c", "jk00d", "jk78c"):
@@ -143,7 +144,8 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
             (
                 "import sys; sys.path.insert(0, sys.argv[1]); "
                 "import hitachi_flasher, vq_protocols.crc16, vq_protocols.live_tuning_protocol, "
-                "vq_rom_builder, vq_rom_builder.errors, vq_rom_builder.relocator"
+                "vq_rom_builder, vq_rom_builder.errors, vq_rom_builder.identify, "
+                "vq_rom_builder.mailbox, vq_rom_builder.relocator"
             ),
             str(extract_dir),
         ],
@@ -445,6 +447,7 @@ def test_plugin_zip_passes_sdk_verify_plugin_contract(tmp_path: Path) -> None:
     assert report.errors == ()
     assert report.warnings == ()
     assert report.owned_capabilities["rom_overlay_provider"] == ("nulz.vq.patch_overlays",)
+    assert report.owned_capabilities["rom_image_resolver"] == ("nulz.vq.rom_resolver",)
     assert not any(k == "PySide6" or k.startswith("PySide6.") for k in sys.modules)
 
 

@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from romcore import rom as romkit
 
-from patches import calibration_ranges, runtime_targets
+from patches import calibration_ranges, rom_address_profiles, runtime_targets
 from patches.live_tuning import live_tuning_compose
 from patches.map_switching import map_switching_layout
 
@@ -26,7 +26,7 @@ def offsets(ranges):
 
 def definition_switches(rom):
     """Return {name: address} of the editor switches of ``rom``."""
-    if rom in runtime_targets.EXACT_ROMS:
+    if rom_address_profiles.profile_for_rom(rom).is_canonical_7mfk:
         with (ROOT / "defs/JK08A.overrides.toml").open("rb") as source:
             raw = tomllib.load(source)
         return {item["name"]: int(item["address"], 16) for item in raw["switch"]}
@@ -162,7 +162,9 @@ def test_containing_returns_the_range_or_none():
     assert ranges.containing(calibration_ranges.WINDOW_END) is None
 
 
-@pytest.mark.parametrize("rom", runtime_targets.EXACT_ROMS)
+@pytest.mark.parametrize(
+    "rom", rom_address_profiles.profile_for_layout(runtime_targets.CANONICAL_LAYOUT).roms
+)
 def test_the_efficiency_table_is_a_builder_write_and_not_calibration(rom):
     layout = target(rom).launch_control_layout
     ranges = calibration_ranges.load(rom)

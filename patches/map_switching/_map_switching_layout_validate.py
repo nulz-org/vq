@@ -23,9 +23,10 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
 _VARIANT_ALLOWED_ROMS: dict[str, frozenset[str]] = {
-    "single-cvtc": frozenset({"JK08A"}),
+    "single-cvtc": frozenset({"JK00A", "JK03A", "JK03B", "JK08A"}),
     "dual-cvtc": frozenset({"JK00C", "JK00D"}),
     "sh7059-1nd": frozenset({"1ND0A", "1ND3B", "JU66B"}),
+    "sh7059-fused": frozenset({"1ME3B", "1EK7A"}),
     "sh7059-1me3b": frozenset({"1ME3B"}),
     "sh7059-1ek7a": frozenset({"1EK7A"}),
     "sh7058-jk78": frozenset({"JK78C"}),

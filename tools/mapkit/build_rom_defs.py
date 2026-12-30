@@ -30,6 +30,7 @@ from tools.mapkit import (
 )
 from tools.mapkit.build_rom_defs_sharding import (
     _deduplicate_exact_code_siblings,
+    build_code_layouts_index,
     build_sharded_pack,
     check_sharded_pack,
     dump_pretty_json,
@@ -72,6 +73,7 @@ __all__ = [
     "_build_static_axis",
     "_build_table_axes",
     "_table_shape",
+    "build_code_layouts_index",
     "build_pack",
     "build_rom_entry",
     "build_sharded_pack",
@@ -427,7 +429,10 @@ def build_rom_entry(
 
 
 def build_pack(
-    *, graph: _GraphSession | None = None, supersessions_path: Path | None = None
+    *,
+    graph: _GraphSession | None = None,
+    supersessions_path: Path | None = None,
+    homology_path: Path | None = None,
 ) -> dict[str, Any]:
     """Build the complete JSON ROM definition pack for all registered ROMs."""
     targets = definition_targets.registered_targets()
@@ -457,12 +462,14 @@ def build_pack(
                 )
             )
     roms.extend(tcm_definitions.build_tcm_rom_entries())
-    deduped_roms = _deduplicate_exact_code_siblings(roms)
+    deduped_roms = _deduplicate_exact_code_siblings(roms, homology_path=homology_path)
+    code_layouts = build_code_layouts_index(homology_path=homology_path)
     pack: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
         "generated_by": GENERATOR_ID,
         "roms": deduped_roms,
         "supersessions": rom_supersessions.export_json(supersessions),
+        "code_layouts": code_layouts,
     }
     resolve_pack_roms(pack)
     return pack
@@ -476,7 +483,7 @@ def render_json(*, graph: _GraphSession | None = None) -> str:
 def render_sharded_files(
     *, graph: _GraphSession | None = None, homology_path: Path | None = None
 ) -> tuple[dict[str, Any], dict[str, str]]:
-    pack = build_pack(graph=graph)
+    pack = build_pack(graph=graph, homology_path=homology_path)
     return pack, build_sharded_pack(pack, homology_path=homology_path)
 
 

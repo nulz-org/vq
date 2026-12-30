@@ -12,6 +12,7 @@ from patches import (
     calibration_file,
     calibration_ranges,
     extract_calibration,
+    rom_address_profiles,
     runtime_targets,
 )
 
@@ -228,7 +229,9 @@ def test_calibration_and_profile_rebuild_the_source(rom):
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("rom", runtime_targets.EXACT_ROMS)
+@pytest.mark.parametrize(
+    "rom", rom_address_profiles.profile_for_layout(runtime_targets.CANONICAL_LAYOUT).roms
+)
 def test_corrupt_rolling_record_is_a_partial_state_on_every_exact_rom(rom):
     configuration = target(rom).launch_control_layout.configuration
     source = bytearray(built(rom))

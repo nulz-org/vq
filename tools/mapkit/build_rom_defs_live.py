@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from patches import live_tuning, map_switching, runtime_targets
+from patches import live_tuning, map_switching, rom_address_profiles, runtime_targets
 from tools.mapkit import (
     definition_model,
     editor_ranges,
@@ -304,9 +304,12 @@ def _load_1me3b_live_tuning_context() -> dict[str, Any]:
 
 
 def _load_live_tuning_context(rom: str) -> dict[str, Any] | None:
-    if rom in runtime_targets.EXACT_ROMS:
+    profile = rom_address_profiles.load_registry().get(rom.upper())
+    if profile is None:
+        return None
+    if profile.is_canonical_7mfk:
         return _load_7mfk_live_tuning_context()
-    if rom == "1ME3B":
+    if profile.layout_id == "1me3b":
         return _load_1me3b_live_tuning_context()
     return None
 

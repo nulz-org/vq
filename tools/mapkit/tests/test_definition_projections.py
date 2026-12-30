@@ -172,8 +172,8 @@ def test_runtime_definition_layouts_use_target_allocation():
         "1ND0A": "sh7059-1nd",
         "1ND3B": "sh7059-1nd",
         "JU66B": "sh7059-1nd",
-        "1ME3B": "sh7059-1me3b",
-        "1EK7A": "sh7059-1ek7a",
+        "1ME3B": "sh7059-fused",
+        "1EK7A": "sh7059-fused",
     }
     for rom, variant in variants.items():
         projection = definition_projections.projection_for_rom(rom)

@@ -18,7 +18,7 @@ SOURCES = (
     "stock_ignition_consumer_invoke.s",
     "ignition_consumer_callee.s",
 )
-STOCK_SOURCES = {"1ME3B": SOURCES[1], "1EK7A": "stock_1ek7a_ignition_consumers.s"}
+STOCK_SOURCES_BY_LAYOUT = {"1me3b": SOURCES[1], "1ek7a": "stock_1ek7a_ignition_consumers.s"}
 SELECTORS = (0, 1, 2, 3, 4, 5, 255)
 INPUTS = (
     (0x00000000, 0x00000000, 0x000000FF, 0x000),
@@ -40,18 +40,19 @@ RETURN_BOUNDARY = bytes.fromhex("57f6472a000b0009")
 
 
 def declaration(target: runtime_targets.RuntimeTarget) -> dict[str, Any]:
-    binding = contract.binding_for_rom(target.rom)
+    layout_id = target.layout_id
+    binding = contract.binding_for_layout(layout_id)
     if target.map_layout.variant != binding.variant:
         raise ValueError(f"{target.rom}: the ignition consumer gate requires the exact map variant")
-    profile = rom_address_profiles.profile_for_rom(target.rom)
+    profile = rom_address_profiles.profile_for_layout(layout_id)
     code = target.map_layout.code_region_by_key
     adapter = code["ignition_adapter"].entry
     state_adapter = code["ignition_state_adapter"].entry
     contract.require_hooks(profile, adapter)
     contract.require_state_hooks(profile, state_adapter)
     image = bytes(target.stock_image.data)
-    contract.require_consumers(image, rom=target.rom)
-    contract.paired_state_loads(image, binding.state_bases, binding.state_literals, rom=target.rom)
+    contract.require_consumers(image, rom=layout_id)
+    contract.paired_state_loads(image, binding.state_bases, binding.state_literals, rom=layout_id)
     families: list[dict[str, Any]] = []
     for key in FAMILIES:
         family = target.map_layout.family_by_key[key]
@@ -107,7 +108,7 @@ def declaration(target: runtime_targets.RuntimeTarget) -> dict[str, Any]:
         "families": families,
         "selector": target.map_layout.ram.selector.start,
         "stack_r7_displacement": binding.stack_r7_displacement,
-        "source": STOCK_SOURCES[target.rom],
+        "source": STOCK_SOURCES_BY_LAYOUT[layout_id],
         "stock_lookups": (binding.state_lookup, binding.lookup),
         "code": tuple((window["entry"], window["end"]) for window in windows),
         "pools": tuple(sorted(pools)),

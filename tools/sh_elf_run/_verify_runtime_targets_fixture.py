@@ -88,7 +88,6 @@ class StageAssembleRequest:
 DUAL_BANK_MMIO_BASE = 0x01020000
 DUAL_BANK_MMIO_SIZE = 36864
 SH7059_DUAL_BANK_MMIO_SIZE = 40960
-SH7059_VARIANTS = frozenset({"sh7059-1nd", "sh7059-1me3b", "sh7059-1ek7a"})
 SIMULATOR_MEMORY_ENV_KEYS = (
     "VQ_SH_HIGH_RAM_BASE",
     "VQ_SH_HIGH_RAM_LAYOUT",
@@ -174,6 +173,7 @@ def _assemble_stage(request: StageAssembleRequest) -> dict[str, bytes]:
             request.parsed_by_unit[unit.key],
             request.build_dir,
             source_text=source_texts[unit.key],
+            rom=layout.rom,
         )
         expected = request.tracked[unit.key]
         if blob != expected:
@@ -249,8 +249,8 @@ def _compose_and_lock(
 
 
 def _map_stock_stub_keys(target: runtime_targets.RuntimeTarget) -> set[str]:
-    profiles = runtime_targets.rom_address_profiles
-    if target.map_layout.variant in runtime_targets.VQ37_MAP_VARIANTS:
+    profile = runtime_targets.rom_address_profiles.profile_for_rom(target.rom)
+    if profile.is_vq37:
         map_keys = {
             "selector_host_call",
             "startup_initializer",
@@ -262,11 +262,9 @@ def _map_stock_stub_keys(target: runtime_targets.RuntimeTarget) -> set[str]:
             "idle_ignition_lookup_pool_2",
         }
         map_keys.update(
-            key
-            for key in profiles.MAP_HOOK_KEYS_BY_VARIANT[target.map_layout.variant]
-            if key.startswith("ignition_lookup_")
+            hook.key for hook in profile.map_hooks if hook.key.startswith("ignition_lookup_")
         )
-        if target.map_layout.variant in profiles.IGNITION_STATE_MAP_VARIANTS:
+        if profile.has_ignition_state_surfaces:
             map_keys.add("ignition_state_lookup")
     else:
         map_keys = {

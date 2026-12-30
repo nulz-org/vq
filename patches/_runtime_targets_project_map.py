@@ -15,7 +15,6 @@ from patches._runtime_targets_types import (
     IGNITION_STATE_ADAPTER_SOURCE,
     IGNITION_STATE_FAMILY_NAMES,
     INTAKE_CVTC_TARGET_NAME,
-    VQ37_MAP_VARIANTS,
     ZERO_SHA256,
     RuntimeTargetError,
 )
@@ -26,6 +25,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
     from patches import rom_address_profiles
+    from tools.rom_builder import mailbox
 
 
 def _project_unit_prototypes(
@@ -33,7 +33,7 @@ def _project_unit_prototypes(
     base: map_switching_layout.Layout,
 ) -> list[map_switching_layout.AssemblyUnit]:
     custom_sources: dict[str, str] = {}
-    if profile.map_variant in VQ37_MAP_VARIANTS:
+    if profile.is_vq37:
         custom_sources.update(
             {
                 "lookup_adapters": "map-switching-vq37-adapters.s",
@@ -43,7 +43,7 @@ def _project_unit_prototypes(
     unit_prototypes = []
     for unit in base.assembly_units:
         prototype = replace(unit, source=custom_sources.get(unit.key, unit.source))
-        if profile.map_variant in VQ37_MAP_VARIANTS and unit.key == "limiter_commit":
+        if profile.is_vq37 and unit.key == "limiter_commit":
             prototype = replace(
                 prototype,
                 span=map_switching_layout.AddressRange(
@@ -52,7 +52,7 @@ def _project_unit_prototypes(
                     unit.span.key,
                 ),
             )
-        if profile.map_variant in VQ37_MAP_VARIANTS and unit.key == "lookup_adapters":
+        if profile.is_vq37 and unit.key == "lookup_adapters":
             prototype = replace(
                 prototype,
                 code_regions=tuple(
@@ -100,7 +100,7 @@ def _project_code_regions(
                 )
             )
             continue
-        if profile.map_variant in VQ37_MAP_VARIANTS and item.key == "cvtc_target_adapter":
+        if profile.is_vq37 and item.key == "cvtc_target_adapter":
             code_regions.append(
                 replace(
                     item,
@@ -115,9 +115,7 @@ def _project_code_regions(
             )
             continue
         target_end = (
-            0x000D36E0
-            if profile.map_variant in VQ37_MAP_VARIANTS and item.key == "limiter_commit"
-            else item.span.end
+            0x000D36E0 if profile.is_vq37 and item.key == "limiter_commit" else item.span.end
         )
         code_regions.append(
             replace(
@@ -130,7 +128,7 @@ def _project_code_regions(
                 entry=item.entry + delta,
             )
         )
-    if profile.map_variant == "dual-cvtc":
+    if profile.has_dual_cvtc:
         extra = profile.extra_cvtc_storage
         if extra is None:
             raise RuntimeTargetError(f"{profile.rom}: missing extra_cvtc_storage")
@@ -190,7 +188,7 @@ def _project_assembly_units(
         )
         for unit in unit_prototypes
     )
-    if profile.map_variant == "dual-cvtc":
+    if profile.has_dual_cvtc:
         extra = profile.extra_cvtc_storage
         if extra is None:
             raise RuntimeTargetError(f"{profile.rom}: missing extra_cvtc_storage")
@@ -531,6 +529,8 @@ def _project_map(
     profile: rom_address_profiles.AddressProfile,
     source_sha256: str,
     payloads: Mapping[str, bytes] | None = None,
+    *,
+    mailbox_allocation: mailbox.MailboxAllocation | None = None,
 ) -> map_switching_layout.Layout:
     base = map_switching_layout.load_layout()
     can_base = can_telemetry_layout.load_layout()
@@ -547,7 +547,8 @@ def _project_map(
     )
     unit_prototypes = _project_unit_prototypes(profile, base)
     equ_header = target_symbols.render_equ_header(
-        profile.rom, symbols=target_symbols.symbols_for_profile(profile)
+        profile.rom,
+        symbols=target_symbols.symbols_for_profile(profile, mailbox_allocation=mailbox_allocation),
     )
     source_texts = {
         unit.key: _bind_target_source(
@@ -555,7 +556,7 @@ def _project_map(
         )
         for unit in unit_prototypes
     }
-    if profile.map_variant == "dual-cvtc":
+    if profile.has_dual_cvtc:
         source_texts["secondary_cvtc_adapter"] = _bind_target_source(
             profile.rom,
             "map-switching-secondary-cvtc-adapter.s",
@@ -574,7 +575,7 @@ def _project_map(
     units = _project_assembly_units(profile, unit_prototypes, source_texts, payloads)
     families = (
         _project_dual_cvtc_families(profile, base)
-        if profile.map_variant == "dual-cvtc"
+        if profile.has_dual_cvtc
         else _project_vq37_families(profile, base)
     )
     hooks = tuple(
@@ -607,7 +608,7 @@ def _project_map(
         phase_counts_address=base.feedback.phase_counts_address + delta,
         encoding_evidence=f"exact_{profile.map_variant}_serializer_target_binding",
     )
-    vq37 = profile.map_variant in VQ37_MAP_VARIANTS
+    vq37 = profile.is_vq37
     fuel_shadow_start = base.ram.fuel_cut_shadow.start + ram_delta
     throttle_shadow_start = base.ram.throttle_shadow.start + ram_delta + (0x18 if vq37 else 0)
     ram = replace(
@@ -633,7 +634,7 @@ def _project_map(
             base.ram.throttle_shadow.key,
         ),
         throttle_selected_offset=(
-            base.ram.throttle_selected_offset if profile.map_variant == "dual-cvtc" else 0
+            base.ram.throttle_selected_offset if profile.has_dual_cvtc else 0
         ),
         stock_throttle_runtime=map_symbols.get("throttle_runtime", 0),
         extension=map_switching_layout.AddressRange(
@@ -671,7 +672,7 @@ def _project_map(
     )
     base_anchors = (
         tuple(anchor for anchor in base.anchors if anchor.key == "startup_clear_start_stock")
-        if profile.map_variant == "dual-cvtc"
+        if profile.has_dual_cvtc
         else ()
     )
     layout = replace(

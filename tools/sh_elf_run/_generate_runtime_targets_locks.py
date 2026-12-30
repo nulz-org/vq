@@ -45,6 +45,9 @@ class _AssemblyUnitLike(Protocol):
 
 class _AssemblyLayoutLike(Protocol):
     @property
+    def rom(self) -> str: ...
+
+    @property
     def assembly_units(self) -> Sequence[_AssemblyUnitLike]: ...
 
     @property
@@ -84,6 +87,7 @@ def _assemble(
             parsed_by_unit[unit.key],
             build_dir,
             source_text=None if canonical else source_texts[unit.key],
+            rom=layout.rom,
         )
     return result
 
