@@ -108,12 +108,13 @@ same RAM march test concurrency audit before porting.
 
 ### RAM Allocation (`0xFFFF6280..0xFFFF6FFF`, 3,456 Bytes)
 
-The proven-free `7MFK` RAM span is `0xFFFF5D00..0xFFFF7000`
-(`patches/jk08a-runtime-reservations.toml`). Existing runtimes and their
-declared future reserves occupy `0xFFFF5D00..0xFFFF627F` (1,408 bytes),
-leaving `0xFFFF6280..0xFFFF6FFF` (3,456 bytes) for `live_tuning`
-(`3,392 B` active RAM + `64 B` exclusive `future_ram` reserve, matching the
-ledger invariant in `patches/jk08a_runtime_reservations.py`):
+The proven-free `7MFK` RAM window is `0xFFFF5D00..0xFFFF7000`
+(`patches/rom-address-profiles.toml`, `[layout.7mfk]` `free_ram_windows`).
+Existing runtimes and their declared future reserves occupy
+`0xFFFF5D00..0xFFFF627F` (1,408 bytes), leaving `0xFFFF6280..0xFFFF6FFF`
+(3,456 bytes) for `live_tuning` (`3,392 B` active RAM + `64 B` exclusive
+`future_ram` reserve, verified against all registered feature manifests via
+`tools/rom_builder/allocator.py`):
 
 | RAM range | Size | Purpose |
 | --- | ---: | --- |
@@ -140,7 +141,8 @@ Audited free ROM above `LCCF v1` (`0x000DA000`) runs through `0x000E1C2A`
 split into `0x000DA000..0x000DC000` (`8,192 B` active executable code,
 descriptor tables, and build configuration record) and
 `0x000DC000..0x000DC400` (`1,024 B` exclusive erased `future_rom` reserve,
-matching `patches/jk08a_runtime_reservations.py`), leaving ~22.6 KiB of free
+validated against all feature write sets via `patches/_build_rom_types.py` and
+`tools/rom_builder/allocator.py`), leaving ~22.6 KiB of free
 ROM unassigned.
 
 The fixed metadata records at the top of the active ROM block are:

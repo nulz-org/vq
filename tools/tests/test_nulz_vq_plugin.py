@@ -140,7 +140,9 @@ def test_plugin_omits_settings_tab_ignores_legacy_settings_and_keeps_protocol_in
     assert ctx.rom_definition_sources == [(ROOT / "defs" / "rom-defs").resolve()]
     assert ctx.rom_overlay_providers == [plugin.overlay_provider]
     assert ctx.rom_image_resolvers == [plugin.rom_resolver]
-    assert plugin_mod.VQ_PLUGIN_VERSION == "1.16.0"
+    assert plugin.hitachi_flasher._data_pack is plugin.data_pack
+    assert plugin.live_tuning_provider._data_pack is plugin.data_pack
+    assert plugin_mod.VQ_PLUGIN_VERSION == "1.17.0"
 
     # Live Tuning transport uses the fixed 0x6F0 wire contract even when controller has another ID.
     dummy_ctrl: Any = types.SimpleNamespace(model=types.SimpleNamespace(can_id=0x6A0))
@@ -192,7 +194,7 @@ def test_plugin_omits_settings_tab_ignores_legacy_settings_and_keeps_protocol_in
     expected_caps = registered_core_caps | declared_ui_caps
     assert set(plugin_mod.VQ_PLUGIN_CAPABILITIES) == expected_caps
     plugin_toml = tomllib.loads((PLUGIN_DIR / "plugin.toml").read_text(encoding="utf-8"))["plugin"]
-    assert plugin_toml["version"] == "1.16.0"
+    assert plugin_toml["version"] == "1.17.0"
     assert set(plugin_toml["capabilities"]) == expected_caps
     assert not hasattr(plugin, "rom_definition_metadata")
 
@@ -246,14 +248,16 @@ def test_env_var_overrides_data_pack_and_repo_root(
         ),
         encoding="utf-8",
     )
-    monkeypatch.setenv(data_pack.VQ_DATA_PACK_ENV_VAR, str(custom_pack_dir))
-
+    monkeypatch.delenv(data_pack.VQ_DATA_PACK_ENV_VAR, raising=False)
     plugin = plugin_mod.create_plugin()
+    monkeypatch.setenv(data_pack.VQ_DATA_PACK_ENV_VAR, str(custom_pack_dir))
     ctx: Any = _RecordingContext()
     plugin.register_core(ctx)
     plugin.register_ui(ctx)
 
     assert plugin.data_pack.pack_id == "custom.vq"
+    assert plugin.hitachi_flasher._data_pack is plugin.data_pack
+    assert plugin.live_tuning_provider._data_pack is plugin.data_pack
     assert plugin.data_pack.display_name == "Custom VQ Dev Pack"
     assert plugin.data_pack.rom_defs_display_name == "Custom VQ ROM Definitions"
     assert ctx.rom_definition_sources == [(custom_pack_dir / "rom-defs").resolve()]

@@ -22,7 +22,7 @@
 // longwords), seeds direct scalar shadows (0xFFFF1040) from the Flash
 // descriptor table (0x00142380), and tail-jumps to @r7.
 // ---------------------------------------------------------------------------
-.org 0x00140500
+.org LT_WRAPPERS_ORG
 lt_startup_wrapper:
 mov.l @(lt_startup_chain,pc),r7
 bra lt_ram_init_tail
@@ -30,9 +30,9 @@ nop
 
 .align 4
 lt_startup_chain:
-.long 0x0013F5C0
+.long NEXT_STARTUP_INITIALIZER
 
-.org 0x00140510
+.org LT_WRAPPERS_ORG + 0x10
 lt_early_ram_init:
 mov.l @(lt_early_chain,pc),r7
 bra lt_ram_init_tail
@@ -42,7 +42,7 @@ nop
 lt_early_chain:
 .long 0x0002BF9E
 
-.org 0x00140520
+.org LT_WRAPPERS_ORG + 0x20
 lt_warm_ram_init:
 mov.l @(lt_warm_chain,pc),r7
 
@@ -89,11 +89,11 @@ nop
 lt_warm_chain:
 .long 0x0002C0CE
 lt_startup_active_ram:
-.long 0xFFFF1000
+.long LT_STATE_RAM
 lt_startup_scalar_table:
-.long 0x00142380
+.long LT_SCALAR_TABLE_ADDR
 lt_startup_scalar_shadow:
-.long 0xFFFF1040
+.long LT_SCALAR_SHADOW_RAM
 lt_startup_clear_count:
 .word 0x1060
 
@@ -106,7 +106,7 @@ lt_startup_clear_count:
 // CTRL2=0x0008, MBIMR1 bit10=0 SLE1 IRQ) setup, W1C flag clears, and LT TX
 // transport flag resets so runtime bus-off recovery at 0x001207B8 is atomic.
 // ---------------------------------------------------------------------------
-.org 0x001405A0
+.org LT_WRAPPERS_ORG + 0xA0
 lt_hcan1_init_wrapper:
 sts.l pr,@-r15
 mov.l @(lt_init_stock_hcan1,pc),r0
@@ -200,7 +200,7 @@ nop
 lt_init_stock_hcan1:
 .long 0x0011F2EC
 lt_init_cfg:
-.long 0x00142300
+.long LT_CFG_ADDR
 lt_init_magic:
 .long 0x4C544346
 lt_init_integrity:
@@ -216,7 +216,7 @@ lt_init_txack1:
 lt_init_tx_mbimr:
 .long LT_TX_MBIMR
 lt_init_state:
-.long 0xFFFF1000
+.long LT_STATE_RAM
 lt_init_ctrl0_rx:
 .word 0x6FF0
 lt_init_ctrl2_rx:
@@ -237,7 +237,7 @@ lt_init_mb26_mask:
 // and restoring SR) around standalone MB22 (0x6FF) polling/dispatch, 3-state
 // MB26 busy/timeout guard, and immediate MB26 (0x6FE) reply submission.
 // ---------------------------------------------------------------------------
-.org 0x00140680
+.org LT_WRAPPERS_ORG + 0x180
 lt_main_wrapper:
 sts.l pr,@-r15
 mov.l r8,@-r15
@@ -394,7 +394,7 @@ nop
 lt_main_stock_task:
 .long 0x00021240
 lt_main_cfg:
-.long 0x00142300
+.long LT_CFG_ADDR
 lt_main_magic:
 .long 0x4C544346
 lt_main_integrity:
@@ -404,9 +404,9 @@ lt_main_rxpr1:
 lt_main_mb22:
 .long LT_RX_MAILBOX
 lt_main_control_dispatch:
-.long 0x00140A00
+.long LT_PROTOCOL_ORG
 lt_main_state:
-.long 0xFFFF1000
+.long LT_STATE_RAM
 lt_main_txpr1:
 .long LT_TXPR
 lt_main_mb22_mask:
@@ -422,7 +422,7 @@ lt_main_mb26_mask:
 // 0x6FE reply, and tail-chains directly to stock SLE1 ISR (0x00127910) with
 // r0 restored in the delay slot so stock MB28 (0x7E8) handling runs untouched.
 // ---------------------------------------------------------------------------
-.org 0x00140800
+.org LT_WRAPPERS_ORG + 0x300
 lt_sle1_isr:
 mov.l r0,@-r15
 mov.l r1,@-r15
@@ -481,7 +481,7 @@ mov.l @r15+,r0
 
 .align 4
 lt_isr_state:
-.long 0xFFFF1000
+.long LT_STATE_RAM
 lt_isr_txack1:
 .long LT_TXACK
 lt_isr_irr1:
@@ -500,7 +500,7 @@ lt_isr_irr1_mask:
 // resp_pending == 1, lt_tx_active == 0, and (TXPR1|TXACK1|ABACK1)[26] == 0.
 // Uses strictly 16-bit mov.w on MB26 control and data fields.
 // ---------------------------------------------------------------------------
-.org 0x001408C0
+.org LT_WRAPPERS_ORG + 0x3C0
 lt_mb26_submit:
 mov.l @(lt_submit_state,pc),r1
 add 0x14,r1
@@ -553,7 +553,7 @@ nop
 
 .align 4
 lt_submit_state:
-.long 0xFFFF1000
+.long LT_STATE_RAM
 lt_submit_txpr1:
 .long LT_TXPR
 lt_submit_mb26:
@@ -571,7 +571,7 @@ lt_submit_mb26_mask:
 // In:  r4 = bytes 0..3, r5 = bytes 4..7.
 // Out: r0 = 16-bit CRC. Clobbers r1, r2, r3, r6, r7. Preserves r4, r5, r8..r15.
 // ---------------------------------------------------------------------------
-.org 0x00140960
+.org LT_WRAPPERS_ORG + 0x460
 lt_crc16_ccitt:
 mov #-0x1,r2
 shll16 r2

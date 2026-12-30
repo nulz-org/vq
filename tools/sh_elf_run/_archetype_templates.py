@@ -10,8 +10,11 @@ from romcore import rom_homology
 from patches import (
     archetypes,
     can_telemetry,
+    launch_control,
+    live_tuning,
     map_switching,
     rom_address_profiles,
+    rotational_idle,
     runtime_targets,
     target_symbols,
 )
@@ -21,8 +24,10 @@ from tools.rom_builder import asm_prep, elf_parser, mailbox
 from tools.sh_elf_run import verify_map_switching
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Mapping, Sequence
     from pathlib import Path
+
+    from patches.core import layout as core_layout
 
 __all__ = [
     "DONOR_REPRESENTATIVE_ROMS",
@@ -123,40 +128,23 @@ def _assert_equal_blob(
         )
 
 
-def _verify_exact_7mfk(
+def _verify_feature_units(  # noqa: PLR0913
+    *,
+    label: str,
+    rom: str,
+    feature: str,
+    units: Sequence[core_layout.AssemblyUnit],
+    parsed: Mapping[str, core_assembly.ParsedSource],
+    tracked: Mapping[str, bytes],
+    symbols: Mapping[str, int],
     bundle: rom_builder.TemplateBundle,
     build_dir: Path,
     covered_ids: set[str],
+    skip_keys: frozenset[str] = frozenset(),
 ) -> int:
-    symbols = target_symbols.symbols_for_rom("JK08A")
     checked = 0
-
-    ms_layout = map_switching.load_layout()
-    ms_parsed = map_switching.validate_assembly_sources(ms_layout)
-    ms_tracked = map_switching.load_payloads(ms_layout)
-    for unit in ms_layout.assembly_units:
-        tmpl = bundle.select(unit.source, symbols)
-        covered_ids.add(tmpl.template_id)
-        relocated = rom_builder.relocate_template(
-            tmpl,
-            base_address=unit.span.start,
-            span_size=unit.span.size,
-            symbols=symbols,
-        )
-        assembled = verify_map_switching.assemble_unit(
-            unit, ms_parsed[unit.key], build_dir, rom="JK08A"
-        )
-        _assert_equal_blob(f"7mfk.map.{unit.key}", relocated, assembled, unit.span.start)
-        _assert_equal_blob(
-            f"7mfk.map.{unit.key}(tracked)", relocated, ms_tracked[unit.key], unit.span.start
-        )
-        checked += 1
-
-    can_layout = can_telemetry.load_layout()
-    can_parsed = can_telemetry.validate_assembly_sources(can_layout)
-    can_tracked = can_telemetry.load_payloads(can_layout)
-    for unit in can_layout.assembly_units:
-        if unit.key == "tables":
+    for unit in units:
+        if unit.key in skip_keys:
             continue
         tmpl = bundle.select(unit.source, symbols)
         covered_ids.add(tmpl.template_id)
@@ -167,13 +155,189 @@ def _verify_exact_7mfk(
             symbols=symbols,
         )
         assembled = verify_map_switching.assemble_unit(
-            unit, can_parsed[unit.key], build_dir, rom="JK08A"
+            unit, parsed[unit.key], build_dir, rom=rom, feature=feature
         )
-        _assert_equal_blob(f"7mfk.can.{unit.key}", relocated, assembled, unit.span.start)
+        _assert_equal_blob(f"{label}.{unit.key}", relocated, assembled, unit.span.start)
         _assert_equal_blob(
-            f"7mfk.can.{unit.key}(tracked)", relocated, can_tracked[unit.key], unit.span.start
+            f"{label}.{unit.key}(tracked)", relocated, tracked[unit.key], unit.span.start
         )
         checked += 1
+    return checked
+
+
+def _verify_exact_7mfk(
+    bundle: rom_builder.TemplateBundle,
+    build_dir: Path,
+    covered_ids: set[str],
+) -> int:
+    ms_layout = map_switching.load_layout()
+    can_layout = can_telemetry.load_layout()
+    lc_layout = launch_control.load_layout()
+    ri_layout = rotational_idle.load_layout()
+    batches: tuple[
+        tuple[
+            str,
+            str,
+            Sequence[core_layout.AssemblyUnit],
+            Mapping[str, core_assembly.ParsedSource],
+            Mapping[str, bytes],
+            frozenset[str],
+        ],
+        ...,
+    ] = (
+        (
+            "7mfk.map",
+            "map_switching",
+            ms_layout.assembly_units,
+            map_switching.validate_assembly_sources(ms_layout),
+            map_switching.load_payloads(ms_layout),
+            frozenset(),
+        ),
+        (
+            "7mfk.can",
+            "can_telemetry",
+            can_layout.assembly_units,
+            can_telemetry.validate_assembly_sources(can_layout),
+            can_telemetry.load_payloads(can_layout),
+            frozenset({"tables"}),
+        ),
+        (
+            "7mfk.lc",
+            "launch_control",
+            lc_layout.assembly_units,
+            launch_control.validate_assembly_sources(lc_layout),
+            launch_control.load_payloads(lc_layout),
+            frozenset(),
+        ),
+        (
+            "7mfk.ri",
+            "rotational_idle",
+            ri_layout.assembly_units,
+            rotational_idle.validate_assembly_sources(ri_layout),
+            rotational_idle.load_payloads(ri_layout),
+            frozenset(),
+        ),
+    )
+    checked = sum(
+        _verify_feature_units(
+            label=label,
+            rom="JK08A",
+            feature=feature,
+            units=units,
+            parsed=parsed,
+            tracked=tracked,
+            symbols=target_symbols.symbols_for_rom("JK08A", feature=feature),
+            bundle=bundle,
+            build_dir=build_dir,
+            covered_ids=covered_ids,
+            skip_keys=skip_keys,
+        )
+        for label, feature, units, parsed, tracked, skip_keys in batches
+    )
+    for lt_rom in ("JK08A", "1ME3B"):
+        lt_layout = live_tuning.load_layout(lt_rom)
+        checked += _verify_feature_units(
+            label=f"{lt_rom}.lt",
+            rom=lt_rom,
+            feature="live_tuning",
+            units=lt_layout.assembly_units,
+            parsed=live_tuning.validate_assembly_sources(lt_layout),
+            tracked=live_tuning.load_payloads(lt_layout),
+            symbols={
+                **target_symbols.symbols_for_rom(lt_rom, feature="live_tuning"),
+                **lt_layout.hcan_symbols(),
+            },
+            bundle=bundle,
+            build_dir=build_dir,
+            covered_ids=covered_ids,
+        )
+    return checked
+
+
+def _verify_decoupled_sibling_variants(
+    bundle: rom_builder.TemplateBundle,
+    build_dir: Path,
+    covered_ids: set[str],
+) -> int:
+    """Prove all SIBLING_HAS_* = 0 decoupled LC/RI templates match GNU sh-elf-as bit-for-bit."""
+    checked = 0
+    lc_layout = launch_control.load_layout()
+    lc_base_syms = target_symbols.symbols_for_rom("JK08A", feature="launch_control")
+    lc_no_ms = {
+        **lc_base_syms,
+        "SIBLING_HAS_MAP_SWITCHING": 0,
+        "SIBLING_MS_SELECTOR_STATE": 0,
+        "SIBLING_MS_LIMITER_COMMIT": 0,
+        "SIBLING_CF_ROM_BASE": 0,
+        "SIBLING_CF_RAM_BASE": 0,
+        "SIBLING_CF_VALIDATE": 0,
+        "SIBLING_CF_ACCEL": 0,
+        "SIBLING_CF_STAT": 0,
+        "NEXT_FEEDBACK_SERIALIZER": 0x000C5372,
+        "NEXT_TACH_180": 0x000C577A,
+        "NEXT_TACH_1F9": 0x000C5236,
+    }
+    lc_equ = target_symbols.render_equ_header("JK08A", symbols=lc_no_ms)
+    for unit_key in ("feedback_arbiter", "live_adjust", "engine", "tach_wrappers"):
+        unit = lc_layout.assembly_unit_by_key[unit_key]
+        src_text = runtime_targets.resolve_patch_source(
+            unit.source, feature_key="launch_control"
+        ).read_text(encoding="utf-8")
+        bound = lc_equ + "\n" + src_text
+        parsed = core_assembly.parse_source_text(bound, unit.source, unit.span.start, unit.span.end)
+        tmpl = bundle.select(unit.source, lc_no_ms)
+        covered_ids.add(tmpl.template_id)
+        relocated = rom_builder.relocate_template(
+            tmpl, base_address=unit.span.start, span_size=unit.span.size, symbols=lc_no_ms
+        )
+        assembled = verify_map_switching.assemble_unit(
+            unit, parsed, build_dir, source_text=bound, rom="JK08A"
+        )
+        _assert_equal_blob(f"7mfk.lc.no_ms.{unit_key}", relocated, assembled, unit.span.start)
+        checked += 1
+
+    ri_layout = rotational_idle.load_layout()
+    ri_base_syms = target_symbols.symbols_for_rom("JK08A", feature="rotational_idle")
+    for has_lc, has_ms in ((0, 0), (0, 1), (1, 0)):
+        ri_syms = {
+            **ri_base_syms,
+            "SIBLING_HAS_LAUNCH_CONTROL": has_lc,
+            "SIBLING_HAS_MAP_SWITCHING": has_ms,
+            "SIBLING_LC_STATE": ri_base_syms["SIBLING_LC_STATE"] if has_lc else 0,
+            "SIBLING_MS_SELECTOR_STATE": ri_base_syms["SIBLING_MS_SELECTOR_STATE"] if has_ms else 0,
+            "SIBLING_CF_RAM_BASE": ri_base_syms["SIBLING_CF_RAM_BASE"] if has_ms else 0,
+            "NEXT_IGNITION_COMMAND": (
+                ri_base_syms["NEXT_IGNITION_COMMAND"] if has_lc else 0x0002A892
+            ),
+            "NEXT_FEEDBACK_SERIALIZER": (
+                ri_base_syms["NEXT_FEEDBACK_SERIALIZER"]
+                if has_lc
+                else (0x000D35E0 if has_ms else 0x000C5372)
+            ),
+        }
+        ri_equ = target_symbols.render_equ_header("JK08A", symbols=ri_syms)
+        unit_keys = ("ignition_feedback", "injector_cut") if has_lc == 0 else ("ignition_feedback",)
+        for unit_key in unit_keys:
+            unit = ri_layout.assembly_unit_by_key[unit_key]
+            src_text = runtime_targets.resolve_patch_source(
+                unit.source, feature_key="rotational_idle"
+            ).read_text(encoding="utf-8")
+            bound = ri_equ + "\n" + src_text
+            parsed = core_assembly.parse_source_text(
+                bound, unit.source, unit.span.start, unit.span.end
+            )
+            tmpl = bundle.select(unit.source, ri_syms)
+            covered_ids.add(tmpl.template_id)
+            relocated = rom_builder.relocate_template(
+                tmpl, base_address=unit.span.start, span_size=unit.span.size, symbols=ri_syms
+            )
+            assembled = verify_map_switching.assemble_unit(
+                unit, parsed, build_dir, source_text=bound, rom="JK08A"
+            )
+            _assert_equal_blob(
+                f"7mfk.ri.lc{has_lc}_ms{has_ms}.{unit_key}", relocated, assembled, unit.span.start
+            )
+            checked += 1
     return checked
 
 
@@ -413,6 +577,96 @@ def _verify_disp4_u_end_to_end(build_dir: Path) -> int:
     return 1
 
 
+def _verify_no_mspe_startup_variants(
+    bundle: rom_builder.TemplateBundle,
+    build_dir: Path,
+    covered_ids: set[str],
+) -> int:
+    """Prove all three MS_STARTUP_HAS_MSPE=0 startup_wrapper variants match GNU sh-elf-as."""
+    images = rom_homology.load_images()
+    startup_src = runtime_targets.resolve_patch_source(
+        "map-switching-startup-wrapper.s", feature_key="map_switching"
+    ).read_text(encoding="utf-8")
+    cases: list[tuple[str, str, int, dict[str, int]]] = []
+
+    # 1. 7MFK/JK08A (MS_STARTUP_USE_COLD_PR=0, MS_STARTUP_HAS_CAN_RETURN_PC=0, HAS_MSPE=0)
+    jk08a_prof = rom_address_profiles.profile_for_rom("JK08A")
+    if jk08a_prof.cruise_free is None:
+        raise verify_map_switching.VerificationError("JK08A: missing cruise_free profile")
+    cases.append(
+        (
+            "7mfk.no_mspe.startup_wrapper",
+            "JK08A",
+            jk08a_prof.cruise_free.startup_wrapper.start,
+            target_symbols.symbols_for_rom("JK08A"),
+        )
+    )
+    # 2. Relocated without CAN (USE_COLD_PR=1, HAS_CAN_RETURN_PC=0, HAS_MSPE=0)
+    jk00c_prof = rom_address_profiles.profile_for_rom("JK00C")
+    if jk00c_prof.cruise_free is None:
+        raise verify_map_switching.VerificationError("JK00C: missing cruise_free profile")
+    cases.append(
+        (
+            "JK00C.no_mspe.startup_wrapper",
+            "JK00C",
+            jk00c_prof.cruise_free.startup_wrapper.start,
+            target_symbols.symbols_for_rom("JK00C"),
+        )
+    )
+    # 3. Relocated with synthetic CAN (USE_COLD_PR=1, HAS_CAN_RETURN_PC=1, HAS_MSPE=0)
+    synth_prof = _synthetic_can_profile("JK00C")
+    if synth_prof.cruise_free is None:
+        raise verify_map_switching.VerificationError("JK00C synth: missing cruise_free profile")
+    alloc = mailbox.allocate_mailboxes(
+        images["JK00C"].data,
+        synth_prof.hcan1_mailbox_table,
+        require_table_tx=True,
+    )
+    cases.append(
+        (
+            "JK00C.synthetic.no_mspe.startup_wrapper",
+            "JK00C",
+            synth_prof.cruise_free.startup_wrapper.start,
+            target_symbols.symbols_for_profile(synth_prof, mailbox_allocation=alloc),
+        )
+    )
+
+    checked = 0
+    for label, rom, start, base_syms in cases:
+        syms = {
+            k: v
+            for k, v in base_syms.items()
+            if k not in {"EE_ROM_BASE", "EE_RAM_BASE", "EE_TELEMETRY_STATUS"}
+        }
+        syms["MS_STARTUP_HAS_MSPE"] = 0
+        span_size = 0x70
+        end = start + span_size
+        unit = map_switching.AssemblyUnit(
+            key="startup_wrapper",
+            source="map-switching-startup-wrapper.s",
+            span=map_switching.AddressRange(start, end, "assembly.startup_wrapper"),
+            fill=0xFF,
+            language="SuperH:BE:32:SH-2A",
+            expected_sha256="0" * 64,
+            instruction_count=0,
+            data_bytes=0,
+            code_regions=("startup_wrapper",),
+        )
+        bound = target_symbols.render_equ_header(rom, symbols=syms) + "\n" + startup_src
+        parsed = core_assembly.parse_source_text(bound, unit.source, start, end)
+        tmpl = bundle.select(unit.source, syms)
+        covered_ids.add(tmpl.template_id)
+        relocated = rom_builder.relocate_template(
+            tmpl, base_address=start, span_size=span_size, symbols=syms
+        )
+        assembled = verify_map_switching.assemble_unit(
+            unit, parsed, build_dir, source_text=bound, rom=rom
+        )
+        _assert_equal_blob(label, relocated, assembled, start)
+        checked += 1
+    return checked
+
+
 def verify_relocation_equivalence(
     bundle: rom_builder.TemplateBundle,
     build_dir: Path,
@@ -421,12 +675,16 @@ def verify_relocation_equivalence(
     covered_ids: set[str] = set()
     counts: dict[str, int] = {}
     counts["7mfk"] = _verify_exact_7mfk(bundle, build_dir, covered_ids)
+    counts["decoupled_siblings"] = _verify_decoupled_sibling_variants(
+        bundle, build_dir, covered_ids
+    )
     for _layout_id, profile in sorted(rom_address_profiles.load_layout_registry().items()):
         if profile.is_canonical_7mfk:
             continue
         for rom in profile.roms:
             counts[rom] = _verify_relocated_rom(rom, bundle, build_dir, covered_ids)
     counts["synthetic_can"] = _verify_synthetic_can_variants(bundle, build_dir, covered_ids)
+    counts["no_mspe_startup"] = _verify_no_mspe_startup_variants(bundle, build_dir, covered_ids)
     counts["disp4_u_e2e"] = _verify_disp4_u_end_to_end(build_dir)
 
     all_ids = {item.template_id for item in bundle.templates}

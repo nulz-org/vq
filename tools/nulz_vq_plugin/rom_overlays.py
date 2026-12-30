@@ -9,8 +9,9 @@ are verified in the image. Stock ROMs return ``match_kind="known_stock"`` with
 
 from __future__ import annotations
 
+import importlib
 from collections.abc import Mapping
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from nulz_studio_sdk import (
     LiveTuningRomMeta,
@@ -23,6 +24,9 @@ from nulz_studio_sdk import (
 
 from .data_pack import VqDataPack, discover_default_data_pack
 
+if TYPE_CHECKING:
+    from types import ModuleType
+
 VQ_OVERLAY_PROVIDER_ID = "nulz.vq.patch_overlays"
 VQ_OVERLAY_PROVIDER_NAME = "Nissan VQ HR Patch Overlays"
 
@@ -32,6 +36,30 @@ _FEATURE_ORDER: tuple[str, ...] = (
     "rotational_idle",
     "live_tuning",
 )
+
+
+def _import_rom_builder_module(submodule: str) -> ModuleType:
+    """Resolve a bundled ``vq_rom_builder`` submodule cleanly in zip, dir, or repo mode."""
+    pkg = __package__ if (__package__ is not None and __package__) else ""
+    candidates = (
+        *((f"{pkg}.vq_rom_builder.{submodule}",) if pkg else ()),
+        f"vq_rom_builder.{submodule}",
+        f"tools.rom_builder.{submodule}",
+    )
+    for mod_name in candidates:
+        try:
+            return importlib.import_module(mod_name)
+        except ImportError:
+            continue
+    raise RuntimeError(
+        f"vq_rom_builder.{submodule} module is not bundled or installed; "
+        "rebuild the nulz.vq plugin archive"
+    )
+
+
+def _import_rom_vqbh() -> ModuleType:
+    """Resolve the bundled ``vqbh`` module cleanly in zip, dir, or repo mode."""
+    return _import_rom_builder_module("vqbh")
 
 
 def _eval_probe_clause(
@@ -120,8 +148,10 @@ def _build_added_tables(
     shard: Mapping[str, Any],
     active_set: frozenset[str],
     sub_features: Mapping[str, set[str]],
+    *,
+    sections: Mapping[str, Mapping[str, int]] | None = None,
 ) -> tuple[OverlayTableSpec, ...]:
-    sections = shard["sections"]
+    eff_sections = shard["sections"] if sections is None else sections
     specs: list[OverlayTableSpec] = []
     for raw_tbl in shard.get("tables") or ():
         feat_id = str(raw_tbl.get("feature_id") or "")
@@ -131,8 +161,10 @@ def _build_added_tables(
         if sub_feat is not None and str(sub_feat) not in sub_features.get(feat_id, ()):
             continue
         sec_id = str(raw_tbl["section_id"])
+        if sec_id not in eff_sections:
+            continue
         offset = int(raw_tbl["offset"])
-        abs_addr = _resolve_section_address(sections, sec_id, offset)
+        abs_addr = _resolve_section_address(eff_sections, sec_id, offset)
         table_dict = {
             k: v for k, v in raw_tbl.items() if k not in ("section_id", "offset", "sub_feature")
         }
@@ -169,7 +201,10 @@ def _resolve_lt_windows_and_caps(
         if feat_id not in active_set:
             continue
         for item in sec_wins or ():
-            start = _resolve_section_address(sections, str(item["section_id"]), int(item["offset"]))
+            sec_id = str(item["section_id"])
+            if sec_id not in sections:
+                continue
+            start = _resolve_section_address(sections, sec_id, int(item["offset"]))
             windows.append((start, start + int(item["size"])))
     windows.sort()
 
@@ -183,6 +218,9 @@ def _resolve_lt_windows_and_caps(
 def _build_live_tuning_overlay_parts(
     shard: Mapping[str, Any],
     active_set: frozenset[str],
+    *,
+    sections: Mapping[str, Mapping[str, int]] | None = None,
+    vqbh_header: Any = None,  # noqa: ANN401
 ) -> tuple[
     LiveTuningRomMeta | None,
     dict[str, LiveTuningTableMeta],
@@ -194,13 +232,24 @@ def _build_live_tuning_overlay_parts(
     if not isinstance(lt_doc, Mapping):
         return None, {}, {}
 
-    sections = shard["sections"]
-    windows, caps = _resolve_lt_windows_and_caps(lt_doc, sections, active_set)
+    eff_sections = shard["sections"] if sections is None else sections
+    windows, caps = _resolve_lt_windows_and_caps(lt_doc, eff_sections, active_set)
 
     raw_pm = dict(lt_doc.get("protocol_meta") or {})
     cfg_sec = str(raw_pm.pop("config_section_id"))
     cfg_off = int(raw_pm.pop("config_offset", 0))
-    raw_pm["config_addr"] = _resolve_section_address(sections, cfg_sec, cfg_off)
+    raw_pm["config_addr"] = _resolve_section_address(eff_sections, cfg_sec, cfg_off)
+    if vqbh_header is not None:
+        is_v2 = int(getattr(vqbh_header, "header_version", 0)) >= 2
+        lt_pool_base = int(getattr(vqbh_header, "lt_pool_ram_base", 0) or 0)
+        lt_pool_size = int(getattr(vqbh_header, "lt_pool_size", 0) or 0)
+        base_can_id = int(getattr(vqbh_header, "base_can_id", 0) or 0)
+        if is_v2 or lt_pool_base > 0:
+            raw_pm["pool_base"] = lt_pool_base
+        if is_v2 or lt_pool_size > 0:
+            raw_pm["pool_size"] = lt_pool_size
+        if base_can_id > 0:
+            raw_pm["base_can_id"] = base_can_id
 
     ms_active = "map_switching" in active_set
     raw_scalars = raw_pm.get("direct_scalars") or ()
@@ -315,50 +364,162 @@ class VqRomDefinitionOverlayProvider:
         self._shard_cache[filename] = loaded
         return loaded
 
-    def resolve_overlay(
+    def _corrupt_vqbh_resolution(
         self,
-        image: bytes,
-        base_definition: Any,  # noqa: ANN401
-        /,
-    ) -> RomImageResolution | None:
-        """Detect installed VQ HR patch features in ``image`` and return an additive overlay."""
-        rom_id = getattr(base_definition, "rom_id", None)
-        xmlid = str(getattr(rom_id, "xmlid", "") or "").strip()
-        if not xmlid:
-            return None
-        index_doc = self._ensure_index()
-        if index_doc is None:
-            return None
-        layout_entry = self._rom_to_layout.get(xmlid.upper())
-        if layout_entry is None:
-            return None
+        *,
+        layout_id: str,
+        cs_layout_id: str,
+        xmlid: str,
+        anchor: int,
+        reason: str,
+    ) -> RomImageResolution:
+        return RomImageResolution(
+            match_kind="patched",
+            code_layout_id=layout_id,
+            checksum_layout_id=cs_layout_id,
+            base_xmlid=xmlid,
+            overlay=None,
+            warnings=(f"Corrupt or mismatched VQBH at 0x{anchor:06X}: {reason}",),
+            details={
+                "provider_id": self.provider_id,
+                "layout_id": layout_id,
+                "patch_format": "corrupt_vq_build_header",
+                "vq_build_header": None,
+            },
+        )
 
-        layout_id = str(layout_entry["layout_id"])
-        default_cs_layout_id = str(layout_entry.get("checksum_layout_id") or "")
-        cs_by_rom = layout_entry.get("checksum_layout_by_rom")
-        if isinstance(cs_by_rom, Mapping):
-            cs_layout_id = str(
-                cs_by_rom.get(xmlid) or cs_by_rom.get(xmlid.upper()) or default_cs_layout_id
+    def _resolve_vqbh_overlay(  # noqa: PLR0913
+        self,
+        raw: bytes,
+        *,
+        layout_entry: Mapping[str, Any],
+        index_doc: Mapping[str, Any],
+        layout_id: str,
+        cs_layout_id: str,
+        xmlid: str,
+        anchor: int,
+        vqbh_mod: ModuleType,
+    ) -> RomImageResolution:
+        rb_errors = _import_rom_builder_module("errors")
+        try:
+            hdr, v1_extra = vqbh_mod.parse_vqbh_with_extra(raw, anchor)
+        except rb_errors.RomBuilderError as exc:
+            return self._corrupt_vqbh_resolution(
+                layout_id=layout_id,
+                cs_layout_id=cs_layout_id,
+                xmlid=xmlid,
+                anchor=anchor,
+                reason=str(exc),
             )
+        if hdr is None or hdr.code_layout_id != layout_id:
+            got = hdr.code_layout_id if hdr is not None else None
+            return self._corrupt_vqbh_resolution(
+                layout_id=layout_id,
+                cs_layout_id=cs_layout_id,
+                xmlid=xmlid,
+                anchor=anchor,
+                reason=f"expected code_layout_id {layout_id!r}, got {got!r}",
+            )
+
+        if (
+            hdr.header_version == vqbh_mod.VQ_BUILD_HEADER_V1
+            and isinstance(v1_extra, Mapping)
+            and isinstance(v1_extra.get("features"), list)
+            and v1_extra["features"]
+        ):
+            all_hdr_features = tuple(str(f) for f in v1_extra["features"])
         else:
-            cs_layout_id = default_cs_layout_id
-        flash_size = int(layout_entry["flash_size"])
-        raw = bytes(image)
-        if len(raw) != flash_size:
+            all_hdr_features = tuple(hdr.features)
+        active_features = [f for f in _FEATURE_ORDER if f in all_hdr_features]
+        sub_features: dict[str, set[str]] = (
+            {"map_switching": {"mspe"}}
+            if ("map_switching" in active_features and hdr.has_mspe)
+            else {}
+        )
+        hdr_dict = vqbh_mod.vqbh_to_dict(hdr, raw_v1_extra=v1_extra)
+        details: dict[str, Any] = {
+            "provider_id": self.provider_id,
+            "layout_id": layout_id,
+            "features": tuple(active_features),
+            "vqbh_features": all_hdr_features,
+            "patch_format": "vq_build_header",
+            "vq_build_header": hdr_dict,
+        }
+        if not active_features:
             return RomImageResolution(
-                match_kind="known_stock",
+                match_kind="patched",
                 code_layout_id=layout_id,
                 checksum_layout_id=cs_layout_id,
                 base_xmlid=xmlid,
                 overlay=None,
-                warnings=(
-                    (
-                        f"Image length {len(raw)} bytes does not match expected {layout_id} "
-                        f"flash size {flash_size}; patch overlay detection skipped."
-                    ),
-                ),
+                details=details,
             )
 
+        shard = self._load_shard(str(layout_entry["file"]))
+        if hdr.sections:
+            effective_sections: Mapping[str, Mapping[str, int]] = {
+                str(sec.section_id): {"base": int(sec.flash_addr), "size": int(sec.size)}
+                for sec in hdr.sections
+            }
+        elif hdr.header_version == vqbh_mod.VQ_BUILD_HEADER_V1:
+            effective_sections = shard["sections"]
+        else:
+            effective_sections = {}
+
+        active_set = frozenset(active_features)
+        try:
+            if "live_tuning" in active_set and "LT_CFG" not in effective_sections:
+                raise ValueError("live_tuning feature enabled without LT_CFG section")  # noqa: TRY301
+            detected_infos = _build_detected_feature_infos(
+                active_features,
+                sub_features,
+                index_doc["features"],
+                layout_id=layout_id,
+                provider_id=self.provider_id,
+            )
+            table_renames = _collect_table_renames(shard, active_features)
+            added_tables = _build_added_tables(
+                shard, active_set, sub_features, sections=effective_sections
+            )
+            lt_rom, table_lt, axis_lt = _build_live_tuning_overlay_parts(
+                shard, active_set, sections=effective_sections, vqbh_header=hdr
+            )
+        except ValueError as exc:
+            return self._corrupt_vqbh_resolution(
+                layout_id=layout_id,
+                cs_layout_id=cs_layout_id,
+                xmlid=xmlid,
+                anchor=anchor,
+                reason=str(exc),
+            )
+
+        overlay = RomDefinitionOverlay(
+            detected_features=tuple(detected_infos),
+            table_renames=table_renames,
+            added_tables=added_tables,
+            live_tuning=lt_rom,
+            table_live_tuning=table_lt,
+            axis_live_tuning=axis_lt,
+        )
+        return RomImageResolution(
+            match_kind="patched",
+            code_layout_id=layout_id,
+            checksum_layout_id=cs_layout_id,
+            base_xmlid=xmlid,
+            overlay=overlay,
+            details=details,
+        )
+
+    def _resolve_legacy_overlay(  # noqa: PLR0913
+        self,
+        raw: bytes,
+        *,
+        layout_entry: Mapping[str, Any],
+        index_doc: Mapping[str, Any],
+        layout_id: str,
+        cs_layout_id: str,
+        xmlid: str,
+    ) -> RomImageResolution:
         active_features, sub_features = _detect_features(raw, layout_entry)
         if not active_features:
             return RomImageResolution(
@@ -404,6 +565,91 @@ class VqRomDefinitionOverlayProvider:
                 "vq_build_header": None,
             },
         )
+
+    def resolve_overlay_at_anchor(
+        self,
+        image: bytes,
+        base_definition: Any,  # noqa: ANN401
+        *,
+        anchor_addr: int | None = None,
+    ) -> RomImageResolution | None:
+        """Detect installed VQ HR patch features using optional explicit VQBH ``anchor_addr``."""
+        rom_id = getattr(base_definition, "rom_id", None)
+        xmlid = str(getattr(rom_id, "xmlid", "") or "").strip()
+        index_doc = self._ensure_index() if xmlid else None
+        layout_entry = self._rom_to_layout.get(xmlid.upper()) if index_doc is not None else None
+        if index_doc is None or layout_entry is None:
+            return None
+
+        layout_id = str(layout_entry["layout_id"])
+        default_cs_layout_id = str(layout_entry.get("checksum_layout_id") or "")
+        cs_by_rom = layout_entry.get("checksum_layout_by_rom")
+        if isinstance(cs_by_rom, Mapping):
+            cs_layout_id = str(
+                cs_by_rom.get(xmlid) or cs_by_rom.get(xmlid.upper()) or default_cs_layout_id
+            )
+        else:
+            cs_layout_id = default_cs_layout_id
+        flash_size = int(layout_entry["flash_size"])
+        raw = bytes(image)
+        if len(raw) != flash_size:
+            return RomImageResolution(
+                match_kind="known_stock",
+                code_layout_id=layout_id,
+                checksum_layout_id=cs_layout_id,
+                base_xmlid=xmlid,
+                overlay=None,
+                warnings=(
+                    (
+                        f"Image length {len(raw)} bytes does not match expected {layout_id} "
+                        f"flash size {flash_size}; patch overlay detection skipped."
+                    ),
+                ),
+            )
+
+        vqbh_mod = _import_rom_vqbh()
+        if anchor_addr is not None:
+            anchor = int(anchor_addr)
+        else:
+            raw_anchor = layout_entry.get("header_anchor_addr")
+            anchor = (
+                int(raw_anchor)
+                if isinstance(raw_anchor, int) and not isinstance(raw_anchor, bool)
+                else int(vqbh_mod.default_header_anchor_addr(layout_id, flash_size))
+            )
+
+        if (
+            0 <= anchor <= len(raw) - 4
+            and raw[anchor : anchor + 4] == vqbh_mod.VQ_BUILD_HEADER_MAGIC
+        ):
+            return self._resolve_vqbh_overlay(
+                raw,
+                layout_entry=layout_entry,
+                index_doc=index_doc,
+                layout_id=layout_id,
+                cs_layout_id=cs_layout_id,
+                xmlid=xmlid,
+                anchor=anchor,
+                vqbh_mod=vqbh_mod,
+            )
+
+        return self._resolve_legacy_overlay(
+            raw,
+            layout_entry=layout_entry,
+            index_doc=index_doc,
+            layout_id=layout_id,
+            cs_layout_id=cs_layout_id,
+            xmlid=xmlid,
+        )
+
+    def resolve_overlay(
+        self,
+        image: bytes,
+        base_definition: Any,  # noqa: ANN401
+        /,
+    ) -> RomImageResolution | None:
+        """Detect installed VQ HR patch features in ``image`` and return an additive overlay."""
+        return self.resolve_overlay_at_anchor(image, base_definition)
 
 
 __all__ = [

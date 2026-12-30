@@ -28,6 +28,16 @@ if TYPE_CHECKING:
     from tools.rom_builder import mailbox
 
 
+def _envelope_offsets(
+    profile: rom_address_profiles.AddressProfile,
+    base: map_switching_layout.Layout,
+) -> tuple[int, int]:
+    return (
+        profile.injected_rom.start - base.free_rom.start,
+        profile.injected_ram.start - base.ram.reservation.start,
+    )
+
+
 def _project_unit_prototypes(
     profile: rom_address_profiles.AddressProfile,
     base: map_switching_layout.Layout,
@@ -70,7 +80,7 @@ def _project_code_regions(
     cf_prof: rom_address_profiles.CruiseFreeProfile,
     ee_prof: rom_address_profiles.EepromPersistenceProfile,
 ) -> tuple[map_switching_layout.CodeRegion, ...]:
-    delta = profile.rom_delta
+    rom_offset, _ram_offset = _envelope_offsets(profile, base)
     c_start = cf_prof.rom.start
     e_start = ee_prof.rom.start
     extension_region_bounds = {
@@ -106,11 +116,11 @@ def _project_code_regions(
                     item,
                     key="idle_ignition_pool_2_adapter",
                     span=map_switching_layout.AddressRange(
-                        item.span.start + delta,
-                        item.span.end + delta,
+                        item.span.start + rom_offset,
+                        item.span.end + rom_offset,
                         "idle_ignition_pool_2_adapter",
                     ),
-                    entry=item.entry + delta,
+                    entry=item.entry + rom_offset,
                 )
             )
             continue
@@ -121,11 +131,11 @@ def _project_code_regions(
             replace(
                 item,
                 span=map_switching_layout.AddressRange(
-                    item.span.start + delta,
-                    target_end + delta,
+                    item.span.start + rom_offset,
+                    target_end + rom_offset,
                     item.span.key,
                 ),
-                entry=item.entry + delta,
+                entry=item.entry + rom_offset,
             )
         )
     if profile.has_dual_cvtc:
@@ -161,6 +171,7 @@ def _project_code_regions(
 
 def _project_assembly_units(
     profile: rom_address_profiles.AddressProfile,
+    base: map_switching_layout.Layout,
     unit_prototypes: list[map_switching_layout.AssemblyUnit],
     source_texts: Mapping[str, str],
     payloads: Mapping[str, bytes] | None,
@@ -169,7 +180,7 @@ def _project_assembly_units(
     ee_prof = profile.eeprom_persistence
     if cf_prof is None or ee_prof is None:
         raise RuntimeTargetError(f"{profile.rom}: missing cruise_free or eeprom_persistence")
-    delta = profile.rom_delta
+    rom_offset, _ram_offset = _envelope_offsets(profile, base)
     c_start = cf_prof.rom.start
     e_start = ee_prof.rom.start
     extension_unit_bounds = {
@@ -183,7 +194,9 @@ def _project_assembly_units(
         _projected_unit(
             unit,
             source_texts[unit.key],
-            extension_unit_bounds.get(unit.key, (unit.span.start + delta, unit.span.end + delta)),
+            extension_unit_bounds.get(
+                unit.key, (unit.span.start + rom_offset, unit.span.end + rom_offset)
+            ),
             payloads,
         )
         for unit in unit_prototypes
@@ -219,8 +232,8 @@ def _project_assembly_units(
             key="ignition_state_adapter",
             source=IGNITION_STATE_ADAPTER_SOURCE,
             span=map_switching_layout.AddressRange(
-                adapter.start - delta,
-                adapter.end - delta,
+                adapter.start - rom_offset,
+                adapter.end - rom_offset,
                 "assembly.ignition_state_adapter",
             ),
             fill=0xFF,
@@ -248,8 +261,7 @@ def _project_dual_cvtc_families(
     extra = profile.extra_cvtc_storage
     if extra is None:
         raise RuntimeTargetError(f"{profile.rom}: missing extra_cvtc_storage")
-    delta = profile.rom_delta
-    ram_delta = profile.ram_delta
+    rom_offset, ram_offset = _envelope_offsets(profile, base)
     target_families = profile.map_family_by_key
     families = []
     for family in base.families:
@@ -263,11 +275,11 @@ def _project_dual_cvtc_families(
                     INTAKE_CVTC_TARGET_NAME if family.key == "exhaust_cvtc_target" else family.name
                 ),
                 canonical_address=canonical_address,
-                copies=tuple(address + delta for address in family.copies),
-                pointer_table=family.pointer_table + delta,
+                copies=tuple(address + rom_offset for address in family.copies),
+                pointer_table=family.pointer_table + rom_offset,
                 stock_container_start=canonical_address - family.selected_offset,
                 shadow_start=(
-                    None if family.shadow_start is None else family.shadow_start + ram_delta
+                    None if family.shadow_start is None else family.shadow_start + ram_offset
                 ),
                 runtime_shadow_address=(
                     None
@@ -296,8 +308,7 @@ def _project_vq37_families(
     profile: rom_address_profiles.AddressProfile,
     base: map_switching_layout.Layout,
 ) -> tuple[map_switching_layout.Family, ...]:
-    delta = profile.rom_delta
-    ram_delta = profile.ram_delta
+    rom_offset, ram_offset = _envelope_offsets(profile, base)
     target_families = profile.map_family_by_key
     storage_keys = {
         "idle_ignition_timing_alternate": "rev_limit_fuel_cut",
@@ -337,8 +348,8 @@ def _project_vq37_families(
                     f"{source.name} - {key.rsplit('_', 1)[-1].title()}",
                 ),
                 canonical_address=canonical_address,
-                copies=tuple(address + delta for address in storage.copies),
-                pointer_table=storage.pointer_table + delta,
+                copies=tuple(address + rom_offset for address in storage.copies),
+                pointer_table=storage.pointer_table + rom_offset,
                 stock_container_start=canonical_address,
                 adapter=(
                     "idle_ignition_pool_2_adapter"
@@ -373,8 +384,8 @@ def _project_vq37_families(
             )
     throttle = base.family_by_key["rev_limit_throttle_cut"]
     throttle_address = target_families["rev_limit_throttle_cut"]
-    fuel_shadow_start = base.ram.fuel_cut_shadow.start + ram_delta
-    throttle_shadow_start = base.ram.throttle_shadow.start + ram_delta + 0x18
+    fuel_shadow_start = base.ram.fuel_cut_shadow.start + ram_offset
+    throttle_shadow_start = base.ram.throttle_shadow.start + ram_offset + 0x18
     families.extend(
         (
             map_switching_layout.Family(
@@ -389,7 +400,7 @@ def _project_vq37_families(
                 adapter=None,
                 copy_alignment=4,
                 copies=tuple(
-                    address + delta
+                    address + rom_offset
                     for address in (
                         0x000D24F4,
                         0x000D24F8,
@@ -397,7 +408,7 @@ def _project_vq37_families(
                         0x000D353C,
                     )
                 ),
-                pointer_table=0x000D22EC + delta,
+                pointer_table=0x000D22EC + rom_offset,
                 stock_container_start=target_families["rev_limit_fuel_cut_caps"],
                 stock_container_size=4,
                 selected_offset=0,
@@ -416,7 +427,7 @@ def _project_vq37_families(
                 adapter=None,
                 copy_alignment=32,
                 copies=tuple(
-                    address + delta
+                    address + rom_offset
                     for address in (
                         0x000D36E0,
                         0x000D3700,
@@ -424,7 +435,7 @@ def _project_vq37_families(
                         0x000D3740,
                     )
                 ),
-                pointer_table=0x000D4068 + delta,
+                pointer_table=0x000D4068 + rom_offset,
                 stock_container_start=target_families["rev_limit_fuel_cut_curves"],
                 stock_container_size=32,
                 selected_offset=0,
@@ -434,8 +445,8 @@ def _project_vq37_families(
             replace(
                 throttle,
                 canonical_address=throttle_address,
-                copies=tuple(address + delta for address in throttle.copies),
-                pointer_table=throttle.pointer_table + delta,
+                copies=tuple(address + rom_offset for address in throttle.copies),
+                pointer_table=throttle.pointer_table + rom_offset,
                 stock_container_start=throttle_address,
                 stock_container_size=throttle.byte_length,
                 selected_offset=0,
@@ -520,7 +531,7 @@ def _project_extensions(
         startup_warm_return_pc=ee_prof.startup_warm_return_pc,
         startup_shared_pointer=ee_prof.startup_shared_pointer,
         startup_can_return_pc=can_return_pc,
-        telemetry_status_address=0xFFFF5E07 + profile.ram_delta,
+        telemetry_status_address=0xFFFF5E07 + _envelope_offsets(profile, base)[1],
     )
     return cruise_free_layout, eeprom_layout
 
@@ -538,10 +549,9 @@ def _project_map(
     ee_prof = profile.eeprom_persistence
     if cf_prof is None or ee_prof is None:
         raise RuntimeTargetError(f"{profile.rom}: missing cruise_free or eeprom_persistence")
-    delta = profile.rom_delta
-    ram_delta = profile.ram_delta
+    rom_offset, ram_offset = _envelope_offsets(profile, base)
     can_return_pc = (
-        can_base.code_region_by_key["startup_wrapper"].entry + delta + 0x24
+        can_base.code_region_by_key["startup_wrapper"].entry + rom_offset + 0x24
         if profile.capabilities.can_telemetry
         else 0
     )
@@ -572,7 +582,7 @@ def _project_map(
         )
 
     code_regions = _project_code_regions(profile, base, cf_prof, ee_prof)
-    units = _project_assembly_units(profile, unit_prototypes, source_texts, payloads)
+    units = _project_assembly_units(profile, base, unit_prototypes, source_texts, payloads)
     families = (
         _project_dual_cvtc_families(profile, base)
         if profile.has_dual_cvtc
@@ -605,32 +615,32 @@ def _project_map(
             can_symbols["feedback_payload_base"] + can_symbols["feedback_payload_offset"]
         ),
         status_byte_address=map_symbols["feedback_status_byte"],
-        phase_counts_address=base.feedback.phase_counts_address + delta,
+        phase_counts_address=base.feedback.phase_counts_address + rom_offset,
         encoding_evidence=f"exact_{profile.map_variant}_serializer_target_binding",
     )
     vq37 = profile.is_vq37
-    fuel_shadow_start = base.ram.fuel_cut_shadow.start + ram_delta
-    throttle_shadow_start = base.ram.throttle_shadow.start + ram_delta + (0x18 if vq37 else 0)
+    fuel_shadow_start = base.ram.fuel_cut_shadow.start + ram_offset
+    throttle_shadow_start = base.ram.throttle_shadow.start + ram_offset + (0x18 if vq37 else 0)
     ram = replace(
         base.ram,
         reservation=map_switching_layout.AddressRange(
-            base.ram.reservation.start + ram_delta,
-            base.ram.reservation.end + ram_delta,
+            base.ram.reservation.start + ram_offset,
+            base.ram.reservation.end + ram_offset,
             base.ram.reservation.key,
         ),
         selector=map_switching_layout.AddressRange(
-            base.ram.selector.start + ram_delta,
-            base.ram.selector.end + ram_delta,
+            base.ram.selector.start + ram_offset,
+            base.ram.selector.end + ram_offset,
             base.ram.selector.key,
         ),
         fuel_cut_shadow=map_switching_layout.AddressRange(
             fuel_shadow_start,
-            fuel_shadow_start + 36 if vq37 else base.ram.fuel_cut_shadow.end + ram_delta,
+            fuel_shadow_start + 36 if vq37 else base.ram.fuel_cut_shadow.end + ram_offset,
             base.ram.fuel_cut_shadow.key,
         ),
         throttle_shadow=map_switching_layout.AddressRange(
             throttle_shadow_start,
-            throttle_shadow_start + 2 if vq37 else base.ram.throttle_shadow.end + ram_delta,
+            throttle_shadow_start + 2 if vq37 else base.ram.throttle_shadow.end + ram_offset,
             base.ram.throttle_shadow.key,
         ),
         throttle_selected_offset=(

@@ -25,7 +25,7 @@
 //   r13 = toggle_event (0 or 1)
 //   r14 = config_valid (0 or 1)
 
-.org 0x000D84E0
+.org RI_ENGINE_ORG
 ri_engine:
 mov.l r8,@-r15
 mov.l r9,@-r15
@@ -98,15 +98,18 @@ mov.b r1,@(r0,r8)
 mov #0x2B,r0
 mov.b r1,@(r0,r8)
 // Clear telemetry_status bit 6 (Rotational Idle active mirror) fail-closed.
+mov.l @(ri_eng_telem_status,pc),r3
+tst r3,r3
+bt ri_eng_cfg_skip_telem
 stc sr,r4
 mov r4,r0
 or 0xF0,r0
 ldc r0,sr
-mov.l @(ri_eng_telem_status,pc),r3
 mov.b @r3,r0
 and 0xBF,r0
 mov.b r0,@r3
 ldc r4,sr
+ri_eng_cfg_skip_telem:
 // If misfire_owned (+0x02 bit 6), request release (+0x2A = 1).
 mov.b @(0x2,r8),r0
 tst 0x40,r0
@@ -624,6 +627,8 @@ or r2,r0
 mov.b r0,@(0x2,r8)
 // Mirror phase == ACTIVE (1) into CAN telemetry_status bit 6 (0x40) under I = 15.
 mov.l @(ri_eng_telem_status,pc),r1
+tst r1,r1
+bt ri_st_telem_skip
 mov.b @r1,r0
 and 0xBF,r0
 mov r0,r2
@@ -635,6 +640,7 @@ or 0x40,r0
 mov r0,r2
 ri_st_telem_store:
 mov.b r2,@r1
+ri_st_telem_skip:
 ldc r4,sr
 
 ri_eng_epilogue:
@@ -652,9 +658,9 @@ nop
 
 .align 4
 ri_eng_state:
-.long 0xFFFF6200
+.long RI_STATE_RAM
 ri_eng_config:
-.long 0x000D8000
+.long RI_CFG_ADDR
 ri_eng_rpm_word:
 .long 0xFFFF11F4
 ri_eng_p0507_reload_rom:
@@ -662,7 +668,7 @@ ri_eng_p0507_reload_rom:
 ri_eng_p0507_timer:
 .long 0xFFFF42CC
 ri_eng_telem_status:
-.long 0xFFFF5E07
+.long SIBLING_CAN_TELEM_STATUS
 
 // ===========================================================================
 // Helper 1: ri_sample_inputs -> populates r11 (packed bits) and r12 (slot 0..4)
@@ -719,6 +725,8 @@ or r1,r11
 ri_in_menu:
 // bit 6: menu_open = (u8[0xFFFF600A] != 0)
 mov.l @(ri_in_cf_ram,pc),r5
+tst r5,r5
+bt ri_in_rl
 mov.b @(0xA,r5),r0
 tst r0,r0
 bt ri_in_rl
@@ -728,6 +736,8 @@ or r1,r11
 ri_in_rl:
 // bit 7: rl_not_idle = (u8[0xFFFF5D40] != 0)
 mov.l @(ri_in_rl_state,pc),r1
+tst r1,r1
+bt ri_in_p0335
 mov.b @r1,r0
 tst r0,r0
 bt ri_in_p0335
@@ -746,15 +756,21 @@ shll8 r1
 or r1,r11
 
 ri_in_slot:
-// r12 = u8[0xFFFF5D00] (0-based active map index: 0..4 valid)
+// r12 = u8[0xFFFF5D00] (0-based active map index: 0..4 valid; 0 when absent)
+mov #0x0,r12
 mov.l @(ri_in_ms_slot,pc),r1
+tst r1,r1
+bt ri_in_cf_chk
 mov.b @r1,r0
 extu.b r0,r12
 
+ri_in_cf_chk:
 // Validate MSCF v2, then evaluate cf_stationary_live and cf_accel_pressed.
-// If MSCF v2 is invalid, fail closed: stationary_ok = 0, pedal_pressed = 1.
+// If MSCF v2 is absent or invalid, fail closed: stationary_ok = 0, pedal_pressed = 1.
 mov.l @(ri_in_cf_cfg,pc),r6
 mov.l @(ri_in_cf_validate,pc),r0
+tst r0,r0
+bt ri_in_cf_bad
 jsr @r0
 nop
 tst r0,r0
@@ -796,21 +812,21 @@ ri_in_ascd_btn:
 ri_in_ascd_main:
 .long 0xFFFF41AE
 ri_in_cf_ram:
-.long 0xFFFF6000
+.long SIBLING_CF_RAM_BASE
 ri_in_rl_state:
-.long 0xFFFF5D40
+.long SIBLING_LC_STATE
 ri_in_apc_mode:
 .long 0xFFFF24C9
 ri_in_ms_slot:
-.long 0xFFFF5D00
+.long SIBLING_MS_SELECTOR_STATE
 ri_in_cf_cfg:
-.long 0x000D6800
+.long SIBLING_CF_ROM_BASE
 ri_in_cf_validate:
-.long 0x000D6AE8
+.long SIBLING_CF_VALIDATE
 ri_in_cf_stationary:
-.long 0x000D6D1C
+.long SIBLING_CF_STAT
 ri_in_cf_accel:
-.long 0x000D6D5C
+.long SIBLING_CF_ACCEL
 
 // ===========================================================================
 // Helper 2: ri_acquire_misfire_latch -> writes 0x02 if 0xFFFF436F == 0,

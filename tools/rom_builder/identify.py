@@ -28,10 +28,16 @@ from ._identify_parse import (
     RomMatchKind,
     SupersessionRule,
     _merge_ranges,
-    _req_str,
     catalog_from_dicts,
 )
 from .errors import IdentifyError
+from .vqbh import (
+    VQ_BUILD_HEADER_MAGIC,
+    VQ_BUILD_HEADER_V1,
+    VQ_BUILD_HEADER_VERSION,
+    parse_vqbh_with_extra,
+    vqbh_to_dict,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -39,8 +45,6 @@ if TYPE_CHECKING:
 DONOR_1UX0A_PREFIX_SHA256 = "a260abb3de9907b916ea9f856006c71133743ca3fda3ac6e3e2e374df2666f5a"
 CODE_FINGERPRINT_DOMAIN = b"vq-code-fp-v1\x00"
 LOW_ROM_FINGERPRINT_DOMAIN = b"vq-low-fp-v1\x00"
-VQ_BUILD_HEADER_MAGIC = b"VQBH"
-VQ_BUILD_HEADER_VERSION = 1
 _VQBH_MAX_SIZE = 4096
 _ROM_ID_RE = re.compile(r"^1([A-Z0-9]{5})0{5}$")
 _FEATURE_ORDER = ("map_switching", "launch_control", "rotational_idle", "live_tuning")
@@ -188,54 +192,16 @@ def encode_vq_build_header(
     sz = VQ_BUILD_HEADER_PREFIX_SIZE + len(payload)
     if sz > _VQBH_MAX_SIZE:
         raise IdentifyError(f"VQBH size {sz} exceeds {_VQBH_MAX_SIZE}")
-    z = struct.pack(">4sHHI", VQ_BUILD_HEADER_MAGIC, VQ_BUILD_HEADER_VERSION, sz, 0)
+    z = struct.pack(">4sHHI", VQ_BUILD_HEADER_MAGIC, VQ_BUILD_HEADER_V1, sz, 0)
     crc = zlib.crc32(z + payload) & 0xFFFFFFFF
-    return struct.pack(">4sHHI", VQ_BUILD_HEADER_MAGIC, VQ_BUILD_HEADER_VERSION, sz, crc) + payload
-
-
-def _validate_vqbh_body(body: object, anchor: int) -> dict[str, Any]:
-    if not isinstance(body, dict):
-        raise IdentifyError(f"corrupt VQBH payload at {anchor:#x}")
-    ctx = f"VQBH@{anchor:#x}"
-    clid, cslid = _req_str(body, "code_layout_id", ctx), _req_str(body, "checksum_layout_id", ctx)
-    fm, feats = body.get("features_mask"), body.get("features")
-    if fm is not None and (type(fm) is not int or fm < 0):
-        raise IdentifyError(f"{ctx}: invalid features_mask")
-    if feats is not None and (
-        not isinstance(feats, list) or any(not isinstance(f, str) or not f.strip() for f in feats)
-    ):
-        raise IdentifyError(f"{ctx}: invalid features")
-    if "patch_pack_version" in body and not isinstance(body["patch_pack_version"], str):
-        raise IdentifyError(f"{ctx}: invalid patch_pack_version")
-    return {**body, "code_layout_id": clid, "checksum_layout_id": cslid}
+    return struct.pack(">4sHHI", VQ_BUILD_HEADER_MAGIC, VQ_BUILD_HEADER_V1, sz, crc) + payload
 
 
 def parse_vq_build_header(image: bytes | bytearray, anchor_addr: int) -> dict[str, Any] | None:
-    a = anchor_addr
-    if a < 0 or a + 4 > len(image) or bytes(image[a : a + 4]) != VQ_BUILD_HEADER_MAGIC:
+    hdr, v1_extra = parse_vqbh_with_extra(image, anchor_addr)
+    if hdr is None:
         return None
-    if a + VQ_BUILD_HEADER_PREFIX_SIZE > len(image):
-        raise IdentifyError(f"corrupt VQBH at {a:#x}: truncated prefix")
-    _, ver, sz, stored_crc = struct.unpack_from(">4sHHI", image, a)
-    if ver != VQ_BUILD_HEADER_VERSION:
-        raise IdentifyError(f"unsupported VQBH version {ver}")
-    if not (VQ_BUILD_HEADER_PREFIX_SIZE < sz <= _VQBH_MAX_SIZE and a + sz <= len(image)):
-        raise IdentifyError(f"corrupt VQBH size {sz}")
-    raw = bytes(image[a : a + sz])
-    if (zlib.crc32(raw[:8] + b"\x00\x00\x00\x00" + raw[12:]) & 0xFFFFFFFF) != stored_crc:
-        raise IdentifyError(f"corrupt VQBH CRC32 at {a:#x}")
-    try:
-        body = json.loads(raw[12:].rstrip(b"\x00").decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as err:
-        raise IdentifyError(f"corrupt VQBH JSON at {a:#x}: {err}") from err
-    return {
-        **_validate_vqbh_body(body, a),
-        "magic": "VQBH",
-        "header_version": ver,
-        "header_size": sz,
-        "header_crc32": stored_crc,
-        "anchor_addr": a,
-    }
+    return vqbh_to_dict(hdr, raw_v1_extra=v1_extra)
 
 
 def _eval_clause(img: bytes, cl: Mapping[str, Any], secs: Mapping[str, Mapping[str, int]]) -> bool:

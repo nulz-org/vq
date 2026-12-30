@@ -45,7 +45,7 @@ from patches._rom_address_profiles_schema import (
 )
 from patches._rom_address_profiles_structure import _validate_structure
 from patches.can_telemetry import can_telemetry_profile
-from tools.rom_builder import mailbox
+from tools.rom_builder import allocator, mailbox
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -75,16 +75,87 @@ def _uint(value: object, context: str, *, maximum: int = 0xFFFFFFFF) -> int:
     return value
 
 
-def _sint(
-    value: object,
+def _window_exclusions(
+    raw_exclusions: object,
+    window_name: str,
+    context: str,
+) -> tuple[allocator.AddressInterval, ...]:
+    if raw_exclusions is None:
+        return ()
+    if not isinstance(raw_exclusions, list):
+        raise AddressProfileError(f"{context}: expected a list of [start, end]")
+    exclusions: list[allocator.AddressInterval] = []
+    for exc_idx, pair in enumerate(raw_exclusions):
+        if not isinstance(pair, list) or len(pair) != 2:
+            raise AddressProfileError(f"{context}[{exc_idx}]: expected [start, end]")
+        lo = _uint(pair[0], f"{context}[{exc_idx}][0]")
+        hi = _uint(pair[1], f"{context}[{exc_idx}][1]")
+        try:
+            exclusions.append(allocator.AddressInterval(lo, hi, f"{window_name}.exc[{exc_idx}]"))
+        except allocator.AllocationError as error:
+            raise AddressProfileError(f"{context}[{exc_idx}]: {error}") from error
+    return tuple(exclusions)
+
+
+def _memory_window(
+    raw_row: object,
+    row_ctx: str,
+    *,
+    is_flash: bool,
+    required: frozenset[str],
+    allowed: frozenset[str],
+) -> allocator.MemoryWindow:
+    if not isinstance(raw_row, dict):
+        raise AddressProfileError(f"{row_ctx}: expected a TOML table")
+    actual = set(raw_row)
+    if not required <= actual or not actual <= allowed:
+        raise AddressProfileError(
+            f"{row_ctx}: fields differ; missing={sorted(required - actual)}; "
+            f"extra={sorted(actual - allowed)}"
+        )
+    name = _nonempty_text(raw_row["name"], f"{row_ctx}.name")
+    start = _uint(raw_row["start"], f"{row_ctx}.start")
+    end = _uint(raw_row["end"], f"{row_ctx}.end")
+    verified = _bool(raw_row["verified"], f"{row_ctx}.verified")
+    is_tail = _bool(raw_row["is_tail"], f"{row_ctx}.is_tail") if is_flash else False
+    exclusions = _window_exclusions(raw_row.get("exclusions"), name, f"{row_ctx}.exclusions")
+    try:
+        return allocator.MemoryWindow(
+            name=name,
+            start=start,
+            end=end,
+            verified=verified,
+            is_tail=is_tail,
+            exclusions=exclusions,
+        )
+    except allocator.AllocationError as error:
+        raise AddressProfileError(f"{row_ctx}: {error}") from error
+
+
+def _memory_windows(
+    rows: object,
     context: str,
     *,
-    minimum: int = -0xFFFFFFFF,
-    maximum: int = 0xFFFFFFFF,
-) -> int:
-    if type(value) is not int or not minimum <= value <= maximum:
-        raise AddressProfileError(f"{context}: expected an integer in {minimum}..{maximum}")
-    return value
+    is_flash: bool,
+) -> tuple[allocator.MemoryWindow, ...]:
+    if not isinstance(rows, list) or not rows:
+        raise AddressProfileError(f"{context}: expected a non-empty list of window tables")
+    required = (
+        frozenset({"name", "start", "end", "verified", "is_tail"})
+        if is_flash
+        else frozenset({"name", "start", "end", "verified"})
+    )
+    allowed = required | {"exclusions"}
+    return tuple(
+        _memory_window(
+            raw_row,
+            f"{context}[{index}]",
+            is_flash=is_flash,
+            required=required,
+            allowed=allowed,
+        )
+        for index, raw_row in enumerate(rows)
+    )
 
 
 def _bool(value: object, context: str) -> bool:
@@ -489,6 +560,7 @@ def _parse_profile(layout_id: str, row: object, context: str) -> AddressProfile:
         key: _uint(table[key], f"{context}.{key}")
         for key in (
             "rom_size",
+            "header_anchor_addr",
             "free_rom_start",
             "free_rom_end",
             "injected_rom_start",
@@ -499,8 +571,12 @@ def _parse_profile(layout_id: str, row: object, context: str) -> AddressProfile:
             "injected_ram_end",
         )
     }
-    scalar_ints["rom_delta"] = _sint(table["rom_delta"], f"{context}.rom_delta")
-    scalar_ints["ram_delta"] = _sint(table["ram_delta"], f"{context}.ram_delta")
+    free_rom_windows = _memory_windows(
+        table["free_rom_windows"], f"{context}.free_rom_windows", is_flash=True
+    )
+    free_ram_windows = _memory_windows(
+        table["free_ram_windows"], f"{context}.free_ram_windows", is_flash=False
+    )
     family = _nonempty_text(table["family"], f"{context}.family")
     layout_source = _nonempty_text(table["layout_source"], f"{context}.layout_source")
 
@@ -526,8 +602,7 @@ def _parse_profile(layout_id: str, row: object, context: str) -> AddressProfile:
         telemetry_completion=telemetry_completion,
         sh7059_ram_test_audited=ram_test_audited,
         rom_size=scalar_ints["rom_size"],
-        rom_delta=scalar_ints["rom_delta"],
-        ram_delta=scalar_ints["ram_delta"],
+        header_anchor_addr=scalar_ints["header_anchor_addr"],
         free_rom=AddressRange(scalar_ints["free_rom_start"], scalar_ints["free_rom_end"]),
         injected_rom=AddressRange(
             scalar_ints["injected_rom_start"],
@@ -538,6 +613,8 @@ def _parse_profile(layout_id: str, row: object, context: str) -> AddressProfile:
             scalar_ints["injected_ram_start"],
             scalar_ints["injected_ram_end"],
         ),
+        free_rom_windows=free_rom_windows,
+        free_ram_windows=free_ram_windows,
         hcan1_mailbox_table=hcan1_mailbox_table,
         capabilities=capabilities,
         map_families=(

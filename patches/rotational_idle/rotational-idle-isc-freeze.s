@@ -19,7 +19,7 @@
 // accumulator (u16[0xFFFF121E]), fast underspeed peak-latch ratchet
 // (u8[0xFFFF13F7]), and underspeed lookup latch (u8[0xFFFF1722]).
 // ---------------------------------------------------------------------------
-.org 0x000D8040
+.org RI_ISC_WRAPPER_ORG
 ri_isc_wrapper:
 mov.l @(ri_isc_state,pc),r1
 mov.b @(0x7,r1),r0
@@ -64,7 +64,7 @@ nop
 
 .align 4
 ri_isc_state:
-.long 0xFFFF6200
+.long RI_STATE_RAM
 ri_isc_stock_task:
 .long 0x00044910
 ri_isc_fb_word:
@@ -88,7 +88,7 @@ ri_isc_lookup_byte:
 // live ISC offset while preserving the ~0xFFFF494C mirror and diagnostic reset
 // paths.
 // ---------------------------------------------------------------------------
-.org 0x000D80B0
+.org RI_ISC_LEARN_ORG
 ri_isc_learn_wrapper:
 mov.l @(ri_iscl_state,pc),r1
 mov.b @(0x7,r1),r0
@@ -114,7 +114,7 @@ nop
 
 .align 4
 ri_iscl_state:
-.long 0xFFFF6200
+.long RI_STATE_RAM
 ri_iscl_stock_task:
 .long 0x00044408
 ri_iscl_cond_fn:

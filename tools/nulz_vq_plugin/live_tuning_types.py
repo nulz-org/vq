@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib
 import struct
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -10,6 +11,7 @@ from typing import TYPE_CHECKING, Protocol, cast, runtime_checkable
 
 from nulz_studio_sdk import (
     LiveAllocationItem,
+    LiveTuningError,
     LiveTuningRomMeta,
     LiveTuningTableMeta,
 )
@@ -17,6 +19,9 @@ from nulz_studio_sdk import (
 from .stream_state import _import_live_tuning_protocol as _load_live_tuning_protocol
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+    from types import ModuleType
+
     from tools.protocols.live_tuning_protocol import (
         HelloPage0,
         HelloPage1,
@@ -112,16 +117,6 @@ VQ_LIVE_TUNING_SUPPORTED_ECUS: tuple[str, ...] = (
     "1ME3B",
 )
 
-DEFAULT_POOL_BASE = 0xFFFF6400
-ME3B_POOL_BASE = 0xFFFF1180
-_POOL_BASE_BY_ROM: dict[str, int] = {
-    "1ME3B": ME3B_POOL_BASE,
-}
-LTCF_CONFIG_ADDR = 0x000DBF00
-ME3B_LTCF_CONFIG_ADDR = 0x00142300
-_LTCF_CONFIG_ADDR_BY_ROM: dict[str, int] = {
-    "1ME3B": ME3B_LTCF_CONFIG_ADDR,
-}
 LTCF_MAGIC = b"LTCF"
 LTCF_INTEGRITY = b"LT01"
 
@@ -600,10 +595,84 @@ def _coalesce_runs(rel_offsets: list[int]) -> list[tuple[int, int]]:
     return runs
 
 
+def _import_rom_builder_module(submodule: str) -> ModuleType:
+    """Resolve a bundled ``vq_rom_builder`` submodule cleanly in zip, dir, or repo mode."""
+    pkg = __package__ if (__package__ is not None and __package__) else ""
+    candidates = (
+        *((f"{pkg}.vq_rom_builder.{submodule}",) if pkg else ()),
+        f"vq_rom_builder.{submodule}",
+        f"tools.rom_builder.{submodule}",
+    )
+    for mod_name in candidates:
+        try:
+            return importlib.import_module(mod_name)
+        except ImportError:
+            continue
+    raise RuntimeError(
+        f"vq_rom_builder.{submodule} module is not bundled or installed; "
+        "rebuild the nulz.vq plugin archive"
+    )
+
+
+def _fallback_vqbh_anchors_for_size(vqbh_mod: ModuleType, flash_size: int) -> tuple[int, ...]:
+    overrides = tuple(int(addr) for addr in vqbh_mod.LAYOUT_ANCHOR_OVERRIDES.values())
+    if flash_size == 0x100000:
+        return tuple(
+            sorted(
+                {
+                    int(vqbh_mod.DEFAULT_SH7058_ANCHOR),
+                    *(addr for addr in overrides if 0 <= addr < 0x100000),
+                }
+            )
+        )
+    if flash_size == 0x180000:
+        return tuple(
+            sorted(
+                {
+                    int(vqbh_mod.DEFAULT_SH7059_ANCHOR),
+                    *(addr for addr in overrides if 0x100000 <= addr < 0x180000),
+                }
+            )
+        )
+    return ()
+
+
+def _extract_vqbh_live_tuning_meta(
+    image: bytes | bytearray,
+    *,
+    vqbh_anchors: Sequence[int] | None = None,
+) -> tuple[int, int, int] | None:
+    """Extract ``(pool_base, pool_size, lt_cfg_addr)`` from embedded ``VQBH`` fail-closed."""
+    vqbh_mod = _import_rom_builder_module("vqbh")
+    candidates = (
+        tuple(dict.fromkeys(int(anchor) for anchor in vqbh_anchors))
+        if vqbh_anchors is not None and len(vqbh_anchors) > 0
+        else _fallback_vqbh_anchors_for_size(vqbh_mod, len(image))
+    )
+    if not candidates:
+        return None
+    rb_errors = _import_rom_builder_module("errors")
+    magic = vqbh_mod.VQ_BUILD_HEADER_MAGIC
+    for anchor in candidates:
+        if 0 <= anchor <= len(image) - 4 and bytes(image[anchor : anchor + 4]) == magic:
+            try:
+                hdr = vqbh_mod.parse_vqbh(image, anchor)
+            except rb_errors.RomBuilderError as exc:
+                raise LiveTuningError(f"Corrupt VQBH at 0x{anchor:06X}: {exc}") from exc
+            if hdr is not None:
+                lt_cfg = hdr.section_by_id.get("LT_CFG")
+                return (
+                    int(hdr.lt_pool_ram_base),
+                    int(hdr.lt_pool_size),
+                    int(lt_cfg.flash_addr) if lt_cfg is not None else 0,
+                )
+    return None
+
+
 def _extract_rom_ltcf_fingerprint(
     image: bytes | bytearray,
     *,
-    config_addr: int = LTCF_CONFIG_ADDR,
+    config_addr: int,
 ) -> int | None:
     """Return the 32-bit ``LTCF v1`` build fingerprint embedded in ``image``, if present."""
     if config_addr < 0 or len(image) < config_addr + 0x18:

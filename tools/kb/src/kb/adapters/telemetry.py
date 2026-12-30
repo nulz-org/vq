@@ -39,7 +39,6 @@ if TYPE_CHECKING:
 
 PROFILE = Path("patches/can_telemetry/can-telemetry-profile.toml")
 LAYOUT = Path("patches/can_telemetry/can-telemetry-layout.toml")
-RESERVATIONS = Path("patches/jk08a-runtime-reservations.toml")
 SCHEMA_VERSION = 3
 CANONICAL = "7mfk"
 FEATURE = "can_telemetry"
@@ -100,8 +99,11 @@ class _ProfileCtx:
 
 
 def inputs(root: Path) -> list[str]:
-    _ = root
-    return [PROFILE.as_posix(), LAYOUT.as_posix(), RESERVATIONS.as_posix()]
+    paths = [PROFILE.as_posix(), LAYOUT.as_posix()]
+    for item in layouts.inputs(root):
+        if item not in paths:
+            paths.append(item)
+    return paths
 
 
 def parse_scale(text: str, units: frozenset[str] | set[str]) -> dict[str, object] | None:
@@ -133,11 +135,7 @@ def parse_scale(text: str, units: frozenset[str] | set[str]) -> dict[str, object
 
 def _regions(b: Builder, root: Path) -> dict[str, list[tuple[int, int, str]]]:
     layout = tomllib.loads((root / LAYOUT).read_text(encoding="utf-8"))
-    ledger = tomllib.loads((root / RESERVATIONS).read_text(encoding="utf-8"))
-    active = [
-        (int(row["start"]), int(row["end"]), layouts.canonical_owner(str(row["owner"]), root))
-        for row in ledger["active_ram"]
-    ]
+    active = layouts.active_ram(root)
     b.stash.setdefault("feature_ram", active)
     return layouts.origin_regions(layout, active, root)
 

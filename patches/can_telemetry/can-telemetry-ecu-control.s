@@ -38,6 +38,7 @@ cmp/eq 0x41,r0
 bt ecu_ctrl_launch_adj
 cmp/eq 0x42,r0
 bt ecu_ctrl_rot_idle_jump
+ecu_ctrl_unsupported_near:
 mov #0x2,r0
 bra ecu_ctrl_return_near
 nop
@@ -74,11 +75,18 @@ extu.b r0,r1
 mov #0x1,r2
 cmp/hi r2,r1
 bt ecu_ctrl_arg_err_near
-// Refuse while cruise-free cluster menu is open (0xFFFF600A != 0).
+// Fail-closed UNSUPPORTED (2) if Map Switching limiter commit is absent (0).
+mov.l @(ecu_ctrl_limiter_commit,pc),r0
+tst r0,r0
+bt ecu_ctrl_unsupported_near
+// Refuse while cruise-free cluster menu is open (@(0xA,cf_ram) != 0); skip if cf_ram == 0.
 mov.l @(ecu_ctrl_cf_ram,pc),r1
+tst r1,r1
+bt ecu_ctrl_map_commit
 mov.b @(0xA,r1),r0
 tst r0,r0
 bf ecu_ctrl_commit_err_near
+ecu_ctrl_map_commit:
 // Atomically commit limiter shadows and publish active_index = r8.
 mov r8,r4
 mov.l @(ecu_ctrl_limiter_commit,pc),r0
@@ -128,36 +136,48 @@ cmp/ge r1,r9
 bf ecu_ctrl_arg_err_near
 
 ecu_ctrl_lc_chk_rom:
-// Fail-closed UNSUPPORTED (2) if Launch Control LCCF magic is absent in ROM.
+// Fail-closed UNSUPPORTED (2) if Launch Control is absent (0) or LCCF magic mismatches.
 mov.l @(ecu_ctrl_lc_cfg,pc),r10
+tst r10,r10
+bt ecu_ctrl_lc_unsupported
 mov.l @r10,r0
 mov.l @(ecu_ctrl_lc_magic,pc),r1
 cmp/eq r1,r0
 bt ecu_ctrl_lc_validate
+ecu_ctrl_lc_unsupported:
 mov #0x2,r0
 bra ecu_ctrl_return_near
 nop
 
 ecu_ctrl_lc_validate:
-// Validate full LCCF config via lc_validate_config (preserves r8..r15).
+// Validate full LCCF config via lc_validate_config (preserves r8..r15); 0 = absent.
+mov.l @(ecu_ctrl_lc_validator,pc),r0
+tst r0,r0
+bt ecu_ctrl_lc_unsupported
 mov.l @(ecu_ctrl_lc_validator,pc),r0
 jsr @r0
 nop
 tst 0x1,r0
 bt ecu_ctrl_commit_err_near
-// Require rpm_step (+0x18) > 0 and launch phase (0xFFFF5D40) == IDLE (0).
+// Require rpm_step (+0x18) > 0 and launch phase == IDLE (0); 0 = absent.
 mov.w @(0x18,r10),r0
 extu.w r0,r0
 tst r0,r0
 bt ecu_ctrl_commit_err_near
 mov.l @(ecu_ctrl_lc_state,pc),r1
+tst r1,r1
+bt ecu_ctrl_lc_unsupported
 mov.b @r1,r0
 tst r0,r0
 bf ecu_ctrl_commit_err_near
-// Require active_index (0xFFFF5D00) in 0..4 and enabled in stationary_enable_mask (+0x05).
+// Resolve active_index from selector RAM (0 = absent -> slot 0); require 0..4 and mask bit set.
+mov #0x0,r11
 mov.l @(ecu_ctrl_sel_ram,pc),r1
+tst r1,r1
+bt ecu_ctrl_lc_sel_chk
 mov.b @r1,r0
 extu.b r0,r11
+ecu_ctrl_lc_sel_chk:
 mov #0x4,r1
 cmp/hi r1,r11
 bt ecu_ctrl_commit_err_near
@@ -173,7 +193,10 @@ ecu_ctrl_lc_mask_bit:
 tst 0x1,r0
 bt ecu_ctrl_commit_err_near
 
-// Compute base = u16[LCCF + 0x30 + 12*slot], live_adj = 0xFFFF6120.
+// Load live_adj RAM base (0 = absent) and compute base = u16[LCCF + 0x30 + 12*slot].
+mov.l @(ecu_ctrl_lc_live_adj,pc),r7
+tst r7,r7
+bt ecu_ctrl_lc_unsupported
 mov #0xC,r0
 mulu.w r11,r0
 sts macl,r0
@@ -182,7 +205,6 @@ mov r10,r1
 add r0,r1
 mov.w @r1,r0
 extu.w r0,r5
-mov.l @(ecu_ctrl_lc_live_adj,pc),r7
 mov.w @(0x1A,r10),r0
 extu.w r0,r2
 mov.w @(0x1C,r10),r0
@@ -229,21 +251,34 @@ mov #0x0,r6
 mov r5,r1
 
 ecu_ctrl_lc_write:
-// Store offset; if stationary and accel released, arm cluster tach display (2s).
+// Store offset; if cruise-free is present, stationary, and accel released, arm cluster tach display (2s).
 mov r11,r0
 shll r0
 mov.w r6,@(r0,r7)
 mov r1,r9
 mov.l @(ecu_ctrl_mscf_cfg,pc),r6
+tst r6,r6
+bt ecu_ctrl_ok
 mov.l @(ecu_ctrl_cf_ram,pc),r5
+tst r5,r5
+bt ecu_ctrl_ok
+mov.l @(ecu_ctrl_cf_validate,pc),r0
+tst r0,r0
+bt ecu_ctrl_ok
 mov.l @(ecu_ctrl_cf_validate,pc),r0
 jsr @r0
 nop
 tst r0,r0
 bt ecu_ctrl_ok
 mov.l @(ecu_ctrl_cf_accel,pc),r0
+tst r0,r0
+bt ecu_ctrl_ok
+mov.l @(ecu_ctrl_cf_accel,pc),r0
 jsr @r0
 nop
+bt ecu_ctrl_ok
+mov.l @(ecu_ctrl_cf_stat,pc),r0
+tst r0,r0
 bt ecu_ctrl_ok
 mov.l @(ecu_ctrl_cf_stat,pc),r0
 jsr @r0
@@ -276,19 +311,24 @@ extu.b r0,r1
 mov #0x2,r2
 cmp/hi r2,r1
 bt ecu_ctrl_arg_err
-// Fail-closed UNSUPPORTED (2) if RICF magic is absent in ROM at 0x000D8000.
+// Fail-closed UNSUPPORTED (2) if Rotational Idle is absent (0) or RICF magic mismatches.
 mov.l @(ecu_ctrl_ri_cfg,pc),r2
+tst r2,r2
+bt ecu_ctrl_ri_unsupported
 mov.l @r2,r0
 mov.l @(ecu_ctrl_ri_magic,pc),r3
 cmp/eq r3,r0
-bt ecu_ctrl_ri_enqueue
+bf ecu_ctrl_ri_unsupported
+mov.l @(ecu_ctrl_ri_can_cmd,pc),r2
+tst r2,r2
+bf ecu_ctrl_ri_enqueue
+ecu_ctrl_ri_unsupported:
 mov #0x2,r0
 bra ecu_ctrl_return
 nop
 ecu_ctrl_ri_enqueue:
-// Write mode + 1 (1=OFF, 2=ON, 3=TOGGLE) to ri_can_cmd (0xFFFF622B).
+// Write mode + 1 (1=OFF, 2=ON, 3=TOGGLE) to ri_can_cmd.
 add 0x1,r1
-mov.l @(ecu_ctrl_ri_can_cmd,pc),r2
 mov r1,r0
 mov.b r0,@r2
 
@@ -316,9 +356,9 @@ nop
 
 .align 4
 ecu_ctrl_cf_ram:
-.long CF_RAM_BASE
+.long CAN_ECU_CF_RAM_BASE
 ecu_ctrl_limiter_commit:
-.long MS_LIMITER_COMMIT_ORG
+.long CAN_ECU_MS_LIMITER_COMMIT
 ecu_ctrl_lc_cfg:
 .long CAN_ECU_LC_CFG
 ecu_ctrl_lc_magic:
@@ -328,17 +368,17 @@ ecu_ctrl_lc_validator:
 ecu_ctrl_lc_state:
 .long CAN_ECU_LC_STATE
 ecu_ctrl_sel_ram:
-.long MS_SELECTOR_STATE
+.long CAN_ECU_MS_SELECTOR_STATE
 ecu_ctrl_lc_live_adj:
 .long CAN_ECU_LC_LIVE_ADJ
 ecu_ctrl_mscf_cfg:
-.long CF_ROM_BASE
+.long CAN_ECU_CF_ROM_BASE
 ecu_ctrl_cf_validate:
-.long CF_ROM_BASE + 0x2E8
+.long CAN_ECU_CF_VALIDATE
 ecu_ctrl_cf_accel:
-.long CF_ROM_BASE + 0x55C
+.long CAN_ECU_CF_ACCEL
 ecu_ctrl_cf_stat:
-.long CF_ROM_BASE + 0x51C
+.long CAN_ECU_CF_STAT
 ecu_ctrl_ri_cfg:
 .long CAN_ECU_RI_CFG
 ecu_ctrl_ri_magic:

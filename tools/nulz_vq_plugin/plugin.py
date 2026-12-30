@@ -51,7 +51,7 @@ from .watch import NissanNcsDynamicWatchProvider, VqDynamicWatchProvider
 
 VQ_PLUGIN_ID = "nulz.vq"
 VQ_PLUGIN_NAME = "Nissan VQ HR / Hitachi Platform"
-VQ_PLUGIN_VERSION = "1.16.0"
+VQ_PLUGIN_VERSION = "1.17.0"
 
 VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
     "protocol",
@@ -130,10 +130,11 @@ class VqPlatformPlugin:
         )
         self.ncs_protocol = NissanNcsProtocol()
         self.tcm_kline_protocol = NissanTcmKlineProtocol()
-        self.hitachi_flasher = HitachiCanFlashProvider()
+        self.hitachi_flasher = HitachiCanFlashProvider(data_pack=self.data_pack)
         self.tcm_flasher = NissanTcmFlashProvider()
         self.live_tuning_provider = VqLiveTuningProvider(
             default_base_can_id_getter=lambda: VQ_DEFAULT_CAN_ID,
+            data_pack=self.data_pack,
         )
         self.overlay_provider = VqRomDefinitionOverlayProvider(data_pack=self.data_pack)
         self.rom_resolver = VqRomImageResolver(
@@ -156,6 +157,8 @@ class VqPlatformPlugin:
         self.can_decoder.set_data_pack(resolved)
         self.demo_source.set_data_pack(resolved)
         self.telemetry_protocol.set_data_pack(resolved)
+        self.hitachi_flasher.set_data_pack(resolved)
+        self.live_tuning_provider.set_data_pack(resolved)
         self.overlay_provider.set_data_pack(resolved)
         self.rom_resolver.set_data_pack(resolved)
         self.preset_provider.set_data_pack(resolved)

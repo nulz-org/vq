@@ -19,9 +19,9 @@ Feature metadata is loaded declaratively from `patches/features.toml` so Layer 1
 - The `[[diagnostic]]` entries of each layout give the `7mfk` DID slots with
   `number` and the allocations of its feature target.
 - A hook word links to the meaning at its stock value with `target`.
-- The `[[active_ram]]` entries of `patches/jk08a-runtime-reservations.toml`
-  give the RAM that each feature allocates on `7mfk` (`feature_ram` of the
-  stash), whose addresses name allocations and no meanings.
+- The `[ram]` sections of each registered `7mfk` feature layout manifest give
+  the RAM that each feature allocates on `7mfk` (`feature_ram` of the stash),
+  whose addresses name allocations and no meanings.
 - The state and configuration records of the telemetry layout and the active
   RAM of runtime-state owning features are the regions where the source of a
   telemetry field of each origin other than `ecu_ram` lies (`origin_regions` of
@@ -52,7 +52,6 @@ if TYPE_CHECKING:
     _DidEntry: TypeAlias = tuple[str, str, int, int, int, int, str]
 
 REGISTRY = Path("patches/features.toml")
-RESERVATIONS = Path("patches/jk08a-runtime-reservations.toml")
 CANONICAL = "7mfk"
 HOOK_WIDTH = 32
 
@@ -193,7 +192,7 @@ def _as_entries(value: object) -> Sequence[dict[str, object]]:
 
 def inputs(root: Path) -> list[str]:
     if not (root / REGISTRY).is_file():
-        return [REGISTRY.as_posix(), RESERVATIONS.as_posix()]
+        return [REGISTRY.as_posix()]
     reg = _registry(root)
     paths: list[str] = [REGISTRY.as_posix()]
     seen: set[str] = {REGISTRY.as_posix()}
@@ -203,8 +202,6 @@ def inputs(root: Path) -> list[str]:
             if text not in seen:
                 seen.add(text)
                 paths.append(text)
-    if RESERVATIONS.as_posix() not in seen:
-        paths.append(RESERVATIONS.as_posix())
     return paths
 
 
@@ -217,6 +214,38 @@ def documents(root: Path) -> dict[str, dict[str, object]]:
     }
 
 
+def _feature_active_ram(feature: str, document: Mapping[str, object]) -> list[tuple[int, int, str]]:
+    ram = _as_mapping(document["ram"])
+    if feature == "map_switching":
+        ext_start = _as_int(ram["extension_start"])
+        return [
+            (_as_int(ram["reservation_start"]), _as_int(ram["reservation_end"]), feature),
+            (ext_start, ext_start + _as_int(ram["extension_size"]), feature),
+        ]
+    if feature == "rolling_launch":
+        state_start = _as_int(ram["state_start"])
+        ext_start = _as_int(ram["extension_start"])
+        adj_start = _as_int(ram["live_adjust_start"])
+        return [
+            (state_start, state_start + _as_int(ram["state_size"]), feature),
+            (ext_start, ext_start + _as_int(ram["extension_size"]), feature),
+            (adj_start, adj_start + _as_int(ram["live_adjust_size"]), feature),
+        ]
+    return [(_as_int(ram["active_start"]), _as_int(ram["active_end"]), feature)]
+
+
+def active_ram(
+    root: Path = repo.ROOT,
+    found: Mapping[str, Mapping[str, object]] | None = None,
+) -> list[tuple[int, int, str]]:
+    """Active RAM `(start, end, kb_feature)` spans derived from the `7mfk` feature manifests."""
+    docs = documents(root) if found is None else found
+    spans: list[tuple[int, int, str]] = []
+    for feature, document in docs.items():
+        spans.extend(_feature_active_ram(feature, document))
+    return spans
+
+
 def origin_regions(
     telemetry: Mapping[str, object],
     active: Sequence[tuple[int, int, str]],
@@ -225,7 +254,7 @@ def origin_regions(
     """{origin: [(start, end, feature)]}: the addresses where the source of a
     telemetry field of each origin other than `ecu_ram` lies, and the feature
     that owns them, from the telemetry layout document and the active RAM
-    [(start, end, owner)] of the reservation ledger."""
+    [(start, end, owner)] declared in the feature manifests."""
     reg = _registry(root)
     ram = _as_mapping(telemetry["ram"])
     configuration = _as_int(telemetry["configuration_address"])
@@ -412,15 +441,7 @@ def link_words(b: Builder, found: Mapping[tuple[str, int], Sequence[Hook]]) -> N
 def declare(b: Builder, root: Path) -> None:
     reg = _registry(root)
     found = documents(root)
-    ledger = tomllib.loads((root / RESERVATIONS).read_text(encoding="utf-8"))
-    feature_ram = [
-        (
-            _as_int(row["start"]),
-            _as_int(row["end"]),
-            canonical_owner(_as_str(row["owner"]), root),
-        )
-        for row in _as_entries(ledger.get("active_ram"))
-    ]
+    feature_ram = active_ram(root, found)
     b.stash["feature_ram"] = feature_ram
     b.stash["origin_regions"] = origin_regions(found["can_telemetry"], feature_ram, root)
     chains = words(canonical_hooks(found, root), root)

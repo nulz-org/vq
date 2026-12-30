@@ -81,7 +81,7 @@ class _VqLiveTuningLifecycleMixin:
         def _find_owner(self, offset: int) -> _OwnedRegion | None: ...
         def _all_scalar_specs(self) -> tuple[VqDirectScalarMeta, ...]: ...
         def _is_mscf_scalar_id(self, scalar_id: int) -> bool: ...
-        def _config_addr(self) -> int: ...
+        def _config_addr(self) -> int | None: ...
         def _has_active_rejected_divergence(self) -> bool: ...
         def _recompute_ram_diverged(self) -> None: ...
 
@@ -123,9 +123,19 @@ class _VqLiveTuningLifecycleMixin:
     ) -> None:
         ltp = self._ltp
         pm = getattr(rom_meta, "protocol_meta", None) or {}
-        rom_pool_size = int(pm.get("pool_size") or 0)
+        rom_pool_size = int(pm.get("pool_size") or self._pool_size or 0)
         rom_max_slots = int(pm.get("max_slots") or ltp.MAX_SLOTS)
 
+        if self._pool_base <= 0:
+            self._fail_arm(
+                "Live Tuning pool_base unavailable from protocol_meta or VQBH; refusing to arm."
+            )
+            raise LiveTuningError(self._last_error)
+        if rom_pool_size <= 0:
+            self._fail_arm(
+                "Live Tuning pool_size unavailable from protocol_meta or VQBH; refusing to arm."
+            )
+            raise LiveTuningError(self._last_error)
         if p0.protocol_version != ltp.PROTOCOL_VERSION:
             self._fail_arm(
                 f"Unsupported ECU live-tuning protocol version {p0.protocol_version} "
@@ -151,9 +161,11 @@ class _VqLiveTuningLifecycleMixin:
             expected_fingerprint if expected_fingerprint is not None else self._expected_fingerprint
         )
         if req_fp is None:
-            req_fp = _extract_rom_ltcf_fingerprint(
-                self._session.stock_bytes, config_addr=self._config_addr()
-            )
+            cfg_addr = self._config_addr()
+            if cfg_addr is None:
+                self._fail_arm("Live Tuning config_addr unavailable from protocol_meta or VQBH")
+                raise LiveTuningError(self._last_error)
+            req_fp = _extract_rom_ltcf_fingerprint(self._session.stock_bytes, config_addr=cfg_addr)
         if req_fp is not None and p1.build_fingerprint != req_fp:
             self._fail_arm(
                 f"ECU build_fingerprint mismatch: ECU reported 0x{p1.build_fingerprint:08X}, "

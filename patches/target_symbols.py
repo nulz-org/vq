@@ -40,7 +40,7 @@ VQ37_MAP_VARIANTS = rom_address_profiles.VQ37_MAP_VARIANTS
 CAN_DYNAMIC_WINDOW_START = 0x00FF0000
 SH7059_CAN_DYNAMIC_WINDOW_START = 0x00FE8000
 
-# Canonical 7MFK/JK08A origins shifted uniformly by rom_delta for every layout.
+# Canonical 7MFK/JK08A origins shifted by the target envelope ROM offset.
 _MAP_COMMON_ORIGINS: dict[str, int] = {
     "MS_ADAPTER_HELPER_ORG": 0x000D2270,
     "MS_ADAPTER_HELPER_POOL_ORG": 0x000D229C,
@@ -87,6 +87,91 @@ _CAN_COMMON_ORIGINS: dict[str, int] = {
 
 _ROTATIONAL_IDLE_CAN_CMD_OFFSET = 0x2B
 
+_LC_7MFK_SYMBOLS: dict[str, int] = {
+    "LC_WRAPPERS_ORG": 0x000D3860,
+    "LC_SELECTOR_ARBITER_ORG": 0x000D3880,
+    "LC_STARTUP_WRAPPER_ORG": 0x000D38A0,
+    "LC_IGNITION_ADAPTER_ORG": 0x000D3EA0,
+    "LC_IGNITION_ADAPTER_POOL_ORG": 0x000D3F48,
+    "LC_SPEED_CONTROLLER_ORG": 0x000D40C0,
+    "LC_FEEDBACK_ARBITER_ORG": 0x000D41E0,
+    "LC_FEEDBACK_ARBITER_POOL_ORG": 0x000D4270,
+    "LC_SPARK_CUT_ORG": 0x000D6080,
+    "LC_SPARK_CUT_ENTRY_ORG": 0x000D60C0,
+    "LC_SPARK_CUT_POOL_ORG": 0x000D61F0,
+    "LC_SPARK_EVENTS_ORG": 0x000D6268,
+    "LC_RPM_ORG": 0x000D6400,
+    "LC_RPM_POOL_ORG": 0x000D64A0,
+    "LC_ACTUATION_ORG": 0x000D6500,
+    "LC_IGN_PUBLISHER_ORG": 0x000D6540,
+    "LC_ACTUATION_ENTRY_ORG": 0x000D6580,
+    "LC_Q_ENTRY_ORG": 0x000D6630,
+    "LC_LIVE_ADJUST_ORG": 0x000D9000,
+    "LC_VALIDATOR_ORG": 0x000D9200,
+    "LC_ENGINE_ORG": 0x000D9400,
+    "LC_STATE_CHECK_ORG": 0x000D9B00,
+    "LC_LOAD_VIEWS_ORG": 0x000D9D00,
+    "LC_COMMIT_VIEWS_ORG": 0x000D9D10,
+    "LC_BYTE_LIMITS_ORG": 0x000D9DA0,
+    "LC_TACH_180_ORG": 0x000D9DC0,
+    "LC_TACH_1F9_ORG": 0x000D9DE0,
+    "LC_TACH_APPLY_ORG": 0x000D9E00,
+    "LC_CFG_ADDR": 0x000D6320,
+    "LC_EFF_ADDR": 0x000D6390,
+    "LC_BASE_RAM": 0xFFFF5D40,
+    "LC_EXT_RAM": 0xFFFF6100,
+    "LC_ADJ_RAM": 0xFFFF6120,
+    "LC_STOCK_ASCD_HOST": 0x000D09D8,
+}
+
+_RI_7MFK_SYMBOLS: dict[str, int] = {
+    "RI_CFG_ADDR": 0x000D8000,
+    "RI_ISC_WRAPPER_ORG": 0x000D8040,
+    "RI_ISC_LEARN_ORG": 0x000D80B0,
+    "RI_STARTUP_WRAPPER_ORG": 0x000D8100,
+    "RI_PERIODIC_WRAPPER_ORG": 0x000D8130,
+    "RI_IDLE_AIR_WRAPPER_ORG": 0x000D8158,
+    "RI_STFT_WRAPPER_ORG": 0x000D8198,
+    "RI_LTFT_WRAPPER_ORG": 0x000D81E8,
+    "RI_IAVL_WRAPPER_ORG": 0x000D8208,
+    "RI_IGNITION_ADAPTER_ORG": 0x000D8240,
+    "RI_FEEDBACK_ARBITER_ORG": 0x000D8298,
+    "RI_INJECTOR_HOOK_ORG": 0x000D8340,
+    "RI_CYCLE_PATTERNS_ORG": 0x000D84C0,
+    "RI_ENGINE_ORG": 0x000D84E0,
+    "RI_STATE_RAM": 0xFFFF6200,
+    "RI_CAN_CMD_RAM": 0xFFFF622B,
+}
+
+_LT_7MFK_SYMBOLS: dict[str, int] = {
+    "LT_HOOKS_ORG": 0x000DA000,
+    "LT_WRAPPERS_ORG": 0x000DA300,
+    "LT_PROTOCOL_ORG": 0x000DA600,
+    "LT_CFG_ADDR": 0x000DBF00,
+    "LT_SCALAR_TABLE_ADDR": 0x000DBF80,
+    "LT_STATE_RAM": 0xFFFF6280,
+    "LT_SCALAR_SHADOW_RAM": 0xFFFF62C0,
+    "LT_REDIR_TABLE_RAM": 0xFFFF6300,
+    "LT_REDIR_META_RAM": 0xFFFF6380,
+    "LT_STAGING_RAM": 0xFFFF63C0,
+    "LT_POOL_RAM": 0xFFFF6400,
+}
+
+_LT_1ME3B_SYMBOLS: dict[str, int] = {
+    "LT_HOOKS_ORG": 0x00140000,
+    "LT_WRAPPERS_ORG": 0x00140500,
+    "LT_CRC16_ORG": 0x00140960,
+    "LT_PROTOCOL_ORG": 0x00140A00,
+    "LT_CFG_ADDR": 0x00142300,
+    "LT_SCALAR_TABLE_ADDR": 0x00142380,
+    "LT_STATE_RAM": 0xFFFF1000,
+    "LT_SCALAR_SHADOW_RAM": 0xFFFF1040,
+    "LT_REDIR_TABLE_RAM": 0xFFFF1080,
+    "LT_REDIR_META_RAM": 0xFFFF1100,
+    "LT_STAGING_RAM": 0xFFFF1140,
+    "LT_POOL_RAM": 0xFFFF1180,
+}
+
 
 def _shifted(bases: Mapping[str, int], delta: int) -> dict[str, int]:
     return {key: addr + delta for key, addr in bases.items()}
@@ -101,31 +186,46 @@ def _ascd_main_mask(layout_id: str) -> int:
     return 1 << runtime_bindings.layout(layout_id)["ascd_main_bit"]
 
 
+def _envelope_rom_offset(
+    profile: rom_address_profiles.AddressProfile,
+    base_map: map_switching_layout.Layout,
+) -> int:
+    return profile.injected_rom.start - base_map.free_rom.start
+
+
+def _envelope_ram_offset(
+    profile: rom_address_profiles.AddressProfile,
+    base_map: map_switching_layout.Layout,
+) -> int:
+    return profile.injected_ram.start - base_map.ram.reservation.start
+
+
 def _cvtc_and_limiter_symbols(
     profile: rom_address_profiles.AddressProfile,
     base_map: map_switching_layout.Layout,
 ) -> dict[str, int]:
-    delta = profile.rom_delta
-    ram_delta = profile.ram_delta
+    rom_offset = _envelope_rom_offset(profile, base_map)
+    ram_offset = _envelope_ram_offset(profile, base_map)
     sym = profile.map_symbol_by_key
     hooks = profile.map_hook_by_key
     fam = profile.map_family_by_key
 
     if profile.cvtc_model == "single_exhaust":
         return {
-            "MS_CVTC_ADAPTER_ORG": 0x000D23C0 + delta,
-            "MS_CVTC_ADAPTER_POOL_ORG": 0x000D23E0 + delta,
+            "MS_CVTC_ADAPTER_ORG": 0x000D23C0 + rom_offset,
+            "MS_CVTC_ADAPTER_POOL_ORG": 0x000D23E0 + rom_offset,
             "MS_CVTC_STOCK_WRAPPER": sym["exhaust_lookup"],
+            "MS_CVTC_TARGET_INTERP": sym["exhaust_lookup"],
             "MS_CVTC_BASE": fam["exhaust_cvtc_target"],
-            "MS_CVTC_PTRS": 0x000D3590 + delta,
-            "MS_FUEL_CUT_PTRS": 0x000D35B8 + delta,
-            "MS_FUEL_CUT_SHADOW": base_map.ram.fuel_cut_shadow.start + ram_delta,
+            "MS_CVTC_PTRS": 0x000D3590 + rom_offset,
+            "MS_FUEL_CUT_PTRS": 0x000D35B8 + rom_offset,
+            "MS_FUEL_CUT_SHADOW": base_map.ram.fuel_cut_shadow.start + ram_offset,
             "MS_FUEL_CUT_STOCK_TAIL": fam["rev_limit_fuel_cut"] + 8,
             "MS_THROTTLE_STOCK_CLUSTER": hooks["rev_throttle_cluster_base"].stock,
-            "MS_THROTTLE_SHADOW": base_map.ram.throttle_shadow.start + ram_delta,
+            "MS_THROTTLE_SHADOW": base_map.ram.throttle_shadow.start + ram_offset,
             "MS_THROTTLE_SELECTED_SHADOW": (
                 base_map.ram.throttle_shadow.start
-                + ram_delta
+                + ram_offset
                 + base_map.ram.throttle_selected_offset
             ),
             "MS_THROTTLE_RUNTIME_SCALAR": sym["throttle_runtime"],
@@ -136,23 +236,25 @@ def _cvtc_and_limiter_symbols(
         if extra is None:
             raise ValueError(f"{profile.rom}: missing extra_cvtc_storage")
         return {
-            "MS_CVTC_ADAPTER_ORG": 0x000D23C0 + delta,
-            "MS_CVTC_ADAPTER_POOL_ORG": 0x000D23E0 + delta,
+            "MS_CVTC_ADAPTER_ORG": 0x000D23C0 + rom_offset,
+            "MS_CVTC_ADAPTER_POOL_ORG": 0x000D23E0 + rom_offset,
             "MS_CVTC_STOCK_WRAPPER": hooks["intake_cvtc_target_lookup"].stock,
+            "MS_CVTC_TARGET_INTERP": hooks["intake_cvtc_target_lookup"].stock,
             "MS_CVTC_BASE": fam["intake_cvtc_target"],
-            "MS_CVTC_PTRS": 0x000D3590 + delta,
+            "MS_CVTC_PTRS": 0x000D3590 + rom_offset,
             "MS_SECONDARY_CVTC_ADAPTER_ORG": extra.adapter.start,
             "MS_SECONDARY_CVTC_BASE": fam["exhaust_cvtc_target"],
             "MS_SECONDARY_CVTC_STOCK_WRAPPER": sym["exhaust_lookup"],
+            "MS_SECONDARY_CVTC_TARGET_INTERP": sym["exhaust_lookup"],
             "MS_SECONDARY_CVTC_PTRS": extra.pointer_table,
-            "MS_FUEL_CUT_PTRS": 0x000D35B8 + delta,
-            "MS_FUEL_CUT_SHADOW": base_map.ram.fuel_cut_shadow.start + ram_delta,
+            "MS_FUEL_CUT_PTRS": 0x000D35B8 + rom_offset,
+            "MS_FUEL_CUT_SHADOW": base_map.ram.fuel_cut_shadow.start + ram_offset,
             "MS_FUEL_CUT_STOCK_TAIL": fam["rev_limit_fuel_cut"] + 8,
             "MS_THROTTLE_STOCK_CLUSTER": hooks["rev_throttle_cluster_base"].stock,
-            "MS_THROTTLE_SHADOW": base_map.ram.throttle_shadow.start + ram_delta,
+            "MS_THROTTLE_SHADOW": base_map.ram.throttle_shadow.start + ram_offset,
             "MS_THROTTLE_SELECTED_SHADOW": (
                 base_map.ram.throttle_shadow.start
-                + ram_delta
+                + ram_offset
                 + base_map.ram.throttle_selected_offset
             ),
             "MS_THROTTLE_RUNTIME_SCALAR": sym["throttle_runtime"],
@@ -160,19 +262,20 @@ def _cvtc_and_limiter_symbols(
 
     result: dict[str, int] = {
         "MS_FUEL_COMP_ALT_BASE": fam["fuel_compensation_main_alternate"],
-        "MS_FUEL_COMP_ALT_PTRS": 0x000D3590 + delta,
-        "MS_IDLE_POOL_2_ADAPTER_ORG": 0x000D23C0 + delta,
-        "MS_IDLE_POOL_2_ADAPTER_POOL_ORG": 0x000D23E0 + delta,
+        "MS_FUEL_COMP_ALT_PTRS": 0x000D3590 + rom_offset,
+        "MS_IDLE_POOL_2_ADAPTER_ORG": 0x000D23C0 + rom_offset,
+        "MS_IDLE_POOL_2_ADAPTER_POOL_ORG": 0x000D23E0 + rom_offset,
         "MS_IDLE_POOL_2_STOCK_WRAPPER": hooks["idle_ignition_lookup_pool_2"].stock,
+        "MS_IDLE_POOL_2_TARGET_INTERP": hooks["idle_ignition_lookup_pool_2"].stock,
         "MS_COLD_IDLE_POOL_2_BASE": fam["cold_idle_ignition_timing"],
         "MS_WARM_IDLE_POOL_2_BASE": fam["idle_ignition_timing_alternate"],
-        "MS_COLD_IDLE_POOL_2_PTRS": 0x000D4040 + delta,
-        "MS_WARM_IDLE_POOL_2_PTRS": 0x000D35B8 + delta,
-        "MS_VQ37_FUEL_CAP_PTRS": 0x000D22EC + delta,
-        "MS_VQ37_FUEL_CURVE_PTRS": 0x000D4068 + delta,
-        "MS_VQ37_FUEL_CAP_SHADOW": 0xFFFF5D10 + ram_delta,
-        "MS_VQ37_FUEL_CURVE_SHADOW": 0xFFFF5D14 + ram_delta,
-        "MS_VQ37_THROTTLE_SELECTED_SHADOW": 0xFFFF5D38 + ram_delta,
+        "MS_COLD_IDLE_POOL_2_PTRS": 0x000D4040 + rom_offset,
+        "MS_WARM_IDLE_POOL_2_PTRS": 0x000D35B8 + rom_offset,
+        "MS_VQ37_FUEL_CAP_PTRS": 0x000D22EC + rom_offset,
+        "MS_VQ37_FUEL_CURVE_PTRS": 0x000D4068 + rom_offset,
+        "MS_VQ37_FUEL_CAP_SHADOW": 0xFFFF5D10 + ram_offset,
+        "MS_VQ37_FUEL_CURVE_SHADOW": 0xFFFF5D14 + ram_offset,
+        "MS_VQ37_THROTTLE_SELECTED_SHADOW": 0xFFFF5D38 + ram_offset,
     }
     state_storage = profile.ignition_state_storage
     if state_storage is not None:
@@ -181,6 +284,7 @@ def _cvtc_and_limiter_symbols(
             {
                 "MS_IGNITION_STATE_ADAPTER_ORG": state_storage.adapter.start,
                 "MS_IGNITION_STATE_STOCK_LOOKUP": hooks["ignition_state_lookup"].stock,
+                "MS_IGNITION_STATE_TARGET_INTERP": hooks["ignition_state_lookup"].stock,
                 "MS_IGNITION_STATE_3_BASE": fam["ignition_surface_state_3"],
                 "MS_IGNITION_STATE_3_PTRS": st_fam["ignition_surface_state_3"].pointer_table,
                 "MS_IGNITION_STATE_4_BASE": fam["ignition_surface_state_4"],
@@ -196,12 +300,13 @@ def _cvtc_and_limiter_symbols(
 
 def _can_telemetry_symbols(
     profile: rom_address_profiles.AddressProfile,
+    base_map: map_switching_layout.Layout,
     base_can: can_telemetry_layout.Layout,
     *,
     mailbox_allocation: mailbox.MailboxAllocation | None = None,
 ) -> dict[str, int]:
-    delta = profile.rom_delta
-    ram_delta = profile.ram_delta
+    rom_offset = _envelope_rom_offset(profile, base_map)
+    ram_offset = _envelope_ram_offset(profile, base_map)
     can_sym = profile.can_symbol_by_key
     can_hooks = profile.can_hook_by_key
     if mailbox_allocation is not None:
@@ -221,44 +326,58 @@ def _can_telemetry_symbols(
 
     dyn_start = SH7059_CAN_DYNAMIC_WINDOW_START if profile.is_sh7059 else CAN_DYNAMIC_WINDOW_START
     tail_chain = profile.uses_tail_chain_completion
+    cf = profile.cruise_free
+    if cf is None:
+        raise ValueError(f"{profile.rom}: missing cruise_free profile")
+    sel_ram = base_map.ram.selector.start + ram_offset
+    ecu_ms = {
+        "CAN_ECU_MS_LIMITER_COMMIT": _MAP_COMMON_ORIGINS["MS_LIMITER_COMMIT_ORG"] + rom_offset,
+        "CAN_ECU_CF_ROM_BASE": cf.rom.start,
+        "CAN_ECU_CF_RAM_BASE": cf.ram.start,
+        "CAN_ECU_CF_VALIDATE": cf.rom.start + 0x2E8,
+        "CAN_ECU_CF_ACCEL": cf.rom.start + 0x55C,
+        "CAN_ECU_CF_STAT": cf.rom.start + 0x51C,
+        "CAN_ECU_MS_SELECTOR_STATE": sel_ram,
+    }
     if profile.capabilities.rolling_launch and registry.feature("rotational_idle").supports_rom(
         profile.rom, profile=profile
     ):
         lc_layout = launch_control_layout.load_layout()
         ri_layout = rotational_idle_layout.load_layout()
         ecu_ctrl = {
-            "CAN_ECU_LC_CFG": lc_layout.configuration.start + delta,
-            "CAN_ECU_LC_VALIDATOR": lc_layout.code_region_by_key["validator"].entry + delta,
-            "CAN_ECU_LC_STATE": lc_layout.ram.base_state.start + ram_delta,
-            "CAN_ECU_LC_LIVE_ADJ": lc_layout.ram.live_adjust_state.start + ram_delta,
-            "CAN_ECU_RI_CFG": ri_layout.configuration.start + delta,
+            **ecu_ms,
+            "CAN_ECU_LC_CFG": lc_layout.configuration.start + rom_offset,
+            "CAN_ECU_LC_VALIDATOR": lc_layout.code_region_by_key["validator"].entry + rom_offset,
+            "CAN_ECU_LC_STATE": lc_layout.ram.base_state.start + ram_offset,
+            "CAN_ECU_LC_LIVE_ADJ": lc_layout.ram.live_adjust_state.start + ram_offset,
+            "CAN_ECU_RI_CFG": ri_layout.configuration.start + rom_offset,
             "CAN_ECU_RI_CAN_CMD": (
-                ri_layout.ram.active.start + _ROTATIONAL_IDLE_CAN_CMD_OFFSET + ram_delta
+                ri_layout.ram.active.start + _ROTATIONAL_IDLE_CAN_CMD_OFFSET + ram_offset
             ),
         }
     else:
-        # Layouts without Launch Control or Rotational Idle bind LC/RI magic probes
-        # to CAN_ECU_CONTROL_ORG (valid aligned ROM holding handler prologue !=
-        # LCCF/RICF), keeping 0x41/0x42 fail-closed UNSUPPORTED.
+        # Layouts without Launch Control or Rotational Idle bind LC/RI sibling
+        # pointers strictly to 0 = absent (fail-closed UNSUPPORTED in 0x41/0x42).
         ecu_ctrl = {
-            "CAN_ECU_LC_CFG": _CAN_COMMON_ORIGINS["CAN_ECU_CONTROL_ORG"] + delta,
+            **ecu_ms,
+            "CAN_ECU_LC_CFG": 0,
             "CAN_ECU_LC_VALIDATOR": 0,
             "CAN_ECU_LC_STATE": 0,
             "CAN_ECU_LC_LIVE_ADJ": 0,
-            "CAN_ECU_RI_CFG": _CAN_COMMON_ORIGINS["CAN_ECU_CONTROL_ORG"] + delta,
+            "CAN_ECU_RI_CFG": 0,
             "CAN_ECU_RI_CAN_CMD": 0,
         }
 
     result: dict[str, int] = {
-        **_shifted(_CAN_COMMON_ORIGINS, delta),
+        **_shifted(_CAN_COMMON_ORIGINS, rom_offset),
         **mailbox.can_telemetry_symbols_for_registers(tx_regs, rx_regs),
         "CAN_COMPLETION_TAIL_CHAIN": 1 if tail_chain else 0,
-        "CAN_CONFIG_ADDR": base_can.configuration.start + delta,
-        "CAN_STATE_RAM": base_can.ram.state.start + ram_delta,
-        "CAN_MARGIN_LATCH_RAM": base_can.ram.state.start + ram_delta + 0x10,
-        "CAN_BANK_A_RAM": base_can.ram.bank_a.start + ram_delta,
-        "CAN_BANK_B_RAM": base_can.ram.bank_b.start + ram_delta,
-        "CAN_WATCH_RAM": base_can.ram.watch.start + ram_delta,
+        "CAN_CONFIG_ADDR": base_can.configuration.start + rom_offset,
+        "CAN_STATE_RAM": base_can.ram.state.start + ram_offset,
+        "CAN_MARGIN_LATCH_RAM": base_can.ram.state.start + ram_offset + 0x10,
+        "CAN_BANK_A_RAM": base_can.ram.bank_a.start + ram_offset,
+        "CAN_BANK_B_RAM": base_can.ram.bank_b.start + ram_offset,
+        "CAN_WATCH_RAM": base_can.ram.watch.start + ram_offset,
         "CAN_MAIN_STOCK": can_hooks["coherent_snapshot_call"].base,
         "CAN_KNOCK_STOCK": can_hooks["knock_interval_latch"].base,
         "CAN_STARTUP_STOCK": can_hooks["startup_state_clear"].base,
@@ -288,22 +407,91 @@ def _live_tuning_symbols(
 ) -> dict[str, int]:
     if not registry.feature("live_tuning").supports_rom(profile.rom, profile=profile):
         return {}
+    base = dict(_LT_7MFK_SYMBOLS if profile.is_canonical_7mfk else _LT_1ME3B_SYMBOLS)
     if mailbox_allocation is not None:
-        return mailbox_allocation.live_tuning_symbols()
-    lt_layout = live_tuning_layout.load_layout(profile.canonical_rom)
-    return lt_layout.hcan_symbols()
+        base.update(mailbox_allocation.live_tuning_symbols())
+    else:
+        lt_layout = live_tuning_layout.load_layout(profile.canonical_rom)
+        base.update(lt_layout.hcan_symbols())
+    return base
+
+
+def _feature_chain_and_sibling_symbols(
+    profile: rom_address_profiles.AddressProfile,
+    symbols: Mapping[str, int],
+    *,
+    feature: str | None,
+) -> dict[str, int]:
+    has_lc = profile.is_canonical_7mfk and profile.capabilities.rolling_launch
+    has_ct = profile.capabilities.can_telemetry
+    cf = profile.cruise_free
+    if cf is None:
+        raise ValueError(f"{profile.rom}: missing cruise_free profile")
+    out: dict[str, int] = {
+        "SIBLING_HAS_MAP_SWITCHING": 1,
+        "SIBLING_HAS_LAUNCH_CONTROL": 1 if has_lc else 0,
+        "SIBLING_HAS_CAN_TELEMETRY": 1 if has_ct else 0,
+        "SIBLING_MS_SELECTOR_STATE": symbols["MS_SELECTOR_STATE"],
+        "SIBLING_MS_LIMITER_COMMIT": symbols["MS_LIMITER_COMMIT_ORG"],
+        "SIBLING_CF_ROM_BASE": cf.rom.start,
+        "SIBLING_CF_RAM_BASE": cf.ram.start,
+        "SIBLING_CF_VALIDATE": cf.rom.start + 0x2E8,
+        "SIBLING_CF_STAT": cf.rom.start + 0x51C,
+        "SIBLING_CF_ACCEL": cf.rom.start + 0x55C,
+        "SIBLING_LC_STATE": _LC_7MFK_SYMBOLS["LC_BASE_RAM"] if has_lc else 0,
+        "SIBLING_CAN_TELEM_STATUS": (
+            symbols["CAN_STATE_RAM"] + 0x07 if "CAN_STATE_RAM" in symbols else 0
+        ),
+    }
+    if profile.is_canonical_7mfk:
+        out.update(_LC_7MFK_SYMBOLS)
+        out.update(_RI_7MFK_SYMBOLS)
+
+    eff = feature or ("can_telemetry" if has_ct else "map_switching")
+    if eff == "launch_control":
+        out.update(
+            {
+                "NEXT_PERIODIC_10MS": 0x000A9554,
+                "NEXT_SELECTOR_HOST": symbols["MS_SELECTOR_HOST_ORG"],
+                "NEXT_STARTUP_INITIALIZER": symbols["MS_STARTUP_WRAPPER_ORG"],
+                "NEXT_IGNITION_COMMAND": 0x0002A892,
+                "NEXT_FEEDBACK_SERIALIZER": symbols["MS_FEEDBACK_WRAPPER_ORG"],
+                "NEXT_TACH_180": cf.rom.start + 0x4A0,
+                "NEXT_TACH_1F9": cf.rom.start + 0x4C0,
+            }
+        )
+    elif eff == "can_telemetry" and "CAN_STARTUP_STOCK" in symbols:
+        out["NEXT_STARTUP_INITIALIZER"] = symbols["CAN_STARTUP_STOCK"]
+    elif eff == "rotational_idle" and profile.is_canonical_7mfk:
+        out.update(
+            {
+                "NEXT_STARTUP_INITIALIZER": _CAN_COMMON_ORIGINS["CAN_STARTUP_WRAPPER_ORG"],
+                "NEXT_PERIODIC_10MS": _LC_7MFK_SYMBOLS["LC_WRAPPERS_ORG"],
+                "NEXT_IGNITION_COMMAND": _LC_7MFK_SYMBOLS["LC_IGNITION_ADAPTER_ORG"],
+                "NEXT_FEEDBACK_SERIALIZER": _LC_7MFK_SYMBOLS["LC_FEEDBACK_ARBITER_ORG"],
+            }
+        )
+    elif eff == "live_tuning":
+        out["NEXT_STARTUP_INITIALIZER"] = (
+            _RI_7MFK_SYMBOLS["RI_STARTUP_WRAPPER_ORG"]
+            if profile.is_canonical_7mfk
+            else symbols["MS_STARTUP_WRAPPER_ORG"]
+        )
+    return out
 
 
 def symbols_for_profile(
     profile: rom_address_profiles.AddressProfile,
     *,
     mailbox_allocation: mailbox.MailboxAllocation | None = None,
+    feature: str | None = None,
+    live_tuning_targets: Mapping[str, int] | None = None,
 ) -> dict[str, int]:
     """Build the complete ``{SYMBOL_NAME: int}`` binding table for one layout profile."""
     base_map = map_switching_layout.load_layout()
     base_can = can_telemetry_layout.load_layout()
-    delta = profile.rom_delta
-    ram_delta = profile.ram_delta
+    rom_offset = _envelope_rom_offset(profile, base_map)
+    ram_offset = _envelope_ram_offset(profile, base_map)
     cf = profile.cruise_free
     ee = profile.eeprom_persistence
     if cf is None or ee is None:
@@ -311,10 +499,10 @@ def symbols_for_profile(
     sym = profile.map_symbol_by_key
     hooks = profile.map_hook_by_key
     fam = profile.map_family_by_key
-    sel_ram = base_map.ram.selector.start + ram_delta
+    sel_ram = base_map.ram.selector.start + ram_offset
     use_cold_pr = ee.startup_cold_return_pc != 0
     can_return_pc = (
-        base_can.code_region_by_key["startup_wrapper"].entry + delta + 0x24
+        base_can.code_region_by_key["startup_wrapper"].entry + rom_offset + 0x24
         if use_cold_pr and profile.capabilities.can_telemetry
         else 0
     )
@@ -322,7 +510,7 @@ def symbols_for_profile(
     single_exhaust = profile.cvtc_model == "single_exhaust"
 
     symbols: dict[str, int] = {
-        **_shifted(_MAP_COMMON_ORIGINS, delta),
+        **_shifted(_MAP_COMMON_ORIGINS, rom_offset),
         # Map Switching core & control flags
         "MS_SELECTOR_STATE": sel_ram,
         "MS_SELECTOR_HOST_STOCK": hooks["selector_host_call"].stock,
@@ -333,6 +521,7 @@ def symbols_for_profile(
         # Startup wrapper
         "MS_STARTUP_USE_COLD_PR": 1 if use_cold_pr else 0,
         "MS_STARTUP_HAS_CAN_RETURN_PC": 1 if can_return_pc else 0,
+        "MS_STARTUP_HAS_MSPE": 1,
         "MS_STARTUP_WRAPPER_ORG": cf.startup_wrapper.start,
         "MS_STARTUP_STOCK_INIT": hooks["startup_initializer"].stock,
         "MS_STARTUP_WARM_PR": ee.startup_warm_return_pc,
@@ -340,35 +529,40 @@ def symbols_for_profile(
         "MS_STARTUP_CAN_PR": can_return_pc,
         # Lookup adapters common
         "MS_OVERRUN_STOCK_WRAPPER": sym["dfco_lookup"],
+        "MS_OVERRUN_TARGET_INTERP": sym["dfco_lookup"],
+        "MS_FULL_DFCO_TARGET_INTERP": sym["dfco_lookup"],
         "MS_OVERRUN_HOLD_BASE": fam["over_run_fuel_hold"],
         "MS_OVERRUN_CUT_BASE": fam["over_run_fuel_cut"],
         "MS_OVERRUN_RESTORE_BASE": fam["over_run_fuel_restore"],
         "MS_OVERRUN_INTERMEDIATE_RESTORE_BASE": fam["over_run_fuel_intermediate_restore"],
-        "MS_OVERRUN_HOLD_PTRS": 0x000D24E0 + delta,
-        "MS_OVERRUN_CUT_PTRS": 0x000D3540 + delta,
-        "MS_OVERRUN_RESTORE_PTRS": 0x000D3554 + delta,
-        "MS_OVERRUN_INTERMEDIATE_RESTORE_PTRS": 0x000D3528 + delta,
+        "MS_OVERRUN_HOLD_PTRS": 0x000D24E0 + rom_offset,
+        "MS_OVERRUN_CUT_PTRS": 0x000D3540 + rom_offset,
+        "MS_OVERRUN_RESTORE_PTRS": 0x000D3554 + rom_offset,
+        "MS_OVERRUN_INTERMEDIATE_RESTORE_PTRS": 0x000D3528 + rom_offset,
         "MS_IGNITION_STOCK_WRAPPER": sym["ignition_lookup"],
+        "MS_IGNITION_TARGET_INTERP": sym["ignition_lookup"],
         "MS_IGNITION_PRIMARY_BASE": fam[
             "ignition_surface_hot" if vq37 else "high_octane_timing_state"
         ],
         "MS_IGNITION_SECONDARY_BASE": fam[
             "ignition_surface_cold" if vq37 else "high_detonation_timing_state"
         ],
-        "MS_IGNITION_PRIMARY_PTRS": 0x000D3568 + delta,
-        "MS_IGNITION_SECONDARY_PTRS": 0x000D357C + delta,
+        "MS_IGNITION_PRIMARY_PTRS": 0x000D3568 + rom_offset,
+        "MS_IGNITION_SECONDARY_PTRS": 0x000D357C + rom_offset,
         "MS_FUEL_COMP_STOCK_WRAPPER": sym["fuel_compensation_lookup"],
+        "MS_FUEL_COMP_TARGET_INTERP": sym["fuel_compensation_lookup"],
         "MS_FUEL_COMP_BASE": fam[
             "fuel_compensation_main_default" if vq37 else "fuel_compensation_main"
         ],
-        "MS_FUEL_COMP_PTRS": 0x000D35A4 + delta,
+        "MS_FUEL_COMP_PTRS": 0x000D35A4 + rom_offset,
         "MS_IDLE_IGNITION_STOCK_WRAPPER": sym["idle_ignition_lookup"],
+        "MS_IDLE_IGNITION_TARGET_INTERP": sym["idle_ignition_lookup"],
         "MS_COLD_IDLE_IGNITION_BASE": fam["cold_idle_ignition_timing"],
         "MS_IDLE_IGNITION_BASE": fam[
             "idle_ignition_timing_default" if vq37 else "idle_ignition_timing"
         ],
-        "MS_COLD_IDLE_IGNITION_PTRS": 0x000D4040 + delta,
-        "MS_IDLE_IGNITION_PTRS": 0x000D4054 + delta,
+        "MS_COLD_IDLE_IGNITION_PTRS": 0x000D4040 + rom_offset,
+        "MS_IDLE_IGNITION_PTRS": 0x000D4054 + rom_offset,
         # Feedback wrapper & engine
         "MS_FEEDBACK_STOCK_SERIALIZER": sym["feedback_serializer"],
         "MS_FEEDBACK_MIL_BYTE": sym["mil_byte_address"],
@@ -400,7 +594,7 @@ def symbols_for_profile(
         # EEPROM persistence
         "EE_ROM_BASE": ee.rom.start,
         "EE_RAM_BASE": ee.ram.start,
-        "EE_TELEMETRY_STATUS": 0xFFFF5E07 + ram_delta,
+        "EE_TELEMETRY_STATUS": 0xFFFF5E07 + ram_offset,
         "EE_PAGE_A": ee.page_a_address,
         "EE_PAGE_B": ee.page_b_address,
         "EE_SCI2_ACQUIRE": sym["stock_sci2_acquire"],
@@ -423,26 +617,32 @@ def symbols_for_profile(
         "EE_CS_CLEAR_MASK": (~ee.pcdr_cs_mask) & 0xFFFF,
         "EE_SCI2_BASE": sym["sci2_base_address"],
         # Limiter shared pointer
-        "MS_THROTTLE_PTRS": 0x000D35CC + delta,
+        "MS_THROTTLE_PTRS": 0x000D35CC + rom_offset,
     }
     symbols.update(_cvtc_and_limiter_symbols(profile, base_map))
     if profile.capabilities.can_telemetry:
         symbols.update(
-            _can_telemetry_symbols(profile, base_can, mailbox_allocation=mailbox_allocation)
+            _can_telemetry_symbols(
+                profile, base_map, base_can, mailbox_allocation=mailbox_allocation
+            )
         )
     symbols.update(_live_tuning_symbols(profile, mailbox_allocation=mailbox_allocation))
+    symbols.update(_feature_chain_and_sibling_symbols(profile, symbols, feature=feature))
+    if live_tuning_targets is not None:
+        symbols.update(live_tuning_targets)
     return symbols
 
 
 @cache
-def _symbols_for_layout_cached(layout_id: str) -> dict[str, int]:
-    return symbols_for_profile(rom_address_profiles.profile_for_layout(layout_id))
+def _symbols_for_layout_cached(layout_id: str, feature: str | None) -> dict[str, int]:
+    return symbols_for_profile(rom_address_profiles.profile_for_layout(layout_id), feature=feature)
 
 
 def symbols_for_layout(
     layout_id: str,
     *,
     mailbox_allocation: mailbox.MailboxAllocation | None = None,
+    feature: str | None = None,
 ) -> dict[str, int]:
     """Return the complete ``{SYMBOL_NAME: int}`` binding table for ``layout_id``."""
     key = str(layout_id).lower()
@@ -451,36 +651,38 @@ def symbols_for_layout(
             f"unsupported target layout {layout_id!r}; supported: {', '.join(SUPPORTED_LAYOUTS)}"
         )
     if mailbox_allocation is None:
-        return dict(_symbols_for_layout_cached(key))
+        return dict(_symbols_for_layout_cached(key, feature))
     return symbols_for_profile(
         rom_address_profiles.profile_for_layout(key),
         mailbox_allocation=mailbox_allocation,
+        feature=feature,
     )
 
 
 @cache
-def _symbols_for_rom_cached(rom: str) -> dict[str, int]:
-    return symbols_for_profile(rom_address_profiles.profile_for_rom(rom))
+def _symbols_for_rom_cached(rom: str, feature: str | None) -> dict[str, int]:
+    return symbols_for_profile(rom_address_profiles.profile_for_rom(rom), feature=feature)
 
 
 def symbols_for_rom(
     rom: str,
     *,
     image: bytes | bytearray | None = None,
+    feature: str | None = None,
 ) -> dict[str, int]:
     """Return the complete ``{SYMBOL_NAME: int}`` binding table for ``rom``."""
     target = str(rom).upper()
     if target not in SUPPORTED_ROMS:
         raise ValueError(f"unsupported target ROM {rom!r}; supported: {', '.join(SUPPORTED_ROMS)}")
     if image is None:
-        return dict(_symbols_for_rom_cached(target))
+        return dict(_symbols_for_rom_cached(target, feature))
     profile = rom_address_profiles.profile_for_rom(target)
     alloc = mailbox.allocate_mailboxes(
         image,
         profile.hcan1_mailbox_table,
         require_table_tx=True,
     )
-    return symbols_for_profile(profile, mailbox_allocation=alloc)
+    return symbols_for_profile(profile, mailbox_allocation=alloc, feature=feature)
 
 
 def _format_equ_value(value: int) -> str:
@@ -495,21 +697,22 @@ def render_equ_header(
     rom_or_layout: str,
     *,
     symbols: Mapping[str, int] | None = None,
+    feature: str | None = None,
 ) -> str:
     """Render a GNU SH-2E ``.equ`` header defining every target binding for a ROM or layout."""
     raw = str(rom_or_layout)
     if raw in SUPPORTED_LAYOUTS:
         label = raw
-        resolved = symbols_for_layout(label) if symbols is None else dict(symbols)
+        resolved = symbols_for_layout(label, feature=feature) if symbols is None else dict(symbols)
     elif raw.upper() in SUPPORTED_ROMS:
         label = raw.upper()
-        resolved = symbols_for_rom(label) if symbols is None else dict(symbols)
+        resolved = symbols_for_rom(label, feature=feature) if symbols is None else dict(symbols)
     elif raw.lower() in SUPPORTED_LAYOUTS:
         label = raw.lower()
-        resolved = symbols_for_layout(label) if symbols is None else dict(symbols)
+        resolved = symbols_for_layout(label, feature=feature) if symbols is None else dict(symbols)
     else:
         label = raw.upper()
-        resolved = symbols_for_rom(label) if symbols is None else dict(symbols)
+        resolved = symbols_for_rom(label, feature=feature) if symbols is None else dict(symbols)
     lines = [
         f"// Auto-generated SH-2E .equ symbol header for target {label}.",
         (

@@ -50,7 +50,7 @@ nop
 
 .align 4
 ignition_state_stock_lookup:
-.long MS_IGNITION_STATE_STOCK_LOOKUP
+.long MS_IGNITION_STATE_TARGET_INTERP
 ignition_state_3_base:
 .long MS_IGNITION_STATE_3_BASE
 ignition_state_3_pointers:

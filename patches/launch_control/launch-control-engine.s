@@ -9,7 +9,7 @@
 //   r4  = speed (km/h*10), r3 = button, r5 = active_index, r14 = branch
 //   r11 = flags, r13 = first abort_reason
 
-.org 0x000D9400
+.org LC_ENGINE_ORG
 lc_engine:
 sts.l pr,@-r15
 mov.l r8,@-r15
@@ -222,17 +222,17 @@ nop
 
 .align 4
 lc_eng_state_addr:
-.long 0xFFFF5D40
+.long LC_BASE_RAM
 lc_eng_ext_addr:
-.long 0xFFFF6100
+.long LC_EXT_RAM
 lc_eng_cfg_addr:
-.long 0x000D6320
+.long LC_CFG_ADDR
 lc_eng_state_check:
-.long 0x000D9B08
+.long LC_STATE_CHECK_ORG + 0x08
 lc_eng_validator:
-.long 0x000D9200
+.long LC_VALIDATOR_ORG
 lc_eng_live_adjust:
-.long 0x000D9000
+.long LC_LIVE_ADJUST_ORG
 lc_eng_speed_addr:
 .long 0xFFFF113C
 lc_eng_rpm_addr:
@@ -254,9 +254,13 @@ lc_eng_cd_pedal_addr:
 
 // Select branch r14 and Rolling target_speed r6.
 lc_branch_select:
+.if SIBLING_HAS_MAP_SWITCHING
 mov.l @(lc_eng_sel_addr,pc),r1
 mov.b @r1,r0
 extu.b r0,r5
+.else
+mov #0x0,r5
+.endif
 mov.b @r8,r0
 tst r0,r0
 bf lc_active_branch
@@ -367,6 +371,7 @@ mov #0x3,r2
 bsr lc_gate_valid_fail_t
 nop
 
+.if SIBLING_HAS_MAP_SWITCHING
 // Gate 4: SELECTOR_IDLE.
 mov.l @(lc_eng_sel_addr,pc),r7
 mov.b @(0x1,r7),r0
@@ -397,6 +402,11 @@ mov #0x8,r1
 mov #0x5,r2
 bsr lc_gate_pass_t
 nop
+.else
+// Without Map Switching, Gates 4-6 always pass (SELECTOR_IDLE | FEEDBACK_IDLE).
+mov #0xc,r1
+or r1,r11
+.endif
 
 // Gate 7-8: branch trigger (Stationary: brake + pedal; Rolling: MAIN + CANCEL).
 mov r14,r0
@@ -620,10 +630,12 @@ bra lc_engine_exit
 nop
 
 .align 4
+.if SIBLING_HAS_MAP_SWITCHING
 lc_eng_sel_addr:
-.long 0xFFFF5D00
+.long SIBLING_MS_SELECTOR_STATE
 lc_eng_cf_ram_addr:
-.long 0xFFFF6000
+.long SIBLING_CF_RAM_BASE
+.endif
 lc_eng_brake_addr2:
 .long 0xFFFF2451
 lc_eng_ascd_addr:
@@ -857,10 +869,12 @@ bra lc_engine_pop
 nop
 
 lc_corrupt_state:
+.if SIBLING_HAS_MAP_SWITCHING
 mov #0x0,r4
 mov.l @(lc_eng_limiter_commit,pc),r0
 jsr @r0
 nop
+.endif
 stc sr,r6
 mov r6,r0
 or 0xf0,r0
@@ -1005,12 +1019,14 @@ nop
 
 .align 4
 lc_eng_spd_ctrl:
-.long 0x000D40C0
+.long LC_SPEED_CONTROLLER_ORG
 lc_eng_rpm_ctrl:
-.long 0x000D6400
+.long LC_RPM_ORG
+.if SIBLING_HAS_MAP_SWITCHING
 lc_eng_limiter_commit:
-.long 0x000D3660
+.long SIBLING_MS_LIMITER_COMMIT
+.endif
 lc_eng_load_views:
-.long 0x000D9D00
+.long LC_LOAD_VIEWS_ORG
 lc_eng_default_eff:
 .long 0x03E803E8

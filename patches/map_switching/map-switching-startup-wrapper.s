@@ -10,6 +10,11 @@
 // MS_STARTUP_COLD_PR (unwrapping @(4,r15) when chained through CAN Telemetry
 // if MS_STARTUP_HAS_CAN_RETURN_PC is non-zero).
 
+// When MS_STARTUP_HAS_MSPE is 1, cold boot delegates cruise-free init + EEPROM
+// restore to EE_ROM_BASE + 0x10 and warm reinit calls EE_ROM_BASE + 0x130.
+// When MS_STARTUP_HAS_MSPE is 0, cold boot calls CF_ROM_BASE + 0x20 directly
+// and commits Map 1, while warm reinit preserves the clamped selector byte.
+
 .org MS_STARTUP_WRAPPER_ORG
 startup_wrapper:
 sts.l pr,@-r15
@@ -42,10 +47,17 @@ mov.b r0,@r1
 mov.l @(startup_stock_initializer,pc),r0
 jsr @r0
 nop
+.if MS_STARTUP_HAS_MSPE
 mov.l @(startup_eeprom_boot_restore,pc),r0
 jsr @r0
 nop
 mov r0,r4
+.else
+mov.l @(startup_cruise_free_init,pc),r0
+jsr @r0
+nop
+mov #0x0,r4
+.endif
 bra startup_do_commit
 nop
 
@@ -55,10 +67,21 @@ startup_warm_reinit:
 mov.l @(startup_stock_initializer,pc),r0
 jsr @r0
 nop
+.if MS_STARTUP_HAS_MSPE
 mov.l @(startup_eeprom_warm_sync,pc),r0
 jsr @r0
 nop
 mov r0,r4
+.else
+mov.l @(startup_selector_state,pc),r2
+mov.b @r2,r0
+extu.b r0,r4
+mov #0x5,r1
+cmp/hs r1,r4
+bf startup_do_commit
+mov #0x0,r4
+mov.b r4,@r2
+.endif
 
 startup_do_commit:
 mov.l @(startup_commit_entry,pc),r0
@@ -82,10 +105,15 @@ startup_selector_state:
 .long MS_SELECTOR_STATE
 startup_commit_entry:
 .long MS_LIMITER_COMMIT_ORG
+.if MS_STARTUP_HAS_MSPE
 startup_eeprom_boot_restore:
 .long EE_ROM_BASE + 0x10
 startup_eeprom_warm_sync:
 .long EE_ROM_BASE + 0x130
+.else
+startup_cruise_free_init:
+.long CF_ROM_BASE + 0x20
+.endif
 .else
 startup_stock_initializer:
 .long MS_STARTUP_STOCK_INIT
@@ -93,10 +121,15 @@ startup_selector_state:
 .long MS_SELECTOR_STATE
 startup_commit_entry:
 .long MS_LIMITER_COMMIT_ORG
+.if MS_STARTUP_HAS_MSPE
 startup_eeprom_boot_restore:
 .long EE_ROM_BASE + 0x10
 startup_eeprom_warm_sync:
 .long EE_ROM_BASE + 0x130
+.else
+startup_cruise_free_init:
+.long CF_ROM_BASE + 0x20
+.endif
 startup_warm_pr:
 .long MS_STARTUP_WARM_PR
 .endif

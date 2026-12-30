@@ -529,11 +529,11 @@ def test_cal_only_live_verification_blocks_mismatched_ecu_rom_id_and_code() -> N
     assert bytes(sim_ok.flash) == tgt_bytes
     assert sim_ok.in_bootloader is False
 
-    # 4. Canonical MSCF patch with intentional SUM16_B collision at 0x20000 -> caught by
+    # 4. Canonical VQBH anchor patch with intentional SUM16_B collision at 0x20000 -> caught by
     #    _collect_cal_only_code_probes() in both write_calibrations and auto_cal_only+ref.
     colliding = bytearray(tgt_bytes)
-    colliding[0xD6800:0xD6804] = b"MSCF"
-    colliding[0xD681C:0xD6820] = bytes.fromhex("a55a5aa5")
+    colliding[0x000FF400:0x000FF404] = b"VQBH"
+    colliding[0x000FF404:0x000FF410] = bytes.fromhex("00020040a55a5aa5deadbeef")
     recalc_dual_sum16(colliding)
     tgt_sum16_b = struct.unpack_from(">H", tgt_bytes, CAL_END)[0]
     cur_sum16_b = struct.unpack_from(">H", colliding, CAL_END)[0]

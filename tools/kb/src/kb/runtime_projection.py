@@ -58,7 +58,9 @@ def document(root: Path = repo.ROOT) -> dict[str, Any]:
         "layouts": layout_rows,
     }
     template = targets.target("map_switching", IGNITION_TEMPLATE_LAYOUT, root)
-    delta = targets.target("runtime", IGNITION_TEMPLATE_LAYOUT, root)["rom_delta"]
+    delta = int(
+        targets.target("runtime", IGNITION_TEMPLATE_LAYOUT, root)["injected_rom_start"], 16
+    ) - int(targets.target("runtime", targets.CANONICAL, root)["injected_rom_start"], 16)
     storage = template["ignition_state_storage"]
     for key in sorted(set(template["families"]) & set(storage)):
         ignition_template[key] = [

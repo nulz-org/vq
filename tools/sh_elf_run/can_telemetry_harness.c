@@ -1246,6 +1246,21 @@ static int test_completion_and_isr_paths(void)
     return 1;
 }
 
+static volatile uint8_t *find_ecu_control_literal_pool(void)
+{
+    uint32_t offset;
+
+    for (offset = 0U; offset + 62U <= 0x3c0U; offset += 4U) {
+        volatile uint8_t *candidate = rom_pointer(ECU_CONTROL_DISPATCH + offset);
+        if (read_u32(candidate + 12U) == 0x4c434346U
+            && read_u32(candidate + 52U) == 0x52494346U
+            && read_u16(candidate + 60U) == 0x00c3U) {
+            return candidate;
+        }
+    }
+    return NULL;
+}
+
 static int test_ecu_control_commands(void)
 {
     uint8_t cmd[8];
@@ -1258,6 +1273,8 @@ static int test_ecu_control_commands(void)
     volatile uint8_t *lc_cfg = rom_pointer(LC_CONFIG_ADDR);
     volatile uint8_t *mscf_cfg = rom_pointer(MSCF_CONFIG_ADDR);
     volatile uint8_t *ri_cfg = rom_pointer(RI_CONFIG_ADDR);
+    volatile uint8_t *pool = find_ecu_control_literal_pool();
+    uint32_t saved_lit;
     uint32_t saved_lc_magic;
     uint32_t saved_ri_magic;
     uint8_t saved_lc_ver;
@@ -1269,6 +1286,9 @@ static int test_ecu_control_commands(void)
     uint16_t min_rpm;
     uint16_t max_rpm;
     uint16_t std_id = (uint16_t)((BASE_CAN_ID + 0x0fU) << 4);
+
+    if (!expect_u32("ecu-pool-found", pool != NULL ? 1U : 0U, 1U))
+        return 0;
 
     reset_environment();
     (void)invoke_r4(STARTUP_WRAPPER, 0U);
@@ -1328,6 +1348,33 @@ static int test_ecu_control_commands(void)
     if (!expect_u32("ecu-map-idx0", sel[0], 0U))
         return 0;
 
+    /* Absent limiter_commit (0) -> fail-closed UNSUPPORTED (2), sel unchanged. */
+    saved_lit = read_u32(pool + 4U);
+    write_u32(pool + 4U, 0U);
+    make_cmd(cmd, 0x40U, 2, 0, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    write_u32(pool + 4U, saved_lit);
+    if (!expect_u32("ecu-map-no-commit", watch[0x01] & 0x0fU, 2U))
+        return 0;
+    if (!expect_u32("ecu-map-no-commit-sel", sel[0], 0U))
+        return 0;
+
+    /* Absent cf_ram (0) -> skip cruise-free menu check and commit slot=2. */
+    cf_ram[0x0a] = 1U;
+    saved_lit = read_u32(pool + 0U);
+    write_u32(pool + 0U, 0U);
+    make_cmd(cmd, 0x40U, 2, 0, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    write_u32(pool + 0U, saved_lit);
+    cf_ram[0x0a] = 0U;
+    if (!expect_u32("ecu-map-no-cf-ram-ok", watch[0x01] & 0x0fU, 0U))
+        return 0;
+    if (!expect_u32("ecu-map-no-cf-ram-idx", sel[0], 2U))
+        return 0;
+    sel[0] = 0U;
+
     /* --- 0x41 LAUNCH_RPM_ADJ --- */
     /* Argument validation: byte3 != 0, mode > 1, mode=1 & delta!=0, mode=0 & delta==0 / >20 / <-20. */
     make_cmd(cmd, 0x41U, 0, 1, 1, 0, 0);
@@ -1364,6 +1411,36 @@ static int test_ecu_control_commands(void)
     arm_control_frame(std_id, 8U, cmd);
     (void)invoke_r4(CONTROL_POLL, 0U);
     if (!expect_u32("ecu-lc-add-lo", watch[0x01] & 0x0fU, 3U))
+        return 0;
+
+    /* Absent lc_cfg pointer (0) -> UNSUPPORTED (2) before dereferencing @r10. */
+    saved_lit = read_u32(pool + 8U);
+    write_u32(pool + 8U, 0U);
+    make_cmd(cmd, 0x41U, 0, 1, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    write_u32(pool + 8U, saved_lit);
+    if (!expect_u32("ecu-lc-no-cfg", watch[0x01] & 0x0fU, 2U))
+        return 0;
+
+    /* Absent lc_validator pointer (0) -> UNSUPPORTED (2) before jsr @r0. */
+    saved_lit = read_u32(pool + 16U);
+    write_u32(pool + 16U, 0U);
+    make_cmd(cmd, 0x41U, 0, 1, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    write_u32(pool + 16U, saved_lit);
+    if (!expect_u32("ecu-lc-no-val", watch[0x01] & 0x0fU, 2U))
+        return 0;
+
+    /* Absent lc_state pointer (0) -> UNSUPPORTED (2) before dereferencing @r1. */
+    saved_lit = read_u32(pool + 20U);
+    write_u32(pool + 20U, 0U);
+    make_cmd(cmd, 0x41U, 0, 1, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    write_u32(pool + 20U, saved_lit);
+    if (!expect_u32("ecu-lc-no-state", watch[0x01] & 0x0fU, 2U))
         return 0;
 
     /* Absent LCCF magic -> BAD_OPCODE (2). */
@@ -1504,13 +1581,72 @@ static int test_ecu_control_commands(void)
     make_cmd(cmd, 0x41U, 1, 0, 0, 0, 0);
     arm_control_frame(std_id, 8U, cmd);
     (void)invoke_r4(CONTROL_POLL, 0U);
-    lc_cfg[5] = saved_lc_mask;
     if (!expect_u32("ecu-lc-rst-ok", watch[0x01] & 0x0fU, 0U))
         return 0;
     if (!expect_u32("ecu-lc-rst-zero", read_u16(lc_adj), 0U))
         return 0;
     if (!expect_u32("ecu-lc-rst-tach", read_u16(lc_adj + 0x0c), base_rpm))
         return 0;
+
+    /* Absent lc_live_adj pointer (0) -> fail-closed UNSUPPORTED (2). */
+    saved_lit = read_u32(pool + 28U);
+    write_u32(pool + 28U, 0U);
+    make_cmd(cmd, 0x41U, 0, 1, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    write_u32(pool + 28U, saved_lit);
+    if (!expect_u32("ecu-lc-no-adj", watch[0x01] & 0x0fU, 2U))
+        return 0;
+
+    /* Absent sel_ram pointer (0) -> defaults to slot 0 regardless of sel[0]. */
+    sel[0] = 3U;
+    lc_cfg[5] = 0x01U; /* only slot 0 enabled */
+    write_u16(lc_adj, 0U);
+    write_u16(lc_adj + 6U, 0U);
+    saved_lit = read_u32(pool + 24U);
+    write_u32(pool + 24U, 0U);
+    make_cmd(cmd, 0x41U, 0, 1, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    write_u32(pool + 24U, saved_lit);
+    sel[0] = 0U;
+    lc_cfg[5] = 0x1fU;
+    if (!expect_u32("ecu-lc-no-sel-ok", watch[0x01] & 0x0fU, 0U))
+        return 0;
+    if (!expect_u32("ecu-lc-no-sel-slot0", read_u16(lc_adj), step_rpm))
+        return 0;
+    if (!expect_u32("ecu-lc-no-sel-slot3", read_u16(lc_adj + 6U), 0U))
+        return 0;
+
+    /* Absent CF pointers skip cluster tach display and return OK (0). */
+    {
+        static const struct {
+            const char *label;
+            uint32_t offset;
+        } cf_absent_cases[] = {
+            {"ecu-lc-no-cf-cfg", 32U},
+            {"ecu-lc-no-cf-ram", 0U},
+            {"ecu-lc-no-cf-val", 36U},
+            {"ecu-lc-no-cf-acc", 40U},
+            {"ecu-lc-no-cf-stat", 44U},
+        };
+        size_t i;
+
+        for (i = 0U; i < sizeof(cf_absent_cases) / sizeof(cf_absent_cases[0]); ++i) {
+            saved_lit = read_u32(pool + cf_absent_cases[i].offset);
+            write_u16(lc_adj + 0x0a, 0U);
+            write_u32(pool + cf_absent_cases[i].offset, 0U);
+            make_cmd(cmd, 0x41U, 1, 0, 0, 0, 0);
+            arm_control_frame(std_id, 8U, cmd);
+            (void)invoke_r4(CONTROL_POLL, 0U);
+            write_u32(pool + cf_absent_cases[i].offset, saved_lit);
+            if (!expect_u32(cf_absent_cases[i].label, watch[0x01] & 0x0fU, 0U))
+                return 0;
+            if (!expect_u32(cf_absent_cases[i].label, read_u16(lc_adj + 0x0a), 0U))
+                return 0;
+        }
+    }
+    lc_cfg[5] = saved_lc_mask;
 
     /* --- 0x42 ROTATIONAL_IDLE --- */
     /* Reject non-zero bytes 2..3 and mode > 2. */
@@ -1526,6 +1662,19 @@ static int test_ecu_control_commands(void)
     if (!expect_u32("ecu-ri-badmode", watch[0x01] & 0x0fU, 3U))
         return 0;
 
+    /* Absent ri_cfg pointer (0) -> UNSUPPORTED (2) before dereferencing @r2. */
+    saved_lit = read_u32(pool + 48U);
+    write_u32(pool + 48U, 0U);
+    *ri_cmd = 0U;
+    make_cmd(cmd, 0x42U, 1, 0, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    write_u32(pool + 48U, saved_lit);
+    if (!expect_u32("ecu-ri-no-cfg", watch[0x01] & 0x0fU, 2U))
+        return 0;
+    if (!expect_u32("ecu-ri-no-cfg-cmd", *ri_cmd, 0U))
+        return 0;
+
     /* Absent RICF magic (0xFFFFFFFF in base telemetry composition) -> BAD_OPCODE (2). */
     saved_ri_magic = read_u32(ri_cfg);
     write_u32(ri_cfg, 0xffffffffU);
@@ -1536,6 +1685,20 @@ static int test_ecu_control_commands(void)
     if (!expect_u32("ecu-ri-absent", watch[0x01] & 0x0fU, 2U))
         return 0;
     if (!expect_u32("ecu-ri-absent-cmd", *ri_cmd, 0U))
+        return 0;
+
+    /* Present RICF magic with absent ri_can_cmd pointer (0) -> UNSUPPORTED (2). */
+    write_u32(ri_cfg, 0x52494346U);
+    saved_lit = read_u32(pool + 56U);
+    write_u32(pool + 56U, 0U);
+    *ri_cmd = 0U;
+    make_cmd(cmd, 0x42U, 1, 0, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    write_u32(pool + 56U, saved_lit);
+    if (!expect_u32("ecu-ri-no-cmd", watch[0x01] & 0x0fU, 2U))
+        return 0;
+    if (!expect_u32("ecu-ri-no-cmd-unchanged", *ri_cmd, 0U))
         return 0;
 
     /* Present RICF magic -> mode 0/1/2 queues 1/2/3 in 0xFFFF622B and returns OK (0). */

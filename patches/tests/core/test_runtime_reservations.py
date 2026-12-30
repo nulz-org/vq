@@ -1,177 +1,189 @@
+"""Cross-feature RAM disjointness, Flash floor, and N-window allocation tests."""
+
+from __future__ import annotations
+
 from dataclasses import replace
-from types import SimpleNamespace
 
 import pytest
 
-from patches import jk08a_runtime_reservations as reservations
-from patches import launch_control
+from patches import _build_rom_types, launch_control, registry, rom_address_profiles
+from patches.can_telemetry import can_telemetry_layout
+from patches.live_tuning import live_tuning_layout
+from tools.rom_builder import allocator, vqbh
 
 
-@pytest.fixture
-def ledger():
-    return reservations.load_ledger()
+def test_canonical_7mfk_feature_active_ram_spans_are_disjoint_and_within_free_windows():
+    active = _build_rom_types.validate_canonical_runtime_allocations()
+    by_feature: dict[str, list[tuple[int, int]]] = {}
+    for interval in active:
+        owner = interval.label.split(".", 1)[0]
+        by_feature.setdefault(owner, []).append((interval.start, interval.end))
 
-
-def _require_both_state_spans(actual):
-    assert sorted(
-        (item.span.start, item.span.end)
-        for item in actual.active_ram
-        if item.owner == "launch_control"
-    ) == [
+    assert set(by_feature) == set(registry.FEATURE_KEYS)
+    assert sorted(by_feature["map_switching"]) == [
+        (0xFFFF5D00, 0xFFFF5D3C),
+        (0xFFFF6000, 0xFFFF6060),
+    ]
+    assert sorted(by_feature["launch_control"]) == [
         (0xFFFF5D40, 0xFFFF5D6C),
         (0xFFFF6100, 0xFFFF6120),
         (0xFFFF6120, 0xFFFF6140),
     ]
-    reservations.validate_ledger(
-        replace(
-            actual,
-            active_ram=tuple(reversed(actual.active_ram)),
-            future_ram=tuple(reversed(actual.future_ram)),
-            future_rom=tuple(reversed(actual.future_rom)),
+    assert sorted(by_feature["can_telemetry"]) == [(0xFFFF5E00, 0xFFFF5FA0)]
+    assert sorted(by_feature["rotational_idle"]) == [(0xFFFF6200, 0xFFFF6240)]
+    assert sorted(by_feature["live_tuning"]) == [(0xFFFF6280, 0xFFFF6FC0)]
+
+    # Verify all active RAM spans pack cleanly into 7mfk free_ram_windows via Layer-0 allocator.
+    prof = rom_address_profiles.profile_for_layout("7mfk")
+    groups = tuple(
+        allocator.AtomicGroup(
+            key=interval.label,
+            units=(allocator.AllocationUnit(key=interval.label, size=interval.size, align=1),),
+            align=1,
+            fixed_base=interval.start,
         )
+        for interval in active
     )
+    plan = allocator.pack_groups(groups, prof.free_ram_windows, space="ram")
+    assert len(plan.placements) == len(active)
 
 
-def test_abi_only_ledger_checks_both_launch_control_state_spans(monkeypatch):
-    layout = launch_control.load_layout()
+def test_overlapping_feature_active_ram_is_rejected():
+    layouts = {desc.key: desc.load_layout() for desc in registry.FEATURES}
+    can_lay = layouts["can_telemetry"]
+    assert isinstance(can_lay, can_telemetry_layout.Layout)
+    overlapping_can = replace(
+        can_lay,
+        ram=replace(
+            can_lay.ram,
+            active=replace(can_lay.ram.active, start=0xFFFF5D60),
+        ),
+    )
+    layouts["can_telemetry"] = overlapping_can
+    with pytest.raises(_build_rom_types.BuildError, match="active RAM: .* overlaps"):
+        _build_rom_types.validate_canonical_runtime_allocations(feature_layouts=layouts)
+
+
+def test_active_and_future_ram_cannot_overlap():
+    layouts = {desc.key: desc.load_layout() for desc in registry.FEATURES}
+    lt_lay = layouts["live_tuning"]
+    assert isinstance(lt_lay, live_tuning_layout.Layout)
+    overlapping_lt = replace(
+        lt_lay,
+        ram=replace(
+            lt_lay.ram,
+            future=replace(lt_lay.ram.future, start=0xFFFF6FB0),
+        ),
+    )
+    layouts["live_tuning"] = overlapping_lt
+    with pytest.raises(_build_rom_types.BuildError, match="all RAM: .* overlaps"):
+        _build_rom_types.validate_canonical_runtime_allocations(feature_layouts=layouts)
+
+
+def test_ram_span_outside_7mfk_free_ram_windows_is_rejected():
+    prof = rom_address_profiles.profile_for_layout("7mfk")
+    narrowed_profile = replace(
+        prof,
+        free_ram_windows=(allocator.MemoryWindow("primary", 0xFFFF5D00, 0xFFFF6F00, True, False),),
+    )
+    with pytest.raises(_build_rom_types.BuildError, match="lies outside 7mfk free_ram_windows"):
+        _build_rom_types.validate_canonical_runtime_allocations(profile=narrowed_profile)
+
+
+def test_flash_window_below_0x008200_is_rejected():
+    prof = rom_address_profiles.profile_for_layout("7mfk")
+    bad_profile = replace(
+        prof,
+        free_rom_windows=(allocator.MemoryWindow("boot", 0x00008000, 0x000E1C2A, True, False),),
+    )
+    with pytest.raises(_build_rom_types.BuildError, match="below minimum CAN-flashable address"):
+        _build_rom_types.validate_canonical_runtime_allocations(profile=bad_profile)
+
+
+def test_rom_write_below_0x008200_is_rejected():
+    layouts = {desc.key: desc.load_layout() for desc in registry.FEATURES}
+    can_lay = layouts["can_telemetry"]
+    assert isinstance(can_lay, can_telemetry_layout.Layout)
+    bad_can = replace(can_lay, mailbox_record_address=0x000081FC)
+    layouts["can_telemetry"] = bad_can
+    with pytest.raises(_build_rom_types.BuildError, match="below minimum CAN-flashable address"):
+        _build_rom_types.validate_canonical_runtime_allocations(feature_layouts=layouts)
+
+
+def test_future_rom_reserve_cannot_overlap_active_write_or_checksum_or_vqbh_anchor(monkeypatch):
+    layouts = {desc.key: desc.load_layout() for desc in registry.FEATURES}
+    lt_lay = layouts["live_tuning"]
+    assert isinstance(lt_lay, live_tuning_layout.Layout)
+    overlapping_write = replace(
+        lt_lay,
+        reserved_rom=replace(lt_lay.reserved_rom, start=0x000DBF80, end=0x000DC400),
+    )
+    with pytest.raises(_build_rom_types.BuildError, match="ROM reserve overlaps active write"):
+        _build_rom_types.validate_canonical_runtime_allocations(
+            feature_layouts={**layouts, "live_tuning": overlapping_write}
+        )
+
+    prof = rom_address_profiles.profile_for_layout("7mfk")
+    overlapping_anchor = replace(
+        lt_lay,
+        reserved_rom=replace(
+            lt_lay.reserved_rom,
+            start=prof.header_anchor_addr,
+            end=prof.header_anchor_addr + 0x100,
+        ),
+    )
+    with pytest.raises(_build_rom_types.BuildError, match="ROM reserve overlaps VQBH anchor slot"):
+        _build_rom_types.validate_canonical_runtime_allocations(
+            feature_layouts={**layouts, "live_tuning": overlapping_anchor}
+        )
+
+    can_lay = layouts["can_telemetry"]
+    assert isinstance(can_lay, can_telemetry_layout.Layout)
     monkeypatch.setattr(
-        launch_control,
-        "load_layout",
-        lambda: replace(layout, payloads_ready=False),
+        _build_rom_types.canonical_checksums,
+        "checksum_byte_offsets",
+        lambda: (can_lay.reserved_rom.start,),
     )
-
-    def no_composition():
-        pytest.fail("an ABI-only layout has no complete executable composition")
-
-    monkeypatch.setattr(reservations.can_telemetry_compose, "compose", no_composition)
-    _require_both_state_spans(reservations.load_ledger())
+    with pytest.raises(_build_rom_types.BuildError, match="ROM reserve overlaps a checksum"):
+        _build_rom_types.validate_canonical_runtime_allocations()
 
 
-def test_ready_ledger_inspects_the_complete_composition(monkeypatch):
+def test_all_layout_profiles_satisfy_n_window_and_anchor_invariants():
+    layouts = rom_address_profiles.load_layout_registry()
+    for layout_id, profile in layouts.items():
+        carved_rom = allocator.carve_intervals(
+            profile.free_rom_windows,
+            space="flash",
+            flash_size=profile.rom_size,
+        )
+        carved_ram = allocator.carve_intervals(profile.free_ram_windows, space="ram")
+        assert carved_rom, f"{layout_id}: empty carved Flash windows"
+        assert carved_ram, f"{layout_id}: empty carved RAM windows"
+        for _wname, iv in carved_rom:
+            assert iv.start >= allocator.MIN_PATCH_FLASH_ADDR
+            assert iv.end <= profile.rom_size
+        anchor_slot = allocator.AddressInterval(
+            profile.header_anchor_addr,
+            profile.header_anchor_addr + vqbh.VQBH_SLOT_SIZE,
+            "anchor",
+        )
+        assert any(iv.contains(anchor_slot) for _wname, iv in carved_rom), (
+            f"{layout_id}: header_anchor_addr outside carved verified Flash windows"
+        )
+
+    jk78c = layouts["jk78c"]
+    jk78c_carved = allocator.carve_intervals(
+        jk78c.free_rom_windows, space="flash", flash_size=jk78c.rom_size
+    )
+    assert [(name, iv.start, iv.end) for name, iv in jk78c_carved] == [
+        ("cal_envelope", 0x0001CAAC, 0x0001E30C),
+        ("cal_envelope", 0x0001E310, 0x0001FE00),
+        ("verified_tail", 0x000FEC00, 0x000FFF80),
+    ]
+    assert [w.name for w in layouts["1me3b"].free_ram_windows] == ["primary", "live_tuning"]
+    assert [w.name for w in layouts["jk00c"].free_rom_windows] == [
+        "primary",
+        "extension",
+        "verified_tail",
+    ]
     assert launch_control.load_layout().payloads_ready
-    compose = reservations.can_telemetry_compose.compose
-    calls = []
-
-    def counted():
-        calls.append(None)
-        return compose()
-
-    monkeypatch.setattr(reservations.can_telemetry_compose, "compose", counted)
-    _require_both_state_spans(reservations.load_ledger())
-    assert calls
-
-
-@pytest.mark.parametrize("kind", ("active_ram", "future_rom", "future_ram"))
-@pytest.mark.parametrize("owner", sorted(reservations.OWNERS))
-def test_each_reservation_group_requires_every_owner(ledger, kind, owner):
-    rows = tuple(item for item in getattr(ledger, kind) if item.owner != owner)
-    with pytest.raises(ValueError, match="every runtime"):
-        reservations.validate_ledger(replace(ledger, **{kind: rows}))
-
-
-def test_active_state_cannot_omit_the_extension(ledger):
-    rows = tuple(item for item in ledger.active_ram if item.span.start != 0xFFFF6100)
-    with pytest.raises(ValueError, match="launch_control: active RAM differs"):
-        reservations.validate_ledger(replace(ledger, active_ram=rows))
-
-
-def test_same_owner_active_and_future_spans_cannot_overlap(ledger):
-    rows = tuple(
-        replace(item, span=replace(item.span, start=0xFFFF6130))
-        if item.span.start == 0xFFFF6140
-        else item
-        for item in ledger.future_ram
-    )
-    with pytest.raises(ValueError, match="all RAM: launch_control overlaps launch_control"):
-        reservations.validate_ledger(replace(ledger, future_ram=rows))
-
-
-def test_ram_reserve_must_stay_inside_proven_free_space(ledger):
-    rows = tuple(
-        replace(item, span=replace(item.span, end=0xFFFF7001))
-        if item.span.end == 0xFFFF7000
-        else item
-        for item in ledger.future_ram
-    )
-    with pytest.raises(ValueError, match="RAM lies outside the free range"):
-        reservations.validate_ledger(replace(ledger, future_ram=rows))
-
-
-def test_live_tuning_rom_reserve_cannot_drift_from_layout(ledger):
-    rows = tuple(
-        replace(item, span=replace(item.span, start=0x000DB010))
-        if item.owner == "live_tuning"
-        else item
-        for item in ledger.future_rom
-    )
-    with pytest.raises(ValueError, match="Live Tuning ROM reserve differs"):
-        reservations.validate_ledger(replace(ledger, future_rom=rows))
-
-
-def test_live_tuning_claimed_rom_blocks_overlapping_future_reserve(ledger):
-    rows = tuple(
-        replace(item, span=replace(item.span, start=0x000DA000, end=0x000DA100))
-        if item.owner == "launch_control"
-        else item
-        for item in ledger.future_rom
-    )
-    with pytest.raises(ValueError, match="ROM reserve overlaps active write"):
-        reservations.validate_ledger(replace(ledger, future_rom=rows))
-
-
-def test_additional_can_rom_span_cannot_hide_behind_the_declared_reserve(ledger):
-    original = next(item for item in ledger.future_rom if item.owner == "can_telemetry")
-    extra = replace(original, span=replace(original.span, start=0xD6000, end=0xD6010))
-    with pytest.raises(ValueError, match="CAN telemetry ROM reserve differs"):
-        reservations.validate_ledger(replace(ledger, future_rom=(extra, *ledger.future_rom)))
-
-
-@pytest.mark.parametrize(
-    "start,end,message",
-    (
-        (0, 4, "ROM reserve lies outside free ROM"),
-        (0xD9E80, 0xDA000, "ROM reserve overlaps active write"),
-    ),
-)
-def test_abi_only_layout_still_checks_rom_bounds_and_writes(ledger, start, end, message):
-    rows = tuple(
-        replace(item, span=replace(item.span, start=start, end=end))
-        if item.owner == "launch_control"
-        else item
-        for item in ledger.future_rom
-    )
-    with pytest.raises(ValueError, match=message):
-        reservations.validate_ledger(replace(ledger, future_rom=rows))
-
-
-def test_abi_only_layout_still_excludes_checksum_bytes(ledger, monkeypatch):
-    monkeypatch.setattr(reservations.checksums, "checksum_byte_offsets", lambda: (0xD9F00,))
-    with pytest.raises(ValueError, match="ROM reserve overlaps a checksum"):
-        reservations.validate_ledger(ledger)
-
-
-@pytest.mark.parametrize("erased", (True, False))
-def test_ready_layout_still_checks_the_complete_composition(ledger, monkeypatch, erased):
-    layout = replace(launch_control.load_layout(), payloads_ready=True)
-    monkeypatch.setattr(launch_control, "load_layout", lambda: layout)
-    data = bytearray(b"\xff" * 0x100000)
-    if not erased:
-        data[ledger.future_rom[0].span.start] = 0
-    calls = []
-
-    def ri_composition(*_args, **_kwargs):
-        calls.append("rotational_idle")
-        return SimpleNamespace(data=b"\xff" * 0x100000)
-
-    def lt_composition(*_args, **_kwargs):
-        calls.append("live_tuning")
-        return SimpleNamespace(data=data)
-
-    monkeypatch.setattr(reservations.rotational_idle_compose, "compose", ri_composition)
-    monkeypatch.setattr(reservations.live_tuning_compose, "compose", lt_composition)
-    if erased:
-        reservations.validate_ledger(ledger)
-    else:
-        with pytest.raises(ValueError, match="ROM reserve is not erased"):
-            reservations.validate_ledger(ledger)
-    assert calls == ["rotational_idle", "live_tuning"]

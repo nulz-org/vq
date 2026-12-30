@@ -10,7 +10,7 @@ import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from .crypto import (
     CAL_END,
@@ -26,6 +26,9 @@ from .crypto import (
     has_valid_tail_magic,
     verify_dual_sum16,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 SID_SESSION = 0x10
 SID_READ_LOCAL_ID = 0x21
@@ -44,9 +47,8 @@ STOCK_CAN_RPM_ID = 0x180  # Universal Nissan stock CAN engine speed frame: u16 B
 STOCK_CAN_RPM_SCALE = 0.125
 
 CODE_FINGERPRINT_PROBE_LEN = 16
-SH7058_CANONICAL_MSCF_ADDRS: tuple[int, ...] = (0x000D6800, 0x000E2800, 0x000FEC00)
-SH7059_CANONICAL_MSCF_ADDRS: tuple[int, ...] = (0x00136000, 0x0013F000, 0x00166000)
 PATCH_CONFIG_MAGICS: tuple[tuple[bytes, int, str], ...] = (
+    (b"VQBH", 32, "VQBH"),
     (b"MSCF", 32, "MSCF"),
     (b"LTCF", 32, "LTCF"),
     (b"MSPE", 16, "MSPE"),
@@ -411,13 +413,52 @@ def _validate_synthetic_prefix_guards(
         )
 
 
-def validate_write_image(
+def validate_cal_only_patch_windows(
+    raw: bytes | bytearray,
+    *,
+    reference_image: bytes | bytearray | None = None,
+    patch_windows: Sequence[tuple[int, int]] | None = None,
+    vqbh_anchors: Sequence[int] = (),
+) -> None:
+    """Fail-closed guard forbidding ``cal_only (34 81)`` when a patch window intersects cal.
+
+    Collects explicit ``patch_windows`` plus ``VQBH.flash_windows`` from ``raw``
+    and ``reference_image`` (if provided). Rejects corrupt ``VQBH`` headers,
+    windows starting below ``LOW_ROM_END`` (``0x008200``), invalid window bounds,
+    and any patch window intersecting ``[0x008200..0x020000)``.
+    """
+    from .vqbh_probe import cal_region_patch_windows, find_vqbh_in_image  # noqa: PLC0415
+
+    windows: list[tuple[int, int]] = []
+    if patch_windows is not None:
+        windows.extend(patch_windows)
+    for img in (raw, reference_image):
+        if img is None:
+            continue
+        found = find_vqbh_in_image(img, anchors=vqbh_anchors)
+        if found is not None:
+            windows.extend(
+                (int(win[0]), int(win[1])) for win in (found[1].get("flash_windows") or ())
+            )
+
+    cal_hits = cal_region_patch_windows(windows)
+    if cal_hits:
+        spans = ", ".join(f"[0x{start:06X}..0x{end:06X})" for start, end in cal_hits)
+        raise FlashSafetyViolationError(
+            f"patch window {spans} resides inside [0x008200..0x01FFFF]; "
+            "calibration-only mode (34 81) is forbidden - full write (34 82) is required"
+        )
+
+
+def validate_write_image(  # noqa: PLR0913
     image: bytes | bytearray,
     *,
     expected_size: int | None = None,
     mode: WriteMode = "full",
     reference_image: bytes | bytearray | None = None,
     extra_checksum_validator: ChecksumValidator | None = None,
+    patch_windows: Sequence[tuple[int, int]] | None = None,
+    vqbh_anchors: Sequence[int] = (),
 ) -> tuple[str, int, int, int]:
     """Fail-closed validation of a candidate ROM image before any erase or write.
 
@@ -467,6 +508,14 @@ def validate_write_image(
         raise FlashSafetyViolationError(
             "calibration-only mode (34 81) requires reference_image to verify "
             "low-ROM, embedded ROM ID [0x008204..0x008219], and code region [0x020000..end]"
+        )
+
+    if mode == "cal_only":
+        validate_cal_only_patch_windows(
+            raw,
+            reference_image=reference_image,
+            patch_windows=patch_windows,
+            vqbh_anchors=vqbh_anchors,
         )
 
     if reference_image is not None:

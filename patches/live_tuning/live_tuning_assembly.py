@@ -165,7 +165,10 @@ def render_payloads(layout: layout_model.Layout, blobs: Mapping[str, bytes]) -> 
 
 def wrappers_symbols(layout: layout_model.Layout) -> dict[str, int]:
     """Return combined ROM + independent TX/RX HCAN1 bank symbols for Live Tuning units."""
-    return {**target_symbols.symbols_for_rom(layout.rom), **layout.hcan_symbols()}
+    return {
+        **target_symbols.symbols_for_rom(layout.rom, feature="live_tuning"),
+        **layout.hcan_symbols(),
+    }
 
 
 def _expected_standalone_ctrl0_literals(layout: layout_model.Layout) -> dict[str, int]:

@@ -30,7 +30,7 @@ import time
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
 
 from .crypto import (
     CAL_END,
@@ -69,8 +69,6 @@ from .protocol_types import (
     SESSION_ENGINEERING,
     SESSION_NERS_PROG,
     SESSION_RAM_KERNEL,
-    SH7058_CANONICAL_MSCF_ADDRS,
-    SH7059_CANONICAL_MSCF_ADDRS,
     SID_DOWNLOAD,
     SID_READ_LOCAL_ID,
     SID_READ_MEM,
@@ -96,7 +94,14 @@ from .protocol_types import (
     WriteMode,
     log,
     save_atomic_backup,
+    validate_cal_only_patch_windows,
     validate_write_image,
+)
+from .vqbh_probe import (
+    SH7058_VQBH_ANCHOR_ADDRS,
+    SH7059_VQBH_ANCHOR_ADDRS,
+    find_vqbh_in_image,
+    parse_vqbh_bytes,
 )
 
 
@@ -230,6 +235,93 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
     # Public write / recovery entry points
     # ------------------------------------------------------------------
 
+    def _select_auto_cal_only_mode(  # noqa: PLR0913
+        self,
+        raw: bytes,
+        *,
+        reference_image: bytes | bytearray | None,
+        extra_checksum_validator: ChecksumValidator | None,
+        baseline_image: bytes | bytearray | None,
+        rom_checksum_layout: object,
+        patch_windows: Sequence[tuple[int, int]] | None,
+        vqbh_anchors: Sequence[int],
+        allow_engine_running: bool,
+    ) -> tuple[WriteMode, bytes | bytearray | None, bool, EcuIdentity | None, bool]:
+        validate_write_image(
+            raw,
+            expected_size=None,
+            mode="full",
+            reference_image=(reference_image if reference_image is not None else baseline_image),
+            extra_checksum_validator=extra_checksum_validator,
+            patch_windows=patch_windows,
+            vqbh_anchors=vqbh_anchors,
+        )
+        if reference_image is not None:
+            ref = bytes(reference_image)
+            if (
+                len(ref) == len(raw)
+                and ref[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
+                == raw[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
+                and ref[CAL_END:] == raw[CAL_END:]
+            ):
+                try:
+                    validate_cal_only_patch_windows(
+                        raw,
+                        reference_image=ref,
+                        patch_windows=patch_windows,
+                        vqbh_anchors=vqbh_anchors,
+                    )
+                except FlashSafetyViolationError as exc:
+                    log.info(
+                        "Cal-only patch-window guard rejected 34 81 (%s) "
+                        "-> selecting 34 82 Full Flash",
+                        exc,
+                    )
+                else:
+                    log.info(
+                        "Reference image matches at >= 0x020000 -> selecting fast 34 81 Cal-Only"
+                    )
+                    return "cal_only", reference_image, False, None, False
+            else:
+                log.info(
+                    "Reference image differs in embedded ROM ID or >= 0x020000 "
+                    "-> selecting 34 82 Full Flash"
+                )
+        elif baseline_image is not None:
+            base = bytes(baseline_image)
+            if (
+                len(base) == len(raw)
+                and base[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
+                == raw[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
+                and base[CAL_END:] == raw[CAL_END:]
+            ):
+                enforce_koeo = (not allow_engine_running) and self.config.check_engine_off
+                self._check_engine_off(
+                    allow_engine_running=allow_engine_running,
+                    check_passive=True,
+                    query_sid22=False,
+                )
+                pre_ident = self.identify(abort_if_engine_running=enforce_koeo)
+                if not pre_ident.in_bootloader and self.probe_cal_only_eligible(
+                    raw,
+                    baseline_image=base,
+                    rom_checksum_layout=rom_checksum_layout,
+                    patch_windows=patch_windows,
+                    vqbh_anchors=vqbh_anchors,
+                ):
+                    return "cal_only", base, True, pre_ident, True
+                return "full", reference_image, True, pre_ident, False
+            log.info(
+                "Baseline image differs in embedded ROM ID or >= 0x020000 "
+                "-> selecting 34 82 Full Flash"
+            )
+        else:
+            log.info(
+                "auto_cal_only requested without reference_image or baseline_image "
+                "-> fail-closed 34 82 Full Flash"
+            )
+        return "full", reference_image, False, None, False
+
     def write_rom(  # noqa: PLR0913
         self,
         image: bytes | bytearray,
@@ -241,6 +333,8 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
         auto_cal_only: bool = False,
         baseline_image: bytes | bytearray | None = None,
         rom_checksum_layout: object = None,
+        patch_windows: Sequence[tuple[int, int]] | None = None,
+        vqbh_anchors: Sequence[int] = (),
         allow_engine_running: bool = False,
     ) -> FlashWriteReport:
         """Flash ROM via ``34 82`` (or auto-selected ``34 81`` Cal-Only when ``auto_cal_only``).
@@ -257,67 +351,22 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
         pre_ident: EcuIdentity | None = None
         cal_only_live_verified = False
         if auto_cal_only:
-            raw = bytes(image)
-            validate_write_image(
-                raw,
-                expected_size=None,
-                mode="full",
-                reference_image=(
-                    reference_image if reference_image is not None else baseline_image
-                ),
+            (
+                selected_mode,
+                effective_reference,
+                engine_checked,
+                pre_ident,
+                cal_only_live_verified,
+            ) = self._select_auto_cal_only_mode(
+                bytes(image),
+                reference_image=reference_image,
                 extra_checksum_validator=extra_checksum_validator,
+                baseline_image=baseline_image,
+                rom_checksum_layout=rom_checksum_layout,
+                patch_windows=patch_windows,
+                vqbh_anchors=vqbh_anchors,
+                allow_engine_running=allow_engine_running,
             )
-            if reference_image is not None:
-                ref = bytes(reference_image)
-                if (
-                    len(ref) == len(raw)
-                    and ref[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
-                    == raw[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
-                    and ref[CAL_END:] == raw[CAL_END:]
-                ):
-                    log.info(
-                        "Reference image matches at >= 0x020000 -> selecting fast 34 81 Cal-Only"
-                    )
-                    selected_mode = "cal_only"
-                else:
-                    log.info(
-                        "Reference image differs in embedded ROM ID or >= 0x020000 "
-                        "-> selecting 34 82 Full Flash"
-                    )
-            elif baseline_image is not None:
-                base = bytes(baseline_image)
-                if (
-                    len(base) == len(raw)
-                    and base[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
-                    == raw[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
-                    and base[CAL_END:] == raw[CAL_END:]
-                ):
-                    enforce_koeo = (not allow_engine_running) and self.config.check_engine_off
-                    self._check_engine_off(
-                        allow_engine_running=allow_engine_running,
-                        check_passive=True,
-                        query_sid22=False,
-                    )
-                    pre_ident = self.identify(abort_if_engine_running=enforce_koeo)
-                    engine_checked = True
-                    if not pre_ident.in_bootloader and self.probe_cal_only_eligible(
-                        raw,
-                        baseline_image=base,
-                        rom_checksum_layout=rom_checksum_layout,
-                    ):
-                        selected_mode = "cal_only"
-                        effective_reference = base
-                        cal_only_live_verified = True
-                else:
-                    log.info(
-                        "Baseline image differs in embedded ROM ID or >= 0x020000 "
-                        "-> selecting 34 82 Full Flash"
-                    )
-            else:
-                log.info(
-                    "auto_cal_only requested without reference_image or baseline_image "
-                    "-> fail-closed 34 82 Full Flash"
-                )
         return self._program_ners(
             image,
             mode=selected_mode,
@@ -331,6 +380,8 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
                 ident=pre_ident,
                 cal_only_live_verified=cal_only_live_verified,
                 rom_checksum_layout=rom_checksum_layout,
+                patch_windows=patch_windows,
+                vqbh_anchors=vqbh_anchors,
             ),
         )
 
@@ -342,6 +393,9 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
         extra_checksum_validator: ChecksumValidator | None = None,
         on_progress: ProgressCallback | None = None,
         cancel_check: CancelCheck | None = None,
+        rom_checksum_layout: object = None,
+        patch_windows: Sequence[tuple[int, int]] | None = None,
+        vqbh_anchors: Sequence[int] = (),
         allow_engine_running: bool = False,
     ) -> FlashWriteReport:
         """Fast calibrations-only write ``[0x008200..0x01FFFF)`` via native low-ROM ``34 81``.
@@ -358,6 +412,9 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
                 on_progress=on_progress,
                 cancel_check=cancel_check,
                 allow_engine_running=allow_engine_running,
+                rom_checksum_layout=rom_checksum_layout,
+                patch_windows=patch_windows,
+                vqbh_anchors=vqbh_anchors,
             ),
         )
 
@@ -564,8 +621,8 @@ __all__ = [
     "MAX_EXTRA_PATCH_PROBES",
     "MAX_READ_CHUNK_SIZE",
     "PATCH_CONFIG_MAGICS",
-    "SH7058_CANONICAL_MSCF_ADDRS",
-    "SH7059_CANONICAL_MSCF_ADDRS",
+    "SH7058_VQBH_ANCHOR_ADDRS",
+    "SH7059_VQBH_ANCHOR_ADDRS",
     "STOCK_CAN_RPM_ID",
     "STOCK_CAN_RPM_SCALE",
     "EcuIdentity",
@@ -581,6 +638,9 @@ __all__ = [
     "VoltageCallback",
     "VoltageReader",
     "WriteMode",
+    "find_vqbh_in_image",
+    "parse_vqbh_bytes",
     "save_atomic_backup",
+    "validate_cal_only_patch_windows",
     "validate_write_image",
 ]

@@ -45,10 +45,11 @@ correspondences. `kb.model.TIERS` owns name precedence.
 From their conversion the registries are projections of the files, which
 `render_registries` gives:
 
-- `patches/rom-address-profiles.toml` (schema_version = 3) has one
+- `patches/rom-address-profiles.toml` (schema_version = 4) has one
   `[layout.<layout_id>]` entry for every layout with a `runtime` target,
   including `7mfk`. Each entry states its family, canonical ROM, member ROMs,
-  `layout_source`, orthogonal archetype attributes, runtime allocations,
+  `layout_source`, orthogonal archetype attributes, `header_anchor_addr`,
+  declarative `free_rom_windows` and `free_ram_windows`, runtime allocations,
   `hcan1_mailbox_table`, feature capabilities, map families, hook tables,
   diagnostics, symbol tables, telemetry sources and unavailability, storage
   extensions, and evidence basis.
@@ -95,6 +96,7 @@ from kb.adapters._profiles_core import (
     SYMBOL_TABLES,
     TABLE_FEATURE,
     UNRESOLVED,
+    WINDOW_ADDRESS_KEYS,
     Hook,
     Profiles,
     Row,
@@ -128,7 +130,6 @@ from kb.adapters._profiles_declare import (
 )
 from kb.adapters._profiles_render import (
     BLOCK,
-    BOUND_DELTA,
     CSV_FIELDS,
     DOMAIN_ORDER,
     HEADER,
@@ -146,6 +147,8 @@ from kb.adapters._profiles_render import (
     STORAGE_ORDER,
     TABLE_ORDER,
     UNSUPPORTED,
+    WINDOW_KEY_ORDER,
+    WINDOW_LIST_ORDER,
     _assignment,
     _bytes,
     _chains,
@@ -180,7 +183,6 @@ __all__ = [
     "ADDRESS_KEYS",
     "ALLOCATION_KEYS",
     "BLOCK",
-    "BOUND_DELTA",
     "CANONICAL",
     "CANONICAL_TABLES",
     "CAN_KEYS",
@@ -234,6 +236,9 @@ __all__ = [
     "TABLE_ORDER",
     "UNRESOLVED",
     "UNSUPPORTED",
+    "WINDOW_ADDRESS_KEYS",
+    "WINDOW_KEY_ORDER",
+    "WINDOW_LIST_ORDER",
     "Hook",
     "Profiles",
     "Row",

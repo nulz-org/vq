@@ -5,7 +5,7 @@
 # entry states its canonical ROM, member ROMs, orthogonal archetype
 # attributes, HCAN1 mailbox table geometry, and explicit stock addresses.
 
-schema_version = 3
+schema_version = 4
 
 [layout.1ek7a]
 family = "sh7059_1ek7a"
@@ -19,8 +19,7 @@ interp_model = "fused"
 telemetry_completion = "tail_chain"
 sh7059_ram_test_audited = true
 rom_size = 0x180000
-rom_delta = 0x00090000
-ram_delta = -1792
+header_anchor_addr = 0x0017FE00
 free_rom_start = 0x00162000
 free_rom_end = 0x00166000
 injected_rom_start = 0x00162108
@@ -36,6 +35,26 @@ telemetry_unavailable = [
     "knock_timing_state_raw",
 ]
 telemetry_zero_source = 0xFFFF57E0
+
+[[layout.1ek7a.free_rom_windows]]
+name = "primary"
+start = 0x00162000
+end = 0x00166000
+verified = true
+is_tail = false
+
+[[layout.1ek7a.free_rom_windows]]
+name = "verified_tail"
+start = 0x00166000
+end = 0x0017FF80
+verified = true
+is_tail = true
+
+[[layout.1ek7a.free_ram_windows]]
+name = "primary"
+start = 0xFFFF5600
+end = 0xFFFF5A00
+verified = true
 
 [layout.1ek7a.hcan1_mailbox_table]
 mailbox_table_start = 0x00009944
@@ -269,8 +288,7 @@ interp_model = "fused"
 telemetry_completion = "tail_chain"
 sh7059_ram_test_audited = true
 rom_size = 0x180000
-rom_delta = 0x00069000
-ram_delta = -20736
+header_anchor_addr = 0x0017FE00
 free_rom_start = 0x00139DC4
 free_rom_end = 0x0013FF00
 injected_rom_start = 0x0013B108
@@ -286,6 +304,32 @@ telemetry_unavailable = [
     "knock_timing_state_raw",
 ]
 telemetry_zero_source = 0xFFFF0DE0
+
+[[layout.1me3b.free_rom_windows]]
+name = "primary"
+start = 0x00139DC4
+end = 0x0013FF00
+verified = true
+is_tail = false
+
+[[layout.1me3b.free_rom_windows]]
+name = "verified_tail"
+start = 0x00140000
+end = 0x0017FF80
+verified = true
+is_tail = true
+
+[[layout.1me3b.free_ram_windows]]
+name = "primary"
+start = 0xFFFF0C00
+end = 0xFFFF1000
+verified = true
+
+[[layout.1me3b.free_ram_windows]]
+name = "live_tuning"
+start = 0xFFFF1000
+end = 0xFFFF7000
+verified = true
 
 [layout.1me3b.hcan1_mailbox_table]
 mailbox_table_start = 0x000097CC
@@ -523,8 +567,7 @@ interp_model = "split"
 telemetry_completion = "tail_chain"
 sh7059_ram_test_audited = true
 rom_size = 0x180000
-rom_delta = 0x00060000
-ram_delta = -20736
+header_anchor_addr = 0x0017FE00
 free_rom_start = 0x0012C990
 free_rom_end = 0x0017FF80
 injected_rom_start = 0x00132108
@@ -539,6 +582,19 @@ telemetry_unavailable = [
     "exhaust_cvtc_target_raw",
 ]
 telemetry_zero_source = 0xFFFF0DE0
+
+[[layout.1nd.free_rom_windows]]
+name = "primary"
+start = 0x0012C990
+end = 0x0017FF80
+verified = true
+is_tail = true
+
+[[layout.1nd.free_ram_windows]]
+name = "primary"
+start = 0xFFFF0C00
+end = 0xFFFF1000
+verified = true
 
 [layout.1nd.hcan1_mailbox_table]
 mailbox_table_start = 0x000096E8
@@ -774,8 +830,7 @@ interp_model = "split"
 telemetry_completion = "inline_mb28"
 sh7059_ram_test_audited = false
 rom_size = 0x100000
-rom_delta = 0x00000000
-ram_delta = 0x00000000
+header_anchor_addr = 0x000E1A00
 free_rom_start = 0x000D2108
 free_rom_end = 0x000E1C2A
 injected_rom_start = 0x000D2108
@@ -785,6 +840,19 @@ free_ram_end = 0xFFFF7000
 injected_ram_start = 0xFFFF5D00
 injected_ram_end = 0xFFFF6000
 telemetry_unavailable = []
+
+[[layout.7mfk.free_rom_windows]]
+name = "primary"
+start = 0x000D2108
+end = 0x000E1C2A
+verified = true
+is_tail = false
+
+[[layout.7mfk.free_ram_windows]]
+name = "primary"
+start = 0xFFFF5D00
+end = 0xFFFF7000
+verified = true
 
 [layout.7mfk.hcan1_mailbox_table]
 mailbox_table_start = 0x0000975A
@@ -1017,8 +1085,8 @@ acquire_entry_word = 0x4F13
 release_entry_word = 0x4F13
 
 [layout.7mfk.evidence]
-free_rom = "Ghidra AuditFreeRegion verifies 0x000d2108..0x000e1c29 as erased flash across the exact 7MFKAVN86 family; base runtime occupies 0x000d2108..0x000d5fff with active extensions and growth reserves tracked in patches/jk08a-runtime-reservations.toml."
-free_ram = "Canonical cross-runtime ledger patches/jk08a-runtime-reservations.toml reserves proven free RAM 0xffff5d00..0xffff6fff across Map Switching, Launch Control, CAN Telemetry, Rotational Idle, and Live Tuning; base runtime occupies 0xffff5d00..0xffff5fff."
+free_rom = "Ghidra AuditFreeRegion verifies 0x000d2108..0x000e1c29 as erased flash across the exact 7MFKAVN86 family; base runtime occupies 0x000d2108..0x000d5fff with active extensions and growth reserves declared in the per-feature layout manifests."
+free_ram = "Feature layout manifests allocate proven free RAM 0xffff5d00..0xffff6fff across Map Switching, Launch Control, CAN Telemetry, Rotational Idle, and Live Tuning; base runtime occupies 0xffff5d00..0xffff5fff."
 maps = "Canonical 7MFKAVN86 five-slot Map Switching layout, cruise-free selector, and two-copy EEPROM persistence bindings verified in patches/map_switching/map-switching-layout.toml."
 rolling = "Canonical 7MFKAVN86 dual-branch Launch Control (LCCF v1) hooks, diagnostic DIDs, and runtime symbol bindings verified in patches/launch_control/launch-control-layout.toml."
 can = "Canonical JK08A HCAN1 initialization, SLE1 vector, inline mailbox-28 completion helper, mailbox 26 TX / mailbox 31 control RX records, and knock event hooks bind the transport runtime in patches/can_telemetry/can-telemetry-layout.toml."
@@ -1036,8 +1104,7 @@ interp_model = "split"
 telemetry_completion = "tail_chain"
 sh7059_ram_test_audited = false
 rom_size = 0x100000
-rom_delta = 0x0000C700
-ram_delta = 0x00000300
+header_anchor_addr = 0x000FFE00
 free_rom_start = 0x000DE800
 free_rom_end = 0x000E2700
 injected_rom_start = 0x000DE808
@@ -1048,6 +1115,33 @@ injected_ram_start = 0xFFFF6000
 injected_ram_end = 0xFFFF6300
 telemetry_unavailable = []
 telemetry_zero_source = 0xFFFF61E0
+
+[[layout.jk00c.free_rom_windows]]
+name = "primary"
+start = 0x000DE800
+end = 0x000E2700
+verified = true
+is_tail = false
+
+[[layout.jk00c.free_rom_windows]]
+name = "extension"
+start = 0x000E2800
+end = 0x000E3900
+verified = true
+is_tail = false
+
+[[layout.jk00c.free_rom_windows]]
+name = "verified_tail"
+start = 0x000FFE00
+end = 0x000FFF80
+verified = true
+is_tail = true
+
+[[layout.jk00c.free_ram_windows]]
+name = "primary"
+start = 0xFFFF6000
+end = 0xFFFF6600
+verified = true
 
 [layout.jk00c.hcan1_mailbox_table]
 mailbox_table_start = 0x0000981E
@@ -1265,8 +1359,7 @@ interp_model = "split"
 telemetry_completion = "tail_chain"
 sh7059_ram_test_audited = false
 rom_size = 0x100000
-rom_delta = 0x0000C700
-ram_delta = 0x00000300
+header_anchor_addr = 0x000FFE00
 free_rom_start = 0x000DE800
 free_rom_end = 0x000E2700
 injected_rom_start = 0x000DE808
@@ -1277,6 +1370,33 @@ injected_ram_start = 0xFFFF6000
 injected_ram_end = 0xFFFF6300
 telemetry_unavailable = []
 telemetry_zero_source = 0xFFFF61E0
+
+[[layout.jk00d.free_rom_windows]]
+name = "primary"
+start = 0x000DE800
+end = 0x000E2700
+verified = true
+is_tail = false
+
+[[layout.jk00d.free_rom_windows]]
+name = "extension"
+start = 0x000E2800
+end = 0x000E3900
+verified = true
+is_tail = false
+
+[[layout.jk00d.free_rom_windows]]
+name = "verified_tail"
+start = 0x000FFE00
+end = 0x000FFF80
+verified = true
+is_tail = true
+
+[[layout.jk00d.free_ram_windows]]
+name = "primary"
+start = 0xFFFF6000
+end = 0xFFFF6600
+verified = true
 
 [layout.jk00d.hcan1_mailbox_table]
 mailbox_table_start = 0x0000982E
@@ -1494,8 +1614,7 @@ interp_model = "split"
 telemetry_completion = "tail_chain"
 sh7059_ram_test_audited = false
 rom_size = 0x100000
-rom_delta = -742912
-ram_delta = -20736
+header_anchor_addr = 0x000FF400
 free_rom_start = 0x0001CAAC
 free_rom_end = 0x00020000
 injected_rom_start = 0x0001CB08
@@ -1510,6 +1629,27 @@ telemetry_unavailable = [
     "exhaust_cvtc_target_raw",
 ]
 telemetry_zero_source = 0xFFFF0DE0
+
+[[layout.jk78c.free_rom_windows]]
+name = "cal_envelope"
+start = 0x0001CAAC
+end = 0x00020000
+verified = true
+is_tail = false
+exclusions = [[0x0001E30C, 0x0001E310], [0x0001FE00, 0x00020000]]
+
+[[layout.jk78c.free_rom_windows]]
+name = "verified_tail"
+start = 0x000FEC00
+end = 0x000FFF80
+verified = true
+is_tail = true
+
+[[layout.jk78c.free_ram_windows]]
+name = "primary"
+start = 0xFFFF0C00
+end = 0xFFFF1000
+verified = true
 
 [layout.jk78c.hcan1_mailbox_table]
 mailbox_table_start = 0x0000944A

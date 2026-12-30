@@ -38,7 +38,7 @@ cold_idle_ignition_base:
 idle_ignition_base:
 .long MS_IDLE_IGNITION_BASE
 idle_ignition_stock_wrapper:
-.long MS_IDLE_IGNITION_STOCK_WRAPPER
+.long MS_IDLE_IGNITION_TARGET_INTERP
 map_switching_selector:
 .long MS_ADAPTER_HELPER_ORG
 cold_idle_ignition_pointers:

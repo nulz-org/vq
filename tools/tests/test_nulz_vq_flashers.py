@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import struct
 import types
 from collections import deque
 from contextlib import contextmanager
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import nulz_studio_sdk as sdk_mod
 import pytest
@@ -30,6 +31,7 @@ from tools.hitachi_flasher.simulator import (
     build_synthetic_rom,
     recalc_dual_sum16,
 )
+from tools.nulz_vq_plugin import data_pack as dp_mod
 from tools.nulz_vq_plugin.flashers import (
     HitachiCanFlashProvider,
     HitachiCanPluginConfig,
@@ -37,6 +39,10 @@ from tools.nulz_vq_plugin.flashers import (
     _NulzIsoTpAdapter,
     ensure_hitachi_flasher_log_bridge,
 )
+from tools.rom_builder import AddressInterval, SectionEntry, VqBuildHeader, encode_vqbh, vqbh
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 class _StubConn(TransportConnection):
@@ -765,12 +771,26 @@ def test_hitachi_provider_primed_baseline_runs_live_probe_and_fails_closed() -> 
     assert prov_match._matching_reference(tp_match, len(tgt_cal_bytes)) is None
     assert prov_match._matching_primed_baseline(tp_match, len(tgt_cal_bytes)) is None
 
-    # 2. Scenario A: ECU runs cross-flashed JK78C (K_SRC) with an MSCF patch at canonical 0xD6800
-    #    (even with an intentional SUM16_B collision against stock JK78C!), while caller primes
-    #    stock JK78C baseline -> probe_cal_only_eligible() catches MSCF and escalates to 34 82.
+    # 2. Scenario A: ECU runs cross-flashed JK78C (K_SRC) with a compact binary VQBH v2 header
+    #    at jk78c anchor 0x000FF400 (even with an intentional SUM16_B collision against stock
+    #    JK78C!), while caller primes stock JK78C baseline -> probe_cal_only_eligible() catches
+    #    VQBH and escalates to 34 82.
     ecu_patched = bytearray(src_bytes[:LOW_ROM_END] + tgt_bytes[LOW_ROM_END:])
-    ecu_patched[0xD6800:0xD6804] = b"MSCF"
-    ecu_patched[0xD681C:0xD6820] = bytes.fromhex("a55a5aa5")
+    jk78c_anchor = vqbh.default_header_anchor_addr("jk78c", len(ecu_patched))
+    assert jk78c_anchor == 0x000FF400
+    vqbh_blob = encode_vqbh(
+        VqBuildHeader(
+            code_layout_id="jk78c",
+            checksum_layout_id="sh7058_jk78c",
+            features_mask=vqbh.mask_from_features(["map_switching"], has_mspe=True),
+            patch_pack_version="1",
+            base_xmlid="JK78C",
+            sections=(SectionEntry("MS_CFG", 0x000D6800, 0x20),),
+            flash_windows=(AddressInterval(0x000D6800, 0x000D7000, "upper"),),
+            anchor_addr=jk78c_anchor,
+        )
+    )
+    ecu_patched[jk78c_anchor : jk78c_anchor + len(vqbh_blob)] = vqbh_blob
     recalc_dual_sum16(ecu_patched)
     tgt_sum16_b = struct.unpack_from(">H", tgt_bytes, CAL_END)[0]
     cur_sum16_b = struct.unpack_from(">H", ecu_patched, CAL_END)[0]
@@ -832,3 +852,203 @@ def test_hitachi_provider_primed_baseline_runs_live_probe_and_fails_closed() -> 
     assert res_reuse_esc.bytes_transferred == len(tgt_cal_bytes) - LOW_ROM_END
     assert bytes(sim_reuse.flash[LOW_ROM_END:]) == tgt_cal_bytes[LOW_ROM_END:]
     assert prov_reuse._matching_reference(tp_reuse, len(tgt_cal_bytes)) is None
+
+
+def test_hitachi_provider_write_blocks_escalates_jk78c_cal_window_after_read_rom() -> None:
+    """write_blocks([8]) after read_rom() on jk78c escalates to 34 82 instead of failing."""
+    base = bytearray(
+        build_synthetic_rom(
+            rom_size=0x100000,
+            key32=0xF8F6B875,
+            part_tag=b"1JK78C00000",
+            seed_pattern=0x33,
+        )
+    )
+    anchor = vqbh.default_header_anchor_addr("jk78c", len(base))
+    assert anchor == 0x000FF400
+    blob = encode_vqbh(
+        VqBuildHeader(
+            code_layout_id="jk78c",
+            checksum_layout_id="sh7058_jk78c",
+            features_mask=vqbh.mask_from_features(["map_switching"]),
+            patch_pack_version="1",
+            base_xmlid="JK78C",
+            sections=(SectionEntry("MS_CFG", 0x000D6800, 0x20),),
+            flash_windows=(
+                AddressInterval(0x0001CAAC, 0x0001E2F4, "lower_cal_0"),
+                AddressInterval(0x0001E310, 0x0001E618, "lower_cal_1"),
+                AddressInterval(0x000D6800, 0x000D7000, "upper_code"),
+            ),
+            anchor_addr=anchor,
+        )
+    )
+    base[anchor : anchor + len(blob)] = blob
+    recalc_dual_sum16(base)
+    base_bytes = bytes(base)
+
+    tuned = bytearray(base_bytes)
+    tuned[0x8500] ^= 0x5A
+    recalc_dual_sum16(tuned)
+    tuned_bytes = bytes(tuned)
+
+    sim = HitachiEcuSimulator(base_bytes, part_number=b"1JK78C00000")
+    t = [0.0]
+
+    def _clk() -> float:
+        t[0] += 0.001
+        return t[0]
+
+    tp = IsoTpTransport(sim, clock=_clk, sleep=lambda _s: None)
+    provider = HitachiCanFlashProvider(
+        HitachiCanPluginConfig(
+            mcu="SH7058",
+            flasher=HitachiFlasherConfig(
+                fast_read_ram_kernel=False,
+                erase_poll_interval_s=0.0,
+                verify_poll_interval_s=0.0,
+                post_reset_delay_s=0.0,
+            ),
+        ),
+        clock=_clk,
+        sleep=lambda _s: None,
+    )
+
+    assert provider.read_rom(tp) == base_bytes
+    res = provider.write_blocks(tp, tuned_bytes, [8], confirmed=True)
+    assert res.ok is True, res.detail
+    assert res.bytes_transferred == len(tuned_bytes) - LOW_ROM_END
+    assert bytes(sim.flash) == tuned_bytes
+    assert provider._matching_reference(tp, len(tuned_bytes)) == tuned_bytes
+
+
+def test_hitachi_provider_forwards_data_pack_vqbh_anchors(tmp_path: Path) -> None:
+    """VqDataPack.vqbh_anchors_for_size() anchors are forwarded into flasher.write_rom."""
+    repo_pack = dp_mod.discover_default_data_pack()
+    assert repo_pack.vqbh_anchors_for_size(0x100000) == (0x000E1A00, 0x000FF400, 0x000FFE00)
+    assert repo_pack.vqbh_anchors_for_size(0x180000) == (0x0017FE00,)
+    assert repo_pack.vqbh_anchors_for_size(0x010000) is None
+
+    custom_anchor = 0x000F0000
+    extra_anchor = 0x000F2000
+    pack_dir = tmp_path / "custom-anchors-pack"
+    (pack_dir / "patch-overlays").mkdir(parents=True)
+    (pack_dir / "rom-defs").mkdir(parents=True)
+    (pack_dir / "patch-overlays" / "index.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "pack_format": "patch-overlays-v1",
+                "features": {"map_switching": {"id": "map_switching", "label": "MS"}},
+                "layouts": [
+                    {
+                        "layout_id": "custom1m",
+                        "file": "custom1m.overlay.json",
+                        "canonical_rom": "CUST1",
+                        "roms": ["CUST1"],
+                        "flash_size": 0x100000,
+                        "checksum_layout_id": "sh7058_std",
+                        "header_anchor_addr": custom_anchor,
+                        "sections": {"MS_CFG": {"base": 0x000D6800, "size": 32}},
+                        "probes": {"map_switching": {"all_of": []}},
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    (pack_dir / "rom-defs" / "index.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "pack_format": "sharded-v1",
+                "shards": [{"file": "cust.romdef.json", "roms": ["CUST1"]}],
+                "code_layouts": [
+                    {
+                        "code_layout_id": "custom1m_b",
+                        "flash_size": 0x100000,
+                        "header_anchor_addr": extra_anchor,
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    custom_pack = dp_mod.load_data_pack(pack_dir)
+    assert custom_pack.vqbh_anchors_for_size(0x100000) == (custom_anchor, extra_anchor)
+
+    base = bytearray(build_synthetic_rom(rom_size=0x100000, part_tag=b"1JK78C00000"))
+    blob = encode_vqbh(
+        VqBuildHeader(
+            code_layout_id="custom1m",
+            checksum_layout_id="sh7058_std",
+            features_mask=vqbh.mask_from_features(["map_switching"]),
+            flash_windows=(AddressInterval(0x0001CAAC, 0x0001E2F4, "lower_cal"),),
+            anchor_addr=custom_anchor,
+        )
+    )
+    base[custom_anchor : custom_anchor + len(blob)] = blob
+    recalc_dual_sum16(base)
+    base_bytes = bytes(base)
+    tuned = bytearray(base_bytes)
+    tuned[0x8500] ^= 0x29
+    recalc_dual_sum16(tuned)
+    tuned_bytes = bytes(tuned)
+
+    sim = HitachiEcuSimulator(base_bytes, part_number=b"1JK78C00000")
+    t = [0.0]
+
+    def _clk() -> float:
+        t[0] += 0.001
+        return t[0]
+
+    class _SpyFlasher(hf.HitachiCanFlasher):
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            super().__init__(*args, **kwargs)
+            self.seen_anchors: list[tuple[int, ...]] = []
+
+        def write_rom(self, image: bytes | bytearray, **kwargs: Any) -> Any:
+            self.seen_anchors.append(tuple(kwargs.get("vqbh_anchors") or ()))
+            return super().write_rom(image, **kwargs)
+
+    spy = _SpyFlasher(
+        IsoTpTransport(sim, clock=_clk, sleep=lambda _s: None),
+        config=HitachiFlasherConfig(
+            fast_read_ram_kernel=False,
+            erase_poll_interval_s=0.0,
+            verify_poll_interval_s=0.0,
+            post_reset_delay_s=0.0,
+        ),
+        clock=_clk,
+        sleep=lambda _s: None,
+    )
+
+    provider = HitachiCanFlashProvider(
+        HitachiCanPluginConfig(mcu="SH7058"),
+        data_pack=custom_pack,
+        clock=_clk,
+        sleep=lambda _s: None,
+    )
+    res_rom = provider.write_rom(
+        spy,
+        tuned_bytes,
+        confirmed=True,
+        auto_cal_only=True,
+        baseline_image=base_bytes,
+    )
+    assert res_rom.ok is True, res_rom.detail
+    assert res_rom.bytes_transferred == len(tuned_bytes) - LOW_ROM_END
+    assert spy.seen_anchors == [(custom_anchor, extra_anchor)]
+
+    # set_data_pack updates anchors forwarded by write_blocks as well.
+    sim.flash[:] = base_bytes
+    provider_late = HitachiCanFlashProvider(
+        HitachiCanPluginConfig(mcu="SH7058"),
+        clock=_clk,
+        sleep=lambda _s: None,
+    )
+    assert provider_late.read_rom(spy) == base_bytes
+    provider_late.set_data_pack(custom_pack)
+    res_blk = provider_late.write_blocks(spy, tuned_bytes, [8], confirmed=True)
+    assert res_blk.ok is True, res_blk.detail
+    assert res_blk.bytes_transferred == len(tuned_bytes) - LOW_ROM_END
+    assert spy.seen_anchors[-1] == (custom_anchor, extra_anchor)

@@ -11,7 +11,7 @@
 //
 // Clobbers r0..r7 and T; preserves r8..r15 and PR.
 
-.org 0x000D9200
+.org LC_VALIDATOR_ORG
 lc_validate_config:
 mov.l @(lc_val_cfg_addr,pc),r3
 mov #0x0,r7
@@ -230,9 +230,9 @@ nop
 
 .align 4
 lc_val_cfg_addr:
-.long 0x000D6320
+.long LC_CFG_ADDR
 lc_val_eff_addr:
-.long 0x000D6390
+.long LC_EFF_ADDR
 lc_val_magic:
 .long 0x4C434346
 lc_val_live_max:

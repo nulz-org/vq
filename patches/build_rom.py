@@ -31,15 +31,21 @@ from patches import (
     can_telemetry,
     launch_control,
     live_tuning,
-    map_switching,
     registry,
+    rom_address_profiles,
     rotational_idle,
     runtime_targets,
+)
+from patches._build_rom_modular import (
+    build_modular_image,
+    stamp_canonical_vqbh,
+    vqbh_slot_range,
 )
 from patches._build_rom_profile import (
     load_profile,
     parse_profile,
     profile_text,
+    validate_profile,
 )
 from patches._build_rom_types import (
     AUTO_ROM,
@@ -96,6 +102,7 @@ from patches._build_rom_workflows import (
     write_refresh_artifacts,
 )
 from patches.core import publish
+from tools.rom_builder import IdentifyError, vqbh
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -176,102 +183,7 @@ class _StageOutputs:
     eeprom_bytes: bytes
 
 
-def _validate_profile(
-    profile: Profile | None,
-    selected_rom: str,
-    context: SeriesContext,
-    target: runtime_targets.RuntimeTarget,
-) -> Profile:
-    if profile is None:
-        profile = builtin_profile(context.key)
-    if not isinstance(profile, Profile):
-        raise BuildError("profile must be a build_rom.Profile")
-    if profile.rom not in (selected_rom, context.key):
-        raise BuildError(
-            f"profile scope {profile.rom!r} does not match selected ROM "
-            f"{selected_rom!r} or series {context.key!r}"
-        )
-    if (
-        not isinstance(profile.telemetry, can_telemetry.Configuration)
-        or not profile.telemetry.is_valid()
-    ):
-        raise BuildError("profile CAN telemetry configuration is invalid")
-    if target.launch_control_layout is not None and not profile.calibration.is_valid():
-        raise BuildError("Launch Control calibration is invalid")
-    if target.launch_control_layout is None and (
-        profile.calibration.stationary_enable_mask != 0
-        or profile.calibration.rolling_enable_mask != 0
-    ):
-        raise BuildError(
-            f"{selected_rom}: Launch Control is unsupported; profile "
-            "must leave stationary_enabled_maps and rolling_enabled_maps empty"
-        )
-    _validate_profile_extensions(profile, selected_rom, target)
-    return profile
-
-
-def _validate_live_tuning_profile(
-    profile: Profile,
-    selected_rom: str,
-    target: runtime_targets.RuntimeTarget,
-) -> None:
-    if not isinstance(profile.live_tuning, live_tuning.LiveTuningConfig):
-        raise BuildError("profile Live Tuning configuration is invalid")
-    if target.live_tuning_layout is None:
-        if profile.live_tuning_explicit or profile.live_tuning != default_live_tuning_for_scope(
-            selected_rom
-        ):
-            raise BuildError(f"{selected_rom}: Live Tuning settings are not supported on this ROM")
-        return
-    try:
-        live_tuning.require_structural_config_for_rom(selected_rom, profile.live_tuning)
-    except ValueError as error:
-        raise BuildError(f"profile Live Tuning configuration is invalid: {error}") from error
-
-
-def _validate_profile_extensions(
-    profile: Profile,
-    selected_rom: str,
-    target: runtime_targets.RuntimeTarget,
-) -> None:
-    if (
-        not isinstance(profile.map_switching, map_switching.CruiseFreeConfig)
-        or not profile.map_switching.is_valid()
-    ):
-        raise BuildError("profile map_switching configuration is invalid")
-    if (
-        not isinstance(
-            profile.map_switching_eeprom,
-            map_switching.EepromPersistenceConfig,
-        )
-        or not profile.map_switching_eeprom.is_valid()
-    ):
-        raise BuildError("profile map_switching EEPROM persistence configuration is invalid")
-    map_layout = target.map_layout
-    if map_layout.cruise_free is None and profile.map_switching != map_switching.CruiseFreeConfig():
-        raise BuildError(
-            f"{selected_rom}: cruise-free map switching settings are not supported on this ROM"
-        )
-    if (
-        map_layout.eeprom_persistence is None
-        and profile.map_switching_eeprom != map_switching.EepromPersistenceConfig()
-    ):
-        raise BuildError(
-            f"{selected_rom}: EEPROM persistence settings are not supported on this ROM"
-        )
-    if (
-        not isinstance(profile.rotational_idle, rotational_idle.Calibration)
-        or not profile.rotational_idle.is_valid()
-    ):
-        raise BuildError("profile Rotational Idle configuration is invalid")
-    if (
-        target.rotational_idle_layout is None
-        and profile.rotational_idle != rotational_idle.Calibration()
-    ):
-        raise BuildError(f"{selected_rom}: Rotational Idle settings are not supported on this ROM")
-    _validate_live_tuning_profile(profile, selected_rom, target)
-
-
+_validate_profile = validate_profile
 _StageT = TypeVar("_StageT")
 
 
@@ -415,22 +327,60 @@ def _compose_stages(
     )
 
 
-def build_image(
+def build_image(  # noqa: PLR0913
     source: bytes | bytearray,
     *,
     rom: str = AUTO_ROM,
     profile: Profile | None = None,
     source_name: str = "<memory>",
+    features: Sequence[str] | None = None,
+    enable_mspe: bool = True,
+    allow_tail_windows: bool = True,
+    preserve_existing: bool = True,
 ) -> BuildResult:
-    """Build and verify one complete ROM from its registered stock image
-    without writing files."""
+    """Build and verify one ROM from stock or stocklessly rebuild a VQBH image."""
     source = bytes(source)
     selected_rom, detection = select_rom(source, rom)
     context = _series_context(selected_rom)
     try:
         target = runtime_targets.load_runtime_target(selected_rom)
-    except runtime_targets.RuntimeTargetError as error:
+        addr_profile = rom_address_profiles.profile_for_rom(selected_rom)
+        existing_vqbh = vqbh.parse_vqbh(source, addr_profile.header_anchor_addr)
+    except (
+        runtime_targets.RuntimeTargetError,
+        rom_address_profiles.AddressProfileError,
+        IdentifyError,
+    ) as error:
         raise BuildError(str(error)) from error
+
+    if (
+        features is not None
+        or not enable_mspe
+        or not allow_tail_windows
+        or existing_vqbh is not None
+    ):
+        validated = (
+            _validate_profile(profile, selected_rom, context, target)
+            if profile is not None
+            else None
+        )
+        return build_modular_image(
+            source,
+            selected_rom=selected_rom,
+            detection=detection,
+            context=context,
+            target=target,
+            addr_profile=addr_profile,
+            profile=profile,
+            validated_profile=validated,
+            source_name=source_name,
+            features=features,
+            enable_mspe=enable_mspe,
+            allow_tail_windows=allow_tail_windows,
+            preserve_existing=preserve_existing,
+            existing_vqbh=existing_vqbh,
+        )
+
     source_verification = _require_stock(source, source_name, target)
     validated_profile = _validate_profile(profile, selected_rom, context, target)
 
@@ -442,6 +392,7 @@ def build_image(
             target.checksum_layout,
             ri_layout=target.rotational_idle_layout,
             lt_layout=target.live_tuning_layout,
+            extra_ranges=(vqbh_slot_range(addr_profile),),
         )
         stages = _compose_stages(
             source,
@@ -450,8 +401,15 @@ def build_image(
             source_name=source_name,
             selected_rom=selected_rom,
         )
-        output_verification = rom_checksums.require_valid(
+        final_data, vqbh_bytes, active_features = stamp_canonical_vqbh(
             stages.final_data,
+            target,
+            addr_profile,
+            validated_profile,
+            selected_rom,
+        )
+        output_verification = rom_checksums.require_valid(
+            final_data,
             target.checksum_layout,
             f"complete {selected_rom} output",
         )
@@ -467,7 +425,7 @@ def build_image(
         raise BuildError(str(error)) from error
 
     changed, permitted, checksum_changed = _validate_preservation(
-        source, stages.final_data, component_offsets, target.checksum_layout
+        source, final_data, component_offsets, target.checksum_layout
     )
     launch_result = stages.launch_result
     telemetry_result = stages.telemetry_result
@@ -475,7 +433,7 @@ def build_image(
     lt_result = stages.lt_result
 
     return BuildResult(
-        data=stages.final_data,
+        data=final_data,
         rom=selected_rom,
         series=context.key,
         detection=detection,
@@ -490,8 +448,8 @@ def build_image(
         source_sha256=sha256(source),
         map_stage_sha256=sha256(stages.map_stage),
         rolling_stage_sha256=sha256(stages.rolling_stage),
-        output_sha256=sha256(stages.final_data),
-        output_md5=md5(stages.final_data),
+        output_sha256=sha256(final_data),
+        output_md5=md5(final_data),
         source_checksums=source_verification.stored,
         output_checksums=output_verification.stored,
         retained_checksum_calculations=tuple(
@@ -525,6 +483,9 @@ def build_image(
         live_tuning_configuration=(b"" if lt_result is None else lt_result.configuration),
         live_tuning_instruction_count=(0 if lt_result is None else lt_result.instruction_count),
         live_tuning_code_entry_count=(0 if lt_result is None else lt_result.code_entry_count),
+        features=active_features,
+        header_anchor_addr=addr_profile.header_anchor_addr,
+        vqbh_bytes=vqbh_bytes,
     )
 
 
@@ -589,6 +550,16 @@ def _build_parser() -> argparse.ArgumentParser:
             "and verifying with preflash"
         ),
     )
+    parser.add_argument(
+        "--features",
+        metavar="LIST",
+        help="comma-separated feature subset for modular Layer-0 build",
+    )
+    parser.add_argument(
+        "--no-mspe",
+        action="store_true",
+        help="exclude EEPROM map persistence (MSPE) from a modular build",
+    )
     return parser
 
 
@@ -639,6 +610,15 @@ def _print_build_summary(result: BuildResult, input_path: Path) -> None:
     )
 
 
+def _parse_features_arg(raw: str | None) -> tuple[str, ...] | None:
+    if raw is None:
+        return None
+    parts = tuple(item.strip() for item in raw.split(","))
+    if not parts or any(not item for item in parts):
+        raise BuildError(f"invalid --features list {raw!r}")
+    return parts
+
+
 def _run_build_mode(args: argparse.Namespace) -> BuildResult:
     source = args.input.read_bytes()
     profile = load_profile(args.profile) if args.profile else None
@@ -655,7 +635,14 @@ def _run_build_mode(args: argparse.Namespace) -> BuildResult:
         )
     if args.upgrade:
         return upgrade_image(source, rom=args.rom, source_name=str(args.input), profile=profile)
-    return build_image(source, rom=args.rom, profile=profile, source_name=str(args.input))
+    return build_image(
+        source,
+        rom=args.rom,
+        profile=profile,
+        source_name=str(args.input),
+        features=_parse_features_arg(args.features),
+        enable_mspe=not args.no_mspe,
+    )
 
 
 def _run_refresh_mode(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
@@ -666,11 +653,14 @@ def _run_refresh_mode(parser: argparse.ArgumentParser, args: argparse.Namespace)
         or args.disable_launch_control
         or args.allow_supersession
         or args.discard_source_calibrations
+        or args.features is not None
+        or args.no_mspe
     ):
         parser.error(
             "--refresh-launch-control cannot be combined with --upgrade, "
             "--profile, --verify-only, --disable-launch-control, "
-            "--allow-supersession, or --discard-source-calibrations"
+            "--allow-supersession, --discard-source-calibrations, "
+            "--features, or --no-mspe"
         )
     if args.output is None:
         parser.error("--refresh-launch-control requires --output")
@@ -706,6 +696,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error("--discard-source-calibrations requires --allow-supersession")
     if args.allow_supersession and args.upgrade:
         parser.error("--allow-supersession cannot be combined with --upgrade")
+    if (args.features is not None or args.no_mspe) and (args.upgrade or args.allow_supersession):
+        parser.error(
+            "--features/--no-mspe cannot be combined with --upgrade or --allow-supersession"
+        )
 
     try:
         result = _run_build_mode(args)

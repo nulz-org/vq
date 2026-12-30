@@ -5,7 +5,6 @@ from __future__ import annotations
 import hashlib
 import struct
 from dataclasses import replace
-from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -15,14 +14,15 @@ if TYPE_CHECKING:
 import pytest
 
 from patches import (
+    _build_rom_types,
     build_rom,
     extract_calibration,
     jk08a_checksums,
     preflash,
+    registry,
     runtime_endpoints,
     runtime_targets,
 )
-from patches import jk08a_runtime_reservations as reservations
 from patches.can_telemetry import can_telemetry, can_telemetry_compose
 from patches.live_tuning import live_tuning as lt
 from patches.live_tuning import live_tuning_assembly, live_tuning_compose, live_tuning_stage
@@ -219,60 +219,32 @@ def test_layout_validation_fails_closed(layout: lt_layout.Layout):
             lt_layout.validate_structure(bad)
 
 
-def test_runtime_reservations_guard_live_tuning_payloads_and_erased_claims(
+def test_canonical_runtime_allocations_guard_live_tuning_ram_and_rom_reserves(
     layout: lt_layout.Layout,
-    monkeypatch: pytest.MonkeyPatch,
 ):
-    ledger = reservations.load_ledger()
+    layouts = {desc.key: desc.load_layout() for desc in registry.FEATURES}
+    _build_rom_types.validate_canonical_runtime_allocations(feature_layouts=layouts)
 
-    # payloads_ready=True composes Live Tuning on top of the 4-layer base and
-    # checks every owner's future_rom reserve is erased.
-    monkeypatch.setattr(
-        lt_layout,
-        "load_layout",
-        lambda: layout,
+    overlapping_ram = replace(
+        layout,
+        ram=replace(
+            layout.ram,
+            active=replace(layout.ram.active, start=0xFFFF6230),
+        ),
     )
-    erased_rom = bytearray(b"\xff" * 0x100000)
-    calls = []
+    with pytest.raises(_build_rom_types.BuildError, match="active RAM: .* overlaps"):
+        _build_rom_types.validate_canonical_runtime_allocations(
+            feature_layouts={**layouts, "live_tuning": overlapping_ram}
+        )
 
-    def fake_live_compose(*, base):
-        calls.append(len(base))
-        return SimpleNamespace(data=erased_rom)
-
-    monkeypatch.setattr(
-        reservations.rotational_idle_compose,
-        "compose",
-        lambda *_a, **_kw: SimpleNamespace(data=b"\xff" * 0x100000),
+    overlapping_rom = replace(
+        layout,
+        reserved_rom=replace(layout.reserved_rom, start=layout.configuration.start),
     )
-    monkeypatch.setattr(reservations.live_tuning_compose, "compose", fake_live_compose)
-    reservations.validate_ledger(ledger)
-    assert calls == [0x100000]
-
-    dirty_reserve = bytearray(erased_rom)
-    dirty_reserve[layout.reserved_rom.start] = 0x00
-    monkeypatch.setattr(
-        reservations.live_tuning_compose,
-        "compose",
-        lambda *, base: SimpleNamespace(data=dirty_reserve),
-    )
-    with pytest.raises(ValueError, match="ROM reserve is not erased"):
-        reservations.validate_ledger(ledger)
-
-    # While payloads_ready=False, non-erased bytes inside claimed_rom_ranges fail closed.
-    monkeypatch.setattr(
-        lt_layout,
-        "load_layout",
-        lambda: replace(layout, payloads_ready=False),
-    )
-    dirty_rom = bytearray(b"\xff" * 0x100000)
-    dirty_rom[layout.configuration.start] = 0x00
-    monkeypatch.setattr(
-        reservations.rotational_idle_compose,
-        "compose",
-        lambda *_args, **_kwargs: SimpleNamespace(data=dirty_rom),
-    )
-    with pytest.raises(ValueError, match="claimed ROM span"):
-        reservations.validate_ledger(ledger)
+    with pytest.raises(_build_rom_types.BuildError, match="ROM reserve overlaps active write"):
+        _build_rom_types.validate_canonical_runtime_allocations(
+            feature_layouts={**layouts, "live_tuning": overlapping_rom}
+        )
 
 
 def test_validate_assembled_blob_respects_payloads_ready(layout: lt_layout.Layout):

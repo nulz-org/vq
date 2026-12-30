@@ -34,18 +34,12 @@ from .live_tuning_types import (
     _FALLBACK_1ME3B_SCALAR_SPECS,  # noqa: F401
     _FALLBACK_SCALAR_SPECS,
     _FALLBACK_SCALAR_SPECS_BY_ROM,
-    _LTCF_CONFIG_ADDR_BY_ROM,
-    _POOL_BASE_BY_ROM,
     _POOL_CAPABILITIES,  # noqa: F401
     _SCALAR_CAPABILITIES,  # noqa: F401
     DEFAULT_MAX_RETRIES,
-    DEFAULT_POOL_BASE,
     DEFAULT_TIMEOUT_S,
-    LTCF_CONFIG_ADDR,
     LTCF_INTEGRITY,
     LTCF_MAGIC,
-    ME3B_LTCF_CONFIG_ADDR,
-    ME3B_POOL_BASE,
     VQ_LIVE_TUNING_PROTOCOL,
     VQ_LIVE_TUNING_PROVIDER_ID,
     VQ_LIVE_TUNING_SUPPORTED_ECUS,
@@ -56,6 +50,7 @@ from .live_tuning_types import (
     VqDirectScalarMeta,
     _coalesce_runs,  # noqa: F401
     _extract_rom_ltcf_fingerprint,  # noqa: F401
+    _extract_vqbh_live_tuning_meta,
     _import_live_tuning_protocol,
     _is_axis_monotonic,  # noqa: F401
     _OwnedRegion,
@@ -68,12 +63,13 @@ from .live_tuning_types import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable, Mapping, Sequence
     from types import TracebackType
 
     from nulz_studio_sdk import RomSessionProtocol as RomSession
     from nulz_studio_sdk import TableDefProtocol as TableDef
 
+    from .data_pack import VqDataPack
     from .live_tuning_types import CanController
 
 
@@ -93,6 +89,7 @@ class VqLiveTuningManager(
         pool_base: int | None = None,
         initial_active_map_slot: int | None = None,
         owns_transport: bool = False,
+        vqbh_anchors: Sequence[int] | None = None,
     ) -> None:
         ltp = _import_live_tuning_protocol()
         self._ltp = ltp
@@ -112,14 +109,19 @@ class VqLiveTuningManager(
         self._rom_scalar_specs: dict[int, VqDirectScalarMeta] = {
             spec.scalar_id: spec for spec in _parse_vq_direct_scalars(rom_meta)
         }
-        default_pool_base = _POOL_BASE_BY_ROM.get(self._rom_xmlid(), DEFAULT_POOL_BASE)
+        vqbh_meta = _extract_vqbh_live_tuning_meta(session.stock_bytes, vqbh_anchors=vqbh_anchors)
+        vqbh_pool_base, vqbh_pool_size, vqbh_cfg_addr = (
+            vqbh_meta if vqbh_meta is not None else (0, 0, 0)
+        )
         pm_pool_base = int(pm.get("pool_base") or 0)
+        pm_pool_size = int(pm.get("pool_size") or 0)
         self._pool_base: int = (
             pool_base
             if pool_base is not None
-            else (pm_pool_base if pm_pool_base != 0 else default_pool_base)
+            else (pm_pool_base if pm_pool_base != 0 else vqbh_pool_base)
         )
-        self._pool_size: int = int(pm.get("pool_size") or 0)
+        self._pool_size: int = pm_pool_size if pm_pool_size != 0 else vqbh_pool_size
+        self._vqbh_config_addr: int = vqbh_cfg_addr
         self._max_slots: int = int(pm.get("max_slots") or ltp.MAX_SLOTS)
         self._max_slot_length: int = int(pm.get("max_slot_length") or ltp.MAX_SLOT_LENGTH)
         self._staging_size: int = int(pm.get("staging_size") or ltp.STAGING_SIZE)
@@ -590,12 +592,14 @@ class VqLiveTuningManager(
             return bool(spec.requires_mscf)
         return scalar_id in (7, 8, 9)
 
-    def _config_addr(self) -> int:
+    def _config_addr(self) -> int | None:
         pm = getattr(self._rom_meta, "protocol_meta", None) or {}
         raw = pm.get("config_addr")
         if isinstance(raw, int) and not isinstance(raw, bool) and raw > 0:
             return raw
-        return _LTCF_CONFIG_ADDR_BY_ROM.get(self._rom_xmlid(), LTCF_CONFIG_ADDR)
+        if self._vqbh_config_addr > 0:
+            return self._vqbh_config_addr
+        return None
 
     def _prune_failed_bits(self, pos: int) -> bool:
         """Drop failed bits at ``pos`` that returned to stock; return True if any remain."""
@@ -653,8 +657,13 @@ class VqLiveTuningProvider:
         self,
         *,
         default_base_can_id_getter: Callable[[], int] | None = None,
+        data_pack: VqDataPack | None = None,
     ) -> None:
         self._default_base_can_id_getter = default_base_can_id_getter
+        self._data_pack: VqDataPack | None = data_pack
+
+    def set_data_pack(self, data_pack: VqDataPack) -> None:
+        self._data_pack = data_pack
 
     def supports_rom(self, rom_def: object) -> bool:
         """Return True when ``rom_def`` declares the ``vq_ramtune_v1`` live-tuning protocol."""
@@ -709,6 +718,11 @@ class VqLiveTuningProvider:
                 max_retries=max_retries,
             )
             owns_transport = True
+        vqbh_anchors = (
+            self._data_pack.vqbh_anchors_for_size(len(session.stock_bytes))
+            if self._data_pack is not None
+            else None
+        )
         return VqLiveTuningManager(
             session,
             eff_transport,
@@ -716,6 +730,7 @@ class VqLiveTuningProvider:
             pool_base=pool_base,
             initial_active_map_slot=initial_active_map_slot,
             owns_transport=owns_transport,
+            vqbh_anchors=vqbh_anchors,
         )
 
     def read_live_table(self, connection: object, table_id: str) -> bytes:
@@ -757,13 +772,9 @@ class VqLiveTuningProvider:
 
 __all__ = [
     "DEFAULT_MAX_RETRIES",
-    "DEFAULT_POOL_BASE",
     "DEFAULT_TIMEOUT_S",
-    "LTCF_CONFIG_ADDR",
     "LTCF_INTEGRITY",
     "LTCF_MAGIC",
-    "ME3B_LTCF_CONFIG_ADDR",
-    "ME3B_POOL_BASE",
     "VQ_LIVE_TUNING_PROTOCOL",
     "VQ_LIVE_TUNING_PROVIDER_ID",
     "VQ_LIVE_TUNING_SUPPORTED_ECUS",

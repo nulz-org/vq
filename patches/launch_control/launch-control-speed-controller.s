@@ -13,7 +13,7 @@
 //   +0x24 u16 integrator_limit
 //   +0x30 + 12*slot + 0x04 u16 rolling_ki
 
-.org 0x000D40C0
+.org LC_SPEED_CONTROLLER_ORG
 lc_speed_controller:
 sts.l pr,@-r15
 mov.l @(lc_spd_extension_address,pc),r7
@@ -149,10 +149,10 @@ nop
 
 .align 4
 lc_spd_extension_address:
-.long 0xFFFF6100
+.long LC_EXT_RAM
 lc_spd_unsigned_divide:
 .long 0x00021CE0
 lc_spd_control_publisher:
-.long 0x000D6500
+.long LC_ACTUATION_ORG
 lc_spd_u_one:
 .word 1000

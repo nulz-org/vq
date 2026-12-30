@@ -566,7 +566,52 @@ def load_supersessions_from_zip(
     return None
 
 
+def _collect_layout_anchors(
+    entries: object,
+    *,
+    flash_size: int,
+    out: set[int],
+) -> None:
+    if not isinstance(entries, list):
+        return
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        entry_size = entry.get("flash_size")
+        if type(entry_size) is not int or entry_size != flash_size:
+            continue
+        anchor = entry.get("header_anchor_addr")
+        if type(anchor) is int and 0 <= anchor < flash_size:
+            out.add(anchor)
+
+
+def extract_vqbh_anchors_for_size(
+    *,
+    flash_size: int,
+    patch_overlays_index: dict[str, Any] | None,
+    rom_defs_index: dict[str, Any] | None,
+) -> tuple[int, ...] | None:
+    """Return sorted unique ``header_anchor_addr`` values matching ``flash_size``."""
+    if type(flash_size) is not int or flash_size <= 0:
+        return None
+    anchors: set[int] = set()
+    if isinstance(patch_overlays_index, dict):
+        _collect_layout_anchors(
+            patch_overlays_index.get("layouts"),
+            flash_size=flash_size,
+            out=anchors,
+        )
+    if isinstance(rom_defs_index, dict):
+        _collect_layout_anchors(
+            rom_defs_index.get("code_layouts"),
+            flash_size=flash_size,
+            out=anchors,
+        )
+    return tuple(sorted(anchors)) if anchors else None
+
+
 __all__ = [
+    "extract_vqbh_anchors_for_size",
     "is_ignored_zip_member",
     "load_rom_defs_index_from_disk",
     "load_rom_defs_index_from_zip",

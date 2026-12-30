@@ -10,7 +10,7 @@
 // DSTR, and DFCO history 0xFFFF1935 untouched while 0x0002BE40 completes
 // normal ATU flag clearing and RTE. Active cylinders retain stock pulse width.
 
-.org 0x000D8340
+.org RI_INJECTOR_HOOK_ORG
 ri_injector_hook:
 sts.l pr,@-r15
 mov.l @(ri_inj_stock_callee,pc),r0
@@ -54,10 +54,12 @@ bt ri_inj_return_near
 mov #0xE,r3
 cmp/hs r3,r2
 bf ri_inj_return_near
+.if SIBLING_HAS_LAUNCH_CONTROL
 mov.l @(ri_inj_rl_state,pc),r1
 mov.b @r1,r0
 tst r0,r0
 bf ri_inj_return_near
+.endif
 
 // Release private misfire latch marker 0x02 -> 0x00 under I = 15.
 mov.l @(ri_inj_misfire_latch,pc),r3
@@ -227,14 +229,16 @@ ri_inj_stock_callee:
 ri_inj_pending_mask:
 .long 0xFFFF2228
 ri_inj_state:
-.long 0xFFFF6200
+.long RI_STATE_RAM
+.if SIBLING_HAS_LAUNCH_CONTROL
 ri_inj_rl_state:
-.long 0xFFFF5D40
+.long SIBLING_LC_STATE
+.endif
 ri_inj_misfire_latch:
 .long 0xFFFF436F
 ri_inj_pattern_table:
-.long 0x000D84C0
+.long RI_CYCLE_PATTERNS_ORG
 
-.org 0x000D84C0
+.org RI_CYCLE_PATTERNS_ORG
 ri_cycle_patterns:
 .byte 0x01, 0x08, 0x04, 0x20, 0x10, 0x02, 0x00, 0x00

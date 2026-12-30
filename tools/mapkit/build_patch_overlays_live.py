@@ -31,18 +31,29 @@ def _split_allowed_windows(
     sections: Mapping[str, Mapping[str, int]],
 ) -> tuple[list[list[int]], dict[str, list[dict[str, Any]]]]:
     """Partition ``LTCF`` allowed windows into stock base vs section-relative feature windows."""
-    ms_sec = sections.get("MS_SLOTS")
-    ms_base = int(ms_sec["base"]) if ms_sec is not None else -1
-    ms_end = ms_base + int(ms_sec["size"]) if ms_sec is not None else -1
+    ms_slot_sections: list[tuple[str, int, int]] = [
+        (sec_id, int(sec["base"]), int(sec["base"]) + int(sec["size"]))
+        for sec_id, sec in sections.items()
+        if sec_id.startswith("MS_SLOTS")
+    ]
 
     base_windows: list[list[int]] = []
     ms_windows: list[dict[str, Any]] = []
     for start, end in allowed_windows:
-        if ms_sec is not None and ms_base <= start < end <= ms_end:
+        matched_sec = next(
+            (
+                (sec_id, sec_base)
+                for sec_id, sec_base, sec_end in ms_slot_sections
+                if sec_base <= start < end <= sec_end
+            ),
+            None,
+        )
+        if matched_sec is not None:
+            sec_id, sec_base = matched_sec
             ms_windows.append(
                 {
-                    "section_id": "MS_SLOTS",
-                    "offset": start - ms_base,
+                    "section_id": sec_id,
+                    "offset": start - sec_base,
                     "size": end - start,
                 }
             )
@@ -51,7 +62,7 @@ def _split_allowed_windows(
         else:
             raise ValueError(
                 f"live_tuning allowed window [{start:#x}, {end:#x}) fits neither "
-                "stock calibration space nor MS_SLOTS section"
+                "stock calibration space nor any MS_SLOTS* section"
             )
     feature_windows: dict[str, list[dict[str, Any]]] = {}
     if ms_windows:
@@ -123,7 +134,8 @@ def _classify_map_slot_tables(
     """Classify Map 2..5 slot overlay tables using their canonical stock models."""
     working: list[dict[str, Any]] = []
     for raw_tbl in overlay_tables:
-        if raw_tbl.get("feature_id") != "map_switching" or raw_tbl.get("section_id") != "MS_SLOTS":
+        sec_id = str(raw_tbl.get("section_id") or "")
+        if raw_tbl.get("feature_id") != "map_switching" or not sec_id.startswith("MS_SLOTS"):
             continue
         base_id = raw_tbl.get("compare_base_table_id")
         if not isinstance(base_id, str) or base_id not in stock_models_by_id:
@@ -132,7 +144,7 @@ def _classify_map_slot_tables(
                 f"for compare_base_table_id={base_id!r}"
             )
         tbl = deepcopy(dict(raw_tbl))
-        resolved_addr = int(sections["MS_SLOTS"]["base"]) + int(tbl["offset"])
+        resolved_addr = int(sections[sec_id]["base"]) + int(tbl["offset"])
         tbl["address"] = resolved_addr
         storage_type = str(tbl["storage_type"])
         length = int(tbl.get("size_x", 1)) * int(tbl.get("size_y", 1))

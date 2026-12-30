@@ -15,7 +15,8 @@ from romcore import rom_defs_pack
 from patches import build_rom, runtime_targets
 from patches.live_tuning import live_tuning as lt_patch
 from tools.ci import package_defs
-from tools.nulz_vq_plugin import build_plugin_zip, data_pack, rom_overlays
+from tools.nulz_vq_plugin import build_plugin_zip, data_pack, rom_overlays, rom_resolver
+from tools.rom_builder import vqbh
 
 ROOT = Path(__file__).resolve().parents[2]
 ROM_DEFS_PATH = ROOT / "defs" / "rom-defs"
@@ -51,18 +52,29 @@ def _fake_base_def(xmlid: str) -> Any:
     return types.SimpleNamespace(rom_id=types.SimpleNamespace(xmlid=xmlid))
 
 
-def _added_ids(overlay: sdk.RomDefinitionOverlay) -> set[str]:
-    out: set[str] = set()
+def _added_by_id(overlay: sdk.RomDefinitionOverlay) -> dict[str, sdk.OverlayTableSpec]:
+    out: dict[str, sdk.OverlayTableSpec] = {}
     for spec in overlay.added_tables:
         assert isinstance(spec, sdk.OverlayTableSpec)
-        out.add(spec.id)
+        out[spec.id] = spec
     return out
+
+
+def _added_ids(overlay: sdk.RomDefinitionOverlay) -> set[str]:
+    return set(_added_by_id(overlay))
 
 
 def _restore_section(buf: bytearray, stock: bytes, sec: dict[str, int]) -> None:
     base = int(sec["base"])
     size = int(sec["size"])
     buf[base : base + size] = stock[base : base + size]
+
+
+def _erase_vqbh_slot(image: bytes, layout_id: str) -> bytes:
+    buf = bytearray(image)
+    anchor = vqbh.default_header_anchor_addr(layout_id, len(buf))
+    buf[anchor : anchor + vqbh.VQBH_SLOT_SIZE] = b"\xff" * vqbh.VQBH_SLOT_SIZE
+    return bytes(buf)
 
 
 def test_overlay_provider_implements_sdk_protocol_and_metadata() -> None:
@@ -171,8 +183,10 @@ def test_built_patched_images_materialize_expected_overlays_across_all_layouts(
     assert res.checksum_layout_id == target.checksum_layout.key
     assert res.base_xmlid == rom
     assert res.overlay is not None
-    assert res.details["patch_format"] == "legacy_vq_magic"
-    assert res.details["vq_build_header"] is None
+    assert res.details["patch_format"] == "vq_build_header"
+    assert res.details["vq_build_header"] is not None
+    assert res.details["vq_build_header"]["header_version"] == 2
+    assert res.details["vq_build_header"]["code_layout_id"] == layout_id
 
     overlay = res.overlay
     assert tuple(f.id for f in overlay.detected_features) == expected_features
@@ -240,7 +254,7 @@ def test_exact_code_siblings_resolve_layout_overlays(sibling_rom: str, layout_id
 def test_partial_feature_subsets_and_fail_closed_probe_corruptions_on_jk08a() -> None:
     target = runtime_targets.load_runtime_target("JK08A")
     stock = target.stock_image.data
-    full = build_rom.build_image(stock, rom="JK08A").data
+    full = _erase_vqbh_slot(build_rom.build_image(stock, rom="JK08A").data, "7mfk")
 
     provider = rom_overlays.VqRomDefinitionOverlayProvider()
     index_doc = provider._ensure_index()
@@ -318,6 +332,8 @@ def test_partial_feature_subsets_and_fail_closed_probe_corruptions_on_jk08a() ->
     }
     res_full = provider.resolve_overlay(full, _fake_base_def("JK08A"))
     assert res_full is not None and res_full.overlay is not None
+    assert res_full.details["patch_format"] == "legacy_vq_magic"
+    assert res_full.details["vq_build_header"] is None
     assert jk08a_ms_adapter_stock_ids <= set(res_full.overlay.table_live_tuning)
     assert jk08a_ms_adapter_stock_ids.isdisjoint(res_lt.overlay.table_live_tuning)
     assert jk08a_wrapper_stock_ids <= set(res_lt.overlay.table_live_tuning)
@@ -412,7 +428,7 @@ def test_overlay_provider_zip_archive_matches_directory_pack(
 def test_live_tuning_only_gating_on_1me3b_excludes_mscf_adapter_stock_tables_and_axes() -> None:
     target = runtime_targets.load_runtime_target("1ME3B")
     stock = target.stock_image.data
-    full = build_rom.build_image(stock, rom="1ME3B").data
+    full = _erase_vqbh_slot(build_rom.build_image(stock, rom="1ME3B").data, "1me3b")
 
     provider = rom_overlays.VqRomDefinitionOverlayProvider()
     index_doc = provider._ensure_index()
@@ -590,5 +606,178 @@ def test_overlay_provider_uses_per_rom_checksum_layout_by_rom_override(tmp_path:
     assert patched_res is not None
     assert patched_res.match_kind == "patched"
     assert patched_res.checksum_layout_id == "sh7058_7mfkavn86_custom_sibling"
-    assert patched_res.details["patch_format"] == "legacy_vq_magic"
-    assert patched_res.details["vq_build_header"] is None
+    assert patched_res.details["patch_format"] == "vq_build_header"
+    assert patched_res.details["vq_build_header"] is not None
+
+    legacy_res = provider.resolve_overlay(_erase_vqbh_slot(built, "7mfk"), _fake_base_def("JK00A"))
+    assert legacy_res is not None
+    assert legacy_res.match_kind == "patched"
+    assert legacy_res.checksum_layout_id == "sh7058_7mfkavn86_custom_sibling"
+    assert legacy_res.details["patch_format"] == "legacy_vq_magic"
+    assert legacy_res.details["vq_build_header"] is None
+
+
+@pytest.mark.parametrize("mode", ("dir", "zip"))
+def test_vqbh_modular_builds_relocate_sections_and_live_tuning_in_dir_and_zip(
+    tmp_path: Path,
+    mode: str,
+) -> None:
+    if mode == "dir":
+        dp = data_pack.discover_default_data_pack()
+    else:
+        summary = build_plugin_zip.build_plugin_archive(
+            output_dir=tmp_path / "dist", repo_root=ROOT
+        )
+        dp = data_pack.load_data_pack_from_zip(summary.zip_path)
+
+    ov_provider = rom_overlays.VqRomDefinitionOverlayProvider(data_pack=dp)
+    resolver = rom_resolver.VqRomImageResolver(data_pack=dp, overlay_provider=ov_provider)
+
+    # 1. Modular 7mfk (MS + CAN + LT, with and without MSPE).
+    jk_stock = runtime_targets.load_runtime_target("JK08A").stock_image.data
+    jk_shard = ov_provider._load_shard("7mfk.overlay.json")
+    for enable_mspe in (True, False):
+        built = build_rom.build_image(
+            jk_stock,
+            rom="JK08A",
+            features=("map_switching", "can_telemetry", "live_tuning"),
+            enable_mspe=enable_mspe,
+        )
+        assert built.header_anchor_addr is not None
+        hdr = vqbh.parse_vqbh(built.data, built.header_anchor_addr)
+        assert hdr is not None
+        sec_map = hdr.section_by_id
+        assert sec_map["MS_SLOTS"].flash_addr != jk_shard["sections"]["MS_SLOTS"]["base"]
+        assert sec_map["MS_SLOTS_ALT"].flash_addr != jk_shard["sections"]["MS_SLOTS_ALT"]["base"]
+        assert sec_map["LT_CFG"].flash_addr != jk_shard["sections"]["LT_CFG"]["base"]
+
+        res_ov = ov_provider.resolve_overlay(built.data, _fake_base_def("JK08A"))
+        res_img = resolver.resolve_image(built.data)
+        for res in (res_ov, res_img):
+            assert res is not None and res.match_kind == "patched" and res.overlay is not None
+            assert res.details["patch_format"] == "vq_build_header"
+            assert res.details["vq_build_header"]["sections"]["MS_SLOTS"]["base"] == (
+                sec_map["MS_SLOTS"].flash_addr
+            )
+            ov = res.overlay
+            assert tuple(f.id for f in ov.detected_features) == ("map_switching", "live_tuning")
+            ms_info = ov.feature_by_id("map_switching")
+            assert ms_info is not None and ms_info.details["mspe"] is enable_mspe
+            added_by_id = _added_by_id(ov)
+            assert any(tid.startswith("patch:map_switching:mspe:") for tid in added_by_id) is (
+                enable_mspe
+            )
+            # Check relocated MS_SLOTS, MS_SLOTS_ALT, and MS_CFG addresses match VQBH exactly.
+            for raw_tbl in jk_shard["tables"]:
+                tid = str(raw_tbl["id"])
+                sec_id = str(raw_tbl["section_id"])
+                if tid in added_by_id:
+                    assert added_by_id[tid].address == (
+                        sec_map[sec_id].flash_addr + int(raw_tbl["offset"])
+                    )
+            assert ov.live_tuning is not None
+            pm = ov.live_tuning.protocol_meta
+            assert pm["config_addr"] == sec_map["LT_CFG"].flash_addr
+            assert pm["pool_base"] == hdr.lt_pool_ram_base
+            assert pm["pool_size"] == hdr.lt_pool_size
+            assert pm["base_can_id"] == hdr.base_can_id
+            assert (0x8200, 0x20000) in ov.live_tuning.allowed_windows
+            assert any(
+                lo >= sec_map["MS_SLOTS"].flash_addr and hi <= sec_map["MS_SLOTS"].end
+                for lo, hi in ov.live_tuning.allowed_windows
+            )
+            assert any(
+                lo >= sec_map["MS_SLOTS_ALT"].flash_addr and hi <= sec_map["MS_SLOTS_ALT"].end
+                for lo, hi in ov.live_tuning.allowed_windows
+            )
+
+    # 1b. Modular 7mfk CAN-telemetry-only build resolves as patched with overlay=None.
+    jk_can_only = build_rom.build_image(jk_stock, rom="JK08A", features=("can_telemetry",))
+    res_can_ov = ov_provider.resolve_overlay(jk_can_only.data, _fake_base_def("JK08A"))
+    res_can_img = resolver.resolve_image(jk_can_only.data)
+    for res in (res_can_ov, res_can_img):
+        assert res is not None and res.match_kind == "patched"
+        assert res.overlay is None
+        assert res.details["patch_format"] == "vq_build_header"
+        assert res.details["vq_build_header"]["features"] == ["can_telemetry"]
+
+    # 2. Modular 1me3b (MS + LT) verifies MS_SLOTS, MS_SLOTS_ALT, MS_SLOTS_IGN_STATE, LT_CFG.
+    me3b_stock = runtime_targets.load_runtime_target("1ME3B").stock_image.data
+    me3b_built = build_rom.build_image(
+        me3b_stock, rom="1ME3B", features=("map_switching", "live_tuning")
+    )
+    assert me3b_built.header_anchor_addr is not None
+    me3b_hdr = vqbh.parse_vqbh(me3b_built.data, me3b_built.header_anchor_addr)
+    assert me3b_hdr is not None
+    me3b_secs = me3b_hdr.section_by_id
+    me3b_shard = ov_provider._load_shard("1me3b.overlay.json")
+    assert me3b_secs["MS_SLOTS"].flash_addr != me3b_shard["sections"]["MS_SLOTS"]["base"]
+    assert (
+        me3b_secs["MS_SLOTS_IGN_STATE"].flash_addr
+        != me3b_shard["sections"]["MS_SLOTS_IGN_STATE"]["base"]
+    )
+    res_1m = resolver.resolve_image(me3b_built.data)
+    assert res_1m is not None and res_1m.match_kind == "patched" and res_1m.overlay is not None
+    assert res_1m.overlay.live_tuning is not None
+    assert res_1m.overlay.live_tuning.protocol_meta["config_addr"] == me3b_secs["LT_CFG"].flash_addr
+    assert res_1m.overlay.live_tuning.protocol_meta["pool_base"] == me3b_hdr.lt_pool_ram_base
+    assert res_1m.overlay.live_tuning.protocol_meta["pool_size"] == me3b_hdr.lt_pool_size
+    assert (
+        me3b_secs["MS_SLOTS_IGN_STATE"].flash_addr,
+        me3b_secs["MS_SLOTS_IGN_STATE"].end,
+    ) in res_1m.overlay.live_tuning.allowed_windows
+
+    # 3. Modular 2-window jk78c (MS only) verifies relocated lower-window MS_SLOTS + upper MS_CFG.
+    jk78_stock = runtime_targets.load_runtime_target("JK78C").stock_image.data
+    jk78_built = build_rom.build_image(jk78_stock, rom="JK78C", features=("map_switching",))
+    assert jk78_built.header_anchor_addr is not None
+    jk78_hdr = vqbh.parse_vqbh(jk78_built.data, jk78_built.header_anchor_addr)
+    assert jk78_hdr is not None
+    jk78_secs = jk78_hdr.section_by_id
+    jk78_shard = ov_provider._load_shard("jk78c.overlay.json")
+    res_78 = resolver.resolve_image(jk78_built.data)
+    assert res_78 is not None and res_78.match_kind == "patched" and res_78.overlay is not None
+    added_78 = _added_by_id(res_78.overlay)
+    for raw_tbl in jk78_shard["tables"]:
+        tid = str(raw_tbl["id"])
+        sec_id = str(raw_tbl["section_id"])
+        assert added_78[tid].address == jk78_secs[sec_id].flash_addr + int(raw_tbl["offset"])
+
+
+def test_corrupt_or_mismatched_vqbh_fails_closed_without_legacy_fallback() -> None:
+    target = runtime_targets.load_runtime_target("JK08A")
+    built = build_rom.build_image(target.stock_image.data, rom="JK08A")
+    anchor = built.header_anchor_addr
+    assert anchor is not None
+    provider = rom_overlays.VqRomDefinitionOverlayProvider()
+
+    # 1. Corrupt CRC32 at anchor must fail closed even though legacy MSCF/LTCF bytes are intact.
+    bad_crc = bytearray(built.data)
+    bad_crc[anchor + len(built.vqbh_bytes) - 1] ^= 0xFF
+    res_crc = provider.resolve_overlay(bytes(bad_crc), _fake_base_def("JK08A"))
+    assert res_crc is not None
+    assert res_crc.match_kind == "patched"
+    assert res_crc.overlay is None
+    assert res_crc.details["patch_format"] == "corrupt_vq_build_header"
+    assert res_crc.details["vq_build_header"] is None
+    assert res_crc.warnings and "Corrupt or mismatched VQBH" in res_crc.warnings[0]
+
+    # 2. Valid VQBH claiming a different layout_id fails closed without legacy fallback.
+    wrong_hdr = vqbh.encode_vqbh(
+        vqbh.VqBuildHeader(
+            code_layout_id="jk00c",
+            checksum_layout_id="sh7058_jk00c",
+            features_mask=vqbh.mask_from_features(["map_switching"]),
+            anchor_addr=anchor,
+        )
+    )
+    wrong_img = bytearray(built.data)
+    wrong_img[anchor : anchor + vqbh.VQBH_SLOT_SIZE] = b"\xff" * vqbh.VQBH_SLOT_SIZE
+    wrong_img[anchor : anchor + len(wrong_hdr)] = wrong_hdr
+    res_wrong = provider.resolve_overlay(bytes(wrong_img), _fake_base_def("JK08A"))
+    assert res_wrong is not None
+    assert res_wrong.match_kind == "patched"
+    assert res_wrong.overlay is None
+    assert res_wrong.details["patch_format"] == "corrupt_vq_build_header"
+    assert res_wrong.details["vq_build_header"] is None
+    assert res_wrong.warnings and "jk00c" in res_wrong.warnings[0]

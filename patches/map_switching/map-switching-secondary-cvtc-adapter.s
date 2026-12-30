@@ -34,7 +34,7 @@ nop
 secondary_cvtc_target_base:
 .long MS_SECONDARY_CVTC_BASE
 secondary_cvtc_target_stock_wrapper:
-.long MS_SECONDARY_CVTC_STOCK_WRAPPER
+.long MS_SECONDARY_CVTC_TARGET_INTERP
 secondary_cvtc_target_pointers:
 .long MS_SECONDARY_CVTC_PTRS
 secondary_cvtc_target_selector:

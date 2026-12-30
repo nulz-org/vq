@@ -17,7 +17,6 @@ from kb.adapters._profiles_core import (
     RUNTIME_KEYS,
 )
 from kb.adapters._profiles_render_profile import (
-    BOUND_DELTA,
     MAPPED,
     PREFIX,
     PROFILE_SYMBOLS,
@@ -56,7 +55,6 @@ if TYPE_CHECKING:
 
 __all__ = [
     "BLOCK",
-    "BOUND_DELTA",
     "CSV_FIELDS",
     "DOMAIN_ORDER",
     "HEADER",
@@ -74,6 +72,8 @@ __all__ = [
     "STORAGE_ORDER",
     "TABLE_ORDER",
     "UNSUPPORTED",
+    "WINDOW_KEY_ORDER",
+    "WINDOW_LIST_ORDER",
     "_assignment",
     "_bytes",
     "_chains",
@@ -125,8 +125,7 @@ SCALAR_ORDER = (
     "telemetry_completion",
     "sh7059_ram_test_audited",
     "rom_size",
-    "rom_delta",
-    "ram_delta",
+    "header_anchor_addr",
     "free_rom_start",
     "free_rom_end",
     "injected_rom_start",
@@ -138,6 +137,8 @@ SCALAR_ORDER = (
     "telemetry_unavailable",
     "telemetry_zero_source",
 )
+WINDOW_LIST_ORDER = ("free_rom_windows", "free_ram_windows")
+WINDOW_KEY_ORDER = ("name", "start", "end", "verified", "is_tail", "exclusions")
 TABLE_ORDER = (
     "hcan1_mailbox_table",
     "capabilities",
@@ -223,6 +224,30 @@ def telemetry_fields(model: Model) -> list[str]:
     ]
 
 
+def _render_layout_profile(
+    layout_id: str,
+    profile: Mapping[str, object],
+    fields: Sequence[str],
+) -> list[str]:
+    _known(profile, (*SCALAR_ORDER, *WINDOW_LIST_ORDER, *TABLE_ORDER), f"layout.{layout_id}")
+    lines = [f"[layout.{layout_id}]"]
+    for key in SCALAR_ORDER:
+        if key in profile:
+            value = profile[key]
+            rendered = sorted(value) if key in SORTED and isinstance(value, list) else value
+            lines += _assignment(key, rendered)
+    blocks: list[str] = ["\n".join(lines)]
+    for window_list in WINDOW_LIST_ORDER:
+        entries = profile.get(window_list)
+        if isinstance(entries, list):
+            blocks.extend(_window_blocks(f"layout.{layout_id}.{window_list}", entries))
+    for table in TABLE_ORDER:
+        table_value = profile.get(table)
+        if isinstance(table_value, dict):
+            blocks.extend(_table(f"layout.{layout_id}.{table}", table, table_value, fields))
+    return blocks
+
+
 def render_profiles(document: Mapping[str, object], fields: Sequence[str]) -> str:
     """The text of `patches/rom-address-profiles.toml` from its document: the
     layout entries sorted by layout id, the scalars and tables of each layout
@@ -234,22 +259,43 @@ def render_profiles(document: Mapping[str, object], fields: Sequence[str]) -> st
     layouts_map = raw_layouts if isinstance(raw_layouts, dict) else {}
     for layout_id in sorted(layouts_map):
         profile = layouts_map[layout_id]
-        if not isinstance(profile, dict):
-            continue
-        _known(profile, (*SCALAR_ORDER, *TABLE_ORDER), f"layout.{layout_id}")
-        lines = [f"[layout.{layout_id}]"]
-        for key in SCALAR_ORDER:
-            if key in profile:
-                value = profile[key]
-                rendered = sorted(value) if key in SORTED and isinstance(value, list) else value
-                lines += _assignment(key, rendered)
-        blocks.append("\n".join(lines))
-        for table in TABLE_ORDER:
-            if table in profile:
-                table_value = profile[table]
-                if isinstance(table_value, dict):
-                    blocks += _table(f"layout.{layout_id}.{table}", table, table_value, fields)
+        if isinstance(profile, dict):
+            blocks += _render_layout_profile(layout_id, profile, fields)
     return "\n\n".join(blocks) + "\n"
+
+
+def _window_exclusions_line(value: object, subject: str) -> str:
+    if not isinstance(value, list):
+        raise KbError(f"{subject}: expected list of [start, end]", code=3)
+    pairs: list[str] = []
+    for pair in value:
+        if (
+            not isinstance(pair, list)
+            or len(pair) != 2
+            or not all(isinstance(v, int) and not isinstance(v, bool) for v in pair)
+        ):
+            raise KbError(f"{subject}: invalid range {pair!r}", code=3)
+        pairs.append(f"[0x{pair[0]:08X}, 0x{pair[1]:08X}]")
+    return f"exclusions = [{', '.join(pairs)}]"
+
+
+def _window_blocks(header: str, entries: Sequence[object]) -> list[str]:
+    found: list[str] = []
+    for index, raw_entry in enumerate(entries):
+        if not isinstance(raw_entry, dict):
+            raise KbError(f"{header}[{index}]: expected table", code=3)
+        entry = {str(k): v for k, v in raw_entry.items()}
+        _known(entry, WINDOW_KEY_ORDER, f"{header}[{index}]")
+        lines = [f"[[{header}]]"]
+        for key in WINDOW_KEY_ORDER:
+            if key not in entry:
+                continue
+            if key == "exclusions":
+                lines.append(_window_exclusions_line(entry[key], f"{header}[{index}].exclusions"))
+            else:
+                lines += _assignment(key, entry[key])
+        found.append("\n".join(lines))
+    return found
 
 
 def _storage_table(

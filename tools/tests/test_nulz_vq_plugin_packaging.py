@@ -71,6 +71,19 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
                 zf.read(f"vq_protocols/{proto_mod}")
                 == (ROOT / "tools" / "protocols" / proto_mod).read_bytes()
             )
+        assert "hitachi_flasher/vqbh_probe.py" in names
+        assert (
+            zf.read("hitachi_flasher/vqbh_probe.py")
+            == (ROOT / "tools" / "hitachi_flasher" / "vqbh_probe.py").read_bytes()
+        )
+        for builder_mod in (
+            "_builder_types.py",
+            "allocator.py",
+            "builder.py",
+            "feature_graph.py",
+            "vqbh.py",
+        ):
+            assert f"vq_rom_builder/{builder_mod}" in names
         for builder_mod in build_plugin_zip.ROM_BUILDER_MODULES:
             assert f"vq_rom_builder/{builder_mod}" in names
             assert (
@@ -143,9 +156,12 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
             "-c",
             (
                 "import sys; sys.path.insert(0, sys.argv[1]); "
-                "import hitachi_flasher, vq_protocols.crc16, vq_protocols.live_tuning_protocol, "
-                "vq_rom_builder, vq_rom_builder.errors, vq_rom_builder.identify, "
-                "vq_rom_builder.mailbox, vq_rom_builder.relocator"
+                "import hitachi_flasher, hitachi_flasher.vqbh_probe, "
+                "vq_protocols.crc16, vq_protocols.live_tuning_protocol, "
+                "vq_rom_builder, vq_rom_builder._builder_types, vq_rom_builder.allocator, "
+                "vq_rom_builder.builder, vq_rom_builder.errors, vq_rom_builder.feature_graph, "
+                "vq_rom_builder.identify, vq_rom_builder.mailbox, vq_rom_builder.relocator, "
+                "vq_rom_builder.vqbh"
             ),
             str(extract_dir),
         ],

@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from dataclasses import field as dataclass_field
 from functools import cache
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from patches import registry
 from patches.can_telemetry import can_telemetry_watch_catalog
@@ -33,7 +33,6 @@ DEFAULT_WATCH_CATALOG = can_telemetry_watch_catalog.DEFAULT_OUTPUT
 DEFAULT_SPECIFICATION = Path(__file__).with_name("can-telemetry.md")
 SPECIFICATION_SECTION = "telemetry-slots"
 GENERATE_COMMAND = "uv run python -m patches.can_telemetry.can_telemetry_profile"
-RESERVATIONS = Path(__file__).resolve().parents[1] / "jk08a-runtime-reservations.toml"
 RUNTIME_STATE_OWNERS = registry.RUNTIME_STATE_OWNERS
 SOURCE_LABELS = {"ecu_ram": "ECU RAM", "rom_configuration": "ROM configuration"}
 
@@ -130,22 +129,31 @@ def _require_keys(
         )
 
 
-def _active_ram(path: Path | str = RESERVATIONS) -> tuple[tuple[str, int, int], ...]:
-    with Path(path).open("rb") as source:
-        ledger = tomllib.load(source)
-    return tuple(
-        (str(row["owner"]), int(row["start"]), int(row["end"])) for row in ledger["active_ram"]
-    )
+def _active_ram(
+    *,
+    owners: Iterable[str] | None = None,
+    allocations: Sequence[tuple[str, int, int]] | None = None,
+) -> tuple[tuple[str, int, int], ...]:
+    if allocations is not None:
+        return tuple(allocations)
+    selected = None if owners is None else frozenset(owners)
+    result: list[tuple[str, int, int]] = []
+    for desc in registry.FEATURES:
+        if selected is not None and desc.key not in selected:
+            continue
+        layout: Any = desc.load_layout()
+        result.extend((desc.key, span.start, span.end) for span in desc.active_ram_spans(layout))
+    return tuple(result)
 
 
-def _runtime_state_spans(path: Path | str = RESERVATIONS) -> tuple[tuple[int, int], ...]:
-    allocations = _active_ram(path)
-    spans = tuple(
-        (start, end) for owner, start, end in allocations if owner in RUNTIME_STATE_OWNERS
-    )
-    missing = sorted(set(RUNTIME_STATE_OWNERS) - {owner for owner, _s, _e in allocations})
+def _runtime_state_spans(
+    allocations: Sequence[tuple[str, int, int]] | None = None,
+) -> tuple[tuple[int, int], ...]:
+    resolved = _active_ram(owners=RUNTIME_STATE_OWNERS, allocations=allocations)
+    spans = tuple((start, end) for owner, start, end in resolved if owner in RUNTIME_STATE_OWNERS)
+    missing = sorted(set(RUNTIME_STATE_OWNERS) - {owner for owner, _s, _e in resolved})
     if missing:
-        raise ValueError(f"{Path(path).name}: no active runtime state span of {', '.join(missing)}")
+        raise ValueError(f"feature manifests: no active runtime state span of {', '.join(missing)}")
     return spans
 
 
@@ -221,18 +229,21 @@ def _parse_field(
 def load_manifest(path: Path | str = DEFAULT_SOURCE) -> Manifest:
     path = Path(path)
     st = path.stat()
-    res_path = Path(RESERVATIONS)
-    res_st = res_path.stat()
+    deps = (
+        registry.DEFAULT_REGISTRY,
+        *(desc.manifest_path() for desc in registry.FEATURES),
+    )
+    deps_key = tuple((dep.resolve(), dep.stat().st_mtime_ns, dep.stat().st_size) for dep in deps)
     return _load_manifest_cached(
         (path.resolve(), st.st_mtime_ns, st.st_size),
-        (res_path.resolve(), res_st.st_mtime_ns, res_st.st_size),
+        deps_key,
     )
 
 
 @cache
 def _load_manifest_cached(
     source_key: tuple[Path, int, int],
-    _res_key: tuple[Path, int, int],
+    _deps_key: tuple[tuple[Path, int, int], ...],
 ) -> Manifest:
     path = source_key[0]
     with path.open("rb") as source:
@@ -523,8 +534,11 @@ def _source_label(field: Field, allocations: Sequence[tuple[str, int, int]]) -> 
     return f"{where} `0x{field.source:08X}`"
 
 
-def render_specification(manifest: Manifest, reservations: Path | str = RESERVATIONS) -> str:
-    allocations = _active_ram(reservations)
+def render_specification(
+    manifest: Manifest,
+    allocations: Sequence[tuple[str, int, int]] | None = None,
+) -> str:
+    resolved = _active_ram(allocations=allocations)
     base_hz = manifest.pphi_hz / manifest.base_tick_numerator
     lines = [
         "",
@@ -547,7 +561,7 @@ def render_specification(manifest: Manifest, reservations: Path | str = RESERVAT
             span,
             f"`{field.name}`",
             f"{'s' if field.signed else 'u'}{8 * field.width}",
-            _source_label(field, allocations),
+            _source_label(field, resolved),
             field.scale.replace("|", "\\|"),
         )
         lines.append("| " + " | ".join(cells) + " |")

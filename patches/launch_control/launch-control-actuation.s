@@ -10,7 +10,7 @@
 // - lc_q: q = 1000 - law (Branch.STATIONARY == 1) or
 //   1000 - min(1000, 1000 * law / e) (Branch.ROLLING == 2).
 
-.org 0x000D6500
+.org LC_ACTUATION_ORG
 lc_control_publisher:
 stc sr,r0
 mov.l r0,@-r15
@@ -45,7 +45,7 @@ lc_act_control_publish:
 bra lc_actuation
 nop
 
-.org 0x000D6540
+.org LC_IGN_PUBLISHER_ORG
 lc_ignition_publisher:
 stc sr,r0
 mov.l r0,@-r15
@@ -72,7 +72,7 @@ bf lc_act_ignition_stock
 bra lc_act_ignition_ready
 nop
 
-.org 0x000D6580
+.org LC_ACTUATION_ENTRY_ORG
 lc_actuation:
 mov.l r4,@-r15
 mov.l r5,@-r15
@@ -163,7 +163,7 @@ bra lc_actuation
 nop
 
 // Fixed entry 0x000D6630 for lc_q (also called by lc_state_check).
-.org 0x000D6630
+.org LC_Q_ENTRY_ORG
 lc_q:
 mov r1,r0
 cmp/eq 0x1,r0
@@ -194,17 +194,17 @@ nop
 
 .align 4
 lc_act_extension_address:
-.long 0xFFFF6100
+.long LC_EXT_RAM
 lc_act_state_address:
-.long 0xFFFF5D40
+.long LC_BASE_RAM
 lc_act_efficiency_address:
-.long 0x000D6390
+.long LC_EFF_ADDR
 lc_act_unsigned_divide:
 .long 0x00021CE0
 lc_act_state_check:
-.long 0x000D9B00
+.long LC_STATE_CHECK_ORG
 lc_act_views:
-.long 0x000D9D10
+.long LC_COMMIT_VIEWS_ORG
 lc_act_apc_mode_address:
 .long 0xFFFF24C9
 lc_act_u_one:

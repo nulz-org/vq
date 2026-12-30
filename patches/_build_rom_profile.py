@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import tomllib
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from patches._build_rom_types import (
     LAUNCH_CONTROL_INTEGER_KEYS,
@@ -23,11 +24,13 @@ from patches._build_rom_types import (
     TELEMETRY_PROFILE_KEYS,
     BuildError,
     Profile,
+    SeriesContext,
     _make_live_tuning_for_scope,
     _parse_enabled_maps,
     _require_exact_keys,
     _require_integer,
     _slot_values,
+    builtin_profile,
     default_live_tuning_for_scope,
     sha256,
 )
@@ -36,6 +39,9 @@ from patches.launch_control import launch_control
 from patches.live_tuning import live_tuning
 from patches.map_switching import map_switching_cruise_free, map_switching_eeprom
 from patches.rotational_idle import rotational_idle
+
+if TYPE_CHECKING:
+    from patches import runtime_targets
 
 
 def load_profile(path: Path | str) -> Profile:
@@ -495,3 +501,103 @@ def profile_text(  # noqa: PLR0913
             f"session_key = 0x{live_tuning_cfg.session_key:08X}",
         ]
     return "\n".join(lines) + "\n"
+
+
+def _validate_live_tuning_profile(
+    profile: Profile,
+    selected_rom: str,
+    target: runtime_targets.RuntimeTarget,
+) -> None:
+    if not isinstance(profile.live_tuning, live_tuning.LiveTuningConfig):
+        raise BuildError("profile Live Tuning configuration is invalid")
+    if target.live_tuning_layout is None:
+        if profile.live_tuning_explicit or profile.live_tuning != default_live_tuning_for_scope(
+            selected_rom
+        ):
+            raise BuildError(f"{selected_rom}: Live Tuning settings are not supported on this ROM")
+        return
+    try:
+        live_tuning.require_structural_config_for_rom(selected_rom, profile.live_tuning)
+    except ValueError as error:
+        raise BuildError(f"profile Live Tuning configuration is invalid: {error}") from error
+
+
+def _validate_profile_extensions(
+    profile: Profile,
+    selected_rom: str,
+    target: runtime_targets.RuntimeTarget,
+) -> None:
+    if (
+        not isinstance(profile.map_switching, map_switching_cruise_free.CruiseFreeConfig)
+        or not profile.map_switching.is_valid()
+    ):
+        raise BuildError("profile map_switching configuration is invalid")
+    if (
+        not isinstance(
+            profile.map_switching_eeprom,
+            map_switching_eeprom.EepromPersistenceConfig,
+        )
+        or not profile.map_switching_eeprom.is_valid()
+    ):
+        raise BuildError("profile map_switching EEPROM persistence configuration is invalid")
+    map_layout = target.map_layout
+    if (
+        map_layout.cruise_free is None
+        and profile.map_switching != map_switching_cruise_free.CruiseFreeConfig()
+    ):
+        raise BuildError(
+            f"{selected_rom}: cruise-free map switching settings are not supported on this ROM"
+        )
+    if (
+        map_layout.eeprom_persistence is None
+        and profile.map_switching_eeprom != map_switching_eeprom.EepromPersistenceConfig()
+    ):
+        raise BuildError(
+            f"{selected_rom}: EEPROM persistence settings are not supported on this ROM"
+        )
+    if (
+        not isinstance(profile.rotational_idle, rotational_idle.Calibration)
+        or not profile.rotational_idle.is_valid()
+    ):
+        raise BuildError("profile Rotational Idle configuration is invalid")
+    if (
+        target.rotational_idle_layout is None
+        and profile.rotational_idle != rotational_idle.Calibration()
+    ):
+        raise BuildError(f"{selected_rom}: Rotational Idle settings are not supported on this ROM")
+    _validate_live_tuning_profile(profile, selected_rom, target)
+
+
+def validate_profile(
+    profile: Profile | None,
+    selected_rom: str,
+    context: SeriesContext,
+    target: runtime_targets.RuntimeTarget,
+) -> Profile:
+    """Validate ``profile`` against ``selected_rom`` and ``target`` capabilities."""
+    if profile is None:
+        profile = builtin_profile(context.key)
+    if not isinstance(profile, Profile):
+        raise BuildError("profile must be a build_rom.Profile")
+    if profile.rom not in (selected_rom, context.key):
+        raise BuildError(
+            f"profile scope {profile.rom!r} does not match selected ROM "
+            f"{selected_rom!r} or series {context.key!r}"
+        )
+    if (
+        not isinstance(profile.telemetry, can_telemetry.Configuration)
+        or not profile.telemetry.is_valid()
+    ):
+        raise BuildError("profile CAN telemetry configuration is invalid")
+    if target.launch_control_layout is not None and not profile.calibration.is_valid():
+        raise BuildError("Launch Control calibration is invalid")
+    if target.launch_control_layout is None and (
+        profile.calibration.stationary_enable_mask != 0
+        or profile.calibration.rolling_enable_mask != 0
+    ):
+        raise BuildError(
+            f"{selected_rom}: Launch Control is unsupported; profile "
+            "must leave stationary_enabled_maps and rolling_enabled_maps empty"
+        )
+    _validate_profile_extensions(profile, selected_rom, target)
+    return profile

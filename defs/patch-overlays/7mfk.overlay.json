@@ -12,7 +12,11 @@
   "sections": {
     "MS_SLOTS": {
       "base": 861184,
-      "size": 7360
+      "size": 4392
+    },
+    "MS_SLOTS_ALT": {
+      "base": 868224,
+      "size": 320
     },
     "MS_CFG": {
       "base": 878592,
@@ -20,6 +24,10 @@
     },
     "MS_PE": {
       "base": 881152,
+      "size": 16
+    },
+    "CAN_CFG": {
+      "base": 871936,
       "size": 16
     },
     "LC_CFG": {
@@ -115,8 +123,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x126E4:DFCO Hold RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7040
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 0
     },
     {
       "id": "patch:map_switching:slot2:0x12718:DFCO Entry RPM Threshold",
@@ -307,8 +315,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x1298C:DFCO Low-Speed Intermediate Restore RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7104
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 64
     },
     {
       "id": "patch:map_switching:slot2:0x09A1A:Ignition Timing Surface - High-Octane State",
@@ -627,8 +635,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x12196:Timing-State Addend - Default/Post-Transition",
-      "section_id": "MS_SLOTS",
-      "offset": 7296
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 256
     },
     {
       "id": "patch:map_switching:slot2:0x1219E:Timing-State Addend - Warm DFCO Transition",
@@ -683,8 +691,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x1219E:Timing-State Addend - Warm DFCO Transition",
-      "section_id": "MS_SLOTS",
-      "offset": 7328
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 288
     },
     {
       "id": "patch:map_switching:slot2:0x0B33A:Exhaust CVTC Target - Main",
@@ -979,8 +987,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x126E4:DFCO Hold RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7056
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 16
     },
     {
       "id": "patch:map_switching:slot3:0x12718:DFCO Entry RPM Threshold",
@@ -1171,8 +1179,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x1298C:DFCO Low-Speed Intermediate Restore RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7120
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 80
     },
     {
       "id": "patch:map_switching:slot3:0x09A1A:Ignition Timing Surface - High-Octane State",
@@ -1491,8 +1499,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x12196:Timing-State Addend - Default/Post-Transition",
-      "section_id": "MS_SLOTS",
-      "offset": 7304
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 264
     },
     {
       "id": "patch:map_switching:slot3:0x1219E:Timing-State Addend - Warm DFCO Transition",
@@ -1547,8 +1555,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x1219E:Timing-State Addend - Warm DFCO Transition",
-      "section_id": "MS_SLOTS",
-      "offset": 7336
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 296
     },
     {
       "id": "patch:map_switching:slot3:0x0B33A:Exhaust CVTC Target - Main",
@@ -1843,8 +1851,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x126E4:DFCO Hold RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7072
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 32
     },
     {
       "id": "patch:map_switching:slot4:0x12718:DFCO Entry RPM Threshold",
@@ -2035,8 +2043,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x1298C:DFCO Low-Speed Intermediate Restore RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7136
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 96
     },
     {
       "id": "patch:map_switching:slot4:0x09A1A:Ignition Timing Surface - High-Octane State",
@@ -2355,8 +2363,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x12196:Timing-State Addend - Default/Post-Transition",
-      "section_id": "MS_SLOTS",
-      "offset": 7312
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 272
     },
     {
       "id": "patch:map_switching:slot4:0x1219E:Timing-State Addend - Warm DFCO Transition",
@@ -2411,8 +2419,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x1219E:Timing-State Addend - Warm DFCO Transition",
-      "section_id": "MS_SLOTS",
-      "offset": 7344
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 304
     },
     {
       "id": "patch:map_switching:slot4:0x0B33A:Exhaust CVTC Target - Main",
@@ -2707,8 +2715,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x126E4:DFCO Hold RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7088
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 48
     },
     {
       "id": "patch:map_switching:slot5:0x12718:DFCO Entry RPM Threshold",
@@ -2899,8 +2907,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x1298C:DFCO Low-Speed Intermediate Restore RPM Threshold",
-      "section_id": "MS_SLOTS",
-      "offset": 7152
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 112
     },
     {
       "id": "patch:map_switching:slot5:0x09A1A:Ignition Timing Surface - High-Octane State",
@@ -3219,8 +3227,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x12196:Timing-State Addend - Default/Post-Transition",
-      "section_id": "MS_SLOTS",
-      "offset": 7320
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 280
     },
     {
       "id": "patch:map_switching:slot5:0x1219E:Timing-State Addend - Warm DFCO Transition",
@@ -3275,8 +3283,8 @@
       "bits": null,
       "feature_id": "map_switching",
       "compare_base_table_id": "0x1219E:Timing-State Addend - Warm DFCO Transition",
-      "section_id": "MS_SLOTS",
-      "offset": 7352
+      "section_id": "MS_SLOTS_ALT",
+      "offset": 312
     },
     {
       "id": "patch:map_switching:slot5:0x0B33A:Exhaust CVTC Target - Main",
@@ -6088,13 +6096,13 @@
           "size": 4096
         },
         {
-          "section_id": "MS_SLOTS",
-          "offset": 7040,
+          "section_id": "MS_SLOTS_ALT",
+          "offset": 0,
           "size": 128
         },
         {
-          "section_id": "MS_SLOTS",
-          "offset": 7296,
+          "section_id": "MS_SLOTS_ALT",
+          "offset": 256,
           "size": 64
         }
       ]

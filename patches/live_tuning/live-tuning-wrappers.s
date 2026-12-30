@@ -13,7 +13,7 @@
 // descriptor table (0x000DBF80), and tail-jumps to ri_startup_wrapper
 // (0x000D8100) without pushing PR or touching r15.
 // ---------------------------------------------------------------------------
-.org 0x000DA300
+.org LT_WRAPPERS_ORG
 lt_startup_wrapper:
 mov.l @(lt_startup_active_ram,pc),r0
 mov.w @(lt_startup_clear_count,pc),r1
@@ -56,13 +56,13 @@ nop
 
 .align 4
 lt_startup_active_ram:
-.long 0xFFFF6280
+.long LT_STATE_RAM
 lt_startup_scalar_table:
-.long 0x000DBF80
+.long LT_SCALAR_TABLE_ADDR
 lt_startup_scalar_shadow:
-.long 0xFFFF62C0
+.long LT_SCALAR_SHADOW_RAM
 lt_startup_chain:
-.long 0x000D8100
+.long NEXT_STARTUP_INITIALIZER
 lt_startup_clear_count:
 .word 0x0350
 
@@ -75,7 +75,7 @@ lt_startup_clear_count:
 // guard, runs telemetry_capture, and immediately submits any queued 0x6FE
 // response when Mailbox 26 is idle.
 // ---------------------------------------------------------------------------
-.org 0x000DA380
+.org LT_WRAPPERS_ORG + 0x80
 lt_main_wrapper:
 sts.l pr,@-r15
 mov.l @(lt_main_stock_task,pc),r0
@@ -211,21 +211,21 @@ nop
 lt_main_stock_task:
 .long 0x00020DFE
 lt_main_config_valid:
-.long 0x000D4400
+.long CAN_CONFIG_VALID_ORG
 lt_main_rxpr1:
 .long LT_RXPR
 lt_main_mb31:
 .long LT_RX_MAILBOX
 lt_main_control_dispatch:
-.long 0x000DA600
+.long LT_PROTOCOL_ORG
 lt_main_telemetry_poll:
-.long 0x000D4E80
+.long CAN_CONTROL_POLL_ORG
 lt_main_state:
-.long 0xFFFF6280
+.long LT_STATE_RAM
 lt_main_txpr1:
 .long LT_TXPR
 lt_main_telemetry_capture:
-.long 0x000D4340
+.long CAN_CAPTURE_ORG
 lt_main_mb31_mask:
 .word LT_RX_MASK
 lt_main_mb26_mask:
@@ -242,7 +242,7 @@ lt_main_mb26_mask:
 // launches any queued 0x6FE reply when Mailbox 26 is idle, and tail-chains
 // directly to stock SLE1 ISR (0x000C7914) with r0 restored in the delay slot.
 // ---------------------------------------------------------------------------
-.org 0x000DA4C0
+.org LT_WRAPPERS_ORG + 0x1C0
 lt_sle1_isr:
 mov.l r0,@-r15
 mov.l r1,@-r15
@@ -314,13 +314,13 @@ mov.l @r15+,r0
 
 .align 4
 lt_isr_state:
-.long 0xFFFF6280
+.long LT_STATE_RAM
 lt_isr_txack1:
 .long LT_TXACK
 lt_isr_irr1:
 .long LT_IRR1
 lt_isr_telem_completion:
-.long 0x000D4880
+.long CAN_COMPLETION_ORG
 lt_stock_sle1_isr:
 .long 0x000C7914
 lt_isr_mb26_mask:
@@ -334,7 +334,7 @@ lt_isr_irr1_mask:
 // Launches one queued 0x6FE response via Mailbox 26 when resp_pending == 1,
 // lt_tx_active == 0, telemetry.tx_active == 0, and TXPR1[26] == 0.
 // ---------------------------------------------------------------------------
-.org 0x000DA580
+.org LT_WRAPPERS_ORG + 0x280
 lt_mb26_submit:
 mov.l @(lt_submit_state,pc),r1
 add 0x14,r1
@@ -386,13 +386,13 @@ nop
 
 .align 4
 lt_submit_state:
-.long 0xFFFF6280
+.long LT_STATE_RAM
 lt_submit_telem_tx_active:
-.long 0xFFFF5E02
+.long CAN_STATE_RAM + 0x02
 lt_submit_txpr1:
 .long LT_TXPR
 lt_submit_telem_config:
-.long 0x000D4E00
+.long CAN_CONFIG_ADDR
 lt_submit_mb26:
 .long LT_TX_MAILBOX
 lt_submit_mb26_mask:

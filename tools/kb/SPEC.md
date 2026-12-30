@@ -1850,8 +1850,9 @@ so the parent reviews one diff.
   such a feature targets: the symbol that fills its role in a target, the
   symbol of its source meaning, the status of that meaning, or for another
   origin than `ecu_ram` the allocation that the owning feature states there
-  or its `7mfk` address moved by the `ram_delta` or `rom_delta` of the
-  `runtime` target, marked `[derived]`. A feature reaches the features that
+  or its `7mfk` address moved by the `injected_ram_start` or
+  `injected_rom_start` offset of the `runtime` target relative to `7mfk`,
+  marked `[derived]`. A feature reaches the features that
   require it; its insertion points are its target on every layout, with the
   status, the injected ROM and RAM of a runtime, and each hook site with its
   replacement.

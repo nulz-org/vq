@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from tools.rom_builder import mailbox
+    from tools.rom_builder import allocator, mailbox
 
 CAPABILITY_KEYS = frozenset({"map_switching", "rolling_launch", "can_telemetry"})
 IGNITION_STATE_FAMILY_BYTES = 64
@@ -142,12 +142,13 @@ class AddressProfile:
     telemetry_completion: str
     sh7059_ram_test_audited: bool
     rom_size: int
-    rom_delta: int
-    ram_delta: int
+    header_anchor_addr: int
     free_rom: AddressRange
     injected_rom: AddressRange
     free_ram: AddressRange
     injected_ram: AddressRange
+    free_rom_windows: tuple[allocator.MemoryWindow, ...]
+    free_ram_windows: tuple[allocator.MemoryWindow, ...]
     hcan1_mailbox_table: mailbox.Hcan1MailboxTableSpec
     capabilities: Capabilities
     map_families: tuple[tuple[str, int], ...]

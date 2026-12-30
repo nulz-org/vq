@@ -45,14 +45,10 @@ from .protocol_types import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
 
     from .isotp import PduTransport
-    from .protocol_types import (
-        HitachiFlasherConfig,
-        VoltageCallback,
-        VoltageReader,
-    )
+    from .protocol_types import HitachiFlasherConfig, VoltageCallback, VoltageReader
 
 
 @dataclass(frozen=True)
@@ -75,6 +71,8 @@ class _NersProgramOptions:
     ident: EcuIdentity | None = None
     cal_only_live_verified: bool = False
     rom_checksum_layout: object = None
+    patch_windows: Sequence[tuple[int, int]] | None = None
+    vqbh_anchors: Sequence[int] = ()
 
 
 @dataclass(frozen=True)
@@ -115,23 +113,20 @@ class _HitachiNersMixin:
         def _req(
             self, pdu: bytes, *, context: str = "", timeout_s: float | None = None
         ) -> bytes: ...
-
         def _enter_session(self, session: int, *, quiet: bool = False) -> None: ...
-
         def _verify_live_cal_only_match(
-            self, raw: bytes, *, rom_checksum_layout: object = None
+            self,
+            raw: bytes,
+            *,
+            rom_checksum_layout: object = None,
+            vqbh_anchors: Sequence[int] = (),
         ) -> None: ...
-
         def _unlock_security(
             self, *, seed_sub: int, key_sub: int, a_val: int, c_val: int
         ) -> None: ...
-
         def _record_voltage(self, voltage: float | None, stage: str) -> float | None: ...
-
         def _read_external_voltage(self) -> float | None: ...
-
         def _check_battery_voltage_for_write(self, voltage: float | None) -> None: ...
-
         def _check_engine_off(
             self,
             *,
@@ -140,9 +135,7 @@ class _HitachiNersMixin:
             check_passive: bool = True,
             query_sid22: bool = True,
         ) -> None: ...
-
         def _identify_once(self, *, abort_if_engine_running: bool = False) -> EcuIdentity: ...
-
         def identify(self, *, abort_if_engine_running: bool = False) -> EcuIdentity: ...
 
     def _start_erase_routine(self, *, cal_only: bool) -> bool:
@@ -555,6 +548,8 @@ class _HitachiNersMixin:
             mode=mode,
             reference_image=options.reference_image,
             extra_checksum_validator=options.extra_checksum_validator,
+            patch_windows=options.patch_windows,
+            vqbh_anchors=options.vqbh_anchors,
         )
 
         enforce_koeo = (not options.allow_engine_running) and self.config.check_engine_off
@@ -594,7 +589,11 @@ class _HitachiNersMixin:
         self._check_battery_voltage_for_write(v_start)
 
         if mode == "cal_only" and not options.cal_only_live_verified:
-            self._verify_live_cal_only_match(raw, rom_checksum_layout=options.rom_checksum_layout)
+            self._verify_live_cal_only_match(
+                raw,
+                rom_checksum_layout=options.rom_checksum_layout,
+                vqbh_anchors=options.vqbh_anchors,
+            )
 
         key32, a_val, c_val = self._resolve_ners_keys(
             raw, mode, ident, (img_key32, img_a, img_c_ners)

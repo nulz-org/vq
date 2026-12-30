@@ -5,7 +5,7 @@
 // r6 selects ACTIVE (0), first/reset (phase + 1), or IDLE latch service (-1).
 // Returns r2 = 1 only for ACTIVE. Preserves PR.
 
-.org 0x000D6268
+.org LC_SPARK_EVENTS_ORG
 lc_spark_events:
 tst r6,r6
 bt lc_event_hold

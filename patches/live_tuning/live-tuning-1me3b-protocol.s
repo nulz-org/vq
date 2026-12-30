@@ -19,7 +19,7 @@
 //       scalar_id 9: rev_limit_fuel_cut_curves (32 B @ 0xFFFF0C14, sub_off in {0, 2, ..., 30}, ptr 0x0013D068)
 //       0xFF / LT_REVERT_ALL: restores 0..6 and calls limiter_commit(active_slot) @ 0x0013C660 (r4 = slot)
 
-.org 0x00140A00
+.org LT_PROTOCOL_ORG
 lt_control_dispatch:
 sts.l pr,@-r15
 mov.l r8,@-r15
@@ -270,11 +270,11 @@ nop
 
 .align 4
 lt_disp_state:
-.long 0xFFFF1000
+.long LT_STATE_RAM
 lt_disp_cfg:
-.long 0x00142300
+.long LT_CFG_ADDR
 lt_disp_crc16:
-.long 0x00140960
+.long LT_CRC16_ORG
 lt_disp_magic:
 .long 0x4C544346
 lt_disp_integrity:
@@ -571,17 +571,17 @@ nop
 
 .align 4
 lt_g1_redir_tbl:
-.long 0xFFFF1080
+.long LT_REDIR_TABLE_RAM
 lt_g1_pool_base:
-.long 0xFFFF1180
+.long LT_POOL_RAM
 lt_g1_scalar_shadow:
-.long 0xFFFF1040
+.long LT_SCALAR_SHADOW_RAM
 lt_g1_ms_shadow:
-.long 0xFFFF0C10
+.long MS_VQ37_FUEL_CAP_SHADOW
 lt_g1_active_slot:
-.long 0xFFFF0C00
+.long SIBLING_MS_SELECTOR_STATE
 lt_g1_limiter_commit:
-.long 0x0013C660
+.long SIBLING_MS_LIMITER_COMMIT
 
 // ===========================================================================
 // 0x23 LT_MAP_PREP: slot[1], rom_addr[3], flags[1] (requires unlock)
@@ -984,11 +984,11 @@ nop
 
 .align 4
 lt_g2_redir_tbl:
-.long 0xFFFF1080
+.long LT_REDIR_TABLE_RAM
 lt_g2_redir_meta:
-.long 0xFFFF1100
+.long LT_REDIR_META_RAM
 lt_g2_pool_base:
-.long 0xFFFF1180
+.long LT_POOL_RAM
 
 // ===========================================================================
 // 0x26 LT_WRITE_SMALL: hdr[2] (off:15|w2:1), seq[1], val0[1], val1[1]
@@ -1337,13 +1337,13 @@ nop
 
 .align 4
 lt_g3_redir_tbl:
-.long 0xFFFF1080
+.long LT_REDIR_TABLE_RAM
 lt_g3_redir_meta:
-.long 0xFFFF1100
+.long LT_REDIR_META_RAM
 lt_g3_staging:
-.long 0xFFFF1140
+.long LT_STAGING_RAM
 lt_g3_pool_base:
-.long 0xFFFF1180
+.long LT_POOL_RAM
 lt_g3_crc_poly:
 .long 0x10210000
 
@@ -1598,13 +1598,13 @@ nop
 
 .align 4
 lt_g4_redir_tbl:
-.long 0xFFFF1080
+.long LT_REDIR_TABLE_RAM
 lt_g4_redir_meta:
-.long 0xFFFF1100
+.long LT_REDIR_META_RAM
 lt_g4_staging:
-.long 0xFFFF1140
+.long LT_STAGING_RAM
 lt_g4_pool_base:
-.long 0xFFFF1180
+.long LT_POOL_RAM
 
 // ===========================================================================
 // 0x2A LT_SCALAR_SET: scalar_id[1], sub_off[1], val0[1], val1[1], width_seq[1]
@@ -1979,25 +1979,25 @@ nop
 
 .align 4
 lt_g5_scalar_tbl:
-.long 0x00142380
+.long LT_SCALAR_TABLE_ADDR
 lt_g5_scalar_shadow:
-.long 0xFFFF1040
+.long LT_SCALAR_SHADOW_RAM
 lt_g5_ms_caps:
-.long 0xFFFF0C10
+.long MS_VQ37_FUEL_CAP_SHADOW
 lt_g5_ms_curves:
-.long 0xFFFF0C14
+.long MS_VQ37_FUEL_CURVE_SHADOW
 lt_g5_thr_shadow:
-.long 0xFFFF0C38
+.long MS_VQ37_THROTTLE_SELECTED_SHADOW
 lt_g5_active_slot:
-.long 0xFFFF0C00
+.long SIBLING_MS_SELECTOR_STATE
 lt_g5_caps_ptrs:
-.long 0x0013B2EC
+.long MS_VQ37_FUEL_CAP_PTRS
 lt_g5_thr_ptrs:
-.long 0x0013C5CC
+.long MS_THROTTLE_PTRS
 lt_g5_curves_ptrs:
-.long 0x0013D068
+.long MS_VQ37_FUEL_CURVE_PTRS
 lt_g5_limiter_commit:
-.long 0x0013C660
+.long SIBLING_MS_LIMITER_COMMIT
 
 // ===========================================================================
 // Shared internal helpers (preserve r8..r14, pr)
@@ -2191,12 +2191,12 @@ nop
 
 .align 4
 lt_hlp_redir_tbl:
-.long 0xFFFF1080
+.long LT_REDIR_TABLE_RAM
 lt_hlp_redir_meta:
-.long 0xFFFF1100
+.long LT_REDIR_META_RAM
 lt_hlp_pool_base:
-.long 0xFFFF1180
+.long LT_POOL_RAM
 lt_hlp_scalar_tbl:
-.long 0x00142380
+.long LT_SCALAR_TABLE_ADDR
 lt_hlp_scalar_shadow:
-.long 0xFFFF1040
+.long LT_SCALAR_SHADOW_RAM

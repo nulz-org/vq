@@ -5,14 +5,13 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass, field
 from functools import cache
-from itertools import chain
-from typing import TYPE_CHECKING
+from itertools import chain, pairwise
+from typing import TYPE_CHECKING, Any
 
 from romcore import layout_model, rom_checksums, rom_homology
 
 from patches import (
     byte_diff,
-    jk08a_runtime_reservations,
     launch_control,
     map_switching,
     registry,
@@ -25,9 +24,10 @@ from patches.live_tuning import live_tuning, live_tuning_layout
 from patches.map_switching.map_switching_cruise_free import CruiseFreeConfig
 from patches.map_switching.map_switching_eeprom import EepromPersistenceConfig
 from patches.rotational_idle.rotational_idle import Calibration as RotationalIdleCalibration
+from tools.rom_builder import allocator, vqbh
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable
+    from collections.abc import Callable, Iterable, Mapping
     from pathlib import Path
 
     from patches.can_telemetry import can_telemetry_layout
@@ -53,6 +53,7 @@ RUNTIME_MAGIC_HEADERS = (
     b"RICF",
     b"LTCF",
     b"TEL3",
+    b"VQBH",
 )
 
 PROFILE_REQUIRED_ROOT_KEYS = frozenset(("schema_version", "rom", "name", "launch_control"))
@@ -278,6 +279,11 @@ class BuildResult:
     live_tuning_instruction_count: int = 0
     live_tuning_code_entry_count: int = 0
     supersession: dict[str, object] | None = None
+    features: tuple[str, ...] = ()
+    header_anchor_addr: int | None = None
+    vqbh_bytes: bytes = b""
+    rolled_back: bool = False
+    preserved_sections: tuple[str, ...] = ()
 
 
 def sha256(data: bytes | bytearray) -> str:
@@ -461,15 +467,146 @@ def _component_offsets(  # noqa: PLR0913
     *,
     ri_layout: rotational_idle_layout.Layout | None = None,
     lt_layout: live_tuning_layout.Layout | None = None,
+    extra_ranges: Iterable[AddressRange] = (),
 ) -> set[int]:
     checksum_layout = checksum_layout or canonical_checksums.LAYOUT
     result = _range_offsets(
-        _component_ranges(map_layout, launch_layout, telemetry_layout, ri_layout, lt_layout)
+        (
+            *_component_ranges(map_layout, launch_layout, telemetry_layout, ri_layout, lt_layout),
+            *extra_ranges,
+        )
     )
     overlap = result & set(rom_checksums.checksum_byte_offsets(checksum_layout))
     if overlap:
         raise BuildError(f"component write set overlaps checksum field at {min(overlap):#x}")
     return result
+
+
+def _require_disjoint_intervals(
+    intervals: Iterable[allocator.AddressInterval],
+    context: str,
+) -> None:
+    ordered = sorted(intervals, key=lambda item: (item.start, item.end))
+    for left, right in pairwise(ordered):
+        if left.overlaps(right):
+            raise BuildError(f"{context}: {left.label} overlaps {right.label}")
+
+
+def _validate_canonical_ram_spans(
+    prof: rom_address_profiles.AddressProfile,
+    layouts: Mapping[str, Any],
+) -> tuple[allocator.AddressInterval, ...]:
+    try:
+        carved_ram = allocator.carve_intervals(prof.free_ram_windows, space="ram")
+    except allocator.AllocationError as error:
+        raise BuildError(f"7mfk free_ram_windows invalid: {error}") from error
+    active_ram: list[allocator.AddressInterval] = []
+    future_ram: list[allocator.AddressInterval] = []
+    for desc in registry.FEATURES:
+        feature_layout = layouts[desc.key]
+        spans = desc.active_ram_spans(feature_layout)
+        if not spans:
+            raise BuildError(f"{desc.key}: feature declares no active RAM spans")
+        for idx, span in enumerate(spans):
+            active_ram.append(
+                allocator.AddressInterval(span.start, span.end, f"{desc.key}.active_ram[{idx}]")
+            )
+        future = desc.future_ram_span(feature_layout)
+        if future is not None:
+            future_ram.append(
+                allocator.AddressInterval(future.start, future.end, f"{desc.key}.future_ram")
+            )
+    _require_disjoint_intervals(active_ram, "active RAM")
+    _require_disjoint_intervals((*active_ram, *future_ram), "all RAM")
+    for span in (*active_ram, *future_ram):
+        if not any(window.contains(span) for _name, window in carved_ram):
+            raise BuildError(
+                f"{span.label} [{span.start:#010x}..{span.end:#010x}) "
+                "lies outside 7mfk free_ram_windows"
+            )
+    return tuple(active_ram)
+
+
+def _collect_canonical_rom_spans(
+    layouts: Mapping[str, Any],
+) -> tuple[list[allocator.AddressInterval], list[allocator.AddressInterval]]:
+    writes: list[allocator.AddressInterval] = []
+    future_rom: list[allocator.AddressInterval] = []
+    for desc in registry.FEATURES:
+        feature_layout = layouts[desc.key]
+        for write in desc.composition_write_ranges(feature_layout):
+            if write.start < allocator.MIN_PATCH_FLASH_ADDR:
+                raise BuildError(
+                    f"{desc.key}.{write.key}: ROM write {write.start:#08x} falls below "
+                    f"minimum CAN-flashable address {allocator.MIN_PATCH_FLASH_ADDR:#08x}"
+                )
+            writes.append(
+                allocator.AddressInterval(write.start, write.end, f"{desc.key}.{write.key}")
+            )
+        reserved = desc.future_rom_span(feature_layout)
+        if reserved is not None:
+            future_rom.append(
+                allocator.AddressInterval(reserved.start, reserved.end, f"{desc.key}.future_rom")
+            )
+    return writes, future_rom
+
+
+def _validate_canonical_rom_spans(
+    prof: rom_address_profiles.AddressProfile,
+    layouts: Mapping[str, Any],
+) -> None:
+    try:
+        carved_rom = allocator.carve_intervals(
+            prof.free_rom_windows,
+            space="flash",
+            flash_size=prof.rom_size,
+        )
+    except allocator.AllocationError as error:
+        raise BuildError(f"7mfk free_rom_windows invalid: {error}") from error
+    anchor_slot = allocator.AddressInterval(
+        prof.header_anchor_addr,
+        prof.header_anchor_addr + vqbh.VQBH_SLOT_SIZE,
+        "header_anchor",
+    )
+    writes, future_rom = _collect_canonical_rom_spans(layouts)
+    _require_disjoint_intervals(future_rom, "future ROM")
+    checksum_offsets = set(canonical_checksums.checksum_byte_offsets())
+    for reserve in future_rom:
+        if not any(window.contains(reserve) for _name, window in carved_rom):
+            raise BuildError(
+                f"{reserve.label} [{reserve.start:#08x}..{reserve.end:#08x}) "
+                "lies outside 7mfk free_rom_windows"
+            )
+        if reserve.overlaps(anchor_slot):
+            raise BuildError(f"{reserve.label}: ROM reserve overlaps VQBH anchor slot")
+        for write in writes:
+            if reserve.overlaps(write):
+                raise BuildError(
+                    f"{reserve.label}: ROM reserve overlaps active write {write.label}"
+                )
+        if checksum_offsets & set(range(reserve.start, reserve.end)):
+            raise BuildError(f"{reserve.label}: ROM reserve overlaps a checksum")
+
+
+def validate_canonical_runtime_allocations(
+    *,
+    profile: rom_address_profiles.AddressProfile | None = None,
+    feature_layouts: Mapping[str, Any] | None = None,
+) -> tuple[allocator.AddressInterval, ...]:
+    """Validate 7mfk cross-feature RAM disjointness, N-window bounds, and Flash invariants."""
+    prof = (
+        profile
+        if profile is not None
+        else rom_address_profiles.profile_for_layout(runtime_targets.CANONICAL_LAYOUT)
+    )
+    layouts: dict[str, Any] = (
+        dict(feature_layouts)
+        if feature_layouts is not None
+        else {desc.key: desc.load_layout() for desc in registry.FEATURES}
+    )
+    active_ram = _validate_canonical_ram_spans(prof, layouts)
+    _validate_canonical_rom_spans(prof, layouts)
+    return active_ram
 
 
 def _require_stock(
@@ -480,7 +617,7 @@ def _require_stock(
     """Require the registered stock image of ``target`` and return the
     verification of its checksums."""
     if target.layout_id == runtime_targets.CANONICAL_LAYOUT:
-        jk08a_runtime_reservations.load_ledger()
+        validate_canonical_runtime_allocations()
     if source != target.stock_image.data:
         raise BuildError(
             f"{source_name}: input is not the registered {target.rom} stock "

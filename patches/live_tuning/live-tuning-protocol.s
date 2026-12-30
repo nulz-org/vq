@@ -13,7 +13,7 @@
 // Implements all 13 opcodes (0x20..0x2C) with exact parity against
 // patches/live_tuning.py (LiveTuningModel) and patches/live-tuning.md.
 
-.org 0x000DA600
+.org LT_PROTOCOL_ORG
 lt_control_dispatch:
 sts.l pr,@-r15
 mov.l r8,@-r15
@@ -264,11 +264,11 @@ nop
 
 .align 4
 lt_disp_state:
-.long 0xFFFF6280
+.long LT_STATE_RAM
 lt_disp_cfg:
-.long 0x000DBF00
+.long LT_CFG_ADDR
 lt_disp_crc16:
-.long 0x000D44C0
+.long CAN_CRC16_ORG
 lt_disp_magic:
 .long 0x4C544346
 lt_disp_integrity:
@@ -565,17 +565,17 @@ nop
 
 .align 4
 lt_g1_redir_tbl:
-.long 0xFFFF6300
+.long LT_REDIR_TABLE_RAM
 lt_g1_pool_base:
-.long 0xFFFF6400
+.long LT_POOL_RAM
 lt_g1_scalar_shadow:
-.long 0xFFFF62C0
+.long LT_SCALAR_SHADOW_RAM
 lt_g1_ms_shadow:
-.long 0xFFFF5D10
+.long MS_FUEL_CUT_SHADOW
 lt_g1_active_slot:
-.long 0xFFFF5D00
+.long SIBLING_MS_SELECTOR_STATE
 lt_g1_limiter_commit:
-.long 0x000D3660
+.long SIBLING_MS_LIMITER_COMMIT
 
 // ===========================================================================
 // 0x23 LT_MAP_PREP: slot[1], rom_addr[3], flags[1] (requires unlock)
@@ -978,11 +978,11 @@ nop
 
 .align 4
 lt_g2_redir_tbl:
-.long 0xFFFF6300
+.long LT_REDIR_TABLE_RAM
 lt_g2_redir_meta:
-.long 0xFFFF6380
+.long LT_REDIR_META_RAM
 lt_g2_pool_base:
-.long 0xFFFF6400
+.long LT_POOL_RAM
 
 // ===========================================================================
 // 0x26 LT_WRITE_SMALL: hdr[2] (off:15|w2:1), seq[1], val0[1], val1[1]
@@ -1331,13 +1331,13 @@ nop
 
 .align 4
 lt_g3_redir_tbl:
-.long 0xFFFF6300
+.long LT_REDIR_TABLE_RAM
 lt_g3_redir_meta:
-.long 0xFFFF6380
+.long LT_REDIR_META_RAM
 lt_g3_staging:
-.long 0xFFFF63C0
+.long LT_STAGING_RAM
 lt_g3_pool_base:
-.long 0xFFFF6400
+.long LT_POOL_RAM
 lt_g3_crc_poly:
 .long 0x10210000
 
@@ -1592,13 +1592,13 @@ nop
 
 .align 4
 lt_g4_redir_tbl:
-.long 0xFFFF6300
+.long LT_REDIR_TABLE_RAM
 lt_g4_redir_meta:
-.long 0xFFFF6380
+.long LT_REDIR_META_RAM
 lt_g4_staging:
-.long 0xFFFF63C0
+.long LT_STAGING_RAM
 lt_g4_pool_base:
-.long 0xFFFF6400
+.long LT_POOL_RAM
 
 // ===========================================================================
 // 0x2A LT_SCALAR_SET: scalar_id[1], sub_off[1], val0[1], val1[1], width_seq[1]
@@ -1919,23 +1919,23 @@ nop
 
 .align 4
 lt_g5_scalar_tbl:
-.long 0x000DBF80
+.long LT_SCALAR_TABLE_ADDR
 lt_g5_scalar_shadow:
-.long 0xFFFF62C0
+.long LT_SCALAR_SHADOW_RAM
 lt_g5_ms_shadow:
-.long 0xFFFF5D10
+.long MS_FUEL_CUT_SHADOW
 lt_g5_thr_shadow:
-.long 0xFFFF5D28
+.long MS_THROTTLE_SELECTED_SHADOW
 lt_g5_thr_mirror:
-.long 0xFFFF1796
+.long MS_THROTTLE_RUNTIME_SCALAR
 lt_g5_active_slot:
-.long 0xFFFF5D00
+.long SIBLING_MS_SELECTOR_STATE
 lt_g5_fc_ptrs:
-.long 0x000D35B8
+.long MS_FUEL_CUT_PTRS
 lt_g5_thr_ptrs:
-.long 0x000D35CC
+.long MS_THROTTLE_PTRS
 lt_g5_limiter_commit:
-.long 0x000D3660
+.long SIBLING_MS_LIMITER_COMMIT
 
 // ===========================================================================
 // Shared internal helpers (preserve r8..r14, pr)
@@ -2129,12 +2129,12 @@ nop
 
 .align 4
 lt_hlp_redir_tbl:
-.long 0xFFFF6300
+.long LT_REDIR_TABLE_RAM
 lt_hlp_redir_meta:
-.long 0xFFFF6380
+.long LT_REDIR_META_RAM
 lt_hlp_pool_base:
-.long 0xFFFF6400
+.long LT_POOL_RAM
 lt_hlp_scalar_tbl:
-.long 0x000DBF80
+.long LT_SCALAR_TABLE_ADDR
 lt_hlp_scalar_shadow:
-.long 0xFFFF62C0
+.long LT_SCALAR_SHADOW_RAM

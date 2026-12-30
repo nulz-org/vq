@@ -19,7 +19,7 @@
 // 1. 2D finisher hooks (0x000DA000..0x000DA100)
 // ---------------------------------------------------------------------------
 
-.org 0x000DA000
+.org LT_HOOKS_ORG
 lt_fin_26770:
 mov.l @(lt_fin_26770_stock,pc),r7
 bra lt_fin_common
@@ -29,7 +29,7 @@ nop
 lt_fin_26770_stock:
 .long 0x00026770
 
-.org 0x000DA030
+.org LT_HOOKS_ORG + 0x30
 lt_fin_267cc:
 mov.l @(lt_fin_267cc_stock,pc),r7
 bra lt_fin_common
@@ -39,7 +39,7 @@ nop
 lt_fin_267cc_stock:
 .long 0x000267CC
 
-.org 0x000DA050
+.org LT_HOOKS_ORG + 0x50
 lt_fin_26848:
 mov.l @(lt_fin_26848_stock,pc),r7
 bra lt_fin_common
@@ -49,7 +49,7 @@ nop
 lt_fin_26848_stock:
 .long 0x00026848
 
-.org 0x000DA070
+.org LT_HOOKS_ORG + 0x70
 lt_fin_26b28:
 mov.l @(lt_fin_26b28_stock,pc),r7
 bra lt_fin_common
@@ -59,7 +59,7 @@ nop
 lt_fin_26b28_stock:
 .long 0x00026B28
 
-.org 0x000DA090
+.org LT_HOOKS_ORG + 0x90
 lt_fin_268a4:
 mov.l @(lt_fin_268a4_stock,pc),r7
 bra lt_fin_common
@@ -69,7 +69,7 @@ nop
 lt_fin_268a4_stock:
 .long 0x000268A4
 
-.org 0x000DA0B0
+.org LT_HOOKS_ORG + 0xB0
 lt_fin_common:
 mov.l @(lt_fin_scan_limit,pc),r6
 mov.b @r6,r6
@@ -99,15 +99,15 @@ nop
 
 .align 4
 lt_fin_scan_limit:
-.long 0xFFFF6281
+.long LT_STATE_RAM + 0x1
 lt_fin_redirect_table:
-.long 0xFFFF6300
+.long LT_REDIR_TABLE_RAM
 
 // ---------------------------------------------------------------------------
 // 2. Explicit 2D axis-search hooks (0x000DA100..0x000DA1E0)
 // ---------------------------------------------------------------------------
 
-.org 0x000DA100
+.org LT_HOOKS_ORG + 0x100
 lt_axis_26944:
 mov.l @(lt_axis_26944_stock,pc),r3
 bra lt_axis_common
@@ -117,7 +117,7 @@ nop
 lt_axis_26944_stock:
 .long 0x00026944
 
-.org 0x000DA118
+.org LT_HOOKS_ORG + 0x118
 lt_axis_26984:
 mov.l @(lt_axis_26984_stock,pc),r3
 bra lt_axis_common
@@ -127,7 +127,7 @@ nop
 lt_axis_26984_stock:
 .long 0x00026984
 
-.org 0x000DA130
+.org LT_HOOKS_ORG + 0x130
 lt_axis_269c4:
 mov.l @(lt_axis_269c4_stock,pc),r3
 bra lt_axis_common
@@ -137,7 +137,7 @@ nop
 lt_axis_269c4_stock:
 .long 0x000269C4
 
-.org 0x000DA148
+.org LT_HOOKS_ORG + 0x148
 lt_axis_26a0c:
 mov.l @(lt_axis_26a0c_stock,pc),r3
 bra lt_axis_common
@@ -147,7 +147,7 @@ nop
 lt_axis_26a0c_stock:
 .long 0x00026A0C
 
-.org 0x000DA160
+.org LT_HOOKS_ORG + 0x160
 lt_axis_26b84:
 mov.l @(lt_axis_26b84_stock,pc),r3
 bra lt_axis_common
@@ -157,7 +157,7 @@ nop
 lt_axis_26b84_stock:
 .long 0x00026B84
 
-.org 0x000DA178
+.org LT_HOOKS_ORG + 0x178
 lt_axis_26bc4:
 mov.l @(lt_axis_26bc4_stock,pc),r3
 bra lt_axis_common
@@ -167,7 +167,7 @@ nop
 lt_axis_26bc4_stock:
 .long 0x00026BC4
 
-.org 0x000DA190
+.org LT_HOOKS_ORG + 0x190
 lt_axis_common:
 mov.l @(lt_axis_scan_limit,pc),r1
 mov.b @r1,r1
@@ -195,15 +195,15 @@ nop
 
 .align 4
 lt_axis_scan_limit:
-.long 0xFFFF6281
+.long LT_STATE_RAM + 0x1
 lt_axis_redirect_table:
-.long 0xFFFF6300
+.long LT_REDIR_TABLE_RAM
 
 // ---------------------------------------------------------------------------
 // 3. Explicit 1D wrapper hooks (0x000DA1E0..0x000DA280)
 // ---------------------------------------------------------------------------
 
-.org 0x000DA1E0
+.org LT_HOOKS_ORG + 0x1E0
 lt_1d_26944:
 mov.l @(lt_1d_26944_stock,pc),r3
 bra lt_1d_common
@@ -213,7 +213,7 @@ nop
 lt_1d_26944_stock:
 .long 0x00026944
 
-.org 0x000DA1F8
+.org LT_HOOKS_ORG + 0x1F8
 lt_1d_26984:
 mov.l @(lt_1d_26984_stock,pc),r3
 bra lt_1d_common
@@ -223,7 +223,7 @@ nop
 lt_1d_26984_stock:
 .long 0x00026984
 
-.org 0x000DA210
+.org LT_HOOKS_ORG + 0x210
 lt_1d_26b84:
 mov.l @(lt_1d_26b84_stock,pc),r3
 bra lt_1d_common
@@ -233,7 +233,7 @@ nop
 lt_1d_26b84_stock:
 .long 0x00026B84
 
-.org 0x000DA228
+.org LT_HOOKS_ORG + 0x228
 lt_1d_common:
 mov.l @(lt_1d_scan_limit,pc),r1
 mov.b @r1,r1
@@ -266,15 +266,15 @@ nop
 
 .align 4
 lt_1d_scan_limit:
-.long 0xFFFF6281
+.long LT_STATE_RAM + 0x1
 lt_1d_redirect_table:
-.long 0xFFFF6300
+.long LT_REDIR_TABLE_RAM
 
 // ---------------------------------------------------------------------------
 // 4. r4-redirect hooks (0x000DA280..0x000DA300)
 // ---------------------------------------------------------------------------
 
-.org 0x000DA280
+.org LT_HOOKS_ORG + 0x280
 lt_r4_260bc:
 mov.l @(lt_r4_260bc_stock,pc),r3
 bra lt_r4_common
@@ -284,7 +284,7 @@ nop
 lt_r4_260bc_stock:
 .long 0x000260BC
 
-.org 0x000DA294
+.org LT_HOOKS_ORG + 0x294
 lt_r4_26410:
 mov.l @(lt_r4_26410_stock,pc),r3
 bra lt_r4_common
@@ -294,7 +294,7 @@ nop
 lt_r4_26410_stock:
 .long 0x00026410
 
-.org 0x000DA2A8
+.org LT_HOOKS_ORG + 0x2A8
 lt_r4_26388:
 mov.l @(lt_r4_26388_stock,pc),r3
 bra lt_r4_common
@@ -304,7 +304,7 @@ nop
 lt_r4_26388_stock:
 .long 0x00026388
 
-.org 0x000DA2BC
+.org LT_HOOKS_ORG + 0x2BC
 lt_r4_26370:
 mov.l @(lt_r4_26370_stock,pc),r3
 bra lt_r4_common
@@ -314,7 +314,7 @@ nop
 lt_r4_26370_stock:
 .long 0x00026370
 
-.org 0x000DA2D0
+.org LT_HOOKS_ORG + 0x2D0
 lt_r4_common:
 mov.l @(lt_r4_scan_limit,pc),r0
 mov.b @r0,r0
@@ -339,6 +339,6 @@ nop
 
 .align 4
 lt_r4_scan_limit:
-.long 0xFFFF6281
+.long LT_STATE_RAM + 0x1
 lt_r4_redirect_table:
-.long 0xFFFF6300
+.long LT_REDIR_TABLE_RAM

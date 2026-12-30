@@ -43,8 +43,8 @@ def _add_injected_regions(
             address_object_ids=(injected_rom_id,),
             meta={
                 "mapVariant": profile.map_variant,
-                "romDelta": f"{profile.rom_delta:+#x}",
-                "ramDelta": f"{profile.ram_delta:+#x}",
+                "headerAnchorAddr": _hex(profile.header_anchor_addr),
+                "freeRomWindows": len(profile.free_rom_windows),
             },
         ),
     )
