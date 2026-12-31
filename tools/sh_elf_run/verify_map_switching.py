@@ -21,7 +21,7 @@ import tempfile
 import traceback
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from patches import map_switching, registry, rom_address_profiles, runtime_targets
 from tools.sh_elf_run import _verify_map_switching_consumers as _consumers
@@ -508,72 +508,6 @@ def verify_eep_kernel(*, verbose: bool = False) -> None:
         raise VerificationError(f"EEPROM RAM-kernel gate failed: {error}") from error
 
 
-def _run_native_stages_sequential(*, verbose: bool) -> _harness.NativeStageResults:
-    try:
-        from tools.sh_elf_run import verify_launch_control  # noqa: PLC0415
-
-        with stage("launch_control"):
-            lc_raw = verify_launch_control.verify(verbose=verbose, check_toolchain=False)
-            launch_result = {
-                "instructions": _coverage.require_int_field(
-                    lc_raw["instruction_count"], "instruction_count"
-                ),
-                "covered": _coverage.require_int_field(
-                    lc_raw["covered_instructions"], "covered_instructions"
-                ),
-            }
-    except Exception as error:
-        raise VerificationError(f"Launch Control executable gate failed: {error}") from error
-    try:
-        from tools.sh_elf_run import verify_can_telemetry  # noqa: PLC0415
-
-        with stage("can_telemetry"):
-            telemetry_result = verify_can_telemetry.verify(verbose=verbose, check_toolchain=False)
-    except Exception as error:
-        raise VerificationError(f"CAN telemetry executable gate failed: {error}") from error
-    try:
-        from tools.sh_elf_run import verify_rotational_idle  # noqa: PLC0415
-
-        with stage("rotational_idle"):
-            rotational_idle_result = verify_rotational_idle.verify(
-                verbose=verbose, check_toolchain=False
-            )
-    except Exception as error:
-        raise VerificationError(f"Rotational Idle executable gate failed: {error}") from error
-    try:
-        from tools.sh_elf_run import verify_live_tuning  # noqa: PLC0415
-
-        with stage("live_tuning"):
-            live_tuning_result = verify_live_tuning.verify(verbose=verbose, check_toolchain=False)
-    except Exception as error:
-        raise VerificationError(f"Live Tuning executable gate failed: {error}") from error
-    return _harness.NativeStageResults(
-        launch=launch_result,
-        telemetry={
-            "instructions": _coverage.require_audit_instructions(telemetry_result["audit"]),
-            "dynamic_cases": _coverage.require_int_field(
-                telemetry_result["dynamic_cases"], "dynamic_cases"
-            ),
-        },
-        rotational_idle={
-            "instruction_count": _coverage.require_int_field(
-                rotational_idle_result["instruction_count"], "instruction_count"
-            ),
-            "covered_instructions": _coverage.require_int_field(
-                rotational_idle_result["covered_instructions"], "covered_instructions"
-            ),
-        },
-        live_tuning={
-            "instruction_count": _coverage.require_int_field(
-                live_tuning_result["instruction_count"], "instruction_count"
-            ),
-            "covered_instructions": _coverage.require_int_field(
-                live_tuning_result["covered_instructions"], "covered_instructions"
-            ),
-        },
-    )
-
-
 def _run_native_fixture_and_harness(
     build_dir: Path, *, verbose: bool
 ) -> _harness.NativeFixtureSummary:
@@ -613,7 +547,7 @@ def _run_native_fixture_and_harness(
 
 def _run_native_feature_stages(*, verbose: bool) -> _harness.NativeStageResults:
     if not _can_parallelize_native_stages():
-        return _run_native_stages_sequential(verbose=verbose)
+        return _harness.run_native_stages_sequential(verbose=verbose)
     workers = min(4, max(1, os.cpu_count() or 1))
     with ProcessPoolExecutor(max_workers=workers) as pool:
         launch_future = pool.submit(_stage_launch_control, verbose=verbose)
@@ -636,7 +570,13 @@ def _run_native_feature_stages(*, verbose: bool) -> _harness.NativeStageResults:
     )
 
 
-def _has_standalone_live_tuning(relocated_roms: tuple[str, ...]) -> bool:
+def _has_standalone_live_tuning(
+    relocated_roms: tuple[str, ...],
+    *,
+    tier: Literal["auto", "deep", "smoke"] = "auto",
+) -> bool:
+    if tier == "smoke":
+        return False
     lt_feature = registry.feature("live_tuning")
     return any(
         lt_feature.supports_rom(item, profile=rom_address_profiles.profile_for_rom(item))
@@ -649,6 +589,7 @@ def _run_relocated_stages(
     relocated_roms: tuple[str, ...],
     *,
     verbose: bool,
+    tier: Literal["auto", "deep", "smoke"] = "auto",
 ) -> tuple[list[dict[str, int]] | None, dict[str, int] | None]:
     runtime_results: list[dict[str, int]] | None = None
     if relocated_roms:
@@ -656,7 +597,9 @@ def _run_relocated_stages(
             from tools.sh_elf_run import verify_runtime_targets  # noqa: PLC0415
 
             with stage("relocated_runtime_targets"):
-                raw_runtime = verify_runtime_targets.verify(verbose=verbose, roms=relocated_roms)
+                raw_runtime = verify_runtime_targets.verify(
+                    verbose=verbose, roms=relocated_roms, tier=tier
+                )
                 runtime_results = [
                     {"dynamic_cases": int(item["dynamic_cases"])} for item in raw_runtime
                 ]
@@ -665,7 +608,7 @@ def _run_relocated_stages(
                 f"relocated runtime-target executable gate failed: {error}"
             ) from error
     live_tuning_1me3b_result: dict[str, int] | None = None
-    if _has_standalone_live_tuning(relocated_roms):
+    if _has_standalone_live_tuning(relocated_roms, tier=tier):
         try:
             from tools.sh_elf_run import verify_live_tuning_1me3b  # noqa: PLC0415
 
@@ -684,23 +627,15 @@ def _run_relocated_stages(
     return runtime_results, live_tuning_1me3b_result
 
 
-def verify(*, verbose: bool = False, rom: str | None = None) -> None:
-    """Execute the patch stages of every supported ROM, or of ``rom`` only.
-
-    The native stages cover the exact family, whose members carry the same
-    payloads at the same addresses; a relocated ROM runs its own target.
-    """
-    if rom is not None and rom not in runtime_targets.SUPPORTED_ROMS:
-        raise VerificationError(
-            f"unsupported ROM {rom!r}; supported ROMs: {', '.join(runtime_targets.SUPPORTED_ROMS)}"
-        )
-    all_profiles = rom_address_profiles.load_registry()
-    native = rom is None or all_profiles[rom].is_canonical_7mfk
-    relocated_roms = tuple(
-        item
-        for item in (runtime_targets.SUPPORTED_ROMS if rom is None else (rom,))
-        if not all_profiles[item].is_canonical_7mfk
-    )
+def verify(
+    *,
+    verbose: bool = False,
+    rom: str | None = None,
+    layouts: Sequence[str] | None = None,
+    tier: Literal["auto", "deep", "smoke"] = "auto",
+) -> None:
+    """Execute patch stages across every unique code layout, one ``rom``, or ``layouts``."""
+    gate_scope = _harness.resolve_gate_scope(rom=rom, layouts=layouts)
     with stage("toolchain"):
         simulator, gcc_version = require_toolchain_version()
     with stage("simulator_memory"):
@@ -712,7 +647,7 @@ def verify(*, verbose: bool = False, rom: str | None = None) -> None:
     native_summary: _harness.NativeFixtureSummary | None = None
     with tempfile.TemporaryDirectory(prefix="vq-sh-elf-run-") as directory:
         build_dir = Path(directory)
-        if native:
+        if gate_scope.native:
             native_summary = _run_native_fixture_and_harness(build_dir, verbose=verbose)
         with stage("delay_slot_probe"):
             incident_signal = verify_delay_slot_incident(build_dir)
@@ -721,52 +656,23 @@ def verify(*, verbose: bool = False, rom: str | None = None) -> None:
     if native_summary is not None:
         print(native_summary.dynamic_marker, flush=True)
         native_stages = _run_native_feature_stages(verbose=verbose)
-    runtime_results, live_tuning_1me3b_result = _run_relocated_stages(
-        relocated_roms, verbose=verbose
+    effective_tier: Literal["auto", "deep", "smoke"] = (
+        "deep" if (rom is not None and tier == "auto") else tier
     )
-    fields: list[tuple[str, object]] = [
-        ("scope", "full" if rom is None else f"rom:{rom}"),
-        ("simulator", EXPECTED_SIMULATOR_VERSION),
-        ("gcc", gcc_version),
-    ]
-    if native_summary is not None and native_stages is not None:
-        fields += [
-            ("units", len(native_summary.layout.assembly_units)),
-            ("instructions", native_summary.audit.instructions),
-            ("delayed_transfers", native_summary.audit.delayed_transfers),
-            ("pc_relative_references", native_summary.audit.pc_relative_references),
-            ("direct_branches", native_summary.audit.direct_branches),
-            ("indirect_transfers", native_summary.audit.indirect_transfers),
-            ("composition_sha256", native_summary.composition.sha256),
-            ("launch_control_instructions", native_stages.launch["instructions"]),
-            ("launch_control_covered", native_stages.launch["covered"]),
-            ("can_telemetry_instructions", native_stages.telemetry["instructions"]),
-            ("can_telemetry_cases", native_stages.telemetry["dynamic_cases"]),
-            ("rotational_idle_instructions", native_stages.rotational_idle["instruction_count"]),
-            ("rotational_idle_covered", native_stages.rotational_idle["covered_instructions"]),
-            ("live_tuning_instructions", native_stages.live_tuning["instruction_count"]),
-            ("live_tuning_covered", native_stages.live_tuning["covered_instructions"]),
-        ]
-    if runtime_results is not None:
-        fields += [
-            ("runtime_targets", len(runtime_results)),
-            ("runtime_target_cases", sum(item["dynamic_cases"] for item in runtime_results)),
-        ]
-    if live_tuning_1me3b_result is not None:
-        fields += [
-            ("live_tuning_1me3b_instructions", live_tuning_1me3b_result["instruction_count"]),
-            ("live_tuning_1me3b_covered", live_tuning_1me3b_result["covered_instructions"]),
-        ]
-    if native_summary is not None:
-        fields += [
-            ("ram_literals_relocated", native_summary.relocated),
-            ("differentiated_bytes", native_summary.differentiated),
-            ("stock_stubs", native_summary.stubs),
-        ]
-    fields += [
-        ("incident_address", f"{INCIDENT_ADDRESS:#x}"),
-        ("unsafe_signal", incident_signal),
-    ]
+    runtime_results, live_tuning_1me3b_result = _run_relocated_stages(
+        gate_scope.relocated_roms, verbose=verbose, tier=effective_tier
+    )
+    fields = _harness.format_verify_fields(
+        scope_label=gate_scope.scope_label,
+        simulator_version=EXPECTED_SIMULATOR_VERSION,
+        gcc_version=gcc_version,
+        native_summary=native_summary,
+        native_stages=native_stages,
+        runtime_results=runtime_results,
+        live_tuning_1me3b_result=live_tuning_1me3b_result,
+        incident_address=INCIDENT_ADDRESS,
+        incident_signal=incident_signal,
+    )
     print("VQ_SH_ELF_VERIFY status=PASS " + " ".join(f"{name}={value}" for name, value in fields))
     if verbose:
         print(f"TOOLCHAIN {simulator}")
@@ -779,14 +685,30 @@ def main(argv: Sequence[str] | None = None) -> int:
         action="store_true",
         help="print each independently assembled unit digest",
     )
-    parser.add_argument(
+    scope_group = parser.add_mutually_exclusive_group()
+    scope_group.add_argument(
         "--rom",
         choices=runtime_targets.SUPPORTED_ROMS,
         help="execute only the patch stages that cover this ROM",
     )
+    scope_group.add_argument(
+        "--layouts",
+        help="comma-separated code_layout_id list to verify",
+    )
+    parser.add_argument(
+        "--tier",
+        choices=("auto", "deep", "smoke"),
+        default="auto",
+        help="relocated gate tier (default: auto by archetype exemplar)",
+    )
     args = parser.parse_args(argv)
+    layouts: tuple[str, ...] | None = None
+    if args.layouts is not None:
+        layouts = tuple(str(part).strip() for part in str(args.layouts).split(",") if part.strip())
+        if not layouts:
+            parser.error("--layouts requires at least one layout_id")
     try:
-        verify(verbose=args.verbose, rom=args.rom)
+        verify(verbose=args.verbose, rom=args.rom, layouts=layouts, tier=args.tier)
     except (OSError, ValueError, VerificationError) as error:
         traceback.print_exc(file=sys.stderr)
         print(f"VQ_SH_ELF_VERIFY status=FAIL error={error}", file=sys.stderr)

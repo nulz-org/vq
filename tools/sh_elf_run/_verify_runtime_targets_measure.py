@@ -54,6 +54,7 @@ class CanMeasureContext:
     parsed: Mapping[str, core_assembly.ParsedSource]
     build_dir: Path
     marker: str
+    run_negatives: bool = True
 
 
 @dataclass(frozen=True)
@@ -73,6 +74,7 @@ class MapMeasureContext:
     sim_layout: str
     dual_mmio_size: int
     storage_regions: Sequence[tuple[int, int]]
+    run_negatives: bool = True
 
 
 def _can_omissions(
@@ -322,7 +324,11 @@ def _measure_can_telemetry(ctx: CanMeasureContext) -> str:
         raise VerificationError(
             f"{rom} telemetry lacks its semantic PASS marker" + (f"\n{detail}" if detail else "")
         )
-    negatives = _run_can_negative_omissions(ctx, layout, snapshot, execute, coverage)
+    negatives = (
+        _run_can_negative_omissions(ctx, layout, snapshot, execute, coverage)
+        if ctx.run_negatives
+        else []
+    )
     if ctx.source.read_text(encoding="utf-8") != snapshot:
         raise VerificationError(f"{rom} rendered telemetry source changes during execution")
     scope = ",".join(
@@ -519,7 +525,11 @@ def _measure_map_switching(ctx: MapMeasureContext) -> str:
         raise VerificationError(f"{rom} map coverage: {error}") from error
     if ctx.marker not in result.stdout:
         raise VerificationError(f"{rom} map lacks its semantic PASS marker")
-    negatives = _run_map_negative_omissions(ctx, warm_binding, execute, coverage)
+    negatives = (
+        _run_map_negative_omissions(ctx, warm_binding, execute, coverage)
+        if ctx.run_negatives
+        else []
+    )
     if ctx.source.read_text(encoding="utf-8") != ctx.source_snapshot:
         raise VerificationError(f"{rom} rendered source changes during execution")
     scope = ",".join(ctx.target.map_layout.assembly_unit_by_key)

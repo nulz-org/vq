@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import argparse
 import os
 import sys
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
-from typing import TYPE_CHECKING, TypedDict
+from typing import TYPE_CHECKING, Literal, TypedDict
 
 from patches import can_telemetry, map_switching, rom_address_profiles, runtime_targets
 from tools.mapkit import vq37_native_fuel_cut
@@ -63,6 +64,7 @@ if TYPE_CHECKING:
     from patches.core import assembly as core_assembly
 
 __all__ = [
+    "DEEP_GATE_LAYOUTS",
     "DUAL_BANK_MMIO_BASE",
     "DUAL_BANK_MMIO_SIZE",
     "FEEDBACK_SERIALIZER_PREFIX",
@@ -74,7 +76,9 @@ __all__ = [
     "SH7059_DUAL_BANK_MMIO_SIZE",
     "SIMULATOR_MEMORY_ENV_KEYS",
     "TOOL_DIR",
+    "GateTier",
     "RuntimeTargetResult",
+    "TierSelection",
     "VerificationError",
     "_assemble_stage",
     "_build_dynamic_fixture",
@@ -98,18 +102,44 @@ __all__ = [
     "_write_p3_bindings_header",
     "base_verifier",
     "can_verifier",
+    "main",
     "runtime_targets",
+    "tier_for_layout",
     "verify",
     "verify_target",
     "vq37_native_fuel_cut",
 ]
 
+GateTier = Literal["deep", "smoke"]
+TierSelection = Literal["auto", "deep", "smoke"]
+
+# Archetype exemplars that execute full negative-coverage sweeps, IRQ, and
+# SH7059 RAM-test simulator checks in the Deep Gate tier; remaining layouts run
+# the Layout Smoke/Hook Gate (static verification + positive PC-traced smoke).
+DEEP_GATE_LAYOUTS: frozenset[str] = frozenset(
+    {
+        "7mfk",
+        "jk00d",
+        "1nh0c",
+        "jk78c",
+        "1nd",
+        "1me3b",
+    }
+)
+
 
 class RuntimeTargetResult(TypedDict):
     rom: str
+    layout_id: str
+    tier: GateTier
     instructions: int
     dynamic_cases: int
     lines: tuple[str, ...]
+
+
+def tier_for_layout(layout_id: str) -> GateTier:
+    """Return ``deep`` for archetype exemplars and ``smoke`` for remaining layouts."""
+    return "deep" if layout_id.lower() in DEEP_GATE_LAYOUTS else "smoke"
 
 
 def _profile_for_target(
@@ -129,11 +159,11 @@ def _is_measured_target(target: runtime_targets.RuntimeTarget) -> bool:
     return profile is not None and not profile.is_canonical_7mfk
 
 
-def _non_canonical_roms() -> tuple[str, ...]:
+def _non_canonical_layout_roms() -> tuple[str, ...]:
+    """Return one canonical ROM per non-canonical ``code_layout_id``."""
     return tuple(
-        rom
+        rom_address_profiles.profile_for_layout(layout_id).canonical_rom
         for layout_id in runtime_targets.NON_CANONICAL_LAYOUTS
-        for rom in rom_address_profiles.profile_for_layout(layout_id).roms
     )
 
 
@@ -217,6 +247,7 @@ def _compile_and_run(  # noqa: PLR0913, PLR0917
     fixture: bytes | bytearray | None = None,
     composed_image: bytes | bytearray | None = None,
     dual_bank_mmio: bool = False,
+    run_negatives: bool = True,
 ) -> str:
     profile = _profile_for_target(target)
     measured_target = profile is not None and not profile.is_canonical_7mfk
@@ -292,6 +323,7 @@ def _compile_and_run(  # noqa: PLR0913, PLR0917
                 parsed=can_parsed,
                 build_dir=build_dir,
                 marker=marker,
+                run_negatives=run_negatives,
             )
         )
     if not measured:
@@ -327,6 +359,7 @@ def _compile_and_run(  # noqa: PLR0913, PLR0917
             sim_layout=sim_layout,
             dual_mmio_size=dual_mmio_size,
             storage_regions=storage_regions,
+            run_negatives=run_negatives,
         )
     )
 
@@ -371,6 +404,7 @@ def _run_can_harness(  # noqa: PLR0913
     *,
     can_parsed: Mapping[str, core_assembly.ParsedSource] | None,
     composed_image: bytes,
+    run_negatives: bool = True,
 ) -> str:
     telemetry_layout = target.telemetry_layout
     if telemetry_layout is None:
@@ -394,6 +428,7 @@ def _run_can_harness(  # noqa: PLR0913
         can_parsed=can_parsed,
         fixture=fixture,
         composed_image=composed_image,
+        run_negatives=run_negatives,
     )
     if (
         measured
@@ -413,6 +448,7 @@ def _run_harnesses(  # noqa: PLR0913
     map_image: bytes | None = None,
     can_parsed: Mapping[str, core_assembly.ParsedSource] | None = None,
     map_fixture: bytes | None = None,
+    run_negatives: bool = True,
 ) -> tuple[str, ...]:
     if map_fixture is None:
         map_fixture = fixture
@@ -441,6 +477,7 @@ def _run_harnesses(  # noqa: PLR0913
             fixture=map_fixture if has_p3 else fixture,
             composed_image=composed_image,
             dual_bank_mmio=has_p3,
+            run_negatives=run_negatives,
         )
     ]
     if has_p3:
@@ -467,9 +504,55 @@ def _run_harnesses(  # noqa: PLR0913
             build_dir,
             can_parsed=can_parsed,
             composed_image=composed_image,
+            run_negatives=run_negatives,
         )
     )
     return tuple(markers)
+
+
+def _run_extra_target_checks(
+    target: runtime_targets.RuntimeTarget,
+    profile: rom_address_profiles.AddressProfile,
+    *,
+    effective_tier: GateTier,
+    images: tuple[bytes, bytes, bytes],
+    build_dir: Path,
+) -> tuple[str, ...]:
+    fixture, map_fixture, composed_data = images
+    extra: list[str] = []
+    if profile.has_fused_ignition:
+        from tools.sh_elf_run import verify_ignition_consumers  # noqa: PLC0415
+
+        if target.layout_id in verify_ignition_consumers.STOCK_SOURCES_BY_LAYOUT:
+            if effective_tier == "deep":
+                extra.append(str(verify_ignition_consumers.verify(target, fixture, build_dir)))
+            else:
+                declared = verify_ignition_consumers.declaration(target)
+                recon_dir = build_dir / "ignition-consumers-static"
+                recon_dir.mkdir(exist_ok=True)
+                verify_ignition_consumers.require_reconstruction(
+                    declared,
+                    bytes(target.stock_image.data),
+                    recon_dir,
+                    verify_ignition_consumers.TOOL_DIR / declared["source"],
+                )
+                extra.append(
+                    f"VQ_SH_ELF_IGNITION_LITERAL_CONSUMERS_STATIC status=PASS "
+                    f"rom={target.rom} layout={target.layout_id} "
+                    f"windows={len(declared['windows'])}"
+                )
+    if profile.sh7059_ram_test_audited:
+        from tools.sh_elf_run import verify_sh7059_ram_test  # noqa: PLC0415
+
+        if effective_tier == "deep" and target.layout_id in verify_sh7059_ram_test.SPECS_BY_LAYOUT:
+            extra.append(
+                str(verify_sh7059_ram_test.verify(target, map_fixture, composed_data, build_dir))
+            )
+        else:
+            extra.append(
+                str(verify_sh7059_ram_test.verify_static(target, map_fixture, composed_data))
+            )
+    return tuple(extra)
 
 
 def verify_target(
@@ -477,8 +560,11 @@ def verify_target(
     *,
     verbose: bool = False,
     emit: bool = True,
+    tier: TierSelection = "auto",
 ) -> RuntimeTargetResult:
     target = runtime_targets.load_runtime_target(rom)
+    effective_tier: GateTier = tier_for_layout(target.layout_id) if tier == "auto" else tier
+    run_negatives = effective_tier == "deep"
     map_parsed = map_switching.validate_assembly_sources(target.map_layout)
     can_parsed = (
         can_telemetry.validate_assembly_sources(target.telemetry_layout)
@@ -486,7 +572,7 @@ def verify_target(
         else None
     )
     lines: list[str] = []
-    with tempfile.TemporaryDirectory(prefix=f"vq-sh-elf-{rom.lower()}-") as directory:
+    with tempfile.TemporaryDirectory(prefix=f"vq-sh-elf-{target.rom.lower()}-") as directory:
         build_dir = Path(directory)
         map_blobs = _assemble_stage(
             StageAssembleRequest(
@@ -547,28 +633,27 @@ def verify_target(
             composed_image=composition.data,
             map_image=map_composition.data,
             map_fixture=map_fixture,
+            run_negatives=run_negatives,
         )
-        profile = rom_address_profiles.profile_for_rom(rom)
-        if profile.has_fused_ignition:
-            from tools.sh_elf_run import verify_ignition_consumers  # noqa: PLC0415
-
-            markers = (*markers, str(verify_ignition_consumers.verify(target, fixture, build_dir)))
-        if profile.sh7059_ram_test_audited:
-            from tools.sh_elf_run import verify_sh7059_ram_test  # noqa: PLC0415
-
-            markers = (
-                *markers,
-                str(
-                    verify_sh7059_ram_test.verify(target, map_fixture, composition.data, build_dir)
-                ),
-            )
+        profile = rom_address_profiles.profile_for_rom(target.rom)
+        markers = (
+            *markers,
+            *_run_extra_target_checks(
+                target,
+                profile,
+                effective_tier=effective_tier,
+                images=(fixture, map_fixture, composition.data),
+                build_dir=build_dir,
+            ),
+        )
     lines.extend(markers)
     instructions = int(map_audit.instructions) + (
         0 if can_audit is None else int(can_audit.instructions)
     )
-    dynamic_cases = sum(_marker_cases(marker) for marker in markers)
+    dynamic_cases = sum(_marker_cases(marker) for marker in markers if "cases=" in marker)
     lines.append(
-        f"VQ_SH_ELF_RUNTIME_TARGET status=PASS rom={rom} "
+        f"VQ_SH_ELF_RUNTIME_TARGET status=PASS rom={target.rom} "
+        f"layout={target.layout_id} tier={effective_tier} "
         f"family={target.family} instructions={instructions} "
         f"dynamic_cases={dynamic_cases} "
         f"map_ram_literals_relocated={map_relocated} "
@@ -580,7 +665,9 @@ def verify_target(
         for line in lines:
             print(line)
     return RuntimeTargetResult(
-        rom=rom,
+        rom=target.rom,
+        layout_id=target.layout_id,
+        tier=effective_tier,
         instructions=instructions,
         dynamic_cases=dynamic_cases,
         lines=tuple(lines),
@@ -591,36 +678,92 @@ def _verify_target_worker(
     rom: str,
     *,
     verbose: bool,
+    tier: TierSelection,
 ) -> RuntimeTargetResult:
-    return verify_target(rom, verbose=verbose, emit=False)
+    return verify_target(rom, verbose=verbose, emit=False, tier=tier)
+
+
+def _resolve_target_roms(
+    roms: Sequence[str] | None,
+    layouts: Sequence[str] | None,
+) -> tuple[str, ...]:
+    if roms is not None and layouts is not None:
+        raise VerificationError("roms and layouts cannot both be specified")
+    if layouts is not None:
+        unknown = sorted(
+            {lid.lower() for lid in layouts if lid.lower() not in runtime_targets.SUPPORTED_LAYOUTS}
+        )
+        if unknown:
+            raise VerificationError(
+                f"unsupported layout(s) {', '.join(unknown)}; "
+                f"supported layouts: {', '.join(runtime_targets.SUPPORTED_LAYOUTS)}"
+            )
+        selected = sorted(
+            {lid.lower() for lid in layouts if lid.lower() != runtime_targets.CANONICAL_LAYOUT}
+        )
+        return tuple(rom_address_profiles.profile_for_layout(lid).canonical_rom for lid in selected)
+    return _non_canonical_layout_roms() if roms is None else tuple(roms)
 
 
 def verify(
     *,
     verbose: bool = False,
     roms: Sequence[str] | None = None,
+    layouts: Sequence[str] | None = None,
+    tier: TierSelection = "auto",
 ) -> list[RuntimeTargetResult]:
-    rom_tuple = _non_canonical_roms() if roms is None else tuple(roms)
+    rom_tuple = _resolve_target_roms(roms, layouts)
     if len(rom_tuple) > 1 and verify_target.__module__ == __name__:
         workers = min(len(rom_tuple), max(1, os.cpu_count() or 1))
         with ProcessPoolExecutor(max_workers=workers) as pool:
             futures = [
-                pool.submit(_verify_target_worker, rom, verbose=verbose) for rom in rom_tuple
+                pool.submit(_verify_target_worker, rom, verbose=verbose, tier=tier)
+                for rom in rom_tuple
             ]
             results = [future.result() for future in futures]
         for item in results:
             for line in item["lines"]:
                 print(line)
     else:
-        results = [verify_target(rom, verbose=verbose) for rom in rom_tuple]
+        results = [verify_target(rom, verbose=verbose, tier=tier) for rom in rom_tuple]
+    deep_count = sum(1 for item in results if item["tier"] == "deep")
+    smoke_count = sum(1 for item in results if item["tier"] == "smoke")
     print(
         "VQ_SH_ELF_RUNTIME_TARGETS status=PASS "
-        f"targets={len(results)} "
+        f"targets={len(results)} deep={deep_count} smoke={smoke_count} "
         f"instructions={sum(item['instructions'] for item in results)} "
         f"dynamic_cases={sum(item['dynamic_cases'] for item in results)}"
     )
     return results
 
 
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--verbose", action="store_true")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument(
+        "--rom", action="append", dest="roms", choices=runtime_targets.SUPPORTED_ROMS
+    )
+    scope.add_argument(
+        "--layouts",
+        help="comma-separated list of layout_ids to verify",
+    )
+    parser.add_argument(
+        "--tier",
+        choices=("auto", "deep", "smoke"),
+        default="auto",
+        help="verification tier override (default: auto by archetype exemplar)",
+    )
+    args = parser.parse_args(argv)
+    layouts: tuple[str, ...] | None = None
+    if args.layouts is not None:
+        layouts = tuple(str(part).strip() for part in str(args.layouts).split(",") if part.strip())
+        if not layouts:
+            parser.error("--layouts requires at least one layout_id")
+    effective_tier = "deep" if (args.roms is not None and args.tier == "auto") else args.tier
+    verify(verbose=args.verbose, roms=args.roms, layouts=layouts, tier=effective_tier)
+    return 0
+
+
 if __name__ == "__main__":
-    verify(verbose="--verbose" in sys.argv[1:])
+    raise SystemExit(main(sys.argv[1:]))

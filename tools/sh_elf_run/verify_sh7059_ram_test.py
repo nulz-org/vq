@@ -49,6 +49,7 @@ __all__ = [
     "codegen_opcodes_for_spec",
     "locate_service_a001_witnesses",
     "verify_nmi_handler",
+    "verify_static",
     "verify_witness_opcodes",
 ]
 
@@ -405,6 +406,44 @@ def _require_sweep_trace_and_irq(
             f"{rom}: 0xA0/01 sweep event sequence differs for {expected_words} words "
             f"(got {len(sweep_pcs)} events, expected {len(expected_seq)})"
         )
+
+
+def verify_static(
+    target: runtime_targets.RuntimeTarget,
+    map_fixture: bytes,
+    composed_image: bytes,
+) -> str:
+    """Validate SH7059 Service 0xA0/01 witness opcodes, span integrity, and NMI handler."""
+    rom = target.rom
+    layout_id = target.layout_id
+    if layout_id in SPECS_BY_LAYOUT:
+        spec = SPECS_BY_LAYOUT[layout_id]
+        _require_stock_witnesses(target, composed_image, map_fixture, spec)
+        group = CODEGEN_GROUP_BY_LAYOUT.get(layout_id, "1me3b_baseline")
+        return (
+            f"VQ_SH_ELF_SH7059_RAM_TEST_STATIC status=PASS rom={rom} "
+            f"layout={layout_id} group={group} ext_start={spec['ext_start']:#010x} "
+            f"ext_end={spec['ext_end']:#010x}"
+        )
+    stock = target.stock_image.data
+    located = locate_service_a001_witnesses(stock, layout_id=layout_id, rom=rom)
+    span_start = located.mode_cmp_pc
+    span_end = located.cursor_store_pc + 4
+    if stock[span_start:span_end] != composed_image[span_start:span_end]:
+        raise rt.VerificationError(
+            f"{rom}: composed image alters stock 0xA0/01 witness span "
+            f"[{span_start:#x}, {span_end:#x})"
+        )
+    if map_fixture[span_start:span_end] != stock[span_start:span_end]:
+        raise rt.VerificationError(
+            f"{rom}: simulator fixture alters stock 0xA0/01 witness span "
+            f"[{span_start:#x}, {span_end:#x})"
+        )
+    return (
+        f"VQ_SH_ELF_SH7059_RAM_TEST_STATIC status=PASS rom={rom} "
+        f"layout={layout_id} group={located.codegen_group} "
+        f"nmi_bytes={located.nmi.size_bytes}"
+    )
 
 
 def verify(
