@@ -441,8 +441,18 @@ def test_every_kb_test_evidence_path_triggers_graph_and_kb_tests():
 def test_firmware_layouts_path_level_targeting_and_non_registered_filtering():
     lt_fused = route_verify.route_paths(["patches/live_tuning/live-tuning-fused-hooks.s"])
     assert lt_fused.firmware
-    assert lt_fused.firmware_layouts == ("1ek7a", "1me3b")
-    assert lt_fused.github_outputs()["firmware_layouts"] == "1ek7a,1me3b"
+    assert lt_fused.firmware_layouts == (
+        "1ek7a",
+        "1me3b",
+        "1pn5a",
+        "3wj0c",
+        "6wa0b",
+        "ey00e",
+        "jl26b",
+    )
+    assert lt_fused.github_outputs()["firmware_layouts"] == (
+        "1ek7a,1me3b,1pn5a,3wj0c,6wa0b,ey00e,jl26b"
+    )
     assert not lt_fused.kb_tests
 
     lt_shared = route_verify.route_paths(["patches/live_tuning/live-tuning-protocol.s"])
@@ -480,6 +490,15 @@ def test_firmware_layouts_path_level_targeting_and_non_registered_filtering():
     assert ram_test.github_outputs()["firmware_layouts"] == "all"
     assert ram_test.github_outputs()["firmware_tier"] == "deep"
 
+    for deep_path in (
+        "patches/ignition_literal_consumers.py",
+        "tools/sh_elf_run/harness-sh7059-ram-test.c",
+    ):
+        deep_decision = route_verify.route_paths([deep_path])
+        assert deep_decision.firmware, deep_path
+        assert deep_decision.firmware_tier == "deep", deep_path
+        assert deep_decision.github_outputs()["firmware_tier"] == "deep", deep_path
+
     assert lt_fused.firmware_tier == "auto"
     assert lt_fused.github_outputs()["firmware_tier"] == "auto"
 
@@ -495,12 +514,16 @@ def test_firmware_layouts_path_level_targeting_and_non_registered_filtering():
 
     for non_target_rom in (
         "rom-images/31000-JK04C/JK04C.bin",
-        "rom-images/23710-1PN5A/1PN5A.bin",
+        "rom-images/23710-6GA0B/6GA0B.bin",
     ):
         decision = route_verify.route_paths([non_target_rom])
         assert not decision.firmware, non_target_rom
         assert decision.firmware_layouts == ()
         assert decision.github_outputs()["firmware_layouts"] == ""
+
+    registered_1pn5a = route_verify.route_paths(["rom-images/23710-1PN5A/1PN5A.bin"])
+    assert registered_1pn5a.firmware
+    assert registered_1pn5a.firmware_layouts == ("1pn5a",)
 
 
 def _git_commit_repo(repo: Path, files: dict[str, str], msg: str) -> str:

@@ -56,6 +56,56 @@ Single literal through which the executed coordinator half calls the 8x8 \
 lookup for the four state-code surfaces; the second literal 00075570 of that \
 lookup serves only the reference surface 0000a650 of the stock-inert path"""
 
+[[symbol]]
+layout = "1pn5a"
+address = "0007b080"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0007b080"
+value = "00029f70"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00080bf8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00080bf8"
+value = "0002d2ac"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00080bf0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00080bf0"
+value = "0002d2d8"
+
+[[symbol]]
+layout = "ey00e"
+address = "0007b47c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0007b47c"
+value = "00029f58"
+
+[[symbol]]
+layout = "jl26b"
+address = "0007af40"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0007af40"
+value = "00029dc8"
+
 [[link]]
 type = "target"
 to = "interp_8x8_u8_byte_axes_1nd/fn"
@@ -82,3 +132,33 @@ supports = "identity"
 at = "1ek7a:0007b07c"
 value = "00029f6c"
 note = "The exact stock word holds the displaced target."
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0007b080"
+value = "00029f70"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0007b47c"
+value = "00029f58"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0007af40"
+value = "00029dc8"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00080bf8"
+value = "0002d2ac"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00080bf0"
+value = "0002d2d8"

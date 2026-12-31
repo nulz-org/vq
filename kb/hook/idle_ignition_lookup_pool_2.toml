@@ -43,6 +43,46 @@ Second literal-pool copy of the common idle lookup pointer serves the \
 alternate and fallback branches"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00074bf4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00074bf4"
+value = "0002b58c"
+
+[[symbol]]
+layout = "3wj0c"
+address = "0007a77c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:0007a77c"
+value = "0002e8c8"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0007a78c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:0007a78c"
+value = "0002e8f4"
+
+[[symbol]]
+layout = "ey00e"
+address = "00074fdc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00074fdc"
+value = "0002b574"
+
+[[symbol]]
 layout = "jk78c"
 address = "00064834"
 
@@ -53,6 +93,16 @@ at = "jk78c:00064624"
 note = """
 Second literal-pool copy of the exact idle lookup pointer serves the default \
 and alternate and fallback branches"""
+
+[[symbol]]
+layout = "jl26b"
+address = "00074ae0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:00074ae0"
+value = "0002b3e4"
 
 [[link]]
 type = "target"
@@ -82,3 +132,33 @@ supports = "identity"
 at = "1ek7a:00074bf0"
 value = "0002b588"
 note = "The exact stock word holds the displaced target."
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00074bf4"
+value = "0002b58c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00074fdc"
+value = "0002b574"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:00074ae0"
+value = "0002b3e4"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:0007a77c"
+value = "0002e8c8"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:0007a78c"
+value = "0002e8f4"

@@ -2312,7 +2312,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1A45B (Nissan 370Z Z34 NISMO (2013), VQ37VHR, \
 6MT, 2WD, ASCD, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling of 1PN5A \
@@ -2320,8 +2320,8 @@ on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2339,7 +2339,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1A46C (Infiniti G37 Coupe CV36 IPL (2013), \
 VQ37VHR, 7AT, 2WD, ASCD, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling \
@@ -2347,8 +2347,8 @@ of 1PN5A on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2366,7 +2366,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1A46D (Infiniti G37 Coupe CV36 IPL (2013), \
 VQ37VHR, 6MT, 2WD, ASCD, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling \
@@ -2374,8 +2374,8 @@ of 1PN5A on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2393,7 +2393,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1A47B (Infiniti G37 Convertible HV36 IPL \
 (2013), VQ37VHR, 7AT, 2WD, ASCD, USDM; SWID 3VQVEGN6, SH705927N; exact-code \
@@ -2401,8 +2401,8 @@ sibling of 1PN5A on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2420,7 +2420,7 @@ native tables, 90/90 VQ37 native axes, and byte-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 26/26 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 Lightweight non-L0 definitions projection for 1PN5A (Infiniti M37x (Y51) \
 VQ37VHR 7AT 4WD ASCD RUS, SWID 2FZ35YN21, 85.0% 64-byte code-window \
@@ -2428,8 +2428,8 @@ similarity against 1EK7A). Relocates the canonical JK08A stock presentation \
 and target-native VQ37 tables, axes, and fuel-cut limits via direct \
 stock-binary bin-reader bindings against 1ek7a. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2447,7 +2447,7 @@ native tables, 90/90 VQ37 native axes, and byte-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 26/26 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 Lightweight non-L0 definitions projection for 1PN5B (Infiniti M37x (Y51) \
 VQ37VHR 7AT 4WD ASCD RUS (exact-code sibling of 1PN5A), SWID 2FZ35YN21, \
@@ -2455,8 +2455,8 @@ VQ37VHR 7AT 4WD ASCD RUS (exact-code sibling of 1PN5A), SWID 2FZ35YN21, \
 JK08A stock presentation and target-native VQ37 tables, axes, and fuel-cut \
 limits via direct stock-binary bin-reader bindings against 1ek7a. RomRaider \
 maintains the application and calibration checksums; the retained stock \
-vector SUM16 lies below the editable window. Stock definitions only (no map \
-switching, rolling launch, or CAN telemetry patches)."""
+vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2474,7 +2474,7 @@ native tables, 90/90 VQ37 native axes, and byte-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 26/26 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 Lightweight non-L0 definitions projection for 1PP9A (Infiniti M37x (Y51) \
 VQ37VHR 7AT 4WD ACC RUS (exact-code sibling of 1PN5A), SWID 2FZ35YN21, 85.0% \
@@ -2482,8 +2482,8 @@ VQ37VHR 7AT 4WD ACC RUS (exact-code sibling of 1PN5A), SWID 2FZ35YN21, 85.0% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via direct stock-binary bin-reader bindings against 1ek7a. RomRaider \
 maintains the application and calibration checksums; the retained stock \
-vector SUM16 lies below the editable window. Stock definitions only (no map \
-switching, rolling launch, or CAN telemetry patches)."""
+vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2501,7 +2501,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3GY0D (Nissan 370Z Z34 (2013), VQ37VHR, 7AT, \
 2WD, ASCD, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling of 1PN5A on \
@@ -2509,8 +2509,8 @@ L0 definitions projection for 3GY0D (Nissan 370Z Z34 (2013), VQ37VHR, 7AT, \
 Relocates the canonical JK08A stock presentation and target-native VQ37 \
 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. RomRaider maintains \
 the application and calibration checksums; the retained stock vector SUM16 \
-lies below the editable window. Stock definitions only (no map switching, \
-rolling launch, or CAN telemetry patches)."""
+lies below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2528,7 +2528,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3GY1D (Nissan 370Z Z34 (2013), VQ37VHR, 7AT, \
 2WD, ASCD, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling of 1PN5A on \
@@ -2536,8 +2536,8 @@ L0 definitions projection for 3GY1D (Nissan 370Z Z34 (2013), VQ37VHR, 7AT, \
 Relocates the canonical JK08A stock presentation and target-native VQ37 \
 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. RomRaider maintains \
 the application and calibration checksums; the retained stock vector SUM16 \
-lies below the editable window. Stock definitions only (no map switching, \
-rolling launch, or CAN telemetry patches)."""
+lies below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2555,7 +2555,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3GY2D (Nissan 370Z Z34 (2013), VQ37VHR, 6MT, \
 2WD, ASCD, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling of 1PN5A on \
@@ -2563,8 +2563,8 @@ L0 definitions projection for 3GY2D (Nissan 370Z Z34 (2013), VQ37VHR, 6MT, \
 Relocates the canonical JK08A stock presentation and target-native VQ37 \
 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. RomRaider maintains \
 the application and calibration checksums; the retained stock vector SUM16 \
-lies below the editable window. Stock definitions only (no map switching, \
-rolling launch, or CAN telemetry patches)."""
+lies below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2582,7 +2582,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3GY3D (Nissan 370Z Z34 (2013), VQ37VHR, 6MT, \
 2WD, ASCD, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling of 1PN5A on \
@@ -2590,8 +2590,8 @@ L0 definitions projection for 3GY3D (Nissan 370Z Z34 (2013), VQ37VHR, 6MT, \
 Relocates the canonical JK08A stock presentation and target-native VQ37 \
 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. RomRaider maintains \
 the application and calibration checksums; the retained stock vector SUM16 \
-lies below the editable window. Stock definitions only (no map switching, \
-rolling launch, or CAN telemetry patches)."""
+lies below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2609,7 +2609,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3LW0C (Infiniti G37 Sedan V36 (2013), VQ37VHR, \
 7AT, 2WD, ASCD, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling of 1PN5A \
@@ -2617,8 +2617,8 @@ on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2636,7 +2636,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3LW1C (Infiniti G37 Sedan V36 (2013), VQ37VHR, \
 7AT, 2WD, ICC, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling of 1PN5A \
@@ -2644,8 +2644,8 @@ on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2663,7 +2663,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3LW2C (Infiniti G37 Sedan V36 (2013), VQ37VHR, \
 7AT, 2WD, ASCD, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling of 1PN5A \
@@ -2671,8 +2671,8 @@ on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2690,7 +2690,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3LW3C (Infiniti G37 Sedan V36 (2013), VQ37VHR, \
 7AT, 2WD, ICC, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling of 1PN5A \
@@ -2698,8 +2698,8 @@ on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2717,7 +2717,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3LW4C (Infiniti G37 Sedan V36 (2013), VQ37VHR, \
 6MT, 2WD, ASCD, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling of 1PN5A \
@@ -2725,8 +2725,8 @@ on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2744,7 +2744,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3LW5C (Infiniti G37 Sedan V36 (2013), VQ37VHR, \
 7AT, 4WD, ASCD, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling of 1PN5A \
@@ -2752,8 +2752,8 @@ on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2771,7 +2771,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3LW6C (Infiniti G37 Sedan V36 (2013), VQ37VHR, \
 7AT, 4WD, ICC, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling of 1PN5A \
@@ -2779,8 +2779,8 @@ on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2798,7 +2798,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for CT60C (Infiniti G37 Convertible HV36 (2013), \
 VQ37VHR, 7AT, 2WD, ASCD, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling \
@@ -2806,8 +2806,8 @@ of 1PN5A on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2825,7 +2825,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for CT61C (Infiniti G37 Convertible HV36 (2013), \
 VQ37VHR, 7AT, 2WD, ICC, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling \
@@ -2833,8 +2833,8 @@ of 1PN5A on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2852,7 +2852,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for CT62C (Infiniti G37 Convertible HV36 (2013), \
 VQ37VHR, 7AT, 2WD, ASCD, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling \
@@ -2860,8 +2860,8 @@ of 1PN5A on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2879,7 +2879,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for CT63C (Infiniti G37 Convertible HV36 (2013), \
 VQ37VHR, 7AT, 2WD, ICC, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling \
@@ -2887,8 +2887,8 @@ of 1PN5A on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2906,7 +2906,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for CT64C (Infiniti G37 Convertible HV36 (2013), \
 VQ37VHR, 6MT, 2WD, ASCD, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling \
@@ -2914,8 +2914,8 @@ of 1PN5A on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2933,7 +2933,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for JK35C (Infiniti G37 Coupe CV36 (2013), \
 VQ37VHR, 7AT, 2WD, ASCD, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling \
@@ -2941,8 +2941,8 @@ of 1PN5A on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2960,7 +2960,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for JK36C (Infiniti G37 Coupe CV36 (2013), \
 VQ37VHR, 7AT, 2WD, ICC, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling \
@@ -2968,8 +2968,8 @@ of 1PN5A on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -2987,7 +2987,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for JK37C (Infiniti G37 Coupe CV36 (2013), \
 VQ37VHR, 7AT, 2WD, ASCD, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling \
@@ -2995,8 +2995,8 @@ of 1PN5A on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3014,7 +3014,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for JK38C (Infiniti G37 Coupe CV36 (2013), \
 VQ37VHR, 7AT, 2WD, ICC, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling \
@@ -3022,8 +3022,8 @@ of 1PN5A on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3041,7 +3041,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for JK39C (Infiniti G37 Coupe CV36 (2013), \
 VQ37VHR, 6MT, 2WD, ASCD, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling \
@@ -3049,8 +3049,8 @@ of 1PN5A on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3068,7 +3068,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for JK50C (Infiniti G37 Coupe CV36 (2013), \
 VQ37VHR, 7AT, 4WD, ASCD, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling \
@@ -3076,8 +3076,8 @@ of 1PN5A on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3095,7 +3095,7 @@ to 1PN5A; 45/45 definitions tables and axes, 16 explicit VQ37 absences, \
 native fuel-cut predicate), verified SH7059 checksum layout with pinned \
 1UX0A donor prefix 1PN5A[:0x8200], and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for JK51C (Infiniti G37 Coupe CV36 (2013), \
 VQ37VHR, 7AT, 4WD, ICC, USDM; SWID 3VQVEGN6, SH705927N; exact-code sibling \
@@ -3103,8 +3103,8 @@ of 1PN5A on 1pn5a L0 layout, CONSULT .dat-converted with donor 1UX0A \
 [0x0000..0x8200)). Relocates the canonical JK08A stock presentation and \
 target-native VQ37 tables, axes, and fuel-cut limits via 1pn5a L0 bindings. \
 RomRaider maintains the application and calibration checksums; the retained \
-stock vector SUM16 lies below the editable window. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+stock vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3347,7 +3347,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1A45C (Nissan 370Z Z34 NISMO (2014) VQ37VHR \
 6MT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% 64-byte \
@@ -3355,8 +3355,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. Checksums maintain the application and \
 calibration domains; the retained stock vector SUM16 lies below the editable \
-window. Stock definitions only (no map switching, rolling launch, or CAN \
-telemetry patches)."""
+window. Supports five-slot map switching and CAN Telemetry v3 runtime \
+patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3374,7 +3374,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1A46E (Infiniti Q60 Coupe CV36 IPL (2014) \
 VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
@@ -3382,8 +3382,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. Checksums maintain the \
 application and calibration domains; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3401,7 +3401,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1A47A (Infiniti Q60 Coupe CV36 IPL (2014) \
 VQ37VHR 6MT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
@@ -3409,8 +3409,8 @@ VQ37VHR 6MT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. Checksums maintain the \
 application and calibration domains; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3428,7 +3428,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1A47C (Infiniti Q60 Convertible HV36 IPL \
 (2014) VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, \
@@ -3436,8 +3436,8 @@ L0 definitions projection for 1A47C (Infiniti Q60 Convertible HV36 IPL \
 JK08A stock presentation and target-native VQ37 tables, axes, and fuel-cut \
 limits via L0 and stock-binary bin-reader bindings. Checksums maintain the \
 application and calibration domains; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3455,7 +3455,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3GM0C (Nissan 370Z CZ34 Coupe (2014) VQ37VHR \
 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% 64-byte \
@@ -3463,8 +3463,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. Checksums maintain the application and \
 calibration domains; the retained stock vector SUM16 lies below the editable \
-window. Stock definitions only (no map switching, rolling launch, or CAN \
-telemetry patches)."""
+window. Supports five-slot map switching and CAN Telemetry v3 runtime \
+patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3482,7 +3482,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3GM1C (Nissan 370Z HZ34 Roadster (2014) \
 VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
@@ -3490,8 +3490,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. Checksums maintain the \
 application and calibration domains; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3509,7 +3509,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3GM2C (Nissan 370Z Z34 (2014) VQ37VHR 6MT \
 USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% 64-byte \
@@ -3517,8 +3517,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. Checksums maintain the application and \
 calibration domains; the retained stock vector SUM16 lies below the editable \
-window. Stock definitions only (no map switching, rolling launch, or CAN \
-telemetry patches)."""
+window. Supports five-slot map switching and CAN Telemetry v3 runtime \
+patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3536,7 +3536,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3GM3C (Nissan 370Z Z34 SyncRev (2014) VQ37VHR \
 6MT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% 64-byte \
@@ -3544,8 +3544,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. Checksums maintain the application and \
 calibration domains; the retained stock vector SUM16 lies below the editable \
-window. Stock definitions only (no map switching, rolling launch, or CAN \
-telemetry patches)."""
+window. Supports five-slot map switching and CAN Telemetry v3 runtime \
+patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3563,7 +3563,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3WJ0C (Infiniti Q60 Coupe CV36 (2014) VQ37VHR \
 7AT USDM, CONSULT SWID 4VQV15NA, canonical 3wj0c L0 layout, 30.2% 64-byte \
@@ -3571,8 +3571,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. Checksums maintain the application and \
 calibration domains; the retained stock vector SUM16 lies below the editable \
-window. Stock definitions only (no map switching, rolling launch, or CAN \
-telemetry patches)."""
+window. Supports five-slot map switching and CAN Telemetry v3 runtime \
+patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3590,7 +3590,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3WJ1C (Infiniti Q60 Coupe CV36 (2014) VQ37VHR \
 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% 64-byte \
@@ -3598,8 +3598,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. Checksums maintain the application and \
 calibration domains; the retained stock vector SUM16 lies below the editable \
-window. Stock definitions only (no map switching, rolling launch, or CAN \
-telemetry patches)."""
+window. Supports five-slot map switching and CAN Telemetry v3 runtime \
+patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3617,7 +3617,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3WJ2C (Infiniti Q60 Coupe CV36 FPCM (2014) \
 VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
@@ -3625,8 +3625,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. Checksums maintain the \
 application and calibration domains; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3644,7 +3644,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3WJ3C (Infiniti Q60 Coupe CV36 FPCM (2014) \
 VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
@@ -3652,8 +3652,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. Checksums maintain the \
 application and calibration domains; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3671,7 +3671,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3WJ4C (Infiniti Q60 Coupe CV36 FPCM (2014) \
 VQ37VHR 6MT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
@@ -3679,8 +3679,8 @@ VQ37VHR 6MT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. Checksums maintain the \
 application and calibration domains; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3698,7 +3698,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3WJ5C (Infiniti Q60 Coupe CV36 (2014) VQ37VHR \
 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% 64-byte \
@@ -3706,8 +3706,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. Checksums maintain the application and \
 calibration domains; the retained stock vector SUM16 lies below the editable \
-window. Stock definitions only (no map switching, rolling launch, or CAN \
-telemetry patches)."""
+window. Supports five-slot map switching and CAN Telemetry v3 runtime \
+patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3725,7 +3725,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3WJ6C (Infiniti Q60 Coupe CV36 (2014) VQ37VHR \
 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% 64-byte \
@@ -3733,8 +3733,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. Checksums maintain the application and \
 calibration domains; the retained stock vector SUM16 lies below the editable \
-window. Stock definitions only (no map switching, rolling launch, or CAN \
-telemetry patches)."""
+window. Supports five-slot map switching and CAN Telemetry v3 runtime \
+patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3752,7 +3752,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3WK0C (Infiniti Q60 Convertible HV36 (2014) \
 VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
@@ -3760,8 +3760,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. Checksums maintain the \
 application and calibration domains; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3779,7 +3779,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3WK1C (Infiniti Q60 Convertible HV36 (2014) \
 VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
@@ -3787,8 +3787,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. Checksums maintain the \
 application and calibration domains; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3806,7 +3806,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3WK2C (Infiniti Q60 Convertible HV36 FPCM \
 (2014) VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, \
@@ -3814,8 +3814,8 @@ L0 definitions projection for 3WK2C (Infiniti Q60 Convertible HV36 FPCM \
 JK08A stock presentation and target-native VQ37 tables, axes, and fuel-cut \
 limits via L0 and stock-binary bin-reader bindings. Checksums maintain the \
 application and calibration domains; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3833,7 +3833,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3WK3C (Infiniti Q60 Convertible HV36 FPCM \
 (2014) VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, \
@@ -3841,8 +3841,8 @@ L0 definitions projection for 3WK3C (Infiniti Q60 Convertible HV36 FPCM \
 JK08A stock presentation and target-native VQ37 tables, axes, and fuel-cut \
 limits via L0 and stock-binary bin-reader bindings. Checksums maintain the \
 application and calibration domains; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -3860,7 +3860,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3WK4C (Infiniti Q60 Convertible HV36 FPCM \
 (2014) VQ37VHR 6MT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, \
@@ -3868,8 +3868,8 @@ L0 definitions projection for 3WK4C (Infiniti Q60 Convertible HV36 FPCM \
 JK08A stock presentation and target-native VQ37 tables, axes, and fuel-cut \
 limits via L0 and stock-binary bin-reader bindings. Checksums maintain the \
 application and calibration domains; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -4922,7 +4922,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1A47D (Infiniti Q60 Convertible HV36 IPL \
 (2015) VQ37VHR 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of \
@@ -4930,8 +4930,8 @@ L0 definitions projection for 1A47D (Infiniti Q60 Convertible HV36 IPL \
 canonical JK08A stock presentation and target-native VQ37 tables, axes, and \
 fuel-cut limits via L0 and stock-binary bin-reader bindings. Checksums \
 maintain the application and calibration domains; the retained stock vector \
-SUM16 lies below the editable window. Stock definitions only (no map \
-switching, rolling launch, or CAN telemetry patches)."""
+SUM16 lies below the editable window. Supports five-slot map switching and \
+CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -4949,7 +4949,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 6WA0B (Infiniti Q60 Coupe CV36 (2015) VQ37VHR \
 7AT USDM, CONSULT SWID 5VQV14N31, canonical 6wa0b L0 layout, 28.4% 64-byte \
@@ -4957,8 +4957,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. Checksums maintain the application and \
 calibration domains; the retained stock vector SUM16 lies below the editable \
-window. Stock definitions only (no map switching, rolling launch, or CAN \
-telemetry patches)."""
+window. Supports five-slot map switching and CAN Telemetry v3 runtime \
+patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -4976,7 +4976,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 6WA1B (Infiniti Q60 Coupe CV36 (2015) VQ37VHR \
 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% 64-byte \
@@ -4984,8 +4984,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. Checksums maintain the application and \
 calibration domains; the retained stock vector SUM16 lies below the editable \
-window. Stock definitions only (no map switching, rolling launch, or CAN \
-telemetry patches)."""
+window. Supports five-slot map switching and CAN Telemetry v3 runtime \
+patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5003,7 +5003,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 6WA2B (Infiniti Q60 Coupe CV36 FPCM (2015) \
 VQ37VHR 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% \
@@ -5011,8 +5011,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. Checksums maintain the \
 application and calibration domains; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5030,7 +5030,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 6WA3B (Infiniti Q60 Coupe CV36 FPCM (2015) \
 VQ37VHR 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% \
@@ -5038,8 +5038,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. Checksums maintain the \
 application and calibration domains; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5057,7 +5057,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 6WA4B (Infiniti Q60 Coupe CV36 FPCM (2015) \
 VQ37VHR 6MT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% \
@@ -5065,8 +5065,8 @@ VQ37VHR 6MT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. Checksums maintain the \
 application and calibration domains; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5084,7 +5084,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 6WA5B (Infiniti Q60 Coupe CV36 (2015) VQ37VHR \
 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% 64-byte \
@@ -5092,8 +5092,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. Checksums maintain the application and \
 calibration domains; the retained stock vector SUM16 lies below the editable \
-window. Stock definitions only (no map switching, rolling launch, or CAN \
-telemetry patches)."""
+window. Supports five-slot map switching and CAN Telemetry v3 runtime \
+patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5111,7 +5111,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 6WA6B (Infiniti Q60 Coupe CV36 (2015) VQ37VHR \
 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% 64-byte \
@@ -5119,8 +5119,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. Checksums maintain the application and \
 calibration domains; the retained stock vector SUM16 lies below the editable \
-window. Stock definitions only (no map switching, rolling launch, or CAN \
-telemetry patches)."""
+window. Supports five-slot map switching and CAN Telemetry v3 runtime \
+patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5138,7 +5138,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 6WJ0B (Infiniti Q40 Sedan V36 (2015) VQ37VHR \
 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% 64-byte \
@@ -5146,8 +5146,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. Checksums maintain the application and \
 calibration domains; the retained stock vector SUM16 lies below the editable \
-window. Stock definitions only (no map switching, rolling launch, or CAN \
-telemetry patches)."""
+window. Supports five-slot map switching and CAN Telemetry v3 runtime \
+patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5165,7 +5165,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 6WJ1B (Infiniti Q40 Sedan V36 (2015) VQ37VHR \
 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% 64-byte \
@@ -5173,8 +5173,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. Checksums maintain the application and \
 calibration domains; the retained stock vector SUM16 lies below the editable \
-window. Stock definitions only (no map switching, rolling launch, or CAN \
-telemetry patches)."""
+window. Supports five-slot map switching and CAN Telemetry v3 runtime \
+patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5192,7 +5192,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for KK00B (Infiniti Q60 Convertible HV36 (2015) \
 VQ37VHR 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% \
@@ -5200,8 +5200,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. Checksums maintain the \
 application and calibration domains; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5219,7 +5219,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for KK01B (Infiniti Q60 Convertible HV36 (2015) \
 VQ37VHR 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% \
@@ -5227,8 +5227,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. Checksums maintain the \
 application and calibration domains; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5246,7 +5246,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for KK02B (Infiniti Q60 Convertible HV36 FPCM \
 (2015) VQ37VHR 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of \
@@ -5254,8 +5254,8 @@ L0 definitions projection for KK02B (Infiniti Q60 Convertible HV36 FPCM \
 canonical JK08A stock presentation and target-native VQ37 tables, axes, and \
 fuel-cut limits via L0 and stock-binary bin-reader bindings. Checksums \
 maintain the application and calibration domains; the retained stock vector \
-SUM16 lies below the editable window. Stock definitions only (no map \
-switching, rolling launch, or CAN telemetry patches)."""
+SUM16 lies below the editable window. Supports five-slot map switching and \
+CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5273,7 +5273,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for KK03B (Infiniti Q60 Convertible HV36 FPCM \
 (2015) VQ37VHR 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of \
@@ -5281,8 +5281,8 @@ L0 definitions projection for KK03B (Infiniti Q60 Convertible HV36 FPCM \
 canonical JK08A stock presentation and target-native VQ37 tables, axes, and \
 fuel-cut limits via L0 and stock-binary bin-reader bindings. Checksums \
 maintain the application and calibration domains; the retained stock vector \
-SUM16 lies below the editable window. Stock definitions only (no map \
-switching, rolling launch, or CAN telemetry patches)."""
+SUM16 lies below the editable window. Supports five-slot map switching and \
+CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5300,7 +5300,7 @@ tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for KK04B (Infiniti Q60 Convertible HV36 FPCM \
 (2015) VQ37VHR 6MT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of \
@@ -5308,8 +5308,8 @@ L0 definitions projection for KK04B (Infiniti Q60 Convertible HV36 FPCM \
 canonical JK08A stock presentation and target-native VQ37 tables, axes, and \
 fuel-cut limits via L0 and stock-binary bin-reader bindings. Checksums \
 maintain the application and calibration domains; the retained stock vector \
-SUM16 lies below the editable window. Stock definitions only (no map \
-switching, rolling launch, or CAN telemetry patches)."""
+SUM16 lies below the editable window. Supports five-slot map switching and \
+CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5431,7 +5431,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1A45A (Nissan 370Z Z34 NISMO (2012) VQ37VHR \
 6MT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte \
@@ -5439,8 +5439,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. RomRaider maintains the application \
 and calibration checksums; the retained stock vector SUM16 lies below the \
-editable window. Stock definitions only (no map switching, rolling launch, \
-or CAN telemetry patches)."""
+editable window. Supports five-slot map switching and CAN Telemetry v3 \
+runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5458,7 +5458,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1A46A (Infiniti G37 Coupe CV36 IPL (2012) \
 VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% \
@@ -5466,8 +5466,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5485,7 +5485,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1A46B (Infiniti G37 Coupe CV36 IPL (2012) \
 VQ37VHR 6MT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% \
@@ -5493,8 +5493,8 @@ VQ37VHR 6MT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5512,7 +5512,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1EH0D (Nissan 370Z CZ34 Coupe (2012) VQ37VHR \
 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte \
@@ -5520,8 +5520,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. RomRaider maintains the application \
 and calibration checksums; the retained stock vector SUM16 lies below the \
-editable window. Stock definitions only (no map switching, rolling launch, \
-or CAN telemetry patches)."""
+editable window. Supports five-slot map switching and CAN Telemetry v3 \
+runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5539,7 +5539,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1EH1D (Nissan 370Z HZ34 Roadster (2012) \
 VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% \
@@ -5547,8 +5547,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5566,7 +5566,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1JT0E (Infiniti G37 Coupe CV36 (2012) VQ37VHR \
 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte \
@@ -5574,8 +5574,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. RomRaider maintains the application \
 and calibration checksums; the retained stock vector SUM16 lies below the \
-editable window. Stock definitions only (no map switching, rolling launch, \
-or CAN telemetry patches)."""
+editable window. Supports five-slot map switching and CAN Telemetry v3 \
+runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5593,7 +5593,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1JT1E (Infiniti G37 Coupe CV36 (2012) VQ37VHR \
 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte \
@@ -5601,8 +5601,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. RomRaider maintains the application \
 and calibration checksums; the retained stock vector SUM16 lies below the \
-editable window. Stock definitions only (no map switching, rolling launch, \
-or CAN telemetry patches)."""
+editable window. Supports five-slot map switching and CAN Telemetry v3 \
+runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5620,7 +5620,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1JT2E (Infiniti G37 Coupe CV36 FPCM (2012) \
 VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% \
@@ -5628,8 +5628,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5647,7 +5647,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1JT3E (Infiniti G37 Coupe CV36 FPCM (2012) \
 VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% \
@@ -5655,8 +5655,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5674,7 +5674,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1JT4E (Infiniti G37 Coupe CV36 FPCM (2012) \
 VQ37VHR 6MT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% \
@@ -5682,8 +5682,8 @@ VQ37VHR 6MT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5701,7 +5701,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1JT5E (Infiniti G37 Coupe CV36 (2012) VQ37VHR \
 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte \
@@ -5709,8 +5709,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. RomRaider maintains the application \
 and calibration checksums; the retained stock vector SUM16 lies below the \
-editable window. Stock definitions only (no map switching, rolling launch, \
-or CAN telemetry patches)."""
+editable window. Supports five-slot map switching and CAN Telemetry v3 \
+runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5728,7 +5728,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1JT6E (Infiniti G37 Coupe CV36 (2012) VQ37VHR \
 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte \
@@ -5736,8 +5736,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. RomRaider maintains the application \
 and calibration checksums; the retained stock vector SUM16 lies below the \
-editable window. Stock definitions only (no map switching, rolling launch, \
-or CAN telemetry patches)."""
+editable window. Supports five-slot map switching and CAN Telemetry v3 \
+runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5755,7 +5755,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1TH0D (Nissan 370Z Z34 (2012) VQ37VHR 6MT \
 USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte \
@@ -5763,8 +5763,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. RomRaider maintains the application \
 and calibration checksums; the retained stock vector SUM16 lies below the \
-editable window. Stock definitions only (no map switching, rolling launch, \
-or CAN telemetry patches)."""
+editable window. Supports five-slot map switching and CAN Telemetry v3 \
+runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5782,7 +5782,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1TH1D (Nissan 370Z Z34 SyncRev (2012) VQ37VHR \
 6MT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte \
@@ -5790,8 +5790,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. RomRaider maintains the application \
 and calibration checksums; the retained stock vector SUM16 lies below the \
-editable window. Stock definitions only (no map switching, rolling launch, \
-or CAN telemetry patches)."""
+editable window. Supports five-slot map switching and CAN Telemetry v3 \
+runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5809,7 +5809,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1VZ4E (Infiniti G37 Convertible HV36 FPCM \
 (2012) VQ37VHR 6MT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, \
@@ -5817,8 +5817,8 @@ L0 definitions projection for 1VZ4E (Infiniti G37 Convertible HV36 FPCM \
 JK08A stock presentation and target-native VQ37 tables, axes, and fuel-cut \
 limits via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5836,7 +5836,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for EY00E (Infiniti G37 Sedan V36 (2012) VQ37VHR \
 7AT USDM, CONSULT SWID 2FZ3Z6N9, ey00e canonical, 37.0% 64-byte code-window \
@@ -5844,8 +5844,8 @@ similarity against 1EK7A). Relocates the canonical JK08A stock presentation \
 and target-native VQ37 tables, axes, and fuel-cut limits via L0 and \
 stock-binary bin-reader bindings. RomRaider maintains the application and \
 calibration checksums; the retained stock vector SUM16 lies below the \
-editable window. Stock definitions only (no map switching, rolling launch, \
-or CAN telemetry patches)."""
+editable window. Supports five-slot map switching and CAN Telemetry v3 \
+runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5863,7 +5863,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for EY01E (Infiniti G37 Sedan V36 (2012) VQ37VHR \
 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte \
@@ -5871,8 +5871,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. RomRaider maintains the application \
 and calibration checksums; the retained stock vector SUM16 lies below the \
-editable window. Stock definitions only (no map switching, rolling launch, \
-or CAN telemetry patches)."""
+editable window. Supports five-slot map switching and CAN Telemetry v3 \
+runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5890,7 +5890,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for EY02E (Infiniti G37 Sedan V36 FPCM (2012) \
 VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% \
@@ -5898,8 +5898,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5917,7 +5917,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for EY03E (Infiniti G37 Sedan V36 FPCM (2012) \
 VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% \
@@ -5925,8 +5925,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5944,7 +5944,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for EY04E (Infiniti G37 Sedan V36 FPCM (2012) \
 VQ37VHR 6MT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% \
@@ -5952,8 +5952,8 @@ VQ37VHR 6MT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5971,7 +5971,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for EY05E (Infiniti G37 Sedan V36 (2012) VQ37VHR \
 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte \
@@ -5979,8 +5979,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. RomRaider maintains the application \
 and calibration checksums; the retained stock vector SUM16 lies below the \
-editable window. Stock definitions only (no map switching, rolling launch, \
-or CAN telemetry patches)."""
+editable window. Supports five-slot map switching and CAN Telemetry v3 \
+runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -5998,7 +5998,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for EY06E (Infiniti G37 Sedan V36 (2012) VQ37VHR \
 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte \
@@ -6006,8 +6006,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. RomRaider maintains the application \
 and calibration checksums; the retained stock vector SUM16 lies below the \
-editable window. Stock definitions only (no map switching, rolling launch, \
-or CAN telemetry patches)."""
+editable window. Supports five-slot map switching and CAN Telemetry v3 \
+runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -6025,7 +6025,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for JJ78A (Infiniti G37 Convertible HV36 (2012) \
 VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% \
@@ -6033,8 +6033,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -6052,7 +6052,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for JJ78B (Infiniti G37 Convertible HV36 (2012) \
 VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% \
@@ -6060,8 +6060,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -6079,7 +6079,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for JJ79A (Infiniti G37 Convertible HV36 FPCM \
 (2012) VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, \
@@ -6087,8 +6087,8 @@ L0 definitions projection for JJ79A (Infiniti G37 Convertible HV36 FPCM \
 JK08A stock presentation and target-native VQ37 tables, axes, and fuel-cut \
 limits via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -6106,7 +6106,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for JJ79B (Infiniti G37 Convertible HV36 FPCM \
 (2012) VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, \
@@ -6114,8 +6114,8 @@ L0 definitions projection for JJ79B (Infiniti G37 Convertible HV36 FPCM \
 JK08A stock presentation and target-native VQ37 tables, axes, and fuel-cut \
 limits via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -7402,14 +7402,14 @@ Direct stock-binary SH-2E bin-reader bindings against 7mfk L0 readers \
 (294/294 definitions tables and axes verified, 0 unresolved), verified \
 SH7058 four-domain checksum layout, and 48/48 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 Lightweight non-L0 definitions projection from JK08A (7MFKAVN86) onto JL20A \
 (7MFKATN841, VQ35HR 5AT, 87.0% 64-byte code-window similarity). Every table \
 and axis address is verified directly against the stock binary via \
 bin-reader evidence; four-domain SH7058 checksums match 7MFKAVN86 (runtime_a \
-0x96d4/0x96dc, runtime_b end 0x2259c). Stock definitions only (no map \
-switching, rolling launch, or CAN telemetry patches)."""
+0x96d4/0x96dc, runtime_b end 0x2259c). Supports five-slot map switching and \
+CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -7494,7 +7494,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1A44H (Nissan 370Z Z34 NISMO (2011) VQ37VHR \
 6MT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% \
@@ -7502,8 +7502,8 @@ L0 definitions projection for 1A44H (Nissan 370Z Z34 NISMO (2011) VQ37VHR \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -7521,7 +7521,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1A45D (Infiniti G37 Coupe CV36 IPL (2011) \
 VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, \
@@ -7529,8 +7529,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, \
 JK08A stock presentation and target-native VQ37 tables, axes, and fuel-cut \
 limits via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -7548,7 +7548,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1A45E (Infiniti G37 Coupe CV36 IPL (2011) \
 VQ37VHR 6MT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, \
@@ -7556,8 +7556,8 @@ VQ37VHR 6MT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, \
 JK08A stock presentation and target-native VQ37 tables, axes, and fuel-cut \
 limits via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -7575,7 +7575,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1EW0E (Nissan 370Z HZ34 Roadster (2011) \
 VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, \
@@ -7583,8 +7583,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, \
 JK08A stock presentation and target-native VQ37 tables, axes, and fuel-cut \
 limits via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -7602,7 +7602,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1NY4E (Infiniti G37 Convertible HV36 FPCM \
 (2011) VQ37VHR 6MT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of \
@@ -7610,8 +7610,8 @@ JL26B, 28.4% 64-byte code-window similarity against 1EK7A). Relocates the \
 canonical JK08A stock presentation and target-native VQ37 tables, axes, and \
 fuel-cut limits via L0 and stock-binary bin-reader bindings. RomRaider \
 maintains the application and calibration checksums; the retained stock \
-vector SUM16 lies below the editable window. Stock definitions only (no map \
-switching, rolling launch, or CAN telemetry patches)."""
+vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -7629,7 +7629,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1NY5E (Infiniti G37 Convertible HV36 FPCM \
 (2011) VQ37VHR 6MT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of \
@@ -7637,8 +7637,8 @@ JL26B, 28.4% 64-byte code-window similarity against 1EK7A). Relocates the \
 canonical JK08A stock presentation and target-native VQ37 tables, axes, and \
 fuel-cut limits via L0 and stock-binary bin-reader bindings. RomRaider \
 maintains the application and calibration checksums; the retained stock \
-vector SUM16 lies below the editable window. Stock definitions only (no map \
-switching, rolling launch, or CAN telemetry patches)."""
+vector SUM16 lies below the editable window. Supports five-slot map \
+switching and CAN Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -7656,7 +7656,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1TG0E (Nissan 370Z CZ34 Coupe (2011) VQ37VHR \
 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% \
@@ -7664,8 +7664,8 @@ L0 definitions projection for 1TG0E (Nissan 370Z CZ34 Coupe (2011) VQ37VHR \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -7683,7 +7683,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1TG1E (Nissan 370Z Z34 (2011) VQ37VHR 6MT \
 USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte \
@@ -7691,8 +7691,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. RomRaider maintains the application \
 and calibration checksums; the retained stock vector SUM16 lies below the \
-editable window. Stock definitions only (no map switching, rolling launch, \
-or CAN telemetry patches)."""
+editable window. Supports five-slot map switching and CAN Telemetry v3 \
+runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -7710,7 +7710,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1TG2E (Nissan 370Z Z34 (2011) VQ37VHR 6MT \
 USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte \
@@ -7718,8 +7718,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. RomRaider maintains the application \
 and calibration checksums; the retained stock vector SUM16 lies below the \
-editable window. Stock definitions only (no map switching, rolling launch, \
-or CAN telemetry patches)."""
+editable window. Supports five-slot map switching and CAN Telemetry v3 \
+runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -7737,7 +7737,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1VU4E (Infiniti G37 Coupe CV36 (2011) VQ37VHR \
 6MT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% \
@@ -7745,8 +7745,8 @@ L0 definitions projection for 1VU4E (Infiniti G37 Coupe CV36 (2011) VQ37VHR \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -7764,7 +7764,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 1VU5E (Infiniti G37 Coupe CV36 (2011) VQ37VHR \
 6MT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% \
@@ -7772,8 +7772,8 @@ L0 definitions projection for 1VU5E (Infiniti G37 Coupe CV36 (2011) VQ37VHR \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -7791,7 +7791,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3WN6C (Infiniti G37 Convertible HV36 (2011) \
 VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, \
@@ -7799,8 +7799,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, \
 JK08A stock presentation and target-native VQ37 tables, axes, and fuel-cut \
 limits via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -7818,7 +7818,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3WN7C (Infiniti G37 Convertible HV36 (2011) \
 VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, \
@@ -7826,8 +7826,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, \
 JK08A stock presentation and target-native VQ37 tables, axes, and fuel-cut \
 limits via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -7845,7 +7845,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3WN8C (Infiniti G37 Convertible HV36 (2011) \
 VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, \
@@ -7853,8 +7853,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, \
 JK08A stock presentation and target-native VQ37 tables, axes, and fuel-cut \
 limits via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -7872,7 +7872,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3WP4C (Infiniti G37 Sedan V36 (2011) VQ37VHR \
 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% \
@@ -7880,8 +7880,8 @@ L0 definitions projection for 3WP4C (Infiniti G37 Sedan V36 (2011) VQ37VHR \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -7899,7 +7899,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3WP5C (Infiniti G37 Coupe CV36 (2011) VQ37VHR \
 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% \
@@ -7907,8 +7907,8 @@ L0 definitions projection for 3WP5C (Infiniti G37 Coupe CV36 (2011) VQ37VHR \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -7926,7 +7926,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3WP6C (Infiniti G37 Coupe CV36 (2011) VQ37VHR \
 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% \
@@ -7934,8 +7934,8 @@ L0 definitions projection for 3WP6C (Infiniti G37 Coupe CV36 (2011) VQ37VHR \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -7953,7 +7953,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for 3WP7E (Infiniti G37 Convertible HV36 (2011) \
 VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, \
@@ -7961,8 +7961,8 @@ VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, \
 JK08A stock presentation and target-native VQ37 tables, axes, and fuel-cut \
 limits via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -7980,7 +7980,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for JL26B (Infiniti G37 Sedan V36 (2011) VQ37VHR \
 7AT USDM, CONSULT SWID 2FZ3Z5N212, jl26b canonical, 28.4% 64-byte \
@@ -7988,8 +7988,8 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
 and stock-binary bin-reader bindings. RomRaider maintains the application \
 and calibration checksums; the retained stock vector SUM16 lies below the \
-editable window. Stock definitions only (no map switching, rolling launch, \
-or CAN telemetry patches)."""
+editable window. Supports five-slot map switching and CAN Telemetry v3 \
+runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -8007,7 +8007,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for JL27B (Infiniti G37 Sedan V36 (2011) VQ37VHR \
 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% \
@@ -8015,8 +8015,8 @@ L0 definitions projection for JL27B (Infiniti G37 Sedan V36 (2011) VQ37VHR \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -8034,7 +8034,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for JL28B (Infiniti G37 Sedan V36 (2011) VQ37VHR \
 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% \
@@ -8042,8 +8042,8 @@ L0 definitions projection for JL28B (Infiniti G37 Sedan V36 (2011) VQ37VHR \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -8061,7 +8061,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for JL29B (Infiniti G37 Sedan V36 (2011) VQ37VHR \
 6MT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% \
@@ -8069,8 +8069,8 @@ L0 definitions projection for JL29B (Infiniti G37 Sedan V36 (2011) VQ37VHR \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -8088,7 +8088,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for JL36B (Infiniti G37 Sedan V36 (2011) VQ37VHR \
 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% \
@@ -8096,8 +8096,8 @@ L0 definitions projection for JL36B (Infiniti G37 Sedan V36 (2011) VQ37VHR \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -8115,7 +8115,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for JL37B (Infiniti G37 Sedan V36 (2011) VQ37VHR \
 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% \
@@ -8123,8 +8123,8 @@ L0 definitions projection for JL37B (Infiniti G37 Sedan V36 (2011) VQ37VHR \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -8142,7 +8142,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for JL38B (Infiniti G37 Coupe CV36 (2011) VQ37VHR \
 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% \
@@ -8150,8 +8150,8 @@ L0 definitions projection for JL38B (Infiniti G37 Coupe CV36 (2011) VQ37VHR \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -8169,7 +8169,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for JL39B (Infiniti G37 Coupe CV36 (2011) VQ37VHR \
 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% \
@@ -8177,8 +8177,8 @@ L0 definitions projection for JL39B (Infiniti G37 Coupe CV36 (2011) VQ37VHR \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -8196,7 +8196,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for JL48B (Infiniti G37 Coupe CV36 (2011) VQ37VHR \
 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% \
@@ -8204,8 +8204,8 @@ L0 definitions projection for JL48B (Infiniti G37 Coupe CV36 (2011) VQ37VHR \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -8223,7 +8223,7 @@ tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native \
 fuel-cut predicate), verified SH7059 checksum layout with retained \
 vector_sum16 prefix, and 39/39 exact projected DTC records."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 L0 definitions projection for JL49B (Infiniti G37 Coupe CV36 (2011) VQ37VHR \
 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% \
@@ -8231,8 +8231,8 @@ L0 definitions projection for JL49B (Infiniti G37 Coupe CV36 (2011) VQ37VHR \
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
 via L0 and stock-binary bin-reader bindings. RomRaider maintains the \
 application and calibration checksums; the retained stock vector SUM16 lies \
-below the editable window. Stock definitions only (no map switching, rolling \
-launch, or CAN telemetry patches)."""
+below the editable window. Supports five-slot map switching and CAN \
+Telemetry v3 runtime patches."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"

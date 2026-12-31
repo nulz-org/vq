@@ -321,6 +321,39 @@ at = "1nh0d:00049bf8"
 note = "Verified CAN telemetry function knock_function on 1nh0d at 0x00049bf8"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0007334c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (knock_function/fn)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "00078ed4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (knock_function/fn)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "00078ee4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (knock_function/fn)."
+
+[[symbol]]
 layout = "7mfk"
 address = "000493e8"
 
@@ -417,6 +450,17 @@ to = "ignition_lookup/fn/7mfk"
 relies = "level"
 
 [[symbol]]
+layout = "ey00e"
+address = "00073734"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (knock_function/fn)."
+
+[[symbol]]
 layout = "jk00c"
 address = "0004a42c"
 
@@ -457,6 +501,28 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:00062780"
 note = "Target event path preserves bit tracking and saturating count behavior"
+
+[[symbol]]
+layout = "jl20a"
+address = "000493d4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (knock_function/fn)."
+
+[[symbol]]
+layout = "jl26b"
+address = "00073238"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (knock_function/fn)."
 
 [[link]]
 type = "depends"

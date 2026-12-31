@@ -227,6 +227,19 @@ supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock periodic EEPROM scheduler task entry on jk78c"
 
+[[symbol]]
+layout = "jl20a"
+address = "00067e00"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for jl20a \
+(eeprom_request_service_scheduler_entry/fn)."""
+
 [[link]]
 type = "depends"
 to = "coherent_snapshot/fn"

@@ -153,6 +153,33 @@ at = "1nh0d:00068588"
 note = "SH7058 register sci2_base_address on 1nh0d at 0xfffff010"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffff010"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffff010"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffff010"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
+
+[[symbol]]
 layout = "7mfk"
 address = "fffff010"
 level = "code"
@@ -161,6 +188,15 @@ level = "code"
 kind = "l0"
 supports = "identity"
 at = "7mfk:00066702"
+
+[[symbol]]
+layout = "ey00e"
+address = "fffff010"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
 
 [[symbol]]
 layout = "jk00c"
@@ -212,3 +248,21 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "SH7058/SH7059 SCI2 serial mode register (SMR2) on jk78c"
+
+[[symbol]]
+layout = "jl20a"
+address = "fffff010"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
+
+[[symbol]]
+layout = "jl26b"
+address = "fffff010"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"

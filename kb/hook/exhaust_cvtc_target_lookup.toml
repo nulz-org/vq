@@ -189,6 +189,16 @@ supports = "homology"
 at = "jk00d:000c366a"
 to = "7mfk:000c0020"
 
+[[symbol]]
+layout = "jl20a"
+address = "000bfbcc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:000bfbcc"
+value = "000261b4"
+
 [[link]]
 type = "target"
 to = "exhaust_lookup/fn"
@@ -264,3 +274,9 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1mb6a:000d4b20"
 value = "00027398"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:000bfbcc"
+value = "000261b4"

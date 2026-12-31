@@ -187,6 +187,39 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "Verified CAN telemetry knock_count on 1nh0d at 0xffff213e"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe90fa"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (knock_count/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe9106"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (knock_count/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe910a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (knock_count/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2142"
 level = "code"
@@ -256,6 +289,17 @@ path = "defs/analysis/ignition/JK08A.knock-detection.md"
 key = "Bounded comparison contract"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe910a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (knock_count/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff21b2"
 
@@ -291,6 +335,28 @@ to = "7mfk:0004a010"
 count = 1
 value = 26
 note = "Target knock event function updates this saturating counter"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff2142"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (knock_count/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe9106"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (knock_count/ram)."
 
 [[link]]
 type = "input"

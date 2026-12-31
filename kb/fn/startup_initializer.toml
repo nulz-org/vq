@@ -331,6 +331,39 @@ at = "1nh0d:0002e24a"
 note = "Verified startup_initializer function on 1nh0d at 0x0002e24a"
 
 [[symbol]]
+layout = "1pn5a"
+address = "000342c4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (startup_initializer/fn)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "0003764c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (startup_initializer/fn)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "0003767c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (startup_initializer/fn)."
+
+[[symbol]]
 layout = "7mfk"
 address = "0002c648"
 former = ["thankful-tamarin/fn/7mfk-0002c648"]
@@ -467,6 +500,17 @@ value = {named = ["00008d92", "0000942c", "0000a29a", "0001218e", "00015630", "0
 key = "reference"
 
 [[symbol]]
+layout = "ey00e"
+address = "00034298"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (startup_initializer/fn)."
+
+[[symbol]]
 layout = "jk00c"
 address = "0002d2b4"
 
@@ -506,6 +550,28 @@ initializer"""
 kind = "l0"
 supports = "identity"
 at = "jk78c:0002fd32"
+
+[[symbol]]
+layout = "jl20a"
+address = "0002c644"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (startup_initializer/fn)."
+
+[[symbol]]
+layout = "jl26b"
+address = "00033fc0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (startup_initializer/fn)."
 
 [[link]]
 type = "depends"

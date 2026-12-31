@@ -105,6 +105,58 @@ supports = "identity"
 at = "1nd:0004537a"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe937a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for 1pn5a \
+(fuel_compensation_column_coordinate_snapshot/ram)."""
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe9388"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for 3wj0c \
+(fuel_compensation_column_coordinate_snapshot/ram)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe938a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for 6wa0b \
+(fuel_compensation_column_coordinate_snapshot/ram)."""
+
+[[symbol]]
+layout = "ey00e"
+address = "fffe9386"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for ey00e \
+(fuel_compensation_column_coordinate_snapshot/ram)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "ffff22f8"
 former = ["diamond-macaque/ram/jk78c-ffff22f8"]
@@ -113,6 +165,19 @@ former = ["diamond-macaque/ram/jk78c-ffff22f8"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:00040dac"
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe9382"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for jl26b \
+(fuel_compensation_column_coordinate_snapshot/ram)."""
 
 [[link]]
 type = "copy"

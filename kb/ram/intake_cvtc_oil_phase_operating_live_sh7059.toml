@@ -25,6 +25,71 @@ level = "code"
 kind = "l0"
 at = "1me3b:00042cdc"
 
+[[symbol]]
+layout = "1pn5a"
+address = "fffebce0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for 1pn5a \
+(intake_cvtc_oil_phase_operating_live_sh7059/ram)."""
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffebd74"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for 3wj0c \
+(intake_cvtc_oil_phase_operating_live_sh7059/ram)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffebda0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for 6wa0b \
+(intake_cvtc_oil_phase_operating_live_sh7059/ram)."""
+
+[[symbol]]
+layout = "ey00e"
+address = "fffebc8c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for ey00e \
+(intake_cvtc_oil_phase_operating_live_sh7059/ram)."""
+
+[[symbol]]
+layout = "jl26b"
+address = "fffebbcc"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for jl26b \
+(intake_cvtc_oil_phase_operating_live_sh7059/ram)."""
+
 [[link]]
 type = "reader"
 to = "sh7059_common_diagnostic_inhibit_update/fn"

@@ -210,8 +210,48 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "eeprom_periodic_task hook on 1nh0d"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00022394"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00022394"
+value = "0009ec82"
+
+[[symbol]]
+layout = "3wj0c"
+address = "000223b8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:000223b8"
+value = "000a5298"
+
+[[symbol]]
+layout = "6wa0b"
+address = "000223b4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:000223b4"
+value = "000a52e8"
+
+[[symbol]]
 layout = "7mfk"
 address = "00021b38"
+
+[[symbol]]
+layout = "ey00e"
+address = "0002239c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0002239c"
+value = "0009edf0"
 
 [[symbol]]
 layout = "jk00c"
@@ -264,6 +304,26 @@ supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "eehook on jk78c"
 
+[[symbol]]
+layout = "jl20a"
+address = "00021b38"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:00021b38"
+value = "00067e00"
+
+[[symbol]]
+layout = "jl26b"
+address = "000223c4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:000223c4"
+value = "0009e606"
+
 [[link]]
 type = "target"
 to = "eeprom_request_service_scheduler_entry/fn"
@@ -281,6 +341,7 @@ layouts = [
     "jk00c",
     "jk00d",
     "jk78c",
+    "jl20a",
 ]
 
 [[link.evidence]]
@@ -291,16 +352,52 @@ note = """
 Stock hook target pointer on 1ba0a, 1bf0a, 1ca4a, 1cj0c, 1cj1b, 1mb6a, \
 1nb0a, 1nf2d, 1nh0c, 1nh0d, jk00c, jk00d, jk78c"""
 
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:00021b38"
+value = "00067e00"
+
 [[link]]
 type = "target"
 to = "sh7059_eeprom_periodic_coordinator/fn"
-layouts = ["1me3b", "1nd"]
+layouts = ["1me3b", "1nd", "1pn5a", "ey00e", "jl26b", "3wj0c", "6wa0b"]
 
 [[link.evidence]]
 kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock hook target pointer on 1me3b, 1nd"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00022394"
+value = "0009ec82"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0002239c"
+value = "0009edf0"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:000223c4"
+value = "0009e606"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:000223b8"
+value = "000a5298"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:000223b4"
+value = "000a52e8"
 
 [[link]]
 type = "target"

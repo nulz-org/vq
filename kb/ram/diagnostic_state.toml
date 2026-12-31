@@ -215,6 +215,39 @@ at = "1nh0d:000eb826"
 note = "Verified diagnostic_state on 1nh0d at 0xffff2ba4"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe9c24"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (diagnostic_state/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe9c50"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (diagnostic_state/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe9c64"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (diagnostic_state/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2a84"
 former = ["mega-skunk/ram/7mfk-ffff2a84"]
@@ -231,6 +264,17 @@ supports = "identity"
 at = "7mfk:000d02a2"
 value = {named = ["00022a50", "0003235c", "000cf020", "ffff2a84"], span = 1}
 key = "reference"
+
+[[symbol]]
+layout = "ey00e"
+address = "fffe9c08"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (diagnostic_state/ram)."
 
 [[symbol]]
 layout = "jk00c"
@@ -262,6 +306,28 @@ supports = "homology"
 at = "jk78c:000fcc8a"
 to = "7mfk:ffff2a84"
 note = "Selector reads this adjacent diagnostic byte"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff2a84"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (diagnostic_state/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe9bf8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (diagnostic_state/ram)."
 
 [[link]]
 type = "reader"

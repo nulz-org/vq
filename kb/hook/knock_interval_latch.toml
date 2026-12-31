@@ -220,8 +220,48 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "knock_interval_latch CAN telemetry hook on 1nh0d"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00022280"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00022280"
+value = "0007334c"
+
+[[symbol]]
+layout = "3wj0c"
+address = "000222a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:000222a0"
+value = "00078ed4"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0002229c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:0002229c"
+value = "00078ee4"
+
+[[symbol]]
 layout = "7mfk"
 address = "00021a70"
+
+[[symbol]]
+layout = "ey00e"
+address = "00022288"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00022288"
+value = "00073734"
 
 [[symbol]]
 layout = "jk00c"
@@ -274,6 +314,26 @@ kind = "rom-bytes"
 supports = "identity"
 at = "jk78c:00021b70"
 value = "00062780"
+
+[[symbol]]
+layout = "jl20a"
+address = "00021a70"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:00021a70"
+value = "000493d4"
+
+[[symbol]]
+layout = "jl26b"
+address = "000222b0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:000222b0"
+value = "00073238"
 
 [[link]]
 type = "target"
@@ -376,3 +436,39 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1mb6a:00021b54"
 value = "000497a4"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00022280"
+value = "0007334c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:00021a70"
+value = "000493d4"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00022288"
+value = "00073734"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:000222b0"
+value = "00073238"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:000222a0"
+value = "00078ed4"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:0002229c"
+value = "00078ee4"

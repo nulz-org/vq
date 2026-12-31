@@ -143,6 +143,39 @@ at = "1nh0d:000ec238"
 note = "Verified selector_function function on 1nh0d at 0x000ec238"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00158a18"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (selector_function/fn)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "00160c1c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (selector_function/fn)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "00161d9c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (selector_function/fn)."
+
+[[symbol]]
 layout = "7mfk"
 address = "000d09d8"
 
@@ -150,6 +183,17 @@ address = "000d09d8"
 kind = "l0"
 supports = "identity"
 at = "7mfk:000d09d8"
+
+[[symbol]]
+layout = "ey00e"
+address = "00155e40"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (selector_function/fn)."
 
 [[symbol]]
 layout = "jk00c"
@@ -184,3 +228,25 @@ at = "jk78c:000fb260"
 to = "7mfk:000ce8dc"
 value = "000fd40c"
 note = "Unique mapped-neighbor fingerprint preserves the complete selector body"
+
+[[symbol]]
+layout = "jl20a"
+address = "000d0584"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (selector_function/fn)."
+
+[[symbol]]
+layout = "jl26b"
+address = "00150550"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (selector_function/fn)."

@@ -168,6 +168,50 @@ at = "1nh0d:000685ea"
 note = "Verified stock_sci2_release function on 1nh0d at 0x000685ea"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0009dd0a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (eeprom_sci2_release/fn)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "000a42ae"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (eeprom_sci2_release/fn)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "000a4306"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (eeprom_sci2_release/fn)."
+
+[[symbol]]
+layout = "ey00e"
+address = "0009de62"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (eeprom_sci2_release/fn)."
+
+[[symbol]]
 layout = "jk00c"
 address = "0006940c"
 level = "code"
@@ -217,3 +261,25 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock SCI2 bus release helper for M95320 EEPROM transfers on jk78c"
+
+[[symbol]]
+layout = "jl20a"
+address = "00066cf8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (eeprom_sci2_release/fn)."
+
+[[symbol]]
+layout = "jl26b"
+address = "0009d68a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (eeprom_sci2_release/fn)."

@@ -359,6 +359,45 @@ note = """
 Verified CAN telemetry v3 source fuel_inhibit_mask on 1nh0d at 0xffff22e8"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe92ac"
+width = 16
+note = "The 16-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (fuel_inhibit_mask/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe92b8"
+width = 16
+note = "The 16-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (fuel_inhibit_mask/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe92bc"
+width = 16
+note = "The 16-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (fuel_inhibit_mask/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff22e0"
 former = ["dandelion-dolphin/ram/7mfk-ffff22e0"]
@@ -410,6 +449,19 @@ path = "defs/analysis/fuel/JK08A.fuel-cut-consumer.md"
 key = "Fuel-cut consumer and event history"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe92bc"
+width = 16
+note = "The 16-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (fuel_inhibit_mask/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff2354"
 
@@ -445,6 +497,30 @@ to = "7mfk:0002bea4"
 count = 1
 value = 44
 note = "Aligned diagnostic pointer table preserves the inhibit mask position"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff22e0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (fuel_inhibit_mask/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe92b8"
+width = 16
+note = "The 16-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (fuel_inhibit_mask/ram)."
 
 [[link]]
 type = "input"

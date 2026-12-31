@@ -1062,6 +1062,364 @@
       }
     },
     {
+      "layout_id": "1pn5a",
+      "file": "1pn5a.overlay.json",
+      "canonical_rom": "1PN5A",
+      "roms": [
+        "1A45B",
+        "1A46C",
+        "1A46D",
+        "1A47B",
+        "1PN5A",
+        "1PN5B",
+        "1PP9A",
+        "3GY0D",
+        "3GY1D",
+        "3GY2D",
+        "3GY3D",
+        "3LW0C",
+        "3LW1C",
+        "3LW2C",
+        "3LW3C",
+        "3LW4C",
+        "3LW5C",
+        "3LW6C",
+        "CT60C",
+        "CT61C",
+        "CT62C",
+        "CT63C",
+        "CT64C",
+        "JK35C",
+        "JK36C",
+        "JK37C",
+        "JK38C",
+        "JK39C",
+        "JK50C",
+        "JK51C"
+      ],
+      "flash_size": 1572864,
+      "checksum_layout_id": "sh7059_1pn5a",
+      "checksum_layout_by_rom": {
+        "1A45B": "sh7059_1pn5a",
+        "1A46C": "sh7059_1pn5a",
+        "1A46D": "sh7059_1pn5a",
+        "1A47B": "sh7059_1pn5a",
+        "1PN5A": "sh7059_1pn5a",
+        "1PN5B": "sh7059_1pn5b",
+        "1PP9A": "sh7059_1pp9a",
+        "3GY0D": "sh7059_1pn5a",
+        "3GY1D": "sh7059_1pn5a",
+        "3GY2D": "sh7059_1pn5a",
+        "3GY3D": "sh7059_1pn5a",
+        "3LW0C": "sh7059_1pn5a",
+        "3LW1C": "sh7059_1pn5a",
+        "3LW2C": "sh7059_1pn5a",
+        "3LW3C": "sh7059_1pn5a",
+        "3LW4C": "sh7059_1pn5a",
+        "3LW5C": "sh7059_1pn5a",
+        "3LW6C": "sh7059_1pn5a",
+        "CT60C": "sh7059_1pn5a",
+        "CT61C": "sh7059_1pn5a",
+        "CT62C": "sh7059_1pn5a",
+        "CT63C": "sh7059_1pn5a",
+        "CT64C": "sh7059_1pn5a",
+        "JK35C": "sh7059_1pn5a",
+        "JK36C": "sh7059_1pn5a",
+        "JK37C": "sh7059_1pn5a",
+        "JK38C": "sh7059_1pn5a",
+        "JK39C": "sh7059_1pn5a",
+        "JK50C": "sh7059_1pn5a",
+        "JK51C": "sh7059_1pn5a"
+      },
+      "header_anchor_addr": 1572352,
+      "sections": {
+        "MS_SLOTS": {
+          "base": 1451008,
+          "size": 4960
+        },
+        "MS_SLOTS_ALT": {
+          "base": 1458048,
+          "size": 320
+        },
+        "MS_SLOTS_IGN_STATE": {
+          "base": 1463552,
+          "size": 1024
+        },
+        "MS_CFG": {
+          "base": 1466368,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 1468416,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 1461760,
+          "size": 16
+        }
+      },
+      "probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 1398444,
+              "any_of": [
+                "00162108"
+              ]
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 0,
+              "hex": "4D53434602"
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 28,
+              "hex": "A55A5AA5"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "section_id": "MS_PE",
+                  "offset": 0,
+                  "hex": "4D53504501"
+                },
+                {
+                  "section_id": "MS_PE",
+                  "offset": 12,
+                  "hex": "5AA5A55A"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "layout_id": "3wj0c",
+      "file": "3wj0c.overlay.json",
+      "canonical_rom": "3WJ0C",
+      "roms": [
+        "1A45C",
+        "1A46E",
+        "1A47A",
+        "1A47C",
+        "3GM0C",
+        "3GM1C",
+        "3GM2C",
+        "3GM3C",
+        "3WJ0C",
+        "3WJ1C",
+        "3WJ2C",
+        "3WJ3C",
+        "3WJ4C",
+        "3WJ5C",
+        "3WJ6C",
+        "3WK0C",
+        "3WK1C",
+        "3WK2C",
+        "3WK3C",
+        "3WK4C"
+      ],
+      "flash_size": 1572864,
+      "checksum_layout_id": "sh7059_3wj0c",
+      "checksum_layout_by_rom": {
+        "1A45C": "sh7059_3wj0c",
+        "1A46E": "sh7059_3wj0c",
+        "1A47A": "sh7059_3wj0c",
+        "1A47C": "sh7059_3wj0c",
+        "3GM0C": "sh7059_3wj0c",
+        "3GM1C": "sh7059_3wj0c",
+        "3GM2C": "sh7059_3wj0c",
+        "3GM3C": "sh7059_3wj0c",
+        "3WJ0C": "sh7059_3wj0c",
+        "3WJ1C": "sh7059_3wj0c",
+        "3WJ2C": "sh7059_3wj0c",
+        "3WJ3C": "sh7059_3wj0c",
+        "3WJ4C": "sh7059_3wj0c",
+        "3WJ5C": "sh7059_3wj0c",
+        "3WJ6C": "sh7059_3wj0c",
+        "3WK0C": "sh7059_3wj0c",
+        "3WK1C": "sh7059_3wj0c",
+        "3WK2C": "sh7059_3wj0c",
+        "3WK3C": "sh7059_3wj0c",
+        "3WK4C": "sh7059_3wj0c"
+      },
+      "header_anchor_addr": 1572352,
+      "sections": {
+        "MS_SLOTS": {
+          "base": 1459200,
+          "size": 4960
+        },
+        "MS_SLOTS_ALT": {
+          "base": 1466240,
+          "size": 320
+        },
+        "MS_SLOTS_IGN_STATE": {
+          "base": 1471744,
+          "size": 1024
+        },
+        "MS_CFG": {
+          "base": 1474560,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 1476608,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 1469952,
+          "size": 16
+        }
+      },
+      "probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 1431548,
+              "any_of": [
+                "00164108"
+              ]
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 0,
+              "hex": "4D53434602"
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 28,
+              "hex": "A55A5AA5"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "section_id": "MS_PE",
+                  "offset": 0,
+                  "hex": "4D53504501"
+                },
+                {
+                  "section_id": "MS_PE",
+                  "offset": 12,
+                  "hex": "5AA5A55A"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "layout_id": "6wa0b",
+      "file": "6wa0b.overlay.json",
+      "canonical_rom": "6WA0B",
+      "roms": [
+        "1A47D",
+        "6WA0B",
+        "6WA1B",
+        "6WA2B",
+        "6WA3B",
+        "6WA4B",
+        "6WA5B",
+        "6WA6B",
+        "6WJ0B",
+        "6WJ1B",
+        "KK00B",
+        "KK01B",
+        "KK02B",
+        "KK03B",
+        "KK04B"
+      ],
+      "flash_size": 1572864,
+      "checksum_layout_id": "sh7059_6wa0b",
+      "checksum_layout_by_rom": {
+        "1A47D": "sh7059_6wa0b",
+        "6WA0B": "sh7059_6wa0b",
+        "6WA1B": "sh7059_6wa0b",
+        "6WA2B": "sh7059_6wa0b",
+        "6WA3B": "sh7059_6wa0b",
+        "6WA4B": "sh7059_6wa0b",
+        "6WA5B": "sh7059_6wa0b",
+        "6WA6B": "sh7059_6wa0b",
+        "6WJ0B": "sh7059_6wa0b",
+        "6WJ1B": "sh7059_6wa0b",
+        "KK00B": "sh7059_6wa0b",
+        "KK01B": "sh7059_6wa0b",
+        "KK02B": "sh7059_6wa0b",
+        "KK03B": "sh7059_6wa0b",
+        "KK04B": "sh7059_6wa0b"
+      },
+      "header_anchor_addr": 1572352,
+      "sections": {
+        "MS_SLOTS": {
+          "base": 1463296,
+          "size": 4960
+        },
+        "MS_SLOTS_ALT": {
+          "base": 1470336,
+          "size": 320
+        },
+        "MS_SLOTS_IGN_STATE": {
+          "base": 1475840,
+          "size": 1024
+        },
+        "MS_CFG": {
+          "base": 1478656,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 1480704,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 1474048,
+          "size": 16
+        }
+      },
+      "probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 1435932,
+              "any_of": [
+                "00165108"
+              ]
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 0,
+              "hex": "4D53434602"
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 28,
+              "hex": "A55A5AA5"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "section_id": "MS_PE",
+                  "offset": 0,
+                  "hex": "4D53504501"
+                },
+                {
+                  "section_id": "MS_PE",
+                  "offset": 12,
+                  "hex": "5AA5A55A"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
       "layout_id": "7mfk",
       "file": "7mfk.overlay.json",
       "canonical_rom": "JK08A",
@@ -1203,6 +1561,134 @@
               "hex": "4C543031"
             }
           ]
+        }
+      }
+    },
+    {
+      "layout_id": "ey00e",
+      "file": "ey00e.overlay.json",
+      "canonical_rom": "EY00E",
+      "roms": [
+        "1A45A",
+        "1A46A",
+        "1A46B",
+        "1EH0D",
+        "1EH1D",
+        "1JT0E",
+        "1JT1E",
+        "1JT2E",
+        "1JT3E",
+        "1JT4E",
+        "1JT5E",
+        "1JT6E",
+        "1TH0D",
+        "1TH1D",
+        "1VZ4E",
+        "EY00E",
+        "EY01E",
+        "EY02E",
+        "EY03E",
+        "EY04E",
+        "EY05E",
+        "EY06E",
+        "JJ78A",
+        "JJ78B",
+        "JJ79A",
+        "JJ79B"
+      ],
+      "flash_size": 1572864,
+      "checksum_layout_id": "sh7059_ey00e",
+      "checksum_layout_by_rom": {
+        "1A45A": "sh7059_ey00e",
+        "1A46A": "sh7059_ey00e",
+        "1A46B": "sh7059_ey00e",
+        "1EH0D": "sh7059_ey00e",
+        "1EH1D": "sh7059_ey00e",
+        "1JT0E": "sh7059_ey00e",
+        "1JT1E": "sh7059_ey00e",
+        "1JT2E": "sh7059_ey00e",
+        "1JT3E": "sh7059_ey00e",
+        "1JT4E": "sh7059_ey00e",
+        "1JT5E": "sh7059_ey00e",
+        "1JT6E": "sh7059_ey00e",
+        "1TH0D": "sh7059_ey00e",
+        "1TH1D": "sh7059_ey00e",
+        "1VZ4E": "sh7059_ey00e",
+        "EY00E": "sh7059_ey00e",
+        "EY01E": "sh7059_ey00e",
+        "EY02E": "sh7059_ey00e",
+        "EY03E": "sh7059_ey00e",
+        "EY04E": "sh7059_ey00e",
+        "EY05E": "sh7059_ey00e",
+        "EY06E": "sh7059_ey00e",
+        "JJ78A": "sh7059_ey00e",
+        "JJ78B": "sh7059_ey00e",
+        "JJ79A": "sh7059_ey00e",
+        "JJ79B": "sh7059_ey00e"
+      },
+      "header_anchor_addr": 1572352,
+      "sections": {
+        "MS_SLOTS": {
+          "base": 1414144,
+          "size": 4960
+        },
+        "MS_SLOTS_ALT": {
+          "base": 1421184,
+          "size": 320
+        },
+        "MS_SLOTS_IGN_STATE": {
+          "base": 1426688,
+          "size": 1024
+        },
+        "MS_CFG": {
+          "base": 1429504,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 1431552,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 1424896,
+          "size": 16
+        }
+      },
+      "probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 1387072,
+              "any_of": [
+                "00159108"
+              ]
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 0,
+              "hex": "4D53434602"
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 28,
+              "hex": "A55A5AA5"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "section_id": "MS_PE",
+                  "offset": 0,
+                  "hex": "4D53504501"
+                },
+                {
+                  "section_id": "MS_PE",
+                  "offset": 12,
+                  "hex": "5AA5A55A"
+                }
+              ]
+            }
+          }
         }
       }
     },
@@ -1404,6 +1890,212 @@
               "address": 1028704,
               "any_of": [
                 "0001CB08"
+              ]
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 0,
+              "hex": "4D53434602"
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 28,
+              "hex": "A55A5AA5"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "section_id": "MS_PE",
+                  "offset": 0,
+                  "hex": "4D53504501"
+                },
+                {
+                  "section_id": "MS_PE",
+                  "offset": 12,
+                  "hex": "5AA5A55A"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "layout_id": "jl20a",
+      "file": "jl20a.overlay.json",
+      "canonical_rom": "JL20A",
+      "roms": [
+        "JL20A"
+      ],
+      "flash_size": 1048576,
+      "checksum_layout_id": "sh7058_7mfkatn841",
+      "checksum_layout_by_rom": {
+        "JL20A": "sh7058_7mfkatn841"
+      },
+      "header_anchor_addr": 1048064,
+      "sections": {
+        "MS_SLOTS": {
+          "base": 861184,
+          "size": 4392
+        },
+        "MS_SLOTS_ALT": {
+          "base": 868224,
+          "size": 320
+        },
+        "MS_CFG": {
+          "base": 876544,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 878592,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 871936,
+          "size": 16
+        }
+      },
+      "probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 844936,
+              "any_of": [
+                "000D2108"
+              ]
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 0,
+              "hex": "4D53434602"
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 28,
+              "hex": "A55A5AA5"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "section_id": "MS_PE",
+                  "offset": 0,
+                  "hex": "4D53504501"
+                },
+                {
+                  "section_id": "MS_PE",
+                  "offset": 12,
+                  "hex": "5AA5A55A"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "layout_id": "jl26b",
+      "file": "jl26b.overlay.json",
+      "canonical_rom": "JL26B",
+      "roms": [
+        "1A44H",
+        "1A45D",
+        "1A45E",
+        "1EW0E",
+        "1NY4E",
+        "1NY5E",
+        "1TG0E",
+        "1TG1E",
+        "1TG2E",
+        "1VU4E",
+        "1VU5E",
+        "3WN6C",
+        "3WN7C",
+        "3WN8C",
+        "3WP4C",
+        "3WP5C",
+        "3WP6C",
+        "3WP7E",
+        "JL26B",
+        "JL27B",
+        "JL28B",
+        "JL29B",
+        "JL36B",
+        "JL37B",
+        "JL38B",
+        "JL39B",
+        "JL48B",
+        "JL49B"
+      ],
+      "flash_size": 1572864,
+      "checksum_layout_id": "sh7059_jl26b",
+      "checksum_layout_by_rom": {
+        "1A44H": "sh7059_jl26b",
+        "1A45D": "sh7059_jl26b",
+        "1A45E": "sh7059_jl26b",
+        "1EW0E": "sh7059_jl26b",
+        "1NY4E": "sh7059_jl26b",
+        "1NY5E": "sh7059_jl26b",
+        "1TG0E": "sh7059_jl26b",
+        "1TG1E": "sh7059_jl26b",
+        "1TG2E": "sh7059_jl26b",
+        "1VU4E": "sh7059_jl26b",
+        "1VU5E": "sh7059_jl26b",
+        "3WN6C": "sh7059_jl26b",
+        "3WN7C": "sh7059_jl26b",
+        "3WN8C": "sh7059_jl26b",
+        "3WP4C": "sh7059_jl26b",
+        "3WP5C": "sh7059_jl26b",
+        "3WP6C": "sh7059_jl26b",
+        "3WP7E": "sh7059_jl26b",
+        "JL26B": "sh7059_jl26b",
+        "JL27B": "sh7059_jl26b",
+        "JL28B": "sh7059_jl26b",
+        "JL29B": "sh7059_jl26b",
+        "JL36B": "sh7059_jl26b",
+        "JL37B": "sh7059_jl26b",
+        "JL38B": "sh7059_jl26b",
+        "JL39B": "sh7059_jl26b",
+        "JL48B": "sh7059_jl26b",
+        "JL49B": "sh7059_jl26b"
+      },
+      "header_anchor_addr": 1572352,
+      "sections": {
+        "MS_SLOTS": {
+          "base": 1393664,
+          "size": 4960
+        },
+        "MS_SLOTS_ALT": {
+          "base": 1400704,
+          "size": 320
+        },
+        "MS_SLOTS_IGN_STATE": {
+          "base": 1406208,
+          "size": 1024
+        },
+        "MS_CFG": {
+          "base": 1409024,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 1411072,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 1404416,
+          "size": 16
+        }
+      },
+      "probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 1364352,
+              "any_of": [
+                "00154108"
               ]
             },
             {

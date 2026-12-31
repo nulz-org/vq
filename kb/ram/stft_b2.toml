@@ -312,6 +312,39 @@ at = "1nh0d:000595c6"
 note = "Verified CAN telemetry v3 source stft_b2_raw on 1nh0d at 0xffff22e6"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe92aa"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (stft_b2/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe92b6"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (stft_b2/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe92ba"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (stft_b2/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff22de"
 former = ["divergent-salamander/ram/7mfk-ffff22de"]
@@ -368,6 +401,17 @@ path = "defs/analysis/fuel/JK08A.fuel.md"
 key = "Bounded bank base-pulse builder"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe92ba"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (stft_b2/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff2352"
 
@@ -403,6 +447,28 @@ to = "7mfk:00035c64"
 count = 1
 value = 21
 note = "Aligned diagnostic pointer table and direct references agree"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff22de"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (stft_b2/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe92b6"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (stft_b2/ram)."
 
 [[link]]
 type = "base"

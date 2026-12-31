@@ -189,6 +189,16 @@ supports = "homology"
 at = "jk00d:00078002"
 to = "7mfk:00075964"
 
+[[symbol]]
+layout = "jl20a"
+address = "00075510"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:00075510"
+value = "00009424"
+
 [[link]]
 type = "target"
 to = "speed_limiter_filter_blend_gain_q10/tbl"
@@ -264,3 +274,9 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1mb6a:00079158"
 value = "0000921e"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:00075510"
+value = "00009424"

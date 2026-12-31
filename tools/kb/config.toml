@@ -305,6 +305,11 @@ review = [
     "hcan1_state/ram/1cj1b 7mfk:000931a2",
     "hcan1_state/ram/1cj1b 7mfk:00093260",
     "hcan1_state/ram/1cj1b 7mfk:000933e2",
+    # jl20a:00076072 (torque_blend_external_mode_flag_update) updates bit 2 (0x04)
+    # of packed flag byte ffff4213, unrelated to bit 7 (0x80, eeprom_shutdown_request).
+    # On jk00c, the torque-blend flag lives in ffff43b7 bit 4 (0x10) at 00078e92 while
+    # eeprom_shutdown_request lives in ffff43b6 bit 1 (0x02).
+    "eeprom_shutdown_request/ram/jl20a jl20a:00076072",
 ]
 
 # Arithmetic notation of chain notes. Binary groups run from the lowest

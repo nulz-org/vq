@@ -165,6 +165,33 @@ at = "1nh0d:00069aa6"
 note = "SH7058 register pcdr_address on 1nh0d at 0xfffff73e"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffff73e"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffff73e"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffff73e"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
+
+[[symbol]]
 layout = "7mfk"
 address = "fffff73e"
 level = "code"
@@ -173,6 +200,15 @@ level = "code"
 kind = "l0"
 supports = "identity"
 at = "7mfk:000025b4"
+
+[[symbol]]
+layout = "ey00e"
+address = "fffff73e"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
 
 [[symbol]]
 layout = "jk00c"
@@ -249,3 +285,21 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 SH7058/SH7059 Port C data register (PCDR, active-low EEPROM CS bit 4) on \
 jk78c"""
+
+[[symbol]]
+layout = "jl20a"
+address = "fffff73e"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
+
+[[symbol]]
+layout = "jl26b"
+address = "fffff73e"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"

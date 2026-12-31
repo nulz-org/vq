@@ -43,6 +43,46 @@ Native state-machine literal selects the adjacent activation and release \
 scalar caps"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "0007ca14"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0007ca14"
+value = "000093a6"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00082594"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00082594"
+value = "000093fa"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0008258c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:0008258c"
+value = "00009406"
+
+[[symbol]]
+layout = "ey00e"
+address = "0007ce5c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0007ce5c"
+value = "0000937c"
+
+[[symbol]]
 layout = "jk78c"
 address = "0006b068"
 
@@ -53,6 +93,16 @@ at = "jk78c:0006aecc"
 note = """
 Native state-machine literal selects the adjacent activation and release \
 scalar caps"""
+
+[[symbol]]
+layout = "jl26b"
+address = "0007c90c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0007c90c"
+value = "000093bc"
 
 [[link]]
 type = "target"
@@ -82,3 +132,33 @@ supports = "identity"
 at = "1ek7a:0007ca10"
 value = "000093a6"
 note = "The exact stock word holds the displaced target."
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0007ca14"
+value = "000093a6"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0007ce5c"
+value = "0000937c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0007c90c"
+value = "000093bc"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00082594"
+value = "000093fa"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:0008258c"
+value = "00009406"

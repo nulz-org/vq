@@ -35,11 +35,11 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def test_minimal_runtime_kb_contract_and_fleet_growth_budget():
     est = runtime_contract.estimate_fleet_growth(root=ROOT)
-    assert len(est.donor_layouts) == 17
-    assert len(est.remaining_qualified_layouts) == 16
+    assert len(est.donor_layouts) == 23
+    assert len(est.remaining_qualified_layouts) == 10
     assert est.deferred_layouts == {"6gg0c": "unqualified_1ux0e_image"}
     assert "6gg0c" not in est.remaining_qualified_layouts
-    # Total KB growth stays bounded (~2-7%) instead of +54k full-census functions.
+    # Total KB growth stays bounded (~0.5-7%) instead of +20k full-census functions.
     assert 0.5 < est.growth_percent <= 7.0
     assert est.full_census_functions_avoided >= len(est.remaining_qualified_layouts) * 2_000
 
@@ -55,7 +55,8 @@ def test_minimal_runtime_kb_contract_and_fleet_growth_budget():
     assert (
         sum(1 for r in c7.requirements if r.feature == "can_telemetry" and r.section == "hook") == 7
     )
-    assert est.per_layout_missing["jl20a"] >= 70
+    for remaining_lid in ("1bu4a", "6ga0b", "jk75c"):
+        assert est.per_layout_missing[remaining_lid] >= 70
 
     for donor in (
         "jk00c",
@@ -73,11 +74,18 @@ def test_minimal_runtime_kb_contract_and_fleet_growth_budget():
         "1nf2d",
         "1nh0d",
         "1mb6a",
+        "1pn5a",
+        "jl20a",
+        "ey00e",
+        "jl26b",
+        "3wj0c",
+        "6wa0b",
     ):
         audit = runtime_contract.audit_layout_runtime_contract(donor, root=ROOT)
         assert audit.complete is True
         assert audit.missing_meanings == ()
         assert audit.missing_metadata_keys == ()
+        assert audit.donor_layout == runtime_contract.ARCHETYPE_DONOR_BY_LAYOUT[donor]
     audit_7mfk = runtime_contract.audit_layout_runtime_contract("7mfk", root=ROOT)
     assert audit_7mfk.has_runtime_metadata is True
     assert audit_7mfk.missing_metadata_keys == ()
@@ -100,6 +108,33 @@ def test_runtime_contract_audit_detects_dropped_feature_target(tmp_path: Path) -
     assert audit.donor_layout == "7mfk"
     assert audit.complete is False
     assert "feature:can_telemetry" in audit.missing_metadata_keys
+
+
+def test_audit_layout_runtime_contract_is_not_self_referential(tmp_path: Path):
+    """Removing a required feature hook from a supported Wave 1.2 layout must fail audit."""
+    import shutil
+
+    import tomlkit
+
+    kb_dst = tmp_path / "kb"
+    shutil.copytree(ROOT / "kb" / "feature", kb_dst / "feature")
+    for kind in runtime_contract.RUNTIME_ENTITY_KINDS:
+        src_dir = ROOT / "kb" / kind
+        if src_dir.is_dir():
+            (kb_dst / kind).symlink_to(src_dir)
+
+    ms_path = kb_dst / "feature" / "map_switching.toml"
+    doc = tomlkit.parse(ms_path.read_text(encoding="utf-8"))
+    for target in doc["target"]:
+        if target.get("layout") == "jl20a":
+            del target["hooks"]["selector_host_call"]
+            break
+    ms_path.write_text(tomlkit.dumps(doc), encoding="utf-8")
+
+    audit = runtime_contract.audit_layout_runtime_contract("jl20a", root=tmp_path)
+    assert audit.donor_layout == "7mfk"
+    assert audit.complete is False
+    assert "selector_host_call/hook" in audit.missing_meanings
 
 
 def test_verified_cascade_donor_chains():
@@ -147,7 +182,7 @@ def test_verified_cascade_donor_chains():
 
     # Direct transfer from an unbound intermediate layout must fail closed.
     with pytest.raises(ValueError, match="empty runtime contract"):
-        transfer_runtime_bindings("1pn5a", "3wj0c", root=ROOT)
+        transfer_runtime_bindings("6ga0b", "6gc0b", root=ROOT)
 
     # Multi-hop cascade transfer from root kb/ donor 1ek7a -> 1pn5a -> 3wj0c succeeds.
     cas = transfer_runtime_bindings_cascade(cascade_path_to("3wj0c"), root=ROOT)

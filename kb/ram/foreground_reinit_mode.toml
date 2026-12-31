@@ -206,3 +206,14 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Foreground ECU reinitialization mode 32-bit word gating EEPROM writes on \
 jk78c"""
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff84a8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (foreground_reinit_mode/ram)."

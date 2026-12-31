@@ -132,6 +132,39 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "Verified CAN telemetry knock_channel_alternate on 1nh0d at 0xffff213f"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe90fb"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (knock_channel_alternate/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe9107"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (knock_channel_alternate/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe910b"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (knock_channel_alternate/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2143"
 level = "code"
@@ -170,6 +203,17 @@ path = "defs/analysis/ignition/JK08A.knock-detection.md"
 key = "Executable lookup contract"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe910b"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (knock_channel_alternate/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff21b3"
 
@@ -199,6 +243,28 @@ supports = "homology"
 at = "jk78c:000636e8"
 to = "7mfk:ffff2143"
 note = "Target evaluator reads this channel byte while selector bit 3 is set"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff2143"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (knock_channel_alternate/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe9107"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (knock_channel_alternate/ram)."
 
 [[link]]
 type = "reader"

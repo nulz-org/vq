@@ -169,6 +169,39 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "Verified CAN telemetry knock_mask on 1nh0d at 0xffff214c"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe9108"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (knock_mask/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe9114"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (knock_mask/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe9118"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (knock_mask/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2150"
 level = "code"
@@ -245,6 +278,17 @@ path = "defs/analysis/ignition/JK08A.knock-detection.md"
 key = "Bounded comparison contract"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe9118"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (knock_mask/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff21c0"
 
@@ -274,6 +318,28 @@ supports = "homology"
 at = "jk78c:00063bde"
 to = "7mfk:ffff2150"
 note = "Target knock event function sets and clears this channel mask"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff2150"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (knock_mask/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe9114"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (knock_mask/ram)."
 
 [[link]]
 type = "input"

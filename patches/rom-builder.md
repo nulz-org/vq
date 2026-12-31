@@ -659,6 +659,31 @@ A full instruction and p-code RAM audit found no stock access to the claimed RAM
 range. These static results establish software ownership only; JK78C remains
 `UNTESTED` on bench and vehicle hardware.
 
+## MultiROM Wave 1.2 correspondence
+
+`patches/rom-address-profiles.toml` (projected from `kb/feature/`) binds six
+additional qualified layouts covering 120 sibling ROMs with five-slot Map
+Switching and CAN Telemetry v3:
+
+| Layout | Canonical ROM (siblings) | MCU / archetype | Verified Flash windows | Verified free RAM window | HCAN1 mailbox table / completion | Service `0xA0/01` audit |
+| --- | --- | --- | --- | --- | --- | --- |
+| `1pn5a` | `1PN5A` (30; 3 checksum schemas: `1PN5A`, `1PN5B`, `1PP9A`) | SH7059 / `vvel_intake`, `vq37_fused_state`, `fused` | `primary` `0x15B77C..0x166000`, `verified_tail` `0x166000..0x17FF80` | `0xFFFF2100..0xFFFF7000` (20,224 B; boot zero-fill `0x02EB40..0x02EB50` clears through `0xFFFF200B`) | 36-rec at `0x9944`; MB22 (`0x9998`, `0xFFFFDBC8`) free across all 30 siblings (`1PN5A`/`1PN5B`/`1PP9A` pair TX=MB22 / RX=MB19); `tail_chain` SLE1 `0x148150` | `1me3b_baseline`, 106 B zero-RAM NMI, entry `0x154524` |
+| `jl20a` | `JL20A` (1) | SH7058 / `single_exhaust`, `dual_octane`, `split` | `primary` `0x0D1CC4..0x0E1C2A`, `verified_tail` `0x0E1C2A..0x0FFF80` (exclusions `0x0F4240..0x0F4244`, `0x0FB61C..0x0FB620`) | `0xFFFF5D00..0xFFFF7000` (4,864 B) + `0xFFFF0C00..0xFFFF1000` (1,024 B; boot copy ceiling `0xFFFF0AF4`, debug monitor `0xFFFF013C..0xFFFF0800`) | 30-rec at `0x975A`; MB26 (`0x97BE`) inactive, off-table MB31 free; `tail_chain` SLE1 `0x0C74C0` | N/A (SH7058) |
+| `ey00e` | `EY00E` (26) | SH7059 / `vvel_intake`, `vq37_fused_state`, `fused` | `primary` `0x159000..0x15D000`, `verified_tail` `0x15D000..0x17FF80` | `0xFFFF1D00..0xFFFF7000` (21,248 B; boot zero-fill ceiling below `0xFFFF1D00`) | 36-rec at `0x9904`; MB26 (`0x9968`) inactive on 22 siblings, dynamic allocation on 4 ICC siblings (`1JT5E`/`1JT6E`/`EY05E`/`EY06E`); `tail_chain` SLE1 `0x1454F8` | `1me3b_baseline`, 106 B zero-RAM NMI, entry `0x1518BC` |
+| `jl26b` | `JL26B` (28) | SH7059 / `vvel_intake`, `vq37_fused_state`, `fused` | `primary` `0x154000..0x158000`, `verified_tail` `0x158000..0x17FF80` | `0xFFFF1D00..0xFFFF7000` (21,248 B; boot zero-fill ceiling below `0xFFFF1D00`) | 36-rec at `0x9978`; MB26 (`0x99DC`) inactive on 24 siblings, dynamic allocation on 4 ICC siblings (`JL36B`/`JL37B`/`JL48B`/`JL49B`); `tail_chain` SLE1 `0x13FE1C` | `1me3b_baseline`, 106 B zero-RAM NMI, entry `0x14BFE0` |
+| `3wj0c` | `3WJ0C` (20) | SH7059 / `vvel_intake`, `vq37_fused_state`, `fused` | `primary` `0x164000..0x168000`, `extension` `0x168000..0x17DFF0`, `verified_tail` `0x17F200..0x17FF80` (bypasses ROM-resident kernel `[0x17E000..0x17F194)`) | `0xFFFF3800..0xFFFF7000` (14,336 B; boot zero-fill ceiling below `0xFFFF3800`) | Gen D 37-rec at `0x99B4`; MB26 (`0x9A18`) inactive on 18 siblings, cross-bank TX=MB15 (Bank 0) / RX=MB31 (Bank 1) on `3WJ5C`/`3WJ6C`; `tail_chain` SLE1 `0x150230` | `gen_d_r2`, 106 B zero-RAM NMI, entry `0x15C674` |
+| `6wa0b` | `6WA0B` (15) | SH7059 / `vvel_intake`, `vq37_fused_state`, `fused` | `primary` `0x165000..0x169000`, `extension` `0x169000..0x17DFF0`, `verified_tail` `0x17F200..0x17FF80` (bypasses ROM-resident kernel `[0x17E000..0x17F194)`) | `0xFFFF3900..0xFFFF7000` (14,080 B; boot zero-fill ceiling below `0xFFFF3900`) | Gen D 37-rec at `0x99C8`; MB26 (`0x9A2C`) inactive on 12 siblings, cross-bank TX=MB15 (Bank 0) / RX=MB31 (Bank 1) on `6WA5B`/`6WA6B`/`6WJ1B`; `tail_chain` SLE1 `0x15137C` | `gen_d_6wa0b`, 106 B zero-RAM NMI, entry `0x15D7A0` |
+
+On the five SH7059 fused layouts, the four unavailable telemetry fields
+(`exhaust_cvtc_actual_b1`, `exhaust_cvtc_actual_b2`, `exhaust_cvtc_target`, and
+`knock_timing_state`) read the cleared layout `can_state + 0x1E` zero byte
+(`0xFFFF571E` on `1pn5a`, `0xFFFF1E1E` on `ey00e`/`jl26b`, `0xFFFF391E` on
+`3wj0c`, and `0xFFFF3A1E` on `6wa0b`). On `jl20a`, all 34 ECU-RAM telemetry
+sources are populated. Each of the six layouts is validated statically and
+dynamically in GNU `sh-elf-run` (including deep-tier ignition consumer
+execution, SH7059 Service `0xA0/01` sweeps, and Gen D cross-bank `3WJ5C`/`6WA5B`
+verification) and remains `UNTESTED` on bench and vehicle hardware.
+
 ## Build profile (schema 5)
 
 Without `--profile`, every target uses the built-in disabled `LCCF` v1 record

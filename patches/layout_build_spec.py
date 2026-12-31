@@ -283,6 +283,9 @@ def _build_layout_spec_impl(
     }
     chain_addrs, chain_stocks = _chain_hook_maps(profile)
     cs_id, fp_spec, code_fp = _fingerprint_for_layout(profile.layout_id, stock_data)
+    cs_by_rom = MappingProxyType(
+        dict(layout_model.load_layout_model().code_layout(profile.layout_id).checksum_layout_by_rom)
+    )
     ram_bounds = (0xFFFE8000, 0xFFFFC000) if profile.is_sh7059 else (0xFFFF0000, 0xFFFFC000)
     rollback_extra_flash = (
         (AddressInterval(0x0013F800, 0x00140100, "1me3b_canonical_eeprom"),)
@@ -293,6 +296,7 @@ def _build_layout_spec_impl(
     return LayoutBuildSpec(
         code_layout_id=profile.layout_id,
         checksum_layout_id=cs_id,
+        checksum_layout_by_rom=cs_by_rom,
         canonical_rom=profile.canonical_rom,
         flash_size=profile.rom_size,
         header_anchor_addr=profile.header_anchor_addr,

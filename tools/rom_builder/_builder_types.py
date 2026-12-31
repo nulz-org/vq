@@ -187,6 +187,7 @@ class LayoutBuildSpec:
     base_symbols: Mapping[str, int]
     unit_symbol_aliases: Mapping[str, tuple[str, int, str]]
     hook_stock_by_address: Mapping[int, bytes]
+    checksum_layout_by_rom: Mapping[str, str] = field(default_factory=_empty_map)
     hcan1_mailbox_table: Hcan1MailboxTableSpec | None = None
     live_tuning_standalone_can: bool = False
     conditional_unit_min_sizes: tuple[ConditionalUnitMinSize, ...] = ()

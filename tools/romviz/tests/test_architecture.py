@@ -12,13 +12,17 @@ from tools.romviz import build, graph_atlas, graph_atlas_schema, model
 # them alike; the exact-mode byte table keeps JK08A apart from JK00A+JK03A+JK03B,
 # and image-restricted mailbox records keep ICC/alternate-mailbox siblings apart
 # from their canonical siblings (JU66B in 1nd, 1BF2A in 1bf0a, 1CA5A+1CJ1A in
-# 1ca4a, and 1UV1B in 1nh0c).
-_SPLIT_VIEWS_BY_LAYOUT = {
+# 1ca4a, 1UV1B in 1nh0c, and ICC siblings in ey00e/jl26b/3wj0c/6wa0b).
+_SPLIT_VIEWS_BY_LAYOUT: dict[str, frozenset[str]] = {
     "7mfk": frozenset({"JK08A"}),
     "1nd": frozenset({"JU66B"}),
     "1bf0a": frozenset({"1BF2A"}),
     "1ca4a": frozenset({"1CA5A", "1CJ1A"}),
     "1nh0c": frozenset({"1UV1B"}),
+    "ey00e": frozenset({"1JT5E", "1JT6E", "EY05E", "EY06E"}),
+    "jl26b": frozenset({"JL36B", "JL37B", "JL48B", "JL49B"}),
+    "3wj0c": frozenset({"3WJ5C", "3WJ6C"}),
+    "6wa0b": frozenset({"6WA5B", "6WA6B", "6WJ1B"}),
 }
 
 

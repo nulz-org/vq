@@ -291,6 +291,39 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "Verified CAN telemetry v3 source injection_1_raw on 1nh0d at 0xffff23d2"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe93ac"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (injection_1/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe93ba"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (injection_1/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe93bc"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (injection_1/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff23ca"
 former = ["naughty-bloodhound/ram/7mfk-ffff23ca"]
@@ -336,6 +369,17 @@ supports = "identity"
 at = "7mfk:0004ec9e"
 value = {named = ["000129c0", "0003235c", "0004eba2", "ffff23ca"], span = 1}
 key = "body"
+
+[[symbol]]
+layout = "ey00e"
+address = "fffe93b8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (injection_1/ram)."
 
 [[symbol]]
 layout = "jk00c"
@@ -411,6 +455,28 @@ dispatch. The normalized access index names the array base; no direct \
 accessor link is transferred to a sibling. Physical pulse duration, cylinder \
 and bank assignment, diagnostic identity, helper arithmetic and cadence \
 retain separate target qualification."""
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff23ca"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (injection_1/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe93b4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (injection_1/ram)."
 
 [[link]]
 type = "input"

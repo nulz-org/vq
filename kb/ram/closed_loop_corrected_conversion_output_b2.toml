@@ -224,6 +224,45 @@ note = """
 Verified CAN telemetry v3 source measured_afr_b2_raw on 1nh0d at 0xffff43e4"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffebc44"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for 1pn5a \
+(closed_loop_corrected_conversion_output_b2/ram)."""
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffebcd4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for 3wj0c \
+(closed_loop_corrected_conversion_output_b2/ram)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffebd00"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for 6wa0b \
+(closed_loop_corrected_conversion_output_b2/ram)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff29e4"
 former = ["cherubic-chamois/ram/7mfk-ffff29e4"]
@@ -289,6 +328,19 @@ key = "ecudocs-p32m-997c5a9:data:cid-124ah-a-f-adj-b2-f1d5ae33"
 note = "A/F ADJ-B2 enters ffff29e4 with unity count weight at raw*0.002 AFR."
 
 [[symbol]]
+layout = "ey00e"
+address = "fffebbf0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for ey00e \
+(closed_loop_corrected_conversion_output_b2/ram)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff42ac"
 
@@ -323,6 +375,32 @@ at = "jk78c:0004428e"
 note = """
 Function 000440e4 (closed_loop_paired_input_conversion) stores the bank-2 \
 corrected conversion output word at ffff446c (sibling +2 of ffff446a)."""
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff29e4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for jl20a \
+(closed_loop_corrected_conversion_output_b2/ram)."""
+
+[[symbol]]
+layout = "jl26b"
+address = "fffebb34"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for jl26b \
+(closed_loop_corrected_conversion_output_b2/ram)."""
 
 [[link]]
 type = "input"

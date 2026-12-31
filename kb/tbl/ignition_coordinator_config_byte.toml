@@ -59,3 +59,53 @@ at = "1nd:00071310"
 to = "1me3b:00075352"
 count = 1
 value = 105
+
+[[symbol]]
+layout = "1pn5a"
+address = "00008af5"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00008af5"
+value = "1c"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00008b14"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00008b14"
+value = "1c"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00008b14"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00008b14"
+value = "5c"
+
+[[symbol]]
+layout = "ey00e"
+address = "00008ae0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00008ae0"
+value = "1c"
+
+[[symbol]]
+layout = "jl26b"
+address = "00008b0e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:00008b0e"
+value = "1c"

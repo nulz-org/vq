@@ -220,6 +220,36 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "Stock HCAN1 record for feedback_config_record_address on 1nh0d"
 
 [[symbol]]
+layout = "1pn5a"
+address = "000099c4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:000099c4"
+value = "a308aa20"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00009a34"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00009a34"
+value = "a308aa20"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00009a48"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00009a48"
+value = "a308aa20"
+
+[[symbol]]
 layout = "7mfk"
 address = "00009766"
 
@@ -228,6 +258,16 @@ kind = "rom-bytes"
 supports = "identity"
 at = "7mfk:00009766"
 value = "0308aa20"
+
+[[symbol]]
+layout = "ey00e"
+address = "00009984"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00009984"
+value = "a308aa20"
 
 [[symbol]]
 layout = "jk00c"
@@ -266,3 +306,23 @@ kind = "rom-bytes"
 supports = "identity"
 at = "jk78c:0000945a"
 value = "0308aa20"
+
+[[symbol]]
+layout = "jl20a"
+address = "00009766"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:00009766"
+value = "0308aa20"
+
+[[symbol]]
+layout = "jl26b"
+address = "000099f8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:000099f8"
+value = "a308aa20"

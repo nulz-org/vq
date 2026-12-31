@@ -265,6 +265,17 @@ to = "7mfk:000c3d6c"
 count = 1
 value = 22
 
+[[symbol]]
+layout = "jl20a"
+address = "000c36c0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (hcan1_receive_payload_dispatch/fn)."
+
 [[link]]
 type = "depends"
 to = "can_174_invalid_fallback/fn"

@@ -26,14 +26,22 @@ _TCM_ROM_DIR_RE = re.compile(r"^rom-images/31000-([A-Z0-9]+)/")
 # still execute their dynamic specifications in CI.
 _DEEP_TIER_PATHS: frozenset[str] = frozenset(
     {
+        "patches/ignition_literal_consumers.py",
         "tools/sh_elf_run/verify_ignition_consumers.py",
         "tools/sh_elf_run/harness-ignition-consumers.c",
         "tools/sh_elf_run/stock_ignition_consumer_invoke.s",
         "tools/sh_elf_run/ignition_consumer_callee.s",
         "tools/sh_elf_run/stock_1me3b_ignition_consumers.s",
         "tools/sh_elf_run/stock_1ek7a_ignition_consumers.s",
+        "tools/sh_elf_run/stock_1pn5a_ignition_consumers.s",
+        "tools/sh_elf_run/stock_ey00e_ignition_consumers.s",
+        "tools/sh_elf_run/stock_jl26b_ignition_consumers.s",
+        "tools/sh_elf_run/stock_3wj0c_ignition_consumers.s",
+        "tools/sh_elf_run/stock_6wa0b_ignition_consumers.s",
         "tools/sh_elf_run/verify_sh7059_ram_test.py",
-        "tools/sh_elf_run/sh7059_ram_test_harness.c",
+        "tools/sh_elf_run/_sh7059_ram_test_witnesses.py",
+        "tools/sh_elf_run/harness-sh7059-ram-test.c",
+        "tools/sh_elf_run/sh7059_ram_test_irq.s",
     }
 )
 
@@ -59,6 +67,11 @@ _LAYOUT_EXACT_PATHS: Mapping[str, frozenset[str]] = {
     "tools/sh_elf_run/live_tuning_1me3b_harness.c": frozenset({"1me3b"}),
     "tools/sh_elf_run/stock_1me3b_ignition_consumers.s": frozenset({"1me3b"}),
     "tools/sh_elf_run/stock_1ek7a_ignition_consumers.s": frozenset({"1ek7a"}),
+    "tools/sh_elf_run/stock_1pn5a_ignition_consumers.s": frozenset({"1pn5a"}),
+    "tools/sh_elf_run/stock_ey00e_ignition_consumers.s": frozenset({"ey00e"}),
+    "tools/sh_elf_run/stock_jl26b_ignition_consumers.s": frozenset({"jl26b"}),
+    "tools/sh_elf_run/stock_3wj0c_ignition_consumers.s": frozenset({"3wj0c"}),
+    "tools/sh_elf_run/stock_6wa0b_ignition_consumers.s": frozenset({"6wa0b"}),
 }
 
 
@@ -111,12 +124,10 @@ def _load_toml_at_rev(
             return None if required else {}
         return _parse_toml_bytes(text.encode("utf-8"))
     path = root / rel_path
-    if not path.is_file():
-        return None if required else {}
     try:
         raw = path.read_bytes()
     except OSError:
-        return None
+        return None if required else {}
     return _parse_toml_bytes(raw)
 
 

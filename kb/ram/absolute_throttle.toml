@@ -211,6 +211,39 @@ Verified CAN telemetry v3 source absolute_throttle_raw on 1nh0d at \
 0xffff107e"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe80a9"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (absolute_throttle/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe80a9"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (absolute_throttle/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe80a9"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (absolute_throttle/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff1075"
 former = ["almond-nightingale/ram/7mfk-ffff1075"]
@@ -221,6 +254,17 @@ supports = "identity"
 at = "7mfk:00035de2"
 value = {named = ["00035856", "0006f236", "ffff1075"], span = 1}
 key = "reference"
+
+[[symbol]]
+layout = "ey00e"
+address = "fffe80a1"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (absolute_throttle/ram)."
 
 [[symbol]]
 layout = "jk00c"
@@ -258,6 +302,28 @@ to = "7mfk:000393f8"
 count = 1
 value = "mnemonic"
 note = "Aligned diagnostic pointer table and direct references agree"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff1075"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (absolute_throttle/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe80a1"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (absolute_throttle/ram)."
 
 [[link]]
 type = "reader"

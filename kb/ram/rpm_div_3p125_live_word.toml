@@ -172,6 +172,39 @@ at = "1nh0d:000dca0a"
 note = "Verified rpm_fine_address on 1nh0d at 0xffff11da"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe81f6"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (rpm_div_3p125_live_word/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe81f6"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (rpm_div_3p125_live_word/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe81f6"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (rpm_div_3p125_live_word/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff11ee"
 former = ["hungry-sawfish/ram/7mfk-ffff11ee"]
@@ -180,6 +213,17 @@ former = ["hungry-sawfish/ram/7mfk-ffff11ee"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0003854c"
+
+[[symbol]]
+layout = "ey00e"
+address = "fffe81ee"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (rpm_div_3p125_live_word/ram)."
 
 [[symbol]]
 layout = "jk00c"
@@ -246,6 +290,28 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Fine engine speed word (3.125 RPM/count) for cruise-free stationary guard \
 and tach override on jk78c"""
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff11ee"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (rpm_div_3p125_live_word/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe81ee"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (rpm_div_3p125_live_word/ram)."
 
 [[link]]
 type = "reader"

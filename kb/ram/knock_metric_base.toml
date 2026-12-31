@@ -136,6 +136,39 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "Verified CAN telemetry knock_metric_base on 1nh0d at 0xffff21d4"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe9190"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (knock_metric_base/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe919c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (knock_metric_base/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe91a0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (knock_metric_base/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff21d8"
 level = "code"
@@ -176,6 +209,17 @@ path = "defs/analysis/ignition/JK08A.knock-detection.md"
 key = "Bounded comparison contract"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe91a0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (knock_metric_base/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff2248"
 
@@ -210,6 +254,28 @@ value = "ffff212c"
 note = """
 Target evaluator stores the offset-binary metric of channel n at base plus 4 \
 * (n - 1)"""
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff21d8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (knock_metric_base/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe919c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (knock_metric_base/ram)."
 
 [[link]]
 type = "input"

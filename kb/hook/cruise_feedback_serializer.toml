@@ -225,6 +225,36 @@ path = "patches/map_switching/map-switching-selector.md"
 note = "cruise_feedback_serializer hook on 1nh0d"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00141df4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00141df4"
+value = "001439ac"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00149bb4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00149bb4"
+value = "0014b92c"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0014acfc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:0014acfc"
+value = "0014ca78"
+
+[[symbol]]
 layout = "7mfk"
 address = "000c3fa4"
 
@@ -232,6 +262,16 @@ address = "000c3fa4"
 kind = "l0"
 supports = "identity"
 at = "7mfk:000c3f3a"
+
+[[symbol]]
+layout = "ey00e"
+address = "0013f1a8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0013f1a8"
+value = "00140d40"
 
 [[symbol]]
 layout = "jk00c"
@@ -269,6 +309,26 @@ kind = "rom-bytes"
 supports = "identity"
 at = "jk78c:000eba3c"
 value = "000ed03c"
+
+[[symbol]]
+layout = "jl20a"
+address = "000c3b50"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:000c3b50"
+value = "000c4f1e"
+
+[[symbol]]
+layout = "jl26b"
+address = "00139ba4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:00139ba4"
+value = "0013b71c"
 
 [[link]]
 type = "target"
@@ -370,3 +430,39 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1mb6a:000da668"
 value = "000dbada"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00141df4"
+value = "001439ac"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:000c3b50"
+value = "000c4f1e"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0013f1a8"
+value = "00140d40"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:00139ba4"
+value = "0013b71c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00149bb4"
+value = "0014b92c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:0014acfc"
+value = "0014ca78"

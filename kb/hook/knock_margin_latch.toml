@@ -206,6 +206,36 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "knock_margin_latch CAN telemetry hook on 1nh0d"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00074678"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00074678"
+value = "00073f0c"
+
+[[symbol]]
+layout = "3wj0c"
+address = "0007a200"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:0007a200"
+value = "00079a94"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0007a210"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:0007a210"
+value = "00079aa4"
+
+[[symbol]]
 layout = "7mfk"
 address = "0004a9c0"
 
@@ -213,6 +243,16 @@ address = "0004a9c0"
 kind = "l0"
 supports = "identity"
 at = "7mfk:0004a954"
+
+[[symbol]]
+layout = "ey00e"
+address = "00074a60"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00074a60"
+value = "000742f4"
 
 [[symbol]]
 layout = "jk00c"
@@ -246,6 +286,26 @@ to = "7mfk:0004a9c0"
 note = """
 Literal 0x6429c is the only reference of the target slice evaluator and its \
 caller sets every register it reads after the call"""
+
+[[symbol]]
+layout = "jl20a"
+address = "0004a9ac"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:0004a9ac"
+value = "0004a224"
+
+[[symbol]]
+layout = "jl26b"
+address = "00074564"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:00074564"
+value = "00073df8"
 
 [[link]]
 type = "target"
@@ -348,3 +408,39 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1mb6a:0004abb8"
 value = "0004a456"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00074678"
+value = "00073f0c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:0004a9ac"
+value = "0004a224"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00074a60"
+value = "000742f4"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:00074564"
+value = "00073df8"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:0007a200"
+value = "00079a94"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:0007a210"
+value = "00079aa4"

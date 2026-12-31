@@ -168,6 +168,50 @@ at = "1nh0d:000dc38c"
 note = "Verified tach_1f9_payload_address on 1nh0d at 0xffff3ddd"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffeb43d"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (tach_1f9_payload_rpm_hi/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffeb4d4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (tach_1f9_payload_rpm_hi/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffeb500"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (tach_1f9_payload_rpm_hi/ram)."
+
+[[symbol]]
+layout = "ey00e"
+address = "fffeb3e9"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (tach_1f9_payload_rpm_hi/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff3bff"
 level = "code"
@@ -232,3 +276,25 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x1F9 tachometer RPM high payload byte on jk78c"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff3ae1"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (tach_1f9_payload_rpm_hi/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffeb34f"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (tach_1f9_payload_rpm_hi/ram)."

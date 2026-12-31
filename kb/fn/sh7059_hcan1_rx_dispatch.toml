@@ -50,3 +50,58 @@ at = "1nd:00114bd4"
 to = "1me3b:00120938"
 count = 1
 value = 96
+
+[[symbol]]
+layout = "1pn5a"
+address = "00140f60"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (sh7059_hcan1_rx_dispatch/fn)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "00148c98"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (sh7059_hcan1_rx_dispatch/fn)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "00149ddc"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (sh7059_hcan1_rx_dispatch/fn)."
+
+[[symbol]]
+layout = "ey00e"
+address = "0013e210"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (sh7059_hcan1_rx_dispatch/fn)."
+
+[[symbol]]
+layout = "jl26b"
+address = "00138ce8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (sh7059_hcan1_rx_dispatch/fn)."

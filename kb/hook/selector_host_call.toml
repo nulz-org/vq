@@ -212,6 +212,36 @@ path = "patches/map_switching/map-switching-selector.md"
 note = "selector_host_call hook on 1nh0d"
 
 [[symbol]]
+layout = "1pn5a"
+address = "001556ac"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:001556ac"
+value = "00158a18"
+
+[[symbol]]
+layout = "3wj0c"
+address = "0015d7fc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:0015d7fc"
+value = "00160c1c"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0015e91c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:0015e91c"
+value = "00161d9c"
+
+[[symbol]]
 layout = "7mfk"
 address = "000ce8dc"
 
@@ -219,6 +249,16 @@ address = "000ce8dc"
 kind = "l0"
 supports = "identity"
 at = "7mfk:000ce872"
+
+[[symbol]]
+layout = "ey00e"
+address = "00152a40"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00152a40"
+value = "00155e40"
 
 [[symbol]]
 layout = "jk00c"
@@ -250,6 +290,26 @@ supports = "homology"
 at = "jk78c:000fb1f6"
 to = "7mfk:000ce8dc"
 note = "Literal call target identifies the exact selector host"
+
+[[symbol]]
+layout = "jl20a"
+address = "000ce488"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:000ce488"
+value = "000d0584"
+
+[[symbol]]
+layout = "jl26b"
+address = "0014d180"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0014d180"
+value = "00150550"
 
 [[link]]
 type = "target"
@@ -351,3 +411,39 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1mb6a:000e9148"
 value = "000eb734"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:001556ac"
+value = "00158a18"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:000ce488"
+value = "000d0584"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00152a40"
+value = "00155e40"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0014d180"
+value = "00150550"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:0015d7fc"
+value = "00160c1c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:0015e91c"
+value = "00161d9c"

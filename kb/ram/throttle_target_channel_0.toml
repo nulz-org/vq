@@ -210,6 +210,39 @@ Verified CAN telemetry v3 source throttle_target_channel_0_raw on 1nh0d at \
 0xffff435e"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffebb80"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (throttle_target_channel_0/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffebc0c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (throttle_target_channel_0/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffebc38"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (throttle_target_channel_0/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff28bc"
 former = ["smiling-bat/ram/7mfk-ffff28bc"]
@@ -227,6 +260,17 @@ supports = "identity"
 at = "7mfk:000cb1d4"
 value = {named = ["0006f48c", "000cb1ca", "ffff28bc"], span = 1}
 key = "reference"
+
+[[symbol]]
+layout = "ey00e"
+address = "fffebb2c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (throttle_target_channel_0/ram)."
 
 [[symbol]]
 layout = "jk00c"
@@ -267,6 +311,28 @@ publishes its limited word at 0008df80 to ffff43d4 + 4 + R14. Dispatcher \
 0008dba4 after setting R4=1. This binds channel-0 target storage ffff43d8; \
 physical opening scale, bank identity, actuator response and cadence remain \
 separate target qualifications."""
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff28bc"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (throttle_target_channel_0/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffeba70"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (throttle_target_channel_0/ram)."
 
 [[link]]
 type = "lookup"

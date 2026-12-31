@@ -210,8 +210,48 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "stationary_rx_dispatch hook on 1nh0d"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00022038"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00022038"
+value = "00140f60"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00022048"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00022048"
+value = "00148c98"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00022044"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00022044"
+value = "00149ddc"
+
+[[symbol]]
 layout = "7mfk"
 address = "00021850"
+
+[[symbol]]
+layout = "ey00e"
+address = "00022040"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00022040"
+value = "0013e210"
 
 [[symbol]]
 layout = "jk00c"
@@ -264,6 +304,26 @@ supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "rxhook on jk78c"
 
+[[symbol]]
+layout = "jl20a"
+address = "00021850"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:00021850"
+value = "000c36c0"
+
+[[symbol]]
+layout = "jl26b"
+address = "00022068"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:00022068"
+value = "00138ce8"
+
 [[link]]
 type = "target"
 to = "hcan1_periodic_rx_dispatch_jk78c/fn"
@@ -291,6 +351,7 @@ layouts = [
     "1nh0d",
     "jk00c",
     "jk00d",
+    "jl20a",
 ]
 
 [[link.evidence]]
@@ -301,13 +362,58 @@ note = """
 Stock hook target pointer on 1ba0a, 1bf0a, 1ca4a, 1cj0c, 1cj1b, 1mb6a, \
 1nb0a, 1nf2d, 1nh0c, 1nh0d, jk00c, jk00d"""
 
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:00021850"
+value = "000c36c0"
+
 [[link]]
 type = "target"
 to = "sh7059_hcan1_rx_dispatch/fn"
-layouts = ["1ek7a", "1me3b", "1nd"]
+layouts = [
+    "1ek7a",
+    "1me3b",
+    "1nd",
+    "1pn5a",
+    "ey00e",
+    "jl26b",
+    "3wj0c",
+    "6wa0b",
+]
 
 [[link.evidence]]
 kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock hook target pointer on 1ek7a, 1me3b, 1nd"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00022038"
+value = "00140f60"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00022040"
+value = "0013e210"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:00022068"
+value = "00138ce8"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00022048"
+value = "00148c98"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00022044"
+value = "00149ddc"

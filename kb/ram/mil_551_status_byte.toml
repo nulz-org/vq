@@ -168,6 +168,50 @@ at = "1nh0d:000dc428"
 note = "Verified mil_byte_address on 1nh0d at 0xffff3f0a"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffeb56a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (mil_551_status_byte/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffeb601"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (mil_551_status_byte/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffeb62d"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (mil_551_status_byte/ram)."
+
+[[symbol]]
+layout = "ey00e"
+address = "fffeb516"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (mil_551_status_byte/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff3c14"
 level = "code"
@@ -232,3 +276,25 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x551 byte 3 MIL status byte on jk78c"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff3ad8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (mil_551_status_byte/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffeb47c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (mil_551_status_byte/ram)."

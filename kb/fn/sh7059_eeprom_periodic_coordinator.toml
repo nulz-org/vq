@@ -67,3 +67,63 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock periodic EEPROM scheduler task entry on 1nd"
+
+[[symbol]]
+layout = "1pn5a"
+address = "0009ec82"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for 1pn5a (sh7059_eeprom_periodic_coordinator/fn)."""
+
+[[symbol]]
+layout = "3wj0c"
+address = "000a5298"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for 3wj0c (sh7059_eeprom_periodic_coordinator/fn)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "000a52e8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for 6wa0b (sh7059_eeprom_periodic_coordinator/fn)."""
+
+[[symbol]]
+layout = "ey00e"
+address = "0009edf0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for ey00e (sh7059_eeprom_periodic_coordinator/fn)."""
+
+[[symbol]]
+layout = "jl26b"
+address = "0009e606"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for jl26b (sh7059_eeprom_periodic_coordinator/fn)."""

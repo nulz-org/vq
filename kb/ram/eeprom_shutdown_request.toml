@@ -213,6 +213,50 @@ at = "1nh0d:00028c8a"
 note = "Verified eeprom_shutdown_req_address on 1nh0d at 0xffff450a"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffebdb5"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (eeprom_shutdown_request/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffebe50"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (eeprom_shutdown_request/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffebe7c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (eeprom_shutdown_request/ram)."
+
+[[symbol]]
+layout = "ey00e"
+address = "fffebd5e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (eeprom_shutdown_request/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff43b6"
 level = "code"
@@ -322,3 +366,25 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Orderly ECU shutdown request flag byte gating EEPROM writes on jk78c"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff4213"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (eeprom_shutdown_request/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffebc9c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (eeprom_shutdown_request/ram)."

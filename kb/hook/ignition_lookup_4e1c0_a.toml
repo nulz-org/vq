@@ -198,6 +198,36 @@ path = "patches/map_switching/map-switching-selector.md"
 note = "ignition_lookup_4e1c0_a hook on 1nh0d"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0007b510"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0007b510"
+value = "0002a740"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00081088"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00081088"
+value = "0002da7c"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00081080"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00081080"
+value = "0002daa8"
+
+[[symbol]]
 layout = "7mfk"
 address = "0004e474"
 
@@ -205,6 +235,16 @@ address = "0004e474"
 kind = "l0"
 supports = "identity"
 at = "7mfk:0004e21c"
+
+[[symbol]]
+layout = "ey00e"
+address = "0007b90c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0007b90c"
+value = "0002a728"
 
 [[symbol]]
 layout = "jk00c"
@@ -237,6 +277,26 @@ at = "jk78c:00069b36"
 note = """
 Literal of the gated coordinator half calls the common ignition lookup and \
 every call passes through the adapter"""
+
+[[symbol]]
+layout = "jl20a"
+address = "0004e3e0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:0004e3e0"
+value = "0002622c"
+
+[[symbol]]
+layout = "jl26b"
+address = "0007b3d0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0007b3d0"
+value = "0002a598"
 
 [[link]]
 type = "target"
@@ -338,3 +398,39 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1mb6a:0004e810"
 value = "00027410"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0007b510"
+value = "0002a740"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:0004e3e0"
+value = "0002622c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0007b90c"
+value = "0002a728"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0007b3d0"
+value = "0002a598"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00081088"
+value = "0002da7c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00081080"
+value = "0002daa8"

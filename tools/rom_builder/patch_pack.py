@@ -45,6 +45,7 @@ __all__ = [
 
 PATCH_PACK_SCHEMA_VERSION = 1
 PATCH_PACK_FORMAT = "patch-pack-v1"
+# 1.5 MiB hard ceiling covering all 33 qualified ECM layouts (~20 KiB/layout + base pack).
 MAX_PATCH_PACK_BYTES = 1536 * 1024
 EXPECTED_CHECKSUM_SCHEMA_COUNT = 36
 VALID_FUSED_ABI_CLASSES: frozenset[str] = frozenset({"exp2d", "exp1d", "r4"})

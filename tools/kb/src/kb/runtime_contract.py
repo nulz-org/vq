@@ -338,29 +338,118 @@ def _is_requirement_exempt_for_layout(
     return False
 
 
-def _is_meaning_bound_for_layout(
+def _logical_slot(feature: str, section: str, key: str) -> tuple[str, str, str]:
+    norm_section = "symbol_or_role" if section in ("symbol", "role") else section
+    return (feature, norm_section, key)
+
+
+def _target_logical_bindings(
+    feat: str,
+    target: Mapping[str, Any],
+) -> dict[tuple[str, str, str], str]:
+    out: dict[tuple[str, str, str], str] = {}
+    for section, table_key in (("family", "families"), ("symbol", "symbols")):
+        for key, ref in (target.get(table_key) or {}).items():
+            if _is_meaning_ref(ref):
+                out[_logical_slot(feat, section, str(key))] = str(ref)
+    for key, raw_role in (target.get("roles") or {}).items():
+        ref = raw_role.get("symbol") if isinstance(raw_role, dict) else raw_role
+        if _is_meaning_ref(ref):
+            out[_logical_slot(feat, "role", str(key))] = str(ref)
+    for key, hook_tbl in (target.get("hooks") or {}).items():
+        if isinstance(hook_tbl, dict) and _is_meaning_ref(hook_tbl.get("hook")):
+            out[_logical_slot(feat, "hook", str(key))] = str(hook_tbl["hook"])
+    return out
+
+
+def _target_section_refs(target: Mapping[str, Any]) -> dict[str, set[str]]:
+    by_sec: dict[str, set[str]] = {"family": set(), "hook": set(), "symbol_or_role": set()}
+    for ref in (target.get("families") or {}).values():
+        if _is_meaning_ref(ref):
+            by_sec["family"].add(str(ref))
+    for hook_tbl in (target.get("hooks") or {}).values():
+        if isinstance(hook_tbl, dict) and _is_meaning_ref(hook_tbl.get("hook")):
+            by_sec["hook"].add(str(hook_tbl["hook"]))
+    for ref in (target.get("symbols") or {}).values():
+        if _is_meaning_ref(ref):
+            by_sec["symbol_or_role"].add(str(ref))
+    for raw_role in (target.get("roles") or {}).values():
+        ref = raw_role.get("symbol") if isinstance(raw_role, dict) else raw_role
+        if _is_meaning_ref(ref):
+            by_sec["symbol_or_role"].add(str(ref))
+    return by_sec
+
+
+def _load_supported_feature_maps(
     layout_id: str,
-    ref: str,
-    ct_entry: Mapping[str, Any] | None,
+    feature_targets: Mapping[str, Mapping[str, Mapping[str, Any]]],
+) -> tuple[dict[str, dict[tuple[str, str, str], str]], dict[str, dict[str, set[str]]]]:
+    bindings: dict[str, dict[tuple[str, str, str], str]] = {}
+    section_refs: dict[str, dict[str, set[str]]] = {}
+    if layout_id == "7mfk":
+        return bindings, section_refs
+    for feat, targets in feature_targets.items():
+        target = targets.get(layout_id)
+        if target is not None and target.get("status") == "supported":
+            bindings[feat] = _target_logical_bindings(feat, target)
+            section_refs[feat] = _target_section_refs(target)
+    return bindings, section_refs
+
+
+def _resolve_required_ref(
+    req: RuntimeBindingRequirement,
+    feat_bindings: Mapping[tuple[str, str, str], str] | None,
+    feat_sections: Mapping[str, set[str]] | None,
+) -> str | None:
+    if feat_bindings is None or req.section == "telemetry_source":
+        return req.meaning_ref
+    slot = _logical_slot(req.feature, req.section, req.key)
+    target_ref = feat_bindings.get(slot)
+    if target_ref is not None:
+        return target_ref
+    if feat_sections is not None and req.meaning_ref in feat_sections[slot[1]]:
+        return req.meaning_ref
+    return None
+
+
+def _audit_requirement_bindings(
+    layout_id: str,
+    spec: RuntimeContractSpec,
+    *,
+    rt_entry: Mapping[str, Any] | None,
+    feature_targets: Mapping[str, Mapping[str, Mapping[str, Any]]],
     root: Path,
-) -> bool:
-    if layout_id in _bound_layouts_for_meaning(ref, root):
-        return True
-    if ref == "mailbox_data/reg" and ct_entry is not None:
-        role = (ct_entry.get("roles") or {}).get("mailbox_data")
-        alt_ref = (
-            role.get("symbol")
-            if isinstance(role, dict)
-            else (ct_entry.get("symbols") or {}).get("mailbox_data")
+) -> tuple[int, tuple[str, ...], tuple[str, ...], dict[str, int]]:
+    ct_entry = feature_targets.get("can_telemetry", {}).get(layout_id)
+    bindings, section_refs = _load_supported_feature_maps(layout_id, feature_targets)
+    bound_cache: dict[str, set[str]] = {}
+    bound_set: set[str] = set()
+    missing_set: set[str] = set()
+    required_refs: set[str] = set()
+
+    for req in spec.requirements:
+        if _is_requirement_exempt_for_layout(layout_id, req.meaning_ref, rt_entry, ct_entry):
+            continue
+        target_ref = _resolve_required_ref(
+            req, bindings.get(req.feature), section_refs.get(req.feature)
         )
-        if (
-            isinstance(alt_ref, str)
-            and alt_ref.startswith("hcan1_mb")
-            and alt_ref.endswith("_data/reg")
-            and layout_id in _bound_layouts_for_meaning(alt_ref, root)
-        ):
-            return True
-    return False
+        if target_ref is None:
+            required_refs.add(req.meaning_ref)
+            missing_set.add(req.meaning_ref)
+            continue
+        required_refs.add(target_ref)
+        bound_layouts = bound_cache.setdefault(
+            target_ref, _bound_layouts_for_meaning(target_ref, root)
+        )
+        (bound_set if layout_id in bound_layouts else missing_set).add(target_ref)
+
+    missing_set -= bound_set
+    missing = tuple(sorted(missing_set))
+    missing_by_kind: dict[str, int] = {}
+    for ref in missing:
+        kind = ref.rsplit("/", 1)[1]
+        missing_by_kind[kind] = missing_by_kind.get(kind, 0) + 1
+    return len(required_refs), tuple(sorted(bound_set)), missing, missing_by_kind
 
 
 def audit_layout_runtime_contract(
@@ -382,9 +471,7 @@ def audit_layout_runtime_contract(
         features=features,
         include_telemetry_sources=include_telemetry_sources,
     )
-    runtime_targets = _load_feature_targets("runtime", root)
-    rt_entry = runtime_targets.get(layout_id)
-    has_rt = rt_entry is not None
+    rt_entry = _load_feature_targets("runtime", root).get(layout_id)
     missing_meta_list = [
         key for key in REQUIRED_RUNTIME_METADATA_KEYS if rt_entry is None or key not in rt_entry
     ]
@@ -393,32 +480,22 @@ def audit_layout_runtime_contract(
         missing_meta_list.extend(
             f"feature:{feat}" for feat in spec.features if layout_id not in feature_targets[feat]
         )
-    ct_entry = feature_targets.get("can_telemetry", {}).get(layout_id)
-
-    bound: list[str] = []
-    missing: list[str] = []
-    missing_by_kind: dict[str, int] = {}
-    effective_required = 0
-    for ref in sorted(spec.unique_meanings):
-        if _is_requirement_exempt_for_layout(layout_id, ref, rt_entry, ct_entry):
-            continue
-        effective_required += 1
-        if _is_meaning_bound_for_layout(layout_id, ref, ct_entry, root):
-            bound.append(ref)
-        else:
-            missing.append(ref)
-            kind = ref.rsplit("/", 1)[1]
-            missing_by_kind[kind] = missing_by_kind.get(kind, 0) + 1
-
+    req_count, bound, missing, missing_by_kind = _audit_requirement_bindings(
+        layout_id,
+        spec,
+        rt_entry=rt_entry,
+        feature_targets=feature_targets,
+        root=root,
+    )
     return RuntimeContractAudit(
         layout_id=layout_id,
         donor_layout=resolved_donor,
         features=spec.features,
-        has_runtime_metadata=has_rt,
+        has_runtime_metadata=rt_entry is not None,
         missing_metadata_keys=tuple(missing_meta_list),
-        required_count=effective_required,
-        bound_meanings=tuple(bound),
-        missing_meanings=tuple(missing),
+        required_count=req_count,
+        bound_meanings=bound,
+        missing_meanings=missing,
         missing_by_kind=missing_by_kind,
     )
 

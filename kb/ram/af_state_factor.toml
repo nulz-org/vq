@@ -345,6 +345,39 @@ note = """
 Verified CAN telemetry v3 source af_state_factor_raw on 1nh0d at 0xffff231c"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe92de"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (af_state_factor/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe92ea"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (af_state_factor/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe92ee"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (af_state_factor/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff22e8"
 former = ["vengeful-potoo/ram/7mfk-ffff22e8"]
@@ -483,6 +516,17 @@ path = "defs/analysis/fuel/JK08A.fuel.md"
 key = "Upstream fuel pulse calculations"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe92ee"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (af_state_factor/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff235c"
 
@@ -518,6 +562,28 @@ to = "7mfk:0004eb00"
 count = 1
 value = 32
 note = "Aligned diagnostic pointer table and direct references agree"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff22e8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (af_state_factor/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe92ea"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (af_state_factor/ram)."
 
 [[link]]
 type = "input"

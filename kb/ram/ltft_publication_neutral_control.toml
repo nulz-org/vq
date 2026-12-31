@@ -110,6 +110,54 @@ kind = "l0"
 at = "1nd:00080aa4"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffebd23"
+
+[[symbol.bit]]
+bit = 5
+name = "neutralize_publication_and_reset_grid"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for 1pn5a (ltft_publication_neutral_control/ram)."""
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffebdbc"
+
+[[symbol.bit]]
+bit = 5
+name = "neutralize_publication_and_reset_grid"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for 3wj0c (ltft_publication_neutral_control/ram)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffebde8"
+
+[[symbol.bit]]
+bit = 1
+name = "neutralize_publication_and_reset_grid"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for 6wa0b (ltft_publication_neutral_control/ram)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff41b5"
 level = "code"
@@ -145,6 +193,22 @@ at = "7mfk:0005793c"
 [[symbol.evidence]]
 kind = "l0"
 at = "7mfk:00057950"
+
+[[symbol]]
+layout = "ey00e"
+address = "fffebcce"
+
+[[symbol.bit]]
+bit = 0
+name = "neutralize_publication_and_reset_grid"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for ey00e (ltft_publication_neutral_control/ram)."""
 
 [[symbol]]
 layout = "jk00c"
@@ -243,6 +307,38 @@ JK78C and 0x01 on 7mfk."""
 [[symbol.evidence]]
 kind = "l0"
 at = "jk78c:00073eb4"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff41b5"
+
+[[symbol.bit]]
+bit = 0
+name = "neutralize_publication_and_reset_grid"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for jl20a (ltft_publication_neutral_control/ram)."""
+
+[[symbol]]
+layout = "jl26b"
+address = "fffebc0d"
+
+[[symbol.bit]]
+bit = 4
+name = "neutralize_publication_and_reset_grid"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for jl26b (ltft_publication_neutral_control/ram)."""
 
 [[link]]
 type = "reader"

@@ -187,6 +187,39 @@ at = "1nh0d:000dc256"
 note = "Stock target function for tach_1f9_serializer on 1nh0d at 0x000dc256"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0014381c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (can_1f9_payload_serializer/fn)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "0014b794"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (can_1f9_payload_serializer/fn)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "0014c8de"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (can_1f9_payload_serializer/fn)."
+
+[[symbol]]
 layout = "7mfk"
 address = "000c5236"
 level = "code"
@@ -196,6 +229,17 @@ former = ["devout-dove/fn/7mfk-000c5236"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000c5236"
+
+[[symbol]]
+layout = "ey00e"
+address = "00140bb2"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (can_1f9_payload_serializer/fn)."
 
 [[symbol]]
 layout = "jk00c"
@@ -262,3 +306,25 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x1F9 tachometer payload serializer on jk78c"
+
+[[symbol]]
+layout = "jl20a"
+address = "000c4de2"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (can_1f9_payload_serializer/fn)."
+
+[[symbol]]
+layout = "jl26b"
+address = "0013b590"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (can_1f9_payload_serializer/fn)."

@@ -429,6 +429,17 @@ to = "7mfk:000392b2"
 count = 1
 value = 49
 
+[[symbol]]
+layout = "jl20a"
+address = "ffff1170"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (alpha_n_flow/ram)."
+
 [[link]]
 type = "input"
 to = "flow_piecewise_source_upper/tbl"

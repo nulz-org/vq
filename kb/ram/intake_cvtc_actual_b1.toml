@@ -349,6 +349,39 @@ Verified CAN telemetry v3 source intake_cvtc_actual_b1_raw on 1nh0d at \
 0xffff244f"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe9439"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (intake_cvtc_actual_b1/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe9443"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (intake_cvtc_actual_b1/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe9443"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (intake_cvtc_actual_b1/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2442"
 former = ["augmented-vulture/ram/7mfk-ffff2442"]
@@ -401,6 +434,17 @@ value = {named = ["0003235c", "0004afdc", "000bcd44", "000bd9f0", "ffff22cc", "f
 key = "body"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe9441"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (intake_cvtc_actual_b1/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff24c6"
 
@@ -440,6 +484,28 @@ difference to -128..127 and publishes a centered error byte. The second \
 comparison independently reads ffff239d. This grounds target storage and its \
 comparison role; producer, physical angle conversion, diagnostic identity \
 and cadence retain separate qualification."""
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff2442"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (intake_cvtc_actual_b1/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe943d"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (intake_cvtc_actual_b1/ram)."
 
 [[link]]
 type = "input"

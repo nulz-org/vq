@@ -208,6 +208,36 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "Stock 0x551 serializer payload-base literal on 1nh0d"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00143bd4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00143bd4"
+value = "fffeb425"
+
+[[symbol]]
+layout = "3wj0c"
+address = "0014baa8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:0014baa8"
+value = "fffeb4bc"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0014cbf4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:0014cbf4"
+value = "fffeb4e8"
+
+[[symbol]]
 layout = "7mfk"
 address = "000c5434"
 
@@ -215,6 +245,16 @@ address = "000c5434"
 kind = "l0"
 supports = "identity"
 at = "7mfk:000c524c"
+
+[[symbol]]
+layout = "ey00e"
+address = "00140f68"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00140f68"
+value = "fffeb3d1"
 
 [[symbol]]
 layout = "jk00c"
@@ -251,3 +291,23 @@ kind = "rom-bytes"
 supports = "identity"
 at = "jk78c:000ed238"
 value = "ffff3d33"
+
+[[symbol]]
+layout = "jl20a"
+address = "000c4fe0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:000c4fe0"
+value = "ffff3ab5"
+
+[[symbol]]
+layout = "jl26b"
+address = "0013b944"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0013b944"
+value = "fffeb337"
