@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 from romcore import layout_model, rom_checksums
 
-from patches import rom_address_profiles, runtime_targets
+from patches import _target_symbols_features, rom_address_profiles, runtime_targets
 from patches._layout_build_spec_can_lt import (
     FeatureSpecParts,
     build_can_telemetry_parts,
@@ -60,16 +60,10 @@ def _capabilities_for_profile(
     if profile.is_canonical_7mfk:
         return {
             "map_switching": FeatureCapability("map_switching", supported=True, requires=()),
-            "launch_control": FeatureCapability(
-                "launch_control", supported=True, requires=("map_switching",)
-            ),
+            "launch_control": FeatureCapability("launch_control", supported=True, requires=()),
             "can_telemetry": FeatureCapability("can_telemetry", supported=True, requires=()),
-            "rotational_idle": FeatureCapability(
-                "rotational_idle", supported=True, requires=("map_switching",)
-            ),
-            "live_tuning": FeatureCapability(
-                "live_tuning", supported=True, requires=("can_telemetry",)
-            ),
+            "rotational_idle": FeatureCapability("rotational_idle", supported=True, requires=()),
+            "live_tuning": FeatureCapability("live_tuning", supported=True, requires=()),
         }
     if profile.layout_id == "1me3b":
         return {
@@ -179,27 +173,40 @@ def _make_extra_symbol_resolver(
                     ram_plan.addr("can_state") + 0x07 if has_ct else ram_plan.addr("ee_ram") + 0x3F
                 )
 
-        if has_lt and not has_ms:
-            if is_vq37:
-                out.update(
-                    {
-                        "MS_THROTTLE_PTRS": 0,
-                        "MS_VQ37_FUEL_CAP_PTRS": 0,
-                        "MS_VQ37_FUEL_CAP_SHADOW": 0,
-                        "MS_VQ37_FUEL_CURVE_PTRS": 0,
-                        "MS_VQ37_FUEL_CURVE_SHADOW": 0,
-                        "MS_VQ37_THROTTLE_SELECTED_SHADOW": 0,
-                    }
+        if has_lt:
+            out.update(
+                _target_symbols_features.live_tuning_stock_symbols(
+                    profile,
+                    standalone_can=not has_ct,
                 )
-            else:
-                out.update(
-                    {
-                        "MS_FUEL_CUT_PTRS": 0,
-                        "MS_FUEL_CUT_SHADOW": 0,
-                        "MS_THROTTLE_PTRS": 0,
-                        "MS_THROTTLE_SELECTED_SHADOW": 0,
-                    }
-                )
+            )
+            out["LT_CRC16_ORG"] = (
+                flash_plan.addr("can_capture") + 0x180
+                if has_ct
+                else flash_plan.addr("lt_wrappers") + 0x460
+            )
+            if not has_ms:
+                if is_vq37:
+                    out.update(
+                        {
+                            "MS_THROTTLE_PTRS": 0,
+                            "MS_VQ37_FUEL_CAP_PTRS": 0,
+                            "MS_VQ37_FUEL_CAP_SHADOW": 0,
+                            "MS_VQ37_FUEL_CURVE_PTRS": 0,
+                            "MS_VQ37_FUEL_CURVE_SHADOW": 0,
+                            "MS_VQ37_THROTTLE_SELECTED_SHADOW": 0,
+                        }
+                    )
+                else:
+                    out.update(
+                        {
+                            "MS_FUEL_CUT_PTRS": 0,
+                            "MS_FUEL_CUT_SHADOW": 0,
+                            "MS_THROTTLE_PTRS": 0,
+                            "MS_THROTTLE_RUNTIME_SCALAR": 0,
+                            "MS_THROTTLE_SELECTED_SHADOW": 0,
+                        }
+                    )
         return out
 
     return _resolve
@@ -227,8 +234,8 @@ def _build_layout_spec_impl(
     ms_parts = build_map_switching_spec_parts(profile, target)
     feature_parts: list[FeatureSpecParts] = [build_can_telemetry_parts(profile, target)]
     if profile.is_canonical_7mfk:
-        feature_parts.append(build_launch_control_parts(target))
-        feature_parts.append(build_rotational_idle_parts(target))
+        feature_parts.append(build_launch_control_parts(profile, target))
+        feature_parts.append(build_rotational_idle_parts(profile, target))
     if target.live_tuning_layout is not None:
         feature_parts.append(build_live_tuning_parts(profile, target))
 
@@ -250,6 +257,7 @@ def _build_layout_spec_impl(
     all_hook_addrs: set[int] = set(ms_parts.hook_addresses)
     lt_pool_key = ""
     lt_pool_size = 0
+    conditional_min_sizes = []
 
     for part in feature_parts:
         flash_by_feat[part.feature] = part.flash_groups
@@ -261,6 +269,7 @@ def _build_layout_spec_impl(
         base_symbols.update(part.base_symbols)
         aliases.update(part.unit_symbol_aliases)
         all_hook_addrs.update(part.hook_addresses)
+        conditional_min_sizes.extend(part.conditional_unit_min_sizes)
         if part.custom_writer is not None:
             writers[part.feature] = part.custom_writer
         if part.lt_pool_ram_unit_key:
@@ -303,7 +312,8 @@ def _build_layout_spec_impl(
         unit_symbol_aliases=MappingProxyType(aliases),
         hook_stock_by_address=MappingProxyType(hook_stock_by_address),
         hcan1_mailbox_table=profile.hcan1_mailbox_table,
-        live_tuning_standalone_can=profile.layout_id == "1me3b",
+        live_tuning_standalone_can=target.live_tuning_layout is not None,
+        conditional_unit_min_sizes=tuple(conditional_min_sizes),
         supports_mspe=True,
         mspe_flash_groups=ms_parts.mspe_flash_groups,
         mspe_ram_groups=ms_parts.mspe_ram_groups,

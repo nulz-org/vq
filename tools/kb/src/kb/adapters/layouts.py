@@ -59,14 +59,15 @@ HOOK_WIDTH = 32
 @dataclass(frozen=True)
 class _FeatureSpec:
     key: str
+    slug: str
     kb_feature: str
     label: str
     kb_profile: bool
     runtime_state_owner: bool
+    directory: Path
     manifest: Path
     specs: tuple[str, ...]
     summary: str
-    manifests_by_rom: tuple[tuple[str, Path], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -80,10 +81,34 @@ class _FeatureRegistry:
     by_kb: dict[str, _FeatureSpec]
 
 
-def _parse_manifests_by_rom(raw_value: object) -> tuple[tuple[str, Path], ...]:
-    if not isinstance(raw_value, dict):
+def _discover_rom_manifests(spec: _FeatureSpec, root: Path) -> tuple[tuple[str, Path], ...]:
+    feature_dir = root / spec.directory
+    if not feature_dir.is_dir():
         return ()
-    return tuple((str(rom).upper(), Path(str(path))) for rom, path in sorted(raw_value.items()))
+    default_resolved = (root / spec.manifest).resolve()
+    seen: dict[str, Path] = {}
+    if default_resolved.is_file():
+        default_raw = tomllib.loads(default_resolved.read_text(encoding="utf-8"))
+        default_rom = default_raw.get("rom")
+        if isinstance(default_rom, str) and default_rom:
+            seen[default_rom.upper()] = spec.manifest
+    discovered: list[tuple[str, Path]] = []
+    for candidate in sorted(feature_dir.glob(f"{spec.slug}-*-layout.toml")):
+        if candidate.resolve() == default_resolved:
+            continue
+        raw = tomllib.loads(candidate.read_text(encoding="utf-8"))
+        source_rom = raw.get("rom")
+        if isinstance(source_rom, str) and source_rom:
+            rom_key = source_rom.upper()
+            rel_path = candidate.relative_to(root)
+            if rom_key in seen:
+                raise ValueError(
+                    f"{spec.directory}: duplicate layout manifest for ROM {rom_key!r}: "
+                    f"{seen[rom_key]} and {rel_path}"
+                )
+            seen[rom_key] = rel_path
+            discovered.append((rom_key, rel_path))
+    return tuple(discovered)
 
 
 @functools.lru_cache(maxsize=8)
@@ -95,14 +120,15 @@ def _read_registry(path: Path, mtime_ns: int, size: int) -> _FeatureRegistry:
     specs = tuple(
         _FeatureSpec(
             key=str(row["key"]),
+            slug=str(row["slug"]),
             kb_feature=str(row["kb_feature"]),
             label=str(row["label"]),
             kb_profile=bool(row["kb_profile"]),
             runtime_state_owner=bool(row["runtime_state_owner"]),
+            directory=Path(str(row["directory"])),
             manifest=Path(str(row["manifest"])),
             specs=tuple(str(item) for item in row.get("specs", ())),
             summary=str(row.get("summary", "")),
-            manifests_by_rom=_parse_manifests_by_rom(row.get("manifests_by_rom")),
         )
         for row in raw["feature"]
     )
@@ -197,7 +223,10 @@ def inputs(root: Path) -> list[str]:
     paths: list[str] = [REGISTRY.as_posix()]
     seen: set[str] = {REGISTRY.as_posix()}
     for spec in reg.specs:
-        for candidate in (spec.manifest, *(path for _rom, path in spec.manifests_by_rom)):
+        for candidate in (
+            spec.manifest,
+            *(path for _rom, path in _discover_rom_manifests(spec, root)),
+        ):
             text = candidate.as_posix()
             if text not in seen:
                 seen.add(text)
@@ -498,7 +527,7 @@ def declare(b: Builder, root: Path) -> None:
         b.entity("feature", feature, feature_src, props=entity_props)
         props = targets.get((feature, CANONICAL), {})
         b.target(feature, CANONICAL, feature_src, status="supported", props=props)
-        for rom, manifest_path in spec.manifests_by_rom:
+        for rom, manifest_path in _discover_rom_manifests(spec, root):
             layout_id = by_image.get(rom)
             if layout_id is not None and layout_id != CANONICAL:
                 b.target(feature, layout_id, manifest_path.as_posix(), status="supported")

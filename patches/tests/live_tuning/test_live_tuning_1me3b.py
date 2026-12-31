@@ -639,13 +639,17 @@ def test_1me3b_compose_apply_can_collision_and_mailbox_guards(
         with pytest.raises(ValueError, match="known stock vehicle CAN bus ID"):
             live_tuning_compose.compose(base=composed_base_1me3b, layout=bad_layout)
 
-    # Non-colliding base_can_id mismatch with wrappers CTRL0 literals must fail closed.
+    # Parameterized wrappers source resolves LT_CTRL0_RX/TX from layout.can.base_can_id,
+    # while composing against the SHA-locked payload blob for 0x6F0 must still fail closed.
     mismatched_can_layout = replace(
         layout_1me3b,
         can=replace(layout_1me3b.can, base_can_id=0x6E0),
     )
-    with pytest.raises(ValueError, match="lt_init_ctrl0_rx"):
-        live_tuning_assembly.validate_assembly_sources(mismatched_can_layout)
+    parsed_mismatched = live_tuning_assembly.validate_assembly_sources(mismatched_can_layout)
+    rx_addr = parsed_mismatched["wrappers"].labels["lt_init_ctrl0_rx"]
+    tx_addr = parsed_mismatched["wrappers"].labels["lt_init_ctrl0_tx"]
+    assert int(parsed_mismatched["wrappers"].statement_by_address[rx_addr].text, 0) == 0x6EF0
+    assert int(parsed_mismatched["wrappers"].statement_by_address[tx_addr].text, 0) == 0x6EE0
     with pytest.raises(ValueError, match="lt_init_ctrl0_rx"):
         live_tuning_compose.compose(base=composed_base_1me3b, layout=mismatched_can_layout)
 

@@ -361,7 +361,7 @@ entry = 0x00140A00
 
 [[assembly_unit]]
 key = "hooks"
-source = "live-tuning-1me3b-hooks.s"
+source = "live-tuning-fused-hooks.s"
 start = 0x00140000
 end = 0x00140500
 fill = 0xFF
@@ -416,7 +416,7 @@ code_regions = [
 
 [[assembly_unit]]
 key = "wrappers"
-source = "live-tuning-1me3b-wrappers.s"
+source = "live-tuning-wrappers.s"
 start = 0x00140500
 end = 0x00140A00
 fill = 0xFF
@@ -437,7 +437,7 @@ code_regions = [
 
 [[assembly_unit]]
 key = "protocol"
-source = "live-tuning-1me3b-protocol.s"
+source = "live-tuning-protocol.s"
 start = 0x00140A00
 end = 0x00142300
 fill = 0xFF

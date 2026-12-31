@@ -40,11 +40,19 @@ ALL_CANONICAL_LAYOUTS: tuple[str, ...] = tuple(runtime_targets.SUPPORTED_LAYOUTS
 
 _JK08A_VALID_SUBSETS: tuple[tuple[str, ...], ...] = (
     ("map_switching",),
+    ("launch_control",),
     ("can_telemetry",),
+    ("rotational_idle",),
+    ("live_tuning",),
     ("map_switching", "can_telemetry"),
     ("map_switching", "launch_control"),
     ("map_switching", "rotational_idle"),
+    ("map_switching", "live_tuning"),
+    ("launch_control", "can_telemetry"),
+    ("can_telemetry", "rotational_idle"),
+    ("launch_control", "rotational_idle"),
     ("can_telemetry", "live_tuning"),
+    ("launch_control", "rotational_idle", "live_tuning"),
     ("map_switching", "can_telemetry", "live_tuning"),
     (
         "map_switching",
@@ -132,24 +140,26 @@ def test_7mfk_valid_feature_subsets_and_chain_hooks(features: tuple[str, ...]) -
 
 
 @pytest.mark.parametrize(
-    "invalid_features",
+    ("rom", "invalid_features"),
     [
-        ("live_tuning",),
-        ("map_switching", "live_tuning"),
-        ("launch_control",),
-        ("rotational_idle",),
+        ("1ME3B", ("launch_control",)),
+        ("1ME3B", ("rotational_idle",)),
+        ("1ND0A", ("live_tuning",)),
+        ("1ND0A", ("launch_control",)),
     ],
 )
-def test_7mfk_invalid_dependency_subsets_fail_closed(invalid_features: tuple[str, ...]) -> None:
-    target = runtime_targets.load_runtime_target("JK08A")
+def test_unsupported_layout_features_fail_closed(
+    rom: str, invalid_features: tuple[str, ...]
+) -> None:
+    target = runtime_targets.load_runtime_target(rom)
     stock = target.stock_image.data
-    spec = layout_build_spec.build_layout_spec("JK08A")
+    spec = layout_build_spec.build_layout_spec(rom)
     bundle = layout_build_spec.load_default_bundle()
 
     with pytest.raises(FeatureGraphError):
         plan_build(stock, spec, bundle, BuildRequest(features=invalid_features))
     with pytest.raises(build_rom.BuildError):
-        build_rom.build_image(stock, rom="JK08A", features=invalid_features)
+        build_rom.build_image(stock, rom=rom, features=invalid_features)
 
 
 def test_7mfk_full_modular_wires_all_seven_chain_hooks_and_no_mspe() -> None:
@@ -236,6 +246,53 @@ def test_1me3b_subsets_standalone_lt_and_six_mscf_adapters() -> None:
     assert _u32_be(both_res.data, cold_startup_hook) == both_startup_entry
     assert _u32_be(both_res.data, warm_startup_hook) == both_startup_entry
     assert _rollback_to_stock(both_res.data, "1ME3B") == stock
+
+    # 4) Readiness for MS + CAN + LT and CAN + LT on 1ME3B (layered LT over CAN Telemetry v3)
+    profile = rom_address_profiles.profile_for_rom("1ME3B")
+    prof_ct = replace(profile, capabilities=replace(profile.capabilities, can_telemetry=True))
+    spec_ct = layout_build_spec.build_layout_spec("1ME3B", profile=prof_ct)
+    recalc = _recalc_for_target(target)
+    for combo in (
+        ("can_telemetry", "live_tuning"),
+        ("map_switching", "can_telemetry", "live_tuning"),
+    ):
+        built_ct_lt = layer0_build_rom(
+            stock,
+            spec_ct,
+            bundle,
+            BuildRequest(features=combo, base_can_id=0x6A0),
+            checksum_recalculator=recalc,
+        )
+        plan_ct = built_ct_lt.plan
+        assert plan_ct.global_symbols["LT_VQ37_LIMITERS"] == 1
+        assert plan_ct.global_symbols["LT_STANDALONE_CAN"] == 0
+        assert plan_ct.global_symbols["LT_HAS_EARLY_RAM_INIT"] == 1
+        assert (
+            plan_ct.global_symbols["LT_CRC16_ORG"] == plan_ct.flash_plan.addr("can_capture") + 0x180
+        )
+        assert plan_ct.flash_plan.placements["lt_wrappers"].size == 0x300
+        can_hooks = profile.can_hook_by_key
+        lt_wrap = plan_ct.flash_plan.addr("lt_wrappers")
+        assert (
+            _u32_be(built_ct_lt.data, can_hooks["coherent_snapshot_call"].address) == lt_wrap + 0x80
+        )
+        assert _u32_be(built_ct_lt.data, can_hooks["hcan1_sle1_vector"].address) == lt_wrap + 0x1C0
+        assert _u32_be(built_ct_lt.data, can_hooks["hcan1_primary_init"].address) == (
+            plan_ct.flash_plan.addr("can_control")
+        )
+        # Standalone 0x0002E4D4 hook stays untouched stock when layered over CAN Telemetry.
+        assert _u32_be(built_ct_lt.data, 0x0002E4D4) == 0x00021240
+        if "map_switching" in combo:
+            lt_hooks_ct = plan_ct.flash_plan.addr("lt_hooks")
+            assert plan_ct.global_symbols["MS_IGNITION_TARGET_INTERP"] == lt_hooks_ct + 0x090
+            assert plan_ct.global_symbols["MS_IDLE_POOL_2_TARGET_INTERP"] == lt_hooks_ct + 0x360
+        rb_ct = rollback_vqbh_image(
+            built_ct_lt.data,
+            anchor_addr=spec_ct.header_anchor_addr,
+            hook_stock_by_address=spec_ct.hook_stock_by_address,
+            expected_code_layout_id=spec_ct.code_layout_id,
+        )
+        assert bytes(rom_checksums.recalculate(rb_ct.data, target.checksum_layout)) == stock
 
 
 def test_jk78c_two_window_guards_and_cal_only_write_validation() -> None:
@@ -680,19 +737,70 @@ def test_layer0_base_can_id_and_can_cfg_synchronization_on_7mfk() -> None:
         )
 
 
-def test_1me3b_standalone_live_tuning_rejects_non_default_base_can_id() -> None:
-    target = runtime_targets.load_runtime_target("1ME3B")
-    stock = target.stock_image.data
-    spec = layout_build_spec.build_layout_spec("1ME3B")
+def test_standalone_live_tuning_relocates_custom_base_can_id_and_preserves_rebuild() -> None:
+    """Standalone LT relocates LT_CTRL0_RX/TX for custom base_can_id and preserves on rebuild."""
+    t_1me3b = runtime_targets.load_runtime_target("1ME3B")
+    spec_1me3b = layout_build_spec.build_layout_spec("1ME3B")
     bundle = layout_build_spec.load_default_bundle()
+    recalc_1me3b = _recalc_for_target(t_1me3b)
 
-    with pytest.raises(BuildPlanError, match="standalone Live Tuning uses fixed CAN base ID"):
-        plan_build(
-            stock,
-            spec,
-            bundle,
-            BuildRequest(features=("live_tuning",), base_can_id=0x6A0),
-        )
+    req_custom = BuildRequest(features=("map_switching", "live_tuning"), base_can_id=0x6A0)
+    plan_1me3b = plan_build(t_1me3b.stock_image.data, spec_1me3b, bundle, req_custom)
+    assert plan_1me3b.base_can_id == 0x6A0
+    assert plan_1me3b.global_symbols["LT_CTRL0_RX"] == 0x6AF0
+    assert plan_1me3b.global_symbols["LT_CTRL0_TX"] == 0x6AE0
+    built_1me3b = layer0_build_rom(
+        t_1me3b.stock_image.data,
+        spec_1me3b,
+        bundle,
+        req_custom,
+        checksum_recalculator=recalc_1me3b,
+    )
+    parsed_1me3b = parse_vqbh(built_1me3b.data, spec_1me3b.header_anchor_addr)
+    assert parsed_1me3b is not None
+    assert parsed_1me3b.base_can_id == 0x6A0
+    w_span = plan_1me3b.flash_plan.placements["lt_wrappers"]
+    w_bytes = built_1me3b.data[w_span.start : w_span.end]
+    assert b"\x6a\xf0" in w_bytes
+    assert b"\x6a\xe0" in w_bytes
+
+    # Rebuilding MS+CAN+LT (custom 0x6A0) -> MS+LT with preserve_existing=True succeeds and
+    # keeps 0x6A0 in VQBH and relocated standalone LT CTRL0 literals.
+    t_jk = runtime_targets.load_runtime_target("JK08A")
+    spec_jk = layout_build_spec.build_layout_spec("JK08A")
+    recalc_jk = _recalc_for_target(t_jk)
+    layered = layer0_build_rom(
+        t_jk.stock_image.data,
+        spec_jk,
+        bundle,
+        BuildRequest(
+            features=("map_switching", "can_telemetry", "live_tuning"),
+            base_can_id=0x6A0,
+        ),
+        checksum_recalculator=recalc_jk,
+    )
+    rebuilt_standalone = layer0_build_rom(
+        layered.data,
+        spec_jk,
+        bundle,
+        BuildRequest(features=("map_switching", "live_tuning"), preserve_existing=True),
+        checksum_recalculator=recalc_jk,
+    )
+    parsed_rb = parse_vqbh(rebuilt_standalone.data, spec_jk.header_anchor_addr)
+    assert parsed_rb is not None
+    assert parsed_rb.base_can_id == 0x6A0
+    plan_rb = plan_build(
+        layered.data,
+        spec_jk,
+        bundle,
+        BuildRequest(features=("map_switching", "live_tuning"), preserve_existing=True),
+    )
+    assert plan_rb.global_symbols["LT_CTRL0_RX"] == 0x6AF0
+    assert plan_rb.global_symbols["LT_CTRL0_TX"] == 0x6AE0
+    w_jk = plan_rb.flash_plan.placements["lt_wrappers"]
+    w_jk_bytes = rebuilt_standalone.data[w_jk.start : w_jk.end]
+    assert b"\x6a\xf0" in w_jk_bytes
+    assert b"\x6a\xe0" in w_jk_bytes
 
 
 def test_variable_live_tuning_ram_pool_sizing_relocates_clear_longs_and_vqbh() -> None:

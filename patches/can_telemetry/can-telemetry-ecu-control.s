@@ -356,34 +356,34 @@ nop
 
 .align 4
 ecu_ctrl_cf_ram:
-.long CAN_ECU_CF_RAM_BASE
+.long SIBLING_CF_RAM_BASE
 ecu_ctrl_limiter_commit:
-.long CAN_ECU_MS_LIMITER_COMMIT
+.long SIBLING_MS_LIMITER_COMMIT
 ecu_ctrl_lc_cfg:
-.long CAN_ECU_LC_CFG
+.long SIBLING_LC_CFG
 ecu_ctrl_lc_magic:
 .long 0x4C434346
 ecu_ctrl_lc_validator:
-.long CAN_ECU_LC_VALIDATOR
+.long SIBLING_LC_VALIDATOR
 ecu_ctrl_lc_state:
-.long CAN_ECU_LC_STATE
+.long SIBLING_LC_STATE
 ecu_ctrl_sel_ram:
-.long CAN_ECU_MS_SELECTOR_STATE
+.long SIBLING_MS_SELECTOR_STATE
 ecu_ctrl_lc_live_adj:
-.long CAN_ECU_LC_LIVE_ADJ
+.long SIBLING_LC_LIVE_ADJ
 ecu_ctrl_mscf_cfg:
-.long CAN_ECU_CF_ROM_BASE
+.long SIBLING_CF_ROM_BASE
 ecu_ctrl_cf_validate:
-.long CAN_ECU_CF_VALIDATE
+.long SIBLING_CF_VALIDATE
 ecu_ctrl_cf_accel:
-.long CAN_ECU_CF_ACCEL
+.long SIBLING_CF_ACCEL
 ecu_ctrl_cf_stat:
-.long CAN_ECU_CF_STAT
+.long SIBLING_CF_STAT
 ecu_ctrl_ri_cfg:
-.long CAN_ECU_RI_CFG
+.long SIBLING_RI_CFG
 ecu_ctrl_ri_magic:
 .long 0x52494346
 ecu_ctrl_ri_can_cmd:
-.long CAN_ECU_RI_CAN_CMD
+.long SIBLING_RI_CAN_CMD
 ecu_ctrl_tach_ticks:
 .word 0x00C3

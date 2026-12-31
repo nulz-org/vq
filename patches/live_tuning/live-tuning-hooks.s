@@ -1,4 +1,7 @@
-// Live Tuning (LTCF v1 / Dynamic RamTune) lookup redirect hooks for exact JK08A.
+// Shared SH-2E Live Tuning (LTCF v1 / Dynamic RamTune) lookup redirect hooks
+// template for split finisher/axis/1D/r4 interpolation libraries (canonical
+// 7MFK/JK08A coordinates; target bindings supplied via per-target .equ header
+// from patches/target_symbols.py).
 //
 // Intercepts four table/axis lookup families via literal-pool redirects:
 //   1. 2D finisher hooks (0x000DA000..0x000DA100): redirect r4 (table_base).
@@ -27,7 +30,7 @@ nop
 
 .align 4
 lt_fin_26770_stock:
-.long 0x00026770
+.long LT_HOOK_FIN_0
 
 .org LT_HOOKS_ORG + 0x30
 lt_fin_267cc:
@@ -37,7 +40,7 @@ nop
 
 .align 4
 lt_fin_267cc_stock:
-.long 0x000267CC
+.long LT_HOOK_FIN_1
 
 .org LT_HOOKS_ORG + 0x50
 lt_fin_26848:
@@ -47,7 +50,7 @@ nop
 
 .align 4
 lt_fin_26848_stock:
-.long 0x00026848
+.long LT_HOOK_FIN_2
 
 .org LT_HOOKS_ORG + 0x70
 lt_fin_26b28:
@@ -57,7 +60,7 @@ nop
 
 .align 4
 lt_fin_26b28_stock:
-.long 0x00026B28
+.long LT_HOOK_FIN_3
 
 .org LT_HOOKS_ORG + 0x90
 lt_fin_268a4:
@@ -67,7 +70,7 @@ nop
 
 .align 4
 lt_fin_268a4_stock:
-.long 0x000268A4
+.long LT_HOOK_FIN_4
 
 .org LT_HOOKS_ORG + 0xB0
 lt_fin_common:
@@ -115,7 +118,7 @@ nop
 
 .align 4
 lt_axis_26944_stock:
-.long 0x00026944
+.long LT_HOOK_AXIS_0
 
 .org LT_HOOKS_ORG + 0x118
 lt_axis_26984:
@@ -125,7 +128,7 @@ nop
 
 .align 4
 lt_axis_26984_stock:
-.long 0x00026984
+.long LT_HOOK_AXIS_1
 
 .org LT_HOOKS_ORG + 0x130
 lt_axis_269c4:
@@ -135,7 +138,7 @@ nop
 
 .align 4
 lt_axis_269c4_stock:
-.long 0x000269C4
+.long LT_HOOK_AXIS_2
 
 .org LT_HOOKS_ORG + 0x148
 lt_axis_26a0c:
@@ -145,7 +148,7 @@ nop
 
 .align 4
 lt_axis_26a0c_stock:
-.long 0x00026A0C
+.long LT_HOOK_AXIS_3
 
 .org LT_HOOKS_ORG + 0x160
 lt_axis_26b84:
@@ -155,7 +158,7 @@ nop
 
 .align 4
 lt_axis_26b84_stock:
-.long 0x00026B84
+.long LT_HOOK_AXIS_4
 
 .org LT_HOOKS_ORG + 0x178
 lt_axis_26bc4:
@@ -165,7 +168,7 @@ nop
 
 .align 4
 lt_axis_26bc4_stock:
-.long 0x00026BC4
+.long LT_HOOK_AXIS_5
 
 .org LT_HOOKS_ORG + 0x190
 lt_axis_common:
@@ -211,7 +214,7 @@ nop
 
 .align 4
 lt_1d_26944_stock:
-.long 0x00026944
+.long LT_HOOK_1D_0
 
 .org LT_HOOKS_ORG + 0x1F8
 lt_1d_26984:
@@ -221,7 +224,7 @@ nop
 
 .align 4
 lt_1d_26984_stock:
-.long 0x00026984
+.long LT_HOOK_1D_1
 
 .org LT_HOOKS_ORG + 0x210
 lt_1d_26b84:
@@ -231,7 +234,7 @@ nop
 
 .align 4
 lt_1d_26b84_stock:
-.long 0x00026B84
+.long LT_HOOK_1D_2
 
 .org LT_HOOKS_ORG + 0x228
 lt_1d_common:
@@ -282,7 +285,7 @@ nop
 
 .align 4
 lt_r4_260bc_stock:
-.long 0x000260BC
+.long LT_HOOK_R4_0
 
 .org LT_HOOKS_ORG + 0x294
 lt_r4_26410:
@@ -292,7 +295,7 @@ nop
 
 .align 4
 lt_r4_26410_stock:
-.long 0x00026410
+.long LT_HOOK_R4_1
 
 .org LT_HOOKS_ORG + 0x2A8
 lt_r4_26388:
@@ -302,7 +305,7 @@ nop
 
 .align 4
 lt_r4_26388_stock:
-.long 0x00026388
+.long LT_HOOK_R4_2
 
 .org LT_HOOKS_ORG + 0x2BC
 lt_r4_26370:
@@ -312,7 +315,7 @@ nop
 
 .align 4
 lt_r4_26370_stock:
-.long 0x00026370
+.long LT_HOOK_R4_3
 
 .org LT_HOOKS_ORG + 0x2D0
 lt_r4_common:

@@ -67,7 +67,7 @@ def _validate_unit_source(
         path,
         unit.span.start,
         unit.span.end,
-        symbols=target_symbols.symbols_for_rom("JK08A", feature="rotational_idle"),
+        symbols=target_symbols.symbols_for_rom(layout.rom, feature="rotational_idle"),
     )
     for statement in parsed_unit.statements:
         if statement.kind != "instruction":
@@ -78,6 +78,7 @@ def _validate_unit_source(
                 f"{path}:{statement.line_number}: mnemonic {mnemonic!r} is "
                 "outside the audited SH7058S SH-2E subset"
             )
+    common.validate_delay_slots(parsed_unit)
     for region_key in unit.code_regions:
         label = SOURCE_LABELS[region_key]
         region = layout.code_region_by_key[region_key]

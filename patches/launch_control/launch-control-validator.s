@@ -1,4 +1,6 @@
-// Full LCCF v1 configuration and efficiency-table validator for exact JK08A.
+// Shared SH-2E LCCF v1 configuration and efficiency-table validator template
+// (canonical 7MFK/JK08A coordinates; target bindings supplied via per-target
+// .equ header from patches/target_symbols.py).
 //
 // Validates the 110-byte LCCF v1 record at 0x000D6320 (48-byte head, five
 // 12-byte map slots at +0x30, tail sentinel at +0x6C) and the 82-byte

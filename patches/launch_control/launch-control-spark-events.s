@@ -1,5 +1,7 @@
-// Dwell actuator reset, active P030 latch, and off-active event service for
-// exact JK08A Launch Control (LCCF v1).
+// Shared SH-2E dwell actuator reset, active P030 latch, and off-active event
+// service template for Launch Control (LCCF v1; canonical 7MFK/JK08A
+// coordinates; target bindings supplied via per-target .equ header from
+// patches/target_symbols.py).
 //
 // r5 = state base (0xFFFF5D40), r4 = quiet byte (0xFFFF5D5C).
 // r6 selects ACTIVE (0), first/reset (phase + 1), or IDLE latch service (-1).
@@ -107,7 +109,7 @@ nop
 
 .align 4
 lc_event_misfire_latch_address:
-.long 0xFFFF436F
+.long LC_MISFIRE_LATCH
 lc_event_offset_1:
 .word 250
 lc_event_offset_2:

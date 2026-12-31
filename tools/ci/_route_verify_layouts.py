@@ -39,13 +39,7 @@ _DEEP_TIER_PATHS: frozenset[str] = frozenset(
 _LAYOUT_EXACT_PATHS: Mapping[str, frozenset[str]] = {
     "patches/launch_control/launch-control-payloads.toml": frozenset({"7mfk"}),
     "patches/rotational_idle/rotational-idle-payloads.toml": frozenset({"7mfk"}),
-    "patches/live_tuning/live-tuning-hooks.s": frozenset({"7mfk"}),
-    "patches/live_tuning/live-tuning-wrappers.s": frozenset({"7mfk"}),
-    "patches/live_tuning/live-tuning-protocol.s": frozenset({"7mfk"}),
     "patches/live_tuning/live-tuning-payloads.toml": frozenset({"7mfk"}),
-    "patches/live_tuning/live-tuning-1me3b-hooks.s": frozenset({"1me3b"}),
-    "patches/live_tuning/live-tuning-1me3b-wrappers.s": frozenset({"1me3b"}),
-    "patches/live_tuning/live-tuning-1me3b-protocol.s": frozenset({"1me3b"}),
     "patches/live_tuning/live-tuning-1me3b-layout.toml": frozenset({"1me3b"}),
     "patches/live_tuning/live-tuning-1me3b-payloads.toml": frozenset({"1me3b"}),
     "tools/sh_elf_run/verify_launch_control.py": frozenset({"7mfk"}),
@@ -396,21 +390,38 @@ def _diff_checksum_layouts(
     return _roms_to_layouts(index, changed_roms)
 
 
+def _profile_field_layouts(
+    index: _LayoutIndex,
+    field: str,
+    value: str,
+    *,
+    negate: bool = False,
+) -> frozenset[str] | None:
+    layouts = index.profiles_doc.get("layout")
+    if not isinstance(layouts, dict):
+        return None
+    matched: set[str] = set()
+    for lid, entry in layouts.items():
+        if not isinstance(entry, dict) or field not in entry:
+            continue
+        actual = str(entry[field])
+        if (actual != value) if negate else (actual == value):
+            matched.add(str(lid))
+    return frozenset(matched) or None
+
+
 def _template_id_layouts(index: _LayoutIndex, template_id: str) -> frozenset[str] | None:
     if template_id.startswith("launch_control:"):
-        return _capability_layouts(index, "rolling_launch") or frozenset({"7mfk"})
-    if template_id.startswith("rotational_idle:"):
-        return frozenset({"7mfk"})
-    if template_id.startswith("live_tuning:live-tuning-1me3b-"):
-        return frozenset({"1me3b"})
-    if template_id.startswith(
-        (
-            "live_tuning:live-tuning-hooks",
-            "live_tuning:live-tuning-wrappers",
-            "live_tuning:live-tuning-protocol",
-        )
-    ):
-        return frozenset({"7mfk"})
+        return _capability_layouts(index, "rolling_launch") or None
+    if template_id.startswith("live_tuning:live-tuning-fused-hooks"):
+        return _profile_field_layouts(index, "interp_model", "fused")
+    if template_id.startswith("live_tuning:live-tuning-hooks"):
+        return _profile_field_layouts(index, "interp_model", "split")
+    if template_id.startswith("live_tuning:live-tuning-protocol"):
+        if "LT_VQ37_LIMITERS=1" in template_id:
+            return _profile_field_layouts(index, "cvtc_model", "vq37")
+        if "LT_VQ37_LIMITERS=0" in template_id:
+            return _profile_field_layouts(index, "cvtc_model", "vq37", negate=True)
     return None
 
 
@@ -473,6 +484,12 @@ def _layouts_for_rom_path(path: str, index: _LayoutIndex) -> frozenset[str] | No
     return frozenset({lid}) if lid is not None else None
 
 
+_INTERP_MODEL_PATHS: Mapping[str, str] = {
+    "patches/live_tuning/live-tuning-fused-hooks.s": "fused",
+    "patches/live_tuning/live-tuning-hooks.s": "split",
+}
+
+
 def _layouts_for_single_path(
     path: str,
     *,
@@ -483,10 +500,10 @@ def _layouts_for_single_path(
 ) -> frozenset[str] | None:
     if path in _LAYOUT_EXACT_PATHS:
         return _LAYOUT_EXACT_PATHS[path]
+    if path in _INTERP_MODEL_PATHS:
+        return _profile_field_layouts(index, "interp_model", _INTERP_MODEL_PATHS[path])
     if path.startswith("patches/launch_control/") and path.endswith(".s"):
-        return _capability_layouts(index, "rolling_launch") or frozenset({"7mfk"})
-    if path.startswith("patches/rotational_idle/") and path.endswith(".s"):
-        return frozenset({"7mfk"})
+        return _capability_layouts(index, "rolling_launch") or None
     if path.startswith("rom-images/"):
         return _layouts_for_rom_path(path, index)
     handler = _DIFF_HANDLERS.get(path)

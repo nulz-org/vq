@@ -194,31 +194,21 @@ def _expected_long_literals(
             "telemetry_control_ecu_entry": 0x000D5040,
         },
         "ecu_control": {
-            "ecu_ctrl_cf_ram": rom_symbols.get("CAN_ECU_CF_RAM_BASE", rom_symbols["CF_RAM_BASE"]),
-            "ecu_ctrl_limiter_commit": rom_symbols.get(
-                "CAN_ECU_MS_LIMITER_COMMIT", rom_symbols["MS_LIMITER_COMMIT_ORG"]
-            ),
-            "ecu_ctrl_lc_cfg": rom_symbols["CAN_ECU_LC_CFG"],
+            "ecu_ctrl_cf_ram": rom_symbols["SIBLING_CF_RAM_BASE"],
+            "ecu_ctrl_limiter_commit": rom_symbols["SIBLING_MS_LIMITER_COMMIT"],
+            "ecu_ctrl_lc_cfg": rom_symbols["SIBLING_LC_CFG"],
             "ecu_ctrl_lc_magic": 0x4C434346,
-            "ecu_ctrl_lc_validator": rom_symbols["CAN_ECU_LC_VALIDATOR"],
-            "ecu_ctrl_lc_state": rom_symbols["CAN_ECU_LC_STATE"],
-            "ecu_ctrl_sel_ram": rom_symbols.get(
-                "CAN_ECU_MS_SELECTOR_STATE", rom_symbols["MS_SELECTOR_STATE"]
-            ),
-            "ecu_ctrl_lc_live_adj": rom_symbols["CAN_ECU_LC_LIVE_ADJ"],
-            "ecu_ctrl_mscf_cfg": rom_symbols.get("CAN_ECU_CF_ROM_BASE", rom_symbols["CF_ROM_BASE"]),
-            "ecu_ctrl_cf_validate": rom_symbols.get(
-                "CAN_ECU_CF_VALIDATE", rom_symbols["CF_ROM_BASE"] + 0x2E8
-            ),
-            "ecu_ctrl_cf_accel": rom_symbols.get(
-                "CAN_ECU_CF_ACCEL", rom_symbols["CF_ROM_BASE"] + 0x55C
-            ),
-            "ecu_ctrl_cf_stat": rom_symbols.get(
-                "CAN_ECU_CF_STAT", rom_symbols["CF_ROM_BASE"] + 0x51C
-            ),
-            "ecu_ctrl_ri_cfg": rom_symbols["CAN_ECU_RI_CFG"],
+            "ecu_ctrl_lc_validator": rom_symbols["SIBLING_LC_VALIDATOR"],
+            "ecu_ctrl_lc_state": rom_symbols["SIBLING_LC_STATE"],
+            "ecu_ctrl_sel_ram": rom_symbols["SIBLING_MS_SELECTOR_STATE"],
+            "ecu_ctrl_lc_live_adj": rom_symbols["SIBLING_LC_LIVE_ADJ"],
+            "ecu_ctrl_mscf_cfg": rom_symbols["SIBLING_CF_ROM_BASE"],
+            "ecu_ctrl_cf_validate": rom_symbols["SIBLING_CF_VALIDATE"],
+            "ecu_ctrl_cf_accel": rom_symbols["SIBLING_CF_ACCEL"],
+            "ecu_ctrl_cf_stat": rom_symbols["SIBLING_CF_STAT"],
+            "ecu_ctrl_ri_cfg": rom_symbols["SIBLING_RI_CFG"],
             "ecu_ctrl_ri_magic": 0x52494346,
-            "ecu_ctrl_ri_can_cmd": rom_symbols["CAN_ECU_RI_CAN_CMD"],
+            "ecu_ctrl_ri_can_cmd": rom_symbols["SIBLING_RI_CAN_CMD"],
         },
     }
 

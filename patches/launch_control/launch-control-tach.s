@@ -1,4 +1,6 @@
-// Stationary Launch live-RPM tachometer wrappers for exact JK08A (LCCF v1).
+// Shared SH-2E Stationary Launch live-RPM tachometer wrappers template
+// (LCCF v1; canonical 7MFK/JK08A coordinates; target bindings supplied via
+// per-target .equ header from patches/target_symbols.py).
 //
 // Chains after MSCF v2 tach_180_wrapper (0x000D6CA0) and tach_1f9_wrapper
 // (0x000D6CC0) on CAN hooks 0x000C3F98 and 0x000C3FA8.
@@ -27,7 +29,7 @@ nop
 lc_tach_chain_180:
 .long NEXT_TACH_180
 lc_tach_payload_180:
-.long 0xFFFF3AFD
+.long LC_TACH_180_PAYLOAD
 
 .org LC_TACH_1F9_ORG
 lc_tach_1f9_wrapper:
@@ -46,7 +48,7 @@ nop
 lc_tach_chain_1f9:
 .long NEXT_TACH_1F9
 lc_tach_payload_1f9:
-.long 0xFFFF3AE1
+.long LC_TACH_1F9_PAYLOAD
 
 .org LC_TACH_APPLY_ORG
 lc_tach_override_apply:

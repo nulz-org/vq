@@ -142,12 +142,29 @@ def test_plugin_omits_settings_tab_ignores_legacy_settings_and_keeps_protocol_in
     assert ctx.rom_image_resolvers == [plugin.rom_resolver]
     assert plugin.hitachi_flasher._data_pack is plugin.data_pack
     assert plugin.live_tuning_provider._data_pack is plugin.data_pack
-    assert plugin_mod.VQ_PLUGIN_VERSION == "1.20.0"
+    assert plugin_mod.VQ_PLUGIN_VERSION == "1.20.1"
 
     # Live Tuning transport uses the fixed 0x6F0 wire contract even when controller has another ID.
     dummy_ctrl: Any = types.SimpleNamespace(model=types.SimpleNamespace(can_id=0x6A0))
     lt_transport = plugin.live_tuning_provider.create_transport(dummy_ctrl)
     assert lt_transport.base_can_id == 0x6F0
+
+    # Live Tuning manager inherits a non-default VQBH base_can_id from protocol_meta when omitted.
+    custom_rom_def = types.SimpleNamespace(
+        rom_id=types.SimpleNamespace(xmlid="JK08A"),
+        live_tuning=types.SimpleNamespace(
+            protocol="vq_ramtune_v1",
+            protocol_meta={"base_can_id": 0x6A0},
+        ),
+        tables=(),
+    )
+    custom_session: Any = types.SimpleNamespace(
+        definition=custom_rom_def,
+        stock_bytes=b"\xff" * 64,
+        working_bytes=bytearray(64),
+    )
+    mgr = plugin.live_tuning_provider.create_manager(custom_session, dummy_ctrl)
+    assert getattr(mgr._provider, "base_can_id", None) == 0x6A0
 
     # Protocol & Schema Info stays read-only with contract IDs, ROM pack name, and bundled status.
     assert list(ctx.protocol_info_contributors) == ["nulz.vq.info"]
@@ -195,7 +212,7 @@ def test_plugin_omits_settings_tab_ignores_legacy_settings_and_keeps_protocol_in
     expected_caps = registered_core_caps | declared_ui_caps
     assert set(plugin_mod.VQ_PLUGIN_CAPABILITIES) == expected_caps
     plugin_toml = tomllib.loads((PLUGIN_DIR / "plugin.toml").read_text(encoding="utf-8"))["plugin"]
-    assert plugin_toml["version"] == "1.20.0"
+    assert plugin_toml["version"] == "1.20.1"
     assert set(plugin_toml["capabilities"]) == expected_caps
     assert not hasattr(plugin, "rom_definition_metadata")
 

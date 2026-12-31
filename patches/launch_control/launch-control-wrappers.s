@@ -1,5 +1,7 @@
-// Scheduling, selector-arbitration, and startup wrappers for exact JK08A
-// Launch Control (LCCF v1).
+// Shared SH-2E scheduling, selector-arbitration, and startup wrappers
+// template for Launch Control (LCCF v1; canonical 7MFK/JK08A coordinates;
+// target bindings supplied via per-target .equ header from
+// patches/target_symbols.py).
 //
 // Preserves external entry points consumed by can_telemetry v3 and
 // rotational_idle (RICF v2):

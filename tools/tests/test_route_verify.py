@@ -439,19 +439,23 @@ def test_every_kb_test_evidence_path_triggers_graph_and_kb_tests():
 
 
 def test_firmware_layouts_path_level_targeting_and_non_registered_filtering():
-    lt_1me3b = route_verify.route_paths(["patches/live_tuning/live-tuning-1me3b-hooks.s"])
-    assert lt_1me3b.firmware
-    assert lt_1me3b.firmware_layouts == ("1me3b",)
-    assert lt_1me3b.github_outputs()["firmware_layouts"] == "1me3b"
-    assert not lt_1me3b.kb_tests
+    lt_fused = route_verify.route_paths(["patches/live_tuning/live-tuning-fused-hooks.s"])
+    assert lt_fused.firmware
+    assert lt_fused.firmware_layouts == ("1ek7a", "1me3b")
+    assert lt_fused.github_outputs()["firmware_layouts"] == "1ek7a,1me3b"
+    assert not lt_fused.kb_tests
+
+    lt_shared = route_verify.route_paths(["patches/live_tuning/live-tuning-protocol.s"])
+    assert lt_shared.firmware
+    assert lt_shared.firmware_layouts == ()
 
     lc_7mfk = route_verify.route_paths(["patches/launch_control/launch-control-rpm.s"])
     assert lc_7mfk.firmware
     assert lc_7mfk.firmware_layouts == ("7mfk",)
 
-    ri_7mfk = route_verify.route_paths(["patches/rotational_idle/rotational-idle-engine.s"])
-    assert ri_7mfk.firmware
-    assert ri_7mfk.firmware_layouts == ("7mfk",)
+    ri_shared = route_verify.route_paths(["patches/rotational_idle/rotational-idle-engine.s"])
+    assert ri_shared.firmware
+    assert ri_shared.firmware_layouts == ()
 
     sibling_1nd = route_verify.route_paths(["rom-images/23710-1ND3B/1ND3B.bin"])
     assert sibling_1nd.firmware
@@ -476,8 +480,8 @@ def test_firmware_layouts_path_level_targeting_and_non_registered_filtering():
     assert ram_test.github_outputs()["firmware_layouts"] == "all"
     assert ram_test.github_outputs()["firmware_tier"] == "deep"
 
-    assert lt_1me3b.firmware_tier == "auto"
-    assert lt_1me3b.github_outputs()["firmware_tier"] == "auto"
+    assert lt_fused.firmware_tier == "auto"
+    assert lt_fused.github_outputs()["firmware_tier"] == "auto"
 
     mixed = route_verify.route_paths(
         [
@@ -522,10 +526,14 @@ def test_firmware_layouts_git_diff_inspection_for_multi_layout_registries(tmp_pa
 
     base_profiles = (
         "schema_version = 4\n"
-        "[layout.7mfk]\nroms = ['JK08A']\n[layout.7mfk.capabilities]\nrolling_launch = true\n"
-        "[layout.1ek7a]\nroms = ['1EK7A']\nfree_rom_start = 0x162000\n"
-        "[layout.1nd]\nroms = ['1ND0A', '1ND3B']\nfree_rom_start = 0x160000\n"
-        "[layout.1me3b]\nroms = ['1ME3B']\nfree_rom_start = 0x162000\n"
+        "[layout.7mfk]\nroms = ['JK08A']\ninterp_model = 'split'\ncvtc_model = 'single_exhaust'\n"
+        "[layout.7mfk.capabilities]\nrolling_launch = true\n"
+        "[layout.1ek7a]\nroms = ['1EK7A']\ninterp_model = 'fused'\ncvtc_model = 'vq37'\n"
+        "free_rom_start = 0x162000\n"
+        "[layout.1nd]\nroms = ['1ND0A', '1ND3B']\ninterp_model = 'fused'\ncvtc_model = 'vq37'\n"
+        "free_rom_start = 0x160000\n"
+        "[layout.1me3b]\nroms = ['1ME3B']\ninterp_model = 'fused'\ncvtc_model = 'vq37'\n"
+        "free_rom_start = 0x162000\n"
     )
     base_homology = (
         "[family.sh7058_7mfk]\nmcu = 'SH7058'\nmembers = ['JK08A']\n"
@@ -560,7 +568,7 @@ def test_firmware_layouts_git_diff_inspection_for_multi_layout_registries(tmp_pa
         {
             "schema_version": 1,
             "templates": [
-                {"template_id": "live_tuning:live-tuning-1me3b-hooks", "v": 1},
+                {"template_id": "live_tuning:live-tuning-fused-hooks", "v": 1},
                 {"template_id": "map_switching:map-switching-adapters", "v": 1},
             ],
         }
@@ -667,7 +675,7 @@ def test_firmware_layouts_git_diff_inspection_for_multi_layout_registries(tmp_pa
                 {
                     "schema_version": 1,
                     "templates": [
-                        {"template_id": "live_tuning:live-tuning-1me3b-hooks", "v": 2},
+                        {"template_id": "live_tuning:live-tuning-fused-hooks", "v": 2},
                         {"template_id": "map_switching:map-switching-adapters", "v": 2},
                     ],
                 }
@@ -805,32 +813,60 @@ def test_route_verify_feature_layout_bindings_match_feature_manifests():
     assert lc_owner in lc_caps
     assert _route_verify_layouts._LAYOUT_EXACT_PATHS[lc_entry["payloads"]] == lc_caps
 
-    # rotational_idle: manifest + overrides match hardcoded 7mfk exact/template bindings.
+    # rotational_idle: payload lock stays on canonical owner, shared template routes to full verify.
     ri_entry = features_by_key["rotational_idle"]
     ri_owners = {_manifest_layout(ri_entry["manifest"])}
-    for rom in ri_entry.get("manifests_by_rom", {}):
-        ri_owners.add(index.rom_to_layout[rom.upper()])
     assert _route_verify_layouts._LAYOUT_EXACT_PATHS[ri_entry["payloads"]] == frozenset(ri_owners)
-    assert _route_verify_layouts._template_id_layouts(
-        index, "rotational_idle:rotational-idle-engine"
-    ) == frozenset(ri_owners)
+    assert (
+        _route_verify_layouts._template_id_layouts(index, "rotational_idle:rotational-idle-engine")
+        is None
+    )
 
-    # live_tuning: base + per-ROM overrides match exact paths and template bindings.
+    # live_tuning: base + discovered per-layout manifests match exact paths; templates use profile
+    # interp_model / cvtc_model metadata rather than hardcoded layout IDs.
+    from patches import registry as patch_registry
+
     lt_entry = features_by_key["live_tuning"]
+    lt_desc = patch_registry.feature("live_tuning")
+    assert "manifests_by_rom" not in lt_entry
+    assert "payloads_by_rom" not in lt_entry
     lt_base = _manifest_layout(lt_entry["manifest"])
     assert _route_verify_layouts._LAYOUT_EXACT_PATHS[lt_entry["payloads"]] == frozenset({lt_base})
-    assert _route_verify_layouts._template_id_layouts(
-        index, "live_tuning:live-tuning-hooks"
-    ) == frozenset({lt_base})
-    for rom, manifest_path in lt_entry.get("manifests_by_rom", {}).items():
+    split_layouts = _route_verify_layouts._profile_field_layouts(index, "interp_model", "split")
+    fused_layouts = _route_verify_layouts._profile_field_layouts(index, "interp_model", "fused")
+    vq37_layouts = _route_verify_layouts._profile_field_layouts(index, "cvtc_model", "vq37")
+    assert split_layouts is not None and lt_base in split_layouts
+    assert fused_layouts is not None and "1me3b" in fused_layouts
+    assert (
+        _route_verify_layouts._template_id_layouts(index, "live_tuning:live-tuning-hooks")
+        == split_layouts
+    )
+    assert (
+        _route_verify_layouts._template_id_layouts(index, "live_tuning:live-tuning-fused-hooks")
+        == fused_layouts
+    )
+    assert (
+        _route_verify_layouts._template_id_layouts(
+            index, "live_tuning:live-tuning-protocol[LT_VQ37_LIMITERS=1]"
+        )
+        == vq37_layouts
+    )
+    assert (
+        _route_verify_layouts._template_id_layouts(
+            index, "live_tuning:live-tuning-wrappers[LT_HAS_EARLY_RAM_INIT=1,LT_STANDALONE_CAN=1]"
+        )
+        is None
+    )
+    for rom, manifest_path in lt_desc.manifest_rom_map.items():
         lid = index.rom_to_layout[rom.upper()]
-        assert _route_verify_layouts._LAYOUT_EXACT_PATHS[manifest_path] == frozenset({lid})
-    for rom, payload_path in lt_entry.get("payloads_by_rom", {}).items():
+        assert _route_verify_layouts._LAYOUT_EXACT_PATHS[manifest_path.as_posix()] == frozenset(
+            {lid}
+        )
+    for rom, payload_path in lt_desc.payloads_rom_map.items():
         lid = index.rom_to_layout[rom.upper()]
-        assert _route_verify_layouts._LAYOUT_EXACT_PATHS[payload_path] == frozenset({lid})
-        assert _route_verify_layouts._template_id_layouts(
-            index, f"live_tuning:live-tuning-{lid}-hooks"
-        ) == frozenset({lid})
+        assert _route_verify_layouts._LAYOUT_EXACT_PATHS[payload_path.as_posix()] == frozenset(
+            {lid}
+        )
 
     # Every stock ignition consumer assembly source is layout-scoped AND deep-tier gated.
     for lid, filename in verify_ignition_consumers.STOCK_SOURCES_BY_LAYOUT.items():

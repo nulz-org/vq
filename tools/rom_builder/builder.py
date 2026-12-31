@@ -19,6 +19,7 @@ from ._builder_types import (
     BuildRequest,
     BuiltRom,
     ChainParticipantSpec,
+    ConditionalUnitMinSize,
     CustomDataWriter,
     DataSectionSpec,
     HookWrite,
@@ -80,6 +81,7 @@ __all__ = [
     "BuiltRom",
     "ChainParticipantSpec",
     "ChecksumRecalculator",
+    "ConditionalUnitMinSize",
     "CustomDataWriter",
     "DataSectionSpec",
     "HookWrite",
@@ -294,7 +296,18 @@ def _collect_hook_writes(  # noqa: PLR0913
                 and hspec.only_when_feature_present not in active_set
             ):
                 continue
+            if (
+                hspec.only_when_feature_absent is not None
+                and hspec.only_when_feature_absent in active_set
+            ):
+                continue
             repl = _resolve_static_hook_bytes(hspec, flash_plan, ram_plan)
+            if hspec.address in writes_by_addr:
+                existing = writes_by_addr[hspec.address]
+                raise BuildPlanError(
+                    f"{spec.code_layout_id}: duplicate static hook at "
+                    f"{hspec.address:#010x}: {existing.label} vs {fid}.{hspec.key}"
+                )
             writes_by_addr[hspec.address] = HookWrite(
                 address=hspec.address,
                 stock_bytes=hspec.stock_bytes,
@@ -305,6 +318,12 @@ def _collect_hook_writes(  # noqa: PLR0913
     for point, chain in hook_chains.items():
         repl = chain.top_entry.to_bytes(4, "big")
         for addr in chain.hook_addresses:
+            if addr in writes_by_addr:
+                existing = writes_by_addr[addr]
+                raise BuildPlanError(
+                    f"{spec.code_layout_id}: chain hook {point!r} collides with "
+                    f"hook {existing.label} at {addr:#010x}"
+                )
             stock = spec.hook_stock_by_address.get(addr, chain.stock_target.to_bytes(4, "big"))
             writes_by_addr[addr] = HookWrite(
                 address=addr,
@@ -372,6 +391,22 @@ def _sibling_buckets(
 _OFF_TABLE_CAN_CONTROL_MIN_SIZE = 0x2A0
 
 
+def _apply_conditional_unit_sizes(
+    spec: LayoutBuildSpec,
+    flash_groups: tuple[AtomicGroup, ...],
+    active_features: tuple[str, ...],
+    mailbox_alloc: MailboxAllocation | None,
+) -> tuple[AtomicGroup, ...]:
+    if mailbox_alloc is not None and mailbox_alloc.uses_off_table_mb31_tx:
+        flash_groups = ensure_min_unit_size(
+            flash_groups, "can_control", _OFF_TABLE_CAN_CONTROL_MIN_SIZE
+        )
+    for rule in spec.conditional_unit_min_sizes:
+        if rule.feature in active_features and rule.absent_feature not in active_features:
+            flash_groups = ensure_min_unit_size(flash_groups, rule.unit_key, rule.min_size)
+    return flash_groups
+
+
 def _prepare_ram_groups(
     spec: LayoutBuildSpec,
     active_features: tuple[str, ...],
@@ -422,10 +457,7 @@ def plan_build(
         extra_groups=spec.mspe_flash_groups if has_mspe else (),
         pin_fixed_bases=request.pin_fixed_bases,
     )
-    if mailbox_alloc is not None and mailbox_alloc.uses_off_table_mb31_tx:
-        flash_groups = ensure_min_unit_size(
-            flash_groups, "can_control", _OFF_TABLE_CAN_CONTROL_MIN_SIZE
-        )
+    flash_groups = _apply_conditional_unit_sizes(spec, flash_groups, active_features, mailbox_alloc)
     ram_groups = _prepare_ram_groups(spec, active_features, has_mspe=has_mspe, request=request)
     vqbh_reserve = AddressInterval(
         spec.header_anchor_addr, spec.header_anchor_addr + VQBH_SLOT_SIZE, "vqbh_slot"
@@ -461,6 +493,9 @@ def plan_build(
     )
     if lt_pool_size > 0:
         global_syms["LT_CLEAR_LONGS"] = live_tuning_clear_longs(lt_pool_size)
+    if "live_tuning" in active_features and "can_telemetry" not in active_features and base_can_id:
+        global_syms["LT_CTRL0_RX"] = (base_can_id + 0x0F) << 4
+        global_syms["LT_CTRL0_TX"] = (base_can_id + 0x0E) << 4
     ms_s, lc_s, can_s, ri_s, lt_s = _sibling_buckets(global_syms)
     sibling_table = build_sibling_feature_table(
         active_features,

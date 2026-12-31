@@ -75,9 +75,3 @@ manifest = "patches/live_tuning/live-tuning-layout.toml"
 payloads = "patches/live_tuning/live-tuning-payloads.toml"
 specs = ["patches/live_tuning/live-tuning.md"]
 summary = "Dynamic RamTune runtime (LTCF v1) redirecting live map, axis, and scalar reads into RAM over CRC-protected CAN commands."
-
-[feature.manifests_by_rom]
-1ME3B = "patches/live_tuning/live-tuning-1me3b-layout.toml"
-
-[feature.payloads_by_rom]
-1ME3B = "patches/live_tuning/live-tuning-1me3b-payloads.toml"

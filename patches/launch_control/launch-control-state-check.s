@@ -1,4 +1,6 @@
-// LCCF v1 structural state check and wire views for exact JK08A Launch Control.
+// Shared SH-2E LCCF v1 structural state check and wire views template for
+// Launch Control (canonical 7MFK/JK08A coordinates; target bindings supplied
+// via per-target .equ header from patches/target_symbols.py).
 //
 // Validates base (0xFFFF5D40, 44B), extension (0xFFFF6100, 32B), and
 // live_adjust (0xFFFF6120, 32B). Returns T = 1 iff structurally valid.

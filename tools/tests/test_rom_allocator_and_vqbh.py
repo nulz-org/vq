@@ -447,9 +447,9 @@ def test_feature_graph_chains_all_7_hooks_and_decouples_siblings() -> None:
     assert sib.flags["SIBLING_HAS_CAN_TELEMETRY"] == 1
     assert sib.flags["SIBLING_HAS_MAP_SWITCHING"] == 0
     assert sib.flags["SIBLING_HAS_LAUNCH_CONTROL"] == 0
-    assert sib.addresses["CAN_ECU_MS_LIMITER_COMMIT"] == 0
-    assert sib.addresses["CAN_ECU_LC_CFG"] == 0
-    assert sib.addresses["CAN_ECU_RI_CFG"] == 0
+    assert sib.addresses["SIBLING_MS_LIMITER_COMMIT"] == 0
+    assert sib.addresses["SIBLING_LC_CFG"] == 0
+    assert sib.addresses["SIBLING_RI_CFG"] == 0
     assert sib.addresses["SIBLING_CAN_CFG"] == 0xD4E00
 
 

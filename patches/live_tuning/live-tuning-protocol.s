@@ -1,7 +1,8 @@
-// Live Tuning (Dynamic RamTune) wire protocol dispatcher and command handlers
-// for exact JK08A (7MFK).
+// Shared SH-2E Live Tuning (LTCF v1 / Dynamic RamTune) wire protocol
+// dispatcher and command handlers template (target bindings supplied via
+// per-target .equ header from patches/target_symbols.py).
 //
-// Entry: lt_control_dispatch at 0x000DA600.
+// Entry: lt_control_dispatch at LT_PROTOCOL_ORG.
 //   In:  r4 = word0 ([opcode, arg0, arg1, arg2])
 //        r5 = word1 ([arg3, arg4, crc_hi, crc_lo])
 //   Preserves: r8..r14, pr, gbr, r15.
@@ -11,7 +12,12 @@
 //              entry SR, masks interrupts (SR.I = 15), and restores SR.
 //
 // Implements all 13 opcodes (0x20..0x2C) with exact parity against
-// patches/live_tuning.py (LiveTuningModel) and patches/live-tuning.md.
+// patches/live_tuning/live_tuning.py (LiveTuningModel) and live-tuning.md.
+// Conditional flag LT_VQ37_LIMITERS selects MSCF limiter layout:
+//   0 = HR / single-CVTC / dual-CVTC (scalar_id 7 = 8 B fuel cut,
+//       scalar_id 8 = 2 B throttle cut at sub_off == 8 with secondary mirror)
+//   1 = VQ37VHR (scalar_id 7 = 4 B fuel caps, scalar_id 8 = 2 B throttle cut
+//       at sub_off == 0 without secondary mirror, scalar_id 9 = 32 B curves)
 
 .org LT_PROTOCOL_ORG
 lt_control_dispatch:
@@ -32,7 +38,7 @@ shlr8 r12
 mov.l @(lt_disp_state,pc),r8
 mov.l @(lt_disp_cfg,pc),r9
 
-// 1. Verify request CRC-16/CCITT-FALSE over bytes 0..5 via telemetry_crc16.
+// 1. Verify request CRC-16/CCITT-FALSE over bytes 0..5 via LT_CRC16_ORG.
 mov.l @(lt_disp_crc16,pc),r0
 jsr @r0
 nop
@@ -268,7 +274,7 @@ lt_disp_state:
 lt_disp_cfg:
 .long LT_CFG_ADDR
 lt_disp_crc16:
-.long CAN_CRC16_ORG
+.long LT_CRC16_ORG
 lt_disp_magic:
 .long 0x4C544346
 lt_disp_integrity:
@@ -571,7 +577,11 @@ lt_g1_pool_base:
 lt_g1_scalar_shadow:
 .long LT_SCALAR_SHADOW_RAM
 lt_g1_ms_shadow:
+.if LT_VQ37_LIMITERS
+.long MS_VQ37_FUEL_CAP_SHADOW
+.else
 .long MS_FUEL_CUT_SHADOW
+.endif
 lt_g1_active_slot:
 .long SIBLING_MS_SELECTOR_STATE
 lt_g1_limiter_commit:
@@ -1713,8 +1723,89 @@ lt_scset_unavail:
 bra lt_err_unavailable
 nop
 
-// MSCF limiters: scalar_id == 7 or 8.
+// MSCF limiters:
+//   LT_VQ37_LIMITERS == 1: scalar_id == 7 (caps), 8 (throttle), 9 (curves).
+//   LT_VQ37_LIMITERS == 0: scalar_id == 7 (8 B fuel cut), 8 (throttle + mirror).
 lt_scset_chk_ms:
+.if LT_VQ37_LIMITERS
+mov r4,r0
+cmp/eq 0x7,r0
+bt lt_scset_ms7
+cmp/eq 0x8,r0
+bt lt_scset_ms8
+cmp/eq 0x9,r0
+bt lt_scset_ms9
+bra lt_err_arg
+nop
+
+// scalar_id == 7: rev_limit_fuel_cut_caps (4 B, u16, sub_off in {0, 2}).
+lt_scset_ms7:
+mov.w @(0xA,r9),r0
+tst 0x1,r0
+bt lt_scset_unavail
+mov #0x2,r0
+cmp/eq r0,r3
+bf lt_scset_arg_err
+mov #0x2,r0
+cmp/hi r0,r5
+bt lt_scset_arg_err
+mov r5,r0
+tst 0x1,r0
+bf lt_scset_arg_err
+mov.l @(lt_g5_ms_caps,pc),r1
+add r5,r1
+stc sr,r14
+mov r14,r0
+or 0xF0,r0
+ldc r0,sr
+mov.w r2,@r1
+ldc r14,sr
+bra lt_scset_ok
+nop
+
+// scalar_id == 8: rev_limit_throttle_cut (2 B, u16, sub_off == 0, no secondary mirror).
+lt_scset_ms8:
+mov.w @(0xA,r9),r0
+tst 0x1,r0
+bt lt_scset_unavail
+mov #0x2,r0
+cmp/eq r0,r3
+bf lt_scset_arg_err
+tst r5,r5
+bf lt_scset_arg_err
+mov.l @(lt_g5_thr_shadow,pc),r1
+stc sr,r14
+mov r14,r0
+or 0xF0,r0
+ldc r0,sr
+mov.w r2,@r1
+ldc r14,sr
+bra lt_scset_ok
+nop
+
+// scalar_id == 9: rev_limit_fuel_cut_curves (32 B, u16, sub_off in {0, 2, ..., 30}).
+lt_scset_ms9:
+mov.w @(0xA,r9),r0
+tst 0x1,r0
+bt lt_scset_unavail
+mov #0x2,r0
+cmp/eq r0,r3
+bf lt_scset_arg_err
+mov #0x1E,r0
+cmp/hi r0,r5
+bt lt_scset_arg_err
+mov r5,r0
+tst 0x1,r0
+bf lt_scset_arg_err
+mov.l @(lt_g5_ms_curves,pc),r1
+add r5,r1
+stc sr,r14
+mov r14,r0
+or 0xF0,r0
+ldc r0,sr
+mov.w r2,@r1
+ldc r14,sr
+.else
 mov r4,r0
 cmp/eq 0x7,r0
 bt lt_scset_ms7
@@ -1766,6 +1857,7 @@ ldc r0,sr
 mov.w r2,@r1
 mov.w r2,@r4
 ldc r14,sr
+.endif
 
 lt_scset_ok:
 mov r13,r6
@@ -1826,6 +1918,104 @@ bra lt_err_unavailable
 nop
 
 lt_screv_chk_special:
+.if LT_VQ37_LIMITERS
+mov r4,r0
+cmp/eq 0x7,r0
+bt lt_screv_ms7
+cmp/eq 0x8,r0
+bt lt_screv_ms8
+cmp/eq 0x9,r0
+bt lt_screv_ms9
+mov #-0x1,r1
+extu.b r1,r1
+cmp/eq r1,r4
+bt lt_screv_all
+bra lt_err_arg
+nop
+
+// scalar_id == 7: copy 4 B from fuel_caps_pointer_table[clamped_slot] -> MS_VQ37_FUEL_CAP_SHADOW.
+lt_screv_ms7:
+mov.w @(0xA,r9),r0
+tst 0x1,r0
+bt lt_screv_unavail
+stc sr,r13
+mov r13,r0
+or 0xF0,r0
+ldc r0,sr
+mov.l @(lt_g5_active_slot,pc),r1
+mov.b @r1,r0
+extu.b r0,r0
+mov #0x5,r1
+cmp/hs r1,r0
+bf lt_screv_ms7_slot_ok
+mov #0x0,r0
+lt_screv_ms7_slot_ok:
+shll2 r0
+mov.l @(lt_g5_caps_ptrs,pc),r1
+mov.l @(r0,r1),r5
+mov.l @(lt_g5_ms_caps,pc),r4
+mov #0x4,r6
+bsr lt_memcpy
+nop
+ldc r13,sr
+bra lt_reply_ok_zero
+nop
+
+// scalar_id == 8: copy u16 from throttle_pointer_table[clamped_slot] -> MS_VQ37_THROTTLE_SELECTED_SHADOW.
+lt_screv_ms8:
+mov.w @(0xA,r9),r0
+tst 0x1,r0
+bt lt_screv_unavail
+stc sr,r13
+mov r13,r0
+or 0xF0,r0
+ldc r0,sr
+mov.l @(lt_g5_active_slot,pc),r1
+mov.b @r1,r0
+extu.b r0,r0
+mov #0x5,r1
+cmp/hs r1,r0
+bf lt_screv_ms8_slot_ok
+mov #0x0,r0
+lt_screv_ms8_slot_ok:
+shll2 r0
+mov.l @(lt_g5_thr_ptrs,pc),r1
+mov.l @(r0,r1),r2
+mov.w @r2,r0
+mov.l @(lt_g5_thr_shadow,pc),r1
+mov.w r0,@r1
+ldc r13,sr
+bra lt_reply_ok_zero
+nop
+
+// scalar_id == 9: copy 32 B from fuel_curves_pointer_table[clamped_slot] -> MS_VQ37_FUEL_CURVE_SHADOW.
+lt_screv_ms9:
+mov.w @(0xA,r9),r0
+tst 0x1,r0
+bt lt_screv_unavail
+stc sr,r13
+mov r13,r0
+or 0xF0,r0
+ldc r0,sr
+mov.l @(lt_g5_active_slot,pc),r1
+mov.b @r1,r0
+extu.b r0,r0
+mov #0x5,r1
+cmp/hs r1,r0
+bf lt_screv_ms9_slot_ok
+mov #0x0,r0
+lt_screv_ms9_slot_ok:
+shll2 r0
+mov.l @(lt_g5_curves_ptrs,pc),r1
+mov.l @(r0,r1),r5
+mov.l @(lt_g5_ms_curves,pc),r4
+mov #0x20,r6
+bsr lt_memcpy
+nop
+ldc r13,sr
+bra lt_reply_ok_zero
+nop
+.else
 mov r4,r0
 cmp/eq 0x7,r0
 bt lt_screv_ms7
@@ -1838,7 +2028,7 @@ bt lt_screv_all
 bra lt_err_arg
 nop
 
-// scalar_id == 7: copy 8 B from fuel_cut_pointer_table[clamped_slot] -> 0xFFFF5D10.
+// scalar_id == 7: copy 8 B from fuel_cut_pointer_table[clamped_slot] -> MS_FUEL_CUT_SHADOW.
 lt_screv_ms7:
 mov.w @(0xA,r9),r0
 tst 0x1,r0
@@ -1866,7 +2056,7 @@ ldc r13,sr
 bra lt_reply_ok_zero
 nop
 
-// scalar_id == 8: copy u16 from throttle_pointer_table[clamped_slot] -> 0xFFFF5D28 & 0xFFFF1796.
+// scalar_id == 8: copy u16 from throttle_pointer_table[clamped_slot] -> throttle shadow & mirror.
 lt_screv_ms8:
 mov.w @(0xA,r9),r0
 tst 0x1,r0
@@ -1894,6 +2084,7 @@ mov.w r0,@r1
 ldc r13,sr
 bra lt_reply_ok_zero
 nop
+.endif
 
 // scalar_id == 0xFF: restore all direct scalars 0..6 and call limiter_commit if MSCF present.
 lt_screv_all:
@@ -1922,6 +2113,22 @@ lt_g5_scalar_tbl:
 .long LT_SCALAR_TABLE_ADDR
 lt_g5_scalar_shadow:
 .long LT_SCALAR_SHADOW_RAM
+.if LT_VQ37_LIMITERS
+lt_g5_ms_caps:
+.long MS_VQ37_FUEL_CAP_SHADOW
+lt_g5_ms_curves:
+.long MS_VQ37_FUEL_CURVE_SHADOW
+lt_g5_thr_shadow:
+.long MS_VQ37_THROTTLE_SELECTED_SHADOW
+lt_g5_active_slot:
+.long SIBLING_MS_SELECTOR_STATE
+lt_g5_caps_ptrs:
+.long MS_VQ37_FUEL_CAP_PTRS
+lt_g5_thr_ptrs:
+.long MS_THROTTLE_PTRS
+lt_g5_curves_ptrs:
+.long MS_VQ37_FUEL_CURVE_PTRS
+.else
 lt_g5_ms_shadow:
 .long MS_FUEL_CUT_SHADOW
 lt_g5_thr_shadow:
@@ -1934,6 +2141,7 @@ lt_g5_fc_ptrs:
 .long MS_FUEL_CUT_PTRS
 lt_g5_thr_ptrs:
 .long MS_THROTTLE_PTRS
+.endif
 lt_g5_limiter_commit:
 .long SIBLING_MS_LIMITER_COMMIT
 

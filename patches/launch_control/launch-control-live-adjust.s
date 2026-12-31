@@ -1,4 +1,6 @@
-// Live Stationary Launch RPM adjustment (brake + RES/SET) for exact JK08A.
+// Shared SH-2E live Stationary Launch RPM adjustment (brake + RES/SET)
+// template (LCCF v1; canonical 7MFK/JK08A coordinates; target bindings
+// supplied via per-target .equ header from patches/target_symbols.py).
 //
 // Called from lc_engine on every 10.24 ms pass after _sample with:
 //   r8  = base state (0xFFFF5D40)
@@ -51,7 +53,7 @@ add 0x8,r2
 lc_adj_check_brake:
 mov.l @(lc_adj_brake_addr,pc),r1
 mov.b @r1,r0
-tst 0x80,r0
+tst LC_BRAKE_MASK,r0
 bt lc_adj_predicates_done
 add 0x4,r2
 lc_adj_predicates_done:
@@ -146,7 +148,7 @@ tst r0,r0
 bf lc_adj_finish
 mov.l @(lc_adj_ascd_addr,pc),r1
 mov.b @r1,r0
-tst 0x80,r0
+tst LC_ASCD_MAIN_MASK,r0
 bf lc_adj_finish
 mov.w @(0x4,r9),r0
 cmp/pl r0
@@ -261,7 +263,7 @@ nop
 
 .align 4
 lc_adj_brake_addr:
-.long 0xFFFF2451
+.long LC_BRAKE_BYTE
 lc_adj_mscf_cfg:
 .long SIBLING_CF_ROM_BASE
 lc_adj_cf_ram:
@@ -275,7 +277,7 @@ lc_adj_cf_stat:
 lc_adj_sel_ram:
 .long SIBLING_MS_SELECTOR_STATE
 lc_adj_ascd_addr:
-.long 0xFFFF41AE
+.long LC_ASCD_STATUS
 lc_adj_tach_ticks:
 .word 195
 .else

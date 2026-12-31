@@ -15,7 +15,7 @@ from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from patches import registry, rom_address_profiles, runtime_bindings
+from patches import _target_symbols_features, registry, rom_address_profiles, runtime_bindings
 from patches.can_telemetry import can_telemetry_layout
 from patches.launch_control import launch_control_layout
 from patches.live_tuning import live_tuning_layout
@@ -121,7 +121,6 @@ _LC_7MFK_SYMBOLS: dict[str, int] = {
     "LC_BASE_RAM": 0xFFFF5D40,
     "LC_EXT_RAM": 0xFFFF6100,
     "LC_ADJ_RAM": 0xFFFF6120,
-    "LC_STOCK_ASCD_HOST": 0x000D09D8,
 }
 
 _RI_7MFK_SYMBOLS: dict[str, int] = {
@@ -134,6 +133,7 @@ _RI_7MFK_SYMBOLS: dict[str, int] = {
     "RI_STFT_WRAPPER_ORG": 0x000D8198,
     "RI_LTFT_WRAPPER_ORG": 0x000D81E8,
     "RI_IAVL_WRAPPER_ORG": 0x000D8208,
+    "RI_RX_DISPATCH_WRAPPER_ORG": 0x000D8240,
     "RI_IGNITION_ADAPTER_ORG": 0x000D8240,
     "RI_FEEDBACK_ARBITER_ORG": 0x000D8298,
     "RI_INJECTOR_HOOK_ORG": 0x000D8340,
@@ -326,48 +326,6 @@ def _can_telemetry_symbols(
 
     dyn_start = SH7059_CAN_DYNAMIC_WINDOW_START if profile.is_sh7059 else CAN_DYNAMIC_WINDOW_START
     tail_chain = profile.uses_tail_chain_completion
-    cf = profile.cruise_free
-    if cf is None:
-        raise ValueError(f"{profile.rom}: missing cruise_free profile")
-    sel_ram = base_map.ram.selector.start + ram_offset
-    ecu_ms = {
-        "CAN_ECU_MS_LIMITER_COMMIT": _MAP_COMMON_ORIGINS["MS_LIMITER_COMMIT_ORG"] + rom_offset,
-        "CAN_ECU_CF_ROM_BASE": cf.rom.start,
-        "CAN_ECU_CF_RAM_BASE": cf.ram.start,
-        "CAN_ECU_CF_VALIDATE": cf.rom.start + 0x2E8,
-        "CAN_ECU_CF_ACCEL": cf.rom.start + 0x55C,
-        "CAN_ECU_CF_STAT": cf.rom.start + 0x51C,
-        "CAN_ECU_MS_SELECTOR_STATE": sel_ram,
-    }
-    if profile.capabilities.rolling_launch and registry.feature("rotational_idle").supports_rom(
-        profile.rom, profile=profile
-    ):
-        lc_layout = launch_control_layout.load_layout()
-        ri_layout = rotational_idle_layout.load_layout()
-        ecu_ctrl = {
-            **ecu_ms,
-            "CAN_ECU_LC_CFG": lc_layout.configuration.start + rom_offset,
-            "CAN_ECU_LC_VALIDATOR": lc_layout.code_region_by_key["validator"].entry + rom_offset,
-            "CAN_ECU_LC_STATE": lc_layout.ram.base_state.start + ram_offset,
-            "CAN_ECU_LC_LIVE_ADJ": lc_layout.ram.live_adjust_state.start + ram_offset,
-            "CAN_ECU_RI_CFG": ri_layout.configuration.start + rom_offset,
-            "CAN_ECU_RI_CAN_CMD": (
-                ri_layout.ram.active.start + _ROTATIONAL_IDLE_CAN_CMD_OFFSET + ram_offset
-            ),
-        }
-    else:
-        # Layouts without Launch Control or Rotational Idle bind LC/RI sibling
-        # pointers strictly to 0 = absent (fail-closed UNSUPPORTED in 0x41/0x42).
-        ecu_ctrl = {
-            **ecu_ms,
-            "CAN_ECU_LC_CFG": 0,
-            "CAN_ECU_LC_VALIDATOR": 0,
-            "CAN_ECU_LC_STATE": 0,
-            "CAN_ECU_LC_LIVE_ADJ": 0,
-            "CAN_ECU_RI_CFG": 0,
-            "CAN_ECU_RI_CAN_CMD": 0,
-        }
-
     off_table_tx = mailbox_allocation is not None and mailbox_allocation.uses_off_table_mb31_tx
     result: dict[str, int] = {
         **_shifted(_CAN_COMMON_ORIGINS, rom_offset),
@@ -394,7 +352,6 @@ def _can_telemetry_symbols(
         "CAN_MARGIN_METRIC": can_sym["knock_metric_base"],
         "CAN_MARGIN_THRESHOLD": can_sym["knock_threshold_base"],
         "CAN_DYN_WINDOW_START": dyn_start,
-        **ecu_ctrl,
     }
     if not tail_chain:
         result["CAN_STOCK_ACTIVITY_STATE"] = can_sym["stock_activity_state"]
@@ -404,13 +361,26 @@ def _can_telemetry_symbols(
 
 def _live_tuning_symbols(
     profile: rom_address_profiles.AddressProfile,
+    base_map: map_switching_layout.Layout,
     *,
     mailbox_allocation: mailbox.MailboxAllocation | None = None,
 ) -> dict[str, int]:
     if not registry.feature("live_tuning").supports_rom(profile.rom, profile=profile):
         return {}
+    rom_offset = _envelope_rom_offset(profile, base_map)
     base = dict(_LT_7MFK_SYMBOLS if profile.is_canonical_7mfk else _LT_1ME3B_SYMBOLS)
     lt_layout = live_tuning_layout.load_layout(profile.canonical_rom)
+    standalone_can = lt_layout.standalone_can
+    if not standalone_can:
+        base["LT_CRC16_ORG"] = _CAN_COMMON_ORIGINS["CAN_CRC16_ORG"] + rom_offset
+    base_can_id = lt_layout.can.base_can_id if lt_layout.can is not None else 0x6F0
+    base.update(
+        _target_symbols_features.live_tuning_stock_symbols(
+            profile,
+            standalone_can=standalone_can,
+            base_can_id=base_can_id,
+        )
+    )
     pool_size = (
         profile.live_tuning_pool_size
         if profile.live_tuning_pool_size is not None
@@ -426,15 +396,49 @@ def _live_tuning_symbols(
 
 def _feature_chain_and_sibling_symbols(
     profile: rom_address_profiles.AddressProfile,
+    base_map: map_switching_layout.Layout,
     symbols: Mapping[str, int],
     *,
     feature: str | None,
 ) -> dict[str, int]:
+    rom_offset = _envelope_rom_offset(profile, base_map)
+    ram_offset = _envelope_ram_offset(profile, base_map)
     has_lc = profile.is_canonical_7mfk and profile.capabilities.rolling_launch
+    has_ri = profile.is_canonical_7mfk and registry.feature("rotational_idle").supports_rom(
+        profile.rom, profile=profile
+    )
     has_ct = profile.capabilities.can_telemetry
     cf = profile.cruise_free
     if cf is None:
         raise ValueError(f"{profile.rom}: missing cruise_free profile")
+    if has_lc:
+        lc_layout = launch_control_layout.load_layout()
+        lc_siblings = {
+            "SIBLING_LC_CFG": lc_layout.configuration.start + rom_offset,
+            "SIBLING_LC_VALIDATOR": lc_layout.code_region_by_key["validator"].entry + rom_offset,
+            "SIBLING_LC_STATE": lc_layout.ram.base_state.start + ram_offset,
+            "SIBLING_LC_LIVE_ADJ": lc_layout.ram.live_adjust_state.start + ram_offset,
+        }
+    else:
+        lc_siblings = {
+            "SIBLING_LC_CFG": 0,
+            "SIBLING_LC_VALIDATOR": 0,
+            "SIBLING_LC_STATE": 0,
+            "SIBLING_LC_LIVE_ADJ": 0,
+        }
+    if has_ri:
+        ri_layout = rotational_idle_layout.load_layout()
+        ri_siblings = {
+            "SIBLING_RI_CFG": ri_layout.configuration.start + rom_offset,
+            "SIBLING_RI_CAN_CMD": (
+                ri_layout.ram.active.start + _ROTATIONAL_IDLE_CAN_CMD_OFFSET + ram_offset
+            ),
+        }
+    else:
+        ri_siblings = {
+            "SIBLING_RI_CFG": 0,
+            "SIBLING_RI_CAN_CMD": 0,
+        }
     out: dict[str, int] = {
         "SIBLING_HAS_MAP_SWITCHING": 1,
         "SIBLING_HAS_LAUNCH_CONTROL": 1 if has_lc else 0,
@@ -446,23 +450,27 @@ def _feature_chain_and_sibling_symbols(
         "SIBLING_CF_VALIDATE": cf.rom.start + 0x2E8,
         "SIBLING_CF_STAT": cf.rom.start + 0x51C,
         "SIBLING_CF_ACCEL": cf.rom.start + 0x55C,
-        "SIBLING_LC_STATE": _LC_7MFK_SYMBOLS["LC_BASE_RAM"] if has_lc else 0,
+        **lc_siblings,
+        **ri_siblings,
         "SIBLING_CAN_TELEM_STATUS": (
             symbols["CAN_STATE_RAM"] + 0x07 if "CAN_STATE_RAM" in symbols else 0
         ),
     }
     if profile.is_canonical_7mfk:
         out.update(_LC_7MFK_SYMBOLS)
+        out.update(_target_symbols_features.launch_control_stock_symbols(profile))
         out.update(_RI_7MFK_SYMBOLS)
+        out.update(_target_symbols_features.rotational_idle_stock_symbols(profile))
 
     eff = feature or ("can_telemetry" if has_ct else "map_switching")
     if eff == "launch_control":
+        roll_hooks = profile.rolling_hook_by_key
         out.update(
             {
-                "NEXT_PERIODIC_10MS": 0x000A9554,
+                "NEXT_PERIODIC_10MS": roll_hooks["displaced_periodic_task"].stock,
                 "NEXT_SELECTOR_HOST": symbols["MS_SELECTOR_HOST_ORG"],
                 "NEXT_STARTUP_INITIALIZER": symbols["MS_STARTUP_WRAPPER_ORG"],
-                "NEXT_IGNITION_COMMAND": 0x0002A892,
+                "NEXT_IGNITION_COMMAND": roll_hooks["primary_ignition_command"].stock,
                 "NEXT_FEEDBACK_SERIALIZER": symbols["MS_FEEDBACK_WRAPPER_ORG"],
                 "NEXT_TACH_180": cf.rom.start + 0x4A0,
                 "NEXT_TACH_1F9": cf.rom.start + 0x4C0,
@@ -633,8 +641,8 @@ def symbols_for_profile(
                 profile, base_map, base_can, mailbox_allocation=mailbox_allocation
             )
         )
-    symbols.update(_live_tuning_symbols(profile, mailbox_allocation=mailbox_allocation))
-    symbols.update(_feature_chain_and_sibling_symbols(profile, symbols, feature=feature))
+    symbols.update(_live_tuning_symbols(profile, base_map, mailbox_allocation=mailbox_allocation))
+    symbols.update(_feature_chain_and_sibling_symbols(profile, base_map, symbols, feature=feature))
     if live_tuning_targets is not None:
         symbols.update(live_tuning_targets)
     return symbols

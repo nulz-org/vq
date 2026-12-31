@@ -86,7 +86,57 @@ _FEATURE_KEYS_REQUIRED = (
     "specs",
     "summary",
 )
-_FEATURE_KEYS_OPTIONAL = ("manifests_by_rom", "payloads_by_rom")
+
+
+def _discover_rom_manifests(
+    directory: Path,
+    slug: str,
+    default_manifest: Path,
+    root: Path,
+) -> tuple[tuple[str, Path], ...]:
+    feature_dir = root / directory
+    if not feature_dir.is_dir():
+        return ()
+    default_resolved = (root / default_manifest).resolve()
+    seen: dict[str, Path] = {}
+    if default_resolved.is_file():
+        default_stat = default_resolved.stat()
+        default_rom = _manifest_source_rom(
+            str(default_resolved), default_stat.st_mtime_ns, default_stat.st_size
+        )
+        if default_rom is not None:
+            seen[default_rom.upper()] = default_manifest
+    discovered: list[tuple[str, Path]] = []
+    for candidate in sorted(feature_dir.glob(f"{slug}-*-layout.toml")):
+        if candidate.resolve() == default_resolved:
+            continue
+        stat = candidate.stat()
+        source_rom = _manifest_source_rom(str(candidate.resolve()), stat.st_mtime_ns, stat.st_size)
+        if source_rom is None:
+            continue
+        rom_key = source_rom.upper()
+        rel_path = candidate.relative_to(root)
+        if rom_key in seen:
+            raise ValueError(
+                f"{directory}: duplicate layout manifest for ROM {rom_key!r}: "
+                f"{seen[rom_key]} and {rel_path}"
+            )
+        seen[rom_key] = rel_path
+        discovered.append((rom_key, rel_path))
+    return tuple(discovered)
+
+
+def _discover_rom_payloads(
+    rom_manifests: tuple[tuple[str, Path], ...],
+    root: Path,
+) -> tuple[tuple[str, Path], ...]:
+    discovered: list[tuple[str, Path]] = []
+    for rom_key, rel_manifest in rom_manifests:
+        payload_name = rel_manifest.name.removesuffix("-layout.toml") + "-payloads.toml"
+        rel_payload = rel_manifest.with_name(payload_name)
+        if (root / rel_payload).is_file():
+            discovered.append((rom_key, rel_payload))
+    return tuple(discovered)
 
 
 @dataclass(frozen=True)
@@ -115,24 +165,28 @@ class FeatureDescriptor:
     payloads: Path
     specs: tuple[str, ...]
     summary: str
-    manifests_by_rom: tuple[tuple[str, Path], ...] = ()
-    payloads_by_rom: tuple[tuple[str, Path], ...] = ()
 
     @property
     def package_name(self) -> str:
         return f"patches.{self.key}"
 
+    def _rom_manifests(self, *, root: Path = ROOT) -> tuple[tuple[str, Path], ...]:
+        return _discover_rom_manifests(self.directory, self.slug, self.manifest, root)
+
+    def _rom_payloads(self, *, root: Path = ROOT) -> tuple[tuple[str, Path], ...]:
+        return _discover_rom_payloads(self._rom_manifests(root=root), root)
+
     @property
     def manifest_rom_map(self) -> dict[str, Path]:
-        return dict(self.manifests_by_rom)
+        return dict(self._rom_manifests())
 
     @property
     def payloads_rom_map(self) -> dict[str, Path]:
-        return dict(self.payloads_by_rom)
+        return dict(self._rom_payloads())
 
     @property
     def manifest_roms(self) -> frozenset[str]:
-        return frozenset(rom for rom, _ in self.manifests_by_rom)
+        return frozenset(rom for rom, _ in self._rom_manifests())
 
     def module(self) -> ModuleType:
         return importlib.import_module(self.package_name)
@@ -140,7 +194,7 @@ class FeatureDescriptor:
     def manifest_path(self, rom: str | None = None, *, root: Path = ROOT) -> Path:
         if rom is not None:
             rom_key = str(rom).upper()
-            override = self.manifest_rom_map.get(rom_key)
+            override = dict(self._rom_manifests(root=root)).get(rom_key)
             if override is not None:
                 return root / override
         return root / self.manifest
@@ -148,7 +202,7 @@ class FeatureDescriptor:
     def payloads_path(self, rom: str | None = None, *, root: Path = ROOT) -> Path:
         if rom is not None:
             rom_key = str(rom).upper()
-            override = self.payloads_rom_map.get(rom_key)
+            override = dict(self._rom_payloads(root=root)).get(rom_key)
             if override is not None:
                 return root / override
         return root / self.payloads
@@ -257,24 +311,11 @@ class FeatureDescriptor:
 
     def iter_manifest_paths(self, *, root: Path = ROOT) -> tuple[Path, ...]:
         paths = [root / self.manifest]
-        for _rom, rel_path in self.manifests_by_rom:
+        for _rom, rel_path in self._rom_manifests(root=root):
             resolved = root / rel_path
             if resolved not in paths:
                 paths.append(resolved)
         return tuple(paths)
-
-
-def _parse_rom_path_table(raw: object, context: str) -> tuple[tuple[str, Path], ...]:
-    if raw is None:
-        return ()
-    if not isinstance(raw, dict):
-        raise TypeError(f"{context}: expected a TOML table")
-    items: list[tuple[str, Path]] = []
-    for rom_key, rel_value in sorted(raw.items()):
-        if not isinstance(rom_key, str) or not isinstance(rel_value, str):
-            raise TypeError(f"{context}: expected string ROM keys and relative path values")
-        items.append((rom_key.upper(), Path(rel_value)))
-    return tuple(items)
 
 
 @cache
@@ -293,12 +334,7 @@ def load_registry(path: Path | str = DEFAULT_REGISTRY) -> tuple[FeatureDescripto
     seen_slugs: set[str] = set()
     for index, row in enumerate(rows):
         context = f"{resolved.name} [[feature]][{index}]"
-        entry = require_exact_keys(
-            row,
-            _FEATURE_KEYS_REQUIRED,
-            context,
-            optional=_FEATURE_KEYS_OPTIONAL,
-        )
+        entry = require_exact_keys(row, _FEATURE_KEYS_REQUIRED, context)
         key = entry["key"]
         slug = entry["slug"]
         if key in seen_keys:
@@ -320,12 +356,6 @@ def load_registry(path: Path | str = DEFAULT_REGISTRY) -> tuple[FeatureDescripto
                 payloads=Path(entry["payloads"]),
                 specs=tuple(entry["specs"]),
                 summary=entry["summary"],
-                manifests_by_rom=_parse_rom_path_table(
-                    entry.get("manifests_by_rom"), f"{context}.manifests_by_rom"
-                ),
-                payloads_by_rom=_parse_rom_path_table(
-                    entry.get("payloads_by_rom"), f"{context}.payloads_by_rom"
-                ),
             )
         )
     return tuple(descriptors)
