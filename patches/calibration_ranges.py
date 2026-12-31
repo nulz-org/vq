@@ -108,8 +108,9 @@ def stock_pinned_offsets(target: runtime_targets.RuntimeTarget) -> frozenset[int
         spans += [
             (telemetry.configuration.start, telemetry.configuration.size),
             (telemetry.reserved_rom.start, telemetry.reserved_rom.size),
-            (telemetry.mailbox_record_address, 4),
         ]
+        if telemetry.mailbox_record_address is not None:
+            spans.append((telemetry.mailbox_record_address, 4))
         spans += [(item.address, item.width) for item in telemetry.hooks]
     ri = target.rotational_idle_layout
     if ri is not None:

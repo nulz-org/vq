@@ -107,6 +107,56 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff1a10"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:00077d06"
+note = "Verified CAN telemetry v3 source request_flow_raw on 1ba0a at 0xffff1a10"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff1a24"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0007857e"
+note = "Verified CAN telemetry v3 source request_flow_raw on 1bf0a at 0xffff1a24"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff1a90"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:00079f7a"
+note = "Verified CAN telemetry v3 source request_flow_raw on 1ca4a at 0xffff1a90"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff1a90"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:0007a1de"
+note = "Verified CAN telemetry v3 source request_flow_raw on 1cj0c at 0xffff1a90"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff1a90"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:0007a1de"
+note = "Verified CAN telemetry v3 source request_flow_raw on 1cj1b at 0xffff1a90"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe899e"
 
@@ -126,6 +176,16 @@ note = """
 R13 is FFFE8280 and the indexed store adds 0x71E, publishing the curve-pair \
 result to FFFE899E. The 0xB01DC literal independently selects this word for \
 the following load."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff1994"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:00076004"
+note = "Verified CAN telemetry v3 source request_flow_raw on 1mb6a at 0xffff1994"
 
 [[symbol]]
 layout = "1me3b"
@@ -154,6 +214,16 @@ conversion of this raw code coordinate remains unestablished."""
 kind = "l0"
 supports = "identity"
 at = "1me3b:000ac2aa"
+
+[[symbol]]
+layout = "1nb0a"
+address = "ffff19e6"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00075822"
+note = "Verified CAN telemetry v3 source request_flow_raw on 1nb0a at 0xffff19e6"
 
 [[symbol]]
 layout = "1nd"
@@ -186,6 +256,36 @@ at = "1nd:000a56d6"
 kind = "l0"
 supports = "identity"
 at = "1nd:000a5cf2"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff1994"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:00076724"
+note = "Verified CAN telemetry v3 source request_flow_raw on 1nf2d at 0xffff1994"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff1994"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0007652c"
+note = "Verified CAN telemetry v3 source request_flow_raw on 1nh0c at 0xffff1994"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff1994"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:000767d0"
+note = "Verified CAN telemetry v3 source request_flow_raw on 1nh0d at 0xffff1994"
 
 [[symbol]]
 layout = "7mfk"

@@ -175,6 +175,66 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff2502"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000c502c"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_actual_b1_raw on 1ba0a at \
+0xffff2502"""
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff252a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000c69c4"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_actual_b1_raw on 1bf0a at \
+0xffff252a"""
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff25aa"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000cd92a"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_actual_b1_raw on 1ca4a at \
+0xffff25aa"""
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff25ad"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000cdbf2"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_actual_b1_raw on 1cj0c at \
+0xffff25ad"""
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff25ad"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:000cdbf2"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_actual_b1_raw on 1cj1b at \
+0xffff25ad"""
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe9439"
 
@@ -192,6 +252,18 @@ value = "fffe9439"
 note = """
 The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, \
 from FFFE9439 on 1EK7A."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff244f"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000d0104"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_actual_b1_raw on 1mb6a at \
+0xffff244f"""
 
 [[symbol]]
 layout = "1me3b"
@@ -212,6 +284,18 @@ calculation; physical angle conversion, diagnostic identity and cadence \
 require their own target qualification."""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff24c6"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000c194c"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_actual_b1_raw on 1nb0a at \
+0xffff24c6"""
+
+[[symbol]]
 layout = "1nd"
 address = "fffe945d"
 
@@ -227,6 +311,42 @@ clamping to -128..127 and centered-error publication. The second comparison \
 separately reads fffe945e. This independently grounds first actual-byte \
 storage and its comparison role; producer, physical angle conversion, \
 diagnostic identity and cadence require separate target qualification."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff244f"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000d082c"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_actual_b1_raw on 1nf2d at \
+0xffff244f"""
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff244f"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000d0648"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_actual_b1_raw on 1nh0c at \
+0xffff244f"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff244f"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:000d08f0"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_actual_b1_raw on 1nh0d at \
+0xffff244f"""
 
 [[symbol]]
 layout = "7mfk"

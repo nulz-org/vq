@@ -182,6 +182,61 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff2398"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:00058624"
+note = """
+Verified CAN telemetry v3 source af_state_factor_raw on 1ba0a at 0xffff2398"""
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff23b8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0005785e"
+note = """
+Verified CAN telemetry v3 source af_state_factor_raw on 1bf0a at 0xffff23b8"""
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff2438"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:00058dd6"
+note = """
+Verified CAN telemetry v3 source af_state_factor_raw on 1ca4a at 0xffff2438"""
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff2438"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:00059e90"
+note = """
+Verified CAN telemetry v3 source af_state_factor_raw on 1cj0c at 0xffff2438"""
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff2438"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:00059e90"
+note = """
+Verified CAN telemetry v3 source af_state_factor_raw on 1cj1b at 0xffff2438"""
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe92de"
 
@@ -201,6 +256,17 @@ The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, \
 from FFFE92DE on 1EK7A."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "ffff231c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:00055802"
+note = """
+Verified CAN telemetry v3 source af_state_factor_raw on 1mb6a at 0xffff231c"""
+
+[[symbol]]
 layout = "1me3b"
 address = "fffe92e2"
 
@@ -218,6 +284,17 @@ interpretation, diagnostic identity and cadence require separate target \
 qualification."""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff235c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00056cea"
+note = """
+Verified CAN telemetry v3 source af_state_factor_raw on 1nb0a at 0xffff235c"""
+
+[[symbol]]
 layout = "1nd"
 address = "fffe9318"
 
@@ -233,6 +310,39 @@ inclusive 0x1000..0x6000 before publication. This directly grounds target \
 storage and this selector path; other writer paths, physical mixture \
 interpretation, diagnostic identity and cadence require separate target \
 qualification."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff231c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:00055d9a"
+note = """
+Verified CAN telemetry v3 source af_state_factor_raw on 1nf2d at 0xffff231c"""
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff231c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00055ba2"
+note = """
+Verified CAN telemetry v3 source af_state_factor_raw on 1nh0c at 0xffff231c"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff231c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:00055e46"
+note = """
+Verified CAN telemetry v3 source af_state_factor_raw on 1nh0d at 0xffff231c"""
 
 [[symbol]]
 layout = "7mfk"

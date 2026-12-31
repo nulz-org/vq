@@ -171,7 +171,13 @@ def _map_harness_archetype(
     profile: rom_address_profiles.AddressProfile,
 ) -> tuple[tuple[str, ...], str]:
     defines: list[str] = []
-    if profile.has_dual_cvtc:
+    if profile.cvtc_model == "single_exhaust":
+        marker = (
+            "VQ_SH_ELF_MAP_SWITCHING status=PASS cases=132 selector=18 "
+            "adapters=91 limiter=14 feedback=9 feedback_invocations=17 "
+            "entries=12"
+        )
+    elif profile.has_dual_cvtc:
         defines.append("ARCH_CVTC_DUAL")
         marker = (
             "VQ_SH_ELF_MAP_SWITCHING status=PASS cases=140 selector=18 "

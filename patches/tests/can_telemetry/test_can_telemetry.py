@@ -353,6 +353,7 @@ class CanTelemetryContractTest(unittest.TestCase):
         )
 
     def test_layout_mutations_fail_closed(self):
+        assert self.layout.mailbox_record_address is not None
         cases = (
             replace(
                 self.layout,

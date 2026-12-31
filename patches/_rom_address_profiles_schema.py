@@ -572,9 +572,16 @@ def expected_map_family_keys(cvtc_model: str, ignition_coordinator: str) -> froz
     raise AddressProfileError(f"unsupported cvtc_model {cvtc_model!r}")
 
 
-def expected_map_hook_keys(cvtc_model: str, ignition_coordinator: str) -> frozenset[str]:
+def expected_map_hook_keys(
+    cvtc_model: str,
+    ignition_coordinator: str,
+    *,
+    has_second_4e1c0: bool = True,
+) -> frozenset[str]:
     if cvtc_model == "single_exhaust":
-        return SINGLE_CVTC_MAP_HOOK_KEYS
+        if has_second_4e1c0:
+            return SINGLE_CVTC_MAP_HOOK_KEYS
+        return SINGLE_CVTC_MAP_HOOK_KEYS - {"ignition_lookup_4e1c0_b"}
     if cvtc_model == "dual_cvtc":
         return DUAL_CVTC_MAP_HOOK_KEYS
     if cvtc_model == "vvel_intake":
@@ -621,9 +628,18 @@ def expected_rolling_symbol_keys(cvtc_model: str) -> frozenset[str]:
     return ROLLING_SYMBOL_KEYS
 
 
-def expected_can_symbol_keys(cvtc_model: str, telemetry_completion: str) -> frozenset[str]:
+def expected_can_symbol_keys(
+    cvtc_model: str,
+    telemetry_completion: str,
+    *,
+    off_table_tx: bool = False,
+) -> frozenset[str]:
     if telemetry_completion == "inline_mb28":
-        return CAN_SYMBOL_KEYS_INLINE_MB28
-    if cvtc_model == "dual_cvtc":
-        return CAN_SYMBOL_KEYS_DUAL_CVTC
-    return CAN_SYMBOL_KEYS_COMMON
+        keys = CAN_SYMBOL_KEYS_INLINE_MB28
+    elif cvtc_model == "dual_cvtc":
+        keys = CAN_SYMBOL_KEYS_DUAL_CVTC
+    else:
+        keys = CAN_SYMBOL_KEYS_COMMON
+    if off_table_tx:
+        return keys - {"mailbox_record_address", "mailbox_record_stock"}
+    return keys

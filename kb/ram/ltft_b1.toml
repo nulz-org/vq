@@ -165,6 +165,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff23b2"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0005b540"
+note = "Verified CAN telemetry v3 source ltft_b1_raw on 1ba0a at 0xffff23b2"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff23d2"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:00059f22"
+note = "Verified CAN telemetry v3 source ltft_b1_raw on 1bf0a at 0xffff23d2"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff2452"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0005cca8"
+note = "Verified CAN telemetry v3 source ltft_b1_raw on 1ca4a at 0xffff2452"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff2452"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:0005ceb4"
+note = "Verified CAN telemetry v3 source ltft_b1_raw on 1cj0c at 0xffff2452"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff2452"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:0005ceb4"
+note = "Verified CAN telemetry v3 source ltft_b1_raw on 1cj1b at 0xffff2452"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe92c8"
 
@@ -182,6 +232,16 @@ value = "fffe92c8"
 note = """
 The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, \
 from FFFE92C8 on 1EK7A."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff2306"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000578c6"
+note = "Verified CAN telemetry v3 source ltft_b1_raw on 1mb6a at 0xffff2306"
 
 [[symbol]]
 layout = "1me3b"
@@ -205,6 +265,16 @@ supports = "identity"
 at = "1me3b:00086f14"
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff2376"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000592ba"
+note = "Verified CAN telemetry v3 source ltft_b1_raw on 1nb0a at 0xffff2376"
+
+[[symbol]]
 layout = "1nd"
 address = "fffe9302"
 
@@ -224,6 +294,36 @@ and live cadence require separate target validation."""
 kind = "l0"
 supports = "identity"
 at = "1nd:000825fa"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff2306"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:00057e5e"
+note = "Verified CAN telemetry v3 source ltft_b1_raw on 1nf2d at 0xffff2306"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff2306"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00057c66"
+note = "Verified CAN telemetry v3 source ltft_b1_raw on 1nh0c at 0xffff2306"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff2306"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:00057f0a"
+note = "Verified CAN telemetry v3 source ltft_b1_raw on 1nh0d at 0xffff2306"
 
 [[symbol]]
 layout = "7mfk"

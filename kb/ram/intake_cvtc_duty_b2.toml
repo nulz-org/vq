@@ -48,6 +48,66 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff2501"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000c6412"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_duty_b2_raw on 1ba0a at \
+0xffff2501"""
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff2529"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000c6ee8"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_duty_b2_raw on 1bf0a at \
+0xffff2529"""
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff25a9"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000ced3e"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_duty_b2_raw on 1ca4a at \
+0xffff25a9"""
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff25ac"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000cf01c"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_duty_b2_raw on 1cj0c at \
+0xffff25ac"""
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff25ac"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:000cf01c"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_duty_b2_raw on 1cj1b at \
+0xffff25ac"""
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe9438"
 
@@ -65,6 +125,18 @@ value = "fffe9438"
 note = """
 The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, \
 from FFFE9438 on 1EK7A."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff244e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000d1b80"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_duty_b2_raw on 1mb6a at \
+0xffff244e"""
 
 [[symbol]]
 layout = "1me3b"
@@ -104,6 +176,18 @@ programs between x*25/64 - 0.1 and (x+1)*25/64 percent; the module executes \
 the output stage of every VQ37 image"""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff24c5"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000c2b1e"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_duty_b2_raw on 1nb0a at \
+0xffff24c5"""
+
+[[symbol]]
 layout = "1nd"
 address = "fffe945c"
 scale = "x*25/64"
@@ -140,6 +224,42 @@ note = """
 The high byte x of a duty word bounds the duty that the 16-bit scheme \
 programs between x*25/64 - 0.1 and (x+1)*25/64 percent; the module executes \
 the output stage of every VQ37 image"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff244e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000d22a8"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_duty_b2_raw on 1nf2d at \
+0xffff244e"""
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff244e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000d20c4"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_duty_b2_raw on 1nh0c at \
+0xffff244e"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff244e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:000d236c"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_duty_b2_raw on 1nh0d at \
+0xffff244e"""
 
 [[symbol]]
 layout = "7mfk"

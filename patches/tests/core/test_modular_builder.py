@@ -371,6 +371,7 @@ def test_7mfk_stockless_vqbh_rollback_and_rebuild_preserves_edits() -> None:
     anchor = rom_address_profiles.profile_for_rom("JK08A").header_anchor_addr
     assert target.telemetry_layout is not None
     mb_addr = target.telemetry_layout.mailbox_record_address
+    assert mb_addr is not None
     assert stock[mb_addr : mb_addr + 4] == b"\x05\x00\x00\x00"
 
     full = build_rom.build_image(stock, rom="JK08A")
@@ -691,6 +692,7 @@ def test_layer0_base_can_id_and_can_cfg_synchronization_on_7mfk() -> None:
     bundle = layout_build_spec.load_default_bundle()
     assert target.telemetry_layout is not None
     mb_addr = target.telemetry_layout.mailbox_record_address
+    assert mb_addr is not None
     recalc = _recalc_for_target(target)
 
     # 1. Explicit base_can_id=0x6A0 updates CAN_CFG.can_id + CRC + mailbox + VQBH

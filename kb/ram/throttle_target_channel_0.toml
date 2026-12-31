@@ -45,6 +45,66 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff4266"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:00072a74"
+note = """
+Verified CAN telemetry v3 source throttle_target_channel_0_raw on 1ba0a at \
+0xffff4266"""
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff42ba"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000732d8"
+note = """
+Verified CAN telemetry v3 source throttle_target_channel_0_raw on 1bf0a at \
+0xffff42ba"""
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff4482"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:00074b40"
+note = """
+Verified CAN telemetry v3 source throttle_target_channel_0_raw on 1ca4a at \
+0xffff4482"""
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff4486"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:00074d98"
+note = """
+Verified CAN telemetry v3 source throttle_target_channel_0_raw on 1cj0c at \
+0xffff4486"""
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff4486"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:00074d98"
+note = """
+Verified CAN telemetry v3 source throttle_target_channel_0_raw on 1cj1b at \
+0xffff4486"""
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffebb80"
 
@@ -54,6 +114,18 @@ at = "1ek7a:000a97fa"
 note = """
 The operand corresponding to 000a5b56 in 1ME3B is FFFEBB80 here \
 (exact-bytes)."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff434e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000714a6"
+note = """
+Verified CAN telemetry v3 source throttle_target_channel_0_raw on 1mb6a at \
+0xffff434e"""
 
 [[symbol]]
 layout = "1me3b"
@@ -73,6 +145,18 @@ fffeb80c; physical opening scale, bank identity, actuator response and \
 cadence remain separate target qualifications."""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff4202"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00070fe0"
+note = """
+Verified CAN telemetry v3 source throttle_target_channel_0_raw on 1nb0a at \
+0xffff4202"""
+
+[[symbol]]
 layout = "1nd"
 address = "fffeb6c4"
 
@@ -88,6 +172,42 @@ assignments of the terminal R13 index retain its doubled value. Dispatcher \
 1 at 0009ef84 after setting R4=1. This binds channel-0 target storage \
 fffeb6c4; physical opening scale, bank identity, actuator response and \
 cadence remain separate target qualifications."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff435e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:00071bc6"
+note = """
+Verified CAN telemetry v3 source throttle_target_channel_0_raw on 1nf2d at \
+0xffff435e"""
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff4356"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000719ce"
+note = """
+Verified CAN telemetry v3 source throttle_target_channel_0_raw on 1nh0c at \
+0xffff4356"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff435e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:00071c72"
+note = """
+Verified CAN telemetry v3 source throttle_target_channel_0_raw on 1nh0d at \
+0xffff435e"""
 
 [[symbol]]
 layout = "7mfk"

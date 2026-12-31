@@ -1,4 +1,54 @@
 [[symbol]]
+layout = "1ba0a"
+address = "ffff227c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0004b6d8"
+note = "Verified CAN telemetry knock_metric_base on 1ba0a at 0xffff227c"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff229c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0004b7d8"
+note = "Verified CAN telemetry knock_metric_base on 1bf0a at 0xffff229c"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff231c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0004c8f4"
+note = "Verified CAN telemetry knock_metric_base on 1ca4a at 0xffff231c"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff231c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:0004ceb4"
+note = "Verified CAN telemetry knock_metric_base on 1cj0c at 0xffff231c"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff231c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:0004ceb4"
+note = "Verified CAN telemetry knock_metric_base on 1cj1b at 0xffff231c"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe9190"
 
@@ -8,6 +58,16 @@ at = "1ek7a:0007423a"
 note = """
 The target evaluator addresses the offset-binary metric at base + 4 * (n - \
 1)."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff21d4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_metric_base on 1mb6a at 0xffff21d4"
 
 [[symbol]]
 layout = "1me3b"
@@ -23,6 +83,16 @@ Target evaluator stores the offset-binary metric of channel n at base plus 4 \
 * (n - 1)"""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff2248"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0004af38"
+note = "Verified CAN telemetry knock_metric_base on 1nb0a at 0xffff2248"
+
+[[symbol]]
 layout = "1nd"
 address = "fffe91cc"
 
@@ -34,6 +104,36 @@ to = "7mfk:ffff21d8"
 note = """
 Target evaluator stores the offset-binary metric of channel n at base plus 4 \
 * (n - 1)"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff21d4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_metric_base on 1nf2d at 0xffff21d4"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff21d4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_metric_base on 1nh0c at 0xffff21d4"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff21d4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_metric_base on 1nh0d at 0xffff21d4"
 
 [[symbol]]
 layout = "7mfk"

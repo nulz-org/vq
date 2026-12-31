@@ -82,19 +82,18 @@ def _can_omissions(
     parsed: Mapping[str, core_assembly.ParsedSource],
     fixture: bytes | bytearray,
 ) -> tuple[tuple[str, tuple[tuple[str, str], ...], str], ...]:
-    """Shared harness edits that each remove one measured telemetry outcome."""
-    control = parsed["control"]
-    config_entry = control.labels["telemetry_control_config_valid"]
+    """Shared v3 harness edits that each remove one measured telemetry outcome."""
+    capture = parsed["capture"]
+    config_entry = capture.labels["telemetry_config_valid"]
     magic = next(
         row
-        for row in control.statements
+        for row in capture.statements
         if row.kind == "instruction"
         and row.address >= config_entry
         and core_assembly.mnemonic(row) == "bf"
     )
     magic_word = int.from_bytes(fixture[magic.address : magic.address + 2], "big")
-    magic_target = core_assembly.validate_direct_branch_encoding(control, magic, magic_word)
-    capture = parsed["capture"]
+    magic_target = core_assembly.validate_direct_branch_encoding(capture, magic, magic_word)
     measured_capture = can_verifier._measured_statements("capture", capture, layout)  # noqa: SLF001
     zero = next(
         row
@@ -105,33 +104,7 @@ def _can_omissions(
     )
     zero_word = int.from_bytes(fixture[zero.address : zero.address + 2], "big")
     zero_target = core_assembly.validate_direct_branch_encoding(capture, zero, zero_word)
-    clamp = next(
-        row
-        for row in measured_capture
-        if row.kind == "instruction" and row.text == "bf telemetry_build_context_valid"
-    )
-    capture_fail = min(
-        (
-            row
-            for row in measured_capture
-            if row.kind == "instruction" and row.text == "bf telemetry_capture_return"
-        ),
-        key=lambda row: row.address,
-    )
-    capture_word = int.from_bytes(fixture[capture_fail.address : capture_fail.address + 2], "big")
-    capture_target = core_assembly.validate_direct_branch_encoding(
-        capture, capture_fail, capture_word
-    )
-    completion = parsed["completion"]
-    measured_completion = can_verifier._measured_statements(  # noqa: SLF001
-        "completion", completion, layout
-    )
-    idle_ack = next(
-        row
-        for row in measured_completion
-        if row.kind == "instruction" and row.text == "bt telemetry_completion_busy_valid"
-    )
-    request_entry = layout.code_region_by_key["request_page"].entry
+    request_entry = layout.code_region_by_key["request_frame"].entry
     request_copy = (
         "{{\n        size_t index;\n        for (index = 0; index < 8; ++index)\n"
         "            ram_pointer(MAILBOX_DATA)[index] = "
@@ -139,9 +112,7 @@ def _can_omissions(
     )
     isr_standin = (
         "{\n        size_t index;\n        for (index = 0; index < 8; ++index)\n"
-        "            registers[index] = (uint32_t)index + 1U;\n"
-        "        if (((txack | aback) & MAILBOX26_MASK) != 0)\n"
-        "            write_u16(ram_pointer(IRR1), 0x0100);\n    }"
+        "            regs[index] = (uint32_t)(index + 1U);\n    }"
     )
 
     def one(name: str, old: str, new: str, reason: str) -> tuple[str, tuple[tuple[str, str]], str]:
@@ -150,70 +121,49 @@ def _can_omissions(
     return (
         one(
             "main",
-            "(void)invoke_r4(MAIN_WRAPPER, 0);",
-            "(void)invoke_r4(CONTROL_POLL, 0);\n    (void)invoke_r4(CAPTURE, 0);",
+            "(void)invoke_r4(MAIN_WRAPPER, 0U);",
+            "(void)invoke_r4(CONTROL_POLL, 0U);\n    (void)invoke_r4(CAPTURE, 0U);",
             f"uncovered CAN wrapper entry {layout.code_region_by_key['main_wrapper'].entry:#010x}",
         ),
         one(
             "config-magic",
-            "mutate_configuration(mutation);\n    (void)invoke_r4(CONTROL_POLL, 0);",
-            "mutate_configuration(mutation);\n    if (mutation != CONFIG_MAGIC)\n"
-            "        (void)invoke_r4(CONTROL_POLL, 0);",
+            "    switch (mutation) {\n    case CONFIG_MAGIC:\n        config[0] ^= 0x01U;",
+            "    switch (mutation) {\n    case CONFIG_MAGIC:\n"
+            "        config[2] = (uint8_t)(TELEMETRY_PROTOCOL_VERSION + 1U);",
             f"uncovered CAN wrapper outcome {magic.address:#010x}->{magic_target:#010x}",
         ),
         one(
             "margin-zero",
-            "(void)invoke_r4(KNOCK_MARGIN_WRAPPER, 0);",
+            "(void)invoke_r4(KNOCK_MARGIN_WRAPPER, 0U);",
             "(void)invoke_r4((selector == 0 && primary == 0 && channel == 0) ? "
-            f"{layout.hook_by_key['knock_margin_latch'].stock:#010x}U : KNOCK_MARGIN_WRAPPER, 0);",
+            f"{layout.hook_by_key['knock_margin_latch'].stock:#010x}U : KNOCK_MARGIN_WRAPPER, 0U);",
             f"uncovered CAN wrapper outcome {zero.address:#010x}->{zero_target:#010x}",
         ),
         (
-            "request-page",
+            "request-frame",
             (
                 (
                     (
-                        "(void)invoke_r4(REQUEST_PAGE, 0);\n"
-                        '    if (!expect_bytes(\n            "request-a"'
+                        "(void)invoke_r4(REQUEST_FRAME, 0U);\n    {\n"
+                        "        static const uint8_t expected_a"
                     ),
-                    request_copy.format(bank="BANK_A", offset=80)
-                    + '\n    if (!expect_bytes(\n            "request-a"',
+                    request_copy.format(bank="BANK_A", offset=2)
+                    + "\n    {\n        static const uint8_t expected_a",
                 ),
                 (
                     (
-                        "(void)invoke_r4(REQUEST_PAGE, 0);\n"
-                        '    if (!expect_bytes(\n            "request-b"'
+                        "(void)invoke_r4(REQUEST_FRAME, 0U);\n    {\n"
+                        "        static const uint8_t expected_b"
                     ),
-                    request_copy.format(bank="BANK_B", offset=32)
-                    + '\n    if (!expect_bytes(\n            "request-b"',
+                    request_copy.format(bank="BANK_B", offset=12)
+                    + "\n    {\n        static const uint8_t expected_b",
                 ),
             ),
             f"uncovered CAN request invoke return {request_entry:#010x}",
         ),
         one(
-            "build-clamp",
-            "    state[6] = 0xFF;\n",
-            "    state[6] = 0;\n",
-            f"uncovered CAN wrapper outcome {clamp.address:#010x}->{clamp.address + 2:#010x}",
-        ),
-        one(
-            "capture-magic",
-            "        mutate_configuration(mutation);\n        (void)invoke_r4(CAPTURE, 0);",
-            "        mutate_configuration(mutation);\n"
-            "        if (mutation != CONFIG_MAGIC)\n"
-            "            (void)invoke_r4(CAPTURE, 0);",
-            f"uncovered CAN wrapper outcome {capture_fail.address:#010x}->{capture_target:#010x}",
-        ),
-        one(
-            "ack-idle",
-            "    state[3] = 4;\n    signal_ack(MAILBOX26_MASK);\n"
-            "    (void)invoke_r4(COMPLETION, 0);\n",
-            "    state[3] = 4;\n    signal_ack(MAILBOX26_MASK);\n",
-            f"uncovered CAN wrapper outcome {idle_ack.address:#010x}->{idle_ack.address + 2:#010x}",
-        ),
-        one(
             "sle1-entry",
-            "    invoke_exception_probe(registers);",
+            "    invoke_exception_probe(regs);",
             "    " + isr_standin,
             f"uncovered CAN wrapper entry {layout.code_region_by_key['sle1_isr'].entry:#010x}",
         ),
@@ -324,6 +274,10 @@ def _measure_can_telemetry(ctx: CanMeasureContext) -> str:
         raise VerificationError(
             f"{rom} telemetry lacks its semantic PASS marker" + (f"\n{detail}" if detail else "")
         )
+    try:
+        can_verifier._verify_emitted_wire_roundtrip(result.stdout)  # noqa: SLF001
+    except can_verifier.VerificationError as error:
+        raise VerificationError(f"{rom} telemetry wire round-trip: {error}") from error
     negatives = (
         _run_can_negative_omissions(ctx, layout, snapshot, execute, coverage)
         if ctx.run_negatives

@@ -97,6 +97,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff11e4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0004f7b4"
+note = "Verified CAN telemetry v3 source final_timing_raw on 1ba0a at 0xffff11e4"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff11e4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0004f8b8"
+note = "Verified CAN telemetry v3 source final_timing_raw on 1bf0a at 0xffff11e4"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff11e4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:00050dd4"
+note = "Verified CAN telemetry v3 source final_timing_raw on 1ca4a at 0xffff11e4"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff11e4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:00050fe0"
+note = "Verified CAN telemetry v3 source final_timing_raw on 1cj0c at 0xffff11e4"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff11e4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:00050fe0"
+note = "Verified CAN telemetry v3 source final_timing_raw on 1cj1b at 0xffff11e4"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe81d8"
 width = 32
@@ -119,6 +169,16 @@ The 32-bit stock access at 0x21390 covers the first byte that telemetry \
 reads."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "ffff11c0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:0004e09c"
+note = "Verified CAN telemetry v3 source final_timing_raw on 1mb6a at 0xffff11c0"
+
+[[symbol]]
 layout = "1me3b"
 address = "fffe81b4"
 
@@ -138,6 +198,16 @@ conversion, effective spark angle and cadence retain separate target \
 qualification."""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff11e4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0004ef80"
+note = "Verified CAN telemetry v3 source final_timing_raw on 1nb0a at 0xffff11e4"
+
+[[symbol]]
 layout = "1nd"
 address = "fffe81cc"
 
@@ -155,6 +225,36 @@ published separately to fffe81dd and passed to 0002e464. This binds the \
 upstream signed coordinate without equating it to the effective command, \
 transferring canonical physical degree conversion, or claiming target \
 cadence."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff11c0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:0004e444"
+note = "Verified CAN telemetry v3 source final_timing_raw on 1nf2d at 0xffff11c0"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff11c0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0004e43c"
+note = "Verified CAN telemetry v3 source final_timing_raw on 1nh0c at 0xffff11c0"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff11c0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:0004e4f0"
+note = "Verified CAN telemetry v3 source final_timing_raw on 1nh0d at 0xffff11c0"
 
 [[symbol]]
 layout = "7mfk"

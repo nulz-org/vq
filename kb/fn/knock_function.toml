@@ -162,6 +162,56 @@ sections = ["Mode machine"]
 anchor = "FUN_00062780"
 
 [[symbol]]
+layout = "1ba0a"
+address = "0004a7a0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0004a7a0"
+note = "Verified CAN telemetry function knock_function on 1ba0a at 0x0004a7a0"
+
+[[symbol]]
+layout = "1bf0a"
+address = "0004a8a0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0004a8a0"
+note = "Verified CAN telemetry function knock_function on 1bf0a at 0x0004a8a0"
+
+[[symbol]]
+layout = "1ca4a"
+address = "0004bd88"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0004bd88"
+note = "Verified CAN telemetry function knock_function on 1ca4a at 0x0004bd88"
+
+[[symbol]]
+layout = "1cj0c"
+address = "0004bf88"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:0004bf88"
+note = "Verified CAN telemetry function knock_function on 1cj0c at 0x0004bf88"
+
+[[symbol]]
+layout = "1cj1b"
+address = "0004bf88"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:0004bf88"
+note = "Verified CAN telemetry function knock_function on 1cj1b at 0x0004bf88"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00073348"
 former = ["sparkling-earthworm/fn/1ek7a-00073348"]
@@ -186,6 +236,16 @@ kind = "l0"
 at = "1ek7a:00073348"
 
 [[symbol]]
+layout = "1mb6a"
+address = "000497a4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000497a4"
+note = "Verified CAN telemetry function knock_function on 1mb6a at 0x000497a4"
+
+[[symbol]]
 layout = "1me3b"
 address = "00071d64"
 summary = """
@@ -200,6 +260,16 @@ kind = "l0"
 supports = "identity"
 at = "1me3b:00071d64"
 note = "Target coordinator clears the saturating event count at 0x720d8"
+
+[[symbol]]
+layout = "1nb0a"
+address = "0004a01c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0004a01c"
+note = "Verified CAN telemetry function knock_function on 1nb0a at 0x0004a01c"
 
 [[symbol]]
 layout = "1nd"
@@ -219,6 +289,36 @@ at = "1nd:0006d948"
 note = """
 Target coordinator reads the saturating event count at 0x6dede and 0x6df20 \
 and clears it at 0x6df4a"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "00049b4c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:00049b4c"
+note = "Verified CAN telemetry function knock_function on 1nf2d at 0x00049b4c"
+
+[[symbol]]
+layout = "1nh0c"
+address = "00049b44"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00049b44"
+note = "Verified CAN telemetry function knock_function on 1nh0c at 0x00049b44"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00049bf8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:00049bf8"
+note = "Verified CAN telemetry function knock_function on 1nh0d at 0x00049bf8"
 
 [[symbol]]
 layout = "7mfk"

@@ -1,0 +1,62 @@
+summary = """
+HCAN1 physical mailbox 2 eight-byte message-data base at control base +8."""
+note = [
+    """
+Custom CAN telemetry uses physical mailbox 2 on SH7058 HR layouts where \
+mailbox 26 is occupied by stock traffic and mailbox 2 is inactive.""",
+]
+level = "code"
+home = "1nb0a"
+unit = "CAN payload bytes"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffffd948"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
+note = """
+SH7058S hardware manual REJ09B0177-0500, sections 17.2.4 and 17.3.1 to \
+17.3.3, places the eight data bytes of HCAN1 mailbox 2 at 0xffffd800 + 0x108 \
++ 2*0x20 = 0xffffd948."""
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffffd948"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
+note = """
+SH7058S hardware manual REJ09B0177-0500, sections 17.2.4 and 17.3.1 to \
+17.3.3, places the eight data bytes of HCAN1 mailbox 2 at 0xffffd800 + 0x108 \
++ 2*0x20 = 0xffffd948."""
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffffd948"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
+note = """
+SH7058S hardware manual REJ09B0177-0500, sections 17.2.4 and 17.3.1 to \
+17.3.3, places the eight data bytes of HCAN1 mailbox 2 at 0xffffd800 + 0x108 \
++ 2*0x20 = 0xffffd948."""
+
+[[symbol]]
+layout = "1nb0a"
+address = "ffffd948"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
+note = """
+SH7058S hardware manual REJ09B0177-0500, sections 17.2.4 and 17.3.1 to \
+17.3.3, places the eight data bytes of HCAN1 mailbox 2 at 0xffffd800 + 0x108 \
++ 2*0x20 = 0xffffd948."""

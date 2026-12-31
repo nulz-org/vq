@@ -26,6 +26,406 @@
   },
   "layouts": [
     {
+      "layout_id": "1ba0a",
+      "file": "1ba0a.overlay.json",
+      "canonical_rom": "1BA0A",
+      "roms": [
+        "1BA0A"
+      ],
+      "flash_size": 1048576,
+      "checksum_layout_id": "sh7058_1ba0a",
+      "checksum_layout_by_rom": {
+        "1BA0A": "sh7058_1ba0a"
+      },
+      "header_anchor_addr": 1048064,
+      "sections": {
+        "MS_SLOTS": {
+          "base": 930560,
+          "size": 4392
+        },
+        "MS_SLOTS_ALT": {
+          "base": 937600,
+          "size": 320
+        },
+        "MS_SLOTS_CVTC": {
+          "base": 943104,
+          "size": 1024
+        },
+        "MS_CFG": {
+          "base": 946176,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 948224,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 941312,
+          "size": 16
+        }
+      },
+      "probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 913672,
+              "any_of": [
+                "000E3008"
+              ]
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 0,
+              "hex": "4D53434602"
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 28,
+              "hex": "A55A5AA5"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "section_id": "MS_PE",
+                  "offset": 0,
+                  "hex": "4D53504501"
+                },
+                {
+                  "section_id": "MS_PE",
+                  "offset": 12,
+                  "hex": "5AA5A55A"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "layout_id": "1bf0a",
+      "file": "1bf0a.overlay.json",
+      "canonical_rom": "1BF0A",
+      "roms": [
+        "1BF0A",
+        "1BF2A"
+      ],
+      "flash_size": 1048576,
+      "checksum_layout_id": "sh7058_1bf0a",
+      "checksum_layout_by_rom": {
+        "1BF0A": "sh7058_1bf0a",
+        "1BF2A": "sh7058_1bf0a"
+      },
+      "header_anchor_addr": 1048064,
+      "sections": {
+        "MS_SLOTS": {
+          "base": 932608,
+          "size": 4392
+        },
+        "MS_SLOTS_ALT": {
+          "base": 939648,
+          "size": 320
+        },
+        "MS_SLOTS_CVTC": {
+          "base": 945152,
+          "size": 1024
+        },
+        "MS_CFG": {
+          "base": 948224,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 950272,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 943360,
+          "size": 16
+        }
+      },
+      "probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 916492,
+              "any_of": [
+                "000E3808"
+              ]
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 0,
+              "hex": "4D53434602"
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 28,
+              "hex": "A55A5AA5"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "section_id": "MS_PE",
+                  "offset": 0,
+                  "hex": "4D53504501"
+                },
+                {
+                  "section_id": "MS_PE",
+                  "offset": 12,
+                  "hex": "5AA5A55A"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "layout_id": "1ca4a",
+      "file": "1ca4a.overlay.json",
+      "canonical_rom": "1CA4A",
+      "roms": [
+        "1CA4A",
+        "1CA5A",
+        "1CJ0A",
+        "1CJ1A",
+        "1CL0A"
+      ],
+      "flash_size": 1048576,
+      "checksum_layout_id": "sh7058_1ca4a",
+      "checksum_layout_by_rom": {
+        "1CA4A": "sh7058_1ca4a",
+        "1CA5A": "sh7058_1ca4a",
+        "1CJ0A": "sh7058_1ca4a",
+        "1CJ1A": "sh7058_1ca4a",
+        "1CL0A": "sh7058_1ca4a"
+      },
+      "header_anchor_addr": 1048064,
+      "sections": {
+        "MS_SLOTS": {
+          "base": 967424,
+          "size": 4392
+        },
+        "MS_SLOTS_ALT": {
+          "base": 974464,
+          "size": 320
+        },
+        "MS_SLOTS_CVTC": {
+          "base": 979968,
+          "size": 1024
+        },
+        "MS_CFG": {
+          "base": 983040,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 985088,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 978176,
+          "size": 16
+        }
+      },
+      "probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 950484,
+              "any_of": [
+                "000EC008"
+              ]
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 0,
+              "hex": "4D53434602"
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 28,
+              "hex": "A55A5AA5"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "section_id": "MS_PE",
+                  "offset": 0,
+                  "hex": "4D53504501"
+                },
+                {
+                  "section_id": "MS_PE",
+                  "offset": 12,
+                  "hex": "5AA5A55A"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "layout_id": "1cj0c",
+      "file": "1cj0c.overlay.json",
+      "canonical_rom": "1CJ0C",
+      "roms": [
+        "1CJ0C"
+      ],
+      "flash_size": 1048576,
+      "checksum_layout_id": "sh7058_1cj0c",
+      "checksum_layout_by_rom": {
+        "1CJ0C": "sh7058_1cj0c"
+      },
+      "header_anchor_addr": 1048064,
+      "sections": {
+        "MS_SLOTS": {
+          "base": 968448,
+          "size": 4392
+        },
+        "MS_SLOTS_ALT": {
+          "base": 975488,
+          "size": 320
+        },
+        "MS_SLOTS_CVTC": {
+          "base": 980992,
+          "size": 1024
+        },
+        "MS_CFG": {
+          "base": 984064,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 986112,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 979200,
+          "size": 16
+        }
+      },
+      "probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 951604,
+              "any_of": [
+                "000EC408"
+              ]
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 0,
+              "hex": "4D53434602"
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 28,
+              "hex": "A55A5AA5"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "section_id": "MS_PE",
+                  "offset": 0,
+                  "hex": "4D53504501"
+                },
+                {
+                  "section_id": "MS_PE",
+                  "offset": 12,
+                  "hex": "5AA5A55A"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "layout_id": "1cj1b",
+      "file": "1cj1b.overlay.json",
+      "canonical_rom": "1CJ1B",
+      "roms": [
+        "1CJ1B"
+      ],
+      "flash_size": 1048576,
+      "checksum_layout_id": "sh7058_1cj0c",
+      "checksum_layout_by_rom": {
+        "1CJ1B": "sh7058_1cj0c"
+      },
+      "header_anchor_addr": 1048064,
+      "sections": {
+        "MS_SLOTS": {
+          "base": 968448,
+          "size": 4392
+        },
+        "MS_SLOTS_ALT": {
+          "base": 975488,
+          "size": 320
+        },
+        "MS_SLOTS_CVTC": {
+          "base": 980992,
+          "size": 1024
+        },
+        "MS_CFG": {
+          "base": 984064,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 986112,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 979200,
+          "size": 16
+        }
+      },
+      "probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 951312,
+              "any_of": [
+                "000EC408"
+              ]
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 0,
+              "hex": "4D53434602"
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 28,
+              "hex": "A55A5AA5"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "section_id": "MS_PE",
+                  "offset": 0,
+                  "hex": "4D53504501"
+                },
+                {
+                  "section_id": "MS_PE",
+                  "offset": 12,
+                  "hex": "5AA5A55A"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
       "layout_id": "1ek7a",
       "file": "1ek7a.overlay.json",
       "canonical_rom": "1EK7A",
@@ -67,6 +467,80 @@
               "address": 1398240,
               "any_of": [
                 "00162108"
+              ]
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 0,
+              "hex": "4D53434602"
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 28,
+              "hex": "A55A5AA5"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "section_id": "MS_PE",
+                  "offset": 0,
+                  "hex": "4D53504501"
+                },
+                {
+                  "section_id": "MS_PE",
+                  "offset": 12,
+                  "hex": "5AA5A55A"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "layout_id": "1mb6a",
+      "file": "1mb6a.overlay.json",
+      "canonical_rom": "1MB6A",
+      "roms": [
+        "1MB6A"
+      ],
+      "flash_size": 1048576,
+      "checksum_layout_id": "sh7058_1nh0c",
+      "checksum_layout_by_rom": {
+        "1MB6A": "sh7058_1nh0c"
+      },
+      "header_anchor_addr": 1048064,
+      "sections": {
+        "MS_SLOTS": {
+          "base": 979968,
+          "size": 4392
+        },
+        "MS_SLOTS_ALT": {
+          "base": 987008,
+          "size": 320
+        },
+        "MS_CFG": {
+          "base": 995328,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 997376,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 990720,
+          "size": 16
+        }
+      },
+      "probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 954696,
+              "any_of": [
+                "000EF108"
               ]
             },
             {
@@ -192,6 +666,86 @@
       }
     },
     {
+      "layout_id": "1nb0a",
+      "file": "1nb0a.overlay.json",
+      "canonical_rom": "1NB0A",
+      "roms": [
+        "1NB0A",
+        "1NB0B"
+      ],
+      "flash_size": 1048576,
+      "checksum_layout_id": "sh7058_1nb0a",
+      "checksum_layout_by_rom": {
+        "1NB0A": "sh7058_1nb0a",
+        "1NB0B": "sh7058_1nb0a"
+      },
+      "header_anchor_addr": 1048064,
+      "sections": {
+        "MS_SLOTS": {
+          "base": 912128,
+          "size": 4392
+        },
+        "MS_SLOTS_ALT": {
+          "base": 919168,
+          "size": 320
+        },
+        "MS_SLOTS_CVTC": {
+          "base": 924672,
+          "size": 1024
+        },
+        "MS_CFG": {
+          "base": 927744,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 929792,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 922880,
+          "size": 16
+        }
+      },
+      "probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 890016,
+              "any_of": [
+                "000DE808"
+              ]
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 0,
+              "hex": "4D53434602"
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 28,
+              "hex": "A55A5AA5"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "section_id": "MS_PE",
+                  "offset": 0,
+                  "hex": "4D53504501"
+                },
+                {
+                  "section_id": "MS_PE",
+                  "offset": 12,
+                  "hex": "5AA5A55A"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
       "layout_id": "1nd",
       "file": "1nd.overlay.json",
       "canonical_rom": "1ND0A",
@@ -237,6 +791,232 @@
               "address": 1208664,
               "any_of": [
                 "00132108"
+              ]
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 0,
+              "hex": "4D53434602"
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 28,
+              "hex": "A55A5AA5"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "section_id": "MS_PE",
+                  "offset": 0,
+                  "hex": "4D53504501"
+                },
+                {
+                  "section_id": "MS_PE",
+                  "offset": 12,
+                  "hex": "5AA5A55A"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "layout_id": "1nf2d",
+      "file": "1nf2d.overlay.json",
+      "canonical_rom": "1NF2D",
+      "roms": [
+        "1NF2D"
+      ],
+      "flash_size": 1048576,
+      "checksum_layout_id": "sh7058_1nh0d",
+      "checksum_layout_by_rom": {
+        "1NF2D": "sh7058_1nh0d"
+      },
+      "header_anchor_addr": 1048064,
+      "sections": {
+        "MS_SLOTS": {
+          "base": 979968,
+          "size": 4392
+        },
+        "MS_SLOTS_ALT": {
+          "base": 987008,
+          "size": 320
+        },
+        "MS_CFG": {
+          "base": 995328,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 997376,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 990720,
+          "size": 16
+        }
+      },
+      "probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 957320,
+              "any_of": [
+                "000EF108"
+              ]
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 0,
+              "hex": "4D53434602"
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 28,
+              "hex": "A55A5AA5"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "section_id": "MS_PE",
+                  "offset": 0,
+                  "hex": "4D53504501"
+                },
+                {
+                  "section_id": "MS_PE",
+                  "offset": 12,
+                  "hex": "5AA5A55A"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "layout_id": "1nh0c",
+      "file": "1nh0c.overlay.json",
+      "canonical_rom": "1NH0C",
+      "roms": [
+        "1NH0C",
+        "1NH1C",
+        "1UV1B"
+      ],
+      "flash_size": 1048576,
+      "checksum_layout_id": "sh7058_1nh0c",
+      "checksum_layout_by_rom": {
+        "1NH0C": "sh7058_1nh0c",
+        "1NH1C": "sh7058_1nh0c",
+        "1UV1B": "sh7058_1nh0c"
+      },
+      "header_anchor_addr": 1048064,
+      "sections": {
+        "MS_SLOTS": {
+          "base": 979968,
+          "size": 4392
+        },
+        "MS_SLOTS_ALT": {
+          "base": 987008,
+          "size": 320
+        },
+        "MS_CFG": {
+          "base": 995328,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 997376,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 990720,
+          "size": 16
+        }
+      },
+      "probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 956572,
+              "any_of": [
+                "000EF108"
+              ]
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 0,
+              "hex": "4D53434602"
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 28,
+              "hex": "A55A5AA5"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "section_id": "MS_PE",
+                  "offset": 0,
+                  "hex": "4D53504501"
+                },
+                {
+                  "section_id": "MS_PE",
+                  "offset": 12,
+                  "hex": "5AA5A55A"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "layout_id": "1nh0d",
+      "file": "1nh0d.overlay.json",
+      "canonical_rom": "1NH0D",
+      "roms": [
+        "1NH0D"
+      ],
+      "flash_size": 1048576,
+      "checksum_layout_id": "sh7058_1nh0d",
+      "checksum_layout_by_rom": {
+        "1NH0D": "sh7058_1nh0d"
+      },
+      "header_anchor_addr": 1048064,
+      "sections": {
+        "MS_SLOTS": {
+          "base": 979968,
+          "size": 4392
+        },
+        "MS_SLOTS_ALT": {
+          "base": 987008,
+          "size": 320
+        },
+        "MS_CFG": {
+          "base": 995328,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 997376,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 990720,
+          "size": 16
+        }
+      },
+      "probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 957516,
+              "any_of": [
+                "000EF108"
               ]
             },
             {

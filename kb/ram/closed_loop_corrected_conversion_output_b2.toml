@@ -78,6 +78,61 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff42ec"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:00040202"
+note = """
+Verified CAN telemetry v3 source measured_afr_b2_raw on 1ba0a at 0xffff42ec"""
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff4344"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000402d2"
+note = """
+Verified CAN telemetry v3 source measured_afr_b2_raw on 1bf0a at 0xffff4344"""
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff450c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:00041686"
+note = """
+Verified CAN telemetry v3 source measured_afr_b2_raw on 1ca4a at 0xffff450c"""
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff4510"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:00041696"
+note = """
+Verified CAN telemetry v3 source measured_afr_b2_raw on 1cj0c at 0xffff4510"""
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff4510"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:00041696"
+note = """
+Verified CAN telemetry v3 source measured_afr_b2_raw on 1cj1b at 0xffff4510"""
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffebc44"
 
@@ -88,6 +143,17 @@ at = "1ek7a:0008da9a"
 note = """
 Reader 0008d9be loads bank-2 word fffebc44 alongside sibling bank-1 word \
 fffebc42."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff43d4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:0003f66a"
+note = """
+Verified CAN telemetry v3 source measured_afr_b2_raw on 1mb6a at 0xffff43d4"""
 
 [[symbol]]
 layout = "1me3b"
@@ -102,6 +168,17 @@ Function 0004cb40 (closed_loop_paired_input_conversion) stores the bank-2 \
 corrected conversion output word at fffeb8c0 (sibling +2 of fffeb8be)."""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff4284"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0003fa46"
+note = """
+Verified CAN telemetry v3 source measured_afr_b2_raw on 1nb0a at 0xffff4284"""
+
+[[symbol]]
 layout = "1nd"
 address = "fffeb76c"
 
@@ -112,6 +189,39 @@ at = "1nd:0004945e"
 note = """
 Conversion function 00049138 stores the bank-2 corrected conversion output \
 word at fffeb76c (sibling +2 of fffeb76a)."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff43e4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:0003fa12"
+note = """
+Verified CAN telemetry v3 source measured_afr_b2_raw on 1nf2d at 0xffff43e4"""
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff43dc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0003fa0a"
+note = """
+Verified CAN telemetry v3 source measured_afr_b2_raw on 1nh0c at 0xffff43dc"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff43e4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:0003fabe"
+note = """
+Verified CAN telemetry v3 source measured_afr_b2_raw on 1nh0d at 0xffff43e4"""
 
 [[symbol]]
 layout = "7mfk"

@@ -21,6 +21,349 @@ watch_max_bytes_per_group = 7
 watch_max_groups = 4
 
 [[target]]
+layout = "1ba0a"
+status = "supported"
+feedback_payload_offset = 42
+mailbox_index = 26
+mailbox_mask = 1024
+
+[target.basis]
+can = """
+Verified HCAN1 initialization, SLE1 vector, serializer dispatch, mailbox \
+table, and knock-event hooks bind CAN Telemetry v3 on 1ba0a with tail-chain \
+completion."""
+telemetry = """
+All 34 active CAN Telemetry v3 ECU-RAM fields bind directly to verified \
+1ba0a RAM addresses with zero unavailable channels and no bit moves."""
+
+[target.hooks.coherent_snapshot_call]
+hook = "coherent_snapshot_call/hook"
+replacement = "000e5180"
+
+[target.hooks.hcan1_primary_init]
+hook = "hcan1_primary_init/hook"
+replacement = "000e5d10"
+
+[target.hooks.hcan1_recovery_init]
+hook = "hcan1_recovery_init/hook"
+replacement = "000e5d10"
+
+[target.hooks.hcan1_sle1_vector]
+hook = "hcan1_sle1_vector/hook"
+replacement = "000e5700"
+
+[target.hooks.knock_interval_latch]
+hook = "knock_interval_latch/hook"
+replacement = "000e51b0"
+
+[target.hooks.knock_margin_latch]
+hook = "knock_margin_latch/hook"
+replacement = "000e5500"
+
+[target.hooks.startup_state_clear]
+hook = "startup_initializer/hook"
+replacement = "000e51f0"
+
+[target.symbols]
+coherent_snapshot = "coherent_snapshot/fn"
+feedback_config_record_address = "feedback_config_record_address/tbl"
+feedback_dispatch_literal = "cruise_feedback_serializer/hook"
+feedback_payload_base = "feedback_payload_base/ram"
+feedback_payload_base_literal = "feedback_payload_base_literal/const"
+feedback_status_byte = "feedback_status_byte/ram"
+hcan1_init = "hcan1_init/fn"
+knock_channel_alternate = "knock_channel_alternate/ram"
+knock_channel_primary = "knock_channel_primary/ram"
+knock_count = "knock_count/ram"
+knock_function = "knock_function/fn"
+knock_mask = "knock_mask/ram"
+knock_metric_base = "knock_metric_base/ram"
+knock_selector_config = "knock_selector_config/tbl"
+knock_threshold_base = "knock_threshold_base/ram"
+mailbox_data = "mailbox_data/reg"
+mailbox_record_address = "mailbox_record_address/tbl"
+occupied_mailbox_record_address = "occupied_mailbox_record_address/tbl"
+stock_isr_helper = "stock_isr_helper/fn"
+stock_sle1_isr = "stock_sle1_isr/fn"
+
+[[target]]
+layout = "1bf0a"
+status = "supported"
+feedback_payload_offset = 42
+mailbox_index = 2
+mailbox_mask = 4
+
+[target.basis]
+can = """
+Verified HCAN1 initialization, SLE1 vector, serializer dispatch, mailbox \
+table, and knock-event hooks bind CAN Telemetry v3 on 1bf0a with tail-chain \
+completion."""
+telemetry = """
+All 34 active CAN Telemetry v3 ECU-RAM fields bind directly to verified \
+1bf0a RAM addresses with zero unavailable channels and no bit moves."""
+
+[target.hooks.coherent_snapshot_call]
+hook = "coherent_snapshot_call/hook"
+replacement = "000e5980"
+
+[target.hooks.hcan1_primary_init]
+hook = "hcan1_primary_init/hook"
+replacement = "000e6510"
+
+[target.hooks.hcan1_recovery_init]
+hook = "hcan1_recovery_init/hook"
+replacement = "000e6510"
+
+[target.hooks.hcan1_sle1_vector]
+hook = "hcan1_sle1_vector/hook"
+replacement = "000e5f00"
+
+[target.hooks.knock_interval_latch]
+hook = "knock_interval_latch/hook"
+replacement = "000e59b0"
+
+[target.hooks.knock_margin_latch]
+hook = "knock_margin_latch/hook"
+replacement = "000e5d00"
+
+[target.hooks.startup_state_clear]
+hook = "startup_initializer/hook"
+replacement = "000e59f0"
+
+[target.roles.mailbox_data]
+note = "Layout-specific HCAN1 mailbox 2 data register on 1bf0a (1bf0a:ffffd948)"
+symbol = "hcan1_mb2_data/reg"
+
+[target.symbols]
+coherent_snapshot = "coherent_snapshot/fn"
+feedback_config_record_address = "feedback_config_record_address/tbl"
+feedback_dispatch_literal = "cruise_feedback_serializer/hook"
+feedback_payload_base = "feedback_payload_base/ram"
+feedback_payload_base_literal = "feedback_payload_base_literal/const"
+feedback_status_byte = "feedback_status_byte/ram"
+hcan1_init = "hcan1_init/fn"
+knock_channel_alternate = "knock_channel_alternate/ram"
+knock_channel_primary = "knock_channel_primary/ram"
+knock_count = "knock_count/ram"
+knock_function = "knock_function/fn"
+knock_mask = "knock_mask/ram"
+knock_metric_base = "knock_metric_base/ram"
+knock_selector_config = "knock_selector_config/tbl"
+knock_threshold_base = "knock_threshold_base/ram"
+mailbox_record_address = "mailbox_record_address/tbl"
+occupied_mailbox_record_address = "occupied_mailbox_record_address/tbl"
+stock_isr_helper = "stock_isr_helper/fn"
+stock_sle1_isr = "stock_sle1_isr/fn"
+
+[[target]]
+layout = "1ca4a"
+status = "supported"
+feedback_payload_offset = 42
+mailbox_index = 2
+mailbox_mask = 4
+
+[target.basis]
+can = """
+Verified HCAN1 initialization, SLE1 vector, serializer dispatch, mailbox \
+table, and knock-event hooks bind CAN Telemetry v3 on 1ca4a with tail-chain \
+completion."""
+telemetry = """
+All 34 active CAN Telemetry v3 ECU-RAM fields bind directly to verified \
+1ca4a RAM addresses with zero unavailable channels and no bit moves."""
+
+[target.hooks.coherent_snapshot_call]
+hook = "coherent_snapshot_call/hook"
+replacement = "000ee180"
+
+[target.hooks.hcan1_primary_init]
+hook = "hcan1_primary_init/hook"
+replacement = "000eed10"
+
+[target.hooks.hcan1_recovery_init]
+hook = "hcan1_recovery_init/hook"
+replacement = "000eed10"
+
+[target.hooks.hcan1_sle1_vector]
+hook = "hcan1_sle1_vector/hook"
+replacement = "000ee700"
+
+[target.hooks.knock_interval_latch]
+hook = "knock_interval_latch/hook"
+replacement = "000ee1b0"
+
+[target.hooks.knock_margin_latch]
+hook = "knock_margin_latch/hook"
+replacement = "000ee500"
+
+[target.hooks.startup_state_clear]
+hook = "startup_initializer/hook"
+replacement = "000ee1f0"
+
+[target.roles.mailbox_data]
+note = "Layout-specific HCAN1 mailbox 2 data register on 1ca4a (1ca4a:ffffd948)"
+symbol = "hcan1_mb2_data/reg"
+
+[target.symbols]
+coherent_snapshot = "coherent_snapshot/fn"
+feedback_config_record_address = "feedback_config_record_address/tbl"
+feedback_dispatch_literal = "cruise_feedback_serializer/hook"
+feedback_payload_base = "feedback_payload_base/ram"
+feedback_payload_base_literal = "feedback_payload_base_literal/const"
+feedback_status_byte = "feedback_status_byte/ram"
+hcan1_init = "hcan1_init/fn"
+knock_channel_alternate = "knock_channel_alternate/ram"
+knock_channel_primary = "knock_channel_primary/ram"
+knock_count = "knock_count/ram"
+knock_function = "knock_function/fn"
+knock_mask = "knock_mask/ram"
+knock_metric_base = "knock_metric_base/ram"
+knock_selector_config = "knock_selector_config/tbl"
+knock_threshold_base = "knock_threshold_base/ram"
+mailbox_record_address = "mailbox_record_address/tbl"
+occupied_mailbox_record_address = "occupied_mailbox_record_address/tbl"
+stock_isr_helper = "stock_isr_helper/fn"
+stock_sle1_isr = "stock_sle1_isr/fn"
+
+[[target]]
+layout = "1cj0c"
+status = "supported"
+feedback_payload_offset = 42
+mailbox_index = 2
+mailbox_mask = 4
+
+[target.basis]
+can = """
+Verified HCAN1 initialization, SLE1 vector, serializer dispatch, mailbox \
+table, and knock-event hooks bind CAN Telemetry v3 on 1cj0c with tail-chain \
+completion."""
+telemetry = """
+All 34 active CAN Telemetry v3 ECU-RAM fields bind directly to verified \
+1cj0c RAM addresses with zero unavailable channels and no bit moves."""
+
+[target.hooks.coherent_snapshot_call]
+hook = "coherent_snapshot_call/hook"
+replacement = "000ee580"
+
+[target.hooks.hcan1_primary_init]
+hook = "hcan1_primary_init/hook"
+replacement = "000ef110"
+
+[target.hooks.hcan1_recovery_init]
+hook = "hcan1_recovery_init/hook"
+replacement = "000ef110"
+
+[target.hooks.hcan1_sle1_vector]
+hook = "hcan1_sle1_vector/hook"
+replacement = "000eeb00"
+
+[target.hooks.knock_interval_latch]
+hook = "knock_interval_latch/hook"
+replacement = "000ee5b0"
+
+[target.hooks.knock_margin_latch]
+hook = "knock_margin_latch/hook"
+replacement = "000ee900"
+
+[target.hooks.startup_state_clear]
+hook = "startup_initializer/hook"
+replacement = "000ee5f0"
+
+[target.roles.mailbox_data]
+note = "Layout-specific HCAN1 mailbox 2 data register on 1cj0c (1cj0c:ffffd948)"
+symbol = "hcan1_mb2_data/reg"
+
+[target.symbols]
+coherent_snapshot = "coherent_snapshot/fn"
+feedback_config_record_address = "feedback_config_record_address/tbl"
+feedback_dispatch_literal = "cruise_feedback_serializer/hook"
+feedback_payload_base = "feedback_payload_base/ram"
+feedback_payload_base_literal = "feedback_payload_base_literal/const"
+feedback_status_byte = "feedback_status_byte/ram"
+hcan1_init = "hcan1_init/fn"
+knock_channel_alternate = "knock_channel_alternate/ram"
+knock_channel_primary = "knock_channel_primary/ram"
+knock_count = "knock_count/ram"
+knock_function = "knock_function/fn"
+knock_mask = "knock_mask/ram"
+knock_metric_base = "knock_metric_base/ram"
+knock_selector_config = "knock_selector_config/tbl"
+knock_threshold_base = "knock_threshold_base/ram"
+mailbox_record_address = "mailbox_record_address/tbl"
+occupied_mailbox_record_address = "occupied_mailbox_record_address/tbl"
+stock_isr_helper = "stock_isr_helper/fn"
+stock_sle1_isr = "stock_sle1_isr/fn"
+
+[[target]]
+layout = "1cj1b"
+status = "supported"
+feedback_payload_offset = 42
+mailbox_index = 31
+mailbox_mask = 32768
+
+[target.basis]
+can = """
+Verified HCAN1 initialization, SLE1 vector, serializer dispatch, and \
+knock-event hooks bind CAN Telemetry v3 on zero-table-free ICC layout 1cj1b \
+using off-table TX mailbox 31 and RX mailbox 0 with tail-chain completion."""
+telemetry = """
+All 34 active CAN Telemetry v3 ECU-RAM fields bind directly to verified \
+1cj1b RAM addresses with zero unavailable channels and no bit moves."""
+
+[target.hooks.coherent_snapshot_call]
+hook = "coherent_snapshot_call/hook"
+replacement = "000ee580"
+
+[target.hooks.hcan1_primary_init]
+hook = "hcan1_primary_init/hook"
+replacement = "000ef110"
+
+[target.hooks.hcan1_recovery_init]
+hook = "hcan1_recovery_init/hook"
+replacement = "000ef110"
+
+[target.hooks.hcan1_sle1_vector]
+hook = "hcan1_sle1_vector/hook"
+replacement = "000eeb00"
+
+[target.hooks.knock_interval_latch]
+hook = "knock_interval_latch/hook"
+replacement = "000ee5b0"
+
+[target.hooks.knock_margin_latch]
+hook = "knock_margin_latch/hook"
+replacement = "000ee900"
+
+[target.hooks.startup_state_clear]
+hook = "startup_initializer/hook"
+replacement = "000ee5f0"
+
+[target.roles.mailbox_data]
+note = """
+Off-table HCAN1 mailbox 31 data register on zero-table-free ICC layout 1cj1b \
+(1cj1b:ffffdce8)"""
+symbol = "hcan1_mb31_data/reg"
+
+[target.symbols]
+coherent_snapshot = "coherent_snapshot/fn"
+feedback_config_record_address = "feedback_config_record_address/tbl"
+feedback_dispatch_literal = "cruise_feedback_serializer/hook"
+feedback_payload_base = "feedback_payload_base/ram"
+feedback_payload_base_literal = "feedback_payload_base_literal/const"
+feedback_status_byte = "feedback_status_byte/ram"
+hcan1_init = "hcan1_init/fn"
+knock_channel_alternate = "knock_channel_alternate/ram"
+knock_channel_primary = "knock_channel_primary/ram"
+knock_count = "knock_count/ram"
+knock_function = "knock_function/fn"
+knock_mask = "knock_mask/ram"
+knock_metric_base = "knock_metric_base/ram"
+knock_selector_config = "knock_selector_config/tbl"
+knock_threshold_base = "knock_threshold_base/ram"
+occupied_mailbox_record_address = "occupied_mailbox_record_address/tbl"
+stock_isr_helper = "stock_isr_helper/fn"
+stock_sle1_isr = "stock_sle1_isr/fn"
+
+[[target]]
 layout = "1ek7a"
 status = "planned"
 note = """
@@ -89,6 +432,71 @@ note = """
 The Fuel Compensation caller at 0x49D1E uses the high byte of FFFE937A as \
 its column. The stock word publisher remains unresolved."""
 symbol = "fuel_compensation_column_coordinate_snapshot/ram"
+
+[target.symbols]
+coherent_snapshot = "coherent_snapshot/fn"
+feedback_config_record_address = "feedback_config_record_address/tbl"
+feedback_dispatch_literal = "cruise_feedback_serializer/hook"
+feedback_payload_base = "feedback_payload_base/ram"
+feedback_payload_base_literal = "feedback_payload_base_literal/const"
+feedback_status_byte = "feedback_status_byte/ram"
+hcan1_init = "hcan1_init/fn"
+knock_channel_alternate = "knock_channel_alternate/ram"
+knock_channel_primary = "knock_channel_primary/ram"
+knock_count = "knock_count/ram"
+knock_function = "knock_function/fn"
+knock_mask = "knock_mask/ram"
+knock_metric_base = "knock_metric_base/ram"
+knock_selector_config = "knock_selector_config/tbl"
+knock_threshold_base = "knock_threshold_base/ram"
+mailbox_data = "mailbox_data/reg"
+mailbox_record_address = "mailbox_record_address/tbl"
+occupied_mailbox_record_address = "occupied_mailbox_record_address/tbl"
+stock_sle1_isr = "stock_sle1_isr/fn"
+
+[[target]]
+layout = "1mb6a"
+status = "supported"
+feedback_payload_offset = 322
+mailbox_index = 26
+mailbox_mask = 1024
+
+[target.basis]
+can = """
+Verified HCAN1 initialization, SLE1 vector, serializer dispatch, mailbox \
+table, and knock-event hooks bind CAN Telemetry v3 on 1mb6a with tail-chain \
+completion."""
+telemetry = """
+All 34 active CAN Telemetry v3 ECU-RAM fields bind directly to verified \
+1mb6a RAM addresses with zero unavailable channels and no bit moves."""
+
+[target.hooks.coherent_snapshot_call]
+hook = "coherent_snapshot_call/hook"
+replacement = "000f1280"
+
+[target.hooks.hcan1_primary_init]
+hook = "hcan1_primary_init/hook"
+replacement = "000f1e10"
+
+[target.hooks.hcan1_recovery_init]
+hook = "hcan1_recovery_init/hook"
+replacement = "000f1e10"
+
+[target.hooks.hcan1_sle1_vector]
+hook = "hcan1_sle1_vector/hook"
+replacement = "000f1800"
+
+[target.hooks.knock_interval_latch]
+hook = "knock_interval_latch/hook"
+replacement = "000f12b0"
+
+[target.hooks.knock_margin_latch]
+hook = "knock_margin_latch/hook"
+replacement = "000f1600"
+
+[target.hooks.startup_state_clear]
+hook = "startup_initializer/hook"
+replacement = "000f12f0"
 
 [target.symbols]
 coherent_snapshot = "coherent_snapshot/fn"
@@ -202,6 +610,75 @@ occupied_mailbox_record_address = "occupied_mailbox_record_address/tbl"
 stock_sle1_isr = "stock_sle1_isr/fn"
 
 [[target]]
+layout = "1nb0a"
+status = "supported"
+feedback_payload_offset = 42
+mailbox_index = 2
+mailbox_mask = 4
+
+[target.basis]
+can = """
+Verified HCAN1 initialization, SLE1 vector, serializer dispatch, mailbox \
+table, and knock-event hooks bind CAN Telemetry v3 on 1nb0a with tail-chain \
+completion."""
+telemetry = """
+All 34 active CAN Telemetry v3 ECU-RAM fields bind directly to verified \
+1nb0a RAM addresses with zero unavailable channels and no bit moves."""
+
+[target.hooks.coherent_snapshot_call]
+hook = "coherent_snapshot_call/hook"
+replacement = "000e0980"
+
+[target.hooks.hcan1_primary_init]
+hook = "hcan1_primary_init/hook"
+replacement = "000e1510"
+
+[target.hooks.hcan1_recovery_init]
+hook = "hcan1_recovery_init/hook"
+replacement = "000e1510"
+
+[target.hooks.hcan1_sle1_vector]
+hook = "hcan1_sle1_vector/hook"
+replacement = "000e0f00"
+
+[target.hooks.knock_interval_latch]
+hook = "knock_interval_latch/hook"
+replacement = "000e09b0"
+
+[target.hooks.knock_margin_latch]
+hook = "knock_margin_latch/hook"
+replacement = "000e0d00"
+
+[target.hooks.startup_state_clear]
+hook = "startup_initializer/hook"
+replacement = "000e09f0"
+
+[target.roles.mailbox_data]
+note = "Layout-specific HCAN1 mailbox 2 data register on 1nb0a (1nb0a:ffffd948)"
+symbol = "hcan1_mb2_data/reg"
+
+[target.symbols]
+coherent_snapshot = "coherent_snapshot/fn"
+feedback_config_record_address = "feedback_config_record_address/tbl"
+feedback_dispatch_literal = "cruise_feedback_serializer/hook"
+feedback_payload_base = "feedback_payload_base/ram"
+feedback_payload_base_literal = "feedback_payload_base_literal/const"
+feedback_status_byte = "feedback_status_byte/ram"
+hcan1_init = "hcan1_init/fn"
+knock_channel_alternate = "knock_channel_alternate/ram"
+knock_channel_primary = "knock_channel_primary/ram"
+knock_count = "knock_count/ram"
+knock_function = "knock_function/fn"
+knock_mask = "knock_mask/ram"
+knock_metric_base = "knock_metric_base/ram"
+knock_selector_config = "knock_selector_config/tbl"
+knock_threshold_base = "knock_threshold_base/ram"
+mailbox_record_address = "mailbox_record_address/tbl"
+occupied_mailbox_record_address = "occupied_mailbox_record_address/tbl"
+stock_isr_helper = "stock_isr_helper/fn"
+stock_sle1_isr = "stock_sle1_isr/fn"
+
+[[target]]
 layout = "1nd"
 status = "planned"
 note = """
@@ -268,6 +745,201 @@ Compensation surfaces. Its independent producer and periodic-copy path are \
 recorded in diamond-macaque/ram. The JK08A byte-producer homolog, \
 alpha_n_flow/ram at fffe8164, indexes only 4x4 surface 00009ce0."""
 symbol = "fuel_compensation_column_coordinate_snapshot/ram"
+
+[target.symbols]
+coherent_snapshot = "coherent_snapshot/fn"
+feedback_config_record_address = "feedback_config_record_address/tbl"
+feedback_dispatch_literal = "cruise_feedback_serializer/hook"
+feedback_payload_base = "feedback_payload_base/ram"
+feedback_payload_base_literal = "feedback_payload_base_literal/const"
+feedback_status_byte = "feedback_status_byte/ram"
+hcan1_init = "hcan1_init/fn"
+knock_channel_alternate = "knock_channel_alternate/ram"
+knock_channel_primary = "knock_channel_primary/ram"
+knock_count = "knock_count/ram"
+knock_function = "knock_function/fn"
+knock_mask = "knock_mask/ram"
+knock_metric_base = "knock_metric_base/ram"
+knock_selector_config = "knock_selector_config/tbl"
+knock_threshold_base = "knock_threshold_base/ram"
+mailbox_data = "mailbox_data/reg"
+mailbox_record_address = "mailbox_record_address/tbl"
+occupied_mailbox_record_address = "occupied_mailbox_record_address/tbl"
+stock_sle1_isr = "stock_sle1_isr/fn"
+
+[[target]]
+layout = "1nf2d"
+status = "supported"
+feedback_payload_offset = 322
+mailbox_index = 26
+mailbox_mask = 1024
+
+[target.basis]
+can = """
+Verified HCAN1 initialization, SLE1 vector, serializer dispatch, mailbox \
+table, and knock-event hooks bind CAN Telemetry v3 on 1nf2d with tail-chain \
+completion."""
+telemetry = """
+All 34 active CAN Telemetry v3 ECU-RAM fields bind directly to verified \
+1nf2d RAM addresses with zero unavailable channels and no bit moves."""
+
+[target.hooks.coherent_snapshot_call]
+hook = "coherent_snapshot_call/hook"
+replacement = "000f1280"
+
+[target.hooks.hcan1_primary_init]
+hook = "hcan1_primary_init/hook"
+replacement = "000f1e10"
+
+[target.hooks.hcan1_recovery_init]
+hook = "hcan1_recovery_init/hook"
+replacement = "000f1e10"
+
+[target.hooks.hcan1_sle1_vector]
+hook = "hcan1_sle1_vector/hook"
+replacement = "000f1800"
+
+[target.hooks.knock_interval_latch]
+hook = "knock_interval_latch/hook"
+replacement = "000f12b0"
+
+[target.hooks.knock_margin_latch]
+hook = "knock_margin_latch/hook"
+replacement = "000f1600"
+
+[target.hooks.startup_state_clear]
+hook = "startup_initializer/hook"
+replacement = "000f12f0"
+
+[target.symbols]
+coherent_snapshot = "coherent_snapshot/fn"
+feedback_config_record_address = "feedback_config_record_address/tbl"
+feedback_dispatch_literal = "cruise_feedback_serializer/hook"
+feedback_payload_base = "feedback_payload_base/ram"
+feedback_payload_base_literal = "feedback_payload_base_literal/const"
+feedback_status_byte = "feedback_status_byte/ram"
+hcan1_init = "hcan1_init/fn"
+knock_channel_alternate = "knock_channel_alternate/ram"
+knock_channel_primary = "knock_channel_primary/ram"
+knock_count = "knock_count/ram"
+knock_function = "knock_function/fn"
+knock_mask = "knock_mask/ram"
+knock_metric_base = "knock_metric_base/ram"
+knock_selector_config = "knock_selector_config/tbl"
+knock_threshold_base = "knock_threshold_base/ram"
+mailbox_data = "mailbox_data/reg"
+mailbox_record_address = "mailbox_record_address/tbl"
+occupied_mailbox_record_address = "occupied_mailbox_record_address/tbl"
+stock_sle1_isr = "stock_sle1_isr/fn"
+
+[[target]]
+layout = "1nh0c"
+status = "supported"
+feedback_payload_offset = 322
+mailbox_index = 26
+mailbox_mask = 1024
+
+[target.basis]
+can = """
+Verified HCAN1 initialization, SLE1 vector, serializer dispatch, mailbox \
+table, and knock-event hooks bind CAN Telemetry v3 on 1nh0c with tail-chain \
+completion."""
+telemetry = """
+All 34 active CAN Telemetry v3 ECU-RAM fields bind directly to verified \
+1nh0c RAM addresses with zero unavailable channels and no bit moves."""
+
+[target.hooks.coherent_snapshot_call]
+hook = "coherent_snapshot_call/hook"
+replacement = "000f1280"
+
+[target.hooks.hcan1_primary_init]
+hook = "hcan1_primary_init/hook"
+replacement = "000f1e10"
+
+[target.hooks.hcan1_recovery_init]
+hook = "hcan1_recovery_init/hook"
+replacement = "000f1e10"
+
+[target.hooks.hcan1_sle1_vector]
+hook = "hcan1_sle1_vector/hook"
+replacement = "000f1800"
+
+[target.hooks.knock_interval_latch]
+hook = "knock_interval_latch/hook"
+replacement = "000f12b0"
+
+[target.hooks.knock_margin_latch]
+hook = "knock_margin_latch/hook"
+replacement = "000f1600"
+
+[target.hooks.startup_state_clear]
+hook = "startup_initializer/hook"
+replacement = "000f12f0"
+
+[target.symbols]
+coherent_snapshot = "coherent_snapshot/fn"
+feedback_config_record_address = "feedback_config_record_address/tbl"
+feedback_dispatch_literal = "cruise_feedback_serializer/hook"
+feedback_payload_base = "feedback_payload_base/ram"
+feedback_payload_base_literal = "feedback_payload_base_literal/const"
+feedback_status_byte = "feedback_status_byte/ram"
+hcan1_init = "hcan1_init/fn"
+knock_channel_alternate = "knock_channel_alternate/ram"
+knock_channel_primary = "knock_channel_primary/ram"
+knock_count = "knock_count/ram"
+knock_function = "knock_function/fn"
+knock_mask = "knock_mask/ram"
+knock_metric_base = "knock_metric_base/ram"
+knock_selector_config = "knock_selector_config/tbl"
+knock_threshold_base = "knock_threshold_base/ram"
+mailbox_data = "mailbox_data/reg"
+mailbox_record_address = "mailbox_record_address/tbl"
+occupied_mailbox_record_address = "occupied_mailbox_record_address/tbl"
+stock_sle1_isr = "stock_sle1_isr/fn"
+
+[[target]]
+layout = "1nh0d"
+status = "supported"
+feedback_payload_offset = 322
+mailbox_index = 26
+mailbox_mask = 1024
+
+[target.basis]
+can = """
+Verified HCAN1 initialization, SLE1 vector, serializer dispatch, mailbox \
+table, and knock-event hooks bind CAN Telemetry v3 on 1nh0d with tail-chain \
+completion."""
+telemetry = """
+All 34 active CAN Telemetry v3 ECU-RAM fields bind directly to verified \
+1nh0d RAM addresses with zero unavailable channels and no bit moves."""
+
+[target.hooks.coherent_snapshot_call]
+hook = "coherent_snapshot_call/hook"
+replacement = "000f1280"
+
+[target.hooks.hcan1_primary_init]
+hook = "hcan1_primary_init/hook"
+replacement = "000f1e10"
+
+[target.hooks.hcan1_recovery_init]
+hook = "hcan1_recovery_init/hook"
+replacement = "000f1e10"
+
+[target.hooks.hcan1_sle1_vector]
+hook = "hcan1_sle1_vector/hook"
+replacement = "000f1800"
+
+[target.hooks.knock_interval_latch]
+hook = "knock_interval_latch/hook"
+replacement = "000f12b0"
+
+[target.hooks.knock_margin_latch]
+hook = "knock_margin_latch/hook"
+replacement = "000f1600"
+
+[target.hooks.startup_state_clear]
+hook = "startup_initializer/hook"
+replacement = "000f12f0"
 
 [target.symbols]
 coherent_snapshot = "coherent_snapshot/fn"

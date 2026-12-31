@@ -94,10 +94,11 @@ def _require_telemetry_base(
         actual = read_integer(source, hook.address, hook.width, layout.byte_order)
         if actual != hook.stock:
             raise PatchError(f"{context}: telemetry base hook {hook.key} differs")
-    record = source[layout.mailbox_record_address : layout.mailbox_record_address + 4]
-    expected_record = layout.mailbox_record_stock.to_bytes(4, "big")
-    if record != expected_record:
-        raise PatchError(f"{context}: telemetry mailbox stock record differs")
+    if layout.mailbox_record_address is not None and layout.mailbox_record_stock is not None:
+        record = source[layout.mailbox_record_address : layout.mailbox_record_address + 4]
+        expected_record = layout.mailbox_record_stock.to_bytes(4, "big")
+        if record != expected_record:
+            raise PatchError(f"{context}: telemetry mailbox stock record differs")
 
 
 def _final_write_offsets(
@@ -176,7 +177,9 @@ def patch_image(  # noqa: PLR0913
         model, configuration_bytes = can_telemetry_compose.validated_configuration(
             configuration, layout=telemetry_layout, base=source_bytes
         )
-        mailbox_record = model.mailbox_record()
+        mailbox_record = (
+            model.mailbox_record() if telemetry_layout.mailbox_record_address is not None else b""
+        )
         composed = can_telemetry_compose.build_expected(
             telemetry_layout,
             source_bytes,
@@ -216,9 +219,10 @@ def patch_image(  # noqa: PLR0913
         != configuration_bytes
     ):
         raise PatchError("final telemetry configuration differs")
-    start = telemetry_layout.mailbox_record_address
-    if patched[start : start + 4] != mailbox_record:
-        raise PatchError("final telemetry mailbox record differs")
+    if telemetry_layout.mailbox_record_address is not None:
+        start = telemetry_layout.mailbox_record_address
+        if patched[start : start + 4] != mailbox_record:
+            raise PatchError("final telemetry mailbox record differs")
 
     return PatchResult(
         data=patched,

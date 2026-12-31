@@ -34,6 +34,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff21f4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0004b72c"
+note = "Verified CAN telemetry knock_mask on 1ba0a at 0xffff21f4"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff2214"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0004b90a"
+note = "Verified CAN telemetry knock_mask on 1bf0a at 0xffff2214"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff2294"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0004cd08"
+note = "Verified CAN telemetry knock_mask on 1ca4a at 0xffff2294"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff2294"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:0004cfe6"
+note = "Verified CAN telemetry knock_mask on 1cj0c at 0xffff2294"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff2294"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:0004cfe6"
+note = "Verified CAN telemetry knock_mask on 1cj1b at 0xffff2294"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe9108"
 
@@ -43,6 +93,16 @@ at = "1ek7a:000742ce"
 note = """
 The target knock evaluator writes the channel mask at the corresponding \
 offset from the count."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff214c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_mask on 1mb6a at 0xffff214c"
 
 [[symbol]]
 layout = "1me3b"
@@ -58,6 +118,16 @@ Target knock event function sets and clears this channel mask at the 1ND \
 offset from the counter"""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff21c0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0004af8c"
+note = "Verified CAN telemetry knock_mask on 1nb0a at 0xffff21c0"
+
+[[symbol]]
 layout = "1nd"
 address = "fffe9144"
 
@@ -67,6 +137,36 @@ supports = "homology"
 at = "1nd:0006edc8"
 to = "7mfk:ffff2150"
 note = "Target knock event function sets and clears this channel mask"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff214c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_mask on 1nf2d at 0xffff214c"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff214c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_mask on 1nh0c at 0xffff214c"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff214c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_mask on 1nh0d at 0xffff214c"
 
 [[symbol]]
 layout = "7mfk"

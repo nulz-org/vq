@@ -1,6 +1,102 @@
 width = 32
 
 [[symbol]]
+layout = "1ba0a"
+address = "0004fe54"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:0004fe54"
+value = "00026cf8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "ignition_lookup_primary_b hook on 1ba0a"
+
+[[symbol]]
+layout = "1bf0a"
+address = "0004ff6c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:0004ff6c"
+value = "00026c78"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "ignition_lookup_primary_b hook on 1bf0a"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00051458"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:00051458"
+value = "00026f78"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "ignition_lookup_primary_b hook on 1ca4a"
+
+[[symbol]]
+layout = "1cj0c"
+address = "0005165c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:0005165c"
+value = "00026f78"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "ignition_lookup_primary_b hook on 1cj0c"
+
+[[symbol]]
+layout = "1cj1b"
+address = "0005165c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:0005165c"
+value = "00026f78"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "ignition_lookup_primary_b hook on 1cj1b"
+
+[[symbol]]
+layout = "1nb0a"
+address = "0004f620"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:0004f620"
+value = "00026da8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "ignition_lookup_primary_b hook on 1nb0a"
+
+[[symbol]]
 layout = "1nd"
 address = "00075584"
 
@@ -11,6 +107,38 @@ at = "1nd:000752f2"
 note = """
 Literal shared by both coordinator halves; the executed half reads the hot \
 surface through it"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0004eda0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:0004eda0"
+value = "000277ac"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "ignition_lookup_4e1c0_b hook on 1nf2d"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0004ee4c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:0004ee4c"
+value = "000277ac"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "ignition_lookup_4e1c0_b hook on 1nh0d"
 
 [[symbol]]
 layout = "7mfk"
@@ -80,3 +208,51 @@ kind = "rom-bytes"
 supports = "identity"
 at = "jk78c:0006a058"
 value = "00028018"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:0004f620"
+value = "00026da8"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:0004fe54"
+value = "00026cf8"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:0004ff6c"
+value = "00026c78"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:00051458"
+value = "00026f78"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:0005165c"
+value = "00026f78"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:0005165c"
+value = "00026f78"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:0004eda0"
+value = "000277ac"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:0004ee4c"
+value = "000277ac"

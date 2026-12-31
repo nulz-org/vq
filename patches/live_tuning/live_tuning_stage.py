@@ -69,6 +69,8 @@ def _require_telemetry_base_endpoints(
     if parsed_telemetry_cfg is None or not parsed_telemetry_cfg.is_valid():
         raise PatchError(f"{context}: CAN telemetry configuration is invalid")
     mb_addr = telemetry_layout.mailbox_record_address
+    if mb_addr is None:
+        raise PatchError(f"{context}: Live Tuning requires a table-backed CAN telemetry TX mailbox")
     expected_mb_record = parsed_telemetry_cfg.mailbox_record()
     if source[mb_addr : mb_addr + len(expected_mb_record)] != expected_mb_record:
         raise PatchError(

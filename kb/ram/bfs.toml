@@ -174,6 +174,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff102e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0003cfe6"
+note = "Verified CAN telemetry v3 source bfs_raw on 1ba0a at 0xffff102e"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff102e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0003d0d6"
+note = "Verified CAN telemetry v3 source bfs_raw on 1bf0a at 0xffff102e"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff102e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0003e1f2"
+note = "Verified CAN telemetry v3 source bfs_raw on 1ca4a at 0xffff102e"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff102e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:0003e202"
+note = "Verified CAN telemetry v3 source bfs_raw on 1cj0c at 0xffff102e"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff102e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:0003e202"
+note = "Verified CAN telemetry v3 source bfs_raw on 1cj1b at 0xffff102e"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe8032"
 note = [
@@ -198,6 +248,16 @@ value = "fffe8032"
 note = """
 The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, \
 from FFFE8032 on 1EK7A."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff102a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:0002e46a"
+note = "Verified CAN telemetry v3 source bfs_raw on 1mb6a at 0xffff102a"
 
 [[symbol]]
 layout = "1me3b"
@@ -233,6 +293,16 @@ supports = "identity"
 at = "1me3b:00047d5e"
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff102e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0002d988"
+note = "Verified CAN telemetry v3 source bfs_raw on 1nb0a at 0xffff102e"
+
+[[symbol]]
 layout = "1nd"
 address = "fffe802e"
 
@@ -264,6 +334,36 @@ at = "1nd:00044726"
 kind = "l0"
 supports = "identity"
 at = "1nd:00044736"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff102a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:0002e806"
+note = "Verified CAN telemetry v3 source bfs_raw on 1nf2d at 0xffff102a"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff102a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0002e806"
+note = "Verified CAN telemetry v3 source bfs_raw on 1nh0c at 0xffff102a"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff102a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:0002e8b2"
+note = "Verified CAN telemetry v3 source bfs_raw on 1nh0d at 0xffff102a"
 
 [[symbol]]
 layout = "7mfk"

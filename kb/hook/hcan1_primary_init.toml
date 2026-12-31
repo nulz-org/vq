@@ -1,6 +1,86 @@
 width = 32
 
 [[symbol]]
+layout = "1ba0a"
+address = "0002e5dc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:0002e5dc"
+value = "000cdb62"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "hcan1_primary_init CAN telemetry hook on 1ba0a"
+
+[[symbol]]
+layout = "1bf0a"
+address = "0002e59c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:0002e59c"
+value = "000ce6de"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "hcan1_primary_init CAN telemetry hook on 1bf0a"
+
+[[symbol]]
+layout = "1ca4a"
+address = "0002f434"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:0002f434"
+value = "000d6a22"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "hcan1_primary_init CAN telemetry hook on 1ca4a"
+
+[[symbol]]
+layout = "1cj0c"
+address = "0002f444"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:0002f444"
+value = "000d6e82"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "hcan1_primary_init CAN telemetry hook on 1cj0c"
+
+[[symbol]]
+layout = "1cj1b"
+address = "0002f444"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:0002f444"
+value = "000d6d5e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "hcan1_primary_init CAN telemetry hook on 1cj1b"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00035834"
 
@@ -20,6 +100,22 @@ The application primary path loads the controller initializer and calls it \
 at 0x355C8."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "0002ec8c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:0002ec8c"
+value = "000d9a5c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "hcan1_primary_init CAN telemetry hook on 1mb6a"
+
+[[symbol]]
 layout = "1me3b"
 address = "00034a7c"
 
@@ -31,6 +127,22 @@ to = "7mfk:0002d7fc"
 note = "Primary HCAN1 caller literal binds the initializer"
 
 [[symbol]]
+layout = "1nb0a"
+address = "0002e160"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:0002e160"
+value = "000c812e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "hcan1_primary_init CAN telemetry hook on 1nb0a"
+
+[[symbol]]
 layout = "1nd"
 address = "00031ce4"
 
@@ -40,6 +152,54 @@ supports = "homology"
 at = "1nd:00031a6c"
 to = "7mfk:0002d7fc"
 note = "Primary HCAN1 caller literal binds the initializer"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0002f028"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:0002f028"
+value = "000da28c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "hcan1_primary_init CAN telemetry hook on 1nf2d"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0002f028"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:0002f028"
+value = "000d9fa0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "hcan1_primary_init CAN telemetry hook on 1nh0c"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0002f0d4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:0002f0d4"
+value = "000da350"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "hcan1_primary_init CAN telemetry hook on 1nh0d"
 
 [[symbol]]
 layout = "7mfk"
@@ -122,3 +282,63 @@ value = "0013f948"
 note = """
 The application primary path loads the controller initializer and calls it \
 at 0x355C8."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:0002e160"
+value = "000c812e"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:0002e5dc"
+value = "000cdb62"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:0002e59c"
+value = "000ce6de"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:0002f434"
+value = "000d6a22"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:0002f444"
+value = "000d6d5e"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:0002f444"
+value = "000d6e82"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:0002f028"
+value = "000d9fa0"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:0002f028"
+value = "000da28c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:0002f0d4"
+value = "000da350"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:0002ec8c"
+value = "000d9a5c"

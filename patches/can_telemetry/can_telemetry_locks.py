@@ -119,7 +119,13 @@ def counted(layout: can_telemetry_layout.Layout) -> can_telemetry_layout.Layout:
     source_dir = can_telemetry_layout.DEFAULT_MANIFEST.parent
     source_texts = layout.source_text_by_unit
     units = []
-    rom_symbols = target_symbols.symbols_for_rom(layout.rom)
+    if layout.source_literal_by_unit:
+        rom_symbols = {
+            **layout.hcan_symbols(),
+            "CAN_TX_OFF_TABLE_INIT": 1 if layout.mailbox_record_address is None else 0,
+        }
+    else:
+        rom_symbols = target_symbols.symbols_for_rom(layout.rom, feature="can_telemetry")
     for unit in layout.assembly_units:
         source_path = source_dir / unit.source
         source = source_texts.get(unit.key)

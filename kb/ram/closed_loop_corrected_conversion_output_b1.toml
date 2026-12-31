@@ -86,6 +86,61 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff42ea"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000401c6"
+note = """
+Verified CAN telemetry v3 source measured_afr_b1_raw on 1ba0a at 0xffff42ea"""
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff4342"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:00040296"
+note = """
+Verified CAN telemetry v3 source measured_afr_b1_raw on 1bf0a at 0xffff4342"""
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff450a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0004164a"
+note = """
+Verified CAN telemetry v3 source measured_afr_b1_raw on 1ca4a at 0xffff450a"""
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff450e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:0004165a"
+note = """
+Verified CAN telemetry v3 source measured_afr_b1_raw on 1cj0c at 0xffff450e"""
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff450e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:0004165a"
+note = """
+Verified CAN telemetry v3 source measured_afr_b1_raw on 1cj1b at 0xffff450e"""
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffebc42"
 
@@ -103,6 +158,17 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1ek7a:0004e59c"
 value = "fffebc42"
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff43d2"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:0003f622"
+note = """
+Verified CAN telemetry v3 source measured_afr_b1_raw on 1mb6a at 0xffff43d2"""
 
 [[symbol]]
 layout = "1me3b"
@@ -128,6 +194,17 @@ supports = "identity"
 at = "1me3b:0004cd40"
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff4282"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0003fa0a"
+note = """
+Verified CAN telemetry v3 source measured_afr_b1_raw on 1nb0a at 0xffff4282"""
+
+[[symbol]]
 layout = "1nd"
 address = "fffeb76a"
 
@@ -149,6 +226,39 @@ at = "1nd:00049426"
 kind = "l0"
 supports = "identity"
 at = "1nd:0004942c"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff43e2"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:0003f9ca"
+note = """
+Verified CAN telemetry v3 source measured_afr_b1_raw on 1nf2d at 0xffff43e2"""
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff43da"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0003f9c2"
+note = """
+Verified CAN telemetry v3 source measured_afr_b1_raw on 1nh0c at 0xffff43da"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff43e2"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:0003fa76"
+note = """
+Verified CAN telemetry v3 source measured_afr_b1_raw on 1nh0d at 0xffff43e2"""
 
 [[symbol]]
 layout = "7mfk"

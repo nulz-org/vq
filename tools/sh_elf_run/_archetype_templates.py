@@ -445,7 +445,7 @@ def _verify_relocated_rom(
     covered_ids: set[str],
 ) -> int:
     target = runtime_targets.project_relocated_target(rom, bundle=bundle)
-    symbols = target_symbols.symbols_for_rom(rom)
+    symbols = target_symbols.symbols_for_rom(rom, feature="map_switching")
     ms_parsed = map_switching.validate_assembly_sources(target.map_layout)
     checked = 0
     for unit in target.map_layout.assembly_units:
@@ -501,6 +501,14 @@ def _synthetic_can_profile(rom: str) -> rom_address_profiles.AddressProfile:
     )
 
 
+def _with_can_return_pc(symbols: Mapping[str, int]) -> dict[str, int]:
+    return {
+        **symbols,
+        "MS_STARTUP_HAS_CAN_RETURN_PC": 1,
+        "MS_STARTUP_CAN_PR": symbols["CAN_STARTUP_WRAPPER_ORG"] + 0x24,
+    }
+
+
 def _verify_synthetic_can_variants(
     bundle: rom_builder.TemplateBundle,
     build_dir: Path,
@@ -549,7 +557,7 @@ def _verify_synthetic_can_variants(
             source_text=startup_src,
             start=startup_start,
             span_size=(cf.rom.start + 0x620) - startup_start,
-            symbols=symbols,
+            symbols=_with_can_return_pc(symbols),
             bundle=bundle,
             build_dir=build_dir,
             covered_ids=covered_ids,
@@ -668,49 +676,38 @@ def _verify_no_mspe_startup_variants(
     startup_src = runtime_targets.resolve_patch_source(
         "map-switching-startup-wrapper.s", feature_key="map_switching"
     ).read_text(encoding="utf-8")
-    cases: list[tuple[str, str, int, dict[str, int]]] = []
 
-    # 1. 7MFK/JK08A (MS_STARTUP_USE_COLD_PR=0, MS_STARTUP_HAS_CAN_RETURN_PC=0, HAS_MSPE=0)
-    jk08a_prof = rom_address_profiles.profile_for_rom("JK08A")
-    if jk08a_prof.cruise_free is None:
-        raise verify_map_switching.VerificationError("JK08A: missing cruise_free profile")
-    cases.append(
+    def _startup_start(profile: rom_address_profiles.AddressProfile) -> int:
+        if profile.cruise_free is None:
+            raise verify_map_switching.VerificationError(f"{profile.rom}: missing cruise_free")
+        return profile.cruise_free.startup_wrapper.start
+
+    synth_prof = _synthetic_can_profile("JK00C")
+    alloc = mailbox.allocate_mailboxes(
+        images["JK00C"].data, synth_prof.hcan1_mailbox_table, require_table_tx=True
+    )
+    cases: list[tuple[str, str, int, Mapping[str, int]]] = [
         (
             "7mfk.no_mspe.startup_wrapper",
             "JK08A",
-            jk08a_prof.cruise_free.startup_wrapper.start,
+            _startup_start(rom_address_profiles.profile_for_rom("JK08A")),
             target_symbols.symbols_for_rom("JK08A"),
-        )
-    )
-    # 2. Relocated without CAN (USE_COLD_PR=1, HAS_CAN_RETURN_PC=0, HAS_MSPE=0)
-    jk00c_prof = rom_address_profiles.profile_for_rom("JK00C")
-    if jk00c_prof.cruise_free is None:
-        raise verify_map_switching.VerificationError("JK00C: missing cruise_free profile")
-    cases.append(
+        ),
         (
             "JK00C.no_mspe.startup_wrapper",
             "JK00C",
-            jk00c_prof.cruise_free.startup_wrapper.start,
+            _startup_start(rom_address_profiles.profile_for_rom("JK00C")),
             target_symbols.symbols_for_rom("JK00C"),
-        )
-    )
-    # 3. Relocated with synthetic CAN (USE_COLD_PR=1, HAS_CAN_RETURN_PC=1, HAS_MSPE=0)
-    synth_prof = _synthetic_can_profile("JK00C")
-    if synth_prof.cruise_free is None:
-        raise verify_map_switching.VerificationError("JK00C synth: missing cruise_free profile")
-    alloc = mailbox.allocate_mailboxes(
-        images["JK00C"].data,
-        synth_prof.hcan1_mailbox_table,
-        require_table_tx=True,
-    )
-    cases.append(
+        ),
         (
             "JK00C.synthetic.no_mspe.startup_wrapper",
             "JK00C",
-            synth_prof.cruise_free.startup_wrapper.start,
-            target_symbols.symbols_for_profile(synth_prof, mailbox_allocation=alloc),
-        )
-    )
+            _startup_start(synth_prof),
+            _with_can_return_pc(
+                target_symbols.symbols_for_profile(synth_prof, mailbox_allocation=alloc)
+            ),
+        ),
+    ]
 
     checked = 0
     for label, rom, start, base_syms in cases:

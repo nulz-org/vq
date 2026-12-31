@@ -66,8 +66,8 @@ class Layout:
     owned_rom: common.AddressRange
     reserved_rom: common.AddressRange
     configuration: common.AddressRange
-    mailbox_record_address: int
-    mailbox_record_stock: int
+    mailbox_record_address: int | None
+    mailbox_record_stock: int | None
     ram: RamLayout
     code_regions: tuple[common.CodeRegion, ...]
     assembly_units: tuple[common.AssemblyUnit, ...]
@@ -187,6 +187,10 @@ class Layout:
     ) -> mailbox.Hcan1MailboxTableSpec:
         if self.mailbox_table_spec is not None:
             return self.mailbox_table_spec
+        if self.mailbox_record_address is None:
+            raise ValueError(
+                f"{self.rom}: off-table telemetry layout requires an explicit mailbox_table_spec"
+            )
         table_start = (
             self.mailbox_record_address - (self.mailbox_index - 1) * mailbox.HCAN1_RECORD_STRIDE
         )
@@ -398,6 +402,10 @@ def _load_layout_cached(
     return layout
 
 
+def _is_canonical_layout(layout: Layout) -> bool:
+    return layout.rom == "JK08A" and layout.variant == "combined-mailbox26"
+
+
 def _validate_mailboxes_and_header(layout: Layout) -> None:
     if (
         type(layout.mailbox_index) is not int
@@ -407,11 +415,20 @@ def _validate_mailboxes_and_header(layout: Layout) -> None:
         raise ValueError(
             "telemetry transmit mailbox must be a non-diagnostic HCAN1 mailbox in 1..31"
         )
+    allow_mb0_rx = (
+        layout.mailbox_index == mailbox.TXCR1_PROHIBITED_TX_MAILBOX
+        and layout.mailbox_record_address is None
+    )
     for mb in (
         layout.control_mailbox,
         *(value for _rom, value in layout.control_mailbox_overrides),
     ):
-        if type(mb) is not int or not 1 <= mb <= 31 or mb in mailbox.RESERVED_DIAG_MAILBOXES:
+        valid_mb0 = allow_mb0_rx and mb == 0 and mb == layout.control_mailbox
+        if (
+            type(mb) is not int
+            or (not valid_mb0 and not 1 <= mb <= 31)
+            or mb in mailbox.RESERVED_DIAG_MAILBOXES
+        ):
             raise ValueError("control mailbox must be a non-diagnostic HCAN1 mailbox in 1..31")
     if layout.mailbox_index == layout.control_mailbox:
         raise ValueError("telemetry transmit and control mailboxes must differ")
@@ -419,8 +436,9 @@ def _validate_mailboxes_and_header(layout: Layout) -> None:
         raise ValueError(f"unsupported CAN telemetry layout schema {layout.schema_version}")
     if (
         layout.byte_order != "big"
-        or layout.variant != "combined-mailbox26"
-        or layout.rom != "JK08A"
+        or not layout.rom
+        or (layout.variant == "combined-mailbox26" and layout.rom != "JK08A")
+        or layout.variant not in {"combined-mailbox26", "mailbox26-tail-chain"}
     ):
         raise ValueError(
             f"unsupported CAN telemetry target {layout.rom!r} variant={layout.variant!r}"
@@ -428,6 +446,19 @@ def _validate_mailboxes_and_header(layout: Layout) -> None:
     _sha(layout.source_sha256, "source_sha256")
     _sha(layout.base_composition_sha256, "base_composition_sha256")
     _sha(layout.expected_composition_sha256, "expected_composition_sha256")
+
+
+def _validate_relocated_rom_bounds(layout: Layout) -> None:
+    if layout.reserved_rom.end != layout.owned_rom.end:
+        raise ValueError("relocated reserved ROM does not end at owned ROM boundary")
+    if layout.mailbox_record_address is None:
+        if (
+            layout.mailbox_record_stock is not None
+            or layout.mailbox_index != mailbox.TXCR1_PROHIBITED_TX_MAILBOX
+        ):
+            raise ValueError("off-table telemetry layout must use MB31 with no stock record")
+    elif layout.mailbox_record_stock not in mailbox.STOCK_INACTIVE_RECORDS:
+        raise ValueError("relocated telemetry mailbox stock record is not an inactive sentinel")
 
 
 def _validate_rom_bounds(layout: Layout) -> None:
@@ -439,6 +470,9 @@ def _validate_rom_bounds(layout: Layout) -> None:
         raise ValueError("configuration size differs from the runtime contract")
     if not layout.owned_rom.contains(layout.configuration):
         raise ValueError("configuration lies outside owned ROM")
+    if not _is_canonical_layout(layout):
+        _validate_relocated_rom_bounds(layout)
+        return
     if (
         layout.owned_rom.start != 0x000D4280
         or layout.owned_rom.end != 0x000D6000
@@ -511,8 +545,11 @@ def _validate_assembly_units(layout: Layout) -> None:
     for left, right in pairwise(active_spans):
         if left.end != right.start:
             raise ValueError("active ROM spans are not contiguous")
-    if active_spans[-1].end != layout.reserved_rom.start:
-        raise ValueError("canonical active ROM does not end at the reserve")
+    if _is_canonical_layout(layout):
+        if active_spans[-1].end != layout.reserved_rom.start:
+            raise ValueError("canonical active ROM does not end at the reserve")
+    elif active_spans[-1].end > layout.reserved_rom.start:
+        raise ValueError("relocated active ROM overlaps the reserve")
 
 
 def _validate_hooks(layout: Layout) -> None:
@@ -521,13 +558,17 @@ def _validate_hooks(layout: Layout) -> None:
     if set(layout.hook_by_key) != _REQUIRED_HOOKS:
         raise ValueError("CAN telemetry hook set differs")
     entries = {item.entry for item in layout.code_regions}
+    canonical = _is_canonical_layout(layout)
     for hook in layout.hooks:
         if (
             hook.address % 4
             or hook.width != 4
             or hook.replacement not in entries
             or not hook.purpose
-            or (hook.address, hook.stock, hook.replacement) != _CANONICAL_HOOKS[hook.key]
+            or (
+                canonical
+                and (hook.address, hook.stock, hook.replacement) != _CANONICAL_HOOKS[hook.key]
+            )
         ):
             raise ValueError(f"{hook.key}: canonical hook binding differs")
 
@@ -538,9 +579,10 @@ def _validate_ram(layout: Layout) -> None:
         raise ValueError("telemetry RAM lies outside the proven free range")
     if ram.lower_runtime_end > ram.reservation.start:
         raise ValueError("telemetry RAM overlaps the lower runtime")
+    canonical = _is_canonical_layout(layout)
     if (
-        ram.reservation.start != 0xFFFF5E00
-        or ram.reservation.end != 0xFFFF6000
+        (canonical and (ram.reservation.start != 0xFFFF5E00 or ram.reservation.end != 0xFFFF6000))
+        or ram.reservation.size != 0x200
         or ram.active.start != ram.reservation.start
         or ram.active.end != ram.future.start
         or ram.future.end != ram.reservation.end
@@ -560,13 +602,17 @@ def _validate_ram(layout: Layout) -> None:
 
 def _validate_profile_binding(layout: Layout) -> None:
     profile = can_telemetry_profile.load_manifest()
-    if (
-        profile.table_address != layout.assembly_unit_by_key["tables"].span.start
-        or profile.table_end != layout.assembly_unit_by_key["tables"].span.end
-        or profile.configuration_address != layout.configuration.start
-        or profile.state_address != layout.ram.state.start
-    ):
-        raise ValueError("wire profile addresses differ from the layout")
+    tables_span = layout.assembly_unit_by_key["tables"].span
+    if _is_canonical_layout(layout):
+        if (
+            profile.table_address != tables_span.start
+            or profile.table_end != tables_span.end
+            or profile.configuration_address != layout.configuration.start
+            or profile.state_address != layout.ram.state.start
+        ):
+            raise ValueError("wire profile addresses differ from the layout")
+    elif tables_span.size != (profile.table_end - profile.table_address):
+        raise ValueError("relocated wire profile table size differs from the layout")
 
 
 def validate_structure(layout: Layout) -> None:
@@ -604,11 +650,12 @@ def validate_base_composition(layout: Layout, data: bytes | bytearray | memoryvi
         actual = int.from_bytes(data[hook.address : hook.address + hook.width], order)
         if actual != hook.stock:
             raise ValueError(f"{hook.key}: base hook value is {actual:#x}")
-    actual_record = int.from_bytes(
-        data[layout.mailbox_record_address : layout.mailbox_record_address + 4], order
-    )
-    if actual_record != layout.mailbox_record_stock:
-        raise ValueError("base telemetry mailbox record differs")
+    if layout.mailbox_record_address is not None and layout.mailbox_record_stock is not None:
+        actual_record = int.from_bytes(
+            data[layout.mailbox_record_address : layout.mailbox_record_address + 4], order
+        )
+        if actual_record != layout.mailbox_record_stock:
+            raise ValueError("base telemetry mailbox record differs")
     return data
 
 
@@ -664,15 +711,19 @@ def export_romviz(layout: Layout, label: str = "CAN telemetry") -> rv.RomvizPatc
         ),
     )
     site_hooks = (
-        rv.RomvizSiteHook(
-            key="mailbox-record",
-            label="Mailbox record",
-            full_label=f"{label} mailbox record",
-            start=layout.mailbox_record_address,
-            end=layout.mailbox_record_address + 4,
-            description="Patched HCAN1 mailbox configuration record.",
-            meta={"stock": f"0x{layout.mailbox_record_stock:08X}"},
-        ),
+        (
+            rv.RomvizSiteHook(
+                key="mailbox-record",
+                label="Mailbox record",
+                full_label=f"{label} mailbox record",
+                start=layout.mailbox_record_address,
+                end=layout.mailbox_record_address + 4,
+                description="Patched HCAN1 mailbox configuration record.",
+                meta={"stock": f"0x{layout.mailbox_record_stock:08X}"},
+            ),
+        )
+        if layout.mailbox_record_address is not None and layout.mailbox_record_stock is not None
+        else ()
     )
     return rv.RomvizPatchExport(
         feature_key="can_telemetry",

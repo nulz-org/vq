@@ -7,11 +7,21 @@ import pytest
 from kb import api as kb_api
 from tools.romviz import build, graph_atlas, graph_atlas_schema, model
 
-
 # ROM -> layout bindings and shared architecture views derived from homology.toml.
 # Images of one layout share a view while every image-restricted symbol treats
 # them alike; the exact-mode byte table keeps JK08A apart from JK00A+JK03A+JK03B,
-# and the mailbox-26 ICC record keeps JU66B apart from 1ND0A+1ND3B.
+# and image-restricted mailbox records keep ICC/alternate-mailbox siblings apart
+# from their canonical siblings (JU66B in 1nd, 1BF2A in 1bf0a, 1CA5A+1CJ1A in
+# 1ca4a, and 1UV1B in 1nh0c).
+_SPLIT_VIEWS_BY_LAYOUT = {
+    "7mfk": frozenset({"JK08A"}),
+    "1nd": frozenset({"JU66B"}),
+    "1bf0a": frozenset({"1BF2A"}),
+    "1ca4a": frozenset({"1CA5A", "1CJ1A"}),
+    "1nh0c": frozenset({"1UV1B"}),
+}
+
+
 def _derive_rom_bindings_and_views():
     from tools.mapkit import native_targets
 
@@ -19,12 +29,10 @@ def _derive_rom_bindings_and_views():
     bindings = {rom: layout for layout, members in by_layout.items() for rom in members}
     views = set()
     for layout, members in by_layout.items():
-        if layout == "7mfk":
-            views.add("JK08A")
-            views.add("+".join(sorted(m for m in members if m != "JK08A")))
-        elif layout == "1nd":
-            views.add("JU66B")
-            views.add("+".join(sorted(m for m in members if m != "JU66B")))
+        split_group = _SPLIT_VIEWS_BY_LAYOUT.get(layout)
+        if split_group is not None:
+            views.add("+".join(sorted(m for m in members if m in split_group)))
+            views.add("+".join(sorted(m for m in members if m not in split_group)))
         else:
             views.add("+".join(sorted(members)))
     return bindings, views

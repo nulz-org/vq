@@ -2,6 +2,56 @@ home = "jk00c"
 width = 8
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff3ca9"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-cruise-free.md"
+note = "Verified rx_state_address on 1ba0a at 0xffff3ca9"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff3cf1"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-cruise-free.md"
+note = "Verified rx_state_address on 1bf0a at 0xffff3cf1"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff3e3b"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-cruise-free.md"
+note = "Verified rx_state_address on 1ca4a at 0xffff3e3b"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff3e3f"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-cruise-free.md"
+note = "Verified rx_state_address on 1cj0c at 0xffff3e3f"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff3e3f"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-cruise-free.md"
+note = "Verified rx_state_address on 1cj1b at 0xffff3e3f"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffeb4e3"
 level = "code"
@@ -27,6 +77,22 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stationary vehicle-speed CAN RX software record status byte on 1ek7a"
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff3e73"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:000da388"
+value = "cb08"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-cruise-free.md"
+note = "Verified rx_state_address on 1mb6a at 0xffff3e73"
 
 [[symbol]]
 layout = "1me3b"
@@ -56,6 +122,16 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stationary vehicle-speed CAN RX software record status byte on 1me3b"
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff3c45"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-cruise-free.md"
+note = "Verified rx_state_address on 1nb0a at 0xffff3c45"
+
+[[symbol]]
 layout = "1nd"
 address = "fffeb069"
 level = "code"
@@ -81,6 +157,54 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stationary vehicle-speed CAN RX software record status byte on 1nd"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff3e83"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:000dabb8"
+value = "cb08"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-cruise-free.md"
+note = "Verified rx_state_address on 1nf2d at 0xffff3e83"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff3e7b"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:000da8cc"
+value = "cb08"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-cruise-free.md"
+note = "Verified rx_state_address on 1nh0c at 0xffff3e7b"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff3e83"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:000dac7c"
+value = "cb08"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-cruise-free.md"
+note = "Verified rx_state_address on 1nh0d at 0xffff3e83"
 
 [[symbol]]
 layout = "jk00c"

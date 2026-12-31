@@ -74,6 +74,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff11ee"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0002ccf0"
+note = "Verified CAN telemetry knock_channel_primary on 1ba0a at 0xffff11ee"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff11ee"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0002a4ee"
+note = "Verified CAN telemetry knock_channel_primary on 1bf0a at 0xffff11ee"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff11ee"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0002dadc"
+note = "Verified CAN telemetry knock_channel_primary on 1ca4a at 0xffff11ee"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff11ee"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000a45b8"
+note = "Verified CAN telemetry knock_channel_primary on 1cj0c at 0xffff11ee"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff11ee"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:000a45b8"
+note = "Verified CAN telemetry knock_channel_primary on 1cj1b at 0xffff11ee"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe81e0"
 
@@ -83,6 +133,16 @@ at = "1ek7a:00073d5e"
 note = """
 The knock threshold lookup selects the primary channel byte while stock \
 selector bit 3 is clear."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff11c8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_channel_primary on 1mb6a at 0xffff11c8"
 
 [[symbol]]
 layout = "1me3b"
@@ -96,6 +156,16 @@ to = "7mfk:ffff11de"
 note = "Target evaluator reads this channel byte while selector bit 3 is clear"
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff11ee"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0002abd0"
+note = "Verified CAN telemetry knock_channel_primary on 1nb0a at 0xffff11ee"
+
+[[symbol]]
 layout = "1nd"
 address = "fffe81d6"
 
@@ -105,6 +175,36 @@ supports = "homology"
 at = "1nd:0002d66a"
 to = "7mfk:ffff11de"
 note = "Target evaluator reads this channel byte while selector bit 3 is clear"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff11c8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_channel_primary on 1nf2d at 0xffff11c8"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff11c8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_channel_primary on 1nh0c at 0xffff11c8"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff11c8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_channel_primary on 1nh0d at 0xffff11c8"
 
 [[symbol]]
 layout = "7mfk"

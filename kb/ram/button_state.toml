@@ -111,6 +111,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff2b5b"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000dfa86"
+note = "Verified button_state on 1ba0a at 0xffff2b5b"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff2b9d"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000e057c"
+note = "Verified button_state on 1bf0a at 0xffff2b9d"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff2c61"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000e8a3c"
+note = "Verified button_state on 1ca4a at 0xffff2c61"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff2c65"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000e8e9c"
+note = "Verified button_state on 1cj0c at 0xffff2c65"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff2c65"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:000e8d78"
+note = "Verified button_state on 1cj1b at 0xffff2c65"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe9c25"
 
@@ -119,6 +169,16 @@ kind = "l0"
 supports = "identity"
 at = "1ek7a:00157900"
 note = "The ASCD task tests the qualified MAIN-button code at 00157900."
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff2ba5"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000e9a70"
+note = "Verified button_state on 1mb6a at 0xffff2ba5"
 
 [[symbol]]
 layout = "1me3b"
@@ -134,6 +194,16 @@ Selector reads this button byte and the target keeps the 1ND explicit-mask \
 layout"""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff2b1b"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000d9e2e"
+note = "Verified button_state on 1nb0a at 0xffff2b1b"
+
+[[symbol]]
 layout = "1nd"
 address = "fffe9ad3"
 
@@ -143,6 +213,36 @@ supports = "homology"
 at = "1nd:001286bc"
 to = "7mfk:ffff2a85"
 note = "Selector reads this button byte"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff2ba5"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000ea4b0"
+note = "Verified button_state on 1nf2d at 0xffff2ba5"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff2ba5"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000ea1c4"
+note = "Verified button_state on 1nh0c at 0xffff2ba5"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff2ba5"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:000ea574"
+note = "Verified button_state on 1nh0d at 0xffff2ba5"
 
 [[symbol]]
 layout = "7mfk"

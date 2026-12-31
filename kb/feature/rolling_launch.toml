@@ -9,8 +9,50 @@ specs = ["patches/launch_control/launch-control.md"]
 name = "Launch Control"
 
 [[target]]
+layout = "1ba0a"
+status = "planned"
+note = """
+Rolling Launch v2 is ported to this layout after its vehicle acceptance on \
+7mfk; the layout carries no Rolling Launch runtime until then."""
+
+[[target]]
+layout = "1bf0a"
+status = "planned"
+note = """
+Rolling Launch v2 is ported to this layout after its vehicle acceptance on \
+7mfk; the layout carries no Rolling Launch runtime until then."""
+
+[[target]]
+layout = "1ca4a"
+status = "planned"
+note = """
+Rolling Launch v2 is ported to this layout after its vehicle acceptance on \
+7mfk; the layout carries no Rolling Launch runtime until then."""
+
+[[target]]
+layout = "1cj0c"
+status = "planned"
+note = """
+Rolling Launch v2 is ported to this layout after its vehicle acceptance on \
+7mfk; the layout carries no Rolling Launch runtime until then."""
+
+[[target]]
+layout = "1cj1b"
+status = "planned"
+note = """
+Rolling Launch v2 is ported to this layout after its vehicle acceptance on \
+7mfk; the layout carries no Rolling Launch runtime until then."""
+
+[[target]]
 layout = "1ek7a"
 status = "planned"
+
+[[target]]
+layout = "1mb6a"
+status = "planned"
+note = """
+Rolling Launch v2 is ported to this layout after its vehicle acceptance on \
+7mfk; the layout carries no Rolling Launch runtime until then."""
 
 [[target]]
 layout = "1me3b"
@@ -20,7 +62,35 @@ Rolling Launch v2 is ported to this layout after its vehicle acceptance on \
 7mfk; the layout carries no Rolling Launch runtime until then."""
 
 [[target]]
+layout = "1nb0a"
+status = "planned"
+note = """
+Rolling Launch v2 is ported to this layout after its vehicle acceptance on \
+7mfk; the layout carries no Rolling Launch runtime until then."""
+
+[[target]]
 layout = "1nd"
+status = "planned"
+note = """
+Rolling Launch v2 is ported to this layout after its vehicle acceptance on \
+7mfk; the layout carries no Rolling Launch runtime until then."""
+
+[[target]]
+layout = "1nf2d"
+status = "planned"
+note = """
+Rolling Launch v2 is ported to this layout after its vehicle acceptance on \
+7mfk; the layout carries no Rolling Launch runtime until then."""
+
+[[target]]
+layout = "1nh0c"
+status = "planned"
+note = """
+Rolling Launch v2 is ported to this layout after its vehicle acceptance on \
+7mfk; the layout carries no Rolling Launch runtime until then."""
+
+[[target]]
+layout = "1nh0d"
 status = "planned"
 note = """
 Rolling Launch v2 is ported to this layout after its vehicle acceptance on \

@@ -2,6 +2,56 @@ home = "jk00c"
 width = 32
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff3b38"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0002840c"
+note = "Verified eeprom_shutdown_state_address on 1ba0a at 0xffff3b38"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff3b80"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:00028440"
+note = "Verified eeprom_shutdown_state_address on 1bf0a at 0xffff3b80"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff3cb8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000286bc"
+note = "Verified eeprom_shutdown_state_address on 1ca4a at 0xffff3cb8"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff3cbc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000286bc"
+note = "Verified eeprom_shutdown_state_address on 1cj0c at 0xffff3cbc"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff3cbc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:000286bc"
+note = "Verified eeprom_shutdown_state_address on 1cj1b at 0xffff3cbc"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffeb320"
 level = "code"
@@ -27,6 +77,16 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Orderly ECU shutdown state 32-bit word gating EEPROM writes on 1ek7a"
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff3ccc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:00028978"
+note = "Verified eeprom_shutdown_state_address on 1mb6a at 0xffff3ccc"
 
 [[symbol]]
 layout = "1me3b"
@@ -56,6 +116,16 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Orderly ECU shutdown state 32-bit word gating EEPROM writes on 1me3b"
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff3ad4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0002847c"
+note = "Verified eeprom_shutdown_state_address on 1nb0a at 0xffff3ad4"
+
+[[symbol]]
 layout = "1nd"
 address = "fffeaea0"
 level = "code"
@@ -81,6 +151,36 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Orderly ECU shutdown state 32-bit word gating EEPROM writes on 1nd"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff3cdc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:00028d14"
+note = "Verified eeprom_shutdown_state_address on 1nf2d at 0xffff3cdc"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff3cd4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00028d14"
+note = "Verified eeprom_shutdown_state_address on 1nh0c at 0xffff3cd4"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff3cdc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:00028d14"
+note = "Verified eeprom_shutdown_state_address on 1nh0d at 0xffff3cdc"
 
 [[symbol]]
 layout = "jk00c"

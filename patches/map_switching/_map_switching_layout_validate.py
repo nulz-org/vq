@@ -22,15 +22,18 @@ from patches.map_switching._map_switching_layout_types import (
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-_VARIANT_ALLOWED_ROMS: dict[str, frozenset[str]] = {
-    "single-cvtc": frozenset({"JK00A", "JK03A", "JK03B", "JK08A"}),
-    "dual-cvtc": frozenset({"JK00C", "JK00D"}),
-    "sh7059-1nd": frozenset({"1ND0A", "1ND3B", "JU66B"}),
-    "sh7059-fused": frozenset({"1ME3B", "1EK7A"}),
-    "sh7059-1me3b": frozenset({"1ME3B"}),
-    "sh7059-1ek7a": frozenset({"1EK7A"}),
-    "sh7058-jk78": frozenset({"JK78C"}),
-}
+_ALLOWED_VARIANTS: frozenset[str] = frozenset(
+    {
+        "single-cvtc",
+        "dual-cvtc",
+        "sh7059-1nd",
+        "sh7059-fused",
+        "sh7059-1me3b",
+        "sh7059-1ek7a",
+        "sh7058-jk78",
+    }
+)
+_CANONICAL_7MFK_ROMS: frozenset[str] = frozenset({"JK00A", "JK03A", "JK03B", "JK08A"})
 
 
 def _validate_claimed_rom_ranges(layout: Layout) -> None:
@@ -46,8 +49,7 @@ def _validate_claimed_rom_ranges(layout: Layout) -> None:
 def _validate_header_and_rom_ranges(layout: Layout) -> None:
     if layout.schema_version != 2:
         raise ValueError(f"unsupported map-switching layout schema {layout.schema_version}")
-    allowed_roms = _VARIANT_ALLOWED_ROMS.get(layout.variant)
-    if allowed_roms is None or layout.rom not in allowed_roms:
+    if layout.variant not in _ALLOWED_VARIANTS or not layout.rom:
         raise ValueError(
             f"unsupported map-switching target {layout.rom!r} variant={layout.variant!r}"
         )
@@ -134,9 +136,9 @@ def _validate_families_and_uniqueness(layout: Layout) -> None:
             raise ValueError(
                 "VQ37 target must not inherit canonical anchors: " + ", ".join(sorted(unexpected))
             )
-    elif (
-        startup_anchor is None
-        or startup_anchor.address != 0x000029CC
+    elif startup_anchor is None or (
+        startup_anchor.address not in {0x000029CC, 0x000029C4, 0x000028D8}
+        or (layout.rom in _CANONICAL_7MFK_ROMS and startup_anchor.address != 0x000029CC)
         or startup_anchor.width != 4
         or startup_anchor.value != 0xFFFF7000
     ):

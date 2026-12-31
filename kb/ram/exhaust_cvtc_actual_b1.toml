@@ -154,6 +154,126 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff23d4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000c88ae"
+note = """
+Verified CAN telemetry v3 source exhaust_cvtc_actual_b1_raw on 1ba0a at \
+0xffff23d4"""
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff23f4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000c5d6e"
+note = """
+Verified CAN telemetry v3 source exhaust_cvtc_actual_b1_raw on 1bf0a at \
+0xffff23f4"""
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff2474"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000d1210"
+note = """
+Verified CAN telemetry v3 source exhaust_cvtc_actual_b1_raw on 1ca4a at \
+0xffff2474"""
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff2474"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000d1532"
+note = """
+Verified CAN telemetry v3 source exhaust_cvtc_actual_b1_raw on 1cj0c at \
+0xffff2474"""
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff2474"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:000d1518"
+note = """
+Verified CAN telemetry v3 source exhaust_cvtc_actual_b1_raw on 1cj1b at \
+0xffff2474"""
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff232e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000d0448"
+note = """
+Verified CAN telemetry v3 source exhaust_cvtc_actual_b1_raw on 1mb6a at \
+0xffff232e"""
+
+[[symbol]]
+layout = "1nb0a"
+address = "ffff2398"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000c4ac2"
+note = """
+Verified CAN telemetry v3 source exhaust_cvtc_actual_b1_raw on 1nb0a at \
+0xffff2398"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff232e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000d0b70"
+note = """
+Verified CAN telemetry v3 source exhaust_cvtc_actual_b1_raw on 1nf2d at \
+0xffff232e"""
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff232e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000d098c"
+note = """
+Verified CAN telemetry v3 source exhaust_cvtc_actual_b1_raw on 1nh0c at \
+0xffff232e"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff232e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:000d0c34"
+note = """
+Verified CAN telemetry v3 source exhaust_cvtc_actual_b1_raw on 1nh0d at \
+0xffff232e"""
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2324"
 former = ["zippy-hoatzin/ram/7mfk-ffff2324"]

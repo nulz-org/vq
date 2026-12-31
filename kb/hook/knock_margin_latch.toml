@@ -1,6 +1,86 @@
 width = 32
 
 [[symbol]]
+layout = "1ba0a"
+address = "0004bde0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:0004bde0"
+value = "0004b60c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "knock_margin_latch CAN telemetry hook on 1ba0a"
+
+[[symbol]]
+layout = "1bf0a"
+address = "0004bee0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:0004bee0"
+value = "0004b70c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "knock_margin_latch CAN telemetry hook on 1bf0a"
+
+[[symbol]]
+layout = "1ca4a"
+address = "0004d3bc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:0004d3bc"
+value = "0004cbe8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "knock_margin_latch CAN telemetry hook on 1ca4a"
+
+[[symbol]]
+layout = "1cj0c"
+address = "0004d5bc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:0004d5bc"
+value = "0004cde8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "knock_margin_latch CAN telemetry hook on 1cj0c"
+
+[[symbol]]
+layout = "1cj1b"
+address = "0004d5bc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:0004d5bc"
+value = "0004cde8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "knock_margin_latch CAN telemetry hook on 1cj1b"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00074674"
 
@@ -20,6 +100,22 @@ The wrapper loads the evaluator and calls it at 0x7463E; the evaluator body \
 matches the 1ME3B wrapper target with relocated operands."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "0004abb8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:0004abb8"
+value = "0004a456"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "knock_margin_latch CAN telemetry hook on 1mb6a"
+
+[[symbol]]
 layout = "1me3b"
 address = "0007308c"
 
@@ -33,6 +129,22 @@ Literal 0x7308c is the only reference of the target slice evaluator and the \
 caller instruction words around the call equal the 1ND caller"""
 
 [[symbol]]
+layout = "1nb0a"
+address = "0004b5f4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:0004b5f4"
+value = "0004ae6c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "knock_margin_latch CAN telemetry hook on 1nb0a"
+
+[[symbol]]
 layout = "1nd"
 address = "0006f17c"
 
@@ -44,6 +156,54 @@ to = "7mfk:0004a9c0"
 note = """
 Literal 0x6f17c is the only reference of the target slice evaluator and its \
 caller sets every register it reads after the call"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0004af60"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:0004af60"
+value = "0004a7fe"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "knock_margin_latch CAN telemetry hook on 1nf2d"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0004af58"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:0004af58"
+value = "0004a7f6"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "knock_margin_latch CAN telemetry hook on 1nh0c"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0004b00c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:0004b00c"
+value = "0004a8aa"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "knock_margin_latch CAN telemetry hook on 1nh0d"
 
 [[symbol]]
 layout = "7mfk"
@@ -128,3 +288,63 @@ kind = "rom-bytes"
 supports = "identity"
 at = "jk78c:0006429c"
 value = "00063ac8"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:0004b5f4"
+value = "0004ae6c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:0004bde0"
+value = "0004b60c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:0004bee0"
+value = "0004b70c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:0004d3bc"
+value = "0004cbe8"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:0004d5bc"
+value = "0004cde8"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:0004d5bc"
+value = "0004cde8"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:0004af58"
+value = "0004a7f6"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:0004af60"
+value = "0004a7fe"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:0004b00c"
+value = "0004a8aa"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:0004abb8"
+value = "0004a456"

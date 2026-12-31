@@ -186,10 +186,14 @@ def require_coherent_telemetry_endpoint(  # noqa: PLR0913, PLR0917
 
     hooks_stock = all(hook_is_lower(hook) for hook in layout.hooks)
     hooks_current = all(hook_values[hook.key] == hook.replacement for hook in layout.hooks)
-    record_start = layout.mailbox_record_address
-    mailbox_record = source[record_start : record_start + 4]
     order = _byte_order(layout.byte_order)
-    stock_mailbox_record = layout.mailbox_record_stock.to_bytes(4, order)
+    if layout.mailbox_record_address is not None and layout.mailbox_record_stock is not None:
+        record_start = layout.mailbox_record_address
+        mailbox_record: bytes | None = bytes(source[record_start : record_start + 4])
+        stock_mailbox_record: bytes | None = layout.mailbox_record_stock.to_bytes(4, order)
+    else:
+        mailbox_record = None
+        stock_mailbox_record = None
     if all(
         (
             erased_units,
@@ -207,13 +211,16 @@ def require_coherent_telemetry_endpoint(  # noqa: PLR0913, PLR0917
     except (TypeError, ValueError):
         model = None
         configuration_current = False
+    mailbox_matches_current = mailbox_record is None or (
+        model is not None and mailbox_record == model.mailbox_record()
+    )
     if all(
         (
             current_units,
             configuration_current,
             reserve_erased,
             hooks_current,
-            model is not None and mailbox_record == model.mailbox_record(),
+            mailbox_matches_current,
         )
     ):
         return "current"
@@ -242,8 +249,9 @@ def strip_telemetry_endpoint(
     )
     for hook in layout.hooks:
         data[hook.address : hook.address + hook.width] = hook.stock.to_bytes(hook.width, order)
-    start = layout.mailbox_record_address
-    data[start : start + 4] = layout.mailbox_record_stock.to_bytes(4, order)
+    if layout.mailbox_record_address is not None and layout.mailbox_record_stock is not None:
+        start = layout.mailbox_record_address
+        data[start : start + 4] = layout.mailbox_record_stock.to_bytes(4, order)
     return bytes(rom_checksums.recalculate(data, checksum_layout))
 
 

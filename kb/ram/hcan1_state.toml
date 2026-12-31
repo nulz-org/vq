@@ -30,6 +30,56 @@ supports = "role"
 at = "7mfk:000c3402"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff4374"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0007d380"
+note = "Verified hcan1_state_address on 1ba0a at 0xffff4374"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff43d0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0007dcee"
+note = "Verified hcan1_state_address on 1bf0a at 0xffff43d0"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff459a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000eb0c4"
+note = "Verified hcan1_state_address on 1ca4a at 0xffff459a"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff459e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000eb524"
+note = "Verified hcan1_state_address on 1cj0c at 0xffff459e"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff459e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:0009dc04"
+note = "Verified hcan1_state_address on 1cj1b at 0xffff459e"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffebcf4"
 level = "code"
@@ -54,6 +104,16 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 HCAN1 initialization state byte gating CAN stationary frame reception on \
 1ek7a"""
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff4457"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000da202"
+note = "Verified hcan1_state_address on 1mb6a at 0xffff4457"
 
 [[symbol]]
 layout = "1me3b"
@@ -82,6 +142,16 @@ HCAN1 initialization state byte gating CAN stationary frame reception on \
 1me3b"""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff4308"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000977e0"
+note = "Verified hcan1_state_address on 1nb0a at 0xffff4308"
+
+[[symbol]]
 layout = "1nd"
 address = "fffeb807"
 level = "code"
@@ -106,6 +176,36 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 HCAN1 initialization state byte gating CAN stationary frame reception on \
 1nd"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff4467"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000daa32"
+note = "Verified hcan1_state_address on 1nf2d at 0xffff4467"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff445f"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000da746"
+note = "Verified hcan1_state_address on 1nh0c at 0xffff445f"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff4467"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:000daaf6"
+note = "Verified hcan1_state_address on 1nh0d at 0xffff4467"
 
 [[symbol]]
 layout = "7mfk"

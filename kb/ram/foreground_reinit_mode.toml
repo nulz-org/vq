@@ -2,6 +2,106 @@ home = "jk00c"
 width = 32
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff84a8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:00028394"
+note = "Verified eeprom_reinit_mode_address on 1ba0a at 0xffff84a8"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff84a8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0002831c"
+note = "Verified eeprom_reinit_mode_address on 1bf0a at 0xffff84a8"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff84a8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:00028644"
+note = "Verified eeprom_reinit_mode_address on 1ca4a at 0xffff84a8"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff84a8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:00028644"
+note = "Verified eeprom_reinit_mode_address on 1cj0c at 0xffff84a8"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff84a8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:00028644"
+note = "Verified eeprom_reinit_mode_address on 1cj1b at 0xffff84a8"
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff84a8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:00029a26"
+note = "Verified eeprom_reinit_mode_address on 1mb6a at 0xffff84a8"
+
+[[symbol]]
+layout = "1nb0a"
+address = "ffff84a8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00028404"
+note = "Verified eeprom_reinit_mode_address on 1nb0a at 0xffff84a8"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff84a8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:00029dc2"
+note = "Verified eeprom_reinit_mode_address on 1nf2d at 0xffff84a8"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff84a8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00029dc2"
+note = "Verified eeprom_reinit_mode_address on 1nh0c at 0xffff84a8"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff84a8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:00029e6e"
+note = "Verified eeprom_reinit_mode_address on 1nh0d at 0xffff84a8"
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff84a8"
 level = "code"

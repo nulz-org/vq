@@ -110,6 +110,56 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff1178"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0003c872"
+note = "Verified CAN telemetry v3 source alpha_n_flow_raw on 1ba0a at 0xffff1178"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff1178"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0003c8a4"
+note = "Verified CAN telemetry v3 source alpha_n_flow_raw on 1bf0a at 0xffff1178"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff1178"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0003d9c0"
+note = "Verified CAN telemetry v3 source alpha_n_flow_raw on 1ca4a at 0xffff1178"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff1178"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:0003d9d0"
+note = "Verified CAN telemetry v3 source alpha_n_flow_raw on 1cj0c at 0xffff1178"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff1178"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:0003d9d0"
+note = "Verified CAN telemetry v3 source alpha_n_flow_raw on 1cj1b at 0xffff1178"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe8174"
 level = "code"
@@ -127,6 +177,16 @@ at = "1ek7a:000440f2"
 to = "1me3b:000430fa"
 count = 1
 value = 102
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff115c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:0003c0f6"
+note = "Verified CAN telemetry v3 source alpha_n_flow_raw on 1mb6a at 0xffff115c"
 
 [[symbol]]
 layout = "1me3b"
@@ -159,6 +219,16 @@ kind = "l0"
 at = "1me3b:00048746"
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff117c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0003c0ae"
+note = "Verified CAN telemetry v3 source alpha_n_flow_raw on 1nb0a at 0xffff117c"
+
+[[symbol]]
 layout = "1nd"
 address = "fffe8164"
 level = "code"
@@ -187,6 +257,36 @@ at = "1nd:00043e4a"
 [[symbol.evidence]]
 kind = "l0"
 at = "1nd:00045084"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff115c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:0003c49e"
+note = "Verified CAN telemetry v3 source alpha_n_flow_raw on 1nf2d at 0xffff115c"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff115c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0003c496"
+note = "Verified CAN telemetry v3 source alpha_n_flow_raw on 1nh0c at 0xffff115c"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff115c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:0003c54a"
+note = "Verified CAN telemetry v3 source alpha_n_flow_raw on 1nh0d at 0xffff115c"
 
 [[symbol]]
 layout = "7mfk"

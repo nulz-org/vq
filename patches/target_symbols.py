@@ -39,6 +39,9 @@ VQ37_MAP_VARIANTS = rom_address_profiles.VQ37_MAP_VARIANTS
 # larger RAM of its MCU; both windows end at 0x00FFC000.
 CAN_DYNAMIC_WINDOW_START = 0x00FF0000
 SH7059_CAN_DYNAMIC_WINDOW_START = 0x00FE8000
+# Off-table MB31 TX init widens can-telemetry-control.s to 0x2B0 bytes, shifting
+# ecu_control from 0x000D5040 to 0x000D50C0 (>= _OFF_TABLE_CAN_CONTROL_MIN_SIZE).
+OFF_TABLE_CAN_ECU_CONTROL_ORG = 0x000D50C0
 
 # Canonical 7MFK/JK08A origins shifted by the target envelope ROM offset.
 _MAP_COMMON_ORIGINS: dict[str, int] = {
@@ -353,6 +356,8 @@ def _can_telemetry_symbols(
         "CAN_MARGIN_THRESHOLD": can_sym["knock_threshold_base"],
         "CAN_DYN_WINDOW_START": dyn_start,
     }
+    if off_table_tx:
+        result["CAN_ECU_CONTROL_ORG"] = OFF_TABLE_CAN_ECU_CONTROL_ORG + rom_offset
     if not tail_chain:
         result["CAN_STOCK_ACTIVITY_STATE"] = can_sym["stock_activity_state"]
         result["CAN_STOCK_MB28_COMPLETE"] = can_sym["stock_isr_helper"]
@@ -517,11 +522,6 @@ def symbols_for_profile(
     fam = profile.map_family_by_key
     sel_ram = base_map.ram.selector.start + ram_offset
     use_cold_pr = ee.startup_cold_return_pc != 0
-    can_return_pc = (
-        base_can.code_region_by_key["startup_wrapper"].entry + rom_offset + 0x24
-        if use_cold_pr and profile.capabilities.can_telemetry
-        else 0
-    )
     vq37 = profile.is_vq37
 
     symbols: dict[str, int] = {
@@ -535,13 +535,13 @@ def symbols_for_profile(
         "MS_LIMITER_THROTTLE_UNALIGNED": 1 if profile.throttle_container_unaligned else 0,
         # Startup wrapper
         "MS_STARTUP_USE_COLD_PR": 1 if use_cold_pr else 0,
-        "MS_STARTUP_HAS_CAN_RETURN_PC": 1 if can_return_pc else 0,
+        "MS_STARTUP_HAS_CAN_RETURN_PC": 0,
         "MS_STARTUP_HAS_MSPE": 1,
         "MS_STARTUP_WRAPPER_ORG": cf.startup_wrapper.start,
         "MS_STARTUP_STOCK_INIT": hooks["startup_initializer"].stock,
         "MS_STARTUP_WARM_PR": ee.startup_warm_return_pc,
         "MS_STARTUP_COLD_PR": ee.startup_cold_return_pc,
-        "MS_STARTUP_CAN_PR": can_return_pc,
+        "MS_STARTUP_CAN_PR": 0,
         # Lookup adapters common
         "MS_OVERRUN_STOCK_WRAPPER": sym["dfco_lookup"],
         "MS_OVERRUN_TARGET_INTERP": sym["dfco_lookup"],
@@ -635,7 +635,7 @@ def symbols_for_profile(
         "MS_THROTTLE_PTRS": 0x000D35CC + rom_offset,
     }
     symbols.update(_cvtc_and_limiter_symbols(profile, base_map))
-    if profile.capabilities.can_telemetry:
+    if profile.capabilities.can_telemetry and feature != "map_switching":
         symbols.update(
             _can_telemetry_symbols(
                 profile, base_map, base_can, mailbox_allocation=mailbox_allocation
@@ -650,7 +650,8 @@ def symbols_for_profile(
 
 @cache
 def _symbols_for_layout_cached(layout_id: str, feature: str | None) -> dict[str, int]:
-    return symbols_for_profile(rom_address_profiles.profile_for_layout(layout_id), feature=feature)
+    profile = rom_address_profiles.profile_for_layout(layout_id)
+    return symbols_for_profile(profile, feature=feature)
 
 
 def symbols_for_layout(
@@ -676,7 +677,25 @@ def symbols_for_layout(
 
 @cache
 def _symbols_for_rom_cached(rom: str, feature: str | None) -> dict[str, int]:
-    return symbols_for_profile(rom_address_profiles.profile_for_rom(rom), feature=feature)
+    profile = rom_address_profiles.profile_for_rom(rom)
+    return symbols_for_profile(profile, feature=feature)
+
+
+def _allocate_mailbox_for_profile(
+    profile: rom_address_profiles.AddressProfile,
+    image: bytes | bytearray,
+    *,
+    feature: str | None = None,
+) -> mailbox.MailboxAllocation:
+    scan = mailbox.scan_mailbox_table(image, profile.hcan1_mailbox_table)
+    use_icc_fallback = not scan.table_free_mailboxes and feature != "live_tuning"
+    return mailbox.allocate_mailboxes(
+        image,
+        profile.hcan1_mailbox_table,
+        require_table_tx=not use_icc_fallback,
+        allow_off_table_mb31_mb0_fallback=use_icc_fallback,
+        for_live_tuning=feature == "live_tuning",
+    )
 
 
 def symbols_for_rom(
@@ -692,15 +711,7 @@ def symbols_for_rom(
     if image is None:
         return dict(_symbols_for_rom_cached(target, feature))
     profile = rom_address_profiles.profile_for_rom(target)
-    scan = mailbox.scan_mailbox_table(image, profile.hcan1_mailbox_table)
-    use_icc_fallback = not scan.table_free_mailboxes and feature != "live_tuning"
-    alloc = mailbox.allocate_mailboxes(
-        image,
-        profile.hcan1_mailbox_table,
-        require_table_tx=not use_icc_fallback,
-        allow_off_table_mb31_mb0_fallback=use_icc_fallback,
-        for_live_tuning=feature == "live_tuning",
-    )
+    alloc = _allocate_mailbox_for_profile(profile, image, feature=feature)
     return symbols_for_profile(profile, mailbox_allocation=alloc, feature=feature)
 
 
@@ -717,21 +728,25 @@ def render_equ_header(
     *,
     symbols: Mapping[str, int] | None = None,
     feature: str | None = None,
+    image: bytes | bytearray | None = None,
 ) -> str:
     """Render a GNU SH-2E ``.equ`` header defining every target binding for a ROM or layout."""
     raw = str(rom_or_layout)
-    if raw in SUPPORTED_LAYOUTS:
-        label = raw
-        resolved = symbols_for_layout(label, feature=feature) if symbols is None else dict(symbols)
-    elif raw.upper() in SUPPORTED_ROMS:
-        label = raw.upper()
-        resolved = symbols_for_rom(label, feature=feature) if symbols is None else dict(symbols)
-    elif raw.lower() in SUPPORTED_LAYOUTS:
-        label = raw.lower()
-        resolved = symbols_for_layout(label, feature=feature) if symbols is None else dict(symbols)
+    is_layout = raw in SUPPORTED_LAYOUTS or (
+        raw.upper() not in SUPPORTED_ROMS and raw.lower() in SUPPORTED_LAYOUTS
+    )
+    label = raw.lower() if is_layout else raw.upper()
+    if symbols is not None:
+        resolved = dict(symbols)
+    elif is_layout:
+        if image is not None:
+            profile = rom_address_profiles.profile_for_layout(label)
+            alloc = _allocate_mailbox_for_profile(profile, image, feature=feature)
+            resolved = symbols_for_profile(profile, mailbox_allocation=alloc, feature=feature)
+        else:
+            resolved = symbols_for_layout(label, feature=feature)
     else:
-        label = raw.upper()
-        resolved = symbols_for_rom(label, feature=feature) if symbols is None else dict(symbols)
+        resolved = symbols_for_rom(label, image=image, feature=feature)
     lines = [
         f"// Auto-generated SH-2E .equ symbol header for target {label}.",
         (
@@ -753,13 +768,26 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     parser.add_argument(
+        "--feature",
+        default=None,
+        choices=("map_switching", "can_telemetry", "live_tuning"),
+        help="Optional feature scope (e.g. map_switching omits CAN telemetry mailbox bindings).",
+    )
+    parser.add_argument(
+        "--image",
+        type=Path,
+        default=None,
+        help="Optional stock ROM image used for dynamic HCAN1 mailbox allocation.",
+    )
+    parser.add_argument(
         "--output",
         type=Path,
         default=None,
         help="Optional output path for the .equ header (stdout when omitted).",
     )
     args = parser.parse_args(argv)
-    rendered = render_equ_header(args.rom)
+    image_bytes = args.image.read_bytes() if args.image is not None else None
+    rendered = render_equ_header(args.rom, feature=args.feature, image=image_bytes)
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(rendered, encoding="utf-8")

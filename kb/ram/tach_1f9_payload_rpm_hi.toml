@@ -2,6 +2,56 @@ home = "jk00c"
 width = 8
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff3c3f"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000d15b6"
+note = "Verified tach_1f9_payload_address on 1ba0a at 0xffff3c3f"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff3c87"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000d20f0"
+note = "Verified tach_1f9_payload_address on 1bf0a at 0xffff3c87"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff3dd1"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000da4fc"
+note = "Verified tach_1f9_payload_address on 1ca4a at 0xffff3dd1"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff3dd5"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000da95c"
+note = "Verified tach_1f9_payload_address on 1cj0c at 0xffff3dd5"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff3dd5"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:000da838"
+note = "Verified tach_1f9_payload_address on 1cj1b at 0xffff3dd5"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffeb43d"
 level = "code"
@@ -22,6 +72,16 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x1F9 tachometer RPM high payload byte on 1ek7a"
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff3dcd"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000dba98"
+note = "Verified tach_1f9_payload_address on 1mb6a at 0xffff3dcd"
 
 [[symbol]]
 layout = "1me3b"
@@ -46,6 +106,16 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x1F9 tachometer RPM high payload byte on 1me3b"
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff3bdb"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000cbb82"
+note = "Verified tach_1f9_payload_address on 1nb0a at 0xffff3bdb"
+
+[[symbol]]
 layout = "1nd"
 address = "fffeafc3"
 level = "code"
@@ -66,6 +136,36 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x1F9 tachometer RPM high payload byte on 1nd"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff3ddd"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000dc2c8"
+note = "Verified tach_1f9_payload_address on 1nf2d at 0xffff3ddd"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff3dd5"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000dbfdc"
+note = "Verified tach_1f9_payload_address on 1nh0c at 0xffff3dd5"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff3ddd"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:000dc38c"
+note = "Verified tach_1f9_payload_address on 1nh0d at 0xffff3ddd"
 
 [[symbol]]
 layout = "jk00c"

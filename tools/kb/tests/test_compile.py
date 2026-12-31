@@ -901,17 +901,35 @@ class ProfileAdapterTest(unittest.TestCase):
         m = model()
         address = 0xFFFFDC48
         data = m.meaning_of(SymbolKey("7mfk", "reg", address))
-        layouts = {
+        mb26_layouts = {
             layout
             for (feature, layout), target in m.targets.items()
-            if feature == "can_telemetry" and target.status == "supported"
+            if feature == "can_telemetry"
+            and target.status == "supported"
+            and target.props.get("mailbox_index", 26) == 26
         }
         self.assertEqual(data.key, "mailbox_data/reg")
-        self.assertLessEqual(layouts, set(data.symbols))
+        self.assertLessEqual(mb26_layouts, set(data.symbols))
         self.assertEqual(
-            {layout: data.symbols[layout].address for layout in layouts},
-            dict.fromkeys(layouts, address),
+            {layout: data.symbols[layout].address for layout in mb26_layouts},
+            dict.fromkeys(mb26_layouts, address),
         )
+        # Non-MB26 supported targets bind their physical mailbox data register via roles.
+        for (feature, layout), target in m.targets.items():
+            if feature != "can_telemetry" or target.status != "supported":
+                continue
+            mb_index = target.props.get("mailbox_index", 26)
+            if mb_index == 26:
+                continue
+            role = target.props.get("roles", {}).get("mailbox_data")
+            self.assertIsNotNone(role, layout)
+            meaning = m.meaning_of(role["symbol"])
+            self.assertIsNotNone(meaning, layout)
+            self.assertEqual(
+                meaning.symbols[layout].address,
+                0xFFFFD800 + 0x108 + mb_index * 0x20,
+                layout,
+            )
 
     def test_a_register_at_another_address_fills_a_role(self):
         b = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {})
@@ -1052,9 +1070,31 @@ class ProfileAdapterTest(unittest.TestCase):
         document = tomllib.loads(text)
         self.assertEqual(document["schema_version"], 4)
         self.assertNotIn("profile", document)
-        self.assertEqual(
-            sorted(document["layout"]),
-            ["1ek7a", "1me3b", "1nd", "7mfk", "jk00c", "jk00d", "jk78c"],
+        expected_runtime = sorted(
+            layout for feature, layout in model().targets if feature == "runtime"
+        )
+        self.assertEqual(sorted(document["layout"]), expected_runtime)
+        self.assertLessEqual(
+            {
+                "1ba0a",
+                "1bf0a",
+                "1ca4a",
+                "1cj0c",
+                "1cj1b",
+                "1ek7a",
+                "1mb6a",
+                "1me3b",
+                "1nb0a",
+                "1nd",
+                "1nf2d",
+                "1nh0c",
+                "1nh0d",
+                "7mfk",
+                "jk00c",
+                "jk00d",
+                "jk78c",
+            },
+            set(document["layout"]),
         )
         for layout_id, row in document["layout"].items():
             self.assertNotIn("inherits", row, layout_id)

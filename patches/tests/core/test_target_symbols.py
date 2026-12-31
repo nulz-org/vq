@@ -85,8 +85,9 @@ def test_target_symbols_loads_without_kb_or_site_packages():
         "sys.path[:0] = sys.argv[1:]\n"
         "from patches import target_symbols\n"
         "for rom in target_symbols.SUPPORTED_ROMS:\n"
-        "    hdr = target_symbols.render_equ_header(rom)\n"
+        "    hdr = target_symbols.render_equ_header(rom, feature='map_switching')\n"
         "    assert '.equ MS_SELECTOR_STATE,' in hdr\n"
+        "assert '.equ CAN_TXPR,' in target_symbols.render_equ_header('JK08A')\n"
     )
     res = subprocess.run(
         [
@@ -107,7 +108,32 @@ def test_target_symbols_loads_without_kb_or_site_packages():
 
 @pytest.mark.parametrize("layout_id", target_symbols.SUPPORTED_LAYOUTS)
 def test_render_equ_header_cli_and_determinism(layout_id, tmp_path):
+    profile = rom_address_profiles.profile_for_layout(layout_id)
     out = tmp_path / f"{layout_id}.inc"
+    if profile.capabilities.can_telemetry and not profile.is_canonical_7mfk:
+        with pytest.raises(ValueError, match="mailbox_allocation"):
+            target_symbols.main(["--rom", layout_id, "--output", str(out)])
+        rc = target_symbols.main(
+            ["--rom", layout_id, "--feature", "map_switching", "--output", str(out)]
+        )
+        assert rc == 0
+        text = out.read_text(encoding="utf-8")
+        assert text == target_symbols.render_equ_header(layout_id, feature="map_switching")
+        assert f"for target {layout_id}." in text
+        assert ".equ MS_SELECTOR_STATE," in text
+        assert ".equ EE_VBAT_MIN_IMM," in text
+
+        stock = rom_homology.load_images()[profile.canonical_rom]
+        full_out = tmp_path / f"{layout_id}-full.inc"
+        rc_full = target_symbols.main(
+            ["--rom", layout_id, "--image", str(stock.path), "--output", str(full_out)]
+        )
+        assert rc_full == 0
+        full_text = full_out.read_text(encoding="utf-8")
+        assert full_text == target_symbols.render_equ_header(layout_id, image=stock.data)
+        assert ".equ CAN_TXPR," in full_text
+        return
+
     rc = target_symbols.main(["--rom", layout_id, "--output", str(out)])
     assert rc == 0
     text = out.read_text(encoding="utf-8")
@@ -191,11 +217,22 @@ def test_every_emitted_symbol_is_used_by_a_shared_template():
             "SIBLING_HAS_CAN_TELEMETRY",
         }
     )
+    images = rom_homology.load_images()
     emitted: set[str] = set()
     for rom in target_symbols.SUPPORTED_ROMS:
-        emitted.update(target_symbols.symbols_for_rom(rom))
+        emitted.update(target_symbols.symbols_for_rom(rom, image=images[rom].data))
     unused = sorted(emitted - used_tokens - builder_bundle_keys)
     assert unused == [], f"unused symbols emitted by target_symbols.py: {unused}"
+
+    # Non-canonical can_telemetry layouts fail closed without explicit mailbox allocation
+    # unless scoped to map_switching.
+    with pytest.raises(ValueError, match="mailbox_allocation"):
+        target_symbols.symbols_for_layout("1bf0a")
+    with pytest.raises(ValueError, match="mailbox_allocation"):
+        target_symbols.symbols_for_rom("1BF0A")
+    ms_only = target_symbols.symbols_for_layout("1bf0a", feature="map_switching")
+    assert "MS_SELECTOR_HOST_ORG" in ms_only
+    assert "CAN_TXPR" not in ms_only
 
 
 def test_layout_first_symbols_and_dynamic_dual_bank_allocation():

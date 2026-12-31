@@ -85,6 +85,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "000d1ad0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000d1ad0"
+note = "Stock target function for tach_180_serializer on 1ba0a at 0x000d1ad0"
+
+[[symbol]]
+layout = "1bf0a"
+address = "000d25a4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000d25a4"
+note = "Stock target function for tach_180_serializer on 1bf0a at 0x000d25a4"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000da9b0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000da9b0"
+note = "Stock target function for tach_180_serializer on 1ca4a at 0x000da9b0"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000dae10"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000dae10"
+note = "Stock target function for tach_180_serializer on 1cj0c at 0x000dae10"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000dacec"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:000dacec"
+note = "Stock target function for tach_180_serializer on 1cj1b at 0x000dacec"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00144024"
 level = "code"
@@ -110,6 +160,16 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x180 tachometer payload serializer on 1ek7a"
+
+[[symbol]]
+layout = "1mb6a"
+address = "000dc110"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000dc110"
+note = "Stock target function for tach_180_serializer on 1mb6a at 0x000dc110"
 
 [[symbol]]
 layout = "1me3b"
@@ -139,6 +199,16 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x180 tachometer payload serializer on 1me3b"
 
 [[symbol]]
+layout = "1nb0a"
+address = "000cc09c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000cc09c"
+note = "Stock target function for tach_180_serializer on 1nb0a at 0x000cc09c"
+
+[[symbol]]
 layout = "1nd"
 address = "00117468"
 level = "code"
@@ -164,6 +234,36 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x180 tachometer payload serializer on 1nd"
+
+[[symbol]]
+layout = "1nf2d"
+address = "000dc940"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000dc940"
+note = "Stock target function for tach_180_serializer on 1nf2d at 0x000dc940"
+
+[[symbol]]
+layout = "1nh0c"
+address = "000dc654"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000dc654"
+note = "Stock target function for tach_180_serializer on 1nh0c at 0x000dc654"
+
+[[symbol]]
+layout = "1nh0d"
+address = "000dca04"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:000dca04"
+note = "Stock target function for tach_180_serializer on 1nh0d at 0x000dca04"
 
 [[symbol]]
 layout = "7mfk"

@@ -2,6 +2,56 @@ home = "jk00c"
 width = 8
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff3c54"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000d1794"
+note = "Verified mil_byte_address on 1ba0a at 0xffff3c54"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff3c9c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000d228c"
+note = "Verified mil_byte_address on 1bf0a at 0xffff3c9c"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff3de6"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000da6a2"
+note = "Verified mil_byte_address on 1ca4a at 0xffff3de6"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff3dea"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000da9ce"
+note = "Verified mil_byte_address on 1cj0c at 0xffff3dea"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff3dea"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:000da9de"
+note = "Verified mil_byte_address on 1cj1b at 0xffff3dea"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffeb56a"
 level = "code"
@@ -22,6 +72,16 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x551 byte 3 MIL status byte on 1ek7a"
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff3efa"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000dbb34"
+note = "Verified mil_byte_address on 1mb6a at 0xffff3efa"
 
 [[symbol]]
 layout = "1me3b"
@@ -46,6 +106,16 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x551 byte 3 MIL status byte on 1me3b"
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff3bf0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000cbd60"
+note = "Verified mil_byte_address on 1nb0a at 0xffff3bf0"
+
+[[symbol]]
 layout = "1nd"
 address = "fffeb0f0"
 level = "code"
@@ -66,6 +136,36 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x551 byte 3 MIL status byte on 1nd"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff3f0a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000dc364"
+note = "Verified mil_byte_address on 1nf2d at 0xffff3f0a"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff3f02"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000dc078"
+note = "Verified mil_byte_address on 1nh0c at 0xffff3f02"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff3f0a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:000dc428"
+note = "Verified mil_byte_address on 1nh0d at 0xffff3f0a"
 
 [[symbol]]
 layout = "jk00c"

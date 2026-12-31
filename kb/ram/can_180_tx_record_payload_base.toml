@@ -3,6 +3,56 @@ Start byte of the CAN 0x180 software TX record (record 7, ffff3ab5+70+2) \
 populated by can_180_payload_serializer (000c577a)."""
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff3c6f"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000d1b10"
+note = "Verified tach_180_payload_address on 1ba0a at 0xffff3c6f"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff3cb7"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000d2638"
+note = "Verified tach_180_payload_address on 1bf0a at 0xffff3cb7"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff3e01"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000daa42"
+note = "Verified tach_180_payload_address on 1ca4a at 0xffff3e01"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff3e05"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000daea2"
+note = "Verified tach_180_payload_address on 1cj0c at 0xffff3e05"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff3e05"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:000dad7e"
+note = "Verified tach_180_payload_address on 1cj1b at 0xffff3e05"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffeb46d"
 level = "code"
@@ -24,6 +74,16 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x180 tachometer RPM high payload byte on 1ek7a"
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff3dfd"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000dc13e"
+note = "Verified tach_180_payload_address on 1mb6a at 0xffff3dfd"
 
 [[symbol]]
 layout = "1me3b"
@@ -49,6 +109,16 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x180 tachometer RPM high payload byte on 1me3b"
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff3c0b"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000cc0dc"
+note = "Verified tach_180_payload_address on 1nb0a at 0xffff3c0b"
+
+[[symbol]]
 layout = "1nd"
 address = "fffeaff3"
 level = "code"
@@ -70,6 +140,36 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x180 tachometer RPM high payload byte on 1nd"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff3e0d"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000dc96e"
+note = "Verified tach_180_payload_address on 1nf2d at 0xffff3e0d"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff3e05"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000dc682"
+note = "Verified tach_180_payload_address on 1nh0c at 0xffff3e05"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff3e0d"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:000dca32"
+note = "Verified tach_180_payload_address on 1nh0d at 0xffff3e0d"
 
 [[symbol]]
 layout = "7mfk"

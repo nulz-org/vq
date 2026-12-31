@@ -7,6 +7,356 @@ other layout, and the build variants that a layout selects."""
 specs = ["patches/rom-builder.md", "patches/runtime-reservations.md"]
 
 [[target]]
+layout = "1ba0a"
+status = "supported"
+cvtc_model = "dual_cvtc"
+free_ram_end = "ffff7000"
+free_ram_start = "ffff6000"
+free_rom_end = "000e6f00"
+free_rom_start = "000e3000"
+header_anchor_addr = "000ffe00"
+ignition_coordinator = "dual_octane"
+injected_ram_end = "ffff6300"
+injected_ram_start = "ffff6000"
+injected_rom_end = "000e6f00"
+injected_rom_start = "000e3008"
+interp_model = "split"
+mcu = "SH7058"
+rom_size = 1048576
+sh7059_ram_test_audited = false
+telemetry_completion = "tail_chain"
+
+[target.basis]
+free_ram = """
+Audited free RAM 0xffff6000..0xffff6fff (4096 bytes) plus secondary \
+0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM \
+references; 0xffff013c..0xffff07ff debug monitor window excluded."""
+free_rom = """
+Audited 0xff erased flash across all member ROMs in primary \
+0x000e3000..0x000e6eff, extension 0x000e7000..0x000e80ff, and verified tail \
+0x000e8100..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
+
+[[target.free_ram_windows]]
+end = "ffff7000"
+name = "primary"
+start = "ffff6000"
+verified = true
+
+[[target.free_ram_windows]]
+end = "ffff1000"
+name = "secondary"
+start = "ffff0c00"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000e6f00"
+is_tail = false
+name = "primary"
+start = "000e3000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000e8100"
+is_tail = false
+name = "extension"
+start = "000e7000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000fff80"
+exclusions = [["000fb61c", "000fb620"]]
+is_tail = true
+name = "verified_tail"
+start = "000e8100"
+verified = true
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 30
+mailbox_table_start = "0000987a"
+off_table_mb31_available = true
+valid_tx_types = [3, 4]
+
+[[target]]
+layout = "1bf0a"
+status = "supported"
+cvtc_model = "dual_cvtc"
+free_ram_end = "ffff7000"
+free_ram_start = "ffff6100"
+free_rom_end = "000e7700"
+free_rom_start = "000e3800"
+header_anchor_addr = "000ffe00"
+ignition_coordinator = "dual_octane"
+injected_ram_end = "ffff6400"
+injected_ram_start = "ffff6100"
+injected_rom_end = "000e7700"
+injected_rom_start = "000e3808"
+interp_model = "split"
+mcu = "SH7058"
+rom_size = 1048576
+sh7059_ram_test_audited = false
+telemetry_completion = "tail_chain"
+
+[target.basis]
+free_ram = """
+Audited free RAM 0xffff6100..0xffff6fff (3840 bytes) plus secondary \
+0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM \
+references; 0xffff013c..0xffff07ff debug monitor window excluded."""
+free_rom = """
+Audited 0xff erased flash across all member ROMs in primary \
+0x000e3800..0x000e76ff, extension 0x000e7800..0x000e88ff, and verified tail \
+0x000e8900..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
+
+[[target.free_ram_windows]]
+end = "ffff7000"
+name = "primary"
+start = "ffff6100"
+verified = true
+
+[[target.free_ram_windows]]
+end = "ffff1000"
+name = "secondary"
+start = "ffff0c00"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000e7700"
+is_tail = false
+name = "primary"
+start = "000e3800"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000e8900"
+is_tail = false
+name = "extension"
+start = "000e7800"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000fff80"
+exclusions = [["000fb61c", "000fb620"]]
+is_tail = true
+name = "verified_tail"
+start = "000e8900"
+verified = true
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 30
+mailbox_table_start = "000098a6"
+off_table_mb31_available = true
+valid_tx_types = [3, 4]
+
+[[target]]
+layout = "1ca4a"
+status = "supported"
+cvtc_model = "dual_cvtc"
+free_ram_end = "ffff7000"
+free_ram_start = "ffff6400"
+free_rom_end = "000eff00"
+free_rom_start = "000ec000"
+header_anchor_addr = "000ffe00"
+ignition_coordinator = "dual_octane"
+injected_ram_end = "ffff6700"
+injected_ram_start = "ffff6400"
+injected_rom_end = "000eff00"
+injected_rom_start = "000ec008"
+interp_model = "split"
+mcu = "SH7058"
+rom_size = 1048576
+sh7059_ram_test_audited = false
+telemetry_completion = "tail_chain"
+
+[target.basis]
+free_ram = """
+Audited free RAM 0xffff6400..0xffff6fff (3072 bytes) plus secondary \
+0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM \
+references; 0xffff013c..0xffff07ff debug monitor window excluded."""
+free_rom = """
+Audited 0xff erased flash across all member ROMs in primary \
+0x000ec000..0x000efeff, extension 0x000f0000..0x000f10ff, and verified tail \
+0x000f1100..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
+
+[[target.free_ram_windows]]
+end = "ffff7000"
+name = "primary"
+start = "ffff6400"
+verified = true
+
+[[target.free_ram_windows]]
+end = "ffff1000"
+name = "secondary"
+start = "ffff0c00"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000eff00"
+is_tail = false
+name = "primary"
+start = "000ec000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000f1100"
+is_tail = false
+name = "extension"
+start = "000f0000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000fff80"
+exclusions = [["000fb61c", "000fb620"]]
+is_tail = true
+name = "verified_tail"
+start = "000f1100"
+verified = true
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 30
+mailbox_table_start = "000099e4"
+off_table_mb31_available = true
+valid_tx_types = [3, 4]
+
+[[target]]
+layout = "1cj0c"
+status = "supported"
+cvtc_model = "dual_cvtc"
+free_ram_end = "ffff7000"
+free_ram_start = "ffff6400"
+free_rom_end = "000f0300"
+free_rom_start = "000ec400"
+header_anchor_addr = "000ffe00"
+ignition_coordinator = "dual_octane"
+injected_ram_end = "ffff6700"
+injected_ram_start = "ffff6400"
+injected_rom_end = "000f0300"
+injected_rom_start = "000ec408"
+interp_model = "split"
+mcu = "SH7058"
+rom_size = 1048576
+sh7059_ram_test_audited = false
+telemetry_completion = "tail_chain"
+
+[target.basis]
+free_ram = """
+Audited free RAM 0xffff6400..0xffff6fff (3072 bytes) plus secondary \
+0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM \
+references; 0xffff013c..0xffff07ff debug monitor window excluded."""
+free_rom = """
+Audited 0xff erased flash across all member ROMs in primary \
+0x000ec400..0x000f02ff, extension 0x000f0400..0x000f14ff, and verified tail \
+0x000f1500..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
+
+[[target.free_ram_windows]]
+end = "ffff7000"
+name = "primary"
+start = "ffff6400"
+verified = true
+
+[[target.free_ram_windows]]
+end = "ffff1000"
+name = "secondary"
+start = "ffff0c00"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000f0300"
+is_tail = false
+name = "primary"
+start = "000ec400"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000f1500"
+is_tail = false
+name = "extension"
+start = "000f0400"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000fff80"
+exclusions = [["000fb61c", "000fb620"]]
+is_tail = true
+name = "verified_tail"
+start = "000f1500"
+verified = true
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 30
+mailbox_table_start = "000099e8"
+off_table_mb31_available = true
+valid_tx_types = [3, 4]
+
+[[target]]
+layout = "1cj1b"
+status = "supported"
+cvtc_model = "dual_cvtc"
+free_ram_end = "ffff7000"
+free_ram_start = "ffff6400"
+free_rom_end = "000f0300"
+free_rom_start = "000ec400"
+header_anchor_addr = "000ffe00"
+ignition_coordinator = "dual_octane"
+injected_ram_end = "ffff6700"
+injected_ram_start = "ffff6400"
+injected_rom_end = "000f0300"
+injected_rom_start = "000ec408"
+interp_model = "split"
+mcu = "SH7058"
+rom_size = 1048576
+sh7059_ram_test_audited = false
+telemetry_completion = "tail_chain"
+
+[target.basis]
+free_ram = """
+Audited free RAM 0xffff6400..0xffff6fff (3072 bytes) plus secondary \
+0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM \
+references; 0xffff013c..0xffff07ff debug monitor window excluded."""
+free_rom = """
+Audited 0xff erased flash across all member ROMs in primary \
+0x000ec400..0x000f02ff, extension 0x000f0400..0x000f14ff, and verified tail \
+0x000f1500..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
+
+[[target.free_ram_windows]]
+end = "ffff7000"
+name = "primary"
+start = "ffff6400"
+verified = true
+
+[[target.free_ram_windows]]
+end = "ffff1000"
+name = "secondary"
+start = "ffff0c00"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000f0300"
+is_tail = false
+name = "primary"
+start = "000ec400"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000f1500"
+is_tail = false
+name = "extension"
+start = "000f0400"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000fff80"
+exclusions = [["000fb61c", "000fb620"]]
+is_tail = true
+name = "verified_tail"
+start = "000f1500"
+verified = true
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 30
+mailbox_table_start = "000099e8"
+off_table_mb31_available = true
+valid_tx_types = [3, 4]
+
+[[target]]
 layout = "1ek7a"
 status = "supported"
 cvtc_model = "vvel_intake"
@@ -74,6 +424,76 @@ injected_ram_end = "Exclusive end of the relocated runtime records."
 injected_ram_start = "Base of the relocated runtime records."
 injected_rom_end = "Exclusive end of the relocated runtime envelope."
 injected_rom_start = "Entry of the relocated runtime envelope."
+
+[[target]]
+layout = "1mb6a"
+status = "supported"
+cvtc_model = "single_exhaust"
+free_ram_end = "ffff7000"
+free_ram_start = "ffff6300"
+free_rom_end = "000f3000"
+free_rom_start = "000ef000"
+header_anchor_addr = "000ffe00"
+ignition_coordinator = "dual_octane"
+injected_ram_end = "ffff6600"
+injected_ram_start = "ffff6300"
+injected_rom_end = "000f3000"
+injected_rom_start = "000ef108"
+interp_model = "split"
+mcu = "SH7058"
+rom_size = 1048576
+sh7059_ram_test_audited = false
+telemetry_completion = "tail_chain"
+
+[target.basis]
+free_ram = """
+Audited free RAM 0xffff6300..0xffff6fff (3,328 bytes) plus secondary \
+0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM \
+references; 0xffff013c..0xffff07ff debug monitor window excluded."""
+free_rom = """
+Audited 0xff erased flash across all member ROMs in primary \
+0x000ef000..0x000f2fff, extension 0x000f3000..0x000f40ff, and verified tail \
+0x000f4100..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
+
+[[target.free_ram_windows]]
+end = "ffff7000"
+name = "primary"
+start = "ffff6300"
+verified = true
+
+[[target.free_ram_windows]]
+end = "ffff1000"
+name = "secondary"
+start = "ffff0c00"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000f3000"
+is_tail = false
+name = "primary"
+start = "000ef000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000f4100"
+is_tail = false
+name = "extension"
+start = "000f3000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000fff80"
+exclusions = [["000fb61c", "000fb620"]]
+is_tail = true
+name = "verified_tail"
+start = "000f4100"
+verified = true
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 36
+mailbox_table_start = "00009620"
+off_table_mb31_available = false
+valid_tx_types = [3, 4, 35, 83, 163, 179, 195]
 
 [[target]]
 layout = "1me3b"
@@ -155,6 +575,76 @@ injected_rom_end = "Canonical runtime envelope preserves its 0x3ef8-byte extent"
 injected_rom_start = "Entry of the relocated runtime envelope inside the primary Flash window"
 
 [[target]]
+layout = "1nb0a"
+status = "supported"
+cvtc_model = "dual_cvtc"
+free_ram_end = "ffff7000"
+free_ram_start = "ffff6000"
+free_rom_end = "000e2700"
+free_rom_start = "000de800"
+header_anchor_addr = "000ffe00"
+ignition_coordinator = "dual_octane"
+injected_ram_end = "ffff6300"
+injected_ram_start = "ffff6000"
+injected_rom_end = "000e2700"
+injected_rom_start = "000de808"
+interp_model = "split"
+mcu = "SH7058"
+rom_size = 1048576
+sh7059_ram_test_audited = false
+telemetry_completion = "tail_chain"
+
+[target.basis]
+free_ram = """
+Audited free RAM 0xffff6000..0xffff6fff (4096 bytes) plus secondary \
+0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM \
+references; 0xffff013c..0xffff07ff debug monitor window excluded."""
+free_rom = """
+Audited 0xff erased flash across all member ROMs in primary \
+0x000de800..0x000e26ff, extension 0x000e2800..0x000e38ff, and verified tail \
+0x000e3900..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
+
+[[target.free_ram_windows]]
+end = "ffff7000"
+name = "primary"
+start = "ffff6000"
+verified = true
+
+[[target.free_ram_windows]]
+end = "ffff1000"
+name = "secondary"
+start = "ffff0c00"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000e2700"
+is_tail = false
+name = "primary"
+start = "000de800"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000e3900"
+is_tail = false
+name = "extension"
+start = "000e2800"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000fff80"
+exclusions = [["000fb61c", "000fb620"]]
+is_tail = true
+name = "verified_tail"
+start = "000e3900"
+verified = true
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 30
+mailbox_table_start = "000097fe"
+off_table_mb31_available = true
+valid_tx_types = [3, 4]
+
+[[target]]
 layout = "1nd"
 status = "supported"
 cvtc_model = "vvel_intake"
@@ -212,6 +702,216 @@ injected_ram_end = "Runtime uses 0x300 bytes inside the audited 0x400-byte windo
 injected_ram_start = "Base of the relocated runtime records inside the primary RAM window"
 injected_rom_end = "Canonical runtime envelope preserves its 0x3ef8-byte extent"
 injected_rom_start = "Entry of the relocated runtime envelope inside the primary Flash window"
+
+[[target]]
+layout = "1nf2d"
+status = "supported"
+cvtc_model = "single_exhaust"
+free_ram_end = "ffff7000"
+free_ram_start = "ffff6300"
+free_rom_end = "000f3000"
+free_rom_start = "000ef000"
+header_anchor_addr = "000ffe00"
+ignition_coordinator = "dual_octane"
+injected_ram_end = "ffff6600"
+injected_ram_start = "ffff6300"
+injected_rom_end = "000f3000"
+injected_rom_start = "000ef108"
+interp_model = "split"
+mcu = "SH7058"
+rom_size = 1048576
+sh7059_ram_test_audited = false
+telemetry_completion = "tail_chain"
+
+[target.basis]
+free_ram = """
+Audited free RAM 0xffff6300..0xffff6fff (3,328 bytes) plus secondary \
+0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM \
+references; 0xffff013c..0xffff07ff debug monitor window excluded."""
+free_rom = """
+Audited 0xff erased flash across all member ROMs in primary \
+0x000ef000..0x000f2fff, extension 0x000f3000..0x000f40ff, and verified tail \
+0x000f4100..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
+
+[[target.free_ram_windows]]
+end = "ffff7000"
+name = "primary"
+start = "ffff6300"
+verified = true
+
+[[target.free_ram_windows]]
+end = "ffff1000"
+name = "secondary"
+start = "ffff0c00"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000f3000"
+is_tail = false
+name = "primary"
+start = "000ef000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000f4100"
+is_tail = false
+name = "extension"
+start = "000f3000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000fff80"
+exclusions = [["000fb61c", "000fb620"]]
+is_tail = true
+name = "verified_tail"
+start = "000f4100"
+verified = true
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 36
+mailbox_table_start = "00009624"
+off_table_mb31_available = false
+valid_tx_types = [3, 4, 35, 83, 163, 179, 195]
+
+[[target]]
+layout = "1nh0c"
+status = "supported"
+cvtc_model = "single_exhaust"
+free_ram_end = "ffff7000"
+free_ram_start = "ffff6300"
+free_rom_end = "000f3000"
+free_rom_start = "000ef000"
+header_anchor_addr = "000ffe00"
+ignition_coordinator = "dual_octane"
+injected_ram_end = "ffff6600"
+injected_ram_start = "ffff6300"
+injected_rom_end = "000f3000"
+injected_rom_start = "000ef108"
+interp_model = "split"
+mcu = "SH7058"
+rom_size = 1048576
+sh7059_ram_test_audited = false
+telemetry_completion = "tail_chain"
+
+[target.basis]
+free_ram = """
+Audited free RAM 0xffff6300..0xffff6fff (3,328 bytes) plus secondary \
+0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM \
+references; 0xffff013c..0xffff07ff debug monitor window excluded."""
+free_rom = """
+Audited 0xff erased flash across all member ROMs in primary \
+0x000ef000..0x000f2fff, extension 0x000f3000..0x000f40ff, and verified tail \
+0x000f4100..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
+
+[[target.free_ram_windows]]
+end = "ffff7000"
+name = "primary"
+start = "ffff6300"
+verified = true
+
+[[target.free_ram_windows]]
+end = "ffff1000"
+name = "secondary"
+start = "ffff0c00"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000f3000"
+is_tail = false
+name = "primary"
+start = "000ef000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000f4100"
+is_tail = false
+name = "extension"
+start = "000f3000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000fff80"
+exclusions = [["000fb61c", "000fb620"]]
+is_tail = true
+name = "verified_tail"
+start = "000f4100"
+verified = true
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 36
+mailbox_table_start = "00009620"
+off_table_mb31_available = false
+valid_tx_types = [3, 4, 35, 83, 163, 179, 195]
+
+[[target]]
+layout = "1nh0d"
+status = "supported"
+cvtc_model = "single_exhaust"
+free_ram_end = "ffff7000"
+free_ram_start = "ffff6300"
+free_rom_end = "000f3000"
+free_rom_start = "000ef000"
+header_anchor_addr = "000ffe00"
+ignition_coordinator = "dual_octane"
+injected_ram_end = "ffff6600"
+injected_ram_start = "ffff6300"
+injected_rom_end = "000f3000"
+injected_rom_start = "000ef108"
+interp_model = "split"
+mcu = "SH7058"
+rom_size = 1048576
+sh7059_ram_test_audited = false
+telemetry_completion = "tail_chain"
+
+[target.basis]
+free_ram = """
+Audited free RAM 0xffff6300..0xffff6fff (3,328 bytes) plus secondary \
+0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM \
+references; 0xffff013c..0xffff07ff debug monitor window excluded."""
+free_rom = """
+Audited 0xff erased flash across all member ROMs in primary \
+0x000ef000..0x000f2fff, extension 0x000f3000..0x000f40ff, and verified tail \
+0x000f4100..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
+
+[[target.free_ram_windows]]
+end = "ffff7000"
+name = "primary"
+start = "ffff6300"
+verified = true
+
+[[target.free_ram_windows]]
+end = "ffff1000"
+name = "secondary"
+start = "ffff0c00"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000f3000"
+is_tail = false
+name = "primary"
+start = "000ef000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000f4100"
+is_tail = false
+name = "extension"
+start = "000f3000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000fff80"
+exclusions = [["000fb61c", "000fb620"]]
+is_tail = true
+name = "verified_tail"
+start = "000f4100"
+verified = true
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 36
+mailbox_table_start = "00009624"
+off_table_mb31_available = false
+valid_tx_types = [3, 4, 35, 83, 163, 179, 195]
 
 [[target]]
 layout = "7mfk"

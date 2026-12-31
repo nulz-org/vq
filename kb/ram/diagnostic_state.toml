@@ -83,6 +83,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff2b5a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000e0cda"
+note = "Verified diagnostic_state on 1ba0a at 0xffff2b5a"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff2b9c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000e1740"
+note = "Verified diagnostic_state on 1bf0a at 0xffff2b9c"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff2c60"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000e9d36"
+note = "Verified diagnostic_state on 1ca4a at 0xffff2c60"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff2c64"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000ea196"
+note = "Verified diagnostic_state on 1cj0c at 0xffff2c64"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff2c64"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:000ea072"
+note = "Verified diagnostic_state on 1cj1b at 0xffff2c64"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe9c24"
 
@@ -91,6 +141,16 @@ kind = "l0"
 supports = "identity"
 at = "1ek7a:00157a4e"
 note = "The ASCD task stores the diagnostic state byte at 00157A4E."
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff2ba4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000ead22"
+note = "Verified diagnostic_state on 1mb6a at 0xffff2ba4"
 
 [[symbol]]
 layout = "1me3b"
@@ -104,6 +164,16 @@ to = "7mfk:ffff2a84"
 note = "Selector reads this adjacent diagnostic byte"
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff2b1a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000db07e"
+note = "Verified diagnostic_state on 1nb0a at 0xffff2b1a"
+
+[[symbol]]
 layout = "1nd"
 address = "fffe9ad2"
 
@@ -113,6 +183,36 @@ supports = "homology"
 at = "1nd:00128eee"
 to = "7mfk:ffff2a84"
 note = "Selector reads this adjacent diagnostic byte"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff2ba4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000eb762"
+note = "Verified diagnostic_state on 1nf2d at 0xffff2ba4"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff2ba4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000eb476"
+note = "Verified diagnostic_state on 1nh0c at 0xffff2ba4"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff2ba4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:000eb826"
+note = "Verified diagnostic_state on 1nh0d at 0xffff2ba4"
 
 [[symbol]]
 layout = "7mfk"

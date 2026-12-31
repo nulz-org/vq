@@ -358,19 +358,33 @@ def write_can_bindings_header(
     )
     code = layout.code_region_by_key
     can_sym = active_profile.can_symbol_by_key
-    alloc = (
-        mailbox.allocate_mailboxes(
+    if mailbox_allocation is None:
+        scan = mailbox.scan_mailbox_table(
+            target.stock_image.data, active_profile.hcan1_mailbox_table
+        )
+        use_icc_fallback = not scan.table_free_mailboxes
+        alloc = mailbox.allocate_mailboxes(
             target.stock_image.data,
             active_profile.hcan1_mailbox_table,
             preferred_tx=layout.mailbox_index,
             preferred_rx=layout.control_mailbox,
-            require_table_tx=True,
+            require_table_tx=not use_icc_fallback,
+            allow_off_table_mb31_mb0_fallback=use_icc_fallback,
         )
-        if mailbox_allocation is None
-        else mailbox_allocation
-    )
+    else:
+        alloc = mailbox_allocation
     syms = target_symbols.symbols_for_profile(active_profile, mailbox_allocation=alloc)
+    has_lc = 1 if syms["SIBLING_LC_CFG"] != 0 else 0
+    has_ri = 1 if syms["SIBLING_RI_CFG"] != 0 else 0
+    off_table_tx = 1 if syms.get("CAN_TX_OFF_TABLE_INIT", 0) != 0 else 0
+    tail_chain = 1 if active_profile.uses_tail_chain_completion else 0
     lines = [
+        f"#define CAN_HAS_LC {has_lc}",
+        f"#define CAN_HAS_RI {has_ri}",
+        f"#define CAN_TX_OFF_TABLE_INIT {off_table_tx}",
+        f"#define CAN_COMPLETION_TAIL_CHAIN {tail_chain}",
+        f"#define CF_PORT_READY_MASK 0x{cf.port_ready_mask:02x}U",
+        f"#define CF_HCAN1_INIT_MASK 0x{cf.hcan1_init_mask:02x}U",
         f"#define TELEMETRY_STATE {_fmt_u32(layout.ram.state.start)}",
         f"#define TELEMETRY_ACTIVE_SIZE 0x{layout.ram.active.size:x}U",
         f"#define BANK_A {_fmt_u32(layout.ram.bank_a.start)}",
@@ -416,6 +430,7 @@ def write_can_bindings_header(
         f"#define TXPR1 {_fmt_u32(layout.txpr_address)}",
         f"#define TXACK1 {_fmt_u32(layout.txack_address)}",
         f"#define ABACK1 {_fmt_u32(layout.aback_address)}",
+        f"#define TX_MBIMR1 {_fmt_u32(layout.tx_mbimr_address)}",
         f"#define IRR1 {_fmt_u32(syms['CAN_IRR1'])}",
         f"#define RXPR1 {_fmt_u32(layout.control_rxpr_address)}",
         f"#define RFPR1 {_fmt_u32(layout.control_rfpr_address)}",

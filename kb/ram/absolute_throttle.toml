@@ -38,6 +38,66 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff1092"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000726ea"
+note = """
+Verified CAN telemetry v3 source absolute_throttle_raw on 1ba0a at \
+0xffff1092"""
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff1092"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:00072f4e"
+note = """
+Verified CAN telemetry v3 source absolute_throttle_raw on 1bf0a at \
+0xffff1092"""
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff1092"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000747b2"
+note = """
+Verified CAN telemetry v3 source absolute_throttle_raw on 1ca4a at \
+0xffff1092"""
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff1092"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:00074a0a"
+note = """
+Verified CAN telemetry v3 source absolute_throttle_raw on 1cj0c at \
+0xffff1092"""
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff1092"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:00074a0a"
+note = """
+Verified CAN telemetry v3 source absolute_throttle_raw on 1cj1b at \
+0xffff1092"""
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe80a9"
 
@@ -57,6 +117,18 @@ The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, \
 from FFFE80A9 on 1EK7A."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "ffff107e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:00071082"
+note = """
+Verified CAN telemetry v3 source absolute_throttle_raw on 1mb6a at \
+0xffff107e"""
+
+[[symbol]]
 layout = "1me3b"
 address = "fffe8085"
 
@@ -74,6 +146,18 @@ and the software publication path; physical percentage, diagnostic identity \
 and live cadence require separate target qualification."""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff1092"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00070c56"
+note = """
+Verified CAN telemetry v3 source absolute_throttle_raw on 1nb0a at \
+0xffff1092"""
+
+[[symbol]]
 layout = "1nd"
 address = "fffe8085"
 
@@ -89,6 +173,42 @@ multiply by 0x505b with a right shift of 16, or use ROM byte 0000859c; the \
 joined value is capped at 0xff before publication. This binds target storage \
 and the software publication path; physical percentage, diagnostic identity \
 and live cadence require separate target qualification."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff107e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000717a2"
+note = """
+Verified CAN telemetry v3 source absolute_throttle_raw on 1nf2d at \
+0xffff107e"""
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff107e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000715aa"
+note = """
+Verified CAN telemetry v3 source absolute_throttle_raw on 1nh0c at \
+0xffff107e"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff107e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:0007184e"
+note = """
+Verified CAN telemetry v3 source absolute_throttle_raw on 1nh0d at \
+0xffff107e"""
 
 [[symbol]]
 layout = "7mfk"

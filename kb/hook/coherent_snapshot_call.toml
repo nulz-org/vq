@@ -1,6 +1,86 @@
 width = 32
 
 [[symbol]]
+layout = "1ba0a"
+address = "00028c54"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:00028c54"
+value = "00020e68"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "coherent_snapshot_call CAN telemetry hook on 1ba0a"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00028bdc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:00028bdc"
+value = "00020e68"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "coherent_snapshot_call CAN telemetry hook on 1bf0a"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00029a10"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:00029a10"
+value = "00020f3a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "coherent_snapshot_call CAN telemetry hook on 1ca4a"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00029a10"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:00029a10"
+value = "00020f3a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "coherent_snapshot_call CAN telemetry hook on 1cj0c"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00029a10"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:00029a10"
+value = "00020f3a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "coherent_snapshot_call CAN telemetry hook on 1cj1b"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00033874"
 
@@ -20,6 +100,22 @@ The application main-loop loads the periodic snapshot target at 0x337C6 and \
 calls it at 0x337C8."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "00029ba0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:00029ba0"
+value = "00020dba"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "coherent_snapshot_call CAN telemetry hook on 1mb6a"
+
+[[symbol]]
 layout = "1me3b"
 address = "00032b50"
 
@@ -31,6 +127,22 @@ to = "7mfk:00028090"
 note = "Caller literal binds the coherent snapshot boundary"
 
 [[symbol]]
+layout = "1nb0a"
+address = "00028cac"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:00028cac"
+value = "00020e28"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "coherent_snapshot_call CAN telemetry hook on 1nb0a"
+
+[[symbol]]
 layout = "1nd"
 address = "0002fe08"
 
@@ -40,6 +152,54 @@ supports = "homology"
 at = "1nd:0002fd5a"
 to = "7mfk:00028090"
 note = "Caller literal binds the coherent snapshot boundary"
+
+[[symbol]]
+layout = "1nf2d"
+address = "00029f3c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:00029f3c"
+value = "00020dba"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "coherent_snapshot_call CAN telemetry hook on 1nf2d"
+
+[[symbol]]
+layout = "1nh0c"
+address = "00029f3c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:00029f3c"
+value = "00020dba"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "coherent_snapshot_call CAN telemetry hook on 1nh0c"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00029fe8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:00029fe8"
+value = "00020dba"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "coherent_snapshot_call CAN telemetry hook on 1nh0d"
 
 [[symbol]]
 layout = "7mfk"
@@ -122,3 +282,63 @@ value = "00020d20"
 note = """
 The application main-loop loads the periodic snapshot target at 0x337C6 and \
 calls it at 0x337C8."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:00028cac"
+value = "00020e28"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:00028c54"
+value = "00020e68"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:00028bdc"
+value = "00020e68"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:00029a10"
+value = "00020f3a"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:00029a10"
+value = "00020f3a"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:00029a10"
+value = "00020f3a"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:00029f3c"
+value = "00020dba"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:00029f3c"
+value = "00020dba"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:00029fe8"
+value = "00020dba"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:00029ba0"
+value = "00020dba"

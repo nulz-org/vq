@@ -1,6 +1,86 @@
 block = "can_network/block"
 
 [[symbol]]
+layout = "1ba0a"
+address = "000d164c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:000d164c"
+value = "ffff3c27"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock 0x551 serializer payload-base literal on 1ba0a"
+
+[[symbol]]
+layout = "1bf0a"
+address = "000d2338"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:000d2338"
+value = "ffff3c6f"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock 0x551 serializer payload-base literal on 1bf0a"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000da744"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:000da744"
+value = "ffff3db9"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock 0x551 serializer payload-base literal on 1ca4a"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000daba4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:000daba4"
+value = "ffff3dbd"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock 0x551 serializer payload-base literal on 1cj0c"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000daa80"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:000daa80"
+value = "ffff3dbd"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock 0x551 serializer payload-base literal on 1cj1b"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00143b08"
 
@@ -14,6 +94,22 @@ kind = "rom-bytes"
 at = "1ek7a:00143b08"
 value = "fffeb425"
 note = "The serializer loads its payload base through this literal at 0x1438EA."
+
+[[symbol]]
+layout = "1mb6a"
+address = "000dbccc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:000dbccc"
+value = "ffff3db5"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock 0x551 serializer payload-base literal on 1mb6a"
 
 [[symbol]]
 layout = "1me3b"
@@ -32,6 +128,22 @@ at = "1me3b:00123478"
 value = "fffeb0ef"
 
 [[symbol]]
+layout = "1nb0a"
+address = "000cbc18"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:000cbc18"
+value = "ffff3bc3"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock 0x551 serializer payload-base literal on 1nb0a"
+
+[[symbol]]
 layout = "1nd"
 address = "00116eac"
 
@@ -46,6 +158,54 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1nd:00116eac"
 value = "fffeafab"
+
+[[symbol]]
+layout = "1nf2d"
+address = "000dc4fc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:000dc4fc"
+value = "ffff3dc5"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock 0x551 serializer payload-base literal on 1nf2d"
+
+[[symbol]]
+layout = "1nh0c"
+address = "000dc210"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:000dc210"
+value = "ffff3dbd"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock 0x551 serializer payload-base literal on 1nh0c"
+
+[[symbol]]
+layout = "1nh0d"
+address = "000dc5c0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:000dc5c0"
+value = "ffff3dc5"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock 0x551 serializer payload-base literal on 1nh0d"
 
 [[symbol]]
 layout = "7mfk"

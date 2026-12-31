@@ -21,6 +21,106 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "0006b664"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0006b664"
+note = "Stock target function for eeprom_periodic_task on 1ba0a at 0x0006b664"
+
+[[symbol]]
+layout = "1bf0a"
+address = "0006bed8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0006bed8"
+note = "Stock target function for eeprom_periodic_task on 1bf0a at 0x0006bed8"
+
+[[symbol]]
+layout = "1ca4a"
+address = "0006d5d6"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0006d5d6"
+note = "Stock target function for eeprom_periodic_task on 1ca4a at 0x0006d5d6"
+
+[[symbol]]
+layout = "1cj0c"
+address = "0006d82e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:0006d82e"
+note = "Stock target function for eeprom_periodic_task on 1cj0c at 0x0006d82e"
+
+[[symbol]]
+layout = "1cj1b"
+address = "0006d82e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:0006d82e"
+note = "Stock target function for eeprom_periodic_task on 1cj1b at 0x0006d82e"
+
+[[symbol]]
+layout = "1mb6a"
+address = "00068b84"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:00068b84"
+note = "Stock target function for eeprom_periodic_task on 1mb6a at 0x00068b84"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00069c22"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00069c22"
+note = "Stock target function for eeprom_periodic_task on 1nb0a at 0x00069c22"
+
+[[symbol]]
+layout = "1nf2d"
+address = "000692a4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000692a4"
+note = "Stock target function for eeprom_periodic_task on 1nf2d at 0x000692a4"
+
+[[symbol]]
+layout = "1nh0c"
+address = "000690ac"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000690ac"
+note = "Stock target function for eeprom_periodic_task on 1nh0c at 0x000690ac"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00069350"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:00069350"
+note = "Stock target function for eeprom_periodic_task on 1nh0d at 0x00069350"
+
+[[symbol]]
 layout = "7mfk"
 address = "00068254"
 former = ["scarlet-hornet/fn/7mfk-00068254"]
