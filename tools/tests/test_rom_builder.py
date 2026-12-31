@@ -596,8 +596,8 @@ def test_prepare_relocatable_asm_and_archetype_matrix():
     assert ".long EXT_PTR + 0x20" in out
     assert ".word EXT_WORD" in out
 
-    # Verify the archetype matrix explicitly covers all 10 .if switches (65 total templates).
-    assert len(CONDITIONAL_FLAGS) == 10
+    # Verify the archetype matrix explicitly covers all 13 .if switches (68 total templates).
+    assert len(CONDITIONAL_FLAGS) == 13
     seen_flags = {
         flag_name
         for spec in ARCHETYPE_SPECS
@@ -610,4 +610,58 @@ def test_prepare_relocatable_asm_and_archetype_matrix():
         for spec in ARCHETYPE_SPECS
         for variant in spec.flag_variants
     ]
-    assert len(ids) == len(set(ids)) == 65
+    assert len(ids) == len(set(ids)) == 69
+
+
+def test_plan_build_rejects_duplicate_static_and_chain_hook_addresses() -> None:
+    from dataclasses import replace
+
+    from patches import layout_build_spec, runtime_targets
+    from tools.rom_builder import BuildPlanError, BuildRequest, StaticHookSpec, plan_build
+
+    target = runtime_targets.load_runtime_target("JK08A")
+    stock = target.stock_image.data
+    spec = layout_build_spec.build_layout_spec("JK08A")
+    bundle = layout_build_spec.load_default_bundle()
+
+    # 1. Duplicate static hook address between two active features fails closed.
+    ct_hooks = list(spec.static_hooks_by_feature["can_telemetry"])
+    dup_hook = StaticHookSpec(
+        key="dup_collision",
+        feature="can_telemetry",
+        address=ct_hooks[0].address,
+        stock_bytes=ct_hooks[0].stock_bytes,
+        target_unit_key=ct_hooks[0].target_unit_key,
+        target_offset=ct_hooks[0].target_offset,
+        target_space=ct_hooks[0].target_space,
+    )
+    bad_static = replace(
+        spec,
+        static_hooks_by_feature={
+            **spec.static_hooks_by_feature,
+            "can_telemetry": (*ct_hooks, dup_hook),
+        },
+    )
+    with pytest.raises(BuildPlanError, match="duplicate static hook"):
+        plan_build(stock, bad_static, bundle, BuildRequest(features=("can_telemetry",)))
+
+    # 2. Static hook colliding with an active chain hook address fails closed.
+    startup_addr = spec.chain_hook_addresses["startup_initializer"][0]
+    chain_clash = StaticHookSpec(
+        key="chain_collision",
+        feature="can_telemetry",
+        address=startup_addr,
+        stock_bytes=stock[startup_addr : startup_addr + 4],
+        target_unit_key="can_wrappers",
+        target_offset=0,
+        target_space="flash",
+    )
+    bad_chain = replace(
+        spec,
+        static_hooks_by_feature={
+            **spec.static_hooks_by_feature,
+            "can_telemetry": (*ct_hooks, chain_clash),
+        },
+    )
+    with pytest.raises(BuildPlanError, match="collides with"):
+        plan_build(stock, bad_chain, bundle, BuildRequest(features=("can_telemetry",)))

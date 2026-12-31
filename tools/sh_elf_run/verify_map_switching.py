@@ -662,6 +662,17 @@ def verify(
     runtime_results, live_tuning_1me3b_result = _run_relocated_stages(
         gate_scope.relocated_roms, verbose=verbose, tier=effective_tier
     )
+    run_decoupled_7mfk = native_summary is not None
+    run_decoupled_1me3b = live_tuning_1me3b_result is not None
+    if run_decoupled_7mfk or run_decoupled_1me3b:
+        from tools.sh_elf_run import verify_decoupled_archetypes  # noqa: PLC0415
+
+        with stage("decoupled_archetypes"):
+            verify_decoupled_archetypes.verify(
+                include_7mfk=run_decoupled_7mfk,
+                include_1me3b=run_decoupled_1me3b,
+                verbose=verbose,
+            )
     fields = _harness.format_verify_fields(
         scope_label=gate_scope.scope_label,
         simulator_version=EXPECTED_SIMULATOR_VERSION,

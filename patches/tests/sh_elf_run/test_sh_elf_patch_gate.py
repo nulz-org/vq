@@ -77,31 +77,32 @@ def pipeline(driver, monkeypatch, tmp_path):
         driver.tempfile, "TemporaryDirectory", lambda **kwargs: temporary(dir=tmp_path, **kwargs)
     )
 
+    stub_results = {
+        "verify_runtime_targets": [{"dynamic_cases": 31}],
+        "verify_rotational_idle": {"instruction_count": 1268, "covered_instructions": 1252},
+        "verify_live_tuning": {
+            "instruction_count": 480,
+            "covered_instructions": 480,
+            "entries": 27,
+            "covered_entries": 27,
+            "cases": 40,
+        },
+        "verify_live_tuning_1me3b": {
+            "instruction_count": 2134,
+            "covered_instructions": 2129,
+            "entries": 51,
+            "covered_entries": 51,
+            "cases": 22453,
+        },
+        "verify_launch_control": {"instruction_count": 2163, "covered_instructions": 2163},
+        "verify_decoupled_archetypes": {"ri_standalone": 86, "lc_standalone": 10},
+    }
+
     def invoke(name, **kwargs):
         events.append(name)
-        if name == "verify_runtime_targets":
-            return [{"dynamic_cases": 31}]
-        if name == "verify_rotational_idle":
-            return {"instruction_count": 1268, "covered_instructions": 1252}
-        if name == "verify_live_tuning":
-            return {
-                "instruction_count": 480,
-                "covered_instructions": 480,
-                "entries": 27,
-                "covered_entries": 27,
-                "cases": 40,
-            }
-        if name == "verify_live_tuning_1me3b":
-            return {
-                "instruction_count": 2134,
-                "covered_instructions": 2129,
-                "entries": 51,
-                "covered_entries": 51,
-                "cases": 22453,
-            }
-        if name == "verify_launch_control":
-            return {"instruction_count": 2163, "covered_instructions": 2163}
-        return {"audit": SimpleNamespace(instructions=1245), "dynamic_cases": 19}
+        return stub_results.get(
+            name, {"audit": SimpleNamespace(instructions=1245), "dynamic_cases": 19}
+        )
 
     for name in (
         "verify_launch_control",
@@ -109,6 +110,7 @@ def pipeline(driver, monkeypatch, tmp_path):
         "verify_rotational_idle",
         "verify_live_tuning",
         "verify_live_tuning_1me3b",
+        "verify_decoupled_archetypes",
         "verify_runtime_targets",
     ):
         stub = SimpleNamespace(verify=lambda name=name, **kw: invoke(name, **kw))
@@ -138,6 +140,7 @@ def test_default_gate_runs_each_patch_stage_without_stock_or_receipt_modules(pip
         ("pipeline", "live_tuning"),
         ("pipeline", "relocated_runtime_targets"),
         ("pipeline", "live_tuning_1me3b"),
+        ("pipeline", "decoupled_archetypes"),
     ]
     assert events == [
         "fuel_cut_binding",
@@ -149,6 +152,7 @@ def test_default_gate_runs_each_patch_stage_without_stock_or_receipt_modules(pip
         "verify_live_tuning",
         "verify_runtime_targets",
         "verify_live_tuning_1me3b",
+        "verify_decoupled_archetypes",
     ]
     assert "VQ_SH_ELF_VERIFY status=PASS scope=full " in report and "stock_code_" not in report
     assert "live_tuning_instructions=480 live_tuning_covered=480" in report
@@ -175,6 +179,7 @@ def test_exact_rom_scope_runs_the_native_stages_only(pipeline, capsys):
         "can_telemetry",
         "rotational_idle",
         "live_tuning",
+        "decoupled_archetypes",
     ]
     assert "verify_runtime_targets" not in events
     assert "VQ_SH_ELF_VERIFY status=PASS scope=rom:JK03B " in report
@@ -250,8 +255,11 @@ def test_1me3b_rom_scope_runs_runtime_target_and_live_tuning_1me3b(pipeline, mon
         "delay_slot_probe",
         "relocated_runtime_targets",
         "live_tuning_1me3b",
+        "decoupled_archetypes",
     ]
-    assert events == ["verify_live_tuning_1me3b"] and requested == [("1ME3B",)]
+    assert events == ["verify_live_tuning_1me3b", "verify_decoupled_archetypes"] and requested == [
+        ("1ME3B",)
+    ]
     assert "VQ_SH_ELF_VERIFY status=PASS scope=rom:1ME3B " in report
     assert "runtime_targets=1 runtime_target_cases=31" in report
     assert "live_tuning_1me3b_instructions=2134 live_tuning_1me3b_covered=2129" in report

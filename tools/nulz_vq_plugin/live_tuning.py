@@ -711,9 +711,17 @@ class VqLiveTuningProvider:
             eff_transport: LiveTuningTransportProvider = transport
             owns_transport = False
         else:
+            eff_base_can_id = base_can_id
+            if eff_base_can_id is None:
+                rom_def = getattr(session, "definition", None)
+                rom_meta = getattr(rom_def, "live_tuning", None)
+                pm = getattr(rom_meta, "protocol_meta", None) or {}
+                raw_id = pm.get("base_can_id") if isinstance(pm, dict) else None
+                if type(raw_id) is int and raw_id > 0:
+                    eff_base_can_id = raw_id
             eff_transport = self.create_transport(
                 controller,
-                base_can_id=base_can_id,
+                base_can_id=eff_base_can_id,
                 timeout_s=timeout_s,
                 max_retries=max_retries,
             )

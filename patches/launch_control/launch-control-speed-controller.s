@@ -1,4 +1,6 @@
-// Rolling Launch vehicle-speed PI controller for exact JK08A (LCCF v1).
+// Shared SH-2E Rolling Launch vehicle-speed PI controller template (LCCF v1;
+// canonical 7MFK/JK08A coordinates; target bindings supplied via per-target
+// .equ header from patches/target_symbols.py).
 //
 // Called with r4 = configuration (0x000D6320) and r5 = base state (0xFFFF5D40).
 // Computes e = speed - target_speed (0.1 km/h), windowed proportional term u_p,
@@ -151,7 +153,7 @@ nop
 lc_spd_extension_address:
 .long LC_EXT_RAM
 lc_spd_unsigned_divide:
-.long 0x00021CE0
+.long LC_UNSIGNED_DIVIDE
 lc_spd_control_publisher:
 .long LC_ACTUATION_ORG
 lc_spd_u_one:

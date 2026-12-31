@@ -166,11 +166,15 @@ def render_payloads(layout: layout_model.Layout, blobs: Mapping[str, bytes]) -> 
 
 def wrappers_symbols(layout: layout_model.Layout) -> dict[str, int]:
     """Return combined ROM + independent TX/RX HCAN1 bank symbols for Live Tuning units."""
-    return {
+    symbols = {
         **target_symbols.symbols_for_rom(layout.rom, feature="live_tuning"),
         **layout.hcan_symbols(),
         "LT_CLEAR_LONGS": live_tuning_clear_longs(layout.ram.pool.size),
     }
+    if layout.standalone_can and layout.can is not None:
+        symbols["LT_CTRL0_RX"] = layout.can.control_can_id << 4
+        symbols["LT_CTRL0_TX"] = layout.can.response_can_id << 4
+    return symbols
 
 
 def _expected_standalone_ctrl0_literals(layout: layout_model.Layout) -> dict[str, int]:

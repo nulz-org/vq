@@ -1,25 +1,27 @@
-// Live Tuning (LTCF v1 / Dynamic RamTune) lookup redirect hooks for exact 1ME3B
-// (SH7059 VQ37VHR fused interpolation library).
+// Shared SH-2E Live Tuning (LTCF v1 / Dynamic RamTune) lookup redirect hooks
+// template for fused SH7059 interpolation libraries (canonical 1ME3B
+// coordinates; target bindings supplied via per-target .equ header from
+// patches/target_symbols.py).
 //
 // Intercepts all 39 fused interpolation routines via stock caller and MSCF
 // adapter literal-pool redirects across three zero-stack ABI classes
 // (r0..r3 free scratch on entry; r4..r15, pr, macl strictly preserved except
 // redirected pointer arguments):
-//   1. 17 explicit 2D routines (0x00140000..0x001401E0):
+//   1. 17 explicit 2D routines (LT_HOOKS_ORG..+0x1E0):
 //      r4 = table_base, r5 = y_axis_base, r6 = x_axis_base, r7 = y_val,
 //      @(0,r15) = x_val. Redirects r4, r5, and r6 in one zero-stack pass.
-//   2. 9 explicit 1D routines (0x001401E0..0x00140320):
+//   2. 9 explicit 1D routines (+0x1E0..+0x320):
 //      r4 = table_base, r5 = axis_base, r6 = input_val.
 //      Redirects r4 and r5 in one zero-stack pass.
-//   3. 13 implicit 2D/1D r4-only routines (0x00140320..0x00140500):
+//   3. 13 implicit 2D/1D r4-only routines (+0x320..+0x500):
 //      r4 = table_base. Redirects r4 with early exit on match.
 //
-// Shared RAM contract (1ME3B):
-//   0xFFFF1001: scan_limit (u8, 0..16; 0 takes zero-stack fast path)
-//   0xFFFF1080: redirect_table (16 entries x 8 B: {u32 rom_addr, u32 ram_addr})
+// Shared RAM contract:
+//   LT_STATE_RAM + 0x1: scan_limit (u8, 0..16; 0 takes zero-stack fast path)
+//   LT_REDIR_TABLE_RAM: redirect_table (16 entries x 8 B: {u32 rom_addr, u32 ram_addr})
 
 // ---------------------------------------------------------------------------
-// 1. Explicit 2D hooks (17 routines + lt_exp2d_common, 0x00140000..0x001401E0)
+// 1. Explicit 2D hooks (17 routines + lt_exp2d_common, +0x000..+0x1E0)
 // ---------------------------------------------------------------------------
 
 .org LT_HOOKS_ORG
@@ -30,7 +32,7 @@ nop
 
 .align 4
 lt_exp2d_28ac0_stock:
-.long 0x00028AC0
+.long LT_FUSED_EXP2D_0
 
 .org LT_HOOKS_ORG + 0x10
 lt_exp2d_28c30:
@@ -40,7 +42,7 @@ nop
 
 .align 4
 lt_exp2d_28c30_stock:
-.long 0x00028C30
+.long LT_FUSED_EXP2D_1
 
 .org LT_HOOKS_ORG + 0x20
 lt_exp2d_28c8c:
@@ -50,7 +52,7 @@ nop
 
 .align 4
 lt_exp2d_28c8c_stock:
-.long 0x00028C8C
+.long LT_FUSED_EXP2D_2
 
 .org LT_HOOKS_ORG + 0x30
 lt_exp2d_28e10:
@@ -60,7 +62,7 @@ nop
 
 .align 4
 lt_exp2d_28e10_stock:
-.long 0x00028E10
+.long LT_FUSED_EXP2D_3
 
 .org LT_HOOKS_ORG + 0x40
 lt_exp2d_28ff0:
@@ -70,7 +72,7 @@ nop
 
 .align 4
 lt_exp2d_28ff0_stock:
-.long 0x00028FF0
+.long LT_FUSED_EXP2D_4
 
 .org LT_HOOKS_ORG + 0x50
 lt_exp2d_291dc:
@@ -80,7 +82,7 @@ nop
 
 .align 4
 lt_exp2d_291dc_stock:
-.long 0x000291DC
+.long LT_FUSED_EXP2D_5
 
 .org LT_HOOKS_ORG + 0x60
 lt_exp2d_293d8:
@@ -90,7 +92,7 @@ nop
 
 .align 4
 lt_exp2d_293d8_stock:
-.long 0x000293D8
+.long LT_FUSED_EXP2D_6
 
 .org LT_HOOKS_ORG + 0x70
 lt_exp2d_295f4:
@@ -100,7 +102,7 @@ nop
 
 .align 4
 lt_exp2d_295f4_stock:
-.long 0x000295F4
+.long LT_FUSED_EXP2D_7
 
 .org LT_HOOKS_ORG + 0x80
 lt_exp2d_298b4:
@@ -110,7 +112,7 @@ nop
 
 .align 4
 lt_exp2d_298b4_stock:
-.long 0x000298B4
+.long LT_FUSED_EXP2D_8
 
 .org LT_HOOKS_ORG + 0x90
 lt_exp2d_29ba8:
@@ -120,7 +122,7 @@ nop
 
 .align 4
 lt_exp2d_29ba8_stock:
-.long 0x00029BA8
+.long LT_FUSED_EXP2D_9
 
 .org LT_HOOKS_ORG + 0xA0
 lt_exp2d_29ec0:
@@ -130,7 +132,7 @@ nop
 
 .align 4
 lt_exp2d_29ec0_stock:
-.long 0x00029EC0
+.long LT_FUSED_EXP2D_10
 
 .org LT_HOOKS_ORG + 0xB0
 lt_exp2d_2a0b4:
@@ -140,7 +142,7 @@ nop
 
 .align 4
 lt_exp2d_2a0b4_stock:
-.long 0x0002A0B4
+.long LT_FUSED_EXP2D_11
 
 .org LT_HOOKS_ORG + 0xC0
 lt_exp2d_2a388:
@@ -150,7 +152,7 @@ nop
 
 .align 4
 lt_exp2d_2a388_stock:
-.long 0x0002A388
+.long LT_FUSED_EXP2D_12
 
 .org LT_HOOKS_ORG + 0xD0
 lt_exp2d_2a6b4:
@@ -160,7 +162,7 @@ nop
 
 .align 4
 lt_exp2d_2a6b4_stock:
-.long 0x0002A6B4
+.long LT_FUSED_EXP2D_13
 
 .org LT_HOOKS_ORG + 0xE0
 lt_exp2d_2b3b0:
@@ -170,7 +172,7 @@ nop
 
 .align 4
 lt_exp2d_2b3b0_stock:
-.long 0x0002B3B0
+.long LT_FUSED_EXP2D_14
 
 .org LT_HOOKS_ORG + 0xF0
 lt_exp2d_2b5a4:
@@ -180,7 +182,7 @@ nop
 
 .align 4
 lt_exp2d_2b5a4_stock:
-.long 0x0002B5A4
+.long LT_FUSED_EXP2D_15
 
 .org LT_HOOKS_ORG + 0x100
 lt_exp2d_2b878:
@@ -190,7 +192,7 @@ nop
 
 .align 4
 lt_exp2d_2b878_stock:
-.long 0x0002B878
+.long LT_FUSED_EXP2D_16
 
 .org LT_HOOKS_ORG + 0x110
 lt_exp2d_common:
@@ -230,7 +232,7 @@ lt_exp2d_redirect_table:
 .long LT_REDIR_TABLE_RAM
 
 // ---------------------------------------------------------------------------
-// 2. Explicit 1D hooks (9 routines + lt_exp1d_common, 0x001401E0..0x00140320)
+// 2. Explicit 1D hooks (9 routines + lt_exp1d_common, +0x1E0..+0x320)
 // ---------------------------------------------------------------------------
 
 .org LT_HOOKS_ORG + 0x1E0
@@ -241,7 +243,7 @@ nop
 
 .align 4
 lt_exp1d_2ac9c_stock:
-.long 0x0002AC9C
+.long LT_FUSED_EXP1D_0
 
 .org LT_HOOKS_ORG + 0x1F0
 lt_exp1d_2ad6c:
@@ -251,7 +253,7 @@ nop
 
 .align 4
 lt_exp1d_2ad6c_stock:
-.long 0x0002AD6C
+.long LT_FUSED_EXP1D_1
 
 .org LT_HOOKS_ORG + 0x200
 lt_exp1d_2aeac:
@@ -261,7 +263,7 @@ nop
 
 .align 4
 lt_exp1d_2aeac_stock:
-.long 0x0002AEAC
+.long LT_FUSED_EXP1D_2
 
 .org LT_HOOKS_ORG + 0x210
 lt_exp1d_2af88:
@@ -271,7 +273,7 @@ nop
 
 .align 4
 lt_exp1d_2af88_stock:
-.long 0x0002AF88
+.long LT_FUSED_EXP1D_3
 
 .org LT_HOOKS_ORG + 0x220
 lt_exp1d_2b0d4:
@@ -281,7 +283,7 @@ nop
 
 .align 4
 lt_exp1d_2b0d4_stock:
-.long 0x0002B0D4
+.long LT_FUSED_EXP1D_4
 
 .org LT_HOOKS_ORG + 0x230
 lt_exp1d_2b1f0:
@@ -291,7 +293,7 @@ nop
 
 .align 4
 lt_exp1d_2b1f0_stock:
-.long 0x0002B1F0
+.long LT_FUSED_EXP1D_5
 
 .org LT_HOOKS_ORG + 0x240
 lt_exp1d_2bbf8:
@@ -301,7 +303,7 @@ nop
 
 .align 4
 lt_exp1d_2bbf8_stock:
-.long 0x0002BBF8
+.long LT_FUSED_EXP1D_6
 
 .org LT_HOOKS_ORG + 0x250
 lt_exp1d_2bcd4:
@@ -311,7 +313,7 @@ nop
 
 .align 4
 lt_exp1d_2bcd4_stock:
-.long 0x0002BCD4
+.long LT_FUSED_EXP1D_7
 
 .org LT_HOOKS_ORG + 0x260
 lt_exp1d_2be20:
@@ -321,7 +323,7 @@ nop
 
 .align 4
 lt_exp1d_2be20_stock:
-.long 0x0002BE20
+.long LT_FUSED_EXP1D_8
 
 .org LT_HOOKS_ORG + 0x270
 lt_exp1d_common:
@@ -357,7 +359,7 @@ lt_exp1d_redirect_table:
 .long LT_REDIR_TABLE_RAM
 
 // ---------------------------------------------------------------------------
-// 3. Implicit 2D/1D r4-only hooks (13 routines + lt_r4_common, 0x00140320..0x00140500)
+// 3. Implicit 2D/1D r4-only hooks (13 routines + lt_r4_common, +0x320..+0x500)
 // ---------------------------------------------------------------------------
 
 .org LT_HOOKS_ORG + 0x320
@@ -368,7 +370,7 @@ nop
 
 .align 4
 lt_r4_288b4_stock:
-.long 0x000288B4
+.long LT_FUSED_R4_0
 
 .org LT_HOOKS_ORG + 0x330
 lt_r4_289a8:
@@ -378,7 +380,7 @@ nop
 
 .align 4
 lt_r4_289a8_stock:
-.long 0x000289A8
+.long LT_FUSED_R4_1
 
 .org LT_HOOKS_ORG + 0x340
 lt_r4_289cc:
@@ -388,7 +390,7 @@ nop
 
 .align 4
 lt_r4_289cc_stock:
-.long 0x000289CC
+.long LT_FUSED_R4_2
 
 .org LT_HOOKS_ORG + 0x350
 lt_r4_2a9a4:
@@ -398,7 +400,7 @@ nop
 
 .align 4
 lt_r4_2a9a4_stock:
-.long 0x0002A9A4
+.long LT_FUSED_R4_3
 
 .org LT_HOOKS_ORG + 0x360
 lt_r4_2a9f4:
@@ -408,7 +410,7 @@ nop
 
 .align 4
 lt_r4_2a9f4_stock:
-.long 0x0002A9F4
+.long LT_FUSED_R4_4
 
 .org LT_HOOKS_ORG + 0x370
 lt_r4_2aa48:
@@ -418,7 +420,7 @@ nop
 
 .align 4
 lt_r4_2aa48_stock:
-.long 0x0002AA48
+.long LT_FUSED_R4_5
 
 .org LT_HOOKS_ORG + 0x380
 lt_r4_2aa98:
@@ -428,7 +430,7 @@ nop
 
 .align 4
 lt_r4_2aa98_stock:
-.long 0x0002AA98
+.long LT_FUSED_R4_6
 
 .org LT_HOOKS_ORG + 0x390
 lt_r4_2aaec:
@@ -438,7 +440,7 @@ nop
 
 .align 4
 lt_r4_2aaec_stock:
-.long 0x0002AAEC
+.long LT_FUSED_R4_7
 
 .org LT_HOOKS_ORG + 0x3A0
 lt_r4_2ab40:
@@ -448,7 +450,7 @@ nop
 
 .align 4
 lt_r4_2ab40_stock:
-.long 0x0002AB40
+.long LT_FUSED_R4_8
 
 .org LT_HOOKS_ORG + 0x3B0
 lt_r4_2ab98:
@@ -458,7 +460,7 @@ nop
 
 .align 4
 lt_r4_2ab98_stock:
-.long 0x0002AB98
+.long LT_FUSED_R4_9
 
 .org LT_HOOKS_ORG + 0x3C0
 lt_r4_2abec:
@@ -468,7 +470,7 @@ nop
 
 .align 4
 lt_r4_2abec_stock:
-.long 0x0002ABEC
+.long LT_FUSED_R4_10
 
 .org LT_HOOKS_ORG + 0x3D0
 lt_r4_2ac3c:
@@ -478,7 +480,7 @@ nop
 
 .align 4
 lt_r4_2ac3c_stock:
-.long 0x0002AC3C
+.long LT_FUSED_R4_11
 
 .org LT_HOOKS_ORG + 0x3E0
 lt_r4_2bba4:
@@ -488,7 +490,7 @@ nop
 
 .align 4
 lt_r4_2bba4_stock:
-.long 0x0002BBA4
+.long LT_FUSED_R4_12
 
 .org LT_HOOKS_ORG + 0x3F0
 lt_r4_common:

@@ -61,6 +61,9 @@ def test_registry_supports_rom_replaces_hardcoded_1me3b_branch() -> None:
     assert not lt.supports_rom("1EK7A", profile=profiles["1EK7A"])
     assert lt.manifest_path("1ME3B", root=ROOT).name == "live-tuning-1me3b-layout.toml"
     assert lt.payloads_path("1ME3B", root=ROOT).name == "live-tuning-1me3b-payloads.toml"
+    features_toml = (ROOT / "patches" / "features.toml").read_text(encoding="utf-8")
+    assert "manifests_by_rom" not in features_toml
+    assert "payloads_by_rom" not in features_toml
 
     ms = registry.feature("map_switching")
     assert ms.supports_rom("1ND0A", profile=profiles["1ND0A"])
@@ -69,6 +72,30 @@ def test_registry_supports_rom_replaces_hardcoded_1me3b_branch() -> None:
     assert can.supports_rom("JK08A", profile=profiles["JK08A"])
     assert not can.supports_rom("1ND0A", profile=profiles["1ND0A"])
     assert not can.supports_rom("1EK7A", profile=profiles["1EK7A"])
+
+
+def test_discover_rom_manifests_rejects_duplicate_source_rom(tmp_path: Path) -> None:
+    feat_dir = tmp_path / "patches" / "live_tuning"
+    feat_dir.mkdir(parents=True)
+    default_manifest = Path("patches/live_tuning/live-tuning-layout.toml")
+    (tmp_path / default_manifest).write_text('rom = "JK08A"\n', encoding="utf-8")
+
+    # Collision with default manifest ROM fails closed.
+    dup_default = feat_dir / "live-tuning-jk08a-layout.toml"
+    dup_default.write_text('rom = "JK08A"\n', encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate layout manifest for ROM 'JK08A'"):
+        registry._discover_rom_manifests(
+            Path("patches/live_tuning"), "live-tuning", default_manifest, tmp_path
+        )
+    dup_default.unlink()
+
+    # Duplicate ROM across two per-ROM manifests fails closed.
+    (feat_dir / "live-tuning-a-layout.toml").write_text('rom = "1ME3B"\n', encoding="utf-8")
+    (feat_dir / "live-tuning-b-layout.toml").write_text('rom = "1me3b"\n', encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate layout manifest for ROM '1ME3B'"):
+        registry._discover_rom_manifests(
+            Path("patches/live_tuning"), "live-tuning", default_manifest, tmp_path
+        )
 
 
 def test_resolve_assembly_source_uses_feature_manifest_directory() -> None:
@@ -84,9 +111,9 @@ def test_resolve_assembly_source_uses_feature_manifest_directory() -> None:
     )
     assert (
         registry.resolve_assembly_source(
-            "live-tuning-1me3b-hooks.s", feature_key="live_tuning", rom="1ME3B"
+            "live-tuning-fused-hooks.s", feature_key="live_tuning", rom="1ME3B"
         )
-        == ROOT / "patches" / "live_tuning" / "live-tuning-1me3b-hooks.s"
+        == ROOT / "patches" / "live_tuning" / "live-tuning-fused-hooks.s"
     )
     assert (
         registry.resolve_assembly_source("rotational-idle-engine.s")

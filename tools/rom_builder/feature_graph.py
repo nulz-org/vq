@@ -367,20 +367,6 @@ def build_sibling_feature_table(  # noqa: PLR0913
         # Live Tuning sibling addresses (0 = absent)
         "SIBLING_LT_CFG": _pick(lt_symbols, "LT_CFG_ADDR", present=has_lt),
         "SIBLING_LT_STATE": _pick(lt_symbols, "LT_STATE_RAM", present=has_lt),
-        # CAN ECU control aliases bound directly to sibling addresses (0 = absent)
-        "CAN_ECU_MS_LIMITER_COMMIT": _pick(ms_symbols, "MS_LIMITER_COMMIT_ORG", present=has_ms),
-        "CAN_ECU_CF_ROM_BASE": _pick(ms_symbols, "CF_ROM_BASE", present=has_ms),
-        "CAN_ECU_CF_RAM_BASE": _pick(ms_symbols, "CF_RAM_BASE", present=has_ms),
-        "CAN_ECU_CF_VALIDATE": _pick(ms_symbols, "CF_VALIDATE_CFG", present=has_ms),
-        "CAN_ECU_CF_ACCEL": _pick(ms_symbols, "CF_ACCEL_PRESSED", present=has_ms),
-        "CAN_ECU_CF_STAT": _pick(ms_symbols, "CF_STATIONARY_LIVE", present=has_ms),
-        "CAN_ECU_MS_SELECTOR_STATE": _pick(ms_symbols, "MS_SELECTOR_STATE", present=has_ms),
-        "CAN_ECU_LC_CFG": _pick(lc_symbols, "LC_CFG_ADDR", present=has_lc),
-        "CAN_ECU_LC_VALIDATOR": _pick(lc_symbols, "LC_VALIDATOR_ORG", present=has_lc),
-        "CAN_ECU_LC_STATE": _pick(lc_symbols, "LC_BASE_RAM", present=has_lc),
-        "CAN_ECU_LC_LIVE_ADJ": _pick(lc_symbols, "LC_ADJ_RAM", present=has_lc),
-        "CAN_ECU_RI_CFG": _pick(ri_symbols, "RI_CFG_ADDR", present=has_ri),
-        "CAN_ECU_RI_CAN_CMD": _pick(ri_symbols, "RI_CAN_CMD_RAM", present=has_ri),
     }
     return SiblingFeatureTable(
         active_features=active,

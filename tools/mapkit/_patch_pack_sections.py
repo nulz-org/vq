@@ -192,10 +192,10 @@ def build_feature_graph_metadata(root: Path = ROOT) -> dict[str, Any]:
         "feature_registry": feature_registry,
         "default_dependencies": {
             "map_switching": [],
-            "launch_control": ["map_switching"],
+            "launch_control": [],
             "can_telemetry": [],
-            "rotational_idle": ["map_switching"],
-            "live_tuning": ["can_telemetry"],
+            "rotational_idle": [],
+            "live_tuning": [],
         },
         "chain_hook_points": list(CHAIN_HOOK_POINTS),
         "next_hook_symbols": dict(NEXT_HOOK_SYMBOL_BY_POINT),

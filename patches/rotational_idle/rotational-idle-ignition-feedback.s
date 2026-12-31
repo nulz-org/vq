@@ -1,5 +1,7 @@
-// Primary APC ignition command adapter and CAN 0x551 dashboard feedback
-// arbiter for exact JK08A Rotational Idle.
+// Shared SH-2E primary APC ignition command adapter and CAN 0x551 dashboard
+// feedback arbiter template for Rotational Idle (canonical 7MFK/JK08A
+// coordinates; target bindings supplied via per-target .equ header from
+// patches/target_symbols.py).
 //
 // Both chain cleanly in front of (or behind) the Rolling Launch adapters
 // without modifying any Rolling Launch or Map Switching bytes.
@@ -28,7 +30,7 @@ bf ri_ign_chain_rl
 .endif
 mov.l @(ri_ign_apc_mode,pc),r2
 mov.b @r2,r0
-tst 0x40,r0
+tst RI_APC_FALLBACK_MASK,r0
 bf ri_ign_chain_rl
 mov.b @(0x9,r1),r0
 extu.b r0,r3
@@ -58,11 +60,11 @@ ri_ign_rl_state:
 .long SIBLING_LC_STATE
 .endif
 ri_ign_apc_mode:
-.long 0xFFFF24C9
+.long RI_APC_MODE
 ri_ign_apc_output:
-.long 0xFFFF2022
+.long RI_APC_OUTPUT
 ri_ign_stock_consumer:
-.long 0x0002A892
+.long RI_STOCK_IGNITION_CONSUMER
 ri_ign_rl_adapter:
 .long NEXT_IGNITION_COMMAND
 
@@ -127,7 +129,7 @@ tst r0,r0
 bt ri_fb_ascd
 mov.l @(ri_fb_mil_byte,pc),r2
 mov.b @r2,r0
-or 0x20,r0
+or RI_FEEDBACK_MIL_MASK,r0
 mov.b r0,@r2
 
 ri_fb_ascd:
@@ -189,6 +191,6 @@ ri_fb_rl_state:
 ri_fb_ri_state:
 .long RI_STATE_RAM
 ri_fb_mil_byte:
-.long 0xFFFF3AD8
+.long RI_FEEDBACK_MIL_BYTE
 ri_fb_status_byte:
-.long 0xFFFF3ADA
+.long RI_FEEDBACK_STATUS_BYTE

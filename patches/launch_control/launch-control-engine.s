@@ -1,4 +1,6 @@
-// Fail-closed LCCF v1 Launch Control state machine for exact JK08A.
+// Shared SH-2E fail-closed LCCF v1 Launch Control state machine template
+// (canonical 7MFK/JK08A coordinates; target bindings supplied via per-target
+// .equ header from patches/target_symbols.py).
 //
 // Runs once per 10.24 ms periodic scheduler pass from lc_periodic_wrapper.
 // Register ownership across the pass:
@@ -70,11 +72,11 @@ add 0x2,r6
 lc_sample_source:
 mov.l @(lc_eng_hcan_addr,pc),r1
 mov.b @r1,r0
-tst 0x1,r0
+tst LC_HCAN1_INIT_MASK,r0
 bt lc_sample_button
 mov.l @(lc_eng_port_addr,pc),r1
 mov.b @r1,r0
-tst 0x80,r0
+tst LC_PORT_READY_MASK,r0
 bt lc_sample_button
 add 0x4,r6
 lc_sample_button:
@@ -163,7 +165,7 @@ bf lc_cd_not_released
 lc_cd_check_brake:
 mov.l @(lc_eng_brake_addr,pc),r1
 mov.b @r1,r0
-tst 0x80,r0
+tst LC_BRAKE_MASK,r0
 bt lc_cd_released
 mov.b @(0x5,r8),r0
 cmp/eq 0x1,r0
@@ -234,23 +236,23 @@ lc_eng_validator:
 lc_eng_live_adjust:
 .long LC_LIVE_ADJUST_ORG
 lc_eng_speed_addr:
-.long 0xFFFF113C
+.long LC_VEHICLE_SPEED
 lc_eng_rpm_addr:
-.long 0xFFFF11BC
+.long LC_RPM_ADDR
 lc_eng_speed_raw_addr:
-.long 0xFFFF3B3D
+.long LC_RX_RAW_SPEED
 lc_eng_speed_age_addr:
-.long 0xFFFF3B38
+.long LC_RX_SPEED_AGE
 lc_eng_hcan_addr:
-.long 0xFFFF4195
+.long LC_HCAN1_STATE
 lc_eng_port_addr:
-.long 0xFFFF4185
+.long LC_PORT_STATE
 lc_eng_button_addr:
-.long 0xFFFF2A85
+.long LC_BUTTON_STATE
 lc_eng_brake_addr:
-.long 0xFFFF2451
+.long LC_BRAKE_BYTE
 lc_eng_cd_pedal_addr:
-.long 0xFFFF2672
+.long LC_PEDAL_ADDR
 
 // Select branch r14 and Rolling target_speed r6.
 lc_branch_select:
@@ -312,7 +314,7 @@ mov #0x0,r13
 // Mirror brake into Flag.BRAKE_HELD (0x2000) and sample pedal once for the pass.
 mov.l @(lc_eng_brake_addr2,pc),r1
 mov.b @r1,r0
-tst 0x80,r0
+tst LC_BRAKE_MASK,r0
 bt lc_gate_sample_pedal
 mov #0x20,r1
 shll8 r1
@@ -417,7 +419,7 @@ bf lc_gate_rolling_trigger
 // brake && config_valid && pedal >= stationary_min_pedal; gate(brake, reason 18).
 mov.l @(lc_eng_ascd_addr,pc),r1
 mov.b @r1,r0
-tst 0x80,r0
+tst LC_ASCD_MAIN_MASK,r0
 bf lc_gate_stat_trig_check
 mov #0x10,r1
 or r1,r11
@@ -450,7 +452,7 @@ nop
 lc_gate_rolling_trigger:
 mov.l @(lc_eng_ascd_addr,pc),r1
 mov.b @r1,r0
-tst 0x80,r0
+tst LC_ASCD_MAIN_MASK,r0
 mov #0x10,r1
 mov #0x6,r2
 bsr lc_gate_pass_t
@@ -637,13 +639,13 @@ lc_eng_cf_ram_addr:
 .long SIBLING_CF_RAM_BASE
 .endif
 lc_eng_brake_addr2:
-.long 0xFFFF2451
+.long LC_BRAKE_BYTE
 lc_eng_ascd_addr:
-.long 0xFFFF41AE
+.long LC_ASCD_STATUS
 lc_eng_pedal_addr:
-.long 0xFFFF2672
+.long LC_PEDAL_ADDR
 lc_eng_coolant_addr:
-.long 0xFFFF1077
+.long LC_COOLANT_INDEX
 
 // Activate branch r14 on map r5.
 lc_activate:

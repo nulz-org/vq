@@ -1,5 +1,7 @@
-// Stationary Launch RPM regulator and approach-band trim selector for exact
-// JK08A (LCCF v1).
+// Shared SH-2E Stationary Launch RPM regulator and approach-band trim
+// selector template (LCCF v1; canonical 7MFK/JK08A coordinates; target
+// bindings supplied via per-target .equ header from
+// patches/target_symbols.py).
 //
 // Called with r4 = configuration (0x000D6320) and r5 = base state (0xFFFF5D40).
 // Computes err = rpm_native - target_rpm_native, updates active_max_trim
@@ -100,6 +102,6 @@ nop
 
 .align 4
 lc_rpm_unsigned_divide:
-.long 0x00021CE0
+.long LC_UNSIGNED_DIVIDE
 lc_rpm_u_one:
 .word 1000

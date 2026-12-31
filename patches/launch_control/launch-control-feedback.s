@@ -1,4 +1,6 @@
-// Dashboard feedback arbitration for exact JK08A Launch Control (LCCF v1).
+// Shared SH-2E dashboard feedback arbitration template for Launch Control
+// (LCCF v1; canonical 7MFK/JK08A coordinates; target bindings supplied via
+// per-target .equ header from patches/target_symbols.py).
 //
 // Preserves entry 0x000D41E0 and exact Flag.TRIGGER_HELD (0x0020) semantics
 // expected by rotational_idle ri_feedback_arbiter (0x000D8298).
@@ -72,4 +74,4 @@ lc_feedback_selector_state:
 lc_feedback_state:
 .long LC_BASE_RAM
 lc_feedback_status_byte:
-.long 0xFFFF3ADA
+.long LC_FEEDBACK_STATUS_BYTE

@@ -55,6 +55,7 @@ __all__ = [
     "BuildRequest",
     "BuiltRom",
     "ChainParticipantSpec",
+    "ConditionalUnitMinSize",
     "CustomDataWriter",
     "DataSectionSpec",
     "HookWrite",
@@ -108,6 +109,7 @@ class StaticHookSpec:
     fixed_bytes: bytes | None = None
     only_when_mspe: bool = False
     only_when_feature_present: str | None = None
+    only_when_feature_absent: str | None = None
 
     def __post_init__(self) -> None:
         if self.target_space not in ("flash", "ram"):
@@ -153,6 +155,16 @@ CustomDataWriter = Callable[
 
 
 @dataclass(frozen=True)
+class ConditionalUnitMinSize:
+    """Declarative Flash unit min-size override when ``absent_feature`` is not active."""
+
+    feature: str
+    absent_feature: str
+    unit_key: str
+    min_size: int
+
+
+@dataclass(frozen=True)
 class LayoutBuildSpec:
     """Pure-data Layer-0 specification enabling ``plan_build`` / ``build_rom`` for one layout."""
 
@@ -177,6 +189,7 @@ class LayoutBuildSpec:
     hook_stock_by_address: Mapping[int, bytes]
     hcan1_mailbox_table: Hcan1MailboxTableSpec | None = None
     live_tuning_standalone_can: bool = False
+    conditional_unit_min_sizes: tuple[ConditionalUnitMinSize, ...] = ()
     supports_mspe: bool = True
     mspe_flash_groups: tuple[AtomicGroup, ...] = ()
     mspe_ram_groups: tuple[AtomicGroup, ...] = ()
@@ -474,7 +487,7 @@ def allocate_can_mailboxes(
     """Allocate HCAN1 TX/RX mailboxes and optional ROM table journal entry for a build."""
     has_ct = "can_telemetry" in active_features
     has_lt = "live_tuning" in active_features
-    has_standalone_lt = has_lt and spec.live_tuning_standalone_can
+    has_standalone_lt = has_lt and not has_ct and spec.live_tuning_standalone_can
     if not has_ct and not has_standalone_lt:
         return None, 0, (), None
     if spec.hcan1_mailbox_table is None:
@@ -482,11 +495,6 @@ def allocate_can_mailboxes(
             f"{spec.code_layout_id}: CAN features require hcan1_mailbox_table specification"
         )
     base_can_id = _resolve_base_can_id(spec, request, preserved, has_ct=has_ct)
-    if has_standalone_lt and not has_ct and base_can_id != spec.default_base_can_id:
-        raise BuildPlanError(
-            f"{spec.code_layout_id}: standalone Live Tuning uses fixed CAN base ID "
-            f"{spec.default_base_can_id:#05x}, got {base_can_id:#05x}"
-        )
     pre_scan = scan_mailbox_table(base_image, spec.hcan1_mailbox_table)
     use_icc_fallback = has_ct and not has_lt and not pre_scan.table_free_mailboxes
     alloc = allocate_mailboxes(

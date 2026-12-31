@@ -1,4 +1,6 @@
-// Event-domain 6-cylinder rotated fuel-cut hook for exact JK08A.
+// Shared SH-2E event-domain 6-cylinder rotated fuel-cut hook template for
+// Rotational Idle (canonical 7MFK/JK08A coordinates; target bindings supplied
+// via per-target .equ header from patches/target_symbols.py).
 //
 // Hooked at 0x0002C0C0 inside injector_event_isr (0x0002BE40), replacing the
 // single literal pointer to 0x00054D3E. All three branches of 0x0002BE40 call
@@ -225,9 +227,9 @@ nop
 
 .align 4
 ri_inj_stock_callee:
-.long 0x00054D3E
+.long RI_INJ_STOCK_CALLEE
 ri_inj_pending_mask:
-.long 0xFFFF2228
+.long RI_INJ_PENDING_MASK
 ri_inj_state:
 .long RI_STATE_RAM
 .if SIBLING_HAS_LAUNCH_CONTROL
@@ -235,7 +237,7 @@ ri_inj_rl_state:
 .long SIBLING_LC_STATE
 .endif
 ri_inj_misfire_latch:
-.long 0xFFFF436F
+.long RI_MISFIRE_LATCH
 ri_inj_pattern_table:
 .long RI_CYCLE_PATTERNS_ORG
 

@@ -1,4 +1,6 @@
-// Actuation publishers for exact JK08A Launch Control (LCCF v1).
+// Shared SH-2E actuation publishers template for Launch Control (LCCF v1;
+// canonical 7MFK/JK08A coordinates; target bindings supplied via per-target
+// .equ header from patches/target_symbols.py).
 //
 // - lc_control_publisher (0x000D6500): commits law output r3 (and torque_fraction
 //   at base+0x0E for Branch.ROLLING == 2) and recalculates e = E[a] and q.
@@ -137,7 +139,7 @@ bf lc_act_ignition_stock
 lc_act_ignition_branch_ok:
 mov.l @(lc_act_apc_mode_address,pc),r0
 mov.b @r0,r0
-tst 0x40,r0
+tst LC_APC_FALLBACK_MASK,r0
 bf lc_act_ignition_stock
 mov #0x1e,r0
 mov.b @(r0,r3),r0
@@ -200,12 +202,12 @@ lc_act_state_address:
 lc_act_efficiency_address:
 .long LC_EFF_ADDR
 lc_act_unsigned_divide:
-.long 0x00021CE0
+.long LC_UNSIGNED_DIVIDE
 lc_act_state_check:
 .long LC_STATE_CHECK_ORG
 lc_act_views:
 .long LC_COMMIT_VIEWS_ORG
 lc_act_apc_mode_address:
-.long 0xFFFF24C9
+.long LC_APC_MODE
 lc_act_u_one:
 .word 1000

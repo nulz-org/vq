@@ -1,5 +1,7 @@
-// Live closed-loop ISC integrator and learned ISC offset freeze wrappers for
-// exact JK08A Rotational Idle.
+// Shared SH-2E live closed-loop ISC integrator and learned ISC offset freeze
+// wrappers template for Rotational Idle (canonical 7MFK/JK08A coordinates;
+// target bindings supplied via per-target .equ header from
+// patches/target_symbols.py).
 //
 // Both entries live in the erased 0x000D8040..0x000D8100 span inside
 // owned_rom so all existing Rotational Idle code entry addresses
@@ -66,15 +68,15 @@ nop
 ri_isc_state:
 .long RI_STATE_RAM
 ri_isc_stock_task:
-.long 0x00044910
+.long RI_ISC_STOCK_TASK
 ri_isc_fb_word:
-.long 0xFFFF1230
+.long RI_ISC_FB_WORD
 ri_isc_acc_word:
-.long 0xFFFF121E
+.long RI_ISC_ACC_WORD
 ri_isc_ratchet_byte:
-.long 0xFFFF13F7
+.long RI_ISC_RATCHET_BYTE
 ri_isc_lookup_byte:
-.long 0xFFFF1722
+.long RI_ISC_LOOKUP_BYTE
 
 // ---------------------------------------------------------------------------
 // 2. ri_isc_learn_wrapper @ 0x000D80B0 (80 bytes; 0x000D80B0..0x000D8100)
@@ -105,7 +107,7 @@ jsr @r0
 nop
 mov.l @(ri_iscl_permit_byte,pc),r1
 mov.b @r1,r0
-and 0xBF,r0
+and RI_ISCL_PERMIT_CLEAR_MASK,r0
 mov.b r0,@r1
 mov.l @(ri_iscl_update_fn,pc),r0
 lds.l @r15+,pr
@@ -116,10 +118,10 @@ nop
 ri_iscl_state:
 .long RI_STATE_RAM
 ri_iscl_stock_task:
-.long 0x00044408
+.long RI_ISCL_STOCK_TASK
 ri_iscl_cond_fn:
-.long 0x00043BF4
+.long RI_ISCL_COND_FN
 ri_iscl_permit_byte:
-.long 0xFFFF2491
+.long RI_ISCL_PERMIT_BYTE
 ri_iscl_update_fn:
-.long 0x00043E62
+.long RI_ISCL_UPDATE_FN

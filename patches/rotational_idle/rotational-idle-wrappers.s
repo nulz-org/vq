@@ -1,5 +1,7 @@
-// Startup, periodic, idle-air, STFT, LTFT, and IAVL wrappers for exact JK08A
-// Rotational Idle.
+// Shared SH-2E startup, periodic, idle-air, STFT, LTFT, and IAVL wrappers
+// template for Rotational Idle (canonical 7MFK/JK08A coordinates; target
+// bindings supplied via per-target .equ header from
+// patches/target_symbols.py).
 //
 // All six entries are hooked via 4-byte pointer replacements on top of the
 // complete Map Switching -> Rolling Launch -> CAN Telemetry composition.
@@ -92,9 +94,9 @@ nop
 ri_air_state:
 .long RI_STATE_RAM
 ri_air_target_word:
-.long 0xFFFF122A
+.long RI_AIR_TARGET_WORD
 ri_air_stock_task:
-.long 0x00047732
+.long RI_AIR_STOCK_TASK
 
 // ---------------------------------------------------------------------------
 // 4. ri_stft_wrapper @ 0x000D8198 (80 bytes)
@@ -118,7 +120,7 @@ sts.l pr,@-r15
 mov.l @(ri_stft_s30_flags,pc),r1
 mov.b @r1,r0
 mov.l r0,@-r15
-or 0x2,r0
+or RI_STFT_S30_MASK,r0
 mov.b r0,@r1
 mov.l @(ri_stft_s30_val,pc),r2
 mov.b @r2,r0
@@ -142,11 +144,11 @@ nop
 ri_stft_state:
 .long RI_STATE_RAM
 ri_stft_stock_task:
-.long 0x0005C910
+.long RI_STFT_STOCK_TASK
 ri_stft_s30_flags:
-.long 0xFFFF99C4
+.long RI_STFT_S30_FLAGS
 ri_stft_s30_val:
-.long 0xFFFF9925
+.long RI_STFT_S30_VAL
 
 // ---------------------------------------------------------------------------
 // 5. ri_ltft_wrapper @ 0x000D81E8 (32 bytes)
@@ -171,7 +173,7 @@ nop
 ri_ltft_state:
 .long RI_STATE_RAM
 ri_ltft_stock_fn:
-.long 0x00058740
+.long RI_LTFT_STOCK_FN
 
 // ---------------------------------------------------------------------------
 // 6. ri_iavl_wrapper @ 0x000D8208 (56 bytes)
@@ -208,6 +210,121 @@ nop
 ri_iavl_state:
 .long RI_STATE_RAM
 ri_iavl_words:
-.long 0xFFFF5708
+.long RI_IAVL_WORDS
 ri_iavl_stock_task:
-.long 0x00054134
+.long RI_IAVL_STOCK_TASK
+
+.if SIBLING_HAS_MAP_SWITCHING
+.else
+// ---------------------------------------------------------------------------
+// 7. ri_rx_dispatch_wrapper @ RI_RX_DISPATCH_WRAPPER_ORG (+0x140, <= 0xC0 B)
+// Standalone stationary 0x284 latch when Map Switching (MSCF) is absent.
+// Maintains observed_valid_frame_since_reset in RI_STATE_RAM + 0x2C..+0x2F:
+//   +0x2C u8  ri_stat_flags     (bit0=observed, bit1=stationary_valid; 0 at reset)
+//   +0x2D u8  ri_stat_age       (10.24 ms ticks since last 0x284 frame, 0xFF init)
+//   +0x2E u16 ri_stat_raw_speed (BE16 raw payload[4:6] from 0x284, 0xFFFF init)
+// ---------------------------------------------------------------------------
+.org RI_RX_DISPATCH_WRAPPER_ORG
+ri_rx_dispatch_wrapper:
+sts.l pr,@-r15
+mov.l @(ri_rx_stock_dispatch,pc),r0
+jsr @r0
+nop
+
+mov.l @(ri_rx_state_ram,pc),r5
+add 0x2C,r5
+mov.l @(ri_rx_port_state,pc),r1
+mov.b @r1,r0
+tst RI_PORT_READY_MASK,r0
+bt ri_rx_reset_unobserved
+mov.l @(ri_rx_hcan_state,pc),r1
+mov.b @r1,r0
+tst RI_HCAN1_INIT_MASK,r0
+bt ri_rx_reset_unobserved
+
+mov.l @(ri_rx_state_byte,pc),r1
+mov.b @r1,r0
+tst RI_RX_NEW_FRAME_MASK,r0
+bt ri_rx_no_new_frame
+
+mov.l @(ri_rx_raw_speed,pc),r1
+mov.b @r1+,r2
+extu.b r2,r2
+shll8 r2
+mov.b @r1,r3
+extu.b r3,r3
+or r3,r2
+mov r2,r0
+mov.w r0,@(0x2,r5)
+mov #0x0,r0
+mov.b r0,@(0x1,r5)
+tst r2,r2
+bf ri_rx_new_nonzero
+mov #0x3,r0
+mov.b r0,@r5
+bra ri_rx_return
+nop
+ri_rx_new_nonzero:
+mov #0x1,r0
+mov.b r0,@r5
+bra ri_rx_return
+nop
+
+ri_rx_no_new_frame:
+mov.b @(0x1,r5),r0
+extu.b r0,r2
+mov #-0x1,r0
+extu.b r0,r3
+cmp/hs r3,r2
+bt ri_rx_age_done
+add 0x1,r2
+mov r2,r0
+mov.b r0,@(0x1,r5)
+ri_rx_age_done:
+mov.b @r5,r0
+tst 0x1,r0
+bt ri_rx_return
+mov.w @(0x2,r5),r0
+extu.w r0,r0
+tst r0,r0
+bf ri_rx_clear_valid
+mov #0x3,r3
+cmp/hi r3,r2
+bt ri_rx_clear_valid
+mov #0x3,r0
+mov.b r0,@r5
+bra ri_rx_return
+nop
+
+ri_rx_clear_valid:
+mov #0x1,r0
+mov.b r0,@r5
+bra ri_rx_return
+nop
+
+ri_rx_reset_unobserved:
+mov #0x0,r0
+mov.b r0,@r5
+mov #-0x1,r0
+mov.b r0,@(0x1,r5)
+mov.w r0,@(0x2,r5)
+
+ri_rx_return:
+lds.l @r15+,pr
+rts
+nop
+
+.align 4
+ri_rx_stock_dispatch:
+.long RI_STOCK_RX_DISPATCH
+ri_rx_state_ram:
+.long RI_STATE_RAM
+ri_rx_port_state:
+.long RI_PORT_STATE
+ri_rx_hcan_state:
+.long RI_HCAN1_STATE
+ri_rx_state_byte:
+.long RI_RX_STATE_ADDR
+ri_rx_raw_speed:
+.long RI_RX_RAW_SPEED
+.endif

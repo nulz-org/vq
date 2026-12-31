@@ -25,6 +25,9 @@ CONDITIONAL_FLAGS: tuple[str, ...] = (
     "CAN_COMPLETION_TAIL_CHAIN",
     "CAN_TX_OFF_TABLE_INIT",
     "CF_RPM_COARSE_16BIT",
+    "LT_HAS_EARLY_RAM_INIT",
+    "LT_STANDALONE_CAN",
+    "LT_VQ37_LIMITERS",
     "MS_FEEDBACK_PRESERVE_STOCK_MIL",
     "MS_LIMITER_THROTTLE_UNALIGNED",
     "MS_STARTUP_HAS_CAN_RETURN_PC",
@@ -470,6 +473,11 @@ ARCHETYPE_SPECS: tuple[ArchetypeSpec, ...] = (
             ("RI_STFT_WRAPPER_ORG", 0x98),
             ("RI_LTFT_WRAPPER_ORG", 0xE8),
             ("RI_IAVL_WRAPPER_ORG", 0x108),
+            ("RI_RX_DISPATCH_WRAPPER_ORG", 0x140),
+        ),
+        flag_variants=(
+            (("SIBLING_HAS_MAP_SWITCHING", 0),),
+            (("SIBLING_HAS_MAP_SWITCHING", 1),),
         ),
     ),
     ArchetypeSpec(
@@ -505,8 +513,12 @@ ARCHETYPE_SPECS: tuple[ArchetypeSpec, ...] = (
         unit_key="engine",
         source="rotational-idle-engine.s",
         org_offsets=(("RI_ENGINE_ORG", 0x0),),
+        flag_variants=(
+            (("SIBLING_HAS_MAP_SWITCHING", 0),),
+            (("SIBLING_HAS_MAP_SWITCHING", 1),),
+        ),
     ),
-    # Live Tuning 7MFK (3 units) and 1ME3B (3 units)
+    # Live Tuning (4 archetype units: split hooks, fused hooks, unified wrappers, unified protocol)
     ArchetypeSpec(
         feature="live_tuning",
         unit_key="hooks",
@@ -538,25 +550,8 @@ ARCHETYPE_SPECS: tuple[ArchetypeSpec, ...] = (
     ),
     ArchetypeSpec(
         feature="live_tuning",
-        unit_key="wrappers",
-        source="live-tuning-wrappers.s",
-        org_offsets=(
-            ("LT_WRAPPERS_ORG", 0x0),
-            ("LT_WRAPPERS_ORG + 0x80", 0x80),
-            ("LT_WRAPPERS_ORG + 0x1C0", 0x1C0),
-            ("LT_WRAPPERS_ORG + 0x280", 0x280),
-        ),
-    ),
-    ArchetypeSpec(
-        feature="live_tuning",
-        unit_key="protocol",
-        source="live-tuning-protocol.s",
-        org_offsets=(("LT_PROTOCOL_ORG", 0x0),),
-    ),
-    ArchetypeSpec(
-        feature="live_tuning",
         unit_key="hooks",
-        source="live-tuning-1me3b-hooks.s",
+        source="live-tuning-fused-hooks.s",
         org_offsets=(
             ("LT_HOOKS_ORG", 0x0),
             ("LT_HOOKS_ORG + 0x10", 0x10),
@@ -605,23 +600,36 @@ ARCHETYPE_SPECS: tuple[ArchetypeSpec, ...] = (
     ArchetypeSpec(
         feature="live_tuning",
         unit_key="wrappers",
-        source="live-tuning-1me3b-wrappers.s",
+        source="live-tuning-wrappers.s",
         org_offsets=(
             ("LT_WRAPPERS_ORG", 0x0),
             ("LT_WRAPPERS_ORG + 0x10", 0x10),
             ("LT_WRAPPERS_ORG + 0x20", 0x20),
+            ("LT_WRAPPERS_ORG + 0x80", 0x80),
             ("LT_WRAPPERS_ORG + 0xA0", 0xA0),
             ("LT_WRAPPERS_ORG + 0x180", 0x180),
+            ("LT_WRAPPERS_ORG + 0x1C0", 0x1C0),
+            ("LT_WRAPPERS_ORG + 0x280", 0x280),
             ("LT_WRAPPERS_ORG + 0x300", 0x300),
             ("LT_WRAPPERS_ORG + 0x3C0", 0x3C0),
             ("LT_WRAPPERS_ORG + 0x460", 0x460),
+        ),
+        flag_variants=(
+            (("LT_HAS_EARLY_RAM_INIT", 0), ("LT_STANDALONE_CAN", 0)),
+            (("LT_HAS_EARLY_RAM_INIT", 0), ("LT_STANDALONE_CAN", 1)),
+            (("LT_HAS_EARLY_RAM_INIT", 1), ("LT_STANDALONE_CAN", 0)),
+            (("LT_HAS_EARLY_RAM_INIT", 1), ("LT_STANDALONE_CAN", 1)),
         ),
     ),
     ArchetypeSpec(
         feature="live_tuning",
         unit_key="protocol",
-        source="live-tuning-1me3b-protocol.s",
+        source="live-tuning-protocol.s",
         org_offsets=(("LT_PROTOCOL_ORG", 0x0),),
+        flag_variants=(
+            (("LT_VQ37_LIMITERS", 0),),
+            (("LT_VQ37_LIMITERS", 1),),
+        ),
     ),
 )
 

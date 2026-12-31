@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from patches import _target_symbols_features
 from patches._layout_build_spec_can_lt import FeatureSpecParts, _code_group, _data_group
 from patches.launch_control import launch_control, launch_control_compose
 from patches.rotational_idle import rotational_idle
@@ -13,6 +14,7 @@ from tools.rom_builder import (
     AtomicGroup,
     BuildPlan,
     ChainParticipantSpec,
+    ConditionalUnitMinSize,
     DataSectionSpec,
     PreservedPatchState,
     StaticHookSpec,
@@ -20,7 +22,7 @@ from tools.rom_builder import (
 )
 
 if TYPE_CHECKING:
-    from patches import runtime_targets
+    from patches import rom_address_profiles, runtime_targets
 
 _LC_CHAIN_KEYS = frozenset(
     {
@@ -55,6 +57,7 @@ def _write_lc_efficiency(
 
 
 def build_launch_control_parts(
+    profile: rom_address_profiles.AddressProfile,
     target: runtime_targets.RuntimeTarget,
 ) -> FeatureSpecParts:
     """Build Launch Control (LCCF v1) groups, hooks, DIDs, templates, and E-table writer."""
@@ -229,13 +232,14 @@ def build_launch_control_parts(
         static_hooks=tuple(static_hooks),
         data_sections=data_sections,
         unit_symbol_aliases=aliases,
-        base_symbols={"LC_STOCK_ASCD_HOST": 0x000D09D8},
+        base_symbols=_target_symbols_features.launch_control_stock_symbols(profile),
         hook_addresses=hook_addrs,
         custom_writer=_write_lc_efficiency,
     )
 
 
 def build_rotational_idle_parts(
+    profile: rom_address_profiles.AddressProfile,
     target: runtime_targets.RuntimeTarget,
 ) -> FeatureSpecParts:
     """Build Rotational Idle (RICF v2) groups, hooks, DIDs, and templates."""
@@ -318,6 +322,19 @@ def build_rotational_idle_parts(
         )
         for diag in ri_layout.diagnostics
     )
+    stat_rx_hook = profile.map_hook_by_key["stationary_rx_dispatch"]
+    static_hooks.append(
+        StaticHookSpec(
+            key="ri_standalone_rx_dispatch",
+            feature="rotational_idle",
+            address=stat_rx_hook.address,
+            stock_bytes=bytes(stock_data[stat_rx_hook.address : stat_rx_hook.address + 4]),
+            target_unit_key="ri_wrappers",
+            target_offset=0x140,
+            target_space="flash",
+            only_when_feature_absent="map_switching",
+        )
+    )
 
     aliases: dict[str, tuple[str, int, str]] = {
         "RI_CFG_ADDR": ("ri_cfg", 0x00, "flash"),
@@ -329,6 +346,7 @@ def build_rotational_idle_parts(
         "RI_STFT_WRAPPER_ORG": ("ri_wrappers", 0x98, "flash"),
         "RI_LTFT_WRAPPER_ORG": ("ri_wrappers", 0xE8, "flash"),
         "RI_IAVL_WRAPPER_ORG": ("ri_wrappers", 0x108, "flash"),
+        "RI_RX_DISPATCH_WRAPPER_ORG": ("ri_wrappers", 0x140, "flash"),
         "RI_IGNITION_ADAPTER_ORG": ("ri_ignition_feedback", 0x00, "flash"),
         "RI_FEEDBACK_ARBITER_ORG": ("ri_ignition_feedback", 0x58, "flash"),
         "RI_INJECTOR_HOOK_ORG": ("ri_injector_cut", 0x00, "flash"),
@@ -349,6 +367,7 @@ def build_rotational_idle_parts(
     hook_addrs = (
         *(h.address for h in ri_layout.hooks),
         *(d.pointer_address for d in ri_layout.diagnostics),
+        stat_rx_hook.address,
     )
     return FeatureSpecParts(
         feature="rotational_idle",
@@ -359,6 +378,14 @@ def build_rotational_idle_parts(
         static_hooks=tuple(static_hooks),
         data_sections=data_sections,
         unit_symbol_aliases=aliases,
-        base_symbols={},
+        base_symbols=_target_symbols_features.rotational_idle_stock_symbols(profile),
         hook_addresses=hook_addrs,
+        conditional_unit_min_sizes=(
+            ConditionalUnitMinSize(
+                feature="rotational_idle",
+                absent_feature="map_switching",
+                unit_key="ri_wrappers",
+                min_size=0x200,
+            ),
+        ),
     )

@@ -96,7 +96,7 @@ def _validate_unit_source(
         path,
         unit.span.start,
         unit.span.end,
-        symbols=target_symbols.symbols_for_rom("JK08A", feature="launch_control"),
+        symbols=target_symbols.symbols_for_rom(layout.rom, feature="launch_control"),
     )
     for st in pu.statements:
         if st.kind == "instruction":

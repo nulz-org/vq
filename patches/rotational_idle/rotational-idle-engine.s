@@ -1,4 +1,6 @@
-// Periodic 10.24 ms Rotational Idle engine for exact JK08A.
+// Shared SH-2E periodic 10.24 ms Rotational Idle engine template (canonical
+// 7MFK/JK08A coordinates; target bindings supplied via per-target .equ header
+// from patches/target_symbols.py).
 //
 // Implements RICF v2 configuration validation, stationary safety gates,
 // RESUME/ACCEL toggle with MSCF v2 menu arbitration, live slot changes,
@@ -662,11 +664,11 @@ ri_eng_state:
 ri_eng_config:
 .long RI_CFG_ADDR
 ri_eng_rpm_word:
-.long 0xFFFF11F4
+.long RI_RPM_WORD
 ri_eng_p0507_reload_rom:
-.long 0x00008BD4
+.long RI_P0507_RELOAD_ROM
 ri_eng_p0507_timer:
-.long 0xFFFF42CC
+.long RI_P0507_TIMER
 ri_eng_telem_status:
 .long SIBLING_CAN_TELEM_STATUS
 
@@ -677,12 +679,12 @@ ri_sample_inputs:
 sts.l pr,@-r15
 mov #0x0,r11
 
-// bit 0: pn_ok = ((u8[0xFFFF4217] & 0x02) == 0)
-//                && (u8[0xFFFF266A] == 0x0A)
-//                && (u8[0xFFFF27DE] == 0x0A)
+// bit 0: pn_ok = ((u8[RI_PN_BYTE] & RI_PN_MASK) == 0)
+//                && (u8[RI_TCM_TARGET_GEAR] == 0x0A)
+//                && (u8[RI_TCM_CURRENT_GEAR] == 0x0A)
 mov.l @(ri_in_pn_byte,pc),r1
 mov.b @r1,r0
-tst 0x2,r0
+tst RI_PN_MASK,r0
 bf ri_in_brake
 mov.l @(ri_in_tcm_target_gear,pc),r1
 mov.b @r1,r0
@@ -696,16 +698,16 @@ mov #0x1,r1
 or r1,r11
 
 ri_in_brake:
-// bit 3: brake_pressed = ((u8[0xFFFF2451] & 0x80) != 0)
+// bit 3: brake_pressed = ((u8[RI_BRAKE_BYTE] & RI_BRAKE_MASK) != 0)
 mov.l @(ri_in_brake_byte,pc),r1
 mov.b @r1,r0
-tst 0x80,r0
+tst RI_BRAKE_MASK,r0
 bt ri_in_btn
 mov #0x8,r1
 or r1,r11
 
 ri_in_btn:
-// bit 4: resume_held = (u8[0xFFFF2A85] == 0x10)
+// bit 4: resume_held = (u8[RI_BUTTON_STATE] == 0x10)
 mov.l @(ri_in_ascd_btn,pc),r1
 mov.b @r1,r0
 cmp/eq 0x10,r0
@@ -714,16 +716,21 @@ mov #0x10,r1
 or r1,r11
 
 ri_in_main:
-// bit 5: ascd_main_on = ((u8[0xFFFF41AE] & 0x80) != 0)
+// bit 5: ascd_main_on = ((u8[RI_ASCD_STATUS] & RI_ASCD_MAIN_MASK) != 0)
 mov.l @(ri_in_ascd_main,pc),r1
 mov.b @r1,r0
-tst 0x80,r0
+tst RI_ASCD_MAIN_MASK,r0
+.if SIBLING_HAS_MAP_SWITCHING
 bt ri_in_menu
+.else
+bt ri_in_rl
+.endif
 mov #0x20,r1
 or r1,r11
 
+.if SIBLING_HAS_MAP_SWITCHING
 ri_in_menu:
-// bit 6: menu_open = (u8[0xFFFF600A] != 0)
+// bit 6: menu_open = (u8[SIBLING_CF_RAM_BASE + 0x0A] != 0)
 mov.l @(ri_in_cf_ram,pc),r5
 tst r5,r5
 bt ri_in_rl
@@ -732,9 +739,10 @@ tst r0,r0
 bt ri_in_rl
 mov #0x40,r1
 or r1,r11
+.endif
 
 ri_in_rl:
-// bit 7: rl_not_idle = (u8[0xFFFF5D40] != 0)
+// bit 7: rl_not_idle = (u8[SIBLING_LC_STATE] != 0)
 mov.l @(ri_in_rl_state,pc),r1
 tst r1,r1
 bt ri_in_p0335
@@ -746,25 +754,31 @@ extu.b r1,r1
 or r1,r11
 
 ri_in_p0335:
-// bit 8: p0335_fault = ((u8[0xFFFF24C9] & 0x40) != 0)
+// bit 8: p0335_fault = ((u8[RI_APC_MODE] & RI_APC_FALLBACK_MASK) != 0)
 mov.l @(ri_in_apc_mode,pc),r1
 mov.b @r1,r0
-tst 0x40,r0
+tst RI_APC_FALLBACK_MASK,r0
 bt ri_in_slot
 mov #0x1,r1
 shll8 r1
 or r1,r11
 
 ri_in_slot:
-// r12 = u8[0xFFFF5D00] (0-based active map index: 0..4 valid; 0 when absent)
+.if SIBLING_HAS_MAP_SWITCHING
+// r12 = u8[SIBLING_MS_SELECTOR_STATE] (0-based active map index: 0..4 valid; 0 when absent)
 mov #0x0,r12
 mov.l @(ri_in_ms_slot,pc),r1
 tst r1,r1
 bt ri_in_cf_chk
 mov.b @r1,r0
 extu.b r0,r12
+.else
+// Standalone (Map Switching absent): fixed slot 0 (Map 1).
+mov #0x0,r12
+.endif
 
 ri_in_cf_chk:
+.if SIBLING_HAS_MAP_SWITCHING
 // Validate MSCF v2, then evaluate cf_stationary_live and cf_accel_pressed.
 // If MSCF v2 is absent or invalid, fail closed: stationary_ok = 0, pedal_pressed = 1.
 mov.l @(ri_in_cf_cfg,pc),r6
@@ -789,6 +803,62 @@ mov.l @(ri_in_cf_accel,pc),r0
 jsr @r0
 nop
 bf ri_in_done
+.else
+// Standalone stationary gate: require receiver ready AND an observed valid
+// 0x284 frame since reset latched by ri_rx_dispatch_wrapper in
+// RI_STATE_RAM + 0x2C..+0x2F (flags == 3, age <= 3, raw_speed == 0).
+mov r8,r5
+add 0x2C,r5
+mov.l @(ri_in_port_state,pc),r1
+mov.b @r1,r0
+tst RI_PORT_READY_MASK,r0
+bt ri_in_standalone_reset
+mov.l @(ri_in_hcan_state,pc),r1
+mov.b @r1,r0
+tst RI_HCAN1_INIT_MASK,r0
+bt ri_in_standalone_reset
+mov.b @r5,r0
+and 0x3,r0
+cmp/eq 0x3,r0
+bf ri_in_standalone_pedal
+mov.b @(0x1,r5),r0
+extu.b r0,r0
+mov #0x3,r2
+cmp/hi r2,r0
+bt ri_in_standalone_pedal
+mov.w @(0x2,r5),r0
+extu.w r0,r0
+tst r0,r0
+bf ri_in_standalone_pedal
+mov #0x2,r1
+or r1,r11
+bra ri_in_standalone_pedal
+nop
+
+ri_in_standalone_reset:
+mov #0x0,r0
+mov.b r0,@r5
+mov #-0x1,r0
+mov.b r0,@(0x1,r5)
+mov.w r0,@(0x2,r5)
+
+ri_in_standalone_pedal:
+// Standalone pedal gate: set bit 2 if APP1 > 260 or APP2 > 260.
+mov.w @(ri_in_app_max,pc),r2
+extu.w r2,r2
+mov.l @(ri_in_app1,pc),r1
+mov.w @r1,r0
+extu.w r0,r0
+cmp/hi r2,r0
+bt ri_in_cf_bad
+mov.l @(ri_in_app2,pc),r1
+mov.w @r1,r0
+extu.w r0,r0
+cmp/hi r2,r0
+bt ri_in_cf_bad
+bra ri_in_done
+nop
+.endif
 ri_in_cf_bad:
 mov #0x4,r1
 or r1,r11
@@ -800,23 +870,26 @@ nop
 
 .align 4
 ri_in_pn_byte:
-.long 0xFFFF4217
+.long RI_PN_BYTE
 ri_in_tcm_target_gear:
-.long 0xFFFF266A
+.long RI_TCM_TARGET_GEAR
 ri_in_tcm_current_gear:
-.long 0xFFFF27DE
+.long RI_TCM_CURRENT_GEAR
 ri_in_brake_byte:
-.long 0xFFFF2451
+.long RI_BRAKE_BYTE
 ri_in_ascd_btn:
-.long 0xFFFF2A85
+.long RI_BUTTON_STATE
 ri_in_ascd_main:
-.long 0xFFFF41AE
+.long RI_ASCD_STATUS
+.if SIBLING_HAS_MAP_SWITCHING
 ri_in_cf_ram:
 .long SIBLING_CF_RAM_BASE
+.endif
 ri_in_rl_state:
 .long SIBLING_LC_STATE
 ri_in_apc_mode:
-.long 0xFFFF24C9
+.long RI_APC_MODE
+.if SIBLING_HAS_MAP_SWITCHING
 ri_in_ms_slot:
 .long SIBLING_MS_SELECTOR_STATE
 ri_in_cf_cfg:
@@ -827,6 +900,18 @@ ri_in_cf_stationary:
 .long SIBLING_CF_STAT
 ri_in_cf_accel:
 .long SIBLING_CF_ACCEL
+.else
+ri_in_port_state:
+.long RI_PORT_STATE
+ri_in_hcan_state:
+.long RI_HCAN1_STATE
+ri_in_app1:
+.long RI_APP1_ADDR
+ri_in_app2:
+.long RI_APP2_ADDR
+ri_in_app_max:
+.word 260
+.endif
 
 // ===========================================================================
 // Helper 2: ri_acquire_misfire_latch -> writes 0x02 if 0xFFFF436F == 0,
@@ -856,7 +941,7 @@ nop
 
 .align 4
 ri_acq_latch:
-.long 0xFFFF436F
+.long RI_MISFIRE_LATCH
 
 // ===========================================================================
 // Helper 3: ri_check_gates(r4 = slot_idx) -> r0 = abort_reason (0..13)

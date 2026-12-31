@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
-from patches import runtime_targets
+from patches import _target_symbols_features, runtime_targets
 from patches._runtime_targets_types import BIT_MOVE_TABLE_OFFSET
 from patches.can_telemetry import can_telemetry, can_telemetry_profile
 from patches.live_tuning import live_tuning
@@ -14,6 +14,7 @@ from tools.rom_builder import (
     AtomicGroup,
     BuildPlan,
     ChainParticipantSpec,
+    ConditionalUnitMinSize,
     CustomDataWriter,
     DataSectionSpec,
     PreservedPatchState,
@@ -26,8 +27,19 @@ if TYPE_CHECKING:
 
 _CAN_DYN_SH7058 = 0x00FF0000
 _CAN_DYN_SH7059 = 0x00FE8000
-_LT_CHAIN_KEYS = frozenset({"startup_chain", "warm_startup_chain"})
-_LT_1ME3B_WARM_STARTUP_HOOK = 0x0002E098
+_LT_SYSTEM_HOOK_KEYS = frozenset(
+    {
+        "startup_chain",
+        "warm_startup_chain",
+        "hcan1_init_1",
+        "hcan1_init_2",
+        "main_loop_transport",
+        "hcan1_sle1_vector",
+    }
+)
+_LT_LAYERED_WRAPPERS_SIZE = 0x300
+_LT_STANDALONE_WRAPPERS_SIZE = 0x500
+_CAN_LT_OVERRIDDEN_HOOKS = frozenset({"coherent_snapshot_call", "hcan1_sle1_vector"})
 
 
 def read_can_cfg_base_id(raw: bytes) -> int:
@@ -57,6 +69,7 @@ class FeatureSpecParts:
     custom_writer: CustomDataWriter | None = None
     lt_pool_ram_unit_key: str = ""
     lt_pool_size: int = 0
+    conditional_unit_min_sizes: tuple[ConditionalUnitMinSize, ...] = ()
 
 
 def _code_group(group_name: str, unit_key: str, size: int, feature: str) -> AtomicGroup:
@@ -247,6 +260,7 @@ def build_can_telemetry_parts(
             target_unit_key=u_key,
             target_offset=u_off,
             target_space="flash",
+            only_when_feature_absent="live_tuning" if key in _CAN_LT_OVERRIDDEN_HOOKS else None,
         )
         for key, (u_key, u_off) in hook_targets.items()
     )
@@ -271,7 +285,7 @@ def build_can_telemetry_parts(
         "CAN_CONTROL_POLL_ORG": ("can_control", 0x70, "flash"),
         "CAN_ECU_CONTROL_ORG": ("can_ecu_control", 0x00, "flash"),
         "CAN_STATE_RAM": ("can_state", 0x00, "ram"),
-        "CAN_TX_ACTIVE": ("can_state", 0x04, "ram"),
+        "CAN_TX_ACTIVE": ("can_state", 0x02, "ram"),
         "CAN_TELEMETRY_STATUS": ("can_state", 0x07, "ram"),
         "CAN_MARGIN_LATCH_RAM": ("can_state", 0x10, "ram"),
         "CAN_BANK_A_RAM": ("can_bank_a", 0x00, "ram"),
@@ -392,7 +406,7 @@ def build_live_tuning_parts(
         ),
         _data_group("lt.scalars", "lt_scalars", lt_layout.scalar_table.size, "live_tuning"),
         _code_group("lt.hooks", "lt_hooks", hooks_unit.span.size, "live_tuning"),
-        _code_group("lt.wrappers", "lt_wrappers", wrappers_unit.span.size, "live_tuning"),
+        _code_group("lt.wrappers", "lt_wrappers", _LT_LAYERED_WRAPPERS_SIZE, "live_tuning"),
         _code_group("lt.protocol", "lt_protocol", protocol_unit.span.size, "live_tuning"),
     )
     ram_groups = (
@@ -427,7 +441,11 @@ def build_live_tuning_parts(
         TemplateUnitSpec("lt_wrappers", "live_tuning", wrappers_unit.source),
         TemplateUnitSpec("lt_protocol", "live_tuning", protocol_unit.source),
     )
-    extra_startup = (_LT_1ME3B_WARM_STARTUP_HOOK,) if profile.layout_id == "1me3b" else ()
+    extra_startup = (
+        (_target_symbols_features.LT_1ME3B_WARM_STARTUP_HOOK,)
+        if profile.layout_id == "1me3b"
+        else ()
+    )
     chain_participants = (
         ChainParticipantSpec(
             hook_point="startup_initializer",
@@ -447,7 +465,7 @@ def build_live_tuning_parts(
         if any(iv.contains_addr(hook.address) for iv in free_rom_intervals):
             continue
         hook_addrs.append(hook.address)
-        if hook.key in _LT_CHAIN_KEYS:
+        if hook.key in _LT_SYSTEM_HOOK_KEYS:
             continue
         if scalar_shadow_span.start <= hook.replacement < scalar_shadow_span.end:
             u_key, u_off, u_space = (
@@ -480,6 +498,72 @@ def build_live_tuning_parts(
             )
         )
 
+    can_hooks = profile.can_hook_by_key
+    standalone_main_addr = (
+        _target_symbols_features.LT_1ME3B_STANDALONE_MAIN_HOOK
+        if profile.layout_id == "1me3b"
+        else can_hooks["coherent_snapshot_call"].address
+    )
+    mode_hooks: tuple[tuple[str, int, int, str | None, str | None], ...] = (
+        (
+            "lt_layered_main",
+            can_hooks["coherent_snapshot_call"].address,
+            0x80,
+            "can_telemetry",
+            None,
+        ),
+        (
+            "lt_layered_sle1",
+            can_hooks["hcan1_sle1_vector"].address,
+            0x1C0,
+            "can_telemetry",
+            None,
+        ),
+        (
+            "lt_standalone_hcan1_init_1",
+            can_hooks["hcan1_primary_init"].address,
+            0xA0,
+            None,
+            "can_telemetry",
+        ),
+        (
+            "lt_standalone_hcan1_init_2",
+            can_hooks["hcan1_recovery_init"].address,
+            0xA0,
+            None,
+            "can_telemetry",
+        ),
+        (
+            "lt_standalone_main",
+            standalone_main_addr,
+            0x180,
+            None,
+            "can_telemetry",
+        ),
+        (
+            "lt_standalone_sle1",
+            can_hooks["hcan1_sle1_vector"].address,
+            0x300,
+            None,
+            "can_telemetry",
+        ),
+    )
+    for h_key, h_addr, w_off, req_present, req_absent in mode_hooks:
+        hook_addrs.append(h_addr)
+        static_hooks.append(
+            StaticHookSpec(
+                key=h_key,
+                feature="live_tuning",
+                address=h_addr,
+                stock_bytes=bytes(stock_data[h_addr : h_addr + 4]),
+                target_unit_key="lt_wrappers",
+                target_offset=w_off,
+                target_space="flash",
+                only_when_feature_present=req_present,
+                only_when_feature_absent=req_absent,
+            )
+        )
+
     aliases: dict[str, tuple[str, int, str]] = {
         "LT_HOOKS_ORG": ("lt_hooks", 0x00, "flash"),
         "LT_WRAPPERS_ORG": ("lt_wrappers", 0x00, "flash"),
@@ -493,8 +577,6 @@ def build_live_tuning_parts(
         "LT_STAGING_RAM": ("lt_staging", 0x00, "ram"),
         "LT_POOL_RAM": ("lt_pool", 0x00, "ram"),
     }
-    if profile.layout_id == "1me3b":
-        aliases["LT_CRC16_ORG"] = ("lt_wrappers", 0x460, "flash")
 
     default_lt = live_tuning.default_config_for_rom(profile.canonical_rom)
     data_sections = (
@@ -520,4 +602,12 @@ def build_live_tuning_parts(
         custom_writer=_make_live_tuning_writer(profile.canonical_rom),
         lt_pool_ram_unit_key="lt_pool",
         lt_pool_size=pool_size,
+        conditional_unit_min_sizes=(
+            ConditionalUnitMinSize(
+                feature="live_tuning",
+                absent_feature="can_telemetry",
+                unit_key="lt_wrappers",
+                min_size=_LT_STANDALONE_WRAPPERS_SIZE,
+            ),
+        ),
     )

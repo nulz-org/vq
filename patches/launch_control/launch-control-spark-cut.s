@@ -1,4 +1,6 @@
-// Dwell-arming cut actuator for exact JK08A Launch Control (LCCF v1).
+// Shared SH-2E dwell-arming cut actuator template for Launch Control
+// (LCCF v1; canonical 7MFK/JK08A coordinates; target bindings supplied via
+// per-target .equ header from patches/target_symbols.py).
 //
 // Hooked at literal 0x000296C0 (stock unsigned divider 0x00021CE0).
 // Active in Phase.ACTIVE (1) for Branch.STATIONARY (1) and Branch.ROLLING (2).
@@ -89,23 +91,23 @@ cmp/hi r3,r1
 bt lc_cut_reset
 mov.l @(lc_cut_sync_address,pc),r3
 mov.b @r3,r0
-tst 0x80,r0
+tst LC_SYNC_READY_MASK,r0
 bt lc_cut_chain
 mov.l @(lc_cut_apc_mode_address,pc),r3
 mov.b @r3,r0
-tst 0x40,r0
+tst LC_APC_FALLBACK_MASK,r0
 bf lc_cut_chain
 mov.l @(lc_cut_output_state_address,pc),r3
 mov.b @r3,r0
-tst 0x80,r0
+tst LC_IGN_OUTPUT_MASK,r0
 bt lc_cut_chain
 mov.l @(lc_cut_port_state_address,pc),r3
 mov.b @r3,r0
-tst 0x80,r0
+tst LC_PORT_READY_MASK,r0
 bt lc_cut_chain
 mov.l @(lc_cut_veto_address,pc),r3
 mov.b @r3,r0
-tst 0x80,r0
+tst LC_DWELL_VETO_MASK,r0
 bf lc_cut_chain
 mov.l @(lc_cut_dwell_mask_address,pc),r3
 mov.b @(0x1,r3),r0
@@ -169,7 +171,7 @@ tst r2,r2
 bt lc_cut_unmask
 mov.l @(lc_cut_veto_address,pc),r3
 mov.b @r3,r0
-or 0x80,r0
+or LC_DWELL_VETO_MASK,r0
 mov.b r0,@r3
 mov.b @(0x1,r4),r0
 add 0x1,r0
@@ -200,21 +202,21 @@ mov.l @r15+,r0
 lc_cut_state_address:
 .long LC_BASE_RAM
 lc_cut_sync_address:
-.long 0xFFFF8501
+.long LC_CRANK_SYNC_STATE
 lc_cut_apc_mode_address:
-.long 0xFFFF24C9
+.long LC_APC_MODE
 lc_cut_output_state_address:
-.long 0xFFFF84EA
+.long LC_IGN_OUTPUT_STATE
 lc_cut_port_state_address:
-.long 0xFFFF4185
+.long LC_PORT_STATE
 lc_cut_veto_address:
-.long 0xFFFF8511
+.long LC_DWELL_VETO_FLAG
 lc_cut_dwell_mask_address:
-.long 0xFFFF13D1
+.long LC_DWELL_MASK_ADDR
 lc_cut_extension_address:
 .long LC_EXT_RAM
 lc_cut_stock_divider:
-.long 0x00021CE0
+.long LC_STOCK_DWELL_DIVIDER
 lc_cut_u_one:
 .word 1000
 lc_cut_one:
@@ -222,4 +224,4 @@ lc_cut_one:
 lc_cut_quiet_address:
 .long LC_BASE_RAM + 0x1C
 lc_cut_misfire_latch_address:
-.long 0xFFFF436F
+.long LC_MISFIRE_LATCH

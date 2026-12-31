@@ -166,7 +166,7 @@ def test_runtime_registry_covers_all_supported_families():
         rom for profile in LAYOUTS.values() for rom in profile.roms
     }
     bundle = runtime_targets.load_template_bundle()
-    assert len(bundle.templates) == 65
+    assert len(bundle.templates) == 69
     assert runtime_targets.DEFAULT_TEMPLATES.stat().st_size <= rom_builder.MAX_TEMPLATE_BUNDLE_BYTES
     assert runtime_targets.load_runtime_target("7mfk").rom == "JK08A"
     assert runtime_targets.load_runtime_target("1nd").rom == "1ND0A"

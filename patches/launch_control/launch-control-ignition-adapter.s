@@ -1,4 +1,6 @@
-// Primary APC ignition command adapter for exact JK08A Launch Control (LCCF v1).
+// Shared SH-2E primary APC ignition command adapter template for Launch
+// Control (LCCF v1; canonical 7MFK/JK08A coordinates; target bindings
+// supplied via per-target .equ header from patches/target_symbols.py).
 //
 // Preserves entry 0x000D3EA0 (chained from rotational_idle ri_ignition_adapter).
 // In ACTIVE with branch 1 (STATIONARY) or 2 (ROLLING), without P0335 fallback
@@ -26,7 +28,7 @@ bf lc_ign_publish
 lc_ign_branch_ok:
 mov.l @(lc_ign_apc_mode_address,pc),r2
 mov.b @r2,r0
-tst 0x40,r0
+tst LC_APC_FALLBACK_MASK,r0
 bf lc_ign_publish
 mov.b @(0x4,r1),r0
 extu.b r0,r0
@@ -80,11 +82,11 @@ nop
 lc_ign_state_address:
 .long LC_BASE_RAM
 lc_ign_apc_mode_address:
-.long 0xFFFF24C9
+.long LC_APC_MODE
 lc_ign_slot_table:
 .long LC_CFG_ADDR + 0x30
 lc_ign_command_address:
-.long 0xFFFF2022
+.long LC_APC_OUTPUT
 lc_ign_publisher:
 .long LC_IGN_PUBLISHER_ORG
 lc_ign_stock_consumer:
