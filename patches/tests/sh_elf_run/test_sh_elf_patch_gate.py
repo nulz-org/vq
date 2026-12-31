@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from patches import rom_address_profiles, runtime_targets
 from patches.core import assembly as core_assembly
 from tools import sh_elf_run as sh_elf_run_pkg
 from tools.sh_elf_run import (
@@ -776,43 +777,270 @@ def test_verify_branch_outcomes_enforces_both_outcomes_and_exact_allowlist(lt_1m
         )
 
 
-def test_orthogonal_map_harness_archetypes_and_headers_emit_arch_macros_only(tmp_path):
-    from patches import rom_address_profiles, runtime_targets
+EXPECTED_MAP_HARNESS_COUNTS = {
+    ("ARCH_CVTC_DUAL",): (140, 99, 13),
+    ("ARCH_CVTC_VVEL_INTAKE", "ARCH_IGN_GATED"): (168, 107, 13),
+    ("ARCH_CVTC_VVEL_INTAKE", "ARCH_IGN_STATE", "ARCH_IGN_GATED"): (197, 136, 14),
+    ("ARCH_CVTC_VVEL_INTAKE", "ARCH_IGN_STATE"): (195, 134, 14),
+}
+
+
+@pytest.mark.parametrize("layout_id", runtime_targets.NON_CANONICAL_LAYOUTS)
+def test_orthogonal_map_harness_archetypes_and_headers_emit_arch_macros_only(layout_id, tmp_path):
     from tools.sh_elf_run import (
         _harness_bindings,
         verify_runtime_targets,
         verify_sh7059_ram_test,
     )
 
-    expected = {
-        "jk00c": (("ARCH_CVTC_DUAL",), "cases=140", "adapters=99"),
-        "jk00d": (("ARCH_CVTC_DUAL",), "cases=140", "adapters=99"),
-        "jk78c": (("ARCH_CVTC_VVEL_INTAKE", "ARCH_IGN_GATED"), "cases=168", "adapters=107"),
-        "1nd": (
-            ("ARCH_CVTC_VVEL_INTAKE", "ARCH_IGN_STATE", "ARCH_IGN_GATED"),
-            "cases=197",
-            "adapters=136",
-        ),
-        "1me3b": (("ARCH_CVTC_VVEL_INTAKE", "ARCH_IGN_STATE"), "cases=195", "adapters=134"),
-        "1ek7a": (("ARCH_CVTC_VVEL_INTAKE", "ARCH_IGN_STATE"), "cases=195", "adapters=134"),
+    profile = rom_address_profiles.profile_for_layout(layout_id)
+    exp_defines: list[str] = []
+    if profile.has_dual_cvtc:
+        exp_defines.append("ARCH_CVTC_DUAL")
+    elif profile.is_vq37:
+        exp_defines.append("ARCH_CVTC_VVEL_INTAKE")
+    if profile.has_ignition_state_surfaces:
+        exp_defines.append("ARCH_IGN_STATE")
+    if profile.has_gated_ignition:
+        exp_defines.append("ARCH_IGN_GATED")
+
+    defines, marker = verify_runtime_targets._map_harness_archetype(profile)
+    assert defines == tuple(exp_defines)
+    exp_cases, exp_adapters, exp_entries = EXPECTED_MAP_HARNESS_COUNTS[defines]
+    assert f"cases={exp_cases} " in marker
+    assert f"adapters={exp_adapters} " in marker
+    assert marker.endswith(f" entries={exp_entries}")
+    target = runtime_targets.load_layout_target(layout_id)
+    header_name = _harness_bindings.write_map_bindings_header(target, tmp_path)
+    header_text = (tmp_path / header_name).read_text(encoding="utf-8")
+    assert "#define TARGET_" not in header_text
+    assert "#ifndef TARGET_" not in header_text
+    for macro in exp_defines:
+        assert f"#define {macro} 1" in header_text
+    assert "#define ARCH_ADAPTER_FAMILIES_INIT" in header_text
+    assert "#define ARCH_PASS_THROUGHS_INIT" in header_text
+    assert "#define ARCH_THROTTLE_SLOTS_INIT" in header_text
+    if profile.is_sh7059:
+        assert layout_id in verify_sh7059_ram_test.SPECS_BY_LAYOUT
+    if profile.has_fused_ignition:
+        assert layout_id in verify_ignition_consumers.STOCK_SOURCES_BY_LAYOUT
+
+
+def test_two_tier_policy_deduplicates_siblings_and_selects_exemplar_tiers():
+    from tools.sh_elf_run import _verify_map_switching_harness, verify_runtime_targets
+
+    assert set(verify_runtime_targets.DEEP_GATE_LAYOUTS) == {
+        "7mfk",
+        "jk00d",
+        "1nh0c",
+        "jk78c",
+        "1nd",
+        "1me3b",
     }
-    for layout_id, (exp_defines, exp_cases, exp_adapters) in expected.items():
-        profile = rom_address_profiles.profile_for_layout(layout_id)
-        defines, marker = verify_runtime_targets._map_harness_archetype(profile)
-        assert defines == exp_defines
-        assert exp_cases in marker and exp_adapters in marker
-        target = runtime_targets.load_layout_target(layout_id)
-        header_name = _harness_bindings.write_map_bindings_header(target, tmp_path)
-        header_text = (tmp_path / header_name).read_text(encoding="utf-8")
-        assert "#define TARGET_" not in header_text
-        assert "#ifndef TARGET_" not in header_text
-        for macro in exp_defines:
-            assert f"#define {macro} 1" in header_text
-        assert "#define ARCH_ADAPTER_FAMILIES_INIT" in header_text
-        assert "#define ARCH_PASS_THROUGHS_INIT" in header_text
-        assert "#define ARCH_THROTTLE_SLOTS_INIT" in header_text
-    assert set(verify_sh7059_ram_test.SPECS_BY_LAYOUT) == {"1nd", "1me3b", "1ek7a"}
-    assert set(verify_ignition_consumers.STOCK_SOURCES_BY_LAYOUT) == {"1me3b", "1ek7a"}
+    for lid in ("7mfk", "jk00d", "jk78c", "1nd", "1me3b"):
+        assert verify_runtime_targets.tier_for_layout(lid) == "deep"
+    for lid in ("jk00c", "1ek7a", "1pn5a"):
+        assert verify_runtime_targets.tier_for_layout(lid) == "smoke"
+
+    # Default full scope runs 1 canonical ROM per non-canonical code_layout_id (no sibling dupes).
+    full_scope = _verify_map_switching_harness.resolve_gate_scope()
+    expected_canonical = tuple(
+        rom_address_profiles.profile_for_layout(lid).canonical_rom
+        for lid in runtime_targets.NON_CANONICAL_LAYOUTS
+    )
+    assert full_scope.scope_label == "full"
+    assert full_scope.native is True
+    assert full_scope.relocated_roms == expected_canonical
+    assert "1ND3B" not in full_scope.relocated_roms
+    assert "JU66B" not in full_scope.relocated_roms
+
+    # Layout-scoped resolutions.
+    only_7mfk = _verify_map_switching_harness.resolve_gate_scope(layouts=("7mfk",))
+    assert only_7mfk.scope_label == "layouts:7mfk"
+    assert only_7mfk.native is True
+    assert only_7mfk.relocated_roms == ()
+
+    only_1ek7a = _verify_map_switching_harness.resolve_gate_scope(layouts=("1ek7a",))
+    assert only_1ek7a.scope_label == "layouts:1ek7a"
+    assert only_1ek7a.native is False
+    assert only_1ek7a.relocated_roms == ("1EK7A",)
+
+    only_1me3b = _verify_map_switching_harness.resolve_gate_scope(layouts=("1me3b",))
+    assert only_1me3b.scope_label == "layouts:1me3b"
+    assert only_1me3b.native is False
+    assert only_1me3b.relocated_roms == ("1ME3B",)
+
+
+def test_layouts_and_tier_cli_flags_scope_pipeline_stages(pipeline, monkeypatch, capsys):
+    driver, events = pipeline
+    calls = []
+
+    def runtime(**kwargs):
+        calls.append((kwargs["roms"], kwargs.get("tier")))
+        return [{"dynamic_cases": 17}]
+
+    monkeypatch.setattr(sys.modules["tools.sh_elf_run.verify_runtime_targets"], "verify", runtime)
+
+    # 1. --layouts 1ek7a skips 7mfk stages and live_tuning_1me3b.
+    assert driver.main(["--layouts", "1ek7a"]) == 0
+    report = capsys.readouterr().out
+    assert _stages(report) == [
+        "toolchain",
+        "simulator_memory",
+        "simulator_irq",
+        "eep_kernel",
+        "delay_slot_probe",
+        "relocated_runtime_targets",
+    ]
+    assert calls[-1] == (("1EK7A",), "auto")
+    assert "VQ_SH_ELF_VERIFY status=PASS scope=layouts:1ek7a " in report
+
+    # 2. --layouts 7mfk skips relocated_runtime_targets and live_tuning_1me3b.
+    events.clear()
+    assert driver.main(["--layouts", "7mfk"]) == 0
+    report_7mfk = capsys.readouterr().out
+    assert "relocated_runtime_targets" not in _stages(report_7mfk)
+    assert "live_tuning_1me3b" not in _stages(report_7mfk)
+    assert "VQ_SH_ELF_VERIFY status=PASS scope=layouts:7mfk " in report_7mfk
+
+    # 3. --layouts 1me3b --tier smoke skips standalone live_tuning_1me3b.
+    events.clear()
+    assert driver.main(["--layouts", "1me3b", "--tier", "smoke"]) == 0
+    report_smoke = capsys.readouterr().out
+    assert "relocated_runtime_targets" in _stages(report_smoke)
+    assert "live_tuning_1me3b" not in _stages(report_smoke)
+    assert calls[-1] == (("1ME3B",), "smoke")
+
+    # 4. --layouts 1me3b --tier deep runs standalone live_tuning_1me3b.
+    events.clear()
+    assert driver.main(["--layouts", "1me3b", "--tier", "deep"]) == 0
+    report_deep = capsys.readouterr().out
+    assert "live_tuning_1me3b" in _stages(report_deep)
+    assert calls[-1] == (("1ME3B",), "deep")
+
+    # 5. Single --rom qualification defaults to deep under auto (preflash --local-gates),
+    # while explicit --tier smoke still overrides it.
+    events.clear()
+    assert driver.main(["--rom", "1EK7A"]) == 0
+    assert calls[-1] == (("1EK7A",), "deep")
+
+    events.clear()
+    assert driver.main(["--rom", "1EK7A", "--tier", "smoke"]) == 0
+    assert calls[-1] == (("1EK7A",), "smoke")
+
+    # 6. Mutually exclusive --rom + --layouts and unknown layout fail closed.
+    with pytest.raises(SystemExit) as err_both:
+        driver.main(["--rom", "1EK7A", "--layouts", "1ek7a"])
+    assert err_both.value.code == 2
+    assert driver.main(["--layouts", "unknown_layout"]) == 1
+    assert "VQ_SH_ELF_VERIFY status=FAIL" in capsys.readouterr().err
+
+
+def test_smoke_tier_skips_negative_sweeps_and_runs_static_sh7059_and_ignition_checks(
+    monkeypatch,
+):
+    from tools.sh_elf_run import verify_runtime_targets, verify_sh7059_ram_test
+
+    target = runtime_targets.load_layout_target("1ek7a")
+    recorded = {}
+
+    monkeypatch.setattr(
+        verify_runtime_targets,
+        "_assemble_stage",
+        lambda req: dict(req.tracked),
+    )
+    monkeypatch.setattr(
+        verify_runtime_targets.map_switching,
+        "validate_instruction_semantics",
+        lambda *args, **kwargs: SimpleNamespace(instructions=2230),
+    )
+    monkeypatch.setattr(
+        verify_runtime_targets,
+        "_compose_and_lock",
+        lambda t, _map_b, _can_b: (
+            SimpleNamespace(data=bytes(t.stock_image.data), sha256="deadbeef"),
+            SimpleNamespace(data=bytes(t.stock_image.data), sha256="deadbeef"),
+        ),
+    )
+    monkeypatch.setattr(
+        verify_runtime_targets,
+        "_build_dynamic_fixture",
+        lambda *args, **kwargs: (bytes(target.stock_image.data), 60, 0, 5624, 14),
+    )
+    monkeypatch.setattr(
+        verify_runtime_targets,
+        "_build_p3_map_fixture",
+        lambda *args, **kwargs: (bytes(target.stock_image.data), 0, 0),
+    )
+
+    def _fake_harnesses(*args, run_negatives=True, **kwargs):
+        recorded["run_negatives"] = run_negatives
+        return ("VQ_SH_ELF_MAP_SWITCHING status=PASS cases=403",)
+
+    monkeypatch.setattr(verify_runtime_targets, "_run_harnesses", _fake_harnesses)
+    monkeypatch.setattr(
+        verify_ignition_consumers,
+        "declaration",
+        lambda t: (
+            recorded.update(ign_static=True)
+            or {"windows": [1, 2, 3], "source": "stock_1ek7a_ignition_consumers.s"}
+        ),
+    )
+    monkeypatch.setattr(
+        verify_ignition_consumers,
+        "require_reconstruction",
+        lambda declared, image, directory, source: recorded.update(
+            ign_reconstruct=source.name == declared["source"]
+        ),
+    )
+    monkeypatch.setattr(
+        verify_ignition_consumers,
+        "verify",
+        lambda *args, **kwargs: recorded.update(ign_dynamic=True) or "PASS",
+    )
+    monkeypatch.setattr(
+        verify_sh7059_ram_test,
+        "verify_static",
+        lambda *args, **kwargs: recorded.update(ram_static=True) or "STATIC_PASS",
+    )
+    monkeypatch.setattr(
+        verify_sh7059_ram_test,
+        "verify",
+        lambda *args, **kwargs: recorded.update(ram_dynamic=True) or "DYNAMIC_PASS",
+    )
+
+    smoke_res = verify_runtime_targets.verify_target("1EK7A", emit=False, tier="auto")
+    assert smoke_res["tier"] == "smoke"
+    assert smoke_res["layout_id"] == "1ek7a"
+    assert recorded == {
+        "run_negatives": False,
+        "ign_static": True,
+        "ign_reconstruct": True,
+        "ram_static": True,
+    }
+
+    recorded.clear()
+    deep_res = verify_runtime_targets.verify_target("1EK7A", emit=False, tier="deep")
+    assert deep_res["tier"] == "deep"
+    assert recorded == {"run_negatives": True, "ign_dynamic": True, "ram_dynamic": True}
+
+
+def test_sh7059_ram_test_verify_static_passes_and_rejects_corrupted_witness():
+    from tools.sh_elf_run import verify_runtime_targets, verify_sh7059_ram_test
+
+    target = runtime_targets.load_layout_target("1ek7a")
+    composed = bytes(target.stock_image.data)
+    marker = verify_sh7059_ram_test.verify_static(target, composed, composed)
+    assert "VQ_SH_ELF_SH7059_RAM_TEST_STATIC status=PASS" in marker
+    assert "layout=1ek7a" in marker
+    assert "group=1me3b_baseline" in marker
+
+    # Corrupting the Service 0xA0/01 witness opcode fails static verification.
+    spec = verify_sh7059_ram_test.SPECS_BY_LAYOUT["1ek7a"]
+    damaged = bytearray(composed)
+    damaged[spec["chcr0_pc"]] ^= 0xFF
+    with pytest.raises(verify_runtime_targets.VerificationError, match="alters stock 0xA0/01"):
+        verify_sh7059_ram_test.verify_static(target, bytes(damaged), bytes(damaged))
 
 
 def test_sh7059_ram_test_parameterized_codegen_groups_and_nmi_handlers():

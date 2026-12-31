@@ -24,8 +24,24 @@ stock ROM images; it has no `kb` or Memgraph dependency.
 
 - `run.sh --rom <ROM>` runs only the stages covering one supported ROM (the
   canonical stages for `7MFK` members, or the runtime target stages for one
-  relocated ROM), plus the toolchain and delay-slot probes. `make preflash`
-  uses this scope.
+  relocated ROM), plus the toolchain and delay-slot probes. Under default
+  `--tier auto`, single-ROM `--rom` runs execute the **Deep Gate** so
+  `make preflash --local-gates` qualifies the target ROM with full dynamic
+  checks.
+- `run.sh --layouts <id[,id,...]>` runs only the stages covering the listed
+  `code_layout_id` values (canonical `7mfk` stages only when `7mfk` is listed,
+  and one relocated `sh-elf-run` pass per listed non-canonical layout). Pull
+  request CI uses this scope from `tools/ci/route_verify.py`.
+- `run.sh --tier {auto,deep,smoke}` controls the relocated target tier. Under
+  the default `auto` policy, archetype exemplars (`7mfk`, `jk00d`, `1nh0c`,
+  `jk78c`, `1nd`, `1me3b`) execute the **Deep Gate** (full negative-coverage
+  sweeps, 22k standalone `live_tuning` cases, IRQ atomicity, and SH7059
+  Service `0xA0/01` RAM-test execution), while remaining layouts execute the
+  **Layout Smoke/Hook Gate** (GNU `sh-elf-as` byte-identity lock, instruction
+  semantics, composition lock, static witness/consumer reconstruction audits,
+  and positive PC-traced `sh-elf-run` smoke without negative recompile sweeps).
+  Full runs execute `sh-elf-run` once per unique `code_layout_id`; exact-code
+  sibling ROMs are covered by the pure-Python sibling test suite.
 - `run.sh --rolling-ignition` runs the dwell-veto / spark-cut kernel, stock
   command builders/schedulers, coupled tooth/compare fixtures, and
   instruction-boundary IRQ atomicity checks.
@@ -80,7 +96,7 @@ Every verifier script:
 | `verify_rotational_idle.py` | Canonical `7MFK` Rotational Idle (`RICF` v2, rotated injector cut, ISC freeze) |
 | `verify_live_tuning.py` | Canonical `7MFK` Live Tuning (`LTCF` v1 / Dynamic RamTune) |
 | `verify_live_tuning_1me3b.py` | Standalone `1ME3B` SH7059 Live Tuning over all 39 fused interpolation leaves |
-| `verify_runtime_targets.py` | Relocated runtime targets (`JK00C`, `JK00D`, `JK78C`, `1ND*`, `1ME3B`, `1EK7A`) |
+| `verify_runtime_targets.py` | Two-tier relocated layout gate (Deep on exemplars, Smoke/Hook on remaining layouts; one run per `code_layout_id`) |
 | `verify_ignition_consumers.py` | Stock consumers of redirected ignition lookup literals |
 | `verify_eep_kernel.py` | CAN RAM-kernel EEPROM reader/writer (`tools/hitachi_flasher/eep_kernel/`) |
 | `verify_sh7059_ram_test.py` | SH7059 RAM-kernel smoke verification |

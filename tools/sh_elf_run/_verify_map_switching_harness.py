@@ -6,8 +6,11 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from patches import rom_address_profiles, runtime_targets
+from tools.sh_elf_run import _verify_map_switching_coverage as _coverage
 from tools.sh_elf_run._verify_map_switching_consumers import NM, OBJCOPY, VerificationError
 from tools.sh_elf_run.elf_storage_layout import require_separate_storage
+from tools.sh_elf_run.execution_report import stage
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Mapping, Sequence
@@ -17,6 +20,67 @@ if TYPE_CHECKING:
     from patches import map_switching
     from patches.core import assembly as core_assembly
     from tools.sh_elf_run._verify_map_switching_consumers import _RunCommandFn
+
+
+@dataclass(frozen=True)
+class GateScope:
+    scope_label: str
+    native: bool
+    relocated_roms: tuple[str, ...]
+
+
+def resolve_gate_scope(
+    rom: str | None = None,
+    layouts: Sequence[str] | None = None,
+) -> GateScope:
+    """Resolve CLI/API gate scope into native flag and per-layout canonical ROMs."""
+    if rom is not None and layouts is not None:
+        raise VerificationError("--rom and --layouts are mutually exclusive")
+    if rom is not None:
+        if rom not in runtime_targets.SUPPORTED_ROMS:
+            raise VerificationError(
+                f"unsupported ROM {rom!r}; supported ROMs: "
+                f"{', '.join(runtime_targets.SUPPORTED_ROMS)}"
+            )
+        profile = rom_address_profiles.profile_for_rom(rom)
+        native = profile.is_canonical_7mfk
+        return GateScope(
+            scope_label=f"rom:{rom}",
+            native=native,
+            relocated_roms=() if native else (rom,),
+        )
+    if layouts is not None:
+        normalized: list[str] = []
+        for token in layouts:
+            for part in token.split(","):
+                item = part.strip().lower()
+                if item:
+                    normalized.append(item)
+        if not normalized:
+            raise VerificationError("at least one layout_id is required for --layouts")
+        selected = tuple(sorted(set(normalized)))
+        unknown = [lid for lid in selected if lid not in runtime_targets.SUPPORTED_LAYOUTS]
+        if unknown:
+            raise VerificationError(
+                f"unsupported layout(s) {', '.join(unknown)}; "
+                f"supported layouts: {', '.join(runtime_targets.SUPPORTED_LAYOUTS)}"
+            )
+        native = runtime_targets.CANONICAL_LAYOUT in selected
+        relocated_roms = tuple(
+            rom_address_profiles.profile_for_layout(lid).canonical_rom
+            for lid in selected
+            if lid != runtime_targets.CANONICAL_LAYOUT
+        )
+        return GateScope(
+            scope_label="layouts:" + ",".join(selected),
+            native=native,
+            relocated_roms=relocated_roms,
+        )
+    relocated_roms = tuple(
+        rom_address_profiles.profile_for_layout(lid).canonical_rom
+        for lid in runtime_targets.NON_CANONICAL_LAYOUTS
+    )
+    return GateScope(scope_label="full", native=True, relocated_roms=relocated_roms)
 
 
 @dataclass(frozen=True)
@@ -36,6 +100,130 @@ class NativeStageResults:
     telemetry: dict[str, int]
     rotational_idle: dict[str, int]
     live_tuning: dict[str, int]
+
+
+def run_native_stages_sequential(*, verbose: bool) -> NativeStageResults:
+    try:
+        from tools.sh_elf_run import verify_launch_control  # noqa: PLC0415
+
+        with stage("launch_control"):
+            lc_raw = verify_launch_control.verify(verbose=verbose, check_toolchain=False)
+            launch_result = {
+                "instructions": _coverage.require_int_field(
+                    lc_raw["instruction_count"], "instruction_count"
+                ),
+                "covered": _coverage.require_int_field(
+                    lc_raw["covered_instructions"], "covered_instructions"
+                ),
+            }
+    except Exception as error:
+        raise VerificationError(f"Launch Control executable gate failed: {error}") from error
+    try:
+        from tools.sh_elf_run import verify_can_telemetry  # noqa: PLC0415
+
+        with stage("can_telemetry"):
+            telemetry_result = verify_can_telemetry.verify(verbose=verbose, check_toolchain=False)
+    except Exception as error:
+        raise VerificationError(f"CAN telemetry executable gate failed: {error}") from error
+    try:
+        from tools.sh_elf_run import verify_rotational_idle  # noqa: PLC0415
+
+        with stage("rotational_idle"):
+            rotational_idle_result = verify_rotational_idle.verify(
+                verbose=verbose, check_toolchain=False
+            )
+    except Exception as error:
+        raise VerificationError(f"Rotational Idle executable gate failed: {error}") from error
+    try:
+        from tools.sh_elf_run import verify_live_tuning  # noqa: PLC0415
+
+        with stage("live_tuning"):
+            live_tuning_result = verify_live_tuning.verify(verbose=verbose, check_toolchain=False)
+    except Exception as error:
+        raise VerificationError(f"Live Tuning executable gate failed: {error}") from error
+    return NativeStageResults(
+        launch=launch_result,
+        telemetry={
+            "instructions": _coverage.require_audit_instructions(telemetry_result["audit"]),
+            "dynamic_cases": _coverage.require_int_field(
+                telemetry_result["dynamic_cases"], "dynamic_cases"
+            ),
+        },
+        rotational_idle={
+            "instruction_count": _coverage.require_int_field(
+                rotational_idle_result["instruction_count"], "instruction_count"
+            ),
+            "covered_instructions": _coverage.require_int_field(
+                rotational_idle_result["covered_instructions"], "covered_instructions"
+            ),
+        },
+        live_tuning={
+            "instruction_count": _coverage.require_int_field(
+                live_tuning_result["instruction_count"], "instruction_count"
+            ),
+            "covered_instructions": _coverage.require_int_field(
+                live_tuning_result["covered_instructions"], "covered_instructions"
+            ),
+        },
+    )
+
+
+def format_verify_fields(  # noqa: PLR0913
+    *,
+    scope_label: str,
+    simulator_version: str,
+    gcc_version: str,
+    native_summary: NativeFixtureSummary | None,
+    native_stages: NativeStageResults | None,
+    runtime_results: Sequence[Mapping[str, int]] | None,
+    live_tuning_1me3b_result: Mapping[str, int] | None,
+    incident_address: int,
+    incident_signal: object,
+) -> list[tuple[str, object]]:
+    fields: list[tuple[str, object]] = [
+        ("scope", scope_label),
+        ("simulator", simulator_version),
+        ("gcc", gcc_version),
+    ]
+    if native_summary is not None and native_stages is not None:
+        fields += [
+            ("units", len(native_summary.layout.assembly_units)),
+            ("instructions", native_summary.audit.instructions),
+            ("delayed_transfers", native_summary.audit.delayed_transfers),
+            ("pc_relative_references", native_summary.audit.pc_relative_references),
+            ("direct_branches", native_summary.audit.direct_branches),
+            ("indirect_transfers", native_summary.audit.indirect_transfers),
+            ("composition_sha256", native_summary.composition.sha256),
+            ("launch_control_instructions", native_stages.launch["instructions"]),
+            ("launch_control_covered", native_stages.launch["covered"]),
+            ("can_telemetry_instructions", native_stages.telemetry["instructions"]),
+            ("can_telemetry_cases", native_stages.telemetry["dynamic_cases"]),
+            ("rotational_idle_instructions", native_stages.rotational_idle["instruction_count"]),
+            ("rotational_idle_covered", native_stages.rotational_idle["covered_instructions"]),
+            ("live_tuning_instructions", native_stages.live_tuning["instruction_count"]),
+            ("live_tuning_covered", native_stages.live_tuning["covered_instructions"]),
+        ]
+    if runtime_results is not None:
+        fields += [
+            ("runtime_targets", len(runtime_results)),
+            ("runtime_target_cases", sum(item["dynamic_cases"] for item in runtime_results)),
+        ]
+    if live_tuning_1me3b_result is not None:
+        fields += [
+            ("live_tuning_1me3b_instructions", live_tuning_1me3b_result["instruction_count"]),
+            ("live_tuning_1me3b_covered", live_tuning_1me3b_result["covered_instructions"]),
+        ]
+    if native_summary is not None:
+        fields += [
+            ("ram_literals_relocated", native_summary.relocated),
+            ("differentiated_bytes", native_summary.differentiated),
+            ("stock_stubs", native_summary.stubs),
+        ]
+    fields += [
+        ("incident_address", f"{incident_address:#x}"),
+        ("unsafe_signal", incident_signal),
+    ]
+    return fields
 
 
 @dataclass(frozen=True)
