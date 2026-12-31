@@ -25,6 +25,7 @@ from .kwp2000_kline import (
     KWP_SID_READ_FREEZE_FRAME,
     KWP_SID_READ_MEM_BY_ADDR,
     Kwp2000KlineClient,
+    KwpKlineTimeoutError,
 )
 from .protocols_ncs import decode_kwp_dtc_records
 from .protocols_ncs_services import decode_support_bitmap_bank
@@ -66,6 +67,7 @@ _FALLBACK_NRCS: tuple[int, ...] = (0x11, 0x12, 0x13, 0x31, 0x7E, 0x7F)
 _FAST_FALLBACK_NRCS: tuple[int, ...] = (*_FALLBACK_NRCS, 0x22, 0x33)
 _SID14_LEVEL_DIDS: tuple[int, int, int] = (0x130A, 0x1306, 0x1304)
 _SID23_MAX_CHUNK = 62
+_KLINE_DISCOVERY_DEFAULT_BUDGET_S = 4.0
 _VERIFIED_JK04C_SRAM_IDS: frozenset[tuple[str, str]] = frozenset(
     {
         ("JK04C", "RX2339"),
@@ -88,6 +90,8 @@ class _NissanTcmServicesMixin:
         _cached_ac_sig: tuple[int, ...]
         _0x2c_supported: bool | None
         _0xac_supported: bool | None
+        _last_discovery_complete: bool
+        _defer_timeout_invalidation: bool
         _discovered_parameters: tuple[ProtocolParameter, ...] | None
         _capabilities_cache: TcmDiagnosticCapabilities | None
         _did_specs_by_key: dict[str, tuple[TcmDidSpec, ProtocolParameter]]
@@ -95,6 +99,10 @@ class _NissanTcmServicesMixin:
 
         def _require_open_tx(self, action: str) -> Kwp2000KlineClient: ...
         def _ensure_started(self, *, timeout_s: float) -> Kwp2000KlineClient: ...
+        def _kline_request_timeout(
+            self, payload_len: int, budget_rem: float | None = ...
+        ) -> float: ...
+        def _probe_after_timeout(self) -> bool: ...
         def _kwp_request(self, sid: int, data: bytes = ..., *, timeout_s: float) -> bytes: ...
         def _is_stop_requested(self) -> bool: ...
         def _budget_remaining(self, deadline: float) -> float | None: ...
@@ -253,34 +261,73 @@ class _NissanTcmServicesMixin:
             )
         return self.read_lid_raw(lid_b, mode=mode, count=count, timeout_s=timeout_s)
 
+    def _read_bitmap_banks(
+        self,
+        bases: Sequence[int],
+        *,
+        req_len: int,
+        reader: Callable[[int, float], bytes],
+        deadline: float,
+    ) -> tuple[set[int], bool]:
+        supported: set[int] = set()
+        complete = True
+        req_timeout = self._kline_request_timeout(req_len)
+        for base in bases:
+            if self._budget_remaining(deadline) is None:
+                complete = False
+                break
+            prev_defer = self._defer_timeout_invalidation
+            self._defer_timeout_invalidation = True
+            try:
+                try:
+                    raw4 = reader(base, req_timeout)
+                finally:
+                    self._defer_timeout_invalidation = prev_defer
+            except NegativeResponseError:
+                continue
+            except KwpKlineTimeoutError:
+                complete = False
+                if not self._probe_after_timeout():
+                    break
+                continue
+            except ProtocolError:
+                complete = False
+                continue
+            if len(raw4) >= 4:
+                ids, _has_next = decode_support_bitmap_bank(base, raw4[:4])
+                supported.update(ids)
+        return supported, complete
+
     def discover_capabilities(self, *, timeout_s: float | None = None) -> TcmDiagnosticCapabilities:
         """Query live ``SID 0x22`` (8 banks) and ``SID 0x21`` (5 banks) support bitmaps."""
-        eff_timeout = self.timeout_s if timeout_s is None else float(timeout_s)
-        deadline = self._clock() + max(0.05, eff_timeout)
-        dids: set[int] = set()
-        lids: set[int] = set()
+        eff_timeout = (
+            max(self.timeout_s, _KLINE_DISCOVERY_DEFAULT_BUDGET_S)
+            if timeout_s is None
+            else float(timeout_s)
+        )
         with self._lock:
             self._require_open_tx("discover TCM capabilities")
-            for base_did in TCM_DID_SUPPORT_BITMAPS:
-                if (rem := self._budget_remaining(deadline)) is None:
-                    break
-                try:
-                    raw4 = self.read_did_raw(base_did, timeout_s=rem)
-                except (NegativeResponseError, ProtocolError):
-                    continue
-                if len(raw4) >= 4:
-                    ids, _has_next = decode_support_bitmap_bank(base_did, raw4[:4])
-                    dids.update(ids)
-            for base_lid in TCM_LID_SUPPORT_BITMAPS:
-                if (rem := self._budget_remaining(deadline)) is None:
-                    break
-                try:
-                    raw4 = self.read_lid_raw(base_lid, timeout_s=rem)
-                except (NegativeResponseError, ProtocolError):
-                    continue
-                if len(raw4) >= 4:
-                    ids, _has_next = decode_support_bitmap_bank(base_lid, raw4[:4])
-                    lids.update(ids)
+            self._last_discovery_complete = False
+            if self._is_stop_requested():
+                return TcmDiagnosticCapabilities(frozenset(), frozenset())
+            try:
+                self._ensure_started(timeout_s=self.timeout_s)
+            except (NegativeResponseError, ProtocolError):
+                return TcmDiagnosticCapabilities(frozenset(), frozenset())
+            deadline = self._clock() + max(0.05, eff_timeout)
+            dids, dids_ok = self._read_bitmap_banks(
+                TCM_DID_SUPPORT_BITMAPS,
+                req_len=3,
+                reader=lambda base, t: self.read_did_raw(base, timeout_s=t),
+                deadline=deadline,
+            )
+            lids, lids_ok = self._read_bitmap_banks(
+                TCM_LID_SUPPORT_BITMAPS,
+                req_len=2,
+                reader=lambda base, t: self.read_lid_raw(base, timeout_s=t),
+                deadline=deadline,
+            )
+            self._last_discovery_complete = dids_ok and lids_ok
         return TcmDiagnosticCapabilities(
             supported_dids=frozenset(dids),
             supported_lids=frozenset(lids),
@@ -289,7 +336,7 @@ class _NissanTcmServicesMixin:
     def discover_parameters(self) -> tuple[ProtocolParameter, ...]:
         """Probe live ``SID 0x22`` / ``SID 0x21`` bitmaps and cache supported parameters."""
         caps = self.discover_capabilities()
-        if self._is_stop_requested():
+        if self._is_stop_requested() or not self._last_discovery_complete:
             return self.available_parameters()
         with self._lock:
             self._capabilities_cache = caps
@@ -617,32 +664,47 @@ class _NissanTcmServicesMixin:
         *,
         prefer_ascii: bool,
         timeout_s: float,
-    ) -> tuple[str, bool]:
+    ) -> tuple[str, bool, bool]:
+        prev_defer = self._defer_timeout_invalidation
+        self._defer_timeout_invalidation = True
         try:
-            body = self._kwp_request(KWP_SID_READ_ECU_ID, bytes((sub,)), timeout_s=timeout_s)
-        except (NegativeResponseError, ProtocolError):
-            return "", False
+            try:
+                body = self._kwp_request(KWP_SID_READ_ECU_ID, bytes((sub,)), timeout_s=timeout_s)
+            finally:
+                self._defer_timeout_invalidation = prev_defer
+        except NegativeResponseError:
+            return "", False, True
+        except KwpKlineTimeoutError:
+            return "", False, self._probe_after_timeout()
+        except ProtocolError:
+            return "", False, True
         if sub == 0x80 and body == b"\x01\x08":
             self._ddl2_detected = True
-        return format_sid1a_payload(sub, body, prefer_ascii=prefer_ascii)
+        text, is_ascii = format_sid1a_payload(sub, body, prefer_ascii=prefer_ascii)
+        return text, is_ascii, True
 
     def read_ecu_info(self, *, timeout_s: float = 1.5) -> EcuInfo:
         """Read Nissan (``0x80/81/84``) and Bosch (``0x89/92/94/95/9A/9D``) ``SID 0x1A`` IDs."""
-        deadline = self._clock() + max(0.05, float(timeout_s))
         with self._lock:
             self._require_open_tx("read TCM ECU info")
-            if (rem := self._budget_remaining(deadline)) is None:
+            if self._is_stop_requested():
                 return EcuInfo(protocol_id=self.protocol_id)
-            self._ensure_started(timeout_s=rem)
+            self._ensure_started(timeout_s=self.timeout_s)
+            if self._is_stop_requested():
+                return EcuInfo(protocol_id=self.protocol_id)
+            deadline = self._clock() + max(0.05, float(timeout_s))
+            req_timeout = self._kline_request_timeout(2)
             ascii_by_sub: dict[int, str] = {}
             extra: dict[str, str] = {}
 
             for label, sub, prefer_ascii in (*TCM_NISSAN_ECU_ID_SUBS, *TCM_BOSCH_ECU_ID_SUBS):
-                if (rem := self._budget_remaining(deadline)) is None:
+                if self._budget_remaining(deadline) is None:
                     break
-                text, is_ascii = self._read_sid1a_entry(
-                    sub, prefer_ascii=prefer_ascii, timeout_s=rem
+                text, is_ascii, link_ok = self._read_sid1a_entry(
+                    sub, prefer_ascii=prefer_ascii, timeout_s=req_timeout
                 )
+                if not link_ok:
+                    break
                 if not text:
                     continue
                 extra[label] = text

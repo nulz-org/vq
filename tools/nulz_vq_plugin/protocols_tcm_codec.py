@@ -14,6 +14,7 @@ from .protocols_tcm_dids import (
     TCM_NOMINAL_GEAR_RATIOS,
     TCM_SELECTOR_REVERSE,
     TcmDidSpec,
+    TcmLidSpec,
 )
 
 if TYPE_CHECKING:
@@ -372,6 +373,39 @@ def pack_0xac_batches(
     return tuple(batches)
 
 
+def unpack_0x2c_batch(
+    raw: bytes,
+    spans: Sequence[tuple[int, int]],
+    specs: Sequence[TcmDidSpec],
+) -> dict[int, bytes]:
+    """Decode one ``SID 0x21 0xF0`` payload into ``{did: raw_bytes}``."""
+    expected_len = sum(sz for _addr, sz in spans)
+    if len(raw) < expected_len:
+        raise ProtocolError(f"SID 0x21 0xF0 returned {len(raw)} B (expected {expected_len} B)")
+    byte_by_addr: dict[int, int] = {}
+    pos = 0
+    for addr, sz in spans:
+        for off in range(sz):
+            byte_by_addr[addr + off] = raw[pos + off]
+        pos += sz
+    return {
+        sp.did: bytes(byte_by_addr[sp.ram_address + i] for i in range(sp.length)) for sp in specs
+    }
+
+
+def unpack_0xac_batch(raw: bytes, specs: Sequence[TcmDidSpec]) -> dict[int, bytes]:
+    """Decode one ``SID 0x21 0x81`` payload into ``{did: raw_bytes}``."""
+    expected_len = sum(sp.wire_length for sp in specs)
+    if len(raw) < expected_len:
+        raise ProtocolError(f"SID 0x21 0x81 returned {len(raw)} B (expected {expected_len} B)")
+    out: dict[int, bytes] = {}
+    pos = 0
+    for sp in specs:
+        out[sp.did] = raw[pos : pos + sp.wire_length]
+        pos += sp.wire_length
+    return out
+
+
 def resolve_ratio_reference(raw_by_did: Mapping[int, bytes]) -> float | None:
     """Resolve live reference gear ratio (``0x111C`` or gear ``0x130D``/``0x130B``)."""
     raw_111c = raw_by_did.get(0x111C)
@@ -407,6 +441,60 @@ def format_sid1a_payload(sub: int, body: bytes, *, prefer_ascii: bool) -> tuple[
     return (payload.hex(" ").upper(), False)
 
 
+def _opt_int(options: Mapping[str, object], key: str, default: int) -> int:
+    val = options.get(key, default)
+    if isinstance(val, (int, float, str)) and not isinstance(val, bool):
+        return int(val)
+    return int(default)
+
+
+def _opt_float(options: Mapping[str, object], key: str, default: float) -> float:
+    val = options.get(key, default)
+    if isinstance(val, (int, float, str)) and not isinstance(val, bool):
+        return float(val)
+    return float(default)
+
+
+@dataclass(frozen=True)
+class TcmSessionOptions:
+    """Validated constructor options parsed for ``NissanTcmKlineProtocol.create_session``."""
+
+    target_addr: int
+    source_addr: int
+    init_baudrate: int
+    session_type: int
+    fast_poll_mode: str
+    dids: tuple[TcmDidSpec, ...]
+    lids: tuple[TcmLidSpec, ...]
+    timeout_s: float
+
+
+def parse_tcm_session_options(options: Mapping[str, object]) -> TcmSessionOptions:
+    """Extract typed ``NissanTcmKlineSession`` options from a generic provider mapping."""
+    raw_dids = options.get("dids", ())
+    dids: tuple[TcmDidSpec, ...] = (
+        tuple(item for item in raw_dids if isinstance(item, TcmDidSpec))
+        if isinstance(raw_dids, (tuple, list))
+        else ()
+    )
+    raw_lids = options.get("lids", ())
+    lids: tuple[TcmLidSpec, ...] = (
+        tuple(item for item in raw_lids if isinstance(item, TcmLidSpec))
+        if isinstance(raw_lids, (tuple, list))
+        else ()
+    )
+    return TcmSessionOptions(
+        target_addr=_opt_int(options, "target_addr", 0x18),
+        source_addr=_opt_int(options, "source_addr", 0xF1),
+        init_baudrate=_opt_int(options, "init_baudrate", 10_400),
+        session_type=_opt_int(options, "session_type", 0x81),
+        fast_poll_mode=str(options.get("fast_poll_mode", "auto")),
+        dids=dids,
+        lids=lids,
+        timeout_s=_opt_float(options, "timeout_s", 1.5),
+    )
+
+
 __all__ = [
     "TCM_BOSCH_DYNAMIC_LID",
     "TCM_BOSCH_DYNAMIC_MAX_BYTES",
@@ -426,6 +514,7 @@ __all__ = [
     "TcmFreezeFrame",
     "TcmResetPreconditions",
     "TcmResetResult",
+    "TcmSessionOptions",
     "build_tcm_0x2c_clear_request",
     "build_tcm_0x2c_define_request",
     "build_tcm_0xac_define_request",
@@ -434,6 +523,9 @@ __all__ = [
     "format_sid1a_payload",
     "pack_0x2c_batches",
     "pack_0xac_batches",
+    "parse_tcm_session_options",
     "resolve_ratio_reference",
+    "unpack_0x2c_batch",
+    "unpack_0xac_batch",
     "validate_tcm_memory_span",
 ]

@@ -38,6 +38,8 @@ from .kwp2000_kline import (
     KWP_SID_READ_DATA_BY_LOCAL_ID,
     KWP_SID_TESTER_PRESENT,
     Kwp2000KlineClient,
+    KwpKlineTimeoutError,
+    kline_wire_timeout_floor,
 )
 from .protocols_tcm_codec import (
     TCM_BOSCH_DYNAMIC_LID,
@@ -50,7 +52,10 @@ from .protocols_tcm_codec import (
     TcmResetResult,
     pack_0x2c_batches,
     pack_0xac_batches,
+    parse_tcm_session_options,
     resolve_ratio_reference,
+    unpack_0x2c_batch,
+    unpack_0xac_batch,
 )
 from .protocols_tcm_dids import (
     DEFAULT_TCM_POLL_KEYS,
@@ -63,7 +68,7 @@ from .protocols_tcm_dids import (
 from .protocols_tcm_services import _NissanTcmServicesMixin
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping, Sequence
+    from collections.abc import Callable, Iterator, Sequence
 
 NISSAN_TCM_KLINE_PROTOCOL_ID = "nissan-tcm-kline"
 
@@ -71,20 +76,8 @@ _FALLBACK_NRCS: tuple[int, ...] = (0x11, 0x12, 0x13, 0x31, 0x7E, 0x7F)
 _FAST_FALLBACK_NRCS: tuple[int, ...] = (*_FALLBACK_NRCS, 0x22, 0x33)
 _FAST_POLL_MODES: frozenset[str] = frozenset({"auto", "0x2c", "0xac", "individual"})
 _KWP_IDLE_REINIT_S = 4.5
-
-
-def _opt_int(options: Mapping[str, object], key: str, default: int) -> int:
-    val = options.get(key, default)
-    if isinstance(val, (int, float, str)) and not isinstance(val, bool):
-        return int(val)
-    return int(default)
-
-
-def _opt_float(options: Mapping[str, object], key: str, default: float) -> float:
-    val = options.get(key, default)
-    if isinstance(val, (int, float, str)) and not isinstance(val, bool):
-        return float(val)
-    return float(default)
+_KLINE_MIN_POLL_BUDGET_S = 0.85
+_FAST_POLL_TIMEOUT_DISABLE_THRESHOLD = 2
 
 
 class NissanTcmKlineSession(_NissanTcmServicesMixin, ProtocolSession):
@@ -138,6 +131,11 @@ class NissanTcmKlineSession(_NissanTcmServicesMixin, ProtocolSession):
         self._cached_ac_sig: tuple[int, ...] = ()
         self._0x2c_supported: bool | None = None
         self._0xac_supported: bool | None = None
+        self._fast_timeout_streaks: dict[str, int] = {"0x2c": 0, "0xac": 0}
+        self._poll_cursors: dict[str, tuple[tuple[int, ...], int]] = {}
+        self._last_ref_ratio: float | None = None
+        self._last_discovery_complete = False
+        self._defer_timeout_invalidation = False
         self._discovered_parameters: tuple[ProtocolParameter, ...] | None = None
         self._capabilities_cache: TcmDiagnosticCapabilities | None = None
         self._last_lid_payloads: dict[int, bytes] = {}
@@ -177,6 +175,7 @@ class NissanTcmKlineSession(_NissanTcmServicesMixin, ProtocolSession):
         self._last_rx_at = None
         self._cached_2c_sig = ()
         self._cached_ac_sig = ()
+        self._last_ref_ratio = None
 
     def _reset_dynamic_state(self) -> None:
         self._invalidate_comm_state()
@@ -184,6 +183,9 @@ class NissanTcmKlineSession(_NissanTcmServicesMixin, ProtocolSession):
         self._jk04c_sram_verified = False
         self._0x2c_supported = None
         self._0xac_supported = None
+        self._fast_timeout_streaks = {"0x2c": 0, "0xac": 0}
+        self._poll_cursors.clear()
+        self._last_discovery_complete = False
         self._discovered_parameters = None
         self._capabilities_cache = None
         self._last_lid_payloads.clear()
@@ -226,20 +228,30 @@ class NissanTcmKlineSession(_NissanTcmServicesMixin, ProtocolSession):
         ):
             self._invalidate_comm_state()
 
+    def _kline_request_timeout(self, payload_len: int, budget_rem: float | None = None) -> float:
+        baud = self._client.active_baudrate if self._client is not None else self.init_baudrate
+        floor = kline_wire_timeout_floor(payload_len, baudrate=baud)
+        if budget_rem is None:
+            return floor
+        return max(floor, min(max(floor, self.timeout_s), float(budget_rem)))
+
+    def _kline_setup_timeout(self, payload_len: int) -> float:
+        return max(self.timeout_s, self._kline_request_timeout(payload_len))
+
     def _ensure_started(self, *, timeout_s: float) -> Kwp2000KlineClient:
         client = self._require_open_tx("communicate with TCM")
         self._check_idle_timeout()
         if not self._comm_started:
-            client.start_communication()
+            client.start_communication(should_stop=self._is_stop_requested)
             self._comm_started = True
             self._last_rx_at = self._clock()
             # StartCommunication (0x81) already enters default session 0x81 on RE5R05A;
             # only issue 0x10 when an explicit non-default session type was requested.
-            if self.session_type != 0x81:
+            if self.session_type != 0x81 and not self._is_stop_requested():
                 with contextlib.suppress(Exception):
                     client.request(
                         bytes((0x10, self.session_type)),
-                        timeout_s=min(float(timeout_s), 1.0),
+                        timeout_s=min(self._kline_request_timeout(2, timeout_s), 1.0),
                     )
                     self._last_rx_at = self._clock()
         return client
@@ -251,6 +263,10 @@ class NissanTcmKlineSession(_NissanTcmServicesMixin, ProtocolSession):
             resp = client.request(req, timeout_s=timeout_s)
         except NegativeResponseError:
             self._last_rx_at = self._clock()
+            raise
+        except KwpKlineTimeoutError:
+            if not self._defer_timeout_invalidation:
+                self._invalidate_comm_state()
             raise
         except (ProtocolError, TransportError):
             self._invalidate_comm_state()
@@ -397,144 +413,168 @@ class NissanTcmKlineSession(_NissanTcmServicesMixin, ProtocolSession):
             self._last_lid_payloads[lid_b] = payload
             return payload
 
-    def _read_0x2c_batch(
+    def _run_cached_fast_batch(
         self,
-        spans: tuple[tuple[int, int], ...],
         *,
-        single_batch: bool,
+        was_cached: bool,
+        must_complete: bool,
         deadline: float,
+        define_fn: Callable[[], None],
+        read_fn: Callable[[float | None], bytes],
     ) -> bytes | None:
-        if (rem := self._budget_remaining(deadline)) is None:
+        rem = self._budget_remaining(deadline)
+        if self._is_stop_requested() or (rem is None and not must_complete):
             return None
-        was_cached = single_batch and self._cached_2c_sig == spans
-        if not was_cached:
-            self.define_dynamic_lid_0x2c(spans, clear_first=True, timeout_s=rem)
-            self._cached_2c_sig = spans if single_batch else ()
-            if (rem := self._budget_remaining(deadline)) is None:
-                return None
-        try:
-            return self.read_dynamic_lid_0x2c(timeout_s=rem)
-        except NegativeResponseError:
-            if not was_cached:
-                raise
-            self._cached_2c_sig = ()
-            if (rem := self._budget_remaining(deadline)) is None:
-                return None
-            self.define_dynamic_lid_0x2c(spans, clear_first=True, timeout_s=rem)
-            self._cached_2c_sig = spans if single_batch else ()
-            if (rem := self._budget_remaining(deadline)) is None:
-                return None
-            return self.read_dynamic_lid_0x2c(timeout_s=rem)
+        if was_cached:
+            try:
+                return read_fn(rem)
+            except NegativeResponseError:
+                if self._is_stop_requested():
+                    return None
+                must_complete = True
+        define_fn()
+        if self._is_stop_requested():
+            return None
+        rem = self._budget_remaining(deadline)
+        return None if (rem is None and not must_complete) else read_fn(rem)
+
+    def _iter_round_robin(
+        self,
+        key: str,
+        sig: tuple[int, ...],
+        count: int,
+        *,
+        deadline: float,
+    ) -> Iterator[tuple[int, float | None]]:
+        entry = self._poll_cursors.get(key)
+        start = 0 if (entry is None or entry[0] != sig or count <= 0) else (entry[1] % count)
+        for step in range(count):
+            if self._is_stop_requested():
+                break
+            rem = self._budget_remaining(deadline)
+            if rem is None and step > 0:
+                break
+            idx = (start + step) % count
+            yield idx, rem
+            self._poll_cursors[key] = (sig, (idx + 1) % count)
 
     def _poll_dids_via_0x2c(
-        self,
-        unique_dids: Sequence[TcmDidSpec],
-        *,
-        deadline: float,
+        self, unique_dids: Sequence[TcmDidSpec], *, deadline: float
     ) -> dict[int, bytes]:
         batches = pack_0x2c_batches(unique_dids)
         single_batch = len(batches) == 1
+        sig = tuple(sp.did for sp in unique_dids)
         raw_by_did: dict[int, bytes] = {}
-        for spans, specs in batches:
-            expected_len = sum(sz for _addr, sz in spans)
-            raw = self._read_0x2c_batch(spans, single_batch=single_batch, deadline=deadline)
+        for b_idx, _rem in self._iter_round_robin("0x2c", sig, len(batches), deadline=deadline):
+            spans, specs = batches[b_idx]
+            setup_timeout = self._kline_setup_timeout(2 + 6 * len(spans))
+
+            def _define(
+                sp_arg: tuple[tuple[int, int], ...] = spans, t: float = setup_timeout
+            ) -> None:
+                self._cached_2c_sig = ()
+                self.define_dynamic_lid_0x2c(sp_arg, clear_first=True, timeout_s=t)
+                self._cached_2c_sig = sp_arg if single_batch else ()
+
+            raw = self._run_cached_fast_batch(
+                was_cached=single_batch and self._cached_2c_sig == spans,
+                must_complete=single_batch or not raw_by_did,
+                deadline=deadline,
+                define_fn=_define,
+                read_fn=lambda rem: self.read_dynamic_lid_0x2c(
+                    timeout_s=self._kline_request_timeout(2, rem)
+                ),
+            )
             if raw is None:
                 break
-            if len(raw) < expected_len:
-                raise ProtocolError(
-                    f"SID 0x21 0xF0 returned {len(raw)} B (expected {expected_len} B)"
-                )
-            byte_by_addr: dict[int, int] = {}
-            pos = 0
-            for addr, sz in spans:
-                for off in range(sz):
-                    byte_by_addr[addr + off] = raw[pos + off]
-                pos += sz
-            for sp in specs:
-                raw_by_did[sp.did] = bytes(
-                    byte_by_addr[sp.ram_address + i] for i in range(sp.length)
-                )
+            raw_by_did.update(unpack_0x2c_batch(raw, spans, specs))
         return raw_by_did
 
-    def _read_0xac_batch(
-        self,
-        specs: tuple[TcmDidSpec, ...],
-        *,
-        single_batch: bool,
-        deadline: float,
-    ) -> bytes | None:
-        if (rem := self._budget_remaining(deadline)) is None:
-            return None
-        sig = tuple(sp.did for sp in specs)
-        was_cached = single_batch and self._cached_ac_sig == sig
-        if not was_cached:
-            self.define_monitor_list_0xac(
-                [("did", sp.did) for sp in specs],
-                lid=TCM_DDL2_MONITOR_CLEAR_LID,
-                timeout_s=rem,
-            )
-            self._cached_ac_sig = sig if single_batch else ()
-            if (rem := self._budget_remaining(deadline)) is None:
-                return None
-        try:
-            return self.read_monitor_list_0xac(lid=TCM_DDL2_MONITOR_CLEAR_LID, timeout_s=rem)
-        except NegativeResponseError:
-            if not was_cached:
-                raise
-            self._cached_ac_sig = ()
-            if (rem := self._budget_remaining(deadline)) is None:
-                return None
-            self.define_monitor_list_0xac(
-                [("did", sp.did) for sp in specs],
-                lid=TCM_DDL2_MONITOR_CLEAR_LID,
-                timeout_s=rem,
-            )
-            self._cached_ac_sig = sig if single_batch else ()
-            if (rem := self._budget_remaining(deadline)) is None:
-                return None
-            return self.read_monitor_list_0xac(lid=TCM_DDL2_MONITOR_CLEAR_LID, timeout_s=rem)
-
     def _poll_dids_via_0xac(
-        self,
-        unique_dids: Sequence[TcmDidSpec],
-        *,
-        deadline: float,
+        self, unique_dids: Sequence[TcmDidSpec], *, deadline: float
     ) -> dict[int, bytes]:
         batches = pack_0xac_batches(unique_dids)
         single_batch = len(batches) == 1
+        all_sig = tuple(sp.did for sp in unique_dids)
         raw_by_did: dict[int, bytes] = {}
-        for specs in batches:
-            expected_len = sum(sp.wire_length for sp in specs)
-            raw = self._read_0xac_batch(specs, single_batch=single_batch, deadline=deadline)
+        for b_idx, _rem in self._iter_round_robin("0xac", all_sig, len(batches), deadline=deadline):
+            specs = batches[b_idx]
+            sig = tuple(sp.did for sp in specs)
+            setup_timeout = self._kline_setup_timeout(2 + 3 * len(specs))
+
+            def _define(s_arg: tuple[int, ...] = sig, t: float = setup_timeout) -> None:
+                self._cached_ac_sig = ()
+                self.define_monitor_list_0xac(
+                    [("did", did) for did in s_arg],
+                    lid=TCM_DDL2_MONITOR_CLEAR_LID,
+                    timeout_s=t,
+                )
+                self._cached_ac_sig = s_arg if single_batch else ()
+
+            raw = self._run_cached_fast_batch(
+                was_cached=single_batch and self._cached_ac_sig == sig,
+                must_complete=single_batch or not raw_by_did,
+                deadline=deadline,
+                define_fn=_define,
+                read_fn=lambda rem: self.read_monitor_list_0xac(
+                    lid=TCM_DDL2_MONITOR_CLEAR_LID,
+                    timeout_s=self._kline_request_timeout(4, rem),
+                ),
+            )
             if raw is None:
                 break
-            if len(raw) < expected_len:
-                raise ProtocolError(
-                    f"SID 0x21 0x81 returned {len(raw)} B (expected {expected_len} B)"
-                )
-            pos = 0
-            for sp in specs:
-                raw_by_did[sp.did] = raw[pos : pos + sp.wire_length]
-                pos += sp.wire_length
+            raw_by_did.update(unpack_0xac_batch(raw, specs))
         return raw_by_did
 
     def _poll_dids_individual(
-        self,
-        unique_dids: Sequence[TcmDidSpec],
-        *,
-        deadline: float,
+        self, unique_dids: Sequence[TcmDidSpec], *, deadline: float
     ) -> dict[int, bytes]:
+        if not unique_dids:
+            return {}
+        sig = tuple(sp.did for sp in unique_dids)
         raw_by_did: dict[int, bytes] = {}
-        for sp in unique_dids:
-            if (rem := self._budget_remaining(deadline)) is None:
-                break
+        for idx, rem in self._iter_round_robin(
+            "individual", sig, len(unique_dids), deadline=deadline
+        ):
+            sp = unique_dids[idx]
             try:
-                raw_by_did[sp.did] = self.read_did_raw(sp.did, timeout_s=rem)
+                raw_by_did[sp.did] = self.read_did_raw(
+                    sp.did, timeout_s=self._kline_request_timeout(5, rem)
+                )
             except NegativeResponseError as exc:
-                if exc.nrc in _FALLBACK_NRCS:
-                    continue
-                raise
+                if exc.nrc not in _FALLBACK_NRCS:
+                    raise
         return raw_by_did
+
+    def _probe_after_timeout(self) -> bool:
+        """Handle a deferred K-Line timeout: return True only when link is still live."""
+        client = self._client
+        if self._is_stop_requested():
+            self._invalidate_comm_state()
+            if client is not None:
+                client.flush()
+            return False
+        if (
+            client is not None
+            and self._comm_started
+            and getattr(self.connection, "is_open", False)
+            and not self._is_listen_only()
+            and client.probe_alive(timeout_s=self._kline_request_timeout(1))
+        ):
+            self._last_rx_at = self._clock()
+            return True
+        self._invalidate_comm_state()
+        return False
+
+    def _clear_fast_poll_cache(self, method: Literal["0x2c", "0xac"], *, disable: bool) -> None:
+        if method == "0x2c":
+            self._cached_2c_sig = ()
+            if disable:
+                self._0x2c_supported = False
+            return
+        self._cached_ac_sig = ()
+        if disable:
+            self._0xac_supported = False
 
     def _try_fast_poll(
         self,
@@ -543,31 +583,46 @@ class NissanTcmKlineSession(_NissanTcmServicesMixin, ProtocolSession):
         *,
         deadline: float,
     ) -> dict[int, bytes] | None:
-        flag = self._0x2c_supported if method == "0x2c" else self._0xac_supported
-        if flag is False:
+        supported = self._0x2c_supported if method == "0x2c" else self._0xac_supported
+        if supported is False:
             return None
         fn = self._poll_dids_via_0x2c if method == "0x2c" else self._poll_dids_via_0xac
+        prev_defer = self._defer_timeout_invalidation
+        self._defer_timeout_invalidation = True
         try:
-            return fn(unique_dids, deadline=deadline)
+            try:
+                result = fn(unique_dids, deadline=deadline)
+            finally:
+                self._defer_timeout_invalidation = prev_defer
         except NegativeResponseError as exc:
             if exc.nrc not in _FAST_FALLBACK_NRCS:
                 raise
-            if method == "0x2c":
-                self._0x2c_supported = False
-                self._cached_2c_sig = ()
-            else:
-                self._0xac_supported = False
-                self._cached_ac_sig = ()
+            self._clear_fast_poll_cache(method, disable=True)
             return None
+        except KwpKlineTimeoutError:
+            if not self._probe_after_timeout():
+                if self._is_stop_requested():
+                    return None
+                raise
+            self._fast_timeout_streaks[method] += 1
+            disable = (
+                supported is None
+                or self._fast_timeout_streaks[method] >= _FAST_POLL_TIMEOUT_DISABLE_THRESHOLD
+            )
+            self._clear_fast_poll_cache(method, disable=disable)
+            return None
+        self._fast_timeout_streaks[method] = 0
+        return result
 
     def _collect_raw_dids(
         self,
         unique_dids: Sequence[TcmDidSpec],
         *,
         deadline: float,
-    ) -> dict[int, bytes]:
-        if not unique_dids or self._budget_remaining(deadline) is None:
-            return {}
+        poll_budget_s: float,
+    ) -> tuple[dict[int, bytes], float]:
+        if not unique_dids or self._is_stop_requested():
+            return {}, deadline
         direct_handlers = {
             "0x2c": self._poll_dids_via_0x2c,
             "0xac": self._poll_dids_via_0xac,
@@ -575,19 +630,23 @@ class NissanTcmKlineSession(_NissanTcmServicesMixin, ProtocolSession):
         }
         direct = direct_handlers.get(self.fast_poll_mode)
         if direct is not None:
-            return direct(unique_dids, deadline=deadline)
+            return direct(unique_dids, deadline=deadline), deadline
         # Prefer portable DDL2 SID 0xAC; only fall back to hardcoded JK04C SRAM 0x2C
         # when caller supplied explicit DIDs or read_ecu_info() verified JK04C/RX2339.
         methods: tuple[Literal["0xac", "0x2c"], ...] = (
             ("0xac", "0x2c") if (self._custom_dids or self._jk04c_sram_verified) else ("0xac",)
         )
+        cur_deadline = deadline
         for method in methods:
-            if self._budget_remaining(deadline) is None:
-                return {}
-            batch = self._try_fast_poll(method, unique_dids, deadline=deadline)
+            if self._is_stop_requested():
+                return {}, cur_deadline
+            batch = self._try_fast_poll(method, unique_dids, deadline=cur_deadline)
             if batch is not None:
-                return batch
-        return self._poll_dids_individual(unique_dids, deadline=deadline)
+                return batch, cur_deadline
+            cur_deadline = self._clock() + poll_budget_s
+        if self._is_stop_requested():
+            return {}, cur_deadline
+        return self._poll_dids_individual(unique_dids, deadline=cur_deadline), cur_deadline
 
     def _partition_poll_targets(
         self,
@@ -606,6 +665,29 @@ class NissanTcmKlineSession(_NissanTcmServicesMixin, ProtocolSession):
                 lid_items.append((key, self._lid_specs_by_key[key][0]))
         return did_items, tuple(unique_dids_map.values()), lid_items
 
+    def _empty_sample(self) -> ProtocolSample:
+        return ProtocolSample(protocol_id=self.protocol_id, timestamp=self._clock(), values={})
+
+    def _poll_lids(
+        self, lid_items: Sequence[tuple[str, TcmLidSpec]], *, deadline: float
+    ) -> dict[str, float]:
+        if not lid_items:
+            return {}
+        sig = tuple(spec.lid for _key, spec in lid_items)
+        values: dict[str, float] = {}
+        for idx, rem in self._iter_round_robin("lids", sig, len(lid_items), deadline=deadline):
+            key, lid_spec = lid_items[idx]
+            try:
+                raw_lid = self.read_lid_raw(
+                    lid_spec.lid, timeout_s=self._kline_request_timeout(4, rem)
+                )
+            except NegativeResponseError as exc:
+                if exc.nrc not in _FALLBACK_NRCS:
+                    raise
+            else:
+                values[key] = float(len(raw_lid))
+        return values
+
     def poll_once(
         self,
         *,
@@ -616,34 +698,39 @@ class NissanTcmKlineSession(_NissanTcmServicesMixin, ProtocolSession):
             self._require_open_tx("poll TCM live parameters")
             self._check_idle_timeout()
             if self._is_stop_requested():
-                return ProtocolSample(
-                    protocol_id=self.protocol_id, timestamp=self._clock(), values={}
-                )
-            deadline = self._clock() + max(0.05, float(timeout_s))
+                return self._empty_sample()
             chosen = (
                 self.selected_parameters()
                 or self.default_poll_keys()
                 or tuple(p.key for p in self.available_parameters()[:12])
             )
             did_items, unique_dids, lid_items = self._partition_poll_targets(chosen)
-            raw_by_did = self._collect_raw_dids(unique_dids, deadline=deadline)
+            if not unique_dids and not lid_items:
+                return self._empty_sample()
+            # Run KWP2000 Fast-Init outside the caller's sample deadline so
+            # idle_before_init_s (0.35 s) does not exhaust tight poll hints.
+            self._ensure_started(timeout_s=self.timeout_s)
+            if self._is_stop_requested():
+                return self._empty_sample()
+            poll_budget_s = max(_KLINE_MIN_POLL_BUDGET_S, float(timeout_s))
+            deadline = self._clock() + poll_budget_s
+            raw_by_did, cur_deadline = self._collect_raw_dids(
+                unique_dids,
+                deadline=deadline,
+                poll_budget_s=poll_budget_s,
+            )
             ref_ratio = resolve_ratio_reference(raw_by_did)
+            if ref_ratio is not None:
+                self._last_ref_ratio = ref_ratio
+            else:
+                ref_ratio = self._last_ref_ratio
 
             values: dict[str, float] = {}
             for key, sp in did_items:
                 raw = raw_by_did.get(sp.did)
                 if raw is not None and len(raw) >= sp.length:
                     values[key] = sp.decode(raw, reference_ratio=ref_ratio)
-            for key, lid_spec in lid_items:
-                if (rem := self._budget_remaining(deadline)) is None:
-                    break
-                try:
-                    raw_lid = self.read_lid_raw(lid_spec.lid, timeout_s=rem)
-                except NegativeResponseError as exc:
-                    if exc.nrc in _FALLBACK_NRCS:
-                        continue
-                    raise
-                values[key] = float(len(raw_lid))
+            values.update(self._poll_lids(lid_items, deadline=cur_deadline))
             return ProtocolSample(
                 protocol_id=self.protocol_id,
                 timestamp=self._clock(),
@@ -673,28 +760,17 @@ class NissanTcmKlineProtocol(ProtocolProvider):
         connection: TransportConnection,
         **options: object,
     ) -> NissanTcmKlineSession:
-        raw_dids = options.get("dids", ())
-        dids: tuple[TcmDidSpec, ...] = (
-            tuple(item for item in raw_dids if isinstance(item, TcmDidSpec))
-            if isinstance(raw_dids, (tuple, list))
-            else ()
-        )
-        raw_lids = options.get("lids", ())
-        lids: tuple[TcmLidSpec, ...] = (
-            tuple(item for item in raw_lids if isinstance(item, TcmLidSpec))
-            if isinstance(raw_lids, (tuple, list))
-            else ()
-        )
+        opts = parse_tcm_session_options(options)
         return NissanTcmKlineSession(
             connection,
-            target_addr=_opt_int(options, "target_addr", 0x18),
-            source_addr=_opt_int(options, "source_addr", 0xF1),
-            init_baudrate=_opt_int(options, "init_baudrate", 10_400),
-            session_type=_opt_int(options, "session_type", 0x81),
-            fast_poll_mode=str(options.get("fast_poll_mode", "auto")),
-            dids=dids,
-            lids=lids,
-            timeout_s=_opt_float(options, "timeout_s", 1.5),
+            target_addr=opts.target_addr,
+            source_addr=opts.source_addr,
+            init_baudrate=opts.init_baudrate,
+            session_type=opts.session_type,
+            fast_poll_mode=opts.fast_poll_mode,
+            dids=opts.dids,
+            lids=opts.lids,
+            timeout_s=opts.timeout_s,
         )
 
 
