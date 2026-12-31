@@ -459,3 +459,120 @@ def test_nissan_ncs_clear_dtcs_falls_back_to_engineering_session_on_nrc22() -> N
                 sess2.clear_dtcs()
             assert exc_info.value.sid == 0x14
             assert exc_info.value.nrc == 0x22
+
+
+def test_nissan_ncs_clear_dtcs_falls_back_to_kwp_ffff_and_uds_ffffff() -> None:
+    neg_resp_err = NegativeResponseError
+
+    # 1) V36 body module (BCM 0x745 / IPDM E/R 0x74D): 14 FF 00 -> NRC 0x12, 14 FF FF -> 0x54
+    def _bcm_ipdm_kwp_all_groups(sid: int, data: bytes) -> bytes:
+        if sid == 0x10 and data in (b"\x81", b"\xc0"):
+            return data
+        if sid == 0x14 and data == b"\xff\x00":
+            raise neg_resp_err(0x14, 0x12)
+        if sid == 0x14 and data == b"\xff\xff":
+            return b"\xff\xff"
+        raise neg_resp_err(sid, 0x11)
+
+    sess_bcm, calls_bcm = _make_ncs_session(_bcm_ipdm_kwp_all_groups)
+    with sess_bcm:
+        assert sess_bcm.clear_dtcs() is True
+    clear_calls_bcm = [c for c in calls_bcm if c[0] == 0x14]
+    assert clear_calls_bcm == [(0x14, b"\xff\x00"), (0x14, b"\xff\xff")]
+
+    # 2) NRC 0x12 on 14 FF 00 and NRC 0x12/0x13/0x31 on 14 FF FF -> UDS 14 FF FF FF -> 0x54
+    for second_nrc in (0x12, 0x13, 0x31):
+
+        def _uds_after_kwp_ffff(sid: int, data: bytes, nrc2: int = second_nrc) -> bytes:
+            if sid == 0x10 and data in (b"\x81", b"\xc0"):
+                return data
+            if sid == 0x14 and data == b"\xff\x00":
+                raise neg_resp_err(0x14, 0x12)
+            if sid == 0x14 and data == b"\xff\xff":
+                raise neg_resp_err(0x14, nrc2)
+            if sid == 0x14 and data == b"\xff\xff\xff":
+                return b""
+            raise neg_resp_err(sid, 0x11)
+
+        sess_uds, calls_uds = _make_ncs_session(_uds_after_kwp_ffff)
+        with sess_uds:
+            assert sess_uds.clear_dtcs() is True
+        clear_calls_uds = [c for c in calls_uds if c[0] == 0x14]
+        assert clear_calls_uds == [
+            (0x14, b"\xff\x00"),
+            (0x14, b"\xff\xff"),
+            (0x14, b"\xff\xff\xff"),
+        ]
+
+    # 3) NRC 0x31 on 14 FF 00 tries KWP2000 14 FF FF before UDS 14 FF FF FF
+    def _nrc31_to_kwp_ffff(sid: int, data: bytes) -> bytes:
+        if sid == 0x10 and data in (b"\x81", b"\xc0"):
+            return data
+        if sid == 0x14 and data == b"\xff\x00":
+            raise neg_resp_err(0x14, 0x31)
+        if sid == 0x14 and data == b"\xff\xff":
+            return b""
+        raise neg_resp_err(sid, 0x11)
+
+    sess_31, calls_31 = _make_ncs_session(_nrc31_to_kwp_ffff)
+    with sess_31:
+        assert sess_31.clear_dtcs() is True
+    assert [c for c in calls_31 if c[0] == 0x14] == [(0x14, b"\xff\x00"), (0x14, b"\xff\xff")]
+
+    # 4) NRC 0x13 (length error) on 14 FF 00 skips 2-byte 14 FF FF straight to 3-byte 14 FF FF FF
+    def _nrc13_direct_uds(sid: int, data: bytes) -> bytes:
+        if sid == 0x10 and data in (b"\x81", b"\xc0"):
+            return data
+        if sid == 0x14 and data == b"\xff\x00":
+            raise neg_resp_err(0x14, 0x13)
+        if sid == 0x14 and data == b"\xff\xff\xff":
+            return b""
+        raise neg_resp_err(sid, 0x11)
+
+    sess_13, calls_13 = _make_ncs_session(_nrc13_direct_uds)
+    with sess_13:
+        assert sess_13.clear_dtcs() is True
+    assert [c for c in calls_13 if c[0] == 0x14] == [(0x14, b"\xff\x00"), (0x14, b"\xff\xff\xff")]
+
+    # 5) Non-group NRC (e.g. 0x22 conditionsNotCorrect) on 14 FF FF stops immediately
+    #    without sending 14 FF FF FF or ECM-only engineering session 0x10 0xFB.
+    def _bcm_nrc22_on_ffff(sid: int, data: bytes) -> bytes:
+        if sid == 0x10 and data in (b"\x81", b"\xc0"):
+            return data
+        if sid == 0x14 and data == b"\xff\x00":
+            raise neg_resp_err(0x14, 0x12)
+        if sid == 0x14 and data == b"\xff\xff":
+            raise neg_resp_err(0x14, 0x22)
+        raise neg_resp_err(sid, 0x11)
+
+    sess_stop, calls_stop = _make_ncs_session(_bcm_nrc22_on_ffff)
+    with sess_stop:
+        with pytest.raises(neg_resp_err) as exc_stop:
+            sess_stop.clear_dtcs()
+        assert exc_stop.value.sid == 0x14
+        assert exc_stop.value.nrc == 0x22
+    assert [c for c in calls_stop if c[0] == 0x14] == [(0x14, b"\xff\x00"), (0x14, b"\xff\xff")]
+    assert (0x10, b"\xfb") not in calls_stop
+
+    # 6) Explicit 0xFFFF skips duplicate 14 FF FF and falls back to 14 FF FF FF;
+    #    explicit narrow group (e.g. 0x4000) does not widen to allGroups.
+    def _explicit_group_handler(sid: int, data: bytes) -> bytes:
+        if sid == 0x10 and data in (b"\x81", b"\xc0"):
+            return data
+        if sid == 0x14 and data in (b"\xff\xff", b"\x40\x00"):
+            raise neg_resp_err(0x14, 0x12)
+        if sid == 0x14 and data == b"\xff\xff\xff":
+            return b""
+        raise neg_resp_err(sid, 0x11)
+
+    sess_exp, calls_exp = _make_ncs_session(_explicit_group_handler)
+    with sess_exp:
+        assert sess_exp.clear_dtcs(group_of_dtc=0xFFFF) is True
+        with pytest.raises(neg_resp_err) as exc_narrow:
+            sess_exp.clear_dtcs(group_of_dtc=0x4000)
+        assert exc_narrow.value.nrc == 0x12
+    assert [c for c in calls_exp if c[0] == 0x14] == [
+        (0x14, b"\xff\xff"),
+        (0x14, b"\xff\xff\xff"),
+        (0x14, b"\x40\x00"),
+    ]

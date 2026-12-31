@@ -621,6 +621,28 @@ class NissanNcsSession(_NissanNcsPollingMixin, UdsSession, _NissanNcsServicesMix
                     )
         return True
 
+    def _clear_dtcs_with_group_fallbacks(
+        self,
+        req: bytes,
+        *,
+        initial_nrc: int,
+        timeout_s: float,
+    ) -> bool:
+        # Nissan V36 body modules (BCM 0x745, IPDM E/R 0x74D) reject 14 FF 00
+        # (powertrain group) with NRC 0x12 (subFunctionNotSupported) and expect
+        # KWP2000 allGroups (14 FF FF); UDS modules expect 3-byte allGroups
+        # (14 FF FF FF) and reject 2-byte requests with NRC 0x13 (length).
+        if initial_nrc != 0x13 and req != b"\xff\xff":
+            try:
+                self.uds_request(0x14, b"\xff\xff", timeout_s=timeout_s)
+            except NegativeResponseError as fb_exc:
+                if fb_exc.nrc not in (0x12, 0x13, 0x31):
+                    raise
+            else:
+                return True
+        self.uds_request(0x14, b"\xff\xff\xff", timeout_s=timeout_s)
+        return True
+
     def clear_dtcs(
         self,
         *,
@@ -638,9 +660,12 @@ class NissanNcsSession(_NissanNcsPollingMixin, UdsSession, _NissanNcsServicesMix
             try:
                 self.uds_request(0x14, req, timeout_s=timeout_s)
             except NegativeResponseError as exc:
-                if width == 2 and exc.nrc in (0x13, 0x31):
-                    self.uds_request(0x14, b"\xff\xff\xff", timeout_s=timeout_s)
-                    return True
+                if req in (b"\xff\x00", b"\xff\xff") and exc.nrc in (0x12, 0x13, 0x31):
+                    return self._clear_dtcs_with_group_fallbacks(
+                        req,
+                        initial_nrc=exc.nrc,
+                        timeout_s=timeout_s,
+                    )
                 # Hitachi SH7058/SH7059 ECM gates SID 0x14 in session 0xC0 behind NATS
                 # authorization (returning NRC 0x22 on a bench without BCM/key), while
                 # allowing the exact same 0x14 FF 00 clear in engineering session 0x10 0xFB.
