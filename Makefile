@@ -10,6 +10,7 @@ NPM ?= npm
 
 ROM ?= auto
 ROMS ?= all
+FIRMWARE_LAYOUTS ?=
 ROMVIZ_OUTPUT ?= tmp/romviz/rom-atlas
 INPUT ?=
 OUTPUT ?=
@@ -108,6 +109,7 @@ help:
 		'  GHIDRA_HOME, GHIDRA_JAVA_HOME  Ghidra and JDK >= 21 roots; unset paths use Homebrew.' \
 		'  VQ_SH_ELF_IMAGE   Local GNU gate image tag in the default Docker context.' \
 		'  VQ_SH_ELF_SKIP_BUILD  Set to 1 to reuse the image after its input-label check.' \
+		'  FIRMWARE_LAYOUTS  Optional comma-separated code_layout_ids (or all) for verify-firmware.' \
 		'  VQ_SH_ELF_STOCK_TIMEOUT_SECONDS  Bounded ignition-consumer timeout; validated by run.sh.'
 
 setup:
@@ -186,7 +188,7 @@ test: test-python-fast test-js
 test-full: test-python test-js
 
 verify-firmware:
-	tools/sh_elf_run/run.sh --verbose
+	tools/sh_elf_run/run.sh --verbose$(if $(and $(strip $(FIRMWARE_LAYOUTS)),$(filter-out all,$(strip $(FIRMWARE_LAYOUTS)))), --layouts "$(strip $(FIRMWARE_LAYOUTS))",)$(if $(and $(strip $(FIRMWARE_TIER)),$(filter-out auto,$(strip $(FIRMWARE_TIER)))), --tier "$(strip $(FIRMWARE_TIER))",)
 
 vendor-catalog:
 	$(PYTHON) -m tools.vendor.build_catalog

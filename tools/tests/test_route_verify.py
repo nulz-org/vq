@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import ast
+import json
 import subprocess
 import tomllib
 from pathlib import Path
+
+import yaml
 
 from kb import fingerprint
 from tools.ci import route_verify
@@ -356,3 +359,497 @@ def test_need_match_cache_and_warm_kb_cache_routing():
     assert not warmer.firmware
     assert not warmer.pin_tracer
     assert warmer.github_outputs()["need_match_cache"] == "true"
+
+
+def test_pure_patch_and_patch_pack_edits_skip_kb_core_safely():
+    pure_patch_files = (
+        "patches/build_rom.py",
+        "patches/runtime_targets.py",
+        "patches/map_switching/map-switching-adapters.s",
+        "patches/archetype-templates.json",
+        "patches/checksum-layouts.toml",
+        "tools/rom_builder/builder.py",
+        "tools/protocols/live_tuning_protocol.py",
+    )
+    for path in pure_patch_files:
+        decision = route_verify.route_paths([path])
+        assert not decision.kb_tests, f"{path} should skip kb-core/kb-write shards"
+        assert decision.patches_tests, f"{path} must still run patches tests"
+        assert decision.firmware, f"{path} must still run firmware gate"
+        shards = {shard["shard"] for shard in decision.offline_matrix()}
+        assert "kb-core" not in shards
+        assert "kb-write" not in shards
+        assert "patches" in shards
+
+    patch_pack_and_tests = (
+        "defs/patch-pack.json",
+        "tools/mapkit/build_patch_pack.py",
+        "tools/mapkit/_patch_pack_sections.py",
+        "patches/tests/core/test_sibling_roms_fleet.py",
+    )
+    for path in patch_pack_and_tests:
+        decision = route_verify.route_paths([path])
+        assert not decision.kb_tests, path
+        assert not decision.graph, path
+        assert not decision.firmware, path
+        assert decision.patches_tests, path
+        assert decision.tools_tests, path
+        assert decision.github_outputs()["need_match_cache"] == "false", path
+
+    # KB contracts, interp registries, L0 exports, and KB-referenced files still require kb-core.
+    kb_coupled = (
+        "defs/registries/JK08A.interp.csv",
+        "l0/7mfk/funcs.csv",
+        "patches/features.toml",
+        "patches/rom-address-profiles.toml",
+        "patches/runtime-bindings.toml",
+        "patches/hardware-results.toml",
+        "patches/map_switching/map-switching-layout.toml",
+        "patches/tests/core/test_rom_address_profiles.py",
+        "tools/mapkit/definition_projections_registry.py",
+    )
+    for path in kb_coupled:
+        decision = route_verify.route_paths([path])
+        assert decision.kb_tests, path
+        assert decision.graph, path
+        assert decision.github_outputs()["need_match_cache"] == "true", path
+
+
+def test_every_kb_test_evidence_path_triggers_graph_and_kb_tests():
+    referenced: set[str] = set()
+    for toml_path in sorted((ROOT / "kb").rglob("*.toml")):
+        doc = tomllib.loads(toml_path.read_text(encoding="utf-8"))
+        stack: list[object] = [doc]
+        while stack:
+            node = stack.pop()
+            if isinstance(node, dict):
+                if node.get("kind") == "test" and isinstance(node.get("path"), str):
+                    target = node["path"]
+                    if not target.startswith("git:"):
+                        referenced.add(target)
+                stack.extend(node.values())
+            elif isinstance(node, list):
+                stack.extend(node)
+
+    assert referenced, "expected non-git test evidence paths in kb/"
+    for rel_path in sorted(referenced):
+        decision = route_verify.route_paths([rel_path])
+        assert decision.graph, f"KB test evidence {rel_path} must trigger graph checks"
+        assert decision.kb_tests, f"KB test evidence {rel_path} must trigger kb_tests"
+
+
+def test_firmware_layouts_path_level_targeting_and_non_registered_filtering():
+    lt_1me3b = route_verify.route_paths(["patches/live_tuning/live-tuning-1me3b-hooks.s"])
+    assert lt_1me3b.firmware
+    assert lt_1me3b.firmware_layouts == ("1me3b",)
+    assert lt_1me3b.github_outputs()["firmware_layouts"] == "1me3b"
+    assert not lt_1me3b.kb_tests
+
+    lc_7mfk = route_verify.route_paths(["patches/launch_control/launch-control-rpm.s"])
+    assert lc_7mfk.firmware
+    assert lc_7mfk.firmware_layouts == ("7mfk",)
+
+    ri_7mfk = route_verify.route_paths(["patches/rotational_idle/rotational-idle-engine.s"])
+    assert ri_7mfk.firmware
+    assert ri_7mfk.firmware_layouts == ("7mfk",)
+
+    sibling_1nd = route_verify.route_paths(["rom-images/23710-1ND3B/1ND3B.bin"])
+    assert sibling_1nd.firmware
+    assert sibling_1nd.firmware_layouts == ("1nd",)
+
+    multi = route_verify.route_paths(
+        [
+            "tools/sh_elf_run/verify_live_tuning_1me3b.py",
+            "tools/sh_elf_run/stock_1ek7a_ignition_consumers.s",
+        ]
+    )
+    assert multi.firmware
+    assert multi.firmware_layouts == ("1ek7a", "1me3b")
+    assert multi.firmware_tier == "deep"
+    assert multi.github_outputs()["firmware_layouts"] == "1ek7a,1me3b"
+    assert multi.github_outputs()["firmware_tier"] == "deep"
+
+    ram_test = route_verify.route_paths(["tools/sh_elf_run/verify_sh7059_ram_test.py"])
+    assert ram_test.firmware
+    assert ram_test.firmware_layouts == ()
+    assert ram_test.firmware_tier == "deep"
+    assert ram_test.github_outputs()["firmware_layouts"] == "all"
+    assert ram_test.github_outputs()["firmware_tier"] == "deep"
+
+    assert lt_1me3b.firmware_tier == "auto"
+    assert lt_1me3b.github_outputs()["firmware_tier"] == "auto"
+
+    mixed = route_verify.route_paths(
+        [
+            "tools/sh_elf_run/verify_live_tuning_1me3b.py",
+            "patches/build_rom.py",
+        ]
+    )
+    assert mixed.firmware
+    assert mixed.firmware_layouts == ()
+    assert mixed.github_outputs()["firmware_layouts"] == "all"
+
+    for non_target_rom in (
+        "rom-images/31000-JK04C/JK04C.bin",
+        "rom-images/23710-1PN5A/1PN5A.bin",
+    ):
+        decision = route_verify.route_paths([non_target_rom])
+        assert not decision.firmware, non_target_rom
+        assert decision.firmware_layouts == ()
+        assert decision.github_outputs()["firmware_layouts"] == ""
+
+
+def _git_commit_repo(repo: Path, files: dict[str, str], msg: str) -> str:
+    git = ["git", "-C", str(repo)]
+    for rel, content in files.items():
+        dst = repo / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_text(content, encoding="utf-8")
+        subprocess.run([*git, "add", rel], check=True)
+    subprocess.run([*git, "commit", "-q", "-m", msg], check=True)
+    return subprocess.run(
+        [*git, "rev-parse", "HEAD"], check=True, capture_output=True, text=True
+    ).stdout.strip()
+
+
+def test_firmware_layouts_git_diff_inspection_for_multi_layout_registries(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git = ["git", "-C", str(repo)]
+    subprocess.run([*git, "init", "-q"], check=True, capture_output=True)
+    subprocess.run([*git, "config", "user.email", "test@example.com"], check=True)
+    subprocess.run([*git, "config", "user.name", "Test"], check=True)
+
+    base_profiles = (
+        "schema_version = 4\n"
+        "[layout.7mfk]\nroms = ['JK08A']\n[layout.7mfk.capabilities]\nrolling_launch = true\n"
+        "[layout.1ek7a]\nroms = ['1EK7A']\nfree_rom_start = 0x162000\n"
+        "[layout.1nd]\nroms = ['1ND0A', '1ND3B']\nfree_rom_start = 0x160000\n"
+        "[layout.1me3b]\nroms = ['1ME3B']\nfree_rom_start = 0x162000\n"
+    )
+    base_homology = (
+        "[family.sh7058_7mfk]\nmcu = 'SH7058'\nmembers = ['JK08A']\n"
+        "layouts = { 7mfk = 'JK08A' }\n"
+        "[family.sh7059_1ek7a]\nmcu = 'SH7059'\nmembers = ['1EK7A']\n"
+        "layouts = { 1ek7a = '1EK7A' }\n"
+        "[family.sh7059_1nd]\nmcu = 'SH7059'\nmembers = ['1ND0A', '1ND3B']\n"
+        "layouts = { 1nd = '1ND0A' }\n"
+        "[family.sh7059_1me3b]\nmcu = 'SH7059'\nmembers = ['1ME3B']\n"
+        "layouts = { 1me3b = '1ME3B' }\n"
+    )
+    base_bindings = (
+        "schema_version = 1\ncanonical_layout = '7mfk'\n"
+        "[images]\n1EK7A = '1ek7a'\n1ND0A = '1nd'\n"
+        "[canonical_symbols.map_switching]\nselector = 1\n"
+        "[map_hook_keys.1nd]\n'00021850' = 'stationary_rx_dispatch'\n"
+        "[layouts.7mfk.field_bits]\nascd_main = 7\n"
+        "[layouts.1nd.field_bits]\nascd_main = 5\n"
+    )
+    base_fuel_cut = (
+        "schema_version = 1\n"
+        "[target.1ND0A]\ncaps_values = [612, 596]\n"
+        "[target.1ND3B]\ninherits = '1ND0A'\n"
+        "[target.1ME3B]\ncaps_values = [612, 596]\n"
+    )
+    base_checksums = (
+        "schema_version = 2\n"
+        "[layout.sh7059_1ek7a]\nroms = ['1EK7A']\nrom_size = 0x180000\n"
+        "[layout.sh7059_1nd]\nroms = ['1ND0A', '1ND3B']\nrom_size = 0x180000\n"
+    )
+    base_templates = json.dumps(
+        {
+            "schema_version": 1,
+            "templates": [
+                {"template_id": "live_tuning:live-tuning-1me3b-hooks", "v": 1},
+                {"template_id": "map_switching:map-switching-adapters", "v": 1},
+            ],
+        }
+    )
+
+    base = _git_commit_repo(
+        repo,
+        {
+            "patches/rom-address-profiles.toml": base_profiles,
+            "rom-images/homology.toml": base_homology,
+            "patches/runtime-bindings.toml": base_bindings,
+            "defs/registries/vq37-native-fuel-cut.toml": base_fuel_cut,
+            "patches/checksum-layouts.toml": base_checksums,
+            "patches/archetype-templates.json": base_templates,
+        },
+        "base",
+    )
+
+    # 1. Single-layout edit in rom-address-profiles.toml targets only 1ek7a.
+    h1 = _git_commit_repo(
+        repo,
+        {"patches/rom-address-profiles.toml": base_profiles.replace("0x162000", "0x162100", 1)},
+        "edit 1ek7a profile",
+    )
+    d1 = route_verify.route_changes(
+        route_verify.changed_files(base, h1, cwd=repo), base=base, head=h1, root=repo
+    )
+    assert d1.firmware
+    assert d1.firmware_layouts == ("1ek7a",)
+
+    # 2. Single-layout edits across runtime-bindings, fuel-cut, checksums, and 1me3b template.
+    h2 = _git_commit_repo(
+        repo,
+        {
+            "patches/rom-address-profiles.toml": base_profiles,
+            "patches/runtime-bindings.toml": base_bindings.replace(
+                "stationary_rx_dispatch", "stationary_rx_dispatch_v2"
+            ),
+            "defs/registries/vq37-native-fuel-cut.toml": base_fuel_cut.replace(
+                "[612, 596]", "[620, 600]", 1
+            ),
+            "patches/checksum-layouts.toml": base_checksums.replace("0x180000", "0x180004", 1),
+            "patches/archetype-templates.json": base_templates.replace('"v": 1', '"v": 2', 1),
+        },
+        "edit scoped 1nd + 1ek7a + 1me3b",
+    )
+    d2 = route_verify.route_changes(
+        route_verify.changed_files(base, h2, cwd=repo), base=base, head=h2, root=repo
+    )
+    assert d2.firmware
+    assert d2.firmware_layouts == ("1ek7a", "1me3b", "1nd")
+
+    # 3. Canonical symbol, canonical layouts.<canonical>.field_bits, or shared template change
+    # falls back safely to all layouts; non-canonical layouts.<lid>.field_bits stays scoped.
+    h2b = _git_commit_repo(
+        repo,
+        {
+            "patches/runtime-bindings.toml": base_bindings.replace(
+                "ascd_main = 5", "ascd_main = 4"
+            ),
+        },
+        "edit non-canonical 1nd field_bits",
+    )
+    d2b = route_verify.route_changes(
+        route_verify.changed_files(h2, h2b, cwd=repo), base=h2, head=h2b, root=repo
+    )
+    assert d2b.firmware
+    assert d2b.firmware_layouts == ("1nd",)
+
+    h2c = _git_commit_repo(
+        repo,
+        {
+            "patches/runtime-bindings.toml": base_bindings.replace(
+                "ascd_main = 7", "ascd_main = 6"
+            ),
+        },
+        "edit canonical 7mfk field_bits",
+    )
+    d2c = route_verify.route_changes(
+        route_verify.changed_files(h2b, h2c, cwd=repo), base=h2b, head=h2c, root=repo
+    )
+    assert d2c.firmware
+    assert d2c.firmware_layouts == ()
+    assert d2c.github_outputs()["firmware_layouts"] == "all"
+
+    h3 = _git_commit_repo(
+        repo,
+        {
+            "patches/runtime-bindings.toml": base_bindings.replace("selector = 1", "selector = 2"),
+        },
+        "edit canonical symbol",
+    )
+    d3 = route_verify.route_changes(
+        route_verify.changed_files(h2c, h3, cwd=repo), base=h2c, head=h3, root=repo
+    )
+    assert d3.firmware
+    assert d3.firmware_layouts == ()
+    assert d3.github_outputs()["firmware_layouts"] == "all"
+
+    h4 = _git_commit_repo(
+        repo,
+        {
+            "patches/archetype-templates.json": json.dumps(
+                {
+                    "schema_version": 1,
+                    "templates": [
+                        {"template_id": "live_tuning:live-tuning-1me3b-hooks", "v": 2},
+                        {"template_id": "map_switching:map-switching-adapters", "v": 2},
+                    ],
+                }
+            ),
+        },
+        "edit shared map_switching template",
+    )
+    d4 = route_verify.route_changes(
+        route_verify.changed_files(h3, h4, cwd=repo), base=h3, head=h4, root=repo
+    )
+    assert d4.firmware
+    assert d4.firmware_layouts == ()
+
+    # 4. CLI emits firmware_layouts in GITHUB_OUTPUT without match cache on sh_elf_run-scoped PRs.
+    h5 = _git_commit_repo(
+        repo,
+        {
+            "tools/sh_elf_run/verify_live_tuning_1me3b.py": "# verifier update\n",
+        },
+        "edit 1me3b live tuning verifier",
+    )
+    gh_out = tmp_path / "pr_out.txt"
+    assert (
+        route_verify.main(
+            [
+                "--event",
+                "pull_request",
+                "--base",
+                h4,
+                "--head",
+                h5,
+                "--root",
+                str(repo),
+                "--github-output",
+                str(gh_out),
+            ]
+        )
+        == 0
+    )
+    pr_kv = dict(line.split("=", 1) for line in gh_out.read_text(encoding="utf-8").splitlines())
+    assert pr_kv["firmware"] == "true"
+    assert pr_kv["firmware_layouts"] == "1me3b"
+    assert pr_kv["firmware_tier"] == "auto"
+    assert pr_kv["graph"] == "false"
+    assert pr_kv["need_match_cache"] == "false"
+    assert pr_kv["match_cache_key"] == ""
+
+
+def test_route_changes_uses_merge_base_and_head_revision_without_stale_cache(tmp_path):
+    from tools.ci import _route_verify_layouts
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git = ["git", "-C", str(repo)]
+    subprocess.run([*git, "init", "-q"], check=True, capture_output=True)
+    subprocess.run([*git, "config", "user.email", "test@example.com"], check=True)
+    subprocess.run([*git, "config", "user.name", "Test"], check=True)
+
+    common_profiles = (
+        "schema_version = 4\n"
+        "[layout.7mfk]\nroms = ['JK08A']\n"
+        "[layout.1ek7a]\nroms = ['1EK7A']\nfree_rom_start = 0x162000\n"
+        "[layout.1me3b]\nroms = ['1ME3B']\nfree_rom_start = 0x162000\n"
+    )
+    common = _git_commit_repo(
+        repo,
+        {"patches/rom-address-profiles.toml": common_profiles},
+        "common base",
+    )
+
+    # 1. Working-tree updates are visible immediately (no stale path-only cache).
+    assert _route_verify_layouts.registered_layouts(repo) == frozenset({"7mfk", "1ek7a", "1me3b"})
+    profiles_file = repo / "patches" / "rom-address-profiles.toml"
+    profiles_file.write_text(
+        common_profiles + "[layout.1pn5a]\nroms = ['1PN5A']\n", encoding="utf-8"
+    )
+    assert "1pn5a" in _route_verify_layouts.registered_layouts(repo)
+    subprocess.run([*git, "checkout", "--", "patches/rom-address-profiles.toml"], check=True)
+
+    # 2. Diverged base vs PR head: base advances on 1me3b while PR edits 1ek7a and adds 1pn5a.
+    subprocess.run([*git, "checkout", "-q", "-b", "pr-branch", common], check=True)
+    pr_head = _git_commit_repo(
+        repo,
+        {
+            "patches/rom-address-profiles.toml": (
+                common_profiles.replace("0x162000", "0x162100", 1)
+                + "[layout.1pn5a]\nroms = ['1PN5A']\n"
+            )
+        },
+        "pr edits 1ek7a and adds 1pn5a",
+    )
+    # Switch working tree back to diverged base (so working tree does NOT contain 1pn5a).
+    subprocess.run([*git, "checkout", "-q", "-B", "main-branch", common], check=True)
+    diverged_base = _git_commit_repo(
+        repo,
+        {
+            "patches/rom-address-profiles.toml": (
+                common_profiles.replace(
+                    "[layout.1me3b]\nroms = ['1ME3B']\nfree_rom_start = 0x162000\n",
+                    "[layout.1me3b]\nroms = ['1ME3B']\nfree_rom_start = 0x163000\n",
+                )
+            )
+        },
+        "main advances 1me3b independently",
+    )
+    assert "1pn5a" not in _route_verify_layouts.registered_layouts(repo)
+    decision = route_verify.route_changes(
+        route_verify.changed_files(diverged_base, pr_head, cwd=repo),
+        base=diverged_base,
+        head=pr_head,
+        root=repo,
+    )
+    assert decision.firmware
+    assert decision.firmware_layouts == ("1ek7a", "1pn5a")
+
+
+def test_route_verify_feature_layout_bindings_match_feature_manifests():
+    from tools.ci import _route_verify_layouts
+    from tools.sh_elf_run import verify_ignition_consumers
+
+    index = _route_verify_layouts._load_layout_index(ROOT)
+    assert index is not None
+    features_doc = tomllib.loads((ROOT / "patches" / "features.toml").read_text(encoding="utf-8"))
+    features_by_key = {entry["key"]: entry for entry in features_doc["feature"]}
+
+    def _manifest_layout(rel_path: str) -> str:
+        doc = tomllib.loads((ROOT / rel_path).read_text(encoding="utf-8"))
+        rom = str(doc["rom"]).upper()
+        return index.rom_to_layout[rom]
+
+    # launch_control: payload owner matches rolling_launch capability layouts.
+    lc_entry = features_by_key["launch_control"]
+    lc_owner = _manifest_layout(lc_entry["manifest"])
+    lc_caps = _route_verify_layouts._capability_layouts(index, "rolling_launch")
+    assert lc_owner in lc_caps
+    assert _route_verify_layouts._LAYOUT_EXACT_PATHS[lc_entry["payloads"]] == lc_caps
+
+    # rotational_idle: manifest + overrides match hardcoded 7mfk exact/template bindings.
+    ri_entry = features_by_key["rotational_idle"]
+    ri_owners = {_manifest_layout(ri_entry["manifest"])}
+    for rom in ri_entry.get("manifests_by_rom", {}):
+        ri_owners.add(index.rom_to_layout[rom.upper()])
+    assert _route_verify_layouts._LAYOUT_EXACT_PATHS[ri_entry["payloads"]] == frozenset(ri_owners)
+    assert _route_verify_layouts._template_id_layouts(
+        index, "rotational_idle:rotational-idle-engine"
+    ) == frozenset(ri_owners)
+
+    # live_tuning: base + per-ROM overrides match exact paths and template bindings.
+    lt_entry = features_by_key["live_tuning"]
+    lt_base = _manifest_layout(lt_entry["manifest"])
+    assert _route_verify_layouts._LAYOUT_EXACT_PATHS[lt_entry["payloads"]] == frozenset({lt_base})
+    assert _route_verify_layouts._template_id_layouts(
+        index, "live_tuning:live-tuning-hooks"
+    ) == frozenset({lt_base})
+    for rom, manifest_path in lt_entry.get("manifests_by_rom", {}).items():
+        lid = index.rom_to_layout[rom.upper()]
+        assert _route_verify_layouts._LAYOUT_EXACT_PATHS[manifest_path] == frozenset({lid})
+    for rom, payload_path in lt_entry.get("payloads_by_rom", {}).items():
+        lid = index.rom_to_layout[rom.upper()]
+        assert _route_verify_layouts._LAYOUT_EXACT_PATHS[payload_path] == frozenset({lid})
+        assert _route_verify_layouts._template_id_layouts(
+            index, f"live_tuning:live-tuning-{lid}-hooks"
+        ) == frozenset({lid})
+
+    # Every stock ignition consumer assembly source is layout-scoped AND deep-tier gated.
+    for lid, filename in verify_ignition_consumers.STOCK_SOURCES_BY_LAYOUT.items():
+        rel = f"tools/sh_elf_run/{filename}"
+        assert _route_verify_layouts._LAYOUT_EXACT_PATHS[rel] == frozenset({lid})
+        assert rel in _route_verify_layouts._DEEP_TIER_PATHS
+
+
+def test_verify_workflow_passes_firmware_layouts_to_firmware_gate():
+    workflow = yaml.safe_load(
+        (ROOT / ".github" / "workflows" / "verify.yml").read_text(encoding="utf-8")
+    )
+    changes_outputs = workflow["jobs"]["changes"]["outputs"]
+    assert changes_outputs["firmware_layouts"] == "${{ steps.filter.outputs.firmware_layouts }}"
+    assert changes_outputs["firmware_tier"] == "${{ steps.filter.outputs.firmware_tier }}"
+
+    firmware_steps = workflow["jobs"]["firmware"]["steps"]
+    verify_step = next(s for s in firmware_steps if s.get("name") == "make verify-firmware")
+    assert verify_step["env"]["FIRMWARE_LAYOUTS"] == "${{ needs.changes.outputs.firmware_layouts }}"
+    assert verify_step["env"]["FIRMWARE_TIER"] == "${{ needs.changes.outputs.firmware_tier }}"
+    assert "FIRMWARE_LAYOUTS=" in verify_step["run"]
+    assert "FIRMWARE_TIER=" in verify_step["run"]
