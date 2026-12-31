@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import contextlib
 import time
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from nulz_studio_sdk import (
     DtcEntry,
@@ -28,10 +28,11 @@ from nulz_studio_sdk import (
     UdsSession,
 )
 
+from .protocols_body_dids import resolve_platform_can_profile
+from .protocols_chassis_can_services import NissanChassisCanServicesMixin
 from .protocols_chassis_dids import (
     ChassisDidSpec,
     ChassisModuleProfile,
-    resolve_chassis_can_profile,
 )
 from .protocols_ncs_codec import (
     NISSAN_NCS_SESSION_DEFAULT,
@@ -40,8 +41,9 @@ from .protocols_ncs_codec import (
     decode_kwp_dtc_records,
     opt_float,
     opt_int,
+    parse_nissan_2183_ecu_id,
 )
-from .protocols_ncs_services import NISSAN_ROUTINE_STATUS_IN_PROGRESS, decode_support_bitmap_bank
+from .protocols_ncs_services import decode_support_bitmap_bank
 from .protocols_tcm_codec import format_sid1a_payload
 
 if TYPE_CHECKING:
@@ -53,10 +55,12 @@ _FALLBACK_NRCS: tuple[int, ...] = (0x11, 0x12, 0x13, 0x31, 0x7E, 0x7F)
 _UNSUPPORTED_DID_NRCS: tuple[int, ...] = (*_FALLBACK_NRCS, 0x22)
 _S3_RECOVERY_NRCS: tuple[int, ...] = (0x80, 0x7E, 0x7F)
 _MAX_BITMAP_BANKS = 4
+_UDS_SESSION_DEFAULT = 0x01
+_UDS_SESSION_EXTENDED = 0x03
 
 
-class NissanChassisCanSession(UdsSession):
-    """Profile-parameterized ISO-TP CAN diagnostic session for Nissan chassis/drivetrain ECUs."""
+class NissanChassisCanSession(NissanChassisCanServicesMixin, UdsSession):
+    """Profile-parameterized ISO-TP CAN diagnostic session for Nissan platform ECUs."""
 
     protocol_id = NISSAN_CHASSIS_CAN_PROTOCOL_ID
 
@@ -75,7 +79,7 @@ class NissanChassisCanSession(UdsSession):
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
-        profile = resolve_chassis_can_profile(module_profile, tx_id=tx_id)
+        profile = resolve_platform_can_profile(module_profile, tx_id=tx_id)
         eff_tx = profile.default_tx_id if tx_id is None else int(tx_id)
         eff_rx = profile.default_rx_id if rx_id is None else int(rx_id)
         super().__init__(
@@ -95,9 +99,12 @@ class NissanChassisCanSession(UdsSession):
         self.module_profile: str = profile.profile_id
         self.target_id: str = (target_id or profile.target_id).strip().lower()
         self._active_session = NISSAN_NCS_SESSION_DEFAULT
+        self._session_dialect: Literal["kwp", "uds"] = "kwp"
         self._extended_session_supported: bool | None = None
-        self._active_io_lids: dict[int, int | None] = {}
-        self._active_rids: set[int] = set()
+        self._active_io_lids: dict[int, tuple[int, bytes, bytes | None] | None] = {}
+        self._active_rids: dict[int, bytes | None] = {}
+        self._active_rid_stop_fallbacks: dict[int, tuple[bytes, ...]] = {}
+        self._active_uds_rids: set[int] = set()
         self._discovered_dids: frozenset[int] | None = None
         self._unsupported_dids: set[int] = set()
         self._selected_chassis_keys: tuple[str, ...] = ()
@@ -119,10 +126,23 @@ class NissanChassisCanSession(UdsSession):
     def _invalidate_session_cache(self) -> None:
         super()._invalidate_session_cache()
         self._active_session = NISSAN_NCS_SESSION_DEFAULT
+        self._session_dialect = "kwp"
         self._extended_session_supported = None
         self._active_io_lids = {}
-        self._active_rids = set()
+        self._active_rids = {}
+        self._active_rid_stop_fallbacks = {}
+        self._active_uds_rids = set()
         self._unsupported_dids = set()
+
+    def _extended_session_id(self) -> int:
+        return (
+            _UDS_SESSION_EXTENDED if self._session_dialect == "uds" else NISSAN_NCS_SESSION_EXTENDED
+        )
+
+    def _default_session_id(self) -> int:
+        return (
+            _UDS_SESSION_DEFAULT if self._session_dialect == "uds" else NISSAN_NCS_SESSION_DEFAULT
+        )
 
     @contextlib.contextmanager
     def service_transaction(self) -> Generator[None]:
@@ -133,12 +153,14 @@ class NissanChassisCanSession(UdsSession):
     def close(self) -> None:
         with self._lock:
             has_releasable_io = any(opt is not None for opt in self._active_io_lids.values())
+            has_releasable_rid = any(stop is not None for stop in self._active_rids.values())
             was_active = (
                 self.is_open
                 and (
-                    self._active_session not in (0x01, NISSAN_NCS_SESSION_DEFAULT)
+                    self._active_session not in (_UDS_SESSION_DEFAULT, NISSAN_NCS_SESSION_DEFAULT)
                     or has_releasable_io
-                    or bool(self._active_rids)
+                    or has_releasable_rid
+                    or bool(self._active_uds_rids)
                 )
                 and getattr(self.connection, "is_open", False)
                 and not self._is_listen_only()
@@ -157,11 +179,17 @@ class NissanChassisCanSession(UdsSession):
         timeout_s: float = 1.0,
     ) -> bytes:
         with self._lock:
-            sess = NISSAN_NCS_SESSION_EXTENDED if session_type is None else int(session_type)
+            sess = self._extended_session_id() if session_type is None else int(session_type)
             body = super().start_diagnostic_session(sess, timeout_s=timeout_s)
-            if sess in (0x01, NISSAN_NCS_SESSION_DEFAULT):
+            if sess == _UDS_SESSION_EXTENDED:
+                self._session_dialect = "uds"
+            elif sess == NISSAN_NCS_SESSION_EXTENDED:
+                self._session_dialect = "kwp"
+            if sess in (_UDS_SESSION_DEFAULT, NISSAN_NCS_SESSION_DEFAULT):
                 self._active_io_lids = {}
-                self._active_rids = set()
+                self._active_rids = {}
+                self._active_rid_stop_fallbacks = {}
+                self._active_uds_rids = set()
             return bytes(body)
 
     def tester_present(
@@ -171,7 +199,10 @@ class NissanChassisCanSession(UdsSession):
         timeout_s: float = 0.5,
     ) -> None:
         with self._lock:
-            sub = 0x02 if suppress_response else 0x01
+            if self._session_dialect == "uds":
+                sub = 0x80 if suppress_response else 0x00
+            else:
+                sub = 0x02 if suppress_response else 0x01
             if suppress_response:
                 self._client.send_only(bytes((0x3E, sub)))
             else:
@@ -179,27 +210,35 @@ class NissanChassisCanSession(UdsSession):
             self._last_tester_present_at = self._clock()
 
     def _enter_extended_best_effort(self, *, timeout_s: float = 1.0) -> None:
-        if (
-            self._active_session == NISSAN_NCS_SESSION_EXTENDED
-            or self._extended_session_supported is False
-        ):
+        target_sess = self._extended_session_id()
+        if self._active_session == target_sess or self._extended_session_supported is False:
             return
-        # Only suppress NRC (module stays in default session when 0xC0 is unsupported);
+        # Only suppress NRC (module stays in default session when extended is unsupported);
         # let IsoTpTimeoutError / TransportError propagate immediately so unequipped
         # optional modules fail fast during multi-module DTC scans.
         try:
-            self.start_diagnostic_session(NISSAN_NCS_SESSION_EXTENDED, timeout_s=timeout_s)
+            self.start_diagnostic_session(target_sess, timeout_s=timeout_s)
         except NegativeResponseError as exc:
+            if self._session_dialect == "kwp" and exc.nrc == 0x12:
+                try:
+                    self.start_diagnostic_session(_UDS_SESSION_EXTENDED, timeout_s=timeout_s)
+                except NegativeResponseError as uds_exc:
+                    if uds_exc.nrc in (0x11, 0x12, 0x7E, 0x7F):
+                        self._extended_session_supported = False
+                else:
+                    self._session_dialect = "uds"
+                    self._extended_session_supported = True
+                return
             if exc.nrc in (0x11, 0x12, 0x7E, 0x7F):
                 self._extended_session_supported = False
         else:
             self._extended_session_supported = True
 
     def _recover_extended_session(self, *, timeout_s: float) -> bool:
-        self._active_session = NISSAN_NCS_SESSION_DEFAULT
+        self._active_session = self._default_session_id()
         try:
             self.start_diagnostic_session(
-                NISSAN_NCS_SESSION_EXTENDED, timeout_s=min(timeout_s, 1.0)
+                self._extended_session_id(), timeout_s=min(timeout_s, 1.0)
             )
         except (NegativeResponseError, ProtocolError, IsoTpTimeoutError):
             return False
@@ -309,47 +348,74 @@ class NissanChassisCanSession(UdsSession):
                 raise
             return True
 
+    def _query_2183_ecu_id(self, fields: dict[str, str], *, timeout_s: float) -> str:
+        with contextlib.suppress(NegativeResponseError, ProtocolError, IsoTpTimeoutError):
+            body = self.uds_request(0x21, b"\x83", timeout_s=min(timeout_s, 0.8))
+            payload = body[1:] if (len(body) > 1 and body[0] == 0x83) else body
+            if payload:
+                fields["ecu_id_2183_hex"] = payload.hex().upper()
+                text = parse_nissan_2183_ecu_id(payload)
+                if text:
+                    fields["part_number"] = text
+                    return text
+        return ""
+
+    def _query_2110_ecu_id(self, fields: dict[str, str], *, timeout_s: float) -> str:
+        with contextlib.suppress(NegativeResponseError, ProtocolError, IsoTpTimeoutError):
+            body = self.uds_request(0x21, b"\x10", timeout_s=min(timeout_s, 0.8))
+            payload = body[1:] if (len(body) > 1 and body[0] == 0x10) else body
+            text = clean_ascii(payload)
+            if text:
+                fields["part_number"] = text
+                return text
+        return ""
+
+    def _query_1a81_ecu_id(self, fields: dict[str, str], *, timeout_s: float) -> str:
+        with contextlib.suppress(NegativeResponseError, ProtocolError, IsoTpTimeoutError):
+            body = self.uds_request(0x1A, b"\x81", timeout_s=min(timeout_s, 0.8))
+            text, _is_ascii = format_sid1a_payload(0x81, body, prefer_ascii=True)
+            if text:
+                fields["ecu_id"] = text
+                return text
+        return ""
+
+    def _query_uds_info_dids(
+        self, fields: dict[str, str], part_number: str, *, timeout_s: float
+    ) -> tuple[str, str]:
+        vin = ""
+        for did, key in ((0xF187, "part_number"), (0xF190, "vin")):
+            if (key == "part_number" and part_number) or (key == "vin" and vin):
+                continue
+            with contextlib.suppress(NegativeResponseError, ProtocolError, IsoTpTimeoutError):
+                body = self.uds_request(0x22, did.to_bytes(2, "big"), timeout_s=min(timeout_s, 0.6))
+                payload = body[2:] if len(body) > 2 else b""
+                text = clean_ascii(payload)
+                if text:
+                    fields[key] = text
+                    if key == "part_number":
+                        part_number = text
+                    else:
+                        vin = text
+        return part_number, vin
+
     def read_ecu_info(self, *, timeout_s: float = 1.0) -> EcuInfo:
-        """Query part number / ECU ID via ``21 10``, ``1A 81``, ``22 F187``/``F190``."""
+        """Query ECU ID via ``21 83``, ``21 10``, ``1A 81``, and ``22 F187``/``F190``."""
         with self._lock:
             if self._is_listen_only():
                 return EcuInfo(protocol_id=self.protocol_id, extra={})
             self._enter_extended_best_effort(timeout_s=min(timeout_s, 0.8))
             fields: dict[str, str] = {}
-            part_number = ""
-            vin = ""
-            # 1. Nissan SpecB part number (21 10)
-            with contextlib.suppress(NegativeResponseError, ProtocolError, IsoTpTimeoutError):
-                body = self.uds_request(0x21, b"\x10", timeout_s=min(timeout_s, 0.8))
-                payload = body[1:] if (len(body) > 1 and body[0] == 0x10) else body
-                text = clean_ascii(payload)
-                if text:
-                    part_number = text
-                    fields["part_number"] = text
-            # 2. KWP2000 ECU ID (1A 81)
-            if not part_number:
-                with contextlib.suppress(NegativeResponseError, ProtocolError, IsoTpTimeoutError):
-                    body = self.uds_request(0x1A, b"\x81", timeout_s=min(timeout_s, 0.8))
-                    text, _is_ascii = format_sid1a_payload(0x81, body, prefer_ascii=True)
-                    if text:
-                        part_number = text
-                        fields["ecu_id"] = text
-            # 3. UDS F187 / F190 fallback
-            for did, key in ((0xF187, "part_number"), (0xF190, "vin")):
-                if (key == "part_number" and part_number) or (key == "vin" and vin):
-                    continue
-                with contextlib.suppress(NegativeResponseError, ProtocolError, IsoTpTimeoutError):
-                    body = self.uds_request(
-                        0x22, did.to_bytes(2, "big"), timeout_s=min(timeout_s, 0.6)
-                    )
-                    payload = body[2:] if len(body) > 2 else b""
-                    text = clean_ascii(payload)
-                    if text:
-                        fields[key] = text
-                        if key == "part_number":
-                            part_number = text
-                        else:
-                            vin = text
+            if self.profile.prefer_2183_ecu_id:
+                part_number = self._query_2183_ecu_id(
+                    fields, timeout_s=timeout_s
+                ) or self._query_2110_ecu_id(fields, timeout_s=timeout_s)
+            else:
+                part_number = (
+                    self._query_2110_ecu_id(fields, timeout_s=timeout_s)
+                    or self._query_2183_ecu_id(fields, timeout_s=timeout_s)
+                    or self._query_1a81_ecu_id(fields, timeout_s=timeout_s)
+                )
+            part_number, vin = self._query_uds_info_dids(fields, part_number, timeout_s=timeout_s)
             return EcuInfo(
                 protocol_id=self.protocol_id,
                 ecu_id=part_number,
@@ -381,13 +447,35 @@ class NissanChassisCanSession(UdsSession):
             bank += 0x20
         return found, any_ok
 
+    def _probe_configured_dids(self, *, timeout_s: float) -> tuple[set[int], bool]:
+        found: set[int] = set()
+        seen: set[int] = set()
+        for spec, _param in self._chassis_specs_by_key.values():
+            did = spec.did
+            if did in seen:
+                continue
+            seen.add(did)
+            if self.stop_requested():
+                return found, False
+            if did in self._unsupported_dids:
+                continue
+            if self._read_single_did(did, timeout_s=timeout_s) is not None:
+                found.add(did)
+        return found, True
+
     def discover_parameters(self, *, timeout_s: float = 1.0) -> tuple[ProtocolParameter, ...]:
-        """Discover live supported SID ``0x22`` DIDs via module capability bitmaps."""
+        """Discover live supported SID ``0x22`` DIDs via bitmaps or direct read-only probe."""
         with self._lock:
             if not self._chassis_specs_by_key or self._is_listen_only():
                 return self.available_parameters()
             self._enter_extended_best_effort(timeout_s=min(timeout_s, 1.0))
-            found: set[int] = set()
+            if not self.profile.bitmap_banks:
+                found, completed = self._probe_configured_dids(timeout_s=min(timeout_s, 0.6))
+                if completed:
+                    with self._state_lock:
+                        self._discovered_dids = frozenset(found)
+                return self.available_parameters()
+            found_banks: set[int] = set()
             any_ok = False
             completed = True
             for bank in self.profile.bitmap_banks:
@@ -396,11 +484,11 @@ class NissanChassisCanSession(UdsSession):
                     break
                 bank_ids, ok = self._query_did_bitmap_family(bank, timeout_s=min(timeout_s, 0.8))
                 if ok:
-                    found.update(bank_ids)
+                    found_banks.update(bank_ids)
                     any_ok = True
             if completed:
                 with self._state_lock:
-                    self._discovered_dids = frozenset(found) if any_ok else None
+                    self._discovered_dids = frozenset(found_banks) if any_ok else None
             return self.available_parameters()
 
     def _read_single_did(self, did: int, *, timeout_s: float) -> bytes | None:
@@ -456,7 +544,7 @@ class NissanChassisCanSession(UdsSession):
                 if raw is None:
                     continue
                 for key, spec in entries:
-                    if len(raw) >= spec.wire_length:
+                    if len(raw) >= spec.byte_offset + spec.wire_length:
                         values[key] = spec.decode(raw)
             return ProtocolSample(
                 protocol_id=self.protocol_id,
@@ -464,228 +552,12 @@ class NissanChassisCanSession(UdsSession):
                 values=values,
             )
 
-    def _uds_request_with_s3_recovery(
-        self,
-        sid: int,
-        data: bytes,
-        *,
-        timeout_s: float,
-    ) -> bytes:
-        for attempt in range(2):
-            try:
-                return bytes(self.uds_request(sid, data, timeout_s=timeout_s))
-            except NegativeResponseError as exc:
-                if (
-                    attempt == 0
-                    and exc.nrc in _S3_RECOVERY_NRCS
-                    and self._recover_extended_session(timeout_s=timeout_s)
-                ):
-                    continue
-                raise
-        raise ProtocolError(f"SID 0x{sid:02X} S3 recovery retry exhausted")
-
-    def query_service_bitmap(
-        self,
-        sid: int,
-        *,
-        banked: bool = True,
-        allow_unsupported: bool = False,
-        timeout_s: float = 1.5,
-    ) -> frozenset[int]:
-        """Query live Nissan support bitmap banks for SID ``0x30`` / ``0x31`` / ``0x3B``."""
-        with self._lock:
-            self._require_writable(f"query SID 0x{sid:02X} support bitmap")
-            self._enter_extended_best_effort(timeout_s=min(timeout_s, 1.0))
-            supported: set[int] = set()
-            bank = 0x00
-            for idx in range(_MAX_BITMAP_BANKS):
-                try:
-                    body = self._uds_request_with_s3_recovery(
-                        sid, bytes((bank,)), timeout_s=timeout_s
-                    )
-                except NegativeResponseError as exc:
-                    if idx == 0:
-                        if allow_unsupported and exc.nrc in (0x11, 0x12, 0x31):
-                            return frozenset()
-                        raise ProtocolError(
-                            f"ECU rejected SID 0x{sid:02X} capability bitmap query "
-                            f"(NRC 0x{exc.nrc:02X}); refusing action (fail-closed)"
-                        ) from exc
-                    break
-                if len(body) < 5 or body[0] != bank:
-                    raise ProtocolError(
-                        f"malformed SID 0x{sid:02X} 0x{bank:02X} bitmap response: {body.hex(' ')}"
-                    )
-                ids, has_next = decode_support_bitmap_bank(bank, body[1:5])
-                supported.update(ids)
-                if not banked or not has_next:
-                    break
-                bank += 0x20
-            return frozenset(supported)
-
-    def verify_service_supported(
-        self,
-        sid: int,
-        lid: int,
-        *,
-        label: str,
-        banked: bool = True,
-        timeout_s: float = 1.5,
-    ) -> frozenset[int]:
-        """Fail closed unless live ECU bitmap advertises ``(sid, lid)``."""
-        supported = self.query_service_bitmap(sid, banked=banked, timeout_s=timeout_s)
-        lid_i = int(lid) & 0xFF
-        if lid_i not in supported:
-            raise ProtocolError(
-                f"{label} (SID 0x{sid:02X} LID 0x{lid_i:02X}) is not supported by live ECU "
-                f"{self.target_id} capability bitmap"
-            )
-        return supported
-
-    def chassis_io_control(  # noqa: PLR0913
-        self,
-        lid: int,
-        control_option: int,
-        data: bytes = b"",
-        *,
-        return_option: int | None = 0x11,
-        track_active: bool | None = None,
-        timeout_s: float = 2.0,
-    ) -> bytes:
-        """Send CAN ``SID 0x30 <lid> <control_option> [data...]`` with TX-attempted tracking."""
-        lid_b = int(lid) & 0xFF
-        opt_b = int(control_option) & 0xFF
-        ret_opt = None if return_option is None else (int(return_option) & 0xFF)
-        is_stop = ret_opt is not None and opt_b == ret_opt
-        should_track = (
-            (not is_stop and opt_b != 0x01 and ret_opt is not None)
-            if track_active is None
-            else bool(track_active)
-        )
-        with self._lock:
-            self._require_writable(f"run SID 0x30 LID 0x{lid_b:02X}")
-            self._enter_extended_best_effort(timeout_s=min(timeout_s, 1.0))
-            had_prev = lid_b in self._active_io_lids
-            prev_val = self._active_io_lids.get(lid_b)
-            if should_track:
-                self._active_io_lids[lid_b] = ret_opt
-            try:
-                body = self.uds_request(
-                    0x30, bytes((lid_b, opt_b)) + bytes(data), timeout_s=timeout_s
-                )
-            except NegativeResponseError:
-                if should_track:
-                    if had_prev:
-                        self._active_io_lids[lid_b] = prev_val
-                    else:
-                        self._active_io_lids.pop(lid_b, None)
-                raise
-            if not body or body[0] != lid_b:
-                raise ProtocolError(
-                    f"unexpected SID 0x30 response for LID 0x{lid_b:02X}: {body.hex(' ')}"
-                )
-            if is_stop:
-                self._active_io_lids.pop(lid_b, None)
-            return bytes(body)
-
-    def chassis_start_routine(
-        self,
-        rid: int,
-        entry_option: int = 0x00,
-        data: bytes = b"",
-        *,
-        track_active: bool = True,
-        timeout_s: float = 2.0,
-    ) -> bytes:
-        """Send CAN ``SID 0x31 <rid> <entry_option> [data...]`` with TX-attempted tracking."""
-        rid_b = int(rid) & 0xFF
-        opt_b = int(entry_option) & 0xFF
-        mark_active = track_active and opt_b == 0x00
-        with self._lock:
-            self._require_writable(f"start SID 0x31 RID 0x{rid_b:02X}")
-            self._enter_extended_best_effort(timeout_s=min(timeout_s, 1.0))
-            had_prev = rid_b in self._active_rids
-            if mark_active:
-                self._active_rids.add(rid_b)
-            try:
-                body = self.uds_request(
-                    0x31, bytes((rid_b, opt_b)) + bytes(data), timeout_s=timeout_s
-                )
-            except NegativeResponseError:
-                if mark_active and not had_prev:
-                    self._active_rids.discard(rid_b)
-                raise
-            if len(body) < 2 or body[0] != rid_b:
-                raise ProtocolError(
-                    f"unexpected SID 0x31 response for RID 0x{rid_b:02X}: {body.hex(' ')}"
-                )
-            if body[1] != NISSAN_ROUTINE_STATUS_IN_PROGRESS:
-                self._active_rids.discard(rid_b)
-            return bytes(body)
-
-    def chassis_poll_routine(self, rid: int, *, timeout_s: float = 2.0) -> bytes:
-        """Poll CAN routine status via ``SID 0x31 <rid> 0x01``."""
-        return self.chassis_start_routine(rid, 0x01, track_active=False, timeout_s=timeout_s)
-
-    def chassis_stop_routine(
-        self,
-        rid: int,
-        data: bytes = b"\x00",
-        *,
-        timeout_s: float = 2.0,
-    ) -> bytes:
-        """Stop CAN routine via ``SID 0x32 <rid> [data...]``."""
-        rid_b = int(rid) & 0xFF
-        with self._lock:
-            self._require_writable(f"stop SID 0x32 RID 0x{rid_b:02X}")
-            self._enter_extended_best_effort(timeout_s=min(timeout_s, 1.0))
-            body = self.uds_request(0x32, bytes((rid_b,)) + bytes(data), timeout_s=timeout_s)
-            if not body or body[0] != rid_b:
-                raise ProtocolError(
-                    f"unexpected SID 0x32 response for RID 0x{rid_b:02X}: {body.hex(' ')}"
-                )
-            self._active_rids.discard(rid_b)
-            return bytes(body)
-
-    def is_io_active(self, lid: int) -> bool:
-        return (int(lid) & 0xFF) in self._active_io_lids
-
-    def clear_io_active(self, lid: int) -> None:
-        self._active_io_lids.pop(int(lid) & 0xFF, None)
-
-    def is_routine_active(self, rid: int) -> bool:
-        return (int(rid) & 0xFF) in self._active_rids
-
-    def clear_routine_active(self, rid: int) -> None:
-        self._active_rids.discard(int(rid) & 0xFF)
-
-    def release_active_procedures(
-        self,
-        *,
-        return_default_session: bool = False,
-        timeout_s: float = 0.5,
-    ) -> None:
-        """Best-effort release of all active ``0x30`` IOLIDs and ``0x31`` routines."""
-        with self._lock:
-            for lid, ret_opt in list(self._active_io_lids.items()):
-                if ret_opt is not None:
-                    with contextlib.suppress(Exception):
-                        self.uds_request(0x30, bytes((lid, ret_opt)), timeout_s=timeout_s)
-                self._active_io_lids.pop(lid, None)
-            for rid in list(self._active_rids):
-                with contextlib.suppress(Exception):
-                    self.uds_request(0x32, bytes((rid, 0x00)), timeout_s=timeout_s)
-                self._active_rids.discard(rid)
-            if return_default_session and self._active_session != NISSAN_NCS_SESSION_DEFAULT:
-                with contextlib.suppress(Exception):
-                    self.start_diagnostic_session(NISSAN_NCS_SESSION_DEFAULT, timeout_s=timeout_s)
-
 
 class NissanChassisCanProtocol(ProtocolProvider):
-    """ProtocolProvider for Nissan FM-platform CAN chassis & drivetrain modules."""
+    """ProtocolProvider for Nissan FM-platform CAN chassis, body, comfort, & ADAS modules."""
 
     protocol_id = NISSAN_CHASSIS_CAN_PROTOCOL_ID
-    display_name = "Nissan Chassis / Drivetrain CAN (AWD / ABS / 7AT / 4WAS / EPS)"
+    display_name = "Nissan Platform CAN (Chassis / Body / Comfort / ADAS)"
     capabilities = ProtocolCapabilities(
         live_polling=True,
         fast_poll=False,

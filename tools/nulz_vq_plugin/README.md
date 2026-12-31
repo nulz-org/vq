@@ -25,20 +25,30 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
     opt-in `0x21` LID reads, Nissan + Bosch `0x1A` ECU IDs, KWP2000 S3
     re-init recovery, preflight-guarded `0x14` DTC clear, and live-checked
     KOEO-gated Level 11/12 NVM resets).
-  - `nissan-chassis-can` - FM-platform CAN chassis & drivetrain diagnostics
-    (`PR_DiagOnCANSpecA`/`SpecB`, `0x10 0xC0`, `0x17`/`0x18`/`0x19` DTC read,
-    `14 FF 00`/`14 FF FF`/`14 FF FF FF` DTC clear, live `0x22` bitmap discovery
-    & polling, and fail-closed `0x30`/`0x31`/`0x32` capability-gated service
-    actions) covering ALL MODE AWD (`0x748/0x768`), ABS/VDC/TCS (`0x740/0x760`),
-    7AT RE7R01A TCM (`0x7E1/0x7E9`), optional 4WAS Main/RAS (`0x753/0x773`),
-    4WAS Front (`0x701/0x721`), and EPS/EHPS (`0x742/0x762`).
+  - `nissan-chassis-can` - FM-platform CAN chassis, drivetrain, body, comfort,
+    lighting, and ADAS diagnostics (`PR_DiagOnCANSpecA`/`SpecB`/`PR_UDSOnCAN`,
+    `0x10 0xC0` with UDS `0x10 0x03` / `0x3E 0x00` / `0x10 0x01` dialect
+    fallback, `0x21 0x83`/`0x21 0x10`/`0x22 F187` ECU ID,
+    `0x17`/`0x18`/`0x19` DTC read, `14 FF 00`/`14 FF FF`/`14 FF FF FF` DTC
+    clear, live `0x22` bitmap/probe discovery & polling, and fail-closed
+    `0x30`/`0x31`/`0x32`/`0x3B` capability-gated service actions) covering
+    ALL MODE AWD (`0x748/0x768`), ABS/VDC/TCS (`0x740/0x760`), 7AT RE7R01A TCM
+    (`0x7E1/0x7E9`), optional 4WAS Main/RAS (`0x753/0x773`), 4WAS Front
+    (`0x701/0x721`), EPS/EHPS (`0x742/0x762`), HVAC (`0x744/0x764`), TPMS
+    (`0x758/0x778`), Auto Drive Positioner (`0x74F/0x76F`), Intelligent Key
+    (`0x74C/0x76C`), Adaptive Front-lighting / AFS (`0x75C/0x77C`), Sonar
+    (`0x74E/0x76E`), Around View Monitor / AVM (`0x775/0x776`), Multi AV
+    (`0x747/0x767`), ICC/ADAS (`0x75D/0x77D`), Laser/Radar (`0x723/0x735`),
+    Precrash Seatbelt (`0x754/0x774`), and Convertible Roof (`0x74B/0x76B`).
   - `nissan-chassis-kline` - Early-V36 K-Line `PR_DDL2` (`ISO 14230`,
-    `10400 baud`, `fast_init`) chassis & drivetrain diagnostics covering
+    `10400 baud`, `fast_init`) chassis & lighting diagnostics covering
     ALL MODE AWD (`target 0x22`, field-verified `41650-JK500`: `1A 80/81`,
     `SID 0xA3` DTCs, `22 <DID> 04 01` + `AC 81`/`21 81 04 01` batch polling,
-    `30 00` capability bitmap, `30 02 <raw> 00`/`30 02 00 FF` ETS S/V) and
+    `30 00` capability bitmap, `30 02 <raw> 00`/`30 02 00 FF` ETS S/V),
     ABS/VDC/TCS (`target 0x28`, `47660-JK51A`, C3P EV 604 live DIDs and
-    `0x30` sensor calibrations).
+    `0x30` sensor calibrations), and Head Lamp Levelizer (`target 0x71`,
+    C3P EV 518/519 DTCs, `30 01` actuator test, and `3B 01 02 00 55`
+    height-sensor initialization).
 - **Telemetry Stream UI (`toolbar`, `status_pill`, `menu`)**:
   - Dedicated movable `Nissan VQ HR` plugin toolbar with a native Qt split
     button (`Stream` / `Stop` 1-click toggle plus right dropdown menu for
@@ -107,25 +117,36 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
   - Declarative QH0 Flow Quantity / Flow Potential live map-tracker rules.
 - **Diagnostics & Service Functions (`diagnostics`, `service_action` on API v1.1+)**:
   - VQ HR / VHR diagnostic module targets (`diagnostic_targets()`) for the
-    generic `nulz` DTC Manager: ECM (`0x7E0/0x7E8`), 7AT/CAN TCM
-    (`0x7E1/0x7E9`), ALL MODE AWD CAN (`0x748/0x768`), ABS/VDC/TCS CAN
-    (`0x740/0x760`), Combination Meter (`0x743/0x763`), BCM (`0x745/0x765`),
-    IPDM E/R (`0x74D/0x76D`), RE5R05A 5AT TCM K-Line (`0x18`), ALL MODE AWD
-    K-Line (`0x22`), ABS/VDC/TCS K-Line (`0x28`), optional 4WAS Main/RAS
-    (`0x753/0x773`), 4WAS Front (`0x701/0x721`), and EPS/EHPS (`0x742/0x762`).
+    generic `nulz` DTC Manager (26 targets; Air Bag / SRS `0x752/0x772`
+    excluded): ECM (`0x7E0/0x7E8`), 7AT/CAN TCM (`0x7E1/0x7E9`), ALL MODE AWD
+    CAN (`0x748/0x768`), ABS/VDC/TCS CAN (`0x740/0x760`), Combination Meter
+    (`0x743/0x763`), BCM (`0x745/0x765`), IPDM E/R (`0x74D/0x76D`), RE5R05A
+    5AT TCM K-Line (`0x18`), ALL MODE AWD K-Line (`0x22`), ABS/VDC/TCS K-Line
+    (`0x28`), optional 4WAS Main/RAS (`0x753/0x773`), 4WAS Front
+    (`0x701/0x721`), EPS/EHPS (`0x742/0x762`), HVAC (`0x744/0x764`), TPMS
+    (`0x758/0x778`), Auto Drive Positioner (`0x74F/0x76F`), Intelligent Key
+    (`0x74C/0x76C`), AFS (`0x75C/0x77C`), Head Lamp Levelizer K-Line (`0x71`),
+    Sonar (`0x74E/0x76E`), Around View Monitor (`0x775/0x776`), Multi AV
+    (`0x747/0x767`), ICC/ADAS (`0x75D/0x77D`), Laser/Radar (`0x723/0x735`),
+    Precrash Seatbelt (`0x754/0x774`), and Convertible Roof (`0x74B/0x76B`).
   - Target-scoped Nissan VQ HR / Hitachi / RE5R05A / RE7R01A / ATTESA E-TS /
-    ABS / 4WAS / EPS / body / CAN manufacturer DTC description catalog
-    (`dtc_descriptions_for_target()`, 306/306 ECM + 12 adjacent modules).
+    ABS / 4WAS / EPS / body / comfort / lighting / ADAS manufacturer DTC
+    description catalog (`dtc_descriptions_for_target()`, 306/306 ECM + 25
+    adjacent modules).
   - Declarative `ServiceActionProvider` (`service_actions.py`,
-    `service_actions_chassis.py`, activated automatically on Plugin API v1.1+
-    hosts) exposing 18 silicon-verified ECM Active Tests (`0x30`), Work Support
-    Routines (`0x31`/`0x32`), and Write Work Support (`0x3B`, including
-    `3B 81` VIN with CRC-16/X-25 LE), 2 KOEO/state-gated RE5R05A TCM K-Line
-    `0x14` NVM reset actions (Level 11/12), and 14 capability-bitmap-gated
-    CAN & K-Line chassis/drivetrain actions (AWD ETS S/V CAN/K-Line, AWD oil
-    reset & K-Line air bleed, ABS SAS / Decel-G / Side-G / Brake Pressure
-    calibrations, ABS Roller Bench Mode, 7AT G-sensor calibration, 4WAS Self
-    Diagnostic Mode, and EPS SAS adjustment).
+    `service_actions_chassis.py`, `service_actions_body.py`, activated
+    automatically on Plugin API v1.1+ hosts) exposing 18 silicon-verified ECM
+    Active Tests (`0x30`), Work Support Routines (`0x31`/`0x32`), and Write
+    Work Support (`0x3B`, including `3B 81` VIN with CRC-16/X-25 LE), 2
+    KOEO/state-gated RE5R05A TCM K-Line `0x14` NVM reset actions (Level 11/12),
+    14 capability-bitmap-gated CAN & K-Line chassis/drivetrain actions, and 32
+    fail-closed comfort/body/lighting actions (HVAC actuator/door tests, Door
+    Motor Starting Position Reset & settings; TPMS lamp/flasher tests &
+    bitmap-routed ID Registration; Auto Drive Pos seat/column motor tests, Easy
+    Exit settings & UDS end-stop learning; Intelligent Key safe antenna/buzzer/
+    indicator tests with key/NATS/ESCL/VIN excluded; AFS swivel/levelizer tests
+    & SpecA/SpecB calibration adjustments; and K-Line Head Lamp Levelizer lamp
+    test & height-sensor initialization).
 - **Bundled Data Pack, Stock ROM Definitions, Image Resolver & Patch Overlays (`rom_definition_source`, `rom_image_resolver`, `rom_overlay_provider`)**:
   - `data/pack.toml` declares the bundled data-pack metadata (`id`, `name`,
     `rom_defs_name`, `version`) and `[pack.assets]` paths alongside the strictly

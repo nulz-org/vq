@@ -104,6 +104,13 @@ def test_target_live_polling_and_ncs_reset_modes() -> None:
         "nissan.vq.tcm_kline",
         "nissan.vq.awd_kline",
         "nissan.vq.abs_kline",
+        "nissan.vq.hvac",
+        "nissan.vq.tpms",
+        "nissan.vq.auto_drive_pos",
+        "nissan.vq.ikey",
+        "nissan.vq.afs",
+        "nissan.vq.headlamp_levelizer",
+        "nissan.vq.sonar",
     ):
         assert targets[tid].supports_live_polling is True, f"expected live_polling on {tid}"
     for tid in (
@@ -114,6 +121,12 @@ def test_target_live_polling_and_ncs_reset_modes() -> None:
         "nissan.vq.4was_main",
         "nissan.vq.4was_front",
         "nissan.vq.eps",
+        "nissan.vq.avm",
+        "nissan.vq.multi_av",
+        "nissan.vq.icc",
+        "nissan.vq.laser_radar",
+        "nissan.vq.precrash_seatbelt",
+        "nissan.vq.convertible_roof",
     ):
         assert targets[tid].supports_live_polling is False, f"unexpected live_polling on {tid}"
     assert protocols.NissanNcsProtocol().supported_reset_modes() == (

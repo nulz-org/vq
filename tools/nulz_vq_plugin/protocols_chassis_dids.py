@@ -54,16 +54,17 @@ class ChassisDidSpec:
     invert_bit: bool = False
     mask: int | None = None
     value_map: tuple[tuple[int, float], ...] = ()
+    byte_offset: int = 0
     description: str = ""
 
     def decode(self, raw: bytes) -> float:
         """Decode big-endian SID ``0x22`` payload bytes into engineering units."""
-        if len(raw) < self.wire_length:
+        end = self.byte_offset + self.wire_length
+        if len(raw) < end:
             raise ProtocolError(
-                f"DID 0x{self.did:04X} ({self.key}) returned {len(raw)} B "
-                f"(expected {self.wire_length} B)"
+                f"DID 0x{self.did:04X} ({self.key}) returned {len(raw)} B (expected >= {end} B)"
             )
-        chunk = raw[: self.wire_length]
+        chunk = raw[self.byte_offset : end]
         if self.bit_shift is not None:
             val = int.from_bytes(chunk, "big", signed=False)
             bit_mask = (1 << self.bit_width) - 1
@@ -85,13 +86,16 @@ class ChassisDidSpec:
         """Project this DID spec to a ``nulz_studio_sdk.ProtocolParameter``."""
         if self.wire_length == 1:
             storage = "int8" if self.signed else "uint8"
+        elif self.wire_length == 4:
+            storage = "int32" if self.signed else "uint32"
         else:
             storage = "int16" if self.signed else "uint16"
-        param_id = (
-            f"0x{self.did:04X}:b{self.bit_shift}"
-            if self.bit_shift is not None
-            else f"0x{self.did:04X}"
-        )
+        if self.bit_shift is not None:
+            param_id = f"0x{self.did:04X}:b{self.bit_shift}"
+        elif self.byte_offset > 0:
+            param_id = f"0x{self.did:04X}@{self.byte_offset}"
+        else:
+            param_id = f"0x{self.did:04X}"
         return ProtocolParameter(
             key=f"{prefix}:{self.key}",
             param_id=param_id,
@@ -126,6 +130,7 @@ class ChassisModuleProfile:
     default_source_addr: int = 0xF1
     supports_0xac: bool = False
     max_0xac_entries: int = 12
+    prefer_2183_ecu_id: bool = False
 
 
 def _d(  # noqa: PLR0913

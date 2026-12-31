@@ -43,12 +43,12 @@ from .kwp2000_kline import (
     KwpKlineTimeoutError,
     kline_wire_timeout_floor,
 )
+from .protocols_body_dids import resolve_platform_kline_profile
 from .protocols_chassis_dids import (
     ChassisDidSpec,
     ChassisModuleProfile,
     decode_ddl2_sid_a3_dtc_records,
     pack_chassis_0xac_batches,
-    resolve_chassis_kline_profile,
     unpack_chassis_0xac_batch,
 )
 from .protocols_chassis_kline_services import (
@@ -101,7 +101,7 @@ class NissanChassisKlineSession(NissanChassisKlineServicesMixin, ProtocolSession
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         super().__init__(connection)
-        profile = resolve_chassis_kline_profile(module_profile, target_addr=target_addr)
+        profile = resolve_platform_kline_profile(module_profile, target_addr=target_addr)
         eff_target = profile.default_target_addr if target_addr is None else int(target_addr) & 0xFF
         eff_source = profile.default_source_addr if source_addr is None else int(source_addr) & 0xFF
         self.profile: ChassisModuleProfile = profile
@@ -123,6 +123,7 @@ class NissanChassisKlineSession(NissanChassisKlineServicesMixin, ProtocolSession
         self._client: Kwp2000KlineClient | None = None
         self._started = False
         self._last_activity_s: float | None = None
+        self._last_io_tx_attempt_s: float | None = None
         self._defer_timeout_invalidation = False
         self._active_io_lids: set[int] = set()
         self._cached_ac_sig: tuple[int, ...] = ()
@@ -152,6 +153,16 @@ class NissanChassisKlineSession(NissanChassisKlineServicesMixin, ProtocolSession
         self._cached_ac_sig = ()
         if clear_active_io:
             self._active_io_lids = set()
+            self._last_io_tx_attempt_s = None
+
+    def _has_recent_io_tx_attempt(self) -> bool:
+        return (
+            self.is_open
+            and self._client is not None
+            and self._conn_tx_ready()
+            and self._last_io_tx_attempt_s is not None
+            and (self._clock() - self._last_io_tx_attempt_s) < _KWP_IDLE_REINIT_S
+        )
 
     def _is_link_live(self) -> bool:
         return (
@@ -221,10 +232,15 @@ class NissanChassisKlineSession(NissanChassisKlineServicesMixin, ProtocolSession
         with self._lock:
             client = self._client
             link_live = self._is_link_live()
+            can_release = bool(self._active_io_lids) and (
+                link_live or self._has_recent_io_tx_attempt()
+            )
+            released_ok = False
             link_broken = False
-            if link_live and self._active_io_lids:
-                link_broken = not self._release_active_direct(timeout_s=0.5)
-            if link_live and not link_broken and client is not None:
+            if can_release:
+                released_ok = self._release_active_direct(timeout_s=0.5)
+                link_broken = not released_ok
+            if (link_live or released_ok) and not link_broken and client is not None:
                 with contextlib.suppress(Exception):
                     client.stop_communication()
             self._reset_link_state(clear_active_io=True)
@@ -667,7 +683,7 @@ class NissanChassisKlineSession(NissanChassisKlineServicesMixin, ProtocolSession
             values: dict[str, float] = {}
             for key, spec in selected:
                 raw = raw_by_did.get(spec.did)
-                if raw is not None and len(raw) >= spec.wire_length:
+                if raw is not None and len(raw) >= spec.byte_offset + spec.wire_length:
                     values[key] = spec.decode(raw)
             return ProtocolSample(
                 protocol_id=self.protocol_id, timestamp=self._clock(), values=values
@@ -675,10 +691,10 @@ class NissanChassisKlineSession(NissanChassisKlineServicesMixin, ProtocolSession
 
 
 class NissanChassisKlineProtocol(ProtocolProvider):
-    """ProtocolProvider for early-V36 K-Line PR_DDL2 chassis & drivetrain modules."""
+    """ProtocolProvider for early-V36 K-Line PR_DDL2 chassis & lighting modules."""
 
     protocol_id = NISSAN_CHASSIS_KLINE_PROTOCOL_ID
-    display_name = "Nissan Chassis / Drivetrain K-Line (PR_DDL2 AWD / ABS)"
+    display_name = "Nissan Platform K-Line (PR_DDL2 AWD / ABS / Levelizer)"
     capabilities = ProtocolCapabilities(
         live_polling=True,
         fast_poll=True,

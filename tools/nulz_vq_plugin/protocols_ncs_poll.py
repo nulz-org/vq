@@ -16,7 +16,11 @@ from nulz_studio_sdk import (
     ProtocolSample,
 )
 
-from .protocols_ncs_codec import NISSAN_NCS_SESSION_EXTENDED, clean_ascii
+from .protocols_ncs_codec import (
+    NISSAN_NCS_SESSION_EXTENDED,
+    clean_ascii,
+    parse_nissan_2183_ecu_id,
+)
 from .protocols_ncs_services import NISSAN_WORK_SUPPORT_VIN_LID, _import_crc16
 
 if TYPE_CHECKING:
@@ -586,10 +590,20 @@ class _NissanNcsPollingMixin:
                 self._enter_after_sales_session_best_effort(timeout_s=timeout_s)
             raw_id, err_id = self._read_local_id_opt(0x10, timeout_s)
             ecu_id = (clean_ascii(raw_id) or raw_id.hex().upper()) if raw_id else ""
+            raw_2183 = b""
+            if not ecu_id:
+                raw_2183, err_2183 = self._read_local_id_opt(
+                    0x83, timeout_s, retry_session=err_id is None
+                )
+                err_id = err_id or err_2183
+                if raw_2183:
+                    ecu_id = parse_nissan_2183_ecu_id(raw_2183) or raw_2183.hex().upper()
             raw_vin, err_vin = self._read_local_id_opt(
                 NISSAN_WORK_SUPPORT_VIN_LID, timeout_s, retry_session=err_id is None
             )
             vin, cal_id, part_number, extra = self._read_standard_info_dids(ecu_id, timeout_s)
+            if raw_2183:
+                extra["ecu_id_2183_hex"] = raw_2183.hex().upper()
             if (vin_crc_status := _format_vin_crc_status(raw_vin)) is not None:
                 extra["VIN CRC-16/X-25"] = vin_crc_status
             vin = (clean_ascii(raw_vin[:17]) if raw_vin else "") or vin
