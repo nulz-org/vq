@@ -254,6 +254,35 @@ def _project_assembly_units(
     return units
 
 
+def _project_single_cvtc_families(
+    profile: rom_address_profiles.AddressProfile,
+    base: map_switching_layout.Layout,
+) -> tuple[map_switching_layout.Family, ...]:
+    rom_offset, ram_offset = _envelope_offsets(profile, base)
+    target_families = profile.map_family_by_key
+    families = []
+    for family in base.families:
+        canonical_address = target_families[family.key]
+        families.append(
+            replace(
+                family,
+                canonical_address=canonical_address,
+                copies=tuple(address + rom_offset for address in family.copies),
+                pointer_table=family.pointer_table + rom_offset,
+                stock_container_start=canonical_address - family.selected_offset,
+                shadow_start=(
+                    None if family.shadow_start is None else family.shadow_start + ram_offset
+                ),
+                runtime_shadow_address=(
+                    None
+                    if family.runtime_shadow_address is None
+                    else profile.map_symbol_by_key["throttle_runtime"]
+                ),
+            )
+        )
+    return tuple(families)
+
+
 def _project_dual_cvtc_families(
     profile: rom_address_profiles.AddressProfile,
     base: map_switching_layout.Layout,
@@ -587,6 +616,8 @@ def _project_map(
         _project_dual_cvtc_families(profile, base)
         if profile.has_dual_cvtc
         else _project_vq37_families(profile, base)
+        if profile.is_vq37
+        else _project_single_cvtc_families(profile, base)
     )
     hooks = tuple(
         map_switching_layout.Hook(
@@ -643,9 +674,7 @@ def _project_map(
             throttle_shadow_start + 2 if vq37 else base.ram.throttle_shadow.end + ram_offset,
             base.ram.throttle_shadow.key,
         ),
-        throttle_selected_offset=(
-            base.ram.throttle_selected_offset if profile.has_dual_cvtc else 0
-        ),
+        throttle_selected_offset=(0 if profile.is_vq37 else base.ram.throttle_selected_offset),
         stock_throttle_runtime=map_symbols.get("throttle_runtime", 0),
         extension=map_switching_layout.AddressRange(
             cf_prof.ram.start,
@@ -681,9 +710,9 @@ def _project_map(
         ),
     )
     base_anchors = (
-        tuple(anchor for anchor in base.anchors if anchor.key == "startup_clear_start_stock")
-        if profile.has_dual_cvtc
-        else ()
+        ()
+        if profile.is_vq37
+        else tuple(anchor for anchor in base.anchors if anchor.key == "startup_clear_start_stock")
     )
     layout = replace(
         base,

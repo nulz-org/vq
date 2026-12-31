@@ -190,7 +190,7 @@ def test_runtime_registry_covers_all_supported_families():
         "JK78C",
     }
     bundle = runtime_targets.load_template_bundle()
-    assert len(bundle.templates) == 64
+    assert len(bundle.templates) == 65
     assert runtime_targets.DEFAULT_TEMPLATES.stat().st_size <= rom_builder.MAX_TEMPLATE_BUNDLE_BYTES
     assert runtime_targets.load_runtime_target("7mfk").rom == "JK08A"
     assert runtime_targets.load_runtime_target("1nd").rom == "1ND0A"
@@ -244,13 +244,20 @@ def test_relocated_8mfk_target_has_complete_projected_runtime(rom):
 @pytest.mark.parametrize("rom", DUAL_CVTC_ROMS)
 def test_relocated_8mfk_sources_cover_alignment_variants(rom):
     target = runtime_targets.load_runtime_target(rom)
+    profile = runtime_targets.rom_address_profiles.profile_for_rom(rom)
     limiter = target.map_layout.source_text_by_unit["limiter_commit"]
     fuel_tail = target.map_layout.family_by_key["rev_limit_fuel_cut"].canonical_address + 8
+    throttle_container = profile.map_symbol_by_key["throttle_container"]
+    expected_unaligned = (throttle_container % 4) != 0
 
-    assert ".equ MS_LIMITER_THROTTLE_UNALIGNED, 0x1" in limiter
+    assert f".equ MS_LIMITER_THROTTLE_UNALIGNED, 0x{1 if expected_unaligned else 0}" in limiter
     expanded = map_switching_assembly.expand_includes(limiter)
-    assert "mov #0xE,r1\nthrottle_copy_loop:\nmov.w @r5+,r2" in expanded
-    assert "throttle_copy_loop:\nmov.l @r5+,r2" not in expanded
+    if expected_unaligned:
+        assert "mov #0xE,r1\nthrottle_copy_loop:\nmov.w @r5+,r2" in expanded
+        assert "throttle_copy_loop:\nmov.l @r5+,r2" not in expanded
+    else:
+        assert "mov #0x7,r1\nthrottle_copy_loop:\nmov.l @r5+,r2" in expanded
+        assert "throttle_copy_loop:\nmov.w @r5+,r2" not in expanded
     assert f".long 0x{fuel_tail:08X}" in expanded
 
     map_parsed = map_switching_assembly.validate_assembly_sources(target.map_layout)
@@ -260,6 +267,53 @@ def test_relocated_8mfk_sources_cover_alignment_variants(rom):
         ).instructions
         == 2216
     )
+
+
+def test_hr_flags_decoupled_from_has_dual_cvtc_and_single_exhaust():
+    """Verify MS_LIMITER_THROTTLE_UNALIGNED, CF_RPM_COARSE_16BIT, and MIL preservation."""
+    from dataclasses import replace
+
+    from patches import target_symbols
+
+    jk00c = runtime_targets.rom_address_profiles.profile_for_rom("JK00C")
+    jk00d = runtime_targets.rom_address_profiles.profile_for_rom("JK00D")
+    jk08a = runtime_targets.rom_address_profiles.profile_for_rom("JK08A")
+
+    # Alignment strictly follows (throttle_container % 4) != 0 regardless of cvtc_model.
+    assert jk00c.throttle_container_unaligned is True  # 0x94CE % 4 == 2
+    assert jk00d.throttle_container_unaligned is False  # 0x94DC % 4 == 0
+    assert jk08a.throttle_container_unaligned is False  # 0x9424 % 4 == 0
+
+    # Synthetic facelift SH705828N single_exhaust layout with 2-byte aligned throttle_container.
+    facelift_syms = tuple(
+        (k, 0x94CE if k == "throttle_container" else v) for k, v in jk00c.map_symbols
+    )
+    facelift_single = replace(
+        jk00c,
+        layout_id="1nh0c",
+        cvtc_model="single_exhaust",
+        map_symbols=facelift_syms,
+    )
+    assert facelift_single.has_dual_cvtc is False
+    assert facelift_single.throttle_container_unaligned is True
+    assert facelift_single.cf_rpm_coarse_16bit is True
+    assert facelift_single.ms_feedback_preserve_stock_mil is True
+
+    syms_jk08a = target_symbols.symbols_for_profile(jk08a)
+    assert syms_jk08a["MS_LIMITER_THROTTLE_UNALIGNED"] == 0
+    assert syms_jk08a["CF_RPM_COARSE_16BIT"] == 0
+    assert syms_jk08a["MS_FEEDBACK_PRESERVE_STOCK_MIL"] == 0
+    assert syms_jk08a["LT_CLEAR_LONGS"] == 0x0350
+
+    syms_jk00c = target_symbols.symbols_for_profile(jk00c)
+    assert syms_jk00c["MS_LIMITER_THROTTLE_UNALIGNED"] == 1
+    assert syms_jk00c["CF_RPM_COARSE_16BIT"] == 1
+    assert syms_jk00c["MS_FEEDBACK_PRESERVE_STOCK_MIL"] == 1
+
+    syms_jk00d = target_symbols.symbols_for_profile(jk00d)
+    assert syms_jk00d["MS_LIMITER_THROTTLE_UNALIGNED"] == 0
+    assert syms_jk00d["CF_RPM_COARSE_16BIT"] == 1
+    assert syms_jk00d["MS_FEEDBACK_PRESERVE_STOCK_MIL"] == 1
 
 
 @pytest.mark.parametrize("rom", VQ37_ROMS)

@@ -88,6 +88,7 @@ NOT_COMPILER = frozenset(
         "arithmetic.py",
         "research.py",
         "reader.py",
+        "runtime_contract.py",
         "census.py",
         "family.py",
         "publication.py",

@@ -813,3 +813,51 @@ def test_orthogonal_map_harness_archetypes_and_headers_emit_arch_macros_only(tmp
         assert "#define ARCH_THROTTLE_SLOTS_INIT" in header_text
     assert set(verify_sh7059_ram_test.SPECS_BY_LAYOUT) == {"1nd", "1me3b", "1ek7a"}
     assert set(verify_ignition_consumers.STOCK_SOURCES_BY_LAYOUT) == {"1me3b", "1ek7a"}
+
+
+def test_sh7059_ram_test_parameterized_codegen_groups_and_nmi_handlers():
+    """Verify all 4 SH7059 Service 0xA0/01 codegen groups and 106 B / 110 B NMI handlers."""
+    from romcore import rom_homology
+    from romcore.layout_model import load_layout_model
+
+    from tools.sh_elf_run import verify_runtime_targets, verify_sh7059_ram_test
+
+    model = load_layout_model()
+    images = rom_homology.load_images()
+    expected_groups = {
+        "1nd": ("1me3b_baseline", 106, 40, 0x4D0E),
+        "1me3b": ("1me3b_baseline", 106, 40, 0x4D0E),
+        "1ek7a": ("1me3b_baseline", 106, 40, 0x4D0E),
+        "3wj0c": ("gen_d_r2", 106, 40, 0x4D0E),
+        "6ga0b": ("gen_d_r2", 106, 40, 0x4D0E),
+        "6gc0b": ("gen_d_r2", 106, 40, 0x4D0E),
+        "6wa0b": ("gen_d_6wa0b", 106, 40, 0x410E),
+        "6ge0c": ("gen_d_r7", 110, 44, 0x420E),
+        "6gg0c": ("gen_d_r7", 110, 44, 0x420E),
+    }
+    for layout_id, (exp_grp, exp_nmi_size, exp_frame, exp_unmask) in expected_groups.items():
+        rom = model.by_code_layout[layout_id].canonical_rom
+        data = images[rom].data
+        located = verify_sh7059_ram_test.locate_service_a001_witnesses(
+            data, layout_id=layout_id, rom=rom
+        )
+        assert located.codegen_group == exp_grp
+        assert located.nmi.size_bytes == exp_nmi_size
+        assert located.nmi.stack_frame_bytes == exp_frame
+        assert located.nmi.zero_ecu_ram is True
+        actual_unmask = int.from_bytes(data[located.unmask_pc : located.unmask_pc + 2], "big")
+        assert actual_unmask == exp_unmask
+        if layout_id in verify_sh7059_ram_test.SPECS_BY_LAYOUT:
+            spec = verify_sh7059_ram_test.SPECS_BY_LAYOUT[layout_id]
+            assert located.mode_cmp_pc == spec["mode_cmp_pc"]
+            assert located.chcr0_pc == spec["chcr0_pc"]
+            assert located.unmask_pc == spec["unmask_pc"]
+            assert located.cursor_store_pc == spec["cursor_store_pc"]
+            assert located.cursor_store_word == spec["cursor_store_word"]
+
+    # Corrupting NMI handler must fail closed.
+    bad_6ge0c = bytearray(images["6GE0C"].data)
+    nmi_addr = int.from_bytes(bad_6ge0c[0x20030:0x20034], "big")
+    bad_6ge0c[nmi_addr + 4] ^= 0xFF
+    with pytest.raises(verify_runtime_targets.VerificationError, match="unrecognized SH7059 NMI"):
+        verify_sh7059_ram_test.verify_nmi_handler(bytes(bad_6ge0c), rom="6GE0C")

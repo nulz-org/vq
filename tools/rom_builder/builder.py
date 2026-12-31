@@ -26,6 +26,11 @@ from ._builder_types import (
     MapFamilySlotSpec,
     StaticHookSpec,
     TemplateUnitSpec,
+    allocate_can_mailboxes,
+    auto_size_lt_ram_groups,
+    ensure_min_unit_size,
+    live_tuning_clear_longs,
+    resize_lt_pool_ram_groups,
 )
 from .allocator import (
     AddressInterval,
@@ -48,16 +53,13 @@ from .feature_graph import (
 from .identify import compute_code_fingerprint, extract_embedded_rom_id
 from .mailbox import (
     HCAN1_RECORD_STRIDE,
-    STOCK_INACTIVE_RECORD,
     MailboxAllocation,
-    allocate_mailboxes,
     can_telemetry_symbols_for_registers,
     live_tuning_symbols_for_registers,
 )
 from .relocator import TemplateBundle, relocate_template
 from .vqbh import (
     VQBH_SLOT_SIZE,
-    JournalEntry,
     PreservedPatchState,
     SectionEntry,
     VqBuildHeader,
@@ -88,8 +90,6 @@ __all__ = [
     "build_rom",
     "plan_build",
 ]
-
-_STOCK_INACTIVE_BYTES = STOCK_INACTIVE_RECORD.to_bytes(4, "big")
 
 
 def _prepare_base_image(
@@ -167,90 +167,6 @@ def _collect_groups(
     return tuple(collected)
 
 
-def _resolve_base_can_id(
-    spec: LayoutBuildSpec,
-    request: BuildRequest,
-    preserved: PreservedPatchState | None,
-    *,
-    has_ct: bool,
-) -> int:
-    if has_ct and "CAN_CFG" in request.configs and spec.can_cfg_read_base_id is not None:
-        try:
-            cfg_id = spec.can_cfg_read_base_id(bytes(request.configs["CAN_CFG"]))
-        except ValueError as err:
-            raise BuildPlanError(f"{spec.code_layout_id}: invalid CAN_CFG: {err}") from err
-        if request.base_can_id is not None and request.base_can_id != cfg_id:
-            raise BuildPlanError(
-                f"{spec.code_layout_id}: base_can_id {request.base_can_id:#05x} conflicts "
-                f"with CAN_CFG base ID {cfg_id:#05x}"
-            )
-        return cfg_id
-    if request.base_can_id is not None:
-        return request.base_can_id
-    if (
-        has_ct
-        and preserved is not None
-        and "CAN_CFG" in preserved.sections
-        and spec.can_cfg_read_base_id is not None
-    ):
-        try:
-            return spec.can_cfg_read_base_id(preserved.sections["CAN_CFG"])
-        except ValueError as err:
-            raise BuildPlanError(
-                f"{spec.code_layout_id}: invalid preserved CAN_CFG: {err}"
-            ) from err
-    if preserved is not None and preserved.base_can_id > 0:
-        return preserved.base_can_id
-    return spec.default_base_can_id
-
-
-def _allocate_can_mailboxes(
-    base_image: bytes,
-    spec: LayoutBuildSpec,
-    active_features: tuple[str, ...],
-    request: BuildRequest,
-    preserved: PreservedPatchState | None,
-) -> tuple[MailboxAllocation | None, int, tuple[JournalEntry, ...], tuple[int, bytes] | None]:
-    has_ct = "can_telemetry" in active_features
-    has_standalone_lt = "live_tuning" in active_features and spec.live_tuning_standalone_can
-    if not has_ct and not has_standalone_lt:
-        return None, 0, (), None
-    if spec.hcan1_mailbox_table is None:
-        raise BuildPlanError(
-            f"{spec.code_layout_id}: CAN features require hcan1_mailbox_table specification"
-        )
-    base_can_id = _resolve_base_can_id(spec, request, preserved, has_ct=has_ct)
-    if has_standalone_lt and not has_ct and base_can_id != spec.default_base_can_id:
-        raise BuildPlanError(
-            f"{spec.code_layout_id}: standalone Live Tuning uses fixed CAN base ID "
-            f"{spec.default_base_can_id:#05x}, got {base_can_id:#05x}"
-        )
-    alloc = allocate_mailboxes(
-        base_image,
-        spec.hcan1_mailbox_table,
-        base_can_id=base_can_id,
-        window_end=base_can_id + 0x0F,
-        require_table_tx=has_ct,
-    )
-    if not has_ct:
-        return alloc, base_can_id, (), None
-    if alloc.tx_record_address is None:
-        raise BuildPlanError(
-            f"{spec.code_layout_id}: CAN telemetry requires a table-backed TX mailbox"
-        )
-    tx_addr = alloc.tx_record_address
-    actual = base_image[tx_addr : tx_addr + 4]
-    if actual != _STOCK_INACTIVE_BYTES:
-        raise BuildPlanError(
-            f"{spec.code_layout_id}: TX mailbox record at {tx_addr:#08x} is {actual.hex()}, "
-            f"expected inactive {_STOCK_INACTIVE_BYTES.hex()}"
-        )
-    can_id_field = (base_can_id << 5) & 0xFFFF
-    mb_record = struct.pack(">BBH", 0x04, 0x08, can_id_field)
-    journal = (JournalEntry(tx_addr, _STOCK_INACTIVE_BYTES),)
-    return alloc, base_can_id, journal, (tx_addr, mb_record)
-
-
 def _resolve_placement_symbols(  # noqa: PLR0913
     spec: LayoutBuildSpec,
     flash_plan: AllocationPlan,
@@ -271,6 +187,7 @@ def _resolve_placement_symbols(  # noqa: PLR0913
             symbols.update(
                 can_telemetry_symbols_for_registers(mailbox_alloc.tx_regs, mailbox_alloc.rx_regs)
             )
+            symbols["CAN_TX_OFF_TABLE_INIT"] = 1 if mailbox_alloc.uses_off_table_mb31_tx else 0
         if "live_tuning" in active_features:
             symbols.update(
                 live_tuning_symbols_for_registers(mailbox_alloc.tx_regs, mailbox_alloc.rx_regs)
@@ -452,6 +369,33 @@ def _sibling_buckets(
     return ms, lc, can, ri, lt
 
 
+_OFF_TABLE_CAN_CONTROL_MIN_SIZE = 0x2A0
+
+
+def _prepare_ram_groups(
+    spec: LayoutBuildSpec,
+    active_features: tuple[str, ...],
+    *,
+    has_mspe: bool,
+    request: BuildRequest,
+) -> tuple[AtomicGroup, ...]:
+    ram_groups = _collect_groups(
+        spec.ram_groups_by_feature,
+        active_features,
+        extra_groups=spec.mspe_ram_groups if has_mspe else (),
+        pin_fixed_bases=request.pin_fixed_bases,
+    )
+    if "live_tuning" not in active_features or not spec.lt_pool_ram_unit_key:
+        return ram_groups
+    if request.lt_pool_size is None and spec.lt_pool_size == 0:
+        return auto_size_lt_ram_groups(spec, ram_groups)
+    if request.lt_pool_size is not None:
+        return resize_lt_pool_ram_groups(
+            ram_groups, pool_unit_key=spec.lt_pool_ram_unit_key, pool_size=request.lt_pool_size
+        )
+    return ram_groups
+
+
 def plan_build(
     image: bytes | bytearray,
     spec: LayoutBuildSpec,
@@ -468,7 +412,7 @@ def plan_build(
     has_mspe = "map_switching" in active_features and request.enable_mspe and spec.supports_mspe
     features_mask = mask_from_features(active_features, has_mspe=has_mspe)
 
-    mailbox_alloc, base_can_id, journal_entries, mb_write = _allocate_can_mailboxes(
+    mailbox_alloc, base_can_id, journal_entries, mb_write = allocate_can_mailboxes(
         base_image, spec, active_features, request, preserved
     )
 
@@ -478,12 +422,11 @@ def plan_build(
         extra_groups=spec.mspe_flash_groups if has_mspe else (),
         pin_fixed_bases=request.pin_fixed_bases,
     )
-    ram_groups = _collect_groups(
-        spec.ram_groups_by_feature,
-        active_features,
-        extra_groups=spec.mspe_ram_groups if has_mspe else (),
-        pin_fixed_bases=request.pin_fixed_bases,
-    )
+    if mailbox_alloc is not None and mailbox_alloc.uses_off_table_mb31_tx:
+        flash_groups = ensure_min_unit_size(
+            flash_groups, "can_control", _OFF_TABLE_CAN_CONTROL_MIN_SIZE
+        )
+    ram_groups = _prepare_ram_groups(spec, active_features, has_mspe=has_mspe, request=request)
     vqbh_reserve = AddressInterval(
         spec.header_anchor_addr, spec.header_anchor_addr + VQBH_SLOT_SIZE, "vqbh_slot"
     )
@@ -502,6 +445,11 @@ def plan_build(
         space="ram",
         ram_bounds=spec.ram_bounds,
     )
+    lt_pool_base = 0
+    lt_pool_size = 0
+    if "live_tuning" in active_features and spec.lt_pool_ram_unit_key in ram_plan.placements:
+        lt_pool_base = ram_plan.placements[spec.lt_pool_ram_unit_key].start
+        lt_pool_size = ram_plan.placements[spec.lt_pool_ram_unit_key].size
 
     global_syms = _resolve_placement_symbols(
         spec,
@@ -511,6 +459,8 @@ def plan_build(
         has_mspe=has_mspe,
         mailbox_alloc=mailbox_alloc,
     )
+    if lt_pool_size > 0:
+        global_syms["LT_CLEAR_LONGS"] = live_tuning_clear_longs(lt_pool_size)
     ms_s, lc_s, can_s, ri_s, lt_s = _sibling_buckets(global_syms)
     sibling_table = build_sibling_feature_table(
         active_features,
@@ -548,16 +498,6 @@ def plan_build(
         has_mspe=has_mspe,
         hook_chains=hook_chains,
     )
-
-    lt_pool_base = 0
-    lt_pool_size = 0
-    if "live_tuning" in active_features and spec.lt_pool_ram_unit_key in ram_plan.placements:
-        lt_pool_base = ram_plan.placements[spec.lt_pool_ram_unit_key].start
-        lt_pool_size = (
-            spec.lt_pool_size
-            if spec.lt_pool_size > 0
-            else ram_plan.placements[spec.lt_pool_ram_unit_key].size
-        )
 
     embedded_id = extract_embedded_rom_id(base_image)
     base_xmlid = (request.base_xmlid or embedded_id or spec.canonical_rom).strip().upper()

@@ -259,15 +259,16 @@ def project_layout_target(
     active_bundle = load_template_bundle(template_path) if bundle is None else bundle
     stock_sha256 = _sha256(stock.data)
     can_enabled = registry.feature("can_telemetry").supports_rom(target_rom, profile=profile)
-    alloc: mailbox.MailboxAllocation | None = (
-        mailbox.allocate_mailboxes(
+    alloc: mailbox.MailboxAllocation | None = None
+    if can_enabled:
+        scan = mailbox.scan_mailbox_table(stock.data, profile.hcan1_mailbox_table)
+        use_icc_fallback = not scan.table_free_mailboxes
+        alloc = mailbox.allocate_mailboxes(
             stock.data,
             profile.hcan1_mailbox_table,
-            require_table_tx=True,
+            require_table_tx=not use_icc_fallback,
+            allow_off_table_mb31_mb0_fallback=use_icc_fallback,
         )
-        if can_enabled
-        else None
-    )
     symbols = target_symbols.symbols_for_profile(profile, mailbox_allocation=alloc)
 
     raw_map_layout = _project_map(profile, stock_sha256, None, mailbox_allocation=alloc)
@@ -303,7 +304,9 @@ def project_layout_target(
     lt_feature = registry.feature("live_tuning")
     lt_layout: live_tuning.Layout | None = None
     lt_payloads: dict[str, bytes] | None = None
-    if lt_feature.supports_rom(target_rom, profile=profile):
+    if lt_feature.supports_rom(target_rom, profile=profile) and (
+        alloc is None or alloc.live_tuning_allowed
+    ):
         loaded_lt = lt_feature.load_layout(target_rom)
         if not isinstance(loaded_lt, live_tuning.Layout):
             raise RuntimeTargetError(f"{target_rom}: unexpected live_tuning layout type")

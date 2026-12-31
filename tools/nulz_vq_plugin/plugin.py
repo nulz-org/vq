@@ -51,7 +51,7 @@ from .watch import NissanNcsDynamicWatchProvider, VqDynamicWatchProvider
 
 VQ_PLUGIN_ID = "nulz.vq"
 VQ_PLUGIN_NAME = "Nissan VQ HR / Hitachi Platform"
-VQ_PLUGIN_VERSION = "1.17.2"
+VQ_PLUGIN_VERSION = "1.18.0"
 
 VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
     "protocol",
@@ -243,6 +243,7 @@ class VqPlatformPlugin:
                     f"watch={'yes' if self.data_pack.has_watch_catalog else 'no'}, "
                     f"dtc_catalog={'yes' if self.data_pack.has_dtc_catalog else 'no'}, "
                     f"rom_defs={'yes' if self.data_pack.has_rom_defs else 'no'}, "
+                    f"patch_pack={'yes' if self.data_pack.has_patch_pack else 'no'}, "
                     f"patch_overlays={'yes' if self.data_pack.has_patch_overlays else 'no'}"
                 ),
             ),

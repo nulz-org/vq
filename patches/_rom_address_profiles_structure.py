@@ -323,13 +323,13 @@ def _validate_can_mailbox_symbols(
             )
     regs = mailbox.bank_registers(mailbox_index)
     expected_record_addr = profile.hcan1_mailbox_table.record_address_for(mailbox_index)
-    feedback_record = 0xA308AA20 if profile.is_sh7059 else 0x0308AA20
+    feedback_record = 0xA308AA20 if profile.uses_mb1_alias_hcan1 else 0x0308AA20
     if (
         expected_record_addr is None
         or symbols["mailbox_record_address"] != expected_record_addr
         or symbols["mailbox_data"] != regs.mailbox_data
         or symbols["mailbox_mask"] != regs.mailbox_mask
-        or symbols["mailbox_record_stock"] != mailbox.STOCK_INACTIVE_RECORD
+        or symbols["mailbox_record_stock"] not in mailbox.STOCK_INACTIVE_RECORDS
         or symbols["occupied_mailbox_record_stock"] != 0x04000000
         or symbols["feedback_config_record_value"] != feedback_record
     ):

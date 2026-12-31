@@ -1,7 +1,7 @@
 """Archetype SH-2E template matrix for shared patch assembly units.
 
 Declares every shared symbolic ``.s`` unit under ``patches/``, its relative
-``.org`` offsets, and the explicit flag matrix covering all nine conditional
+``.org`` offsets, and the explicit flag matrix covering all ten conditional
 assembly ``.if`` switches.
 """
 
@@ -23,6 +23,7 @@ __all__ = [
 
 CONDITIONAL_FLAGS: tuple[str, ...] = (
     "CAN_COMPLETION_TAIL_CHAIN",
+    "CAN_TX_OFF_TABLE_INIT",
     "CF_RPM_COARSE_16BIT",
     "MS_FEEDBACK_PRESERVE_STOCK_MIL",
     "MS_LIMITER_THROTTLE_UNALIGNED",
@@ -310,6 +311,10 @@ ARCHETYPE_SPECS: tuple[ArchetypeSpec, ...] = (
         org_offsets=(
             ("CAN_HCAN1_INIT_ORG", 0x0),
             ("CAN_CONTROL_POLL_ORG", 0x70),
+        ),
+        flag_variants=(
+            (("CAN_TX_OFF_TABLE_INIT", 0),),
+            (("CAN_TX_OFF_TABLE_INIT", 1),),
         ),
     ),
     ArchetypeSpec(

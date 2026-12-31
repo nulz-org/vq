@@ -17,7 +17,12 @@ __all__ = [
     "CUSTOM_CAN_ID_MAX_BASE",
     "CUSTOM_CAN_ID_MIN",
     "CUSTOM_CAN_WINDOW_END_MAX",
+    "GEN_D_MB0_RECORD_INDEX",
     "HCAN1_BASE",
+    "HCAN1_GEN_B_VALID_TX_TYPES",
+    "HCAN1_GEN_D_RX_TYPE",
+    "HCAN1_GEN_D_TX_TYPE",
+    "HCAN1_GEN_D_VALID_TX_TYPES",
     "HCAN1_INACTIVE_TYPE",
     "HCAN1_IRR1",
     "HCAN1_MAILBOX_BASE",
@@ -26,10 +31,14 @@ __all__ = [
     "HCAN1_MB28_TXACK",
     "HCAN1_RECORD_STRIDE",
     "HCAN1_RX_TYPES",
+    "HCAN1_ZERO_INACTIVE_TYPE",
     "RESERVED_DIAG_MAILBOXES",
     "SH7058_VALID_TX_TYPES",
     "SH7059_VALID_TX_TYPES",
     "STOCK_INACTIVE_RECORD",
+    "STOCK_INACTIVE_RECORDS",
+    "STOCK_ZERO_INACTIVE_RECORD",
+    "TXCR1_PROHIBITED_TX_MAILBOX",
     "Hcan1BankRegisters",
     "Hcan1MailboxTableSpec",
     "MailboxAllocation",
@@ -51,12 +60,32 @@ HCAN1_MB28_TXACK = 0xFFFFD830
 HCAN1_MB28_ABACK = 0xFFFFD838
 HCAN1_RECORD_STRIDE = 4
 HCAN1_INACTIVE_TYPE = 0x05
+HCAN1_ZERO_INACTIVE_TYPE = 0x00
+HCAN1_GEN_D_RX_TYPE = 0x0E
+HCAN1_GEN_D_TX_TYPE = 0x0F
 STOCK_INACTIVE_RECORD = 0x05000000
+STOCK_ZERO_INACTIVE_RECORD = 0x00000000
+STOCK_INACTIVE_RECORDS: frozenset[int] = frozenset(
+    {STOCK_INACTIVE_RECORD, STOCK_ZERO_INACTIVE_RECORD}
+)
+GEN_D_MB0_RECORD_INDEX = 36
+TXCR1_PROHIBITED_TX_MAILBOX = 31
 
 RESERVED_DIAG_MAILBOXES: frozenset[int] = frozenset({27, 28, 29, 30})
 SH7058_VALID_TX_TYPES: tuple[int, ...] = (0x03, 0x04)
-SH7059_VALID_TX_TYPES: tuple[int, ...] = (0x03, 0x04, 0x23, 0x53, 0xA3, 0xB3, 0xC3)
-HCAN1_RX_TYPES: frozenset[int] = frozenset({0x01, 0x02})
+HCAN1_GEN_B_VALID_TX_TYPES: tuple[int, ...] = (0x03, 0x04, 0x23, 0x53, 0xA3, 0xB3, 0xC3)
+SH7059_VALID_TX_TYPES: tuple[int, ...] = (
+    0x03,
+    0x04,
+    HCAN1_GEN_D_TX_TYPE,
+    0x23,
+    0x53,
+    0xA3,
+    0xB3,
+    0xC3,
+)
+HCAN1_GEN_D_VALID_TX_TYPES: tuple[int, ...] = SH7059_VALID_TX_TYPES
+HCAN1_RX_TYPES: frozenset[int] = frozenset({0x01, 0x02, HCAN1_GEN_D_RX_TYPE})
 
 CUSTOM_CAN_ID_MIN = 0x001
 CUSTOM_CAN_ID_MAX_BASE = 0x6F0
@@ -110,7 +139,7 @@ class Hcan1MailboxTableSpec:
                 raise MailboxAllocationError(
                     f"valid_tx_types entry must be in 0x00..0xFF, got {val:#x}"
                 )
-            if val in HCAN1_RX_TYPES or val == HCAN1_INACTIVE_TYPE:
+            if val in HCAN1_RX_TYPES or val in (HCAN1_INACTIVE_TYPE, HCAN1_ZERO_INACTIVE_TYPE):
                 raise MailboxAllocationError(
                     f"valid_tx_types entry {val:#04x} overlaps RX/inactive firmware types"
                 )
@@ -122,9 +151,18 @@ class Hcan1MailboxTableSpec:
                 f"{_OFF_TABLE_MAX_RECORDS}, got {count}"
             )
 
+    @property
+    def uses_mb1_alias_driver(self) -> bool:
+        """True for 36/37-record HCAN1 drivers (SH7059 and facelift SH705828N Gen B)."""
+        return self.mailbox_record_count > _OFF_TABLE_MAX_RECORDS
+
     def record_address_for(self, mailbox_index: int) -> int | None:
         """Return the 4-byte ROM record address for ``mailbox_index`` or ``None`` if off-table."""
         idx = _validate_mailbox_index(mailbox_index)
+        if idx == 0:
+            if self.mailbox_record_count > GEN_D_MB0_RECORD_INDEX:
+                return self.mailbox_table_start + GEN_D_MB0_RECORD_INDEX * HCAN1_RECORD_STRIDE
+            return None
         table_limit = min(_MAX_PHYSICAL_MAILBOX, self.mailbox_record_count)
         if 1 <= idx <= table_limit:
             return self.mailbox_table_start + (idx - 1) * HCAN1_RECORD_STRIDE
@@ -257,6 +295,7 @@ class MailboxTableScan:
     table_free_mailboxes: tuple[int, ...]
     off_table_free_mailboxes: tuple[int, ...]
     all_free_mailboxes: tuple[int, ...]
+    off_table_rx_only_mailboxes: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -270,6 +309,24 @@ class MailboxAllocation:
     tx_regs: Hcan1BankRegisters
     rx_regs: Hcan1BankRegisters
     scan: MailboxTableScan
+
+    @property
+    def uses_off_table_mb31_tx(self) -> bool:
+        return self.tx_mailbox == TXCR1_PROHIBITED_TX_MAILBOX and self.tx_record_address is None
+
+    @property
+    def uses_off_table_mb0_rx(self) -> bool:
+        return self.rx_mailbox == 0 and self.rx_record_address is None
+
+    @property
+    def txcr_write_prohibited(self) -> bool:
+        """Renesas SH7058/SH7059 Section 17.8.3 forbids TXCR1[15] writes on MB31."""
+        return self.tx_mailbox == TXCR1_PROHIBITED_TX_MAILBOX
+
+    @property
+    def live_tuning_allowed(self) -> bool:
+        """Live Tuning writes TXCR on TX abort and cannot use MB31 TX or MB0 RX fallback."""
+        return not self.txcr_write_prohibited and self.rx_mailbox != 0
 
     def can_telemetry_symbols(self) -> dict[str, int]:
         return can_telemetry_symbols_for_registers(self.tx_regs, self.rx_regs)
@@ -302,13 +359,23 @@ def scan_mailbox_table(
         firmware_type = (raw_word >> 24) & 0xFF
         dlc = (raw_word >> 16) & 0xFF
         can_id = (raw_word & 0xFFFF) >> 5
-        if firmware_type not in allowed_types:
-            raise MailboxAllocationError(
-                f"unreviewed stock HCAN1 record type {firmware_type:#04x} at {record_address:#x}"
-            )
-        is_inactive = firmware_type == HCAN1_INACTIVE_TYPE
-        aliases_mb1 = (firmware_type & 0xF0) != 0 or entry_index > _OFF_TABLE_MAX_RECORDS
-        physical_mailbox = 1 if aliases_mb1 else entry_index + 1
+        if raw_word == STOCK_ZERO_INACTIVE_RECORD:
+            is_inactive = True
+        else:
+            if firmware_type not in allowed_types:
+                raise MailboxAllocationError(
+                    f"unreviewed stock HCAN1 record type {firmware_type:#04x} at "
+                    f"{record_address:#x}"
+                )
+            is_inactive = firmware_type == HCAN1_INACTIVE_TYPE
+        if entry_index == GEN_D_MB0_RECORD_INDEX:
+            # Gen D rec[36] (table_start + 0x90, e.g. 0x0E08C400 CAN ID 0x620)
+            # configures hardware MB0 directly and is NOT an MB1 alias.
+            aliases_mb1 = False
+            physical_mailbox = 0
+        else:
+            aliases_mb1 = (firmware_type & 0xF0) != 0 or entry_index > _OFF_TABLE_MAX_RECORDS
+            physical_mailbox = 1 if aliases_mb1 else entry_index + 1
         record = MailboxRecord(
             entry_index=entry_index,
             record_address=record_address,
@@ -332,13 +399,14 @@ def scan_mailbox_table(
         for mb in range(1, table_limit + 1)
         if mb not in occupied
         and mb not in RESERVED_DIAG_MAILBOXES
-        and records[mb - 1].raw_word == STOCK_INACTIVE_RECORD
+        and records[mb - 1].raw_word in STOCK_INACTIVE_RECORDS
     )
     off_table_free = (
         (_MAX_PHYSICAL_MAILBOX,)
         if spec.off_table_mb31_available and _MAX_PHYSICAL_MAILBOX not in occupied
         else ()
     )
+    off_table_rx_only = (0,) if spec.off_table_mb31_available and 0 not in occupied else ()
     all_free = tuple(sorted((*table_free, *off_table_free)))
 
     return MailboxTableScan(
@@ -350,6 +418,7 @@ def scan_mailbox_table(
         table_free_mailboxes=table_free,
         off_table_free_mailboxes=off_table_free,
         all_free_mailboxes=all_free,
+        off_table_rx_only_mailboxes=off_table_rx_only,
     )
 
 
@@ -393,14 +462,17 @@ def _tx_candidates(
     *,
     preferred_tx: int | None,
     require_table_tx: bool,
+    for_live_tuning: bool = False,
 ) -> tuple[int, ...]:
     table_free = set(scan.table_free_mailboxes)
     eligible = table_free if require_table_tx else set(scan.all_free_mailboxes)
+    if for_live_tuning:
+        eligible = {mb for mb in eligible if mb != TXCR1_PROHIBITED_TX_MAILBOX}
     raw: list[int] = []
     if preferred_tx is not None and preferred_tx in eligible:
         raw.append(preferred_tx)
-    raw.extend(mb for mb in range(26, 15, -1) if mb in table_free)
-    raw.extend(mb for mb in range(15, 0, -1) if mb in table_free)
+    raw.extend(mb for mb in range(26, 15, -1) if mb in eligible and mb in table_free)
+    raw.extend(mb for mb in range(15, 0, -1) if mb in eligible and mb in table_free)
     if _MAX_PHYSICAL_MAILBOX in eligible:
         raw.append(_MAX_PHYSICAL_MAILBOX)
     return _deduplicate(raw)
@@ -432,14 +504,27 @@ def allocate_mailboxes(  # noqa: PLR0913
     base_can_id: int = CUSTOM_CAN_ID_MAX_BASE,
     window_end: int = CUSTOM_CAN_WINDOW_END_MAX,
     require_table_tx: bool = False,
+    allow_off_table_mb31_mb0_fallback: bool = False,
+    for_live_tuning: bool = False,
 ) -> MailboxAllocation:
-    """Scan the stock HCAN1 table, verify CAN IDs, and jointly allocate ``tx != rx``."""
+    """Scan the stock HCAN1 table, verify CAN IDs, and jointly allocate ``tx != rx``.
+
+    When ``allow_off_table_mb31_mb0_fallback`` is enabled (and ``for_live_tuning``
+    and ``require_table_tx`` are both ``False``), zero-``table_free`` 30-record
+    ICC ROMs (``1BF2A``, ``1CA5A``, ``1CJ1A``, ``1CJ1B``) fall back to off-table
+    ``TX=MB31`` + ``RX=MB0`` for ``can_telemetry`` only; ``TXCR1[15]`` writes on
+    MB31 remain strictly prohibited (SH7058 Section 17.8.3).
+    """
     if preferred_tx is not None:
         _validate_mailbox_index(preferred_tx, "preferred_tx")
     if preferred_rx is not None:
         _validate_mailbox_index(preferred_rx, "preferred_rx")
     if type(require_table_tx) is not bool:
         raise MailboxAllocationError("require_table_tx must be a boolean")
+    if type(allow_off_table_mb31_mb0_fallback) is not bool:
+        raise MailboxAllocationError("allow_off_table_mb31_mb0_fallback must be a boolean")
+    if type(for_live_tuning) is not bool:
+        raise MailboxAllocationError("for_live_tuning must be a boolean")
 
     scan = scan_mailbox_table(image, spec)
     verify_can_id_window(scan, base_can_id=base_can_id, window_end=window_end)
@@ -448,6 +533,7 @@ def allocate_mailboxes(  # noqa: PLR0913
         scan,
         preferred_tx=preferred_tx,
         require_table_tx=require_table_tx,
+        for_live_tuning=for_live_tuning,
     ):
         rx_options = _rx_candidates(scan, tx_mailbox=tx_mb, preferred_rx=preferred_rx)
         if rx_options:
@@ -461,6 +547,30 @@ def allocate_mailboxes(  # noqa: PLR0913
                 rx_regs=bank_registers(rx_mb),
                 scan=scan,
             )
+
+    if (
+        allow_off_table_mb31_mb0_fallback
+        and not for_live_tuning
+        and not require_table_tx
+        and not scan.table_free_mailboxes
+        and TXCR1_PROHIBITED_TX_MAILBOX in scan.off_table_free_mailboxes
+        and 0 in scan.off_table_rx_only_mailboxes
+    ):
+        return MailboxAllocation(
+            tx_mailbox=TXCR1_PROHIBITED_TX_MAILBOX,
+            rx_mailbox=0,
+            tx_record_address=None,
+            rx_record_address=None,
+            tx_regs=bank_registers(TXCR1_PROHIBITED_TX_MAILBOX),
+            rx_regs=bank_registers(0),
+            scan=scan,
+        )
+
+    if for_live_tuning and not scan.table_free_mailboxes:
+        raise MailboxAllocationError(
+            "live_tuning is disallowed on zero-table-free ICC ROMs "
+            "(MB31 TX prohibits TXCR1[15] writes per SH7058 Section 17.8.3)"
+        )
 
     raise MailboxAllocationError(
         "insufficient free HCAN1 mailboxes for distinct TX/RX allocation: "

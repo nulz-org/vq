@@ -38,7 +38,11 @@ _ALL_PATCHED_ROMS = (
 )
 
 _CANONICAL_LAYOUT_FEATURES: tuple[tuple[str, str, tuple[str, ...]], ...] = (
-    ("JK08A", "7mfk", ("map_switching", "launch_control", "rotational_idle", "live_tuning")),
+    (
+        "JK08A",
+        "7mfk",
+        ("map_switching", "launch_control", "can_telemetry", "rotational_idle", "live_tuning"),
+    ),
     ("1ME3B", "1me3b", ("map_switching", "live_tuning")),
     ("JK00C", "jk00c", ("map_switching",)),
     ("JK00D", "jk00d", ("map_switching",)),
@@ -114,13 +118,20 @@ def test_stock_roms_return_known_stock_with_zero_shard_reads(
 ) -> None:
     pack = data_pack.discover_default_data_pack()
     shard_reads: list[str] = []
+    rom_def_reads: list[str] = []
     orig_load = data_pack.VqDataPack.load_patch_overlay_shard
+    orig_rom_entry = data_pack.VqDataPack.load_rom_def_entry
 
     def _spy_load(self: data_pack.VqDataPack, filename: str) -> dict[str, Any] | None:
         shard_reads.append(filename)
         return orig_load(self, filename)
 
+    def _spy_rom_entry(self: data_pack.VqDataPack, xmlid: str) -> dict[str, Any] | None:
+        rom_def_reads.append(xmlid)
+        return orig_rom_entry(self, xmlid)
+
     monkeypatch.setattr(data_pack.VqDataPack, "load_patch_overlay_shard", _spy_load)
+    monkeypatch.setattr(data_pack.VqDataPack, "load_rom_def_entry", _spy_rom_entry)
     provider = rom_overlays.VqRomDefinitionOverlayProvider(data_pack=pack)
 
     for rom in _ALL_PATCHED_ROMS:
@@ -134,13 +145,21 @@ def test_stock_roms_return_known_stock_with_zero_shard_reads(
         assert res.checksum_layout_id == target.checksum_layout.key
         assert res.warnings == ()
 
+    # Non-donor qualified layouts (all 33 in patch-pack) also return known_stock with 0 shard reads.
+    res_1nh0c = provider.resolve_overlay(bytes(0x100000), _fake_base_def("1NH0C"))
+    assert res_1nh0c is not None
+    assert res_1nh0c.match_kind == "known_stock"
+    assert res_1nh0c.code_layout_id == "1nh0c"
+    assert res_1nh0c.overlay is None
+
     assert shard_reads == [], f"stock ROMs must never load overlay shards: {shard_reads}"
+    assert rom_def_reads == [], f"stock ROMs must never load rom-def shards: {rom_def_reads}"
 
 
-def test_non_vq_and_unpatched_vq_roms_return_none() -> None:
+def test_non_vq_and_deferred_roms_return_none() -> None:
     provider = rom_overlays.VqRomDefinitionOverlayProvider()
-    for xmlid in ("SUBARU_A2WC522N", "JK04C", "1NH0C", ""):
-        assert provider.resolve_overlay(bytes(0x100000), _fake_base_def(xmlid)) is None
+    for xmlid in ("SUBARU_A2WC522N", "JK04C", "6GG0A", "6GG0C", ""):
+        assert provider.resolve_overlay(bytes(0x180000), _fake_base_def(xmlid)) is None
 
 
 def test_wrong_image_length_fails_closed_with_warning_and_zero_shard_reads(
@@ -404,25 +423,35 @@ def test_overlay_provider_zip_archive_matches_directory_pack(
 
     # Zero shard reads from ZIP on stock ROM.
     zip_shard_reads: list[str] = []
+    zip_rom_def_reads: list[str] = []
     orig_zip_load = data_pack.VqDataPack.load_patch_overlay_shard
+    orig_rom_entry = data_pack.VqDataPack.load_rom_def_entry
 
     def _spy_zip_load(self: data_pack.VqDataPack, filename: str) -> dict[str, Any] | None:
         if self is zip_pack:
             zip_shard_reads.append(filename)
         return orig_zip_load(self, filename)
 
+    def _spy_rom_entry(self: data_pack.VqDataPack, xmlid: str) -> dict[str, Any] | None:
+        if self is zip_pack:
+            zip_rom_def_reads.append(xmlid)
+        return orig_rom_entry(self, xmlid)
+
     monkeypatch.setattr(data_pack.VqDataPack, "load_patch_overlay_shard", _spy_zip_load)
+    monkeypatch.setattr(data_pack.VqDataPack, "load_rom_def_entry", _spy_rom_entry)
     stock_res = zip_provider.resolve_overlay(stock, _fake_base_def("JK08A"))
     assert stock_res is not None
     assert stock_res.match_kind == "known_stock"
     assert stock_res.overlay is None
     assert zip_shard_reads == []
+    assert zip_rom_def_reads == []
 
-    # Patched ROM resolution from ZIP matches repo directory pack identically.
+    # Patched ROM resolution from ZIP matches repo directory pack identically via patch-pack.
     dir_res = dir_provider.resolve_overlay(patched, _fake_base_def("JK08A"))
     zip_res = zip_provider.resolve_overlay(patched, _fake_base_def("JK08A"))
     assert dir_res == zip_res
-    assert zip_shard_reads == ["7mfk.overlay.json"]
+    assert zip_shard_reads == []
+    assert zip_rom_def_reads == ["JK08A"]
 
 
 def test_live_tuning_only_gating_on_1me3b_excludes_mscf_adapter_stock_tables_and_axes() -> None:
@@ -484,33 +513,41 @@ def test_live_tuning_only_gating_on_1me3b_excludes_mscf_adapter_stock_tables_and
 
 
 def test_patch_overlays_index_does_not_hijack_sharded_rom_defs_zip_scan(tmp_path: Path) -> None:
-    """Sorted ZIP index.json scan for sharded-v1 must skip patch-overlays and select rom-defs."""
+    """Sorted ZIP index.json scan for sharded-v1 selects rom-defs cleanly in both zips."""
     plugin_summary = build_plugin_zip.build_plugin_archive(
         output_dir=tmp_path / "plugin", repo_root=ROOT
     )
     defs_zip = package_defs.build_package(tmp_path / "defs.zip", root=ROOT)
 
-    for zip_path, expected_ov, expected_rom in (
-        (plugin_summary.zip_path, "data/patch-overlays/index.json", "data/rom-defs/index.json"),
-        (defs_zip, "defs/patch-overlays/index.json", "defs/rom-defs/index.json"),
-    ):
-        with zipfile.ZipFile(zip_path, "r") as zf:
-            index_members = [
-                name
-                for name in sorted(zf.namelist())
-                if name == "index.json" or name.endswith("/index.json")
-            ]
-            assert index_members.index(expected_ov) < index_members.index(expected_rom)
-            ov_doc = json.loads(zf.read(expected_ov).decode("utf-8"))
-            assert ov_doc["pack_format"] == "patch-overlays-v1"
-            assert ov_doc["pack_format"] != "sharded-v1"
+    # Plugin zip bundles data/patch-pack.json (no patch-overlays/index.json), so rom-defs is unique.
+    with zipfile.ZipFile(plugin_summary.zip_path, "r") as zf:
+        plugin_indexes = [
+            name
+            for name in sorted(zf.namelist())
+            if name == "index.json" or name.endswith("/index.json")
+        ]
+        assert plugin_indexes == ["data/rom-defs/index.json"]
+        assert "data/patch-pack.json" in zf.namelist()
 
-            sharded_matches = [
-                member
-                for member in index_members
-                if json.loads(zf.read(member).decode("utf-8")).get("pack_format") == "sharded-v1"
-            ]
-            assert sharded_matches == [expected_rom]
+    # Defs archive still carries defs/patch-overlays/index.json alongside defs/rom-defs/index.json.
+    with zipfile.ZipFile(defs_zip, "r") as zf:
+        index_members = [
+            name
+            for name in sorted(zf.namelist())
+            if name == "index.json" or name.endswith("/index.json")
+        ]
+        assert index_members.index("defs/patch-overlays/index.json") < index_members.index(
+            "defs/rom-defs/index.json"
+        )
+        ov_doc = json.loads(zf.read("defs/patch-overlays/index.json").decode("utf-8"))
+        assert ov_doc["pack_format"] == "patch-overlays-v1"
+        assert ov_doc["pack_format"] != "sharded-v1"
+        sharded_matches = [
+            member
+            for member in index_members
+            if json.loads(zf.read(member).decode("utf-8")).get("pack_format") == "sharded-v1"
+        ]
+        assert sharded_matches == ["defs/rom-defs/index.json"]
 
 
 @pytest.mark.parametrize(
@@ -635,7 +672,7 @@ def test_vqbh_modular_builds_relocate_sections_and_live_tuning_in_dir_and_zip(
 
     # 1. Modular 7mfk (MS + CAN + LT, with and without MSPE).
     jk_stock = runtime_targets.load_runtime_target("JK08A").stock_image.data
-    jk_shard = ov_provider._load_shard("7mfk.overlay.json")
+    jk_shard = json.loads((PATCH_OVERLAYS_PATH / "7mfk.overlay.json").read_text(encoding="utf-8"))
     for enable_mspe in (True, False):
         built = build_rom.build_image(
             jk_stock,
@@ -660,13 +697,24 @@ def test_vqbh_modular_builds_relocate_sections_and_live_tuning_in_dir_and_zip(
                 sec_map["MS_SLOTS"].flash_addr
             )
             ov = res.overlay
-            assert tuple(f.id for f in ov.detected_features) == ("map_switching", "live_tuning")
+            assert tuple(f.id for f in ov.detected_features) == (
+                "map_switching",
+                "can_telemetry",
+                "live_tuning",
+            )
             ms_info = ov.feature_by_id("map_switching")
             assert ms_info is not None and ms_info.details["mspe"] is enable_mspe
             added_by_id = _added_by_id(ov)
             assert any(tid.startswith("patch:map_switching:mspe:") for tid in added_by_id) is (
                 enable_mspe
             )
+            assert added_by_id["patch:can_telemetry:enabled"].address == (
+                sec_map["CAN_CFG"].flash_addr + 3
+            )
+            assert added_by_id["patch:can_telemetry:tick_divisor"].address == (
+                sec_map["CAN_CFG"].flash_addr + 6
+            )
+            assert "patch:can_telemetry:base_can_id" not in added_by_id
             # Check relocated MS_SLOTS, MS_SLOTS_ALT, and MS_CFG addresses match VQBH exactly.
             for raw_tbl in jk_shard["tables"]:
                 tid = str(raw_tbl["id"])
@@ -691,15 +739,26 @@ def test_vqbh_modular_builds_relocate_sections_and_live_tuning_in_dir_and_zip(
                 for lo, hi in ov.live_tuning.allowed_windows
             )
 
-    # 1b. Modular 7mfk CAN-telemetry-only build resolves as patched with overlay=None.
+    # 1b. Modular 7mfk CAN-telemetry-only build resolves as patched with CAN_CFG overlay tables.
     jk_can_only = build_rom.build_image(jk_stock, rom="JK08A", features=("can_telemetry",))
+    assert jk_can_only.header_anchor_addr is not None
+    can_hdr = vqbh.parse_vqbh(jk_can_only.data, jk_can_only.header_anchor_addr)
+    assert can_hdr is not None
+    can_cfg_base = can_hdr.section_by_id["CAN_CFG"].flash_addr
     res_can_ov = ov_provider.resolve_overlay(jk_can_only.data, _fake_base_def("JK08A"))
     res_can_img = resolver.resolve_image(jk_can_only.data)
     for res in (res_can_ov, res_can_img):
-        assert res is not None and res.match_kind == "patched"
-        assert res.overlay is None
+        assert res is not None and res.match_kind == "patched" and res.overlay is not None
         assert res.details["patch_format"] == "vq_build_header"
         assert res.details["vq_build_header"]["features"] == ["can_telemetry"]
+        assert tuple(f.id for f in res.overlay.detected_features) == ("can_telemetry",)
+        can_added = _added_by_id(res.overlay)
+        assert set(can_added) == {
+            "patch:can_telemetry:enabled",
+            "patch:can_telemetry:tick_divisor",
+        }
+        assert can_added["patch:can_telemetry:enabled"].address == can_cfg_base + 3
+        assert can_added["patch:can_telemetry:tick_divisor"].address == can_cfg_base + 6
 
     # 2. Modular 1me3b (MS + LT) verifies MS_SLOTS, MS_SLOTS_ALT, MS_SLOTS_IGN_STATE, LT_CFG.
     me3b_stock = runtime_targets.load_runtime_target("1ME3B").stock_image.data
@@ -710,7 +769,9 @@ def test_vqbh_modular_builds_relocate_sections_and_live_tuning_in_dir_and_zip(
     me3b_hdr = vqbh.parse_vqbh(me3b_built.data, me3b_built.header_anchor_addr)
     assert me3b_hdr is not None
     me3b_secs = me3b_hdr.section_by_id
-    me3b_shard = ov_provider._load_shard("1me3b.overlay.json")
+    me3b_shard = json.loads(
+        (PATCH_OVERLAYS_PATH / "1me3b.overlay.json").read_text(encoding="utf-8")
+    )
     assert me3b_secs["MS_SLOTS"].flash_addr != me3b_shard["sections"]["MS_SLOTS"]["base"]
     assert (
         me3b_secs["MS_SLOTS_IGN_STATE"].flash_addr
@@ -734,7 +795,9 @@ def test_vqbh_modular_builds_relocate_sections_and_live_tuning_in_dir_and_zip(
     jk78_hdr = vqbh.parse_vqbh(jk78_built.data, jk78_built.header_anchor_addr)
     assert jk78_hdr is not None
     jk78_secs = jk78_hdr.section_by_id
-    jk78_shard = ov_provider._load_shard("jk78c.overlay.json")
+    jk78_shard = json.loads(
+        (PATCH_OVERLAYS_PATH / "jk78c.overlay.json").read_text(encoding="utf-8")
+    )
     res_78 = resolver.resolve_image(jk78_built.data)
     assert res_78 is not None and res_78.match_kind == "patched" and res_78.overlay is not None
     added_78 = _added_by_id(res_78.overlay)
@@ -742,6 +805,43 @@ def test_vqbh_modular_builds_relocate_sections_and_live_tuning_in_dir_and_zip(
         tid = str(raw_tbl["id"])
         sec_id = str(raw_tbl["section_id"])
         assert added_78[tid].address == jk78_secs[sec_id].flash_addr + int(raw_tbl["offset"])
+
+    # 4. Non-donor qualified layout (3wj0c Gen D SH7059) resolves VQBH + CAN_CFG via patch-pack.
+    anchor_3w = vqbh.default_header_anchor_addr("3wj0c", 0x180000)
+    synth_3w = bytearray(b"\xff" * 0x180000)
+    hdr_3w = vqbh.encode_vqbh(
+        vqbh.VqBuildHeader(
+            code_layout_id="3wj0c",
+            checksum_layout_id="sh7059_3wj0c",
+            features_mask=vqbh.mask_from_features(["can_telemetry"]),
+            sections=(vqbh.SectionEntry("CAN_CFG", 0x170000, 16),),
+            anchor_addr=anchor_3w,
+        )
+    )
+    synth_3w[anchor_3w : anchor_3w + len(hdr_3w)] = hdr_3w
+    res_3w = ov_provider.resolve_overlay(bytes(synth_3w), _fake_base_def("3WJ0C"))
+    assert res_3w is not None and res_3w.match_kind == "patched" and res_3w.overlay is not None
+    assert res_3w.code_layout_id == "3wj0c"
+    assert tuple(f.id for f in res_3w.overlay.detected_features) == ("can_telemetry",)
+    added_3w = _added_by_id(res_3w.overlay)
+    assert added_3w["patch:can_telemetry:enabled"].address == 0x170003
+    assert added_3w["patch:can_telemetry:tick_divisor"].address == 0x170006
+    assert "patch:can_telemetry:base_can_id" not in added_3w
+
+
+def test_patch_pack_map_slot_materialization_fails_closed_on_missing_stock_table() -> None:
+    from tools.nulz_vq_plugin import data_pack_patch
+
+    dp = data_pack.discover_default_data_pack()
+    pack = dp.load_patch_pack()
+    assert pack is not None
+    with pytest.raises(ValueError, match="requires stock table"):
+        data_pack_patch.materialize_overlay_shard_from_patch_pack(
+            pack,
+            "7mfk",
+            active_features=("map_switching",),
+            stock_tables_by_id={},
+        )
 
 
 def test_corrupt_or_mismatched_vqbh_fails_closed_without_legacy_fallback() -> None:

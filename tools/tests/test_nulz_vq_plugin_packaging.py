@@ -55,16 +55,16 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
         assert "hitachi_flasher/__main__.py" not in names
         assert "data/vq-rom-defs.json" not in names
         assert "data/vq-dtc-catalog.json" in names
+        assert "data/patch-pack.json" in names
+        assert "data/patch-overlays/index.json" not in names
         assert "dtc_catalog.py" in names
+        assert "data_pack_patch.py" in names
         assert "data_pack_sharded.py" in names
         assert "presets.py" in names
         assert "presets_tabs.py" in names
         assert "rom_overlays.py" in names
         assert "rom_resolver.py" in names
         assert "data/rom-defs/index.json" in names
-        assert "data/patch-overlays/index.json" in names
-        for layout_id in ("7mfk", "1me3b", "1ek7a", "1nd", "jk00c", "jk00d", "jk78c"):
-            assert f"data/patch-overlays/{layout_id}.overlay.json" in names
         for proto_mod in ("__init__.py", "crc16.py", "live_tuning_protocol.py"):
             assert f"vq_protocols/{proto_mod}" in names
             assert (
@@ -81,6 +81,7 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
             "allocator.py",
             "builder.py",
             "feature_graph.py",
+            "patch_pack.py",
             "vqbh.py",
         ):
             assert f"vq_rom_builder/{builder_mod}" in names
@@ -110,26 +111,25 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
         assert pack_toml["pack"]["version"] == summary.version
         assert pack_toml["pack"]["dtc_catalog"] == "vq-dtc-catalog.json"
         assert pack_toml["pack"]["rom_defs"] == "rom-defs"
-        assert pack_toml["pack"]["patch_overlays"] == "patch-overlays"
+        assert pack_toml["pack"]["patch_pack"] == "patch-pack.json"
+        assert "patch_overlays" not in pack_toml["pack"]
         assert pack_toml["pack"]["assets"] == {
             "telemetry_schema": "can-telemetry-schema.json",
             "telemetry_def": "vq-telemetry-def.json",
             "watch_catalog": "can-telemetry-watch-catalog.json",
             "dtc_catalog": "vq-dtc-catalog.json",
-            "patch_overlays": "patch-overlays",
+            "patch_pack": "patch-pack.json",
         }
 
     # 1. Load directly from the sharded .zip archive via VqDataPack.
     zip_pack = data_pack.load_data_pack_from_zip(summary.zip_path)
     assert zip_pack.has_rom_defs is True
-    assert zip_pack.has_patch_overlays is True
-    assert zip_pack.zip_patch_overlays_index_member == "data/patch-overlays/index.json"
-    tracked_ov_index = json.loads((DEFS / "patch-overlays" / "index.json").read_text("utf-8"))
-    assert tracked_ov_index["pack_format"] == "patch-overlays-v1"
-    assert tracked_ov_index["pack_format"] != "sharded-v1"
-    tracked_7mfk_ov = json.loads((DEFS / "patch-overlays" / "7mfk.overlay.json").read_text("utf-8"))
-    assert zip_pack.load_patch_overlays_index() == tracked_ov_index
-    assert zip_pack.load_patch_overlay_shard("7mfk.overlay.json") == tracked_7mfk_ov
+    assert zip_pack.has_patch_pack is True
+    assert zip_pack.has_patch_overlays is False
+    assert zip_pack.zip_patch_pack_member == "data/patch-pack.json"
+    tracked_patch_pack = json.loads((DEFS / "patch-pack.json").read_text("utf-8"))
+    assert tracked_patch_pack["pack_format"] == "patch-pack-v1"
+    assert zip_pack.load_patch_pack() == tracked_patch_pack
     assert zip_pack.has_dtc_catalog is True
     assert zip_pack.load_dtc_catalog() is not None
     assert zip_pack.display_name == data_pack.VQ_DATA_PACK_NAME
@@ -160,8 +160,8 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
                 "vq_protocols.crc16, vq_protocols.live_tuning_protocol, "
                 "vq_rom_builder, vq_rom_builder._builder_types, vq_rom_builder.allocator, "
                 "vq_rom_builder.builder, vq_rom_builder.errors, vq_rom_builder.feature_graph, "
-                "vq_rom_builder.identify, vq_rom_builder.mailbox, vq_rom_builder.relocator, "
-                "vq_rom_builder.vqbh"
+                "vq_rom_builder.identify, vq_rom_builder.mailbox, vq_rom_builder.patch_pack, "
+                "vq_rom_builder.relocator, vq_rom_builder.vqbh"
             ),
             str(extract_dir),
         ],
@@ -189,9 +189,9 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
     assert build_plugin_zip._require_self_contained_source("sample.py", ok_src) == ok_src.encode()
     dir_pack = data_pack.load_data_pack(extract_dir / "data")
     assert dir_pack.has_rom_defs is True
-    assert dir_pack.has_patch_overlays is True
-    assert dir_pack.load_patch_overlays_index() == tracked_ov_index
-    assert dir_pack.load_patch_overlay_shard("7mfk.overlay.json") == tracked_7mfk_ov
+    assert dir_pack.has_patch_pack is True
+    assert dir_pack.has_patch_overlays is False
+    assert dir_pack.load_patch_pack() == tracked_patch_pack
     assert dir_pack.has_dtc_catalog is True
     assert data_pack.load_data_pack(extract_dir).has_dtc_catalog is True
     assert dir_pack.display_name == data_pack.VQ_DATA_PACK_NAME
@@ -236,6 +236,7 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
     # 5. Legacy single-file pack (both disk and zip) still loads cleanly.
     repo_pack = data_pack.load_data_pack(ROOT)
     assert repo_pack.has_rom_defs is True
+    assert repo_pack.has_patch_pack is True
     assert repo_pack.has_patch_overlays is True
     assert repo_pack.load_rom_defs() == tracked_doc
 

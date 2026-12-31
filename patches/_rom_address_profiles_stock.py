@@ -83,20 +83,36 @@ def _validate_stock_hooks_and_dids(profile: AddressProfile, data: bytes) -> None
             raise AddressProfileError(f"{profile.rom}.{item.key}: diagnostic pointer is occupied")
 
 
-def _validate_stock_can_anchors(profile: AddressProfile, data: bytes) -> None:
+def _validate_allocated_tx_mailbox(
+    profile: AddressProfile, data: bytes
+) -> mailbox.MailboxAllocation:
     try:
-        mailbox.scan_mailbox_table(data, profile.hcan1_mailbox_table)
-        alloc = mailbox.allocate_mailboxes(data, profile.hcan1_mailbox_table, require_table_tx=True)
+        scan = mailbox.scan_mailbox_table(data, profile.hcan1_mailbox_table)
+        use_icc_fallback = not scan.table_free_mailboxes
+        alloc = mailbox.allocate_mailboxes(
+            data,
+            profile.hcan1_mailbox_table,
+            require_table_tx=not use_icc_fallback,
+            allow_off_table_mb31_mb0_fallback=use_icc_fallback,
+        )
     except mailbox.MailboxAllocationError as error:
         raise AddressProfileError(f"{profile.rom}: HCAN1 mailbox table invalid: {error}") from error
-    if alloc.tx_record_address is None:
-        raise AddressProfileError(f"{profile.rom}: allocated TX mailbox has no ROM table record")
-    alloc_tx_stock = _read_u32(data, alloc.tx_record_address, f"{profile.rom}.allocated_tx_record")
-    if alloc_tx_stock != mailbox.STOCK_INACTIVE_RECORD:
-        raise AddressProfileError(
-            f"{profile.rom}.allocated_tx_record: stock is {alloc_tx_stock:#010x}, "
-            f"expected {mailbox.STOCK_INACTIVE_RECORD:#010x}"
+    if alloc.tx_record_address is not None:
+        alloc_tx_stock = _read_u32(
+            data, alloc.tx_record_address, f"{profile.rom}.allocated_tx_record"
         )
+        if alloc_tx_stock not in mailbox.STOCK_INACTIVE_RECORDS:
+            raise AddressProfileError(
+                f"{profile.rom}.allocated_tx_record: stock is {alloc_tx_stock:#010x}, "
+                f"expected one of {sorted(f'{v:#010x}' for v in mailbox.STOCK_INACTIVE_RECORDS)}"
+            )
+    elif not (alloc.uses_off_table_mb31_tx and alloc.uses_off_table_mb0_rx):
+        raise AddressProfileError(f"{profile.rom}: allocated TX mailbox has no ROM table record")
+    return alloc
+
+
+def _validate_stock_can_anchors(profile: AddressProfile, data: bytes) -> None:
+    alloc = _validate_allocated_tx_mailbox(profile, data)
 
     can = profile.can_symbol_by_key
     if not can:
@@ -144,12 +160,10 @@ def _validate_stock_cruise_free(profile: AddressProfile, data: bytes) -> None:
             f"{profile.rom}: cruise_free ROM is occupied at {cf_span.start + first:#x}"
         )
     symbols = profile.map_symbol_by_key
-    for key in (
-        "rpm_fine_address",
-        "rpm_coarse_address",
-        "app1_address",
-        "app2_address",
-    ):
+    word_keys = ["rpm_fine_address", "app1_address", "app2_address"]
+    if profile.cf_rpm_coarse_16bit:
+        word_keys.append("rpm_coarse_address")
+    for key in word_keys:
         if symbols[key] % 2:
             raise AddressProfileError(
                 f"{profile.rom}.{key}: word-accessed RAM address "

@@ -21,7 +21,7 @@ from patches.launch_control import launch_control_layout
 from patches.live_tuning import live_tuning_layout
 from patches.map_switching import map_switching_layout
 from patches.rotational_idle import rotational_idle_layout
-from tools.rom_builder import mailbox
+from tools.rom_builder import live_tuning_clear_longs, mailbox
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -368,10 +368,12 @@ def _can_telemetry_symbols(
             "CAN_ECU_RI_CAN_CMD": 0,
         }
 
+    off_table_tx = mailbox_allocation is not None and mailbox_allocation.uses_off_table_mb31_tx
     result: dict[str, int] = {
         **_shifted(_CAN_COMMON_ORIGINS, rom_offset),
         **mailbox.can_telemetry_symbols_for_registers(tx_regs, rx_regs),
         "CAN_COMPLETION_TAIL_CHAIN": 1 if tail_chain else 0,
+        "CAN_TX_OFF_TABLE_INIT": 1 if off_table_tx else 0,
         "CAN_CONFIG_ADDR": base_can.configuration.start + rom_offset,
         "CAN_STATE_RAM": base_can.ram.state.start + ram_offset,
         "CAN_MARGIN_LATCH_RAM": base_can.ram.state.start + ram_offset + 0x10,
@@ -408,10 +410,16 @@ def _live_tuning_symbols(
     if not registry.feature("live_tuning").supports_rom(profile.rom, profile=profile):
         return {}
     base = dict(_LT_7MFK_SYMBOLS if profile.is_canonical_7mfk else _LT_1ME3B_SYMBOLS)
+    lt_layout = live_tuning_layout.load_layout(profile.canonical_rom)
+    pool_size = (
+        profile.live_tuning_pool_size
+        if profile.live_tuning_pool_size is not None
+        else lt_layout.ram.pool.size
+    )
+    base["LT_CLEAR_LONGS"] = live_tuning_clear_longs(pool_size)
     if mailbox_allocation is not None:
         base.update(mailbox_allocation.live_tuning_symbols())
     else:
-        lt_layout = live_tuning_layout.load_layout(profile.canonical_rom)
         base.update(lt_layout.hcan_symbols())
     return base
 
@@ -507,7 +515,6 @@ def symbols_for_profile(
         else 0
     )
     vq37 = profile.is_vq37
-    single_exhaust = profile.cvtc_model == "single_exhaust"
 
     symbols: dict[str, int] = {
         **_shifted(_MAP_COMMON_ORIGINS, rom_offset),
@@ -517,7 +524,7 @@ def symbols_for_profile(
         "MS_BUTTON_STATE": sym["button_state"],
         "MS_ASCD_STATUS": sym["ascd_state"],
         "MS_ASCD_MAIN_MASK": _ascd_main_mask(profile.layout_id),
-        "MS_LIMITER_THROTTLE_UNALIGNED": 1 if profile.has_dual_cvtc else 0,
+        "MS_LIMITER_THROTTLE_UNALIGNED": 1 if profile.throttle_container_unaligned else 0,
         # Startup wrapper
         "MS_STARTUP_USE_COLD_PR": 1 if use_cold_pr else 0,
         "MS_STARTUP_HAS_CAN_RETURN_PC": 1 if can_return_pc else 0,
@@ -567,11 +574,11 @@ def symbols_for_profile(
         "MS_FEEDBACK_STOCK_SERIALIZER": sym["feedback_serializer"],
         "MS_FEEDBACK_MIL_BYTE": sym["mil_byte_address"],
         "MS_FEEDBACK_MIL_MASK": cf.mil_mask,
-        "MS_FEEDBACK_PRESERVE_STOCK_MIL": 0 if single_exhaust else 1,
+        "MS_FEEDBACK_PRESERVE_STOCK_MIL": 1 if profile.ms_feedback_preserve_stock_mil else 0,
         # Cruise-free selector, feedback, and menu
         "CF_ROM_BASE": cf.rom.start,
         "CF_RAM_BASE": cf.ram.start,
-        "CF_RPM_COARSE_16BIT": 0 if single_exhaust else 1,
+        "CF_RPM_COARSE_16BIT": 1 if profile.cf_rpm_coarse_16bit else 0,
         "CF_STOCK_RX_DISPATCH": hooks["stationary_rx_dispatch"].stock,
         "CF_PORT_STATE": sym["port_state_address"],
         "CF_PORT_READY_MASK": cf.port_ready_mask,
@@ -677,10 +684,14 @@ def symbols_for_rom(
     if image is None:
         return dict(_symbols_for_rom_cached(target, feature))
     profile = rom_address_profiles.profile_for_rom(target)
+    scan = mailbox.scan_mailbox_table(image, profile.hcan1_mailbox_table)
+    use_icc_fallback = not scan.table_free_mailboxes and feature != "live_tuning"
     alloc = mailbox.allocate_mailboxes(
         image,
         profile.hcan1_mailbox_table,
-        require_table_tx=True,
+        require_table_tx=not use_icc_fallback,
+        allow_off_table_mb31_mb0_fallback=use_icc_fallback,
+        for_live_tuning=feature == "live_tuning",
     )
     return symbols_for_profile(profile, mailbox_allocation=alloc, feature=feature)
 

@@ -64,7 +64,7 @@ lt_startup_scalar_shadow:
 lt_startup_chain:
 .long NEXT_STARTUP_INITIALIZER
 lt_startup_clear_count:
-.word 0x0350
+.word LT_CLEAR_LONGS
 
 // ---------------------------------------------------------------------------
 // 2. lt_main_wrapper @ 0x000DA380..0x000DA4C0 (320 bytes)

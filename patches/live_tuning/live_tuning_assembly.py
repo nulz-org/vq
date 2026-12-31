@@ -11,6 +11,7 @@ from patches import target_symbols
 from patches.core import assembly as common
 from patches.core import layout as core_layout
 from patches.live_tuning import live_tuning_layout as layout_model
+from tools.rom_builder import live_tuning_clear_longs
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -168,6 +169,7 @@ def wrappers_symbols(layout: layout_model.Layout) -> dict[str, int]:
     return {
         **target_symbols.symbols_for_rom(layout.rom, feature="live_tuning"),
         **layout.hcan_symbols(),
+        "LT_CLEAR_LONGS": live_tuning_clear_longs(layout.ram.pool.size),
     }
 
 

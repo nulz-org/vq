@@ -223,12 +223,19 @@ def _mailbox_record_matches(
         and telemetry.mailbox_record_stock == can_symbols["mailbox_record_stock"]
     ):
         return True
+    scan = mailbox.scan_mailbox_table(target.stock_image.data, profile.hcan1_mailbox_table)
+    use_icc_fallback = not scan.table_free_mailboxes
     alloc = mailbox.allocate_mailboxes(
-        target.stock_image.data, profile.hcan1_mailbox_table, require_table_tx=True
+        target.stock_image.data,
+        profile.hcan1_mailbox_table,
+        require_table_tx=not use_icc_fallback,
+        allow_off_table_mb31_mb0_fallback=use_icc_fallback,
     )
+    if alloc.uses_off_table_mb31_tx:
+        return telemetry.mailbox_index == mailbox.TXCR1_PROHIBITED_TX_MAILBOX
     return (
         alloc.tx_record_address == telemetry.mailbox_record_address
-        and telemetry.mailbox_record_stock == mailbox.STOCK_INACTIVE_RECORD
+        and telemetry.mailbox_record_stock in mailbox.STOCK_INACTIVE_RECORDS
     )
 
 

@@ -1,10 +1,10 @@
 """Self-contained ``RomDefinitionOverlayProvider`` for Nissan VQ HR patch features.
 
-Inspects real binary ROM signatures declared in ``patch-overlays/index.json``
-and lazily materializes additive ``RomDefinitionOverlay`` instances from
-``patch-overlays/<layout>.overlay.json`` only when one or more patch features
-are verified in the image. Stock ROMs return ``match_kind="known_stock"`` with
-``overlay=None`` and never load layout overlay shards.
+Inspects ``VQ build-header`` (VQBH) and committed ``patch-pack.json`` descriptors
+across all 33 qualified ECM layouts (with fallback to legacy 7-layout
+``patch-overlays/`` shards when a custom pack omits ``patch-pack.json``).
+Stock ROMs return ``match_kind="known_stock"`` with ``overlay=None`` and never
+load ROM-definition or overlay shards.
 """
 
 from __future__ import annotations
@@ -23,6 +23,11 @@ from nulz_studio_sdk import (
 )
 
 from .data_pack import VqDataPack, discover_default_data_pack
+from .data_pack_patch import (
+    build_index_from_patch_pack,
+    materialize_overlay_shard_from_patch_pack,
+    patch_pack_layout_needs_stock_tables,
+)
 
 if TYPE_CHECKING:
     from types import ModuleType
@@ -33,6 +38,7 @@ VQ_OVERLAY_PROVIDER_NAME = "Nissan VQ HR Patch Overlays"
 _FEATURE_ORDER: tuple[str, ...] = (
     "map_switching",
     "launch_control",
+    "can_telemetry",
     "rotational_idle",
     "live_tuning",
 )
@@ -331,24 +337,33 @@ class VqRomDefinitionOverlayProvider:
         self._data_pack: VqDataPack = data_pack or discover_default_data_pack()
         self._index_loaded: bool = False
         self._index_doc: dict[str, Any] | None = None
+        self._patch_pack_doc: dict[str, Any] | None = None
         self._rom_to_layout: dict[str, dict[str, Any]] = {}
         self._shard_cache: dict[str, dict[str, Any]] = {}
+        self._rom_def_tables_cache: dict[str, dict[str, dict[str, Any]]] = {}
 
     def set_data_pack(self, data_pack: VqDataPack) -> None:
         self._data_pack = data_pack
         self._index_loaded = False
         self._index_doc = None
+        self._patch_pack_doc = None
         self._rom_to_layout = {}
         self._shard_cache.clear()
+        self._rom_def_tables_cache.clear()
 
     def _ensure_index(self) -> dict[str, Any] | None:
         if not self._index_loaded:
-            index_doc = self._data_pack.load_patch_overlays_index()
+            patch_pack = self._data_pack.load_patch_pack()
+            if patch_pack is not None:
+                index_doc: dict[str, Any] | None = build_index_from_patch_pack(patch_pack)
+            else:
+                index_doc = self._data_pack.load_patch_overlays_index()
             rom_to_layout: dict[str, dict[str, Any]] = {}
             if index_doc is not None:
                 for entry in index_doc["layouts"]:
                     for rom in entry["roms"]:
                         rom_to_layout[str(rom).upper()] = entry
+            self._patch_pack_doc = patch_pack
             self._index_doc = index_doc
             self._rom_to_layout = rom_to_layout
             self._index_loaded = True
@@ -363,6 +378,47 @@ class VqRomDefinitionOverlayProvider:
             raise FileNotFoundError(f"patch overlay shard {filename!r} is unavailable")
         self._shard_cache[filename] = loaded
         return loaded
+
+    def _stock_tables_for_rom(self, xmlid: str) -> dict[str, dict[str, Any]]:
+        key = xmlid.strip().upper()
+        cached = self._rom_def_tables_cache.get(key)
+        if cached is not None:
+            return cached
+        entry = self._data_pack.load_rom_def_entry(xmlid)
+        if entry is None:
+            raise FileNotFoundError(
+                f"stock rom-def entry for {key!r} is unavailable for patch-pack map slots"
+            )
+        by_id: dict[str, dict[str, Any]] = {}
+        for tbl in entry.get("tables") or ():
+            if isinstance(tbl, Mapping) and tbl.get("id"):
+                by_id[str(tbl["id"])] = dict(tbl)
+        self._rom_def_tables_cache[key] = by_id
+        return by_id
+
+    def _materialize_layout_shard(
+        self,
+        *,
+        layout_entry: Mapping[str, Any],
+        layout_id: str,
+        xmlid: str,
+        active_features: list[str],
+    ) -> dict[str, Any]:
+        if self._patch_pack_doc is not None and layout_entry.get("source") == "patch_pack":
+            stock_tables = (
+                self._stock_tables_for_rom(xmlid)
+                if patch_pack_layout_needs_stock_tables(
+                    self._patch_pack_doc, layout_id, active_features
+                )
+                else None
+            )
+            return materialize_overlay_shard_from_patch_pack(
+                self._patch_pack_doc,
+                layout_id,
+                active_features=active_features,
+                stock_tables_by_id=stock_tables,
+            )
+        return self._load_shard(str(layout_entry["file"]))
 
     def _corrupt_vqbh_resolution(
         self,
@@ -455,7 +511,12 @@ class VqRomDefinitionOverlayProvider:
                 details=details,
             )
 
-        shard = self._load_shard(str(layout_entry["file"]))
+        shard = self._materialize_layout_shard(
+            layout_entry=layout_entry,
+            layout_id=layout_id,
+            xmlid=xmlid,
+            active_features=active_features,
+        )
         if hdr.sections:
             effective_sections: Mapping[str, Mapping[str, int]] = {
                 str(sec.section_id): {"base": int(sec.flash_addr), "size": int(sec.size)}
@@ -530,7 +591,12 @@ class VqRomDefinitionOverlayProvider:
                 overlay=None,
             )
 
-        shard = self._load_shard(str(layout_entry["file"]))
+        shard = self._materialize_layout_shard(
+            layout_entry=layout_entry,
+            layout_id=layout_id,
+            xmlid=xmlid,
+            active_features=active_features,
+        )
         active_set = frozenset(active_features)
         detected_infos = _build_detected_feature_infos(
             active_features,

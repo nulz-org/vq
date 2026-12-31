@@ -897,3 +897,38 @@ consumers = [
     "tools/nulz_vq_plugin/",
 ]
 read = "open"
+
+[[projection]]
+path = "defs/patch-pack.json"
+generator = "uv run python -m tools.mapkit.build_patch_pack"
+check = ["uv", "run", "python", "-m", "tools.mapkit.build_patch_pack", "--check"]
+inputs = [
+    "patches/archetype-templates.json",
+    "patches/checksum-layouts.toml",
+    "patches/features.toml",
+    "patches/rom-address-profiles.toml",
+    "patches/map_switching/map-switching-layout.toml",
+    "patches/launch_control/launch-control-layout.toml",
+    "patches/can_telemetry/can-telemetry-layout.toml",
+    "patches/rotational_idle/rotational-idle-layout.toml",
+    "patches/live_tuning/live-tuning-layout.toml",
+    "patches/live_tuning/live-tuning-1me3b-layout.toml",
+    "defs/rom-defs/index.json",
+    "defs/patch-overlays/",
+    "defs/registries/*.interp.csv",
+    "l0/",
+    "rom-images/",
+    "tools/kb/config.toml",
+    "tools/kb/src/kb/runtime_contract.py",
+    "tools/_l0_extractor_callsites.py",
+    "tools/_l0_extractor_windows.py",
+    "tools/rom_builder/",
+    "tools/romcore/",
+    "tools/mapkit/_patch_pack_sections.py",
+    "tools/mapkit/build_patch_pack.py",
+]
+consumers = [
+    "tools/rom_builder/patch_pack.py",
+    "tools/nulz_vq_plugin/",
+]
+read = "open"

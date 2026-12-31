@@ -45,6 +45,7 @@ def test_lanes_partition_static_source_graph_and_payload_checks():
         "definition-projections",
         "rom-homology",
         "telemetry-def",
+        "patch-pack",
         "node-app",
     } <= source_labels
     assert graph_labels == [

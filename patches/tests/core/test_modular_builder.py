@@ -698,3 +698,125 @@ def test_1me3b_standalone_live_tuning_rejects_non_default_base_can_id() -> None:
             bundle,
             BuildRequest(features=("live_tuning",), base_can_id=0x6A0),
         )
+
+
+def test_variable_live_tuning_ram_pool_sizing_relocates_clear_longs_and_vqbh() -> None:
+    """Variable Live Tuning RAM pool sizing updates VQBH, LT_CFG, and LT_CLEAR_LONGS."""
+    from patches.live_tuning import live_tuning as lt_patch
+    from tools.rom_builder import (
+        MemoryWindow,
+        compute_live_tuning_pool_size,
+        live_tuning_clear_longs,
+    )
+
+    # Pure helper derives aligned pool sizes from verified free_ram_windows,
+    # accounting for window fragmentation (non-LT groups that do not fit secondary windows).
+    sh7058_wins = (
+        MemoryWindow("primary", 0xFFFF6400, 0xFFFF7000, verified=True),
+        MemoryWindow("secondary", 0xFFFF0C00, 0xFFFF1000, verified=True),
+    )
+    assert compute_live_tuning_pool_size(sh7058_wins, other_ram_bytes=0x360) == 2688
+    frag_wins = (
+        MemoryWindow("primary", 0xFFFF5000, 0xFFFF6000, verified=True),  # 4096 B
+        MemoryWindow("tiny_a", 0xFFFF0800, 0xFFFF0900, verified=True),  # 256 B
+        MemoryWindow("tiny_b", 0xFFFF0A00, 0xFFFF0B00, verified=True),  # 256 B
+    )
+    # 0x1A0 (416 B) cannot fit in either 256 B window, so it shares the 4096 B window.
+    assert compute_live_tuning_pool_size(frag_wins, other_ram_bytes=0x1A0) == 3264
+    sh7059_wins = (MemoryWindow("primary", 0xFFFF1000, 0xFFFF7000, verified=True),)
+    assert compute_live_tuning_pool_size(sh7059_wins, other_ram_bytes=0x400) == 23168
+
+    # End-to-end auto-sizing (spec.lt_pool_size == 0) packs cleanly on fragmented RAM windows
+    # without AllocationError.
+    jk_target = runtime_targets.load_runtime_target("JK08A")
+    jk_spec = layout_build_spec.build_layout_spec("JK08A")
+    bundle = layout_build_spec.load_default_bundle()
+    frag_spec = replace(jk_spec, ram_windows=frag_wins, lt_pool_size=0)
+    frag_plan = plan_build(
+        jk_target.stock_image.data,
+        frag_spec,
+        bundle,
+        BuildRequest(features=("can_telemetry", "live_tuning")),
+    )
+    assert frag_plan.header.lt_pool_size == 3264
+    assert frag_plan.ram_plan.placements["lt_pool"].size == 3264
+
+    # End-to-end 1ME3B modular build with custom 8,192 B pool relocates LT_CLEAR_LONGS,
+    # LT_CFG.pool_size, and VQBH.lt_pool_size cleanly.
+    target = runtime_targets.load_runtime_target("1ME3B")
+    stock = target.stock_image.data
+    spec = layout_build_spec.build_layout_spec("1ME3B")
+    recalc = _recalc_for_target(target)
+
+    built = layer0_build_rom(
+        stock,
+        spec,
+        bundle,
+        BuildRequest(features=("live_tuning",), lt_pool_size=8192),
+        checksum_recalculator=recalc,
+    )
+    assert built.header.lt_pool_size == 8192
+    assert built.plan.ram_plan.placements["lt_pool"].size == 8192
+    assert built.plan.global_symbols["LT_CLEAR_LONGS"] == live_tuning_clear_longs(8192)
+    cfg_span = built.plan.flash_plan.placements["lt_cfg"]
+    decoded_cfg = lt_patch.decode_config(built.data[cfg_span.start : cfg_span.end])
+    assert decoded_cfg.pool_size == 8192
+    # Check relocated .word LT_CLEAR_LONGS inside lt_wrappers matches (0x180 + 8192) // 4 = 0x0860.
+    wrap_span = built.plan.flash_plan.placements["lt_wrappers"]
+    wrap_bytes = built.data[wrap_span.start : wrap_span.start + 0xA0]
+    assert (0x0860).to_bytes(2, "big") in wrap_bytes
+
+
+def test_icc_off_table_mb31_tx_selects_off_table_init_template_and_forbids_live_tuning() -> None:
+    """Zero-table-free ICC fallback enables CAN_TX_OFF_TABLE_INIT=1 and widens can_control."""
+    from tools.rom_builder import MailboxAllocationError, mailbox
+
+    jk_target = runtime_targets.load_runtime_target("JK08A")
+    jk_spec = layout_build_spec.build_layout_spec("JK08A")
+    bundle = layout_build_spec.load_default_bundle()
+    recalc = _recalc_for_target(jk_target)
+
+    # Occupy every inactive entry in JK08A's 30-record HCAN1 table to simulate a zero-table-free
+    # ICC ROM (like 1BF2A/1CA5A/1CJ1A/1CJ1B) while leaving CAN IDs 0x6F0..0x6FF collision-free.
+    icc_stock = bytearray(jk_target.stock_image.data)
+    mb_spec = jk_spec.hcan1_mailbox_table
+    assert mb_spec is not None
+    scan = mailbox.scan_mailbox_table(icc_stock, mb_spec)
+    next_id = 0x500
+    for mb_idx in scan.table_free_mailboxes:
+        while next_id in scan.active_can_ids:
+            next_id += 1
+        rec_addr = mb_spec.record_address_for(mb_idx)
+        assert rec_addr is not None
+        icc_stock[rec_addr : rec_addr + 4] = (
+            (0x03 << 24) | (0x08 << 16) | ((next_id << 5) & 0xFFFF)
+        ).to_bytes(4, "big")
+        next_id += 1
+    assert mailbox.scan_mailbox_table(icc_stock, mb_spec).table_free_mailboxes == ()
+
+    # can_telemetry builds cleanly with off-table TX=MB31, RX=MB0, CAN_TX_OFF_TABLE_INIT=1.
+    built = layer0_build_rom(
+        bytes(icc_stock),
+        jk_spec,
+        bundle,
+        BuildRequest(features=("can_telemetry",)),
+        checksum_recalculator=recalc,
+    )
+    alloc = built.plan.mailbox_allocation
+    assert alloc is not None
+    assert alloc.tx_mailbox == 31 and alloc.rx_mailbox == 0
+    assert alloc.uses_off_table_mb31_tx is True and alloc.uses_off_table_mb0_rx is True
+    assert alloc.txcr_write_prohibited is True and alloc.live_tuning_allowed is False
+    assert built.plan.mailbox_record_write is None
+    assert built.plan.global_symbols["CAN_TX_OFF_TABLE_INIT"] == 1
+    assert built.plan.flash_plan.placements["can_control"].size >= 0x2A0
+    assert built.header.tx_mailbox == 31 and built.header.rx_mailbox == 0
+
+    # live_tuning remains strictly prohibited on zero-table-free ICC ROMs.
+    with pytest.raises(MailboxAllocationError, match="live_tuning is disallowed"):
+        plan_build(
+            bytes(icc_stock),
+            jk_spec,
+            bundle,
+            BuildRequest(features=("can_telemetry", "live_tuning")),
+        )

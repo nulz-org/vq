@@ -120,7 +120,9 @@ def _require_telemetry_mailbox_free(
                 f"{record_address:#010x} is not inactive "
                 f"(expected {mailbox.STOCK_INACTIVE_RECORD:#010x}, got {record.raw_word:#010x})"
             )
-    elif mailbox_index not in scan.off_table_free_mailboxes:
+    elif mailbox_index not in scan.off_table_free_mailboxes and not (
+        role == "control RX" and mailbox_index in scan.off_table_rx_only_mailboxes
+    ):
         raise ValueError(
             f"{rom}: telemetry {role} mailbox {mailbox_index} is not available off-table"
         )
