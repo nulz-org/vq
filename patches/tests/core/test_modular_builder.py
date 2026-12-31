@@ -36,15 +36,7 @@ from tools.rom_builder import build_rom as layer0_build_rom
 if TYPE_CHECKING:
     from pathlib import Path
 
-ALL_SEVEN_CANONICAL_ROMS: tuple[str, ...] = (
-    "JK08A",
-    "1ME3B",
-    "JK78C",
-    "1ND0A",
-    "1EK7A",
-    "JK00C",
-    "JK00D",
-)
+ALL_CANONICAL_LAYOUTS: tuple[str, ...] = tuple(runtime_targets.SUPPORTED_LAYOUTS)
 
 _JK08A_VALID_SUBSETS: tuple[tuple[str, ...], ...] = (
     ("map_switching",),
@@ -471,11 +463,14 @@ def test_1me3b_stockless_vqbh_rebuild_and_exact_stock_rollback() -> None:
     assert restored == stock
 
 
-@pytest.mark.parametrize("rom", ALL_SEVEN_CANONICAL_ROMS)
-def test_all_seven_layouts_default_build_stamps_vqbh_and_rolls_back_bit_for_bit(rom: str) -> None:
-    target = runtime_targets.load_runtime_target(rom)
+@pytest.mark.parametrize("layout_id", ALL_CANONICAL_LAYOUTS)
+def test_all_layouts_default_build_stamps_vqbh_and_rolls_back_bit_for_bit(
+    layout_id: str,
+) -> None:
+    profile = rom_address_profiles.profile_for_layout(layout_id)
+    rom = profile.canonical_rom
+    target = runtime_targets.load_layout_target(layout_id)
     stock = target.stock_image.data
-    profile = rom_address_profiles.profile_for_rom(rom)
 
     built = build_rom.build_image(stock, rom=rom)
     assert built.header_anchor_addr == profile.header_anchor_addr
@@ -484,7 +479,7 @@ def test_all_seven_layouts_default_build_stamps_vqbh_and_rolls_back_bit_for_bit(
 
     hdr = parse_vqbh(built.data, profile.header_anchor_addr)
     assert hdr is not None
-    assert hdr.code_layout_id == profile.layout_id
+    assert hdr.code_layout_id == layout_id
     assert hdr.features == built.features
 
     assert _rollback_to_stock(built.data, rom) == stock

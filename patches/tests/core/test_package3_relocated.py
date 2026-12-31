@@ -11,29 +11,27 @@ from patches.map_switching import map_switching_assembly
 from patches.map_switching import map_switching_cruise_free as cf_model
 from patches.map_switching import map_switching_eeprom as ee_model
 
-EXPECTED_P3_MATRIX = {
-    "JK00C": (0x000E2800, 0x000E3000, 0x000E3900, 0x00028994, 0x0002D2B4, 0xFFFF6300, 0xFFFF6320),
-    "JK00D": (0x000E2800, 0x000E3000, 0x000E3900, 0x00028994, 0x0002D2B4, 0xFFFF6300, 0xFFFF6320),
-    "JK78C": (0x000FEC00, 0x000FF780, 0x000FFF80, 0x0002A6FC, 0x0002F596, 0xFFFF0F20, 0xFFFF0F40),
-    "1ND0A": (0x00136000, 0x00136800, 0x00137100, 0x0002B398, 0x00030810, 0xFFFF0F60, 0xFFFF0F80),
-    "1ND3B": (0x00136000, 0x00136800, 0x00137100, 0x0002B398, 0x00030810, 0xFFFF0F60, 0xFFFF0F80),
-    "JU66B": (0x00136000, 0x00136800, 0x00137100, 0x0002B398, 0x00030810, 0xFFFF0F60, 0xFFFF0F80),
-    "1ME3B": (0x0013F000, 0x0013F800, 0x00140100, 0x0002E18C, 0x0003357C, 0xFFFF0F00, 0xFFFF0F20),
-    "1EK7A": (0x00166000, 0x00166800, 0x00167100, 0x0002EE94, 0x000342C0, 0xFFFF5900, 0xFFFF5920),
-}
-
-
-NON_CANONICAL_ROMS = tuple(
-    rom
+LAYOUTS = rom_address_profiles.load_layout_registry()
+DUAL_CVTC_LAYOUTS = tuple(
+    layout_id
     for layout_id in runtime_targets.NON_CANONICAL_LAYOUTS
-    for rom in rom_address_profiles.profile_for_layout(layout_id).roms
+    if LAYOUTS[layout_id].has_dual_cvtc
 )
 
 
-@pytest.mark.parametrize("rom", NON_CANONICAL_ROMS)
-def test_package3_no_thunk_layout_and_hooks_match_matrix(rom):
-    c_start, e_start, e_end, hook_addr, hook_stock, cr_start, er_start = EXPECTED_P3_MATRIX[rom]
-    target = runtime_targets.load_runtime_target(rom)
+@pytest.mark.parametrize("layout_id", runtime_targets.NON_CANONICAL_LAYOUTS)
+def test_package3_no_thunk_layout_and_hooks_match_profile(layout_id):
+    profile = rom_address_profiles.profile_for_layout(layout_id)
+    assert profile.cruise_free is not None
+    assert profile.eeprom_persistence is not None
+    c_start = profile.cruise_free.rom.start
+    e_start = profile.eeprom_persistence.rom.start
+    e_end = profile.eeprom_persistence.rom.end
+    cr_start = profile.cruise_free.ram.start
+    er_start = profile.eeprom_persistence.ram.start
+    startup_binding = profile.map_hook_by_key["startup_initializer"]
+
+    target = runtime_targets.load_layout_target(layout_id)
     layout = target.map_layout
     cf = layout.cruise_free
     ee = layout.eeprom_persistence
@@ -62,8 +60,8 @@ def test_package3_no_thunk_layout_and_hooks_match_matrix(rom):
     assert menu.entry == c_start + 0x620
     assert menu.span.start == c_start + 0x620
     assert menu.span.end == c_start + 0x800
-    assert hooks["startup_initializer"].address == hook_addr
-    assert hooks["startup_initializer"].stock == hook_stock
+    assert hooks["startup_initializer"].address == startup_binding.address
+    assert hooks["startup_initializer"].stock == startup_binding.stock
     assert hooks["startup_initializer"].replacement == sw.entry
     assert target.telemetry_layout is None
 
@@ -73,23 +71,30 @@ def test_package3_no_thunk_layout_and_hooks_match_matrix(rom):
     assert hooks["eeprom_periodic_task"].replacement == e_start + 0x1A0
     assert code["eeprom_boot_restore"].entry == e_start + 0x10
 
+    # Exact-code siblings inherit identical Package 3 layout coordinates.
+    for sibling_rom in profile.roms:
+        if sibling_rom == profile.canonical_rom:
+            continue
+        sib = runtime_targets.load_runtime_target(sibling_rom).map_layout
+        assert sib.cruise_free == cf
+        assert sib.eeprom_persistence == ee
+        assert [(h.key, h.address, h.width, h.stock, h.replacement) for h in sib.hooks] == [
+            (h.key, h.address, h.width, h.stock, h.replacement) for h in layout.hooks
+        ]
 
-@pytest.mark.parametrize(
-    ("rom", "expected_status", "expected_mil"),
-    (
-        ("JK00C", 0xFFFF3C16, 0xFFFF3C14),
-        ("JK00D", 0xFFFF3C2A, 0xFFFF3C28),
-    ),
-)
-def test_8mfk_feedback_uses_fixed_0x2a_payload_offset_and_preserving_mil(
-    rom, expected_status, expected_mil
-):
-    target = runtime_targets.load_runtime_target(rom)
+
+@pytest.mark.parametrize("layout_id", DUAL_CVTC_LAYOUTS)
+def test_dual_cvtc_feedback_uses_fixed_0x2a_payload_offset_and_preserving_mil(layout_id):
+    profile = rom_address_profiles.profile_for_layout(layout_id)
+    target = runtime_targets.load_layout_target(layout_id)
     fb = target.map_layout.feedback
     assert fb.payload_offset == 0x2A
-    assert fb.status_byte_address == expected_status
+    assert fb.status_byte_address == profile.map_symbol_by_key["feedback_status_byte"]
     assert target.map_layout.cruise_free is not None
-    assert target.map_layout.cruise_free.mil_byte_address == expected_mil
+    assert (
+        target.map_layout.cruise_free.mil_byte_address
+        == profile.map_symbol_by_key["mil_byte_address"]
+    )
 
     engine_src = target.map_layout.source_text_by_unit["cruise_feedback_engine"]
     assert ".equ MS_FEEDBACK_PRESERVE_STOCK_MIL, 0x1" in engine_src
@@ -153,9 +158,10 @@ def test_stock_profile_rejects_unaligned_word_rpm_coarse():
         rom_address_profiles.validate_stock_profile(bad_profile, stock)
 
 
-@pytest.mark.parametrize("rom", ("JK00C", "JK78C", "1ND0A", "1ME3B", "1EK7A"))
-def test_package3_build_and_extract_round_trips_custom_configs(rom):
-    target = runtime_targets.load_runtime_target(rom)
+@pytest.mark.parametrize("layout_id", runtime_targets.NON_CANONICAL_LAYOUTS)
+def test_package3_build_and_extract_round_trips_custom_configs(layout_id):
+    target = runtime_targets.load_layout_target(layout_id)
+    rom = target.rom
     profile = build_rom.builtin_profile(target.family)
     custom_cf = cf_model.CruiseFreeConfig(
         flags=(

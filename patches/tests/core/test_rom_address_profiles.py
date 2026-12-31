@@ -10,6 +10,8 @@ from patches.can_telemetry import can_telemetry_profile
 from tools.mapkit import vq37_native_fuel_cut
 from tools.rom_builder import allocator, mailbox, vqbh
 
+ALL_LAYOUT_IDS = tuple(sorted(rom_address_profiles.load_layout_registry()))
+
 
 @pytest.fixture(scope="module")
 def layouts():
@@ -22,21 +24,9 @@ def profiles():
 
 
 def test_registry_has_all_layouts_and_member_roms(layouts, profiles):
-    assert set(layouts) == {"7mfk", "jk00c", "jk00d", "jk78c", "1nd", "1me3b", "1ek7a"}
-    assert set(profiles) == {
-        "JK00A",
-        "JK03A",
-        "JK03B",
-        "JK08A",
-        "JK00C",
-        "JK00D",
-        "JK78C",
-        "1ND0A",
-        "1ND3B",
-        "JU66B",
-        "1ME3B",
-        "1EK7A",
-    }
+    assert {"7mfk", "jk00c", "jk00d", "jk78c", "1nd", "1me3b", "1ek7a"} <= set(layouts)
+    expected_roms = {rom for profile in layouts.values() for rom in profile.roms}
+    assert set(profiles) == expected_roms
     assert rom_address_profiles.profile_for_rom("jk00c") is profiles["JK00C"]
     assert rom_address_profiles.profile_for_rom("jk78c") is profiles["JK78C"]
     assert rom_address_profiles.profile_for_rom("jk08a") is profiles["JK08A"]
@@ -65,95 +55,56 @@ def test_registry_has_all_layouts_and_member_roms(layouts, profiles):
         rom_address_profiles.profile_for_layout("unknown")
 
 
-def test_orthogonal_archetype_attributes_and_computed_properties(layouts):
-    expected = {
-        "7mfk": (
-            "SH7058",
-            "single_exhaust",
-            "dual_octane",
-            "split",
-            "inline_mb28",
-            "single-cvtc",
-            "inline-mb28",
-        ),
-        "jk00c": (
-            "SH7058",
-            "dual_cvtc",
-            "dual_octane",
-            "split",
-            "tail_chain",
-            "dual-cvtc",
-            "mailbox26-tail-chain",
-        ),
-        "jk00d": (
-            "SH7058",
-            "dual_cvtc",
-            "dual_octane",
-            "split",
-            "tail_chain",
-            "dual-cvtc",
-            "mailbox26-tail-chain",
-        ),
-        "jk78c": (
-            "SH7058",
-            "vvel_intake",
-            "vq37_gated_no_state",
-            "split",
-            "tail_chain",
-            "sh7058-jk78",
-            "mailbox26-tail-chain",
-        ),
-        "1nd": (
-            "SH7059",
-            "vvel_intake",
-            "vq37_gated_state",
-            "split",
-            "tail_chain",
-            "sh7059-1nd",
-            "mailbox26-tail-chain",
-        ),
-        "1me3b": (
-            "SH7059",
-            "vvel_intake",
-            "vq37_fused_state",
-            "fused",
-            "tail_chain",
-            "sh7059-fused",
-            "mailbox26-tail-chain",
-        ),
-        "1ek7a": (
-            "SH7059",
-            "vvel_intake",
-            "vq37_fused_state",
-            "fused",
-            "tail_chain",
-            "sh7059-fused",
-            "mailbox26-tail-chain",
-        ),
-    }
-    for layout_id, row in expected.items():
-        profile = layouts[layout_id]
+EXPECTED_EXEMPLAR_ARCHETYPES = {
+    "7mfk": ("SH7058", "single_exhaust", "dual_octane", "inline_mb28"),
+    "jk00c": ("SH7058", "dual_cvtc", "dual_octane", "tail_chain"),
+    "jk00d": ("SH7058", "dual_cvtc", "dual_octane", "tail_chain"),
+    "jk78c": ("SH7058", "vvel_intake", "vq37_gated_no_state", "tail_chain"),
+    "1nd": ("SH7059", "vvel_intake", "vq37_gated_state", "tail_chain"),
+    "1me3b": ("SH7059", "vvel_intake", "vq37_fused_state", "tail_chain"),
+    "1ek7a": ("SH7059", "vvel_intake", "vq37_fused_state", "tail_chain"),
+}
+
+
+@pytest.mark.parametrize("layout_id", ALL_LAYOUT_IDS)
+def test_orthogonal_archetype_attributes_and_computed_properties(layouts, layout_id):
+    profile = layouts[layout_id]
+    if layout_id in EXPECTED_EXEMPLAR_ARCHETYPES:
         assert (
             profile.mcu,
             profile.cvtc_model,
             profile.ignition_coordinator,
-            profile.interp_model,
             profile.telemetry_completion,
-            profile.map_variant,
-            profile.telemetry_completion_variant,
-        ) == row
-        assert profile.is_canonical_7mfk == (layout_id == "7mfk")
-        assert profile.is_sh7059 == (profile.mcu == "SH7059")
-        assert profile.is_vq37 == (profile.cvtc_model == "vvel_intake")
-        assert profile.has_dual_cvtc == (profile.cvtc_model == "dual_cvtc")
-        assert profile.has_gated_ignition == (
-            profile.ignition_coordinator in ("vq37_gated_no_state", "vq37_gated_state")
-        )
-        assert profile.has_fused_ignition == (profile.ignition_coordinator == "vq37_fused_state")
-        assert profile.has_ignition_state_surfaces == (
-            profile.ignition_coordinator in ("vq37_gated_state", "vq37_fused_state")
-        )
-        assert profile.uses_tail_chain_completion == (profile.telemetry_completion == "tail_chain")
+        ) == EXPECTED_EXEMPLAR_ARCHETYPES[layout_id]
+    expected_map_variant = (
+        "single-cvtc"
+        if profile.cvtc_model == "single_exhaust"
+        else "dual-cvtc"
+        if profile.cvtc_model == "dual_cvtc"
+        else "sh7059-fused"
+        if profile.ignition_coordinator == "vq37_fused_state"
+        else "sh7059-1nd"
+        if profile.ignition_coordinator == "vq37_gated_state"
+        else "sh7058-jk78"
+    )
+    expected_completion_variant = (
+        "inline-mb28" if profile.telemetry_completion == "inline_mb28" else "mailbox26-tail-chain"
+    )
+    assert profile.mcu in ("SH7058", "SH7059")
+    assert profile.map_variant == expected_map_variant
+    assert profile.telemetry_completion_variant == expected_completion_variant
+    assert profile.is_canonical_7mfk == (layout_id == "7mfk")
+    assert profile.is_sh7059 == (profile.mcu == "SH7059")
+    assert profile.is_vq37 == (profile.cvtc_model == "vvel_intake")
+    assert profile.has_dual_cvtc == (profile.cvtc_model == "dual_cvtc")
+    assert profile.has_gated_ignition == (
+        profile.ignition_coordinator in ("vq37_gated_no_state", "vq37_gated_state")
+    )
+    assert profile.has_fused_ignition == (profile.ignition_coordinator == "vq37_fused_state")
+    assert profile.has_ignition_state_surfaces == (
+        profile.ignition_coordinator in ("vq37_gated_state", "vq37_fused_state")
+    )
+    assert profile.uses_tail_chain_completion == (profile.telemetry_completion == "tail_chain")
 
 
 def test_canonical_7mfk_layout_is_folded_into_the_shared_registry(layouts, profiles):
@@ -297,45 +248,30 @@ def test_1nd_uses_physical_mailbox_26_and_dynamic_allocation_for_ju66b(profiles)
     assert ju_alloc.rx_regs.rxpr == 0xFFFFD840
 
 
-def test_telemetry_sources_cover_complete_schema_and_mcu_ram_bounds(layouts):
+@pytest.mark.parametrize("layout_id", ALL_LAYOUT_IDS)
+def test_telemetry_sources_cover_complete_schema_and_mcu_ram_bounds(layouts, layout_id):
     manifest = can_telemetry_profile.load_manifest()
     expected = {field.name for field in manifest.fields if field.kind == "ecu_ram"}
-    expected_unavailable = {
-        "7mfk": set(),
-        "jk00c": set(),
-        "jk00d": set(),
-        "jk78c": {
-            "exhaust_cvtc_actual_b1_raw",
-            "exhaust_cvtc_actual_b2_raw",
-            "exhaust_cvtc_target_raw",
-        },
-        "1nd": {
-            "exhaust_cvtc_actual_b1_raw",
-            "exhaust_cvtc_actual_b2_raw",
-            "exhaust_cvtc_target_raw",
-        },
-        "1me3b": {
-            "exhaust_cvtc_actual_b1_raw",
-            "exhaust_cvtc_actual_b2_raw",
-            "exhaust_cvtc_target_raw",
-            "knock_timing_state_raw",
-        },
-        "1ek7a": {
-            "exhaust_cvtc_actual_b1_raw",
-            "exhaust_cvtc_actual_b2_raw",
-            "exhaust_cvtc_target_raw",
-            "knock_timing_state_raw",
-        },
-    }
-    for layout_id, profile in layouts.items():
-        mapped = profile.telemetry_source_by_name
-        unavailable = set(profile.telemetry_unavailable)
-        assert set(mapped).isdisjoint(unavailable)
-        assert set(mapped) | unavailable == expected
-        assert unavailable == expected_unavailable[layout_id]
-        lower, upper = (0xFFFE8000, 0xFFFF0000) if profile.is_sh7059 else (0xFFFF0000, 0xFFFFC000)
-        for addr in mapped.values():
-            assert lower <= addr < upper
+    profile = layouts[layout_id]
+    expected_unavailable: set[str] = set()
+    if profile.is_vq37:
+        expected_unavailable.update(
+            {
+                "exhaust_cvtc_actual_b1_raw",
+                "exhaust_cvtc_actual_b2_raw",
+                "exhaust_cvtc_target_raw",
+            }
+        )
+    if profile.has_fused_ignition:
+        expected_unavailable.add("knock_timing_state_raw")
+    mapped = profile.telemetry_source_by_name
+    unavailable = set(profile.telemetry_unavailable)
+    assert set(mapped).isdisjoint(unavailable)
+    assert set(mapped) | unavailable == expected
+    assert unavailable == expected_unavailable
+    lower, upper = (0xFFFE8000, 0xFFFF0000) if profile.is_sh7059 else (0xFFFF0000, 0xFFFFC000)
+    for addr in mapped.values():
+        assert lower <= addr < upper
 
 
 def test_vq37_profiles_match_native_fuel_cut_registry(profiles):

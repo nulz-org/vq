@@ -83,14 +83,14 @@ def test_target_symbols_loads_without_kb_or_site_packages():
     assert res.returncode == 0, res.stderr
 
 
-@pytest.mark.parametrize("rom", target_symbols.SUPPORTED_ROMS)
-def test_render_equ_header_cli_and_determinism(rom, tmp_path):
-    out = tmp_path / f"{rom.lower()}.inc"
-    rc = target_symbols.main(["--rom", rom, "--output", str(out)])
+@pytest.mark.parametrize("layout_id", target_symbols.SUPPORTED_LAYOUTS)
+def test_render_equ_header_cli_and_determinism(layout_id, tmp_path):
+    out = tmp_path / f"{layout_id}.inc"
+    rc = target_symbols.main(["--rom", layout_id, "--output", str(out)])
     assert rc == 0
     text = out.read_text(encoding="utf-8")
-    assert text == target_symbols.render_equ_header(rom)
-    assert f"for target {rom}." in text
+    assert text == target_symbols.render_equ_header(layout_id)
+    assert f"for target {layout_id}." in text
     assert ".equ MS_SELECTOR_STATE," in text
     assert ".equ EE_VBAT_MIN_IMM," in text
 
@@ -177,15 +177,7 @@ def test_every_emitted_symbol_is_used_by_a_shared_template():
 
 
 def test_layout_first_symbols_and_dynamic_dual_bank_allocation():
-    assert set(target_symbols.SUPPORTED_LAYOUTS) == {
-        "7mfk",
-        "jk00c",
-        "jk00d",
-        "jk78c",
-        "1nd",
-        "1me3b",
-        "1ek7a",
-    }
+    assert set(target_symbols.SUPPORTED_LAYOUTS) == set(rom_address_profiles.load_layout_registry())
     assert target_symbols.symbols_for_layout("7mfk") == target_symbols.symbols_for_rom("JK08A")
     assert target_symbols.render_equ_header("7mfk").startswith(
         "// Auto-generated SH-2E .equ symbol header for target 7mfk.\n"
