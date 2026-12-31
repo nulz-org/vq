@@ -92,6 +92,8 @@ PROFILE_BASE_FIELDS = frozenset(
     }
 )
 
+PROFILE_OPTIONAL_FIELDS = frozenset({"live_tuning_pool_size"})
+
 DUAL_CVTC_MAP_FAMILY_KEYS = frozenset(
     {
         "over_run_fuel_hold",
@@ -534,6 +536,7 @@ CRUISE_FREE_PROFILE_KEYS = frozenset(
         "mil_mask",
     }
 )
+CRUISE_FREE_OPTIONAL_KEYS = frozenset({"rpm_coarse_16bit", "preserve_stock_mil"})
 EEPROM_PERSISTENCE_PROFILE_KEYS = frozenset(
     {
         "rom_start",

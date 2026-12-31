@@ -541,3 +541,33 @@ def test_stock_validation_rejects_occupied_tail_window_and_vqbh_anchor(profiles)
         match="occupied",
     ):
         rom_address_profiles.validate_stock_profile(jk78c, dirty_anchor)
+
+
+def test_optional_live_tuning_pool_size_and_hr_cruise_free_flags_parse_from_toml():
+    with rom_address_profiles.DEFAULT_REGISTRY.open("rb") as source:
+        document = tomllib.load(source)
+
+    custom = copy.deepcopy(document)
+    custom["layout"]["jk00c"]["live_tuning_pool_size"] = 2048
+    custom["layout"]["jk00c"]["cruise_free"]["rpm_coarse_16bit"] = True
+    custom["layout"]["jk00c"]["cruise_free"]["preserve_stock_mil"] = False
+    parsed = rom_address_profiles.parse_registry(custom, "controlled optional flags")
+    jk00c = parsed["JK00C"]
+    assert jk00c.live_tuning_pool_size == 2048
+    assert jk00c.cf_rpm_coarse_16bit is True
+    assert jk00c.ms_feedback_preserve_stock_mil is False
+
+    bad_align = copy.deepcopy(document)
+    bad_align["layout"]["jk00c"]["live_tuning_pool_size"] = 2050
+    with pytest.raises(rom_address_profiles.AddressProfileError, match="4-byte aligned"):
+        rom_address_profiles.parse_registry(bad_align, "unaligned live_tuning_pool_size")
+
+    bad_small = copy.deepcopy(document)
+    bad_small["layout"]["jk00c"]["live_tuning_pool_size"] = 64
+    with pytest.raises(rom_address_profiles.AddressProfileError, match="4-byte aligned"):
+        rom_address_profiles.parse_registry(bad_small, "too-small live_tuning_pool_size")
+
+    bad_flag = copy.deepcopy(document)
+    bad_flag["layout"]["jk00c"]["cruise_free"]["rpm_coarse_16bit"] = 1
+    with pytest.raises(rom_address_profiles.AddressProfileError, match="boolean"):
+        rom_address_profiles.parse_registry(bad_flag, "non-bool rpm_coarse_16bit")

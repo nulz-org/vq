@@ -588,13 +588,22 @@ def _collect_layout_anchors(
 def extract_vqbh_anchors_for_size(
     *,
     flash_size: int,
-    patch_overlays_index: dict[str, Any] | None,
-    rom_defs_index: dict[str, Any] | None,
+    patch_pack: dict[str, Any] | None = None,
+    patch_overlays_index: dict[str, Any] | None = None,
+    rom_defs_index: dict[str, Any] | None = None,
 ) -> tuple[int, ...] | None:
     """Return sorted unique ``header_anchor_addr`` values matching ``flash_size``."""
     if type(flash_size) is not int or flash_size <= 0:
         return None
     anchors: set[int] = set()
+    if isinstance(patch_pack, dict):
+        raw_layouts = patch_pack.get("layouts")
+        if isinstance(raw_layouts, dict):
+            _collect_layout_anchors(
+                list(raw_layouts.values()),
+                flash_size=flash_size,
+                out=anchors,
+            )
     if isinstance(patch_overlays_index, dict):
         _collect_layout_anchors(
             patch_overlays_index.get("layouts"),

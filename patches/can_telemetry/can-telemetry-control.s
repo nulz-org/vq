@@ -50,6 +50,10 @@ mov.w r3,@r2
 
 mov.w @(telemetry_control_receive_dlc8,pc),r0
 mov.w r0,@(0x4,r1)
+.if CAN_TX_OFF_TABLE_INIT
+bsr telemetry_init_off_table_tx
+nop
+.endif
 
 telemetry_control_init_return:
 mov.l @r15+,r0
@@ -323,3 +327,60 @@ telemetry_control_ecu_entry:
 .long CAN_ECU_CONTROL_ORG
 telemetry_control_mailbox31_mask_poll:
 .word CAN_CTRL_MAILBOX_MASK
+
+.if CAN_TX_OFF_TABLE_INIT
+// Configure off-table TX mailbox (e.g. MB31 on zero-table-free ICC ROMs)
+// after stock HCAN1 init without writing TXCR1[15] (prohibited by Renesas
+// SH7058 Section 17.8.3). Entry: r4 = CAN_CONFIG_ADDR. Preserves r4, r8, PR.
+.align 2
+telemetry_init_off_table_tx:
+mov.l r8,@-r15
+stc sr,r8
+mov r8,r0
+or 0xF0,r0
+ldc r0,sr
+
+mov.l @(telemetry_off_tx_txack,pc),r2
+mov.w @(telemetry_off_tx_mask,pc),r3
+mov.w r3,@r2
+mov.l @(telemetry_off_tx_aback,pc),r2
+mov.w r3,@r2
+
+mov.l @(telemetry_off_tx_mailbox,pc),r1
+mov.w @(0x8,r4),r0
+shll2 r0
+shll2 r0
+mov.w r0,@r1
+mov #0x0,r0
+mov.w r0,@(0x2,r1)
+mov.w r0,@(0x6,r1)
+mov.w r0,@(0x10,r1)
+mov.w r0,@(0x12,r1)
+mov.w @(telemetry_off_tx_ctrl2,pc),r0
+mov.w r0,@(0x4,r1)
+
+mov.l @(telemetry_off_tx_mbimr,pc),r2
+mov.w @r2,r0
+not r3,r1
+and r1,r0
+mov.w r0,@r2
+
+ldc r8,sr
+mov.l @r15+,r8
+rts
+nop
+
+.align 4
+telemetry_off_tx_mailbox:
+.long CAN_MAILBOX_CTRL
+telemetry_off_tx_txack:
+.long CAN_TXACK
+telemetry_off_tx_aback:
+.long CAN_ABACK
+telemetry_off_tx_mbimr:
+.long CAN_TX_MBIMR
+telemetry_off_tx_mask:
+.word CAN_MAILBOX_MASK
+telemetry_off_tx_ctrl2:
+.word 0x0008
+.endif

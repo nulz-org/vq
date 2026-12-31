@@ -280,6 +280,7 @@ def build_can_telemetry_parts(
     }
     base_symbols: dict[str, int] = {
         "CAN_COMPLETION_TAIL_CHAIN": 1 if tail_chain else 0,
+        "CAN_TX_OFF_TABLE_INIT": 0,
         "CAN_MAIN_STOCK": can_hooks["coherent_snapshot_call"].stock,
         "CAN_KNOCK_STOCK": can_hooks["knock_interval_latch"].stock,
         "CAN_KNOCK_MARGIN_STOCK": can_hooks["knock_margin_latch"].stock,
@@ -375,7 +376,11 @@ def build_live_tuning_parts(
     hooks_unit = lt_layout.assembly_unit_by_key["hooks"]
     wrappers_unit = lt_layout.assembly_unit_by_key["wrappers"]
     protocol_unit = lt_layout.assembly_unit_by_key["protocol"]
-    pool_size = lt_layout.ram.pool.size
+    pool_size = (
+        profile.live_tuning_pool_size
+        if profile.live_tuning_pool_size is not None
+        else lt_layout.ram.pool.size
+    )
 
     flash_groups = (
         _data_group(

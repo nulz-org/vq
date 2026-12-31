@@ -379,7 +379,7 @@ def _validate_completion(parsed: common.ParsedSource, *, tail_chain: bool = Fals
             raise ValueError(f"completion lacks {required}")
 
 
-def _validate_control(parsed: common.ParsedSource) -> None:
+def _validate_control(parsed: common.ParsedSource, *, off_table_tx: bool = False) -> None:
     texts = _texts(parsed)
     if texts[:5] != [
         "sts.l pr,@-r15",
@@ -389,8 +389,12 @@ def _validate_control(parsed: common.ParsedSource) -> None:
         "mov.l r0,@-r15",
     ]:
         raise ValueError("HCAN1 initialization wrapper ABI differs")
-    if texts.count("mov.w r0,@(0x4,r1)") != 1:
-        raise ValueError("mailbox 31 receive mode must be committed exactly once")
+    expected_mc2_writes = 2 if off_table_tx else 1
+    if texts.count("mov.w r0,@(0x4,r1)") != expected_mc2_writes:
+        raise ValueError(
+            f"mailbox MC2 commit count is {texts.count('mov.w r0,@(0x4,r1)')}, "
+            f"expected {expected_mc2_writes}"
+        )
     if texts.count("mov.w r2,@r3") != 6:
         raise ValueError("control poll must clear RXPR, RFPR, UMSR on both paths")
     if texts.count("tst 0x8,r0") != 1:
@@ -488,7 +492,7 @@ def _validate_unit_semantics(
     elif unit_key == "completion":
         _validate_completion(parsed, tail_chain=ctx.layout.variant.endswith("-tail-chain"))
     elif unit_key == "control":
-        _validate_control(parsed)
+        _validate_control(parsed, off_table_tx=bool(ctx.rom_symbols.get("CAN_TX_OFF_TABLE_INIT")))
         _validate_identity_symbols(source, unit_key)
     elif unit_key == "ecu_control":
         _validate_ecu_control(parsed)

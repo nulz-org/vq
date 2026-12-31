@@ -326,6 +326,7 @@ def build_lanes(  # noqa: PLR0913
             [*py, "-m", "patches.can_telemetry.can_telemetry_profile", "--check"],
         ),
         ("telemetry-def", [*py, "-m", "tools.logs.build_telemetry_def", "--check"]),
+        ("patch-pack", [*py, "-m", "tools.mapkit.build_patch_pack", "--check"]),
         ("node-loader", [*node, "--check", "tools/romviz/loader.js"]),
         ("node-shell", [*node, "--check", "tools/romviz/shell.js"]),
         ("node-architecture", [*node, "--check", "tools/romviz/architecture.js"]),

@@ -179,7 +179,12 @@ class Layout:
     def hcan_symbols(self) -> dict[str, int]:
         return mailbox.can_telemetry_symbols_for_registers(self.tx_regs, self.rx_regs)
 
-    def resolve_mailbox_table_spec(self, rom_size: int) -> mailbox.Hcan1MailboxTableSpec:
+    def resolve_mailbox_table_spec(
+        self,
+        rom_size: int,
+        *,
+        mailbox_record_count: int | None = None,
+    ) -> mailbox.Hcan1MailboxTableSpec:
         if self.mailbox_table_spec is not None:
             return self.mailbox_table_spec
         table_start = (
@@ -187,23 +192,26 @@ class Layout:
         )
         if table_start < 0:
             raise ValueError(f"{self.rom}: stock HCAN1 mailbox table is outside the image")
-        if rom_size == 0x100000:
-            return mailbox.Hcan1MailboxTableSpec(
-                mailbox_table_start=table_start,
-                mailbox_record_count=30,
-                valid_tx_types=mailbox.SH7058_VALID_TX_TYPES,
-                off_table_mb31_available=True,
+        if mailbox_record_count is not None:
+            count = mailbox_record_count
+        elif rom_size == 0x100000:
+            count = 30
+        elif rom_size == 0x180000:
+            count = 36
+        else:
+            raise ValueError(
+                f"{self.rom}: stock HCAN1 mailbox format has not been reviewed for "
+                f"ROM size {rom_size:#x}; telemetry is unavailable"
             )
-        if rom_size == 0x180000:
-            return mailbox.Hcan1MailboxTableSpec(
-                mailbox_table_start=table_start,
-                mailbox_record_count=36,
-                valid_tx_types=mailbox.SH7059_VALID_TX_TYPES,
-                off_table_mb31_available=False,
-            )
-        raise ValueError(
-            f"{self.rom}: stock HCAN1 mailbox format has not been reviewed for "
-            f"ROM size {rom_size:#x}; telemetry is unavailable"
+        off_table_mb31 = count <= 30
+        valid_tx_types = (
+            mailbox.SH7058_VALID_TX_TYPES if off_table_mb31 else mailbox.SH7059_VALID_TX_TYPES
+        )
+        return mailbox.Hcan1MailboxTableSpec(
+            mailbox_table_start=table_start,
+            mailbox_record_count=count,
+            valid_tx_types=valid_tx_types,
+            off_table_mb31_available=off_table_mb31,
         )
 
     @property

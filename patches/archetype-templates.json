@@ -254,12 +254,14 @@
       "source_sha256": "4782e52f18e2bb1aad1e9d8b4424a94b982e343cf21a33ed96ae11c713bd5a9e",
       "unit_key": "completion"
     },
-    "can_telemetry:can-telemetry-control": {
+    "can_telemetry:can-telemetry-control[CAN_TX_OFF_TABLE_INIT=0]": {
       "align": 4,
       "bytes_b64": "TyLQEkALAAkvBtARQAsACSAIiReFRHAPQAhACNENIQHgAIERgROBGIEZ0g1gIZMbIDsiAdIIIjHSCCIx0gkiMZATgRJg9k8mAAsACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAII/////08i0GJACwAJIAiJDtFYYBGSxCAoiwzTV2AxICiJBdNUIyHTVCMh01QjIU8mAAsACdRSYEHICIvyhEWICIvvhURAKGEDhUVgDSELhUZAKGUDhUdgDSULZBPTRSMh00UjIdNFIyHQSkALAAlhXTAQiQLgAaBpAAlgQ0ApQBlgDIgBiRWIAokhiAOJK4gQiUGIQIkIiEGJBohCiQTQPkALAAmgUgAJ0DxACwAJoE0ACbA8AAkgCIlH0zLgAYA71DKERnD/gDrgAKA/AAmwLgAJIAiJOdMr4AKAO+AAgDGAOqAzAAlgQ2ANIAiLLWBTQCkgCIspYENAKWEM4gExJokj0yCEN8nPIRiJAMsQgDfgAKAbAAmwCgAJIAiJFdMa4AAjAIAygDYTA6APAAlgQ0AYIAiLBmBTQCkgCIsC4AEACwAJ4AAACwAJ4APTDiAIiQpiA+AAgDYTA4QxyfBwECArgDGvYwAJhDHJ8IAxr14ACf//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//",
       "feature": "can_telemetry",
       "fill": 255,
-      "flags": {},
+      "flags": {
+        "CAN_TX_OFF_TABLE_INIT": 0
+      },
       "min_size": 528,
       "relocations": [
         {
@@ -364,7 +366,147 @@
         }
       ],
       "source": "can-telemetry-control.s",
-      "source_sha256": "47c9f050f2423dba6485fce7d7282717c079c63ecd6aeaccf82ebbc1a134d122",
+      "source_sha256": "d65e8e8130b971ea84585c53090837c85699f2e04d6f963fddff84b829ad4333",
+      "unit_key": "control"
+    },
+    "can_telemetry:can-telemetry-control[CAN_TX_OFF_TABLE_INIT=1]": {
+      "align": 4,
+      "bytes_b64": "TyLQE0ALAAkvBtASQAsACSAIiRmFRHAPQAhACNEOIQHgAIERgROBGIEZ0g5gIZMdIDsiAdIJIjHSCSIx0goiMZAVgRKw4wAJYPZPJgALAAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCE8i0GJACwAJIAiJDtFYYBGSxCAoiwzTV2AxICiJBdNUIyHTVCMh01QjIU8mAAsACdRSYEHICIvyhEWICIvvhURAKGEDhUVgDSELhUZAKGUDhUdgDSULZBPTRSMh00UjIdNFIyHQSkALAAlhXTAQiQLgAaBpAAlgQ0ApQBlgDIgBiRWIAokhiAOJK4gQiUGIQIkIiEGJBohCiQTQPkALAAmgUgAJ0DxACwAJoE0ACbA8AAkgCIlH0zLgAYA71DKERnD/gDrgAKA/AAmwLgAJIAiJOdMr4AKAO+AAgDGAOqAzAAlgQ2ANIAiLLWBTQCkgCIspYENAKWEM4gExJokj0yCEN8nPIRiJAMsQgDfgAKAbAAmwCgAJIAiJFdMa4AAjAIAygDYTA6APAAlgQ0AYIAiLBmBTQCkgCIsC4AEACwAJ4AAACwAJ4APTDiAIiQpiA+AAgDYTA4QxyfBwECArgDGvYwAJhDHJ8IAxr14ACf//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC+GCAJgg8vwQA7SDZMfIjHSDSIx0QqFREAIQAghAeAAgRGBE4EYgRmQEoES0gdgIWE3IBkiAUgOaPYACwAJAAAAAAAAAAAAAAAAAAAAAAAAAAg=",
+      "feature": "can_telemetry",
+      "fill": 255,
+      "flags": {
+        "CAN_TX_OFF_TABLE_INIT": 1
+      },
+      "min_size": 608,
+      "relocations": [
+        {
+          "kind": "u32_be",
+          "offset": 80,
+          "symbol": "CAN_HCAN1_INIT_STOCK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 84,
+          "symbol": "CAN_CONFIG_VALID_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 88,
+          "symbol": "CAN_CTRL_MAILBOX"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 92,
+          "symbol": "CAN_CTRL_RXPR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 96,
+          "symbol": "CAN_CTRL_RFPR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 100,
+          "symbol": "CAN_CTRL_MBIMR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 104,
+          "symbol": "CAN_CTRL_UMSR"
+        },
+        {
+          "kind": "u16_be",
+          "offset": 108,
+          "symbol": "CAN_CTRL_MAILBOX_MASK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 480,
+          "symbol": "CAN_CTRL_RXPR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 484,
+          "symbol": "CAN_CTRL_RFPR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 488,
+          "symbol": "CAN_CTRL_UMSR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 492,
+          "symbol": "CAN_CTRL_MAILBOX"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 496,
+          "symbol": "CAN_STATE_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 500,
+          "symbol": "CAN_WATCH_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 504,
+          "symbol": "CAN_CONFIG_ADDR"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 508,
+          "symbol": "CAN_CONFIG_VALID_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 512,
+          "symbol": "CAN_CRC16_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 516,
+          "symbol": "CAN_CONTROL_DISPATCH_ORG"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 520,
+          "symbol": "CAN_ECU_CONTROL_ORG"
+        },
+        {
+          "kind": "u16_be",
+          "offset": 524,
+          "symbol": "CAN_CTRL_MAILBOX_MASK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 588,
+          "symbol": "CAN_MAILBOX_CTRL"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 592,
+          "symbol": "CAN_TXACK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 596,
+          "symbol": "CAN_ABACK"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 600,
+          "symbol": "CAN_TX_MBIMR"
+        },
+        {
+          "kind": "u16_be",
+          "offset": 604,
+          "symbol": "CAN_MAILBOX_MASK"
+        }
+      ],
+      "source": "can-telemetry-control.s",
+      "source_sha256": "d65e8e8130b971ea84585c53090837c85699f2e04d6f963fddff84b829ad4333",
       "unit_key": "control"
     },
     "can_telemetry:can-telemetry-ecu-control": {
@@ -1359,7 +1501,7 @@
     },
     "live_tuning:live-tuning-1me3b-wrappers": {
       "align": 4,
-      "bytes_b64": "1wGgDgAJ//8AAAAA/////9cBoAYACf//AAK/nv/////XD9AQkSTiACAicARBEIv70Q3iENMNZBIkSIkOhBRlDDU8hBVmDCZoiQRgRCUAdQFGEIv6cQhCEIvtRysACf//AALAzgAAAAAAAAAAAAAAABBg/////////////////////////////////////////////////////////////08i0CJACwAJLwbRIWAS0iEwIIs3UBXSIDAgizMvhggCYIPL8EAO0R2QRCEB4ACBEYETgRiBGdIbk0CFKCA7gShgMyIBgSSBLJA1gRLUFpM2YDMkAYFE0RKQLiEB4ACBEYETgRiBGZAogRLSEGAhZDcgSSIB0Q5xFOAAgBGAEoATSA5o9mD2TyYACwAJABHy7AAAAABMVENGTFQwMQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAG/wAghv4AAIAAAAAP//////////////////////////////////////////TyIvhtA8QAsACdE8YBLSPDAgiwNQFdI7MCCJA2j2TyYACwAJCAJgg8vwQA7RNpJ1Yi1gEWANICiJJ4UUYA0gKIsn0zJgMcgMiyOENckPiAiLH4U0QChkA4U1YA0kC4U2QChlA4U3YA0lC2AjIQGBFIEcYENAKUAZcODjDzA2iQzQI0ALAAmgCAAJhRRgDSAoiQNgIyEBgRSBHNEecRSEEiAIiSHSHJM6YCEgOWQDhSggOWUDhSwgOSBLIFsgCIsE4ACAEoAToA8ACSRIiQ6EE2AM5gMwYokDcAGAEzBiiwVgM4EkoAIACbCqAAlIDmj2TyYACwAJ//8AAhJAAAAAAExUQ0ZMVDAxAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////LwYvFi8mLzYvRi9WL2Yvdk8i0hSTLGAhIDlkA4UkIDllAyBLIAiJECRIiQAiMSVYiQFgM4Ek0gyQGyIB0QhxFOAAgBKAE7A7AAlPJmf2ZvZl9mT2Y/Zi9mH20ARAK2D2AAAAAAAAAAAAAAAAABJ5EAAAAQD/////////////////////////////////////////////////////////////////////////////////////////////////////0RVxFIQRYAyIAYsjhBIgCIsg0hKTKGAhIDiLG4UoIDiLGIUsIDiLFdMNkBsjAeAAgTGQGIEyhRSBNIUVgTWFFoE2hReBN+ABgBLgAIATgBGQCiIBAAsACQAAAAAAAAAAAAAAAG/gAAgAAP///////////////////////////////////////////////////////////////////////+L/QijXDGFD5gZgY4gCiwBhU2ATQClAGUAoQBgiCkEY4whCAIsAInpDEIv6RhCL7GAjQCkACwAJECEAAA==",
+      "bytes_b64": "1wGgDgAJ//8AAAAA/////9cBoAYACf//AAK/nv/////XD9AQkSTiACAicARBEIv70Q3iENMNZBIkSIkOhBRlDDU8hBVmDCZoiQRgRCUAdQFGEIv6cQhCEIvtRysACf//AALAzgAAAAAAAAAAAAAAAAAA/////////////////////////////////////////////////////////////08i0CJACwAJLwbRIWAS0iEwIIs3UBXSIDAgizMvhggCYIPL8EAO0R2QRCEB4ACBEYETgRiBGdIbk0CFKCA7gShgMyIBgSSBLJA1gRLUFpM2YDMkAYFE0RKQLiEB4ACBEYETgRiBGZAogRLSEGAhZDcgSSIB0Q5xFOAAgBGAEoATSA5o9mD2TyYACwAJABHy7AAAAABMVENGTFQwMQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAG/wAghv4AAIAAAAAP//////////////////////////////////////////TyIvhtA8QAsACdE8YBLSPDAgiwNQFdI7MCCJA2j2TyYACwAJCAJgg8vwQA7RNpJ1Yi1gEWANICiJJ4UUYA0gKIsn0zJgMcgMiyOENckPiAiLH4U0QChkA4U1YA0kC4U2QChlA4U3YA0lC2AjIQGBFIEcYENAKUAZcODjDzA2iQzQI0ALAAmgCAAJhRRgDSAoiQNgIyEBgRSBHNEecRSEEiAIiSHSHJM6YCEgOWQDhSggOWUDhSwgOSBLIFsgCIsE4ACAEoAToA8ACSRIiQ6EE2AM5gMwYokDcAGAEzBiiwVgM4EkoAIACbCqAAlIDmj2TyYACwAJ//8AAhJAAAAAAExUQ0ZMVDAxAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////LwYvFi8mLzYvRi9WL2Yvdk8i0hSTLGAhIDlkA4UkIDllAyBLIAiJECRIiQAiMSVYiQFgM4Ek0gyQGyIB0QhxFOAAgBKAE7A7AAlPJmf2ZvZl9mT2Y/Zi9mH20ARAK2D2AAAAAAAAAAAAAAAAABJ5EAAAAQD/////////////////////////////////////////////////////////////////////////////////////////////////////0RVxFIQRYAyIAYsjhBIgCIsg0hKTKGAhIDiLG4UoIDiLGIUsIDiLFdMNkBsjAeAAgTGQGIEyhRSBNIUVgTWFFoE2hReBN+ABgBLgAIATgBGQCiIBAAsACQAAAAAAAAAAAAAAAG/gAAgAAP///////////////////////////////////////////////////////////////////////+L/QijXDGFD5gZgY4gCiwBhU2ATQClAGUAoQBgiCkEY4whCAIsAInpDEIv6RhCL7GAjQCkACwAJECEAAA==",
       "feature": "live_tuning",
       "fill": 255,
       "flags": {},
@@ -1384,6 +1526,11 @@
           "kind": "u32_be",
           "offset": 108,
           "symbol": "LT_SCALAR_SHADOW_RAM"
+        },
+        {
+          "kind": "u16_be",
+          "offset": 112,
+          "symbol": "LT_CLEAR_LONGS"
         },
         {
           "kind": "u32_be",
@@ -1512,7 +1659,7 @@
         }
       ],
       "source": "live-tuning-1me3b-wrappers.s",
-      "source_sha256": "f0ee98198e0a10b530636bc95ff01db96f63646867c0bc8f753b65e01f5c1905",
+      "source_sha256": "97faba850a85f236df9eaf0e84a4678c7544794a7e451ca312e4bdcb9d3c0b68",
       "unit_key": "wrappers"
     },
     "live_tuning:live-tuning-hooks": {
@@ -1757,7 +1904,7 @@
     },
     "live_tuning:live-tuning-wrappers": {
       "align": 4,
-      "bytes_b64": "0A+RJeIAICJwBEEQi/vRDeIQ0w1kEiRIiQ6EFGUMNTyEFWYMJmiJBGBEJQB1AUYQi/pxCEIQi+3QBEArAAn//wAAAAAAAAAAAAAAAAAAAAADUP////////////////////////////////////////////////////////////9PItA0QAsACdAzQAsACSAIiS7RMpJwYi1gEWANICiJJ4UUYA0gKIsj0y1gMcgMix+ENckPiAiLG4U0QChkA4U1YA0kC4U2QChlA4U3YA0lC2BDQClAGXDg4w8wNokIYCMhAYEUgRzQH0ALAAmgAwAJ0B1ACwAJ0R1xFIQSIAiJIdIbkzpgISA5ZAOFKCA5ZQOFLCA5IEsgWyAIiwTgAIASgBOgDwAJJEiJEYQTYAzmAzBiiQNwAYATMGKLCGAzgSSgBQAJ0AtACwAJsJkACU8mAAsACQACDf4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////////////////////////////////////////////////////////////////////////////////////////y8GLxYvJi82L0YvVi9mL3ZPItEXcRSEEiAIiRnSFZMxYCEgOWQDhSQgOWUDIEsgCIkTJEiJACIxJViJAWAzgSTSDZAgIgHgAIASgBOgAwAJ0ApACwAJsDMACU8mZ/Zm9mX2ZPZj9mL2YfbQBUArYPYAAAAAAAAAAAAAAAAAAAAAAAx5FAAAAQD//////////////////////////////////////////////////////////////////////////9EVcRSEEWAMiAGLIoQSIAiLH9ISYCAgCIsb0hGTJmAhIDiLFtMPhTRgDXAOQAhACNMNIwGFFIE0hRWBNYUWgTaFF4E34AGAEuAAgBOAEZANIgEACwAJ//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA//8=",
+      "bytes_b64": "0A+RJeIAICJwBEEQi/vRDeIQ0w1kEiRIiQ6EFGUMNTyEFWYMJmiJBGBEJQB1AUYQi/pxCEIQi+3QBEArAAn//wAAAAAAAAAAAAAAAAAAAAAAAP////////////////////////////////////////////////////////////9PItA0QAsACdAzQAsACSAIiS7RMpJwYi1gEWANICiJJ4UUYA0gKIsj0y1gMcgMix+ENckPiAiLG4U0QChkA4U1YA0kC4U2QChlA4U3YA0lC2BDQClAGXDg4w8wNokIYCMhAYEUgRzQH0ALAAmgAwAJ0B1ACwAJ0R1xFIQSIAiJIdIbkzpgISA5ZAOFKCA5ZQOFLCA5IEsgWyAIiwTgAIASgBOgDwAJJEiJEYQTYAzmAzBiiQNwAYATMGKLCGAzgSSgBQAJ0AtACwAJsJkACU8mAAsACQACDf4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////////////////////////////////////////////////////////////////////////////////////////y8GLxYvJi82L0YvVi9mL3ZPItEXcRSEEiAIiRnSFZMxYCEgOWQDhSQgOWUDIEsgCIkTJEiJACIxJViJAWAzgSTSDZAgIgHgAIASgBOgAwAJ0ApACwAJsDMACU8mZ/Zm9mX2ZPZj9mL2YfbQBUArYPYAAAAAAAAAAAAAAAAAAAAAAAx5FAAAAQD//////////////////////////////////////////////////////////////////////////9EVcRSEEWAMiAGLIoQSIAiLH9ISYCAgCIsb0hGTJmAhIDiLFtMPhTRgDXAOQAhACNMNIwGFFIE0hRWBNYUWgTaFF4E34AGAEuAAgBOAEZANIgEACwAJ//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA//8=",
       "feature": "live_tuning",
       "fill": 255,
       "flags": {},
@@ -1782,6 +1929,11 @@
           "kind": "u32_be",
           "offset": 76,
           "symbol": "NEXT_STARTUP_INITIALIZER"
+        },
+        {
+          "kind": "u16_be",
+          "offset": 80,
+          "symbol": "LT_CLEAR_LONGS"
         },
         {
           "kind": "u32_be",
@@ -1891,7 +2043,7 @@
         }
       ],
       "source": "live-tuning-wrappers.s",
-      "source_sha256": "bd0c06e684b887c1535d3cc55f9c068e0a673fd432e003f04d50f6d8f94a19e0",
+      "source_sha256": "112926b1f448b6afd041c0dcf8dcc55511b34ce04d9c7ef5e7172d9a619fe7f2",
       "unit_key": "wrappers"
     },
     "map_switching:map-switching-adapter-helper": {

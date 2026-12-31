@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from patches._rom_address_profiles_schema import (
     CAN_HOOK_KEYS,
     CAPABILITY_KEYS,
+    CRUISE_FREE_OPTIONAL_KEYS,
     CRUISE_FREE_PROFILE_KEYS,
     CVTC_MODELS,
     EEPROM_PERSISTENCE_PROFILE_KEYS,
@@ -22,6 +23,7 @@ from patches._rom_address_profiles_schema import (
     INTERP_MODELS,
     MCU_VALUES,
     PROFILE_BASE_FIELDS,
+    PROFILE_OPTIONAL_FIELDS,
     TELEMETRY_COMPLETIONS,
     UNREFERENCED_ROUTINE_KEYS,
     AddressProfile,
@@ -45,7 +47,12 @@ from patches._rom_address_profiles_schema import (
 )
 from patches._rom_address_profiles_structure import _validate_structure
 from patches.can_telemetry import can_telemetry_profile
-from tools.rom_builder import allocator, mailbox
+from tools.rom_builder import (
+    LIVE_TUNING_MAX_POOL_SIZE,
+    LIVE_TUNING_MIN_POOL_SIZE,
+    allocator,
+    mailbox,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -363,7 +370,20 @@ def _telemetry_source_keys() -> frozenset[str]:
 def _cruise_free_profile(
     row: object, context: str, *, is_canonical_7mfk: bool
 ) -> CruiseFreeProfile:
-    table = _require_table(row, CRUISE_FREE_PROFILE_KEYS, context)
+    if not isinstance(row, dict):
+        raise AddressProfileError(f"{context}: expected a TOML table")
+    expected_keys = CRUISE_FREE_PROFILE_KEYS | (set(row) & CRUISE_FREE_OPTIONAL_KEYS)
+    table = _require_table(row, expected_keys, context)
+    rpm_coarse_16bit = (
+        _bool(table["rpm_coarse_16bit"], f"{context}.rpm_coarse_16bit")
+        if "rpm_coarse_16bit" in table
+        else None
+    )
+    preserve_stock_mil = (
+        _bool(table["preserve_stock_mil"], f"{context}.preserve_stock_mil")
+        if "preserve_stock_mil" in table
+        else None
+    )
     result = CruiseFreeProfile(
         rom=AddressRange(
             _uint(table["rom_start"], f"{context}.rom_start"),
@@ -390,6 +410,8 @@ def _cruise_free_profile(
             table["rx_new_frame_mask"], f"{context}.rx_new_frame_mask", maximum=0xFF
         ),
         mil_mask=_uint(table["mil_mask"], f"{context}.mil_mask", maximum=0xFF),
+        rpm_coarse_16bit=rpm_coarse_16bit,
+        preserve_stock_mil=preserve_stock_mil,
     )
     if result.rom.size < 0x800 or result.rom.start % 0x100:
         raise AddressProfileError(f"{context}: invalid cruise_free ROM claim")
@@ -489,18 +511,23 @@ def _profile_fields(
         expected.update({"rolling_hooks", "rolling_diagnostics", "rolling_symbols"})
     if capabilities.map_switching or capabilities.can_telemetry:
         expected.add("can_symbols")
-    if capabilities.can_telemetry or (row is not None and "can_hooks" in row):
-        expected.add("can_hooks")
-    if capabilities.can_telemetry or (row is not None and "telemetry_sources" in row):
-        expected.add("telemetry_sources")
+    if capabilities.can_telemetry:
+        expected.update({"can_hooks", "telemetry_sources"})
     if cvtc_model == "dual_cvtc":
         expected.add("extra_cvtc_storage")
     if ignition_coordinator in ("vq37_gated_state", "vq37_fused_state"):
         expected.add("ignition_state_storage")
-    if row is not None and "ignition_unreferenced_routine" in row:
-        expected.add("ignition_unreferenced_routine")
-    if telemetry_unavailable or (row is not None and "telemetry_zero_source" in row):
+    if telemetry_unavailable:
         expected.add("telemetry_zero_source")
+    if row is not None:
+        optional = (
+            "can_hooks",
+            "telemetry_sources",
+            "ignition_unreferenced_routine",
+            "telemetry_zero_source",
+            *PROFILE_OPTIONAL_FIELDS,
+        )
+        expected.update(set(row) & set(optional))
     return frozenset(expected)
 
 
@@ -587,6 +614,20 @@ def _parse_profile(layout_id: str, row: object, context: str) -> AddressProfile:
         for key in sorted(evidence_table)
     )
     is_canonical_7mfk = layout_id == "7mfk"
+
+    live_tuning_pool_size: int | None = None
+    if "live_tuning_pool_size" in table:
+        pool_size = _uint(
+            table["live_tuning_pool_size"],
+            f"{context}.live_tuning_pool_size",
+            maximum=LIVE_TUNING_MAX_POOL_SIZE,
+        )
+        if pool_size < LIVE_TUNING_MIN_POOL_SIZE or pool_size % 4 != 0:
+            raise AddressProfileError(
+                f"{context}.live_tuning_pool_size: must be a 4-byte aligned integer "
+                f"in {LIVE_TUNING_MIN_POOL_SIZE}..{LIVE_TUNING_MAX_POOL_SIZE}, got {pool_size}"
+            )
+        live_tuning_pool_size = pool_size
 
     profile = AddressProfile(
         layout_id=layout_id,
@@ -752,6 +793,7 @@ def _parse_profile(layout_id: str, row: object, context: str) -> AddressProfile:
             if capabilities.map_switching
             else None
         ),
+        live_tuning_pool_size=live_tuning_pool_size,
     )
     _validate_structure(profile)
     return profile

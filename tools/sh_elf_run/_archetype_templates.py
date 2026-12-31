@@ -667,6 +667,51 @@ def _verify_no_mspe_startup_variants(
     return checked
 
 
+def _verify_off_table_can_tx_variant(
+    bundle: rom_builder.TemplateBundle,
+    build_dir: Path,
+    covered_ids: set[str],
+) -> int:
+    """Prove CAN_TX_OFF_TABLE_INIT=1 (ICC MB31 TX + MB0 RX) matches GNU sh-elf-as."""
+    control_src = runtime_targets.resolve_patch_source(
+        "can-telemetry-control.s", feature_key="can_telemetry"
+    ).read_text(encoding="utf-8")
+    jk08a_syms = dict(target_symbols.symbols_for_rom("JK08A", feature="can_telemetry"))
+    jk08a_syms.update(
+        mailbox.can_telemetry_symbols_for_registers(
+            mailbox.bank_registers(mailbox.TXCR1_PROHIBITED_TX_MAILBOX),
+            mailbox.bank_registers(0),
+        )
+    )
+    jk08a_syms["CAN_TX_OFF_TABLE_INIT"] = 1
+    start = jk08a_syms["CAN_HCAN1_INIT_ORG"]
+    span_size = 0x2A0
+    end = start + span_size
+    unit = map_switching.AssemblyUnit(
+        key="control",
+        source="can-telemetry-control.s",
+        span=map_switching.AddressRange(start, end, "assembly.control"),
+        fill=0xFF,
+        language="SuperH:BE:32:SH-2A",
+        expected_sha256="0" * 64,
+        instruction_count=0,
+        data_bytes=0,
+        code_regions=("hcan1_init_wrapper", "control_poll"),
+    )
+    bound = target_symbols.render_equ_header("JK08A", symbols=jk08a_syms) + "\n" + control_src
+    parsed = core_assembly.parse_source_text(bound, unit.source, start, end)
+    tmpl = bundle.select(unit.source, jk08a_syms)
+    covered_ids.add(tmpl.template_id)
+    relocated = rom_builder.relocate_template(
+        tmpl, base_address=start, span_size=span_size, symbols=jk08a_syms
+    )
+    assembled = verify_map_switching.assemble_unit(
+        unit, parsed, build_dir, source_text=bound, rom="JK08A"
+    )
+    _assert_equal_blob("7mfk.icc_off_table_tx.control", relocated, assembled, start)
+    return 1
+
+
 def verify_relocation_equivalence(
     bundle: rom_builder.TemplateBundle,
     build_dir: Path,
@@ -685,6 +730,7 @@ def verify_relocation_equivalence(
             counts[rom] = _verify_relocated_rom(rom, bundle, build_dir, covered_ids)
     counts["synthetic_can"] = _verify_synthetic_can_variants(bundle, build_dir, covered_ids)
     counts["no_mspe_startup"] = _verify_no_mspe_startup_variants(bundle, build_dir, covered_ids)
+    counts["icc_off_table_tx"] = _verify_off_table_can_tx_variant(bundle, build_dir, covered_ids)
     counts["disp4_u_e2e"] = _verify_disp4_u_end_to_end(build_dir)
 
     all_ids = {item.template_id for item in bundle.templates}

@@ -95,7 +95,7 @@ lt_startup_scalar_table:
 lt_startup_scalar_shadow:
 .long LT_SCALAR_SHADOW_RAM
 lt_startup_clear_count:
-.word 0x1060
+.word LT_CLEAR_LONGS
 
 // ---------------------------------------------------------------------------
 // 2. lt_hcan1_init_wrapper @ 0x001405A0..0x00140680 (224 bytes)

@@ -5,10 +5,25 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, TypedDict
+from typing import TYPE_CHECKING
 
 from tools.sh_elf_run import verify_map_switching as base
 from tools.sh_elf_run import verify_runtime_targets as rt
+from tools.sh_elf_run._sh7059_ram_test_witnesses import (
+    CODEGEN_GROUP_BY_LAYOUT,
+    CODEGEN_GROUPS,
+    NMI_HANDLER_106B,
+    NMI_HANDLER_110B,
+    NMI_VECTOR_ADDR,
+    CodegenWitnessOpcodes,
+    LocatedServiceA001,
+    NmiHandlerAudit,
+    RomRamTestSpec,
+    codegen_opcodes_for_spec,
+    locate_service_a001_witnesses,
+    verify_nmi_handler,
+    verify_witness_opcodes,
+)
 from tools.sh_elf_run.elf_storage_layout import ELFStorageError, require_separate_storage
 
 if TYPE_CHECKING:
@@ -21,31 +36,21 @@ HARNESS_C = TOOL_DIR / "harness-sh7059-ram-test.c"
 IRQ_ASM = TOOL_DIR / "sh7059_ram_test_irq.s"
 EXPECTED_PASS = "VQ_SH_ELF_SH7059_RAM_TEST status=PASS cases=4 words=24 irq_hits=1"  # noqa: S105
 
-
-class RomRamTestSpec(TypedDict):
-    entry: int
-    mode_cmp_pc: int
-    chcr0_pc: int
-    chcr1_pc: int
-    chcr2_pc: int
-    cursor_addr: int
-    ext_start: int
-    ext_end: int
-    pattern_55_pc: int
-    pattern_aa_pc: int
-    restore_match_pc: int
-    unmask_pc: int
-    expected_accept_pc: int
-    cursor_store_pc: int
-    cursor_store_word: int
-    chcr0_poll_pc: int
-    return_pc: int
-    completion_addr: int
-    completion_mask: int
-    epilogue_clr0: tuple[int, int]
-    epilogue_clr1: tuple[int, int]
-    epilogue_clr2: tuple[int, int]
-    epilogue_clr3: tuple[int, int]
+__all__ = [
+    "CODEGEN_GROUPS",
+    "CODEGEN_GROUP_BY_LAYOUT",
+    "NMI_HANDLER_106B",
+    "NMI_HANDLER_110B",
+    "NMI_VECTOR_ADDR",
+    "CodegenWitnessOpcodes",
+    "LocatedServiceA001",
+    "NmiHandlerAudit",
+    "RomRamTestSpec",
+    "codegen_opcodes_for_spec",
+    "locate_service_a001_witnesses",
+    "verify_nmi_handler",
+    "verify_witness_opcodes",
+]
 
 
 @dataclass(frozen=True)
@@ -171,26 +176,8 @@ def _require_stock_witnesses(
             f"{rom}: simulator fixture alters stock 0xA0/01 service "
             f"[{span_start:#x}, {span_end:#x})"
         )
-    expected_words = (
-        (spec["mode_cmp_pc"], 0x8801),
-        (spec["chcr0_pc"], 0x5063),
-        (spec["chcr1_pc"], 0x5053),
-        (spec["chcr2_pc"], 0x5043),
-        (spec["pattern_55_pc"], 0x2D82),
-        (spec["pattern_aa_pc"], 0x2D72),
-        (spec["restore_match_pc"], 0x2D22),
-        (spec["unmask_pc"], 0x4D0E),
-        (spec["cursor_store_pc"], spec["cursor_store_word"]),
-        (spec["chcr0_poll_pc"], 0x5063),
-        (spec["return_pc"], 0x000B),
-    )
-    for pc, expected_word in expected_words:
-        actual_word = int.from_bytes(fixture[pc : pc + 2], "big")
-        if actual_word != expected_word:
-            raise rt.VerificationError(
-                f"{rom}: 0xA0/01 witness at {pc:#x} is {actual_word:04x}, "
-                f"expected {expected_word:04x}"
-            )
+    opcodes = verify_witness_opcodes(fixture, spec, rom=rom)
+    verify_nmi_handler(stock, rom=rom, expected_size=opcodes.expected_nmi_size)
 
 
 def _write_header(rom: str, spec: RomRamTestSpec, build_dir: Path) -> str:

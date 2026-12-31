@@ -99,6 +99,8 @@ class CruiseFreeProfile:
     hcan1_init_mask: int
     rx_new_frame_mask: int
     mil_mask: int
+    rpm_coarse_16bit: bool | None = None
+    preserve_stock_mil: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -168,14 +170,40 @@ class AddressProfile:
     ignition_unreferenced_routine: AddressRange | None = None
     cruise_free: CruiseFreeProfile | None = None
     eeprom_persistence: EepromPersistenceProfile | None = None
+    live_tuning_pool_size: int | None = None
 
     @property
     def is_canonical_7mfk(self) -> bool:
         return self.layout_id == "7mfk"
 
     @property
+    def throttle_container_unaligned(self) -> bool:
+        """True iff the HR stock throttle container is not 4-byte aligned (requires mov.w)."""
+        throttle_container = self.map_symbol_by_key.get("throttle_container")
+        return throttle_container is not None and (throttle_container % 4) != 0
+
+    @property
+    def cf_rpm_coarse_16bit(self) -> bool:
+        """Decoupled from cvtc_model=='single_exhaust': only frozen 7mfk reads 8-bit coarse RPM."""
+        if self.cruise_free is not None and self.cruise_free.rpm_coarse_16bit is not None:
+            return self.cruise_free.rpm_coarse_16bit
+        return not self.is_canonical_7mfk
+
+    @property
+    def ms_feedback_preserve_stock_mil(self) -> bool:
+        """Decoupled from cvtc_model=='single_exhaust': preserve stock MIL on all non-7mfk."""
+        if self.cruise_free is not None and self.cruise_free.preserve_stock_mil is not None:
+            return self.cruise_free.preserve_stock_mil
+        return not self.is_canonical_7mfk
+
+    @property
     def is_sh7059(self) -> bool:
         return self.mcu == "SH7059"
+
+    @property
+    def uses_mb1_alias_hcan1(self) -> bool:
+        """True for 36/37-record HCAN1 drivers (SH7059 and facelift SH705828N Gen B)."""
+        return self.hcan1_mailbox_table.uses_mb1_alias_driver
 
     @property
     def is_vq37(self) -> bool:
