@@ -17,6 +17,11 @@ from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from tools.ci._route_verify_layouts import (
+    requires_deep_firmware_tier,
+    resolve_firmware_layouts,
+)
+
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
 
@@ -54,6 +59,7 @@ WORKFLOW_FILES = frozenset(
         "Makefile",
         ".github/workflows/verify.yml",
         "tools/ci/route_verify.py",
+        "tools/ci/_route_verify_layouts.py",
     }
 )
 KB_CACHE_WARMER_FILES = frozenset({"tools/ci/warm_kb_cache.py"})
@@ -93,6 +99,12 @@ FIRMWARE_PREFIXES = (
     "tools/logs/",
     "tools/mapkit/",
 )
+FIRMWARE_EXCLUDED_EXACT = frozenset(
+    {
+        "tools/mapkit/build_patch_pack.py",
+        "tools/mapkit/_patch_pack_sections.py",
+    }
+)
 FIRMWARE_EXCLUDED_PREFIXES = (
     "patches/tests/",
     "tools/hitachi_flasher/tests/",
@@ -117,27 +129,72 @@ GRAPH_PREFIXES = (
     "tools/diagnostics/",
     "tools/logs/",
 )
+GRAPH_EXACT = frozenset(
+    {
+        "patches/tests/core/test_rom_address_profiles.py",
+    }
+)
+GRAPH_EXCLUDED_EXACT = frozenset(
+    {
+        "defs/patch-pack.json",
+        "tools/mapkit/build_patch_pack.py",
+        "tools/mapkit/_patch_pack_sections.py",
+    }
+)
+GRAPH_EXCLUDED_PREFIXES = (
+    "patches/tests/",
+    "tools/mapkit/tests/",
+    "tools/logs/tests/",
+)
 GRAPH_TOPLEVEL_RE = re.compile(
-    r"^tools/(_rom_|rom_|census_homology|diagnostic_context|projection_check|run_checks).*\.py$"
+    r"^tools/(_rom_|rom_|census_homology|diagnostic_context|projection_check|run_checks)[^/]*\.py$"
 )
 
 KB_TESTS_PREFIXES = (
     "kb/",
     "l0/",
-    "defs/",
-    "rom-images/",
     "refs/",
-    "patches/",
+    "rom-images/",
+    "defs/registries/",
+    "defs/analysis/",
     "tools/romcore/",
-    "tools/protocols/",
-    "tools/rom_builder/",
     "tools/kb/",
-    "tools/memgraph/",
-    "tools/mapkit/",
-    "tools/romviz/",
-    "tools/diagnostics/",
+    "tools/ghidra/merges/",
+    "tools/ghidra/symbols/",
+    "tools/ghidra/seeds/",
 )
-KB_TESTS_TOPLEVEL_RE = re.compile(r"^tools/(_rom_|rom_|census_homology).*\.py$")
+KB_TESTS_EXACT = frozenset(
+    {
+        "defs/JK08A.overrides.toml",
+        "defs/definition-projections.toml",
+        "patches/features.toml",
+        "patches/hardware-results.toml",
+        "patches/rom-address-profiles.toml",
+        "patches/runtime-bindings.toml",
+        "patches/can_telemetry/can-telemetry-layout.toml",
+        "patches/can_telemetry/can-telemetry-profile.toml",
+        "patches/launch_control/launch-control-layout.toml",
+        "patches/live_tuning/live-tuning-layout.toml",
+        "patches/live_tuning/live-tuning-1me3b-layout.toml",
+        "patches/map_switching/map-switching-layout.toml",
+        "patches/rotational_idle/rotational-idle-layout.toml",
+        "patches/tests/core/test_rom_address_profiles.py",
+        "tools/diagnostics/sid22_inventory.py",
+        "tools/ghidra/decompile.py",
+        "tools/ghidra/decompile.sh",
+        "tools/ghidra/export-l0.sh",
+        "tools/ghidra/headless-analyze.sh",
+        "tools/ghidra/preparation.py",
+        "tools/ghidra/program_name.py",
+        "tools/mapkit/__init__.py",
+        "tools/mapkit/definition_projections.py",
+        "tools/mapkit/definition_projections_registry.py",
+        "tools/mapkit/dtc_projection.py",
+        "tools/mapkit/native_targets.py",
+        "tools/memgraph/docker-compose.yml",
+    }
+)
+KB_TESTS_TOPLEVEL_RE = re.compile(r"^tools/(_rom_|rom_|census_homology)[^/]*\.py$")
 
 PATCHES_TESTS_EXACT = frozenset(
     {
@@ -159,7 +216,7 @@ PATCHES_TESTS_PREFIXES = (
     "tools/mapkit/",
     "tools/hitachi_flasher/",
 )
-PATCHES_TESTS_TOPLEVEL_RE = re.compile(r"^tools/(_rom_|rom_).*\.py$")
+PATCHES_TESTS_TOPLEVEL_RE = re.compile(r"^tools/(_rom_|rom_)[^/]*\.py$")
 
 TOOLS_TESTS_PREFIXES = (
     "kb/",
@@ -223,6 +280,8 @@ class RouteDecision:
     patches_tests: bool
     tools_tests: bool
     pin_tracer: bool
+    firmware_layouts: tuple[str, ...] = ()
+    firmware_tier: str = "auto"
 
     def offline_matrix(self) -> list[dict[str, object]]:
         shards: list[dict[str, object]] = []
@@ -282,8 +341,18 @@ class RouteDecision:
     def github_outputs(self) -> dict[str, str]:
         matrix = self.offline_matrix()
         need_match_cache = self.graph or any(bool(shard["need_match_cache"]) for shard in matrix)
+        if not self.firmware:
+            firmware_layouts = ""
+            firmware_tier = ""
+        else:
+            firmware_layouts = (
+                "all" if not self.firmware_layouts else ",".join(self.firmware_layouts)
+            )
+            firmware_tier = self.firmware_tier
         return {
             "firmware": str(self.firmware).lower(),
+            "firmware_layouts": firmware_layouts,
+            "firmware_tier": firmware_tier,
             "graph": str(self.graph).lower(),
             "pin_tracer": str(self.pin_tracer).lower(),
             "need_match_cache": str(need_match_cache).lower(),
@@ -297,7 +366,7 @@ def _matches_firmware(path: str) -> bool:
         return False
     if path in WORKFLOW_FILES or path in FIRMWARE_EXACT:
         return True
-    if path.startswith(FIRMWARE_EXCLUDED_PREFIXES):
+    if path in FIRMWARE_EXCLUDED_EXACT or path.startswith(FIRMWARE_EXCLUDED_PREFIXES):
         return False
     return path.startswith(FIRMWARE_PREFIXES)
 
@@ -305,6 +374,10 @@ def _matches_firmware(path: str) -> bool:
 def _matches_graph(path: str) -> bool:
     if _is_non_kb_markdown(path):
         return path in _projected_markdown_files()
+    if path in GRAPH_EXACT:
+        return True
+    if path in GRAPH_EXCLUDED_EXACT or path.startswith(GRAPH_EXCLUDED_PREFIXES):
+        return False
     return (
         path in WORKFLOW_FILES
         or path in KB_CACHE_WARMER_FILES
@@ -323,6 +396,7 @@ def _matches_kb_tests(path: str) -> bool:
         or path in KB_CACHE_WARMER_FILES
         or path in PYTHON_ENV_FILES
         or path in HOOK_FILES
+        or path in KB_TESTS_EXACT
         or path.startswith(KB_TESTS_PREFIXES)
         or KB_TESTS_TOPLEVEL_RE.match(path) is not None
     )
@@ -357,16 +431,50 @@ def _matches_pin_tracer(path: str) -> bool:
     return path in WORKFLOW_FILES or path.startswith(PIN_TRACER_PREFIXES)
 
 
-def route_paths(paths: Iterable[str]) -> RouteDecision:
+def _merge_base(root: Path, base: str, head: str) -> str:
+    if not base or not head:
+        return ""
+    git_bin = shutil.which("git") or "git"
+    result = subprocess.run(  # noqa: S603
+        [git_bin, "merge-base", base, head],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        return ""
+    return result.stdout.strip()
+
+
+def route_changes(
+    paths: Iterable[str],
+    *,
+    base: str = "",
+    head: str = "",
+    root: Path = ROOT,
+) -> RouteDecision:
     items = [path.strip() for path in paths if path.strip()]
+    fw_paths = [path for path in items if _matches_firmware(path)]
+    diff_base = _merge_base(root, base, head) if (base and head) else ""
+    firmware, firmware_layouts = resolve_firmware_layouts(
+        fw_paths, root=root, base=diff_base, head=head
+    )
+    firmware_tier = "deep" if (firmware and requires_deep_firmware_tier(fw_paths)) else "auto"
     return RouteDecision(
-        firmware=any(_matches_firmware(path) for path in items),
+        firmware=firmware,
         graph=any(_matches_graph(path) for path in items),
         kb_tests=any(_matches_kb_tests(path) for path in items),
         patches_tests=any(_matches_patches_tests(path) for path in items),
         tools_tests=any(_matches_tools_tests(path) for path in items),
         pin_tracer=any(_matches_pin_tracer(path) for path in items),
+        firmware_layouts=firmware_layouts,
+        firmware_tier=firmware_tier,
     )
+
+
+def route_paths(paths: Iterable[str], *, root: Path = ROOT) -> RouteDecision:
+    return route_changes(paths, root=root)
 
 
 def changed_files(base: str, head: str, *, cwd: Path | None = None) -> list[str]:
@@ -502,7 +610,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     else:
         if not args.base or not args.head:
             parser.error("--base and --head are required for pull_request events")
-        decision = route_paths(changed_files(args.base, args.head, cwd=args.root))
+        decision = route_changes(
+            changed_files(args.base, args.head, cwd=args.root),
+            base=args.base,
+            head=args.head,
+            root=args.root,
+        )
 
     outputs = decision.github_outputs()
     outputs["match_cache_key"] = (

@@ -29,6 +29,8 @@ jobs:
     timeout-minutes: 5
     outputs:
       firmware: ${{ steps.filter.outputs.firmware }}
+      firmware_layouts: ${{ steps.filter.outputs.firmware_layouts }}
+      firmware_tier: ${{ steps.filter.outputs.firmware_tier }}
       graph: ${{ steps.filter.outputs.graph }}
       pin_tracer: ${{ steps.filter.outputs.pin_tracer }}
       need_match_cache: ${{ steps.filter.outputs.need_match_cache }}
@@ -112,7 +114,10 @@ jobs:
         env:
           VQ_SH_ELF_IMAGE: ${{ env.GATE_IMAGE }}
           VQ_SH_ELF_SKIP_BUILD: "1"
-        run: make verify-firmware
+          FIRMWARE_LAYOUTS: ${{ needs.changes.outputs.firmware_layouts }}
+          FIRMWARE_TIER: ${{ needs.changes.outputs.firmware_tier }}
+        run: |
+          make verify-firmware FIRMWARE_LAYOUTS="$FIRMWARE_LAYOUTS" FIRMWARE_TIER="$FIRMWARE_TIER"
       - name: Upload the gate records
         if: always()
         uses: actions/upload-artifact@v7
