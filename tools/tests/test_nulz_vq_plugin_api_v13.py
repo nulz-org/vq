@@ -434,6 +434,338 @@ def test_stream_state_wire_commands_freshness_audio_and_no_raw_hex() -> None:
     assert "checksum mismatch" in err_snap.last_cmd_error_text
 
 
+class _StreamTestController:
+    def __init__(self) -> None:
+        self.source_state = "connected"
+        self.demo_source = False
+        self.player: Any = None
+        self.pcan_listen_only = False
+        self.control_active = True
+        self.bus_exclusive_active = False
+        self.mode = "live"
+        self.send_ok = True
+        self.sent: list[tuple[int, bytes, float, str]] = []
+
+    def connection_mode(self) -> str:
+        return self.mode
+
+    def send_can_frame(
+        self,
+        arb_id: int,
+        payload: bytes,
+        *,
+        spacing_s: float = 0.0,
+        command: str = "",
+    ) -> bool:
+        self.sent.append((arb_id, bytes(payload), spacing_s, command))
+        return self.send_ok
+
+
+def _status_frame(telemetry_status: int, cmd_status: int = 0) -> bytes:
+    return bytes((3, 0x94, 0xE7, telemetry_status & 0xFF, 0, 0, 0, cmd_status & 0xFF))
+
+
+def test_stream_state_autostart_off_preserves_off_across_key_on_stream_stop() -> None:
+    now = [100.0]
+    sc = stream_state.VqStreamController(base_can_id=0x6F0, timeout_s=2.0, clock=lambda: now[0])
+    ctrl = _StreamTestController()
+    hex_re = re.compile(r"0x[0-9a-fA-F]+")
+
+    # 1. Key-on autostart is active (session_override == 0, 0x6F8 reports enabled + saved).
+    sc.on_can_frame(0x6F8, _status_frame(0x30))
+    s_on = sc.snapshot(ctrl)
+    assert s_on.stream_active is True
+    assert s_on.autostart_enabled is True
+    assert s_on.autostart_saved is True
+    assert sc.consume_audio_cue(s_on) == "stream_start"
+
+    # 2. Operator disables Autostart -> immediately shows pending OFF; one in-flight pre-command
+    #    0x6F8 (still 0x30) does not flip UI back to ON.
+    now[0] += 0.1
+    assert sc.send_autostart(ctrl, enabled=False, confirmed=True) is True
+    s_pend = sc.snapshot(ctrl)
+    assert s_pend.stream_active is True
+    assert s_pend.autostart_enabled is False
+    assert s_pend.autostart_saved is False
+    assert s_pend.autostart_badge == "Pending"
+    assert s_pend.autostart_detail == "Disabled (waiting for ECU save)"
+
+    now[0] += 0.05
+    sc.on_can_frame(0x6F8, _status_frame(0x30))
+    assert sc.snapshot(ctrl).autostart_enabled is False
+    assert sc.snapshot(ctrl).autostart_saved is False
+
+    # 3. ECU stops emitting 0x6F0..0x6F8 immediately after AUTOSTART_OFF. Even well past both
+    #    freshness (2s) and pending (3s) timeouts, Autostart settles to OFF (not Unknown!).
+    now[0] += 10.0
+    s_stopped = sc.snapshot(ctrl)
+    assert s_stopped.stream_active is False
+    assert s_stopped.autostart_enabled is False
+    assert s_stopped.autostart_saved is None
+    assert s_stopped.autostart_badge == "Off"
+    assert s_stopped.autostart_detail == "Disabled (stream OFF)"
+    assert sc.consume_audio_cue(s_stopped) == "stream_stop"
+    assert hex_re.search(s_stopped.autostart_detail) is None
+
+    # 4. Starting a new manual stream keeps OFF across Starting... and 0x6F0 before first 0x6F8,
+    #    then yields to live 0x6F8; a later unrelated stream stop returns to Unknown.
+    now[0] += 1.0
+    assert sc.send_start(ctrl) is True
+    s_starting = sc.snapshot(ctrl)
+    assert s_starting.pending_stream_action == "starting"
+    assert s_starting.autostart_enabled is False
+
+    now[0] += 0.05
+    sc.on_can_frame(0x6F0, bytes(8))
+    s_first_data = sc.snapshot(ctrl)
+    assert s_first_data.stream_active is True
+    assert s_first_data.pending_stream_action is None
+    assert s_first_data.autostart_enabled is False
+
+    now[0] += 0.08
+    sc.on_can_frame(0x6F8, _status_frame(0x20))
+    s_confirmed = sc.snapshot(ctrl)
+    assert s_confirmed.autostart_enabled is False
+    assert s_confirmed.autostart_saved is True
+    assert s_confirmed.autostart_detail == "Disabled (saved to ECU memory)"
+
+    now[0] += 2.5
+    s_unplanned_stop = sc.snapshot(ctrl)
+    assert s_unplanned_stop.stream_active is False
+    assert s_unplanned_stop.autostart_enabled is None
+    assert s_unplanned_stop.autostart_detail == "Unknown (stream OFF)"
+
+    # 5. Reconnect / ECU reset clears preserved OFF state cleanly.
+    sc.on_can_frame(0x6F8, _status_frame(0x30))
+    assert sc.send_autostart(ctrl, enabled=False, confirmed=True) is True
+    now[0] += 2.5
+    assert sc.snapshot(ctrl).autostart_enabled is False
+    sc.on_bus_lifecycle("ecu_reset")
+    assert sc.snapshot(ctrl).autostart_enabled is None
+
+    # 6. AUTOSTART_OFF sent while stream is already OFF settles immediately to Off;
+    #    AUTOSTART_ON with no 0x6F8 response stays Pending only until pending_timeout_s.
+    assert sc.send_autostart(ctrl, enabled=False, confirmed=True) is True
+    s_off_idle = sc.snapshot(ctrl)
+    assert s_off_idle.autostart_enabled is False
+    assert s_off_idle.autostart_badge == "Off"
+
+    assert sc.send_autostart(ctrl, enabled=True, confirmed=True) is True
+    s_on_pend = sc.snapshot(ctrl)
+    assert s_on_pend.autostart_enabled is True
+    assert s_on_pend.autostart_saved is False
+    assert s_on_pend.autostart_badge == "Pending"
+    now[0] += 3.5
+    s_on_expired = sc.snapshot(ctrl)
+    assert s_on_expired.autostart_enabled is None
+    assert s_on_expired.autostart_detail == "Unknown (stream OFF)"
+
+    # 7. Dropped AUTOSTART_OFF (ECU keeps streaming 0x30 past pending_timeout_s) reverts to ON;
+    #    ECU command rejection clears pending immediately.
+    sc.on_can_frame(0x6F8, _status_frame(0x30))
+    assert sc.send_autostart(ctrl, enabled=False, confirmed=True) is True
+    now[0] += 1.5
+    sc.on_can_frame(0x6F8, _status_frame(0x30))
+    assert sc.snapshot(ctrl).autostart_enabled is False
+    now[0] += 2.0
+    sc.on_can_frame(0x6F8, _status_frame(0x30))
+    s_reverted = sc.snapshot(ctrl)
+    assert s_reverted.autostart_enabled is True
+    assert s_reverted.autostart_saved is True
+
+    assert sc.send_autostart(ctrl, enabled=False, confirmed=True) is True
+    now[0] += 0.1
+    sc.on_can_frame(0x6F8, _status_frame(0x30, cmd_status=0x11))
+    s_rejected = sc.snapshot(ctrl)
+    assert s_rejected.autostart_enabled is True
+    assert "checksum mismatch" in s_rejected.last_cmd_error_text
+
+    # 8. Post-command 0x6F8 confirming 0x20 before stream stops preserves saved OFF,
+    #    whereas explicit STOP clears the latch back to Unknown after freshness expires.
+    sc.on_can_frame(0x6F8, _status_frame(0x30, cmd_status=0x10))
+    assert sc.send_autostart(ctrl, enabled=False, confirmed=True) is True
+    now[0] += 0.1
+    sc.on_can_frame(0x6F8, _status_frame(0x20, cmd_status=0x10))
+    now[0] += 2.5
+    s_saved_off = sc.snapshot(ctrl)
+    assert s_saved_off.stream_active is False
+    assert s_saved_off.autostart_enabled is False
+    assert s_saved_off.autostart_saved is True
+
+    sc.on_can_frame(0x6F8, _status_frame(0x30, cmd_status=0x10))
+    assert sc.send_autostart(ctrl, enabled=False, confirmed=True) is True
+    now[0] += 0.1
+    sc.on_can_frame(0x6F8, _status_frame(0x20, cmd_status=0x10))
+    assert sc.send_stop(ctrl) is True
+    now[0] += 2.5
+    s_after_stop = sc.snapshot(ctrl)
+    assert s_after_stop.stream_active is False
+    assert s_after_stop.autostart_enabled is None
+
+    # 9. Sustained manual stream (0x6F8 = 0x20 continuing past pending_timeout_s) clears the
+    #    AUTOSTART_OFF stop latch, as does bus_exclusive or losing TX while unconfirmed.
+    sc.on_can_frame(0x6F8, _status_frame(0x30, cmd_status=0x10))
+    assert sc.send_autostart(ctrl, enabled=False, confirmed=True) is True
+    now[0] += 0.1
+    sc.on_can_frame(0x6F8, _status_frame(0x20, cmd_status=0x10))
+    now[0] += 1.5
+    sc.on_can_frame(0x6F8, _status_frame(0x20, cmd_status=0x10))
+    now[0] += 2.0  # > 3.0s since AUTOSTART_OFF, still streaming manually
+    sc.on_can_frame(0x6F8, _status_frame(0x20, cmd_status=0x10))
+    now[0] += 2.5
+    assert sc.snapshot(ctrl).autostart_enabled is None
+
+    sc.on_can_frame(0x6F8, _status_frame(0x30, cmd_status=0x10))
+    assert sc.send_autostart(ctrl, enabled=False, confirmed=True) is True
+    now[0] += 2.5
+    assert sc.snapshot(ctrl).autostart_enabled is False
+    ctrl.bus_exclusive_active = True
+    assert sc.snapshot(ctrl).autostart_enabled is None
+    ctrl.bus_exclusive_active = False
+    assert sc.snapshot(ctrl).autostart_enabled is None
+
+    # Losing TX (listen-only) while AUTOSTART_OFF is still unconfirmed also clears the latch.
+    sc.on_can_frame(0x6F8, _status_frame(0x30, cmd_status=0x10))
+    assert sc.send_autostart(ctrl, enabled=False, confirmed=True) is True
+    ctrl.pcan_listen_only = True
+    ctrl.control_active = False
+    assert sc.snapshot(ctrl).autostart_enabled is True
+    now[0] += 2.5
+    assert sc.snapshot(ctrl).autostart_enabled is None
+    ctrl.pcan_listen_only = False
+    ctrl.control_active = True
+
+    # Watch error codes (4/5) do not falsely cancel pending AUTOSTART_OFF.
+    sc.on_can_frame(0x6F8, _status_frame(0x30, cmd_status=0x10))
+    assert sc.send_autostart(ctrl, enabled=False, confirmed=True) is True
+    now[0] += 0.1
+    sc.on_can_frame(0x6F8, _status_frame(0x30, cmd_status=0x24))
+    assert sc.snapshot(ctrl).autostart_enabled is False
+    assert "watch slot" in sc.snapshot(ctrl).last_cmd_error_text
+
+
+def test_stream_state_pending_start_stop_transitions_timeouts_and_guards() -> None:
+    now = [50.0]
+    sc = stream_state.VqStreamController(
+        base_can_id=0x6F0,
+        timeout_s=2.0,
+        pending_timeout_s=3.0,
+        clock=lambda: now[0],
+    )
+    ctrl = _StreamTestController()
+    hex_re = re.compile(r"0x[0-9a-fA-F]+")
+
+    # 1. Failed TX does not enter pending state.
+    ctrl.send_ok = False
+    assert sc.send_start(ctrl) is False
+    s_fail = sc.snapshot(ctrl)
+    assert s_fail.pending_stream_action is None
+    assert "Could not queue" in s_fail.last_error
+    ctrl.send_ok = True
+
+    # 2. START enters "starting" immediately and clears on first telemetry frame.
+    assert sc.send_start(ctrl) is True
+    s_starting = sc.snapshot(ctrl)
+    assert s_starting.stream_active is False
+    assert s_starting.pending_stream_action == "starting"
+    assert s_starting.pill_text == "VQ Stream: Starting..."
+    assert s_starting.header_text == "VQ Telemetry Stream: Starting..."
+    assert s_starting.last_error == ""
+
+    now[0] += 0.08
+    sc.on_can_frame(0x6F0, bytes(8))
+    s_active = sc.snapshot(ctrl)
+    assert s_active.stream_active is True
+    assert s_active.pending_stream_action is None
+    assert s_active.pill_text == "VQ Stream: ON"
+    assert sc.consume_audio_cue(s_active) == "stream_start"
+
+    # 3. STOP enters "stopping" immediately; in-flight frame keeps "stopping" until freshness ends.
+    now[0] += 0.1
+    assert sc.send_stop(ctrl) is True
+    s_stopping = sc.snapshot(ctrl)
+    assert s_stopping.stream_active is True
+    assert s_stopping.pending_stream_action == "stopping"
+    assert s_stopping.pill_text == "VQ Stream: Stopping..."
+    assert s_stopping.header_text == "VQ Telemetry Stream: Stopping..."
+
+    now[0] += 0.05
+    sc.on_can_frame(0x6F1, bytes(8))
+    assert sc.snapshot(ctrl).pending_stream_action == "stopping"
+
+    now[0] += 2.1  # > 2.0s freshness, < 3.0s pending timeout
+    s_stopped = sc.snapshot(ctrl)
+    assert s_stopped.stream_active is False
+    assert s_stopped.pending_stream_action is None
+    assert s_stopped.last_error == ""
+    assert s_stopped.pill_text == "VQ Stream: OFF"
+    assert sc.consume_audio_cue(s_stopped) == "stream_stop"
+
+    # 4. START timeout when ECU does not respond sets clean error, exits pending,
+    #    and clears the stale timeout error if frames later arrive.
+    assert sc.send_start(ctrl) is True
+    assert sc.snapshot(ctrl).pending_stream_action == "starting"
+    now[0] += 3.1
+    s_start_to = sc.snapshot(ctrl)
+    assert s_start_to.pending_stream_action is None
+    assert s_start_to.stream_active is False
+    assert "Timed out" in s_start_to.last_error
+    assert hex_re.search(s_start_to.last_error) is None
+    now[0] += 0.2
+    sc.on_can_frame(0x6F0, bytes(8))
+    assert sc.snapshot(ctrl).last_error == ""
+
+    # 5. STOP timeout when ECU keeps transmitting sets clean error, reverts to active,
+    #    and clears the stale timeout error if frames later stop.
+    sc.on_can_frame(0x6F0, bytes(8))
+    assert sc.send_stop(ctrl) is True
+    for _ in range(4):
+        now[0] += 0.8
+        sc.on_can_frame(0x6F0, bytes(8))
+    s_stop_to = sc.snapshot(ctrl)
+    assert s_stop_to.pending_stream_action is None
+    assert s_stop_to.stream_active is True
+    assert "Timed out" in s_stop_to.last_error
+    assert hex_re.search(s_stop_to.last_error) is None
+    now[0] += 2.5
+    assert sc.snapshot(ctrl).stream_active is False
+    assert sc.snapshot(ctrl).last_error == ""
+
+    # 6. Watch errors (4/5) do not cancel pending "stopping"; stream-control errors (1..3) do.
+    sc.on_can_frame(0x6F8, _status_frame(0x20, cmd_status=0x00))
+    assert sc.send_stop(ctrl) is True
+    assert sc.snapshot(ctrl).pending_stream_action == "stopping"
+    now[0] += 0.1
+    sc.on_can_frame(0x6F8, _status_frame(0x20, cmd_status=0x15))
+    assert sc.snapshot(ctrl).pending_stream_action == "stopping"
+    now[0] += 0.1
+    sc.on_can_frame(0x6F8, _status_frame(0x20, cmd_status=0x23))
+    s_stop_rej = sc.snapshot(ctrl)
+    assert s_stop_rej.pending_stream_action is None
+    assert "invalid arguments" in s_stop_rej.last_cmd_error_text
+
+    # 7. Listen-only or bus-exclusive interrupts pending cleanly.
+    now[0] += 2.5
+    assert sc.send_start(ctrl) is True
+    assert sc.snapshot(ctrl).pending_stream_action == "starting"
+    ctrl.bus_exclusive_active = True
+    assert sc.snapshot(ctrl).pending_stream_action is None
+    ctrl.bus_exclusive_active = False
+    assert sc.snapshot(ctrl).pending_stream_action is None
+
+    for snap in (s_starting, s_stopping, s_start_to, s_stop_to, s_stop_rej):
+        for text in (
+            snap.pill_text,
+            snap.header_text,
+            snap.autostart_badge,
+            snap.autostart_detail,
+            snap.block_reason,
+            snap.last_error,
+            snap.last_cmd_error_text,
+        ):
+            assert hex_re.search(text) is None, f"raw hex leaked into UI label: {text!r}"
+
+
 def test_ncs_discover_parameters_dddi_recovery_s3_and_watch_isolation() -> None:
     sim, conn, sess = _make_sim_session(rom_size=0x180000, gen2=True, part_number=b"11ME3B00000")
     assert sess._polls_dynamic_watch_in_poll_once is True
