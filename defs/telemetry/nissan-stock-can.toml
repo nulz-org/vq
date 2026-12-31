@@ -195,7 +195,6 @@ observed_non_decoded_can_ids = [
   0x54B,
   0x54C,
   0x580,
-  0x5C5,
   0x60D,
   0x625,
   0x6C2,
@@ -510,6 +509,12 @@ id = "stock_0x1a5_attesa_awd"
 can_id = 0x1A5
 dlc_min = 4
 [[stock_frames.signals]]
+key = "awd_clutch_cmd_raw"
+offset = 2
+width = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "AWD clutch command", unit = "raw", group = "Vehicle dynamics", digits = 0, alias = "awd_cmd", description = "ATTESA E-TS AWD clutch command from frame 0x1A5 byte 2 (u8 raw count)." }
+[[stock_frames.signals]]
 key = "attesa_snow_lock"
 bit_offset = 26
 bit_length = 2
@@ -584,22 +589,28 @@ width = 2
 codec = { kind = "linear", factor = 0.01, invalid_raw = [65535] }
 channel = { label = "Vehicle speed", unit = "km/h", group = "Vehicle", digits = 1, alias = "vss", semantics = ["vehicle_speed"], description = "Vehicle speed from ABS frame 0x280 at 0.01 km/h per count. Reads 0 below approximately 1.5 km/h." }
 
+# Nissan ABS/VDC 0x284/0x285 wheel speeds use right-before-left ordering
+# (bytes 0..1 = FR/RR, bytes 2..3 = FL/RL, matching CONSULT-III Plus ABS
+# DIDs 0x120C..0x120F and road-turn telemetry). Native wire counts are
+# 1/24 RPM/LSB; scaling by 0.00512 km/h/LSB (= 1/195.3125 = 2.048 m / 400)
+# aligns individual wheel speeds with 0x284 bytes 4..5 (v284) within < 0.2%
+# on straight-line driving.
 [[stock_frames]]
 id = "stock_0x284_front_wheels"
 can_id = 0x284
 dlc_min = 6
 [[stock_frames.signals]]
-key = "wheel_speed_fl_kmh"
+key = "wheel_speed_fr_kmh"
 offset = 0
 width = 2
-codec = { kind = "linear", factor = 0.005, invalid_raw = [65535] }
-channel = { label = "Wheel speed FL", unit = "km/h", group = "Vehicle dynamics", digits = 2, alias = "ws_fl", semantics = ["wheel_speed_fl"], description = "Front-left wheel speed from VDC frame 0x284 bytes 0..1 (u16 / 200 km/h)." }
+codec = { kind = "linear", factor = 0.00512, invalid_raw = [65535] }
+channel = { label = "Wheel speed FR", unit = "km/h", group = "Vehicle dynamics", digits = 2, alias = "ws_fr", semantics = ["wheel_speed_fr"], description = "Front-right wheel speed from VDC frame 0x284 bytes 0..1 (u16be * 0.00512 km/h = u16 / 195.3125; native 1/24 RPM/LSB at 2.048 m effective circumference)." }
 [[stock_frames.signals]]
-key = "wheel_speed_fr_kmh"
+key = "wheel_speed_fl_kmh"
 offset = 2
 width = 2
-codec = { kind = "linear", factor = 0.005, invalid_raw = [65535] }
-channel = { label = "Wheel speed FR", unit = "km/h", group = "Vehicle dynamics", digits = 2, alias = "ws_fr", semantics = ["wheel_speed_fr"], description = "Front-right wheel speed from VDC frame 0x284 bytes 2..3 (u16 / 200 km/h)." }
+codec = { kind = "linear", factor = 0.00512, invalid_raw = [65535] }
+channel = { label = "Wheel speed FL", unit = "km/h", group = "Vehicle dynamics", digits = 2, alias = "ws_fl", semantics = ["wheel_speed_fl"], description = "Front-left wheel speed from VDC frame 0x284 bytes 2..3 (u16be * 0.00512 km/h = u16 / 195.3125; native 1/24 RPM/LSB at 2.048 m effective circumference)." }
 [[stock_frames.signals]]
 key = "vehicle_speed_284_kmh"
 offset = 4
@@ -612,17 +623,17 @@ id = "stock_0x285_rear_wheels"
 can_id = 0x285
 dlc_min = 4
 [[stock_frames.signals]]
-key = "wheel_speed_rl_kmh"
+key = "wheel_speed_rr_kmh"
 offset = 0
 width = 2
-codec = { kind = "linear", factor = 0.005, invalid_raw = [65535] }
-channel = { label = "Wheel speed RL", unit = "km/h", group = "Vehicle dynamics", digits = 2, alias = "ws_rl", semantics = ["wheel_speed_rl"], description = "Rear-left wheel speed from VDC frame 0x285 bytes 0..1 (u16 / 200 km/h)." }
+codec = { kind = "linear", factor = 0.00512, invalid_raw = [65535] }
+channel = { label = "Wheel speed RR", unit = "km/h", group = "Vehicle dynamics", digits = 2, alias = "ws_rr", semantics = ["wheel_speed_rr"], description = "Rear-right wheel speed from VDC frame 0x285 bytes 0..1 (u16be * 0.00512 km/h = u16 / 195.3125; native 1/24 RPM/LSB at 2.048 m effective circumference)." }
 [[stock_frames.signals]]
-key = "wheel_speed_rr_kmh"
+key = "wheel_speed_rl_kmh"
 offset = 2
 width = 2
-codec = { kind = "linear", factor = 0.005, invalid_raw = [65535] }
-channel = { label = "Wheel speed RR", unit = "km/h", group = "Vehicle dynamics", digits = 2, alias = "ws_rr", semantics = ["wheel_speed_rr"], description = "Rear-right wheel speed from VDC frame 0x285 bytes 2..3 (u16 / 200 km/h)." }
+codec = { kind = "linear", factor = 0.00512, invalid_raw = [65535] }
+channel = { label = "Wheel speed RL", unit = "km/h", group = "Vehicle dynamics", digits = 2, alias = "ws_rl", semantics = ["wheel_speed_rl"], description = "Rear-left wheel speed from VDC frame 0x285 bytes 2..3 (u16be * 0.00512 km/h = u16 / 195.3125; native 1/24 RPM/LSB at 2.048 m effective circumference)." }
 
 [[stock_frames]]
 id = "stock_0x2a0_imu"
@@ -826,6 +837,23 @@ offset = 2
 width = 1
 codec = { kind = "linear", factor = 1.0 }
 channel = { label = "TCM 0x560 mux data", unit = "raw", group = "Diagnostics", digits = 0, hexadecimal = true, description = "TCM 0x560 byte 2 multiplexed diagnostic payload byte selected by byte 1." }
+
+[[stock_frames]]
+id = "stock_0x5c5_meter_odometer"
+can_id = 0x5C5
+dlc_min = 4
+[[stock_frames.signals]]
+key = "parking_brake"
+bit_offset = 5
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "Parking brake", unit = "", group = "Vehicle", digits = 0, alias = "pkb", description = "Parking brake switch status from Combination Meter frame 0x5C5 byte 0 bit 2 (0x04; 1 = engaged, 0 = released)." }
+[[stock_frames.signals]]
+key = "odometer_km"
+offset = 1
+width = 3
+codec = { kind = "linear", factor = 1.0, invalid_raw = [16777215] }
+channel = { label = "Odometer", unit = "km", group = "Vehicle", digits = 0, alias = "odo", description = "Vehicle odometer reading from Combination Meter frame 0x5C5 bytes 1..3 (u24be, 1 km/LSB; 0xFFFFFF invalid)." }
 
 # ---------------------------------------------------------------------------
 # Declarative derived channels (evaluated by shared nulz_telemetry.DerivedEngine)

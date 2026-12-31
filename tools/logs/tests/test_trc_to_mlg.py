@@ -271,6 +271,25 @@ class TrcToMlgTest(unittest.TestCase):
         tracker.process_frame(0x551, bytes((120, 0, 0, 0x20, 0, 0x42)), 1.10)
         self.assertEqual(tracker.dashboard_state_raw, 0x42)
 
+        # 0x284/0x285 FR/FL & RR/RL polarity + 0.00512 scale, 0x5C5 PKB/odometer, 0x1A5 AWD cmd.
+        tracker.process_frame(0x284, struct.pack(">HHH", 9500, 9900, 5000), 1.11)
+        tracker.process_frame(0x285, struct.pack(">HH", 9400, 9800), 1.12)
+        for key, expected in (
+            ("wheel_speed_fr_kmh", 9500 * 0.00512),
+            ("wheel_speed_fl_kmh", 9900 * 0.00512),
+            ("wheel_speed_rr_kmh", 9400 * 0.00512),
+            ("wheel_speed_rl_kmh", 9800 * 0.00512),
+        ):
+            val = tracker.attribute_value(key)
+            assert isinstance(val, float)
+            self.assertAlmostEqual(val, expected)
+        tracker.process_frame(0x5C5, bytes((0x44, 0x04, 0x00, 0x3F, 0, 0, 0, 0)), 1.13)
+        self.assertEqual(tracker.attribute_value("parking_brake"), 1.0)
+        self.assertEqual(tracker.attribute_value("odometer_km"), 262207.0)
+        tracker.process_frame(0x1A5, bytes((0, 0, 0x24, 0x30, 0)), 1.14)
+        self.assertEqual(tracker.attribute_value("awd_clutch_cmd_raw"), 36.0)
+        self.assertEqual(tracker.attribute_value("attesa_snow_lock"), 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()
