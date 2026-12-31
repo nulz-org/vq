@@ -61,8 +61,9 @@ upper bound applies the conservative maximum stuffing count.
   dependencies.
 - `TelemetryMlgRecorder` writes atomic MLVLG v2 recordings with held-value
   bridge rows after `MAX_GAP_SECONDS` (0.3 s).
-- `read_mlg_recording` decodes MLVLG v2 data blocks into raw float columns by
-  canonical source name, including legacy channel aliases.
+- `read_mlg_recording` decodes MLVLG v2 data blocks into columns keyed by
+  canonical source name, supporting legacy human-label layouts, legacy channel
+  aliases, and canonical `nulz studio` engineering-scaled channel keys.
 
 ## PEAK TRC telemetry to MLG
 
@@ -88,9 +89,12 @@ and the output path may never resolve to the source trace.
 
 `telemetry_acceptance.py` reports transport, pairing, cadence, Dynamic Watch,
 and map-selection acceptance for the TRC and MLG of one CAN Telemetry v3
-capture. It validates the Multi-ID stream (`0x6F0..0x6F8`, optional Dynamic
-Watch `0x6F9` with a `.watch.json` sidecar or `--watch-manifest`) against
-`--schema` (`defs/telemetry/can-telemetry-schema.json`).
+capture (supporting both legacy snapshot-aligned label MLGs and canonical
+frame-coalesced `nulz studio` MLGs where `schema_verified` is derived from
+`protocol_version` and `schema_crc16`). It validates the Multi-ID stream
+(`0x6F0..0x6F8`, optional Dynamic Watch `0x6F9` with a `.watch.json` sidecar or
+`--watch-manifest`) against `--schema`
+(`defs/telemetry/can-telemetry-schema.json`).
 
 ```bash
 uv run python -m tools.logs.telemetry_acceptance drive.trc drive.mlg \

@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import math
 import struct
 import tempfile
 import unittest
@@ -12,9 +13,12 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+from nulz_telemetry import TelemetryFrameDecoder
+
 from tools.logs import mlg_bindings as recording
+from tools.logs import mlvlg, trc_to_mlg
 from tools.logs import telemetry_acceptance as audit
-from tools.logs import trc_to_mlg
+from tools.logs import telemetry_def as stock_def
 from tools.protocols import can_telemetry, can_telemetry_schema
 
 EPOCH = trc_to_mlg.trace_start_epoch(SimpleNamespace(start_time="46333.5"), "Asia/Vladivostok")
@@ -137,6 +141,108 @@ def write_capture(
                 mlg_mutate(tracker)
             writer.append(tracker, ts)
     writer.close()
+    if watch_session is not None:
+        can_telemetry.save_watch_sidecar(mlg, watch_session)
+    return trc, mlg, baseline
+
+
+def write_studio_capture(
+    root,
+    *,
+    ticks=range(1, 33),
+    watch_session=None,
+    omit_columns=(),
+    tamper_row=None,
+    epoch=EPOCH,
+):
+    """Produce a paired v3 TRC, canonical-key studio MLG (coalesced), and baseline."""
+    root.mkdir(parents=True, exist_ok=True)
+    schema_file = can_telemetry.DEFAULT_SCHEMA
+    schema = can_telemetry.load_schema(schema_file)
+    tdef = stock_def.load_vq_telemetry_def()
+    decoder = TelemetryFrameDecoder(tdef)
+    watch_cals = {} if watch_session is None else can_telemetry.watch_calibrations(watch_session)
+    trc, mlg, baseline = (root / name for name in ("drive.trc", "drive.mlg", "baseline.trc"))
+    rows, stock_rows = [HEADER], [HEADER]
+    frames: list[tuple[int, bytes, float]] = []
+    for index, tick in enumerate(ticks):
+        base_time = 1.0 + index * can_telemetry.TICK_SECONDS
+        group = _tick_group(tick, schema, watch_session=watch_session)
+        for offset, (can_id, data) in enumerate(group):
+            ts = base_time + offset * 0.0005
+            frames.append((can_id, data, ts))
+            rows.append(_trc_row(len(frames), ts, can_id, data))
+            if not (0x6F0 <= can_id <= 0x6F9):
+                stock_rows.append(_trc_row(len(stock_rows), ts, can_id, data))
+    trc.write_text("".join(rows), encoding="ascii")
+    baseline.write_text("".join(stock_rows), encoding="ascii")
+
+    # Build canonical studio-style FieldSpecs (engineering-scaled, no schema_verified).
+    omitted = set(omit_columns)
+    col_keys = [
+        "seq8",
+        "bfs",
+        "normalized_load",
+        "apc_command",
+        "final_timing",
+        "measured_afr_b1",
+        "stft_b1",
+        "protocol_version",
+        "schema_crc16",
+        "snapshot_overrun_count",
+        "tx_abort_count",
+        "watch_state",
+        "stock_rpm",
+        "vehicle_speed_kmh",
+        "target_afr",
+    ]
+    if watch_session is not None:
+        col_keys.extend(f"watch:{slot.name}" for group in watch_session.groups for slot in group)
+    col_keys = [k for k in col_keys if k not in omitted]
+    specs = [
+        mlvlg.FieldSpec("Date", "s", "Time", mlvlg.MLG_U32, mlvlg.MLG_DATE, digits=0),
+        mlvlg.FieldSpec("Elapsed", "s", "Time", mlvlg.MLG_F32, digits=3),
+        *(mlvlg.FieldSpec(key, "", "Telemetry", mlvlg.MLG_F32, digits=3) for key in col_keys),
+    ]
+
+    state: dict[str, float] = {}
+    emitted_rows = 0
+    with mlg.open("wb") as stream:
+        writer = mlvlg.StreamWriter(stream, tuple(specs), math.floor(epoch))
+        for frame_idx, (can_id, data, ts) in enumerate(frames):
+            if can_id == 0x6F9 and watch_session is not None:
+                grp_idx = (data[0] >> 6) & 0x03
+                pos = 1
+                for slot in watch_session.groups[grp_idx]:
+                    raw = int.from_bytes(data[pos : pos + slot.width], "big", signed=slot.signed)
+                    pos += slot.width
+                    cal = watch_cals.get(slot.name)
+                    state[f"watch:{slot.name}"] = float(raw if cal is None else cal.apply(raw))
+            else:
+                decoded = decoder.decode_frame(can_id, data, is_extended_id=False, timestamp=ts)
+                if decoded is not None:
+                    for k, v in decoded.items():
+                        if isinstance(v, bool):
+                            state[k] = float(int(v))
+                        elif isinstance(v, (int, float)):
+                            state[k] = float(v)
+                        elif v is None:
+                            state[k] = math.nan
+            # Emit coalesced rows mid-tick (on 0x6F0) rather than on tick terminators,
+            # plus on the final frame so trailing state flushes like CanSnapshotCoalescer.
+            if can_id == 0x6F0 or frame_idx == len(frames) - 1:
+                row_vals = [math.floor(epoch + ts + 1e-9), ts]
+                for key in col_keys:
+                    val = state.get(key, math.nan)
+                    if (
+                        tamper_row is not None
+                        and emitted_rows == tamper_row[0]
+                        and key == tamper_row[1]
+                    ):
+                        val = float(val) + tamper_row[2]
+                    row_vals.append(val)
+                writer.write(tuple(row_vals), ts)
+                emitted_rows += 1
     if watch_session is not None:
         can_telemetry.save_watch_sidecar(mlg, watch_session)
     return trc, mlg, baseline
@@ -266,6 +372,68 @@ class TelemetryAcceptanceV3Test(unittest.TestCase):
         self.assertEqual(rc, 2)
         parsed = json.loads(out.getvalue())
         self.assertEqual(parsed["transport_status"], "PASS")
+
+    def test_legacy_mlg_reports_legacy_layout_and_raw_columns(self):
+        trc, mlg, baseline = self.capture("legacy_meta")
+        rec = recording.read_mlg_recording(mlg)
+        self.assertFalse(rec.canonical_layout)
+        self.assertEqual(rec.engineering_columns, frozenset())
+        self.assertIn("schema_verified", rec.columns)
+        report = self.qualified((trc, mlg, baseline))
+        self.assertEqual(report["pairing"]["mlg_format"], "legacy")
+        self.assertEqual(report["pairing"]["schema_verified_source"], "column")
+
+    def test_canonical_studio_mlg_bindings_and_coalesced_pairing_pass(self):
+        trc, mlg, baseline = write_studio_capture(self.root / "studio_canonical")
+        rec = recording.read_mlg_recording(mlg)
+        self.assertTrue(rec.canonical_layout)
+        self.assertNotIn("schema_verified", rec.columns)
+        self.assertIn("bfs_raw", rec.engineering_columns)
+        self.assertIn("apc_command_raw", rec.engineering_columns)
+        self.assertIn("stft_b1_raw", rec.engineering_columns)
+        self.assertEqual(
+            {"date", "elapsed", "seq8", "protocol_version", "schema_crc16"} <= rec.columns.keys(),
+            True,
+        )
+
+        report = self.qualified((trc, mlg, baseline))
+        self.assertEqual(report["transport_status"], "PASS")
+        self.assertEqual(report["pairing"]["status"], "PASS")
+        self.assertEqual(report["pairing"]["mlg_format"], "canonical")
+        self.assertEqual(report["pairing"]["schema_verified_source"], "derived_from_identity")
+        self.assertEqual(report["pairing"]["value_mismatches"], 0)
+        self.assertEqual(report["pairing"]["date_mismatches"], 0)
+        self.assertGreater(report["pairing"]["matched_snapshots"], 20)
+
+    def test_canonical_studio_mlg_value_tamper_fails_pairing(self):
+        trc, mlg, baseline = write_studio_capture(
+            self.root / "studio_tamper", tamper_row=(12, "bfs", 0.25)
+        )
+        report = self.qualified((trc, mlg, baseline))
+        self.assertEqual(report["pairing"]["status"], "FAIL")
+        self.assertGreater(report["pairing"]["value_mismatches"], 0)
+        self.assertEqual(report["transport_status"], "FAIL")
+        self.assertEqual(report["status"], "FAIL")
+
+    def test_canonical_studio_mlg_missing_required_channel_raises(self):
+        trc, mlg, baseline = write_studio_capture(
+            self.root / "studio_missing_crc", omit_columns=("schema_crc16",)
+        )
+        with self.assertRaisesRegex(ValueError, "MLG lacks required channels: schema_crc16"):
+            self.qualified((trc, mlg, baseline))
+
+    def test_canonical_studio_mlg_dynamic_watch_channels_pass(self):
+        specs = (
+            can_telemetry_schema.WatchSlotSpec("rl_control_error", 0xFFFF6102, 2, True),
+            can_telemetry_schema.WatchSlotSpec("rl_law_output", 0xFFFF6104, 2, False),
+        )
+        session = can_telemetry.WatchSession(generation=1, divider=1, groups=(specs,))
+        trc, mlg, baseline = write_studio_capture(self.root / "studio_watch", watch_session=session)
+        report = self.qualified((trc, mlg, baseline))
+        self.assertEqual(report["transport_status"], "PASS")
+        self.assertEqual(report["pairing"]["status"], "PASS")
+        self.assertIn("watch:rl_control_error", report["pairing"]["compared_channels"])
+        self.assertIn("watch:rl_law_output", report["pairing"]["compared_channels"])
 
 
 if __name__ == "__main__":

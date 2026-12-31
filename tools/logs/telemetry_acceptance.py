@@ -215,7 +215,13 @@ def audit_capture(  # noqa: PLR0913
         if (trace.unix_start_seconds is not None or bool(trace.start_time))
         else None
     )
-    pair = Pairing(mlg_path, start_epoch, schema_file, watch_session=watch_session)
+    pair = Pairing(
+        mlg_path,
+        start_epoch,
+        schema_file,
+        watch_session=watch_session,
+        can_id=can_id,
+    )
     map_selection = MapSelectionAudit(expected, tracker.decoder.schema, tick_divisor)
     stats = replay_trace_frames(trace, tracker, pair, map_selection)
     decoder = tracker.decoder

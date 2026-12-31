@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import math
-import struct
 from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass, field, replace
@@ -12,8 +10,14 @@ from itertools import pairwise
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from tools.logs import mlg_bindings as bindings
 from tools.logs import peak_trc
+from tools.logs._telemetry_pairing import (
+    EXAMPLE_LIMIT,
+    Pairing,
+    _f32,
+    _same_value,
+    _time_matches,
+)
 from tools.protocols import can_telemetry
 
 if TYPE_CHECKING:
@@ -21,7 +25,6 @@ if TYPE_CHECKING:
 
     from tools.logs.mlg_bindings import TelemetryStreamTracker
 
-EXAMPLE_LIMIT = 8
 COUNTERS = ("snapshot_overrun_count", "tx_abort_count")
 DIAGNOSTIC_CAN_ID_START, DIAGNOSTIC_CAN_ID_END = 0x700, 0x7FF
 MAP_COUNT, ASCD_BUTTON_ID, DASHBOARD_STATE_ID = 5, 0x239, 0x551
@@ -36,19 +39,6 @@ DISPLAY_GAP_LIMIT_SECONDS = DISPLAY_GAP_LIMIT_FRAMES * can_telemetry.TICK_SECOND
 def _sha256(path: Path | str) -> str:
     with Path(path).open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
-
-
-def _f32(value: float) -> float:
-    return float(struct.unpack(">f", struct.pack(">f", value))[0])
-
-
-def _same_value(left: float, right: float | None) -> bool:
-    right = math.nan if right is None else right
-    return (math.isnan(left) and math.isnan(right)) or left == _f32(right)
-
-
-def _time_matches(left: float, right: float) -> bool:
-    return abs(left - right) <= max(0.00002, abs(right) * 2**-23)
 
 
 def _display_state(code: int) -> int:
@@ -454,175 +444,6 @@ class MapSelectionAudit:
         }
 
 
-class Pairing:
-    """Join MLG events to raw snapshots on the shared recording clock."""
-
-    def __init__(
-        self,
-        path: Path | str,
-        start_epoch: float | None,
-        schema_path: Path | str,
-        *,
-        watch_session: can_telemetry.WatchSession | None = None,
-    ) -> None:
-        all_bindings = bindings.build_bindings(Path(schema_path), watch_session=watch_session)
-        extra = {b.spec.name: b.source for b in all_bindings if b.source_kind == "watch"}
-        self.log = bindings.read_mlg_recording(Path(path), extra_sources=extra)
-        self.columns = self.log.columns
-        missing = {
-            "date",
-            "elapsed",
-            "seq8",
-            "schema_verified",
-            "protocol_version",
-            "schema_crc16",
-        } - self.columns.keys()
-        if missing:
-            raise ValueError(f"MLG lacks required channels: {', '.join(sorted(missing))}")
-        self.times = self.columns["elapsed"]
-        if any(not math.isfinite(t) or t < 0 for t in self.times) or any(
-            b < a for a, b in pairwise(self.times)
-        ):
-            raise ValueError("MLG Elapsed must be finite, nonnegative and ordered")
-        self.bindings = {
-            b.source: b
-            for b in all_bindings
-            if b.source in self.columns and b.source_kind != "synthetic"
-        }
-        self.start_epoch, self.index, self.previous = start_epoch, 0, None
-        self.matched = self.time_matches = self.bridges = self.missing_mlg = self.missing_trc = 0
-        self.value_mismatches = self.date_mismatches = self.bootstrap_records = (
-            self.prefix_records
-        ) = 0
-        self.examples: list[dict[str, str | float | None]] = []
-        self.bootstrapping = True
-        self.bootstrap_missing: set[str] = set()
-
-    def _example(self, **example: str | float | None) -> None:
-        if len(self.examples) < EXAMPLE_LIMIT:
-            self.examples.append(example)
-
-    def _date_valid(self, index: int, time: float) -> bool:
-        if self.start_epoch is None:
-            return True
-        date, tol = self.columns["date"][index], max(0.00002, abs(time) * 2**-23)
-        return math.isfinite(date) and math.floor(
-            self.start_epoch + time - tol
-        ) <= date <= math.floor(self.start_epoch + time + tol)
-
-    def _bridge(self, index: int) -> bool:
-        prev = self.previous
-        return (
-            prev is not None
-            and _time_matches(self.times[index], self.times[prev] + bindings.MAX_GAP_SECONDS)
-            and all(
-                _same_value(self.columns[n][index], self.columns[n][prev]) for n in self.bindings
-            )
-            and self._date_valid(index, self.times[index])
-        )
-
-    def _advance_to_time(self, time: float, *, synchronization_prefix: bool) -> bool:
-        while self.index < self.log.record_count and (
-            self.times[self.index] < time and not _time_matches(self.times[self.index], time)
-        ):
-            if synchronization_prefix and self.time_matches == 0 and self.prefix_records == 0:
-                self.prefix_records += 1
-            elif self._bridge(self.index):
-                self.bridges += 1
-                self.previous = self.index
-            else:
-                self.missing_trc += 1
-                self._example(kind="mlg_without_snapshot", elapsed=self.times[self.index])
-            self.index += 1
-        return self.index < self.log.record_count and _time_matches(self.times[self.index], time)
-
-    @staticmethod
-    def _expected_value(
-        tracker: TelemetryStreamTracker, name: str, binding: bindings.FieldBinding
-    ) -> float | None:
-        if binding.source_kind == "attribute":
-            value = tracker.attribute_value(name)
-            return float(value) if isinstance(value, (int, float)) else None
-        if binding.source_kind == "watch":
-            return tracker.watch_raw.get(name.removeprefix("watch:"))
-        return tracker.raw.get(name)
-
-    def snapshot(
-        self, tracker: TelemetryStreamTracker, time: float, *, synchronization_prefix: bool = False
-    ) -> None:
-        if not self._advance_to_time(time, synchronization_prefix=synchronization_prefix):
-            self.missing_mlg += 1
-            self._example(kind="snapshot_without_mlg", elapsed=time)
-            return
-        index = self.index
-        self.time_matches += 1
-        prev_errors = self.value_mismatches + self.date_mismatches
-        missing: set[str] = set()
-        for name, binding in self.bindings.items():
-            expected, actual = (
-                self._expected_value(tracker, name, binding),
-                self.columns[name][index],
-            )
-            if self.bootstrapping and (
-                (expected is None and math.isfinite(actual))
-                or (name == "schema_verified" and not tracker.schema_verified and actual == 1)
-            ):
-                missing.add(name)
-            elif not _same_value(actual, expected):
-                self.value_mismatches += 1
-                self._example(
-                    kind="value_mismatch",
-                    elapsed=time,
-                    field=name,
-                    actual=actual if math.isfinite(actual) else None,
-                    expected=expected if expected is not None and math.isfinite(expected) else None,
-                )
-        if not self._date_valid(index, time):
-            self.date_mismatches += 1
-            self._example(kind="date_mismatch", elapsed=time)
-        if missing:
-            self.bootstrap_records += 1
-        self.bootstrap_missing = missing
-        if not missing and tracker.schema_verified:
-            self.bootstrapping = False
-        if not missing and prev_errors == self.value_mismatches + self.date_mismatches:
-            self.matched += 1
-        self.previous, self.index = index, index + 1
-
-    def result(self) -> dict[str, Any]:
-        self.missing_trc += self.log.record_count - self.index
-        failed = any(
-            (self.missing_mlg, self.missing_trc, self.value_mismatches, self.date_mismatches)
-        )
-        status = (
-            "FAIL"
-            if failed
-            else (
-                "PASS"
-                if self.matched and self.start_epoch is not None and not self.bootstrap_missing
-                else "INCOMPLETE"
-            )
-        )
-        return {
-            "status": status,
-            "clock": "TRC offset / 1000 = MLG Elapsed; no fitted offset",
-            "absolute_clock_available": self.start_epoch is not None,
-            "records": self.log.record_count,
-            "compared_channels": sorted(self.bindings),
-            "matched_snapshots": self.matched,
-            "time_matches": self.time_matches,
-            "bridge_records": self.bridges,
-            "synchronization_prefix_records": self.prefix_records,
-            "bootstrap_records": self.bootstrap_records,
-            "bootstrap_missing_channels": sorted(self.bootstrap_missing),
-            "snapshots_without_mlg": self.missing_mlg,
-            "mlg_without_snapshot": self.missing_trc,
-            "value_mismatches": self.value_mismatches,
-            "date_mismatches": self.date_mismatches,
-            "examples": self.examples,
-        }
-
-
 def _stock_periods(trace: peak_trc.Trace, can_id: int) -> list[dict[str, Any]]:
     ids = set(range(can_id, can_id + 10)) | {can_id + 0x0F}
     frames = tuple(
@@ -773,6 +594,8 @@ def replay_trace_frames(
             stats.prefix += int(not seen_zero and offset != 0)
             seen_zero |= offset == 0
         ts = frame.offset_ms / 1000.0
+        if frame.direction == "Rx":
+            pair.observe_frame(frame.can_id, frame.data, ts, tracker)
         mismatches = tracker.decoder.schema_mismatches
         snap = tracker.process_frame(frame.can_id, frame.data, ts)
         map_selection.frame(frame)
@@ -783,4 +606,25 @@ def replay_trace_frames(
             _record_snapshot_stats(stats, snap, prev_snap, ts, tracker.tick_divisor)
             prev_snap = snap
             pair.snapshot(tracker, ts, synchronization_prefix=stats.prefix > 0)
+    pair.finalize()
     return stats
+
+
+__all__ = [
+    "COUNTERS",
+    "DIAGNOSTIC_CAN_ID_END",
+    "DIAGNOSTIC_CAN_ID_START",
+    "DISPLAY_GAP_LIMIT_FRAMES",
+    "EXAMPLE_LIMIT",
+    "MapSelectionAudit",
+    "Pairing",
+    "TraceReplayStats",
+    "_cadence",
+    "_f32",
+    "_is_diagnostic_can_id",
+    "_same_value",
+    "_sha256",
+    "_stock_periods",
+    "_time_matches",
+    "replay_trace_frames",
+]

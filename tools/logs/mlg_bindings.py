@@ -184,6 +184,8 @@ class MlgRecording:
     sha256: str
     record_count: int
     columns: dict[str, list[float]]
+    engineering_columns: frozenset[str] = frozenset()
+    canonical_layout: bool = False
 
 
 def current_channel_name(name: str) -> str:
@@ -639,10 +641,82 @@ class TelemetryMlgRecorder:
         return self.retained_path
 
 
+def _build_source_lookup(
+    schema_path: Path,
+    extra_sources: Mapping[str, str] | None,
+) -> tuple[dict[str, str], dict[str, str], dict[str, str], set[str]]:
+    all_bindings = build_bindings(schema_path)
+    label_names = {**_LEGACY_CHANNEL_SOURCES, **{b.spec.name: b.source for b in all_bindings}}
+    canonical_names: dict[str, str] = {}
+    scaled_sources: set[str] = set()
+    for binding in all_bindings:
+        canonical_names[binding.source] = binding.source
+        if binding.source_kind == "raw":
+            scaled_sources.add(binding.source)
+            eng_key = can_telemetry.engineering_key(binding.source)
+            if eng_key != binding.source:
+                canonical_names[eng_key] = binding.source
+    extra = dict(extra_sources) if extra_sources is not None else {}
+    scaled_sources.update(src for src in extra.values() if src.startswith("watch:"))
+    return extra, label_names, canonical_names, scaled_sources
+
+
+def _match_field_source(
+    clean_name: str,
+    extra: Mapping[str, str],
+    label_names: Mapping[str, str],
+    canonical_names: Mapping[str, str],
+) -> tuple[str | None, bool]:
+    if clean_name in extra:
+        src = extra[clean_name]
+        return src, clean_name == src
+    if clean_name in label_names:
+        return label_names[clean_name], False
+    if clean_name in canonical_names:
+        return canonical_names[clean_name], True
+    return None, False
+
+
+def _resolve_mlg_sources(
+    fields: tuple[mlvlg.FieldSpec, ...],
+    *,
+    schema_path: Path = DEFAULT_SCHEMA,
+    extra_sources: Mapping[str, str] | None = None,
+) -> tuple[list[str | None], frozenset[str], bool]:
+    """Map MLVLG field descriptors to canonical source keys (legacy labels and studio keys)."""
+    extra, label_names, canonical_names, scaled_sources = _build_source_lookup(
+        schema_path, extra_sources
+    )
+    sources: list[str | None] = []
+    seen_sources: set[str] = set()
+    engineering_columns: set[str] = set()
+    canonical_hits = 0
+    label_non_time_hits = 0
+    for field in fields:
+        src, matched_canonical = _match_field_source(
+            current_channel_name(field.name), extra, label_names, canonical_names
+        )
+        if src is None or src in seen_sources:
+            sources.append(None)
+            continue
+        seen_sources.add(src)
+        sources.append(src)
+        if matched_canonical:
+            canonical_hits += 1
+            if src in scaled_sources and field.scale == 1.0 and field.transform == 0.0:
+                engineering_columns.add(src)
+        elif src not in ("date", "elapsed"):
+            label_non_time_hits += 1
+    return sources, frozenset(engineering_columns), canonical_hits > label_non_time_hits
+
+
 def read_mlg_recording(
-    path: Path | str, *, extra_sources: Mapping[str, str] | None = None
+    path: Path | str,
+    *,
+    extra_sources: Mapping[str, str] | None = None,
+    schema_path: Path = DEFAULT_SCHEMA,
 ) -> MlgRecording:
-    """Decode every data block of an MLVLG v2 file into raw columns by source."""
+    """Decode every data block of an MLVLG v2 file into columns keyed by canonical source."""
     path = Path(path)
     mlvlg.validate_mlg(path)
     fields = mlvlg.read_fields(path)
@@ -653,14 +727,10 @@ def read_mlg_recording(
     record_struct = struct.Struct(
         ">" + "".join(mlvlg.FIELD_STRUCTS[f.field_type][1:] for f in fields)
     )
-    names = {**_LEGACY_CHANNEL_SOURCES, **{b.spec.name: b.source for b in build_bindings()}}
-    if extra_sources is not None:
-        names.update(extra_sources)
-    columns: dict[str, list[float]] = {}
-    sources = [names.get(f.name.replace("*", "")) for f in fields]
-    for src in sources:
-        if src is not None:
-            columns[src] = []
+    sources, engineering_columns, canonical_layout = _resolve_mlg_sources(
+        fields, schema_path=schema_path, extra_sources=extra_sources
+    )
+    columns: dict[str, list[float]] = {src: [] for src in sources if src is not None}
     offset, records = begin, 0
     while offset < len(data):
         if data[offset] == 0:
@@ -675,4 +745,11 @@ def read_mlg_recording(
             offset += 4 + mlvlg.MLG_MARKER_MESSAGE_SIZE
     with path.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
-    return MlgRecording(path=path, sha256=digest, record_count=records, columns=columns)
+    return MlgRecording(
+        path=path,
+        sha256=digest,
+        record_count=records,
+        columns=columns,
+        engineering_columns=engineering_columns,
+        canonical_layout=canonical_layout,
+    )
