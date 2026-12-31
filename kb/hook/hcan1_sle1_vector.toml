@@ -1,6 +1,86 @@
 width = 32
 
 [[symbol]]
+layout = "1ba0a"
+address = "000203a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:000203a0"
+value = "000d3eb0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "hcan1_sle1_vector CAN telemetry hook on 1ba0a"
+
+[[symbol]]
+layout = "1bf0a"
+address = "000203a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:000203a0"
+value = "000d49bc"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "hcan1_sle1_vector CAN telemetry hook on 1bf0a"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000203a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:000203a0"
+value = "000dcde0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "hcan1_sle1_vector CAN telemetry hook on 1ca4a"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000203a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:000203a0"
+value = "000dd240"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "hcan1_sle1_vector CAN telemetry hook on 1cj0c"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000203a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:000203a0"
+value = "000dd11c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "hcan1_sle1_vector CAN telemetry hook on 1cj1b"
+
+[[symbol]]
 layout = "1ek7a"
 address = "000203a0"
 
@@ -18,6 +98,22 @@ value = "00148084"
 note = """
 The stock HCAN1 SLE1 vector selects the 178-byte interrupt handler that \
 terminates with RTE."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "000203a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:000203a0"
+value = "000de626"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "hcan1_sle1_vector CAN telemetry hook on 1mb6a"
 
 [[symbol]]
 layout = "1me3b"
@@ -49,6 +145,22 @@ at = "1me3b:000203a0"
 value = "00127910"
 
 [[symbol]]
+layout = "1nb0a"
+address = "000203a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:000203a0"
+value = "000ce47c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "hcan1_sle1_vector CAN telemetry hook on 1nb0a"
+
+[[symbol]]
 layout = "1nd"
 address = "000203a0"
 
@@ -76,6 +188,54 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1nd:000203a0"
 value = "0011b334"
+
+[[symbol]]
+layout = "1nf2d"
+address = "000203a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:000203a0"
+value = "000dee6a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "hcan1_sle1_vector CAN telemetry hook on 1nf2d"
+
+[[symbol]]
+layout = "1nh0c"
+address = "000203a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:000203a0"
+value = "000deb7e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "hcan1_sle1_vector CAN telemetry hook on 1nh0c"
+
+[[symbol]]
+layout = "1nh0d"
+address = "000203a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:000203a0"
+value = "000def2e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "hcan1_sle1_vector CAN telemetry hook on 1nh0d"
 
 [[symbol]]
 layout = "7mfk"
@@ -225,3 +385,63 @@ value = "00148084"
 note = """
 The stock HCAN1 SLE1 vector selects the 178-byte interrupt handler that \
 terminates with RTE."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:000203a0"
+value = "000ce47c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:000203a0"
+value = "000d3eb0"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:000203a0"
+value = "000d49bc"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:000203a0"
+value = "000dcde0"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:000203a0"
+value = "000dd11c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:000203a0"
+value = "000dd240"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:000203a0"
+value = "000deb7e"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:000203a0"
+value = "000dee6a"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:000203a0"
+value = "000def2e"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:000203a0"
+value = "000de626"

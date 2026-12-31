@@ -1,6 +1,166 @@
 width = 32
 
 [[symbol]]
+layout = "1ba0a"
+address = "00050d08"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:00050d08"
+value = "00009404"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "rev_fuel_cut_base hook on 1ba0a"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00050e28"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:00050e28"
+value = "00009420"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "rev_fuel_cut_base hook on 1bf0a"
+
+[[symbol]]
+layout = "1ca4a"
+address = "0005230c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:0005230c"
+value = "000094be"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "rev_fuel_cut_base hook on 1ca4a"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00052514"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:00052514"
+value = "000094c2"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "rev_fuel_cut_base hook on 1cj0c"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00052514"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:00052514"
+value = "000094c2"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "rev_fuel_cut_base hook on 1cj1b"
+
+[[symbol]]
+layout = "1mb6a"
+address = "0004f5e0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:0004f5e0"
+value = "0000915e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "rev_fuel_cut_base hook on 1mb6a"
+
+[[symbol]]
+layout = "1nb0a"
+address = "000504cc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:000504cc"
+value = "000093ca"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "rev_fuel_cut_base hook on 1nb0a"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0004fb7c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:0004fb7c"
+value = "00009162"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "rev_fuel_cut_base hook on 1nf2d"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0004f980"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:0004f980"
+value = "0000915e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "rev_fuel_cut_base hook on 1nh0c"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0004fc28"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:0004fc28"
+value = "00009162"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "rev_fuel_cut_base hook on 1nh0d"
+
+[[symbol]]
 layout = "7mfk"
 address = "0004f468"
 
@@ -44,3 +204,63 @@ kind = "rom-bytes"
 supports = "identity"
 at = "jk00d:00050d8c"
 value = "000093f4"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:000504cc"
+value = "000093ca"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:00050d08"
+value = "00009404"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:00050e28"
+value = "00009420"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:0005230c"
+value = "000094be"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:00052514"
+value = "000094c2"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:00052514"
+value = "000094c2"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:0004f980"
+value = "0000915e"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:0004fb7c"
+value = "00009162"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:0004fc28"
+value = "00009162"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:0004f5e0"
+value = "0000915e"

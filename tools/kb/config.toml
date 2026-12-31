@@ -272,6 +272,39 @@ review = [
     # ffff4353/ffff4367 (written by 00059820/0005981c, read by 00059a46/00059a42).
     "ltft_publication_neutral_control/ram/jk00c 7mfk:0009c1d4",
     "ltft_publication_neutral_control/ram/jk00d 7mfk:0009c1d4",
+    # 7mfk:0006e716 writes an unrelated packed flag bit of ffff41ae, not the MAIN
+    # switch bit. On 1bf0a (MAIN = bit 5 of ffff43eb) and facelift VQ25HR layouts
+    # (MAIN = bit 6 of ffff4472/ffff447a/ffff4482), that other flag packed into a
+    # different byte while the MAIN switch block stores ascd_state directly.
+    "ascd_state/ram/1bf0a 7mfk:0006e716",
+    "ascd_state/ram/1mb6a 7mfk:0006e716",
+    "ascd_state/ram/1nf2d 7mfk:0006e716",
+    "ascd_state/ram/1nh0c 7mfk:0006e716",
+    "ascd_state/ram/1nh0d 7mfk:0006e716",
+    # jk00c:0009faec writes an unrelated packed flag bit of ffff43b6. On 1ca4a,
+    # 1cj0c, and 1cj1b, the orderly EEPROM shutdown request bit (0x40) packed into
+    # ffff4629/ffff462d while the unrelated bit remained in ffff4628/ffff462c.
+    "eeprom_shutdown_request/ram/1ca4a jk00c:0009faec",
+    "eeprom_shutdown_request/ram/1cj0c jk00c:0009faec",
+    "eeprom_shutdown_request/ram/1cj1b jk00c:0009faec",
+    # 7mfk:00078bf2/00078bfc/000931a2/00093260/000933e2 write unrelated packed bits
+    # of ffff4195. On 1ca4a, 1cj0c, and 1cj1b, the HCAN1 init-complete flag (0x80)
+    # packed into ffff459a/ffff459e while those other bits remained in ffff4599/ffff459d.
+    "hcan1_state/ram/1ca4a 7mfk:00078bf2",
+    "hcan1_state/ram/1ca4a 7mfk:00078bfc",
+    "hcan1_state/ram/1ca4a 7mfk:000931a2",
+    "hcan1_state/ram/1ca4a 7mfk:00093260",
+    "hcan1_state/ram/1ca4a 7mfk:000933e2",
+    "hcan1_state/ram/1cj0c 7mfk:00078bf2",
+    "hcan1_state/ram/1cj0c 7mfk:00078bfc",
+    "hcan1_state/ram/1cj0c 7mfk:000931a2",
+    "hcan1_state/ram/1cj0c 7mfk:00093260",
+    "hcan1_state/ram/1cj0c 7mfk:000933e2",
+    "hcan1_state/ram/1cj1b 7mfk:00078bf2",
+    "hcan1_state/ram/1cj1b 7mfk:00078bfc",
+    "hcan1_state/ram/1cj1b 7mfk:000931a2",
+    "hcan1_state/ram/1cj1b 7mfk:00093260",
+    "hcan1_state/ram/1cj1b 7mfk:000933e2",
 ]
 
 # Arithmetic notation of chain notes. Binary groups run from the lowest

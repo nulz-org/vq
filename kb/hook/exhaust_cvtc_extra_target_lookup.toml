@@ -6,6 +6,102 @@ home = "jk00c"
 width = 32
 
 [[symbol]]
+layout = "1ba0a"
+address = "000c89d4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:000c89d4"
+value = "00026c80"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "exhaust_cvtc_target_lookup hook on 1ba0a"
+
+[[symbol]]
+layout = "1bf0a"
+address = "000c960c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:000c960c"
+value = "00026c00"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "exhaust_cvtc_target_lookup hook on 1bf0a"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000d1464"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:000d1464"
+value = "00026f00"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "exhaust_cvtc_target_lookup hook on 1ca4a"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000d1658"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:000d1658"
+value = "00026f00"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "exhaust_cvtc_target_lookup hook on 1cj0c"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000d176c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:000d176c"
+value = "00026f00"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "exhaust_cvtc_target_lookup hook on 1cj1b"
+
+[[symbol]]
+layout = "1nb0a"
+address = "000c4be8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:000c4be8"
+value = "00026d30"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "exhaust_cvtc_target_lookup hook on 1nb0a"
+
+[[symbol]]
 layout = "jk00c"
 address = "000c5b58"
 former = ["noisy-smilodon/hook/jk00c-000c5b58"]
@@ -40,3 +136,39 @@ kind = "rom-bytes"
 supports = "identity"
 at = "jk00d:000c5b94"
 value = "00026d7c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:000c4be8"
+value = "00026d30"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:000c89d4"
+value = "00026c80"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:000c960c"
+value = "00026c00"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:000d1464"
+value = "00026f00"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:000d176c"
+value = "00026f00"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:000d1658"
+value = "00026f00"

@@ -113,6 +113,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff291c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0003e646"
+note = "Verified CAN telemetry v3 source iat_raw on 1ba0a at 0xffff291c"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff2954"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0003e712"
+note = "Verified CAN telemetry v3 source iat_raw on 1bf0a at 0xffff2954"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff2a0a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0003f86c"
+note = "Verified CAN telemetry v3 source iat_raw on 1ca4a at 0xffff2a0a"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff2a0e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:0003f87c"
+note = "Verified CAN telemetry v3 source iat_raw on 1cj0c at 0xffff2a0e"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff2a0e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:0003f87c"
+note = "Verified CAN telemetry v3 source iat_raw on 1cj1b at 0xffff2a0e"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe9972"
 
@@ -132,6 +182,16 @@ The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, \
 from FFFE9972 on 1EK7A."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "ffff2902"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:0003dd80"
+note = "Verified CAN telemetry v3 source iat_raw on 1mb6a at 0xffff2902"
+
+[[symbol]]
 layout = "1me3b"
 address = "fffe9928"
 
@@ -149,6 +209,16 @@ bounded selection path; physical conversion and live cadence require a \
 separate target review."""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff28cc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0003dea8"
+note = "Verified CAN telemetry v3 source iat_raw on 1nb0a at 0xffff28cc"
+
+[[symbol]]
 layout = "1nd"
 address = "fffe98aa"
 
@@ -164,6 +234,36 @@ uint8(uint16[fffe98a6]>>2). Both branches join at the byte store before the \
 status-byte return delay slot. This evidence binds the target byte and \
 bounded selection path; physical conversion and live cadence require a \
 separate target review."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff2902"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:0003e128"
+note = "Verified CAN telemetry v3 source iat_raw on 1nf2d at 0xffff2902"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff2902"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0003e120"
+note = "Verified CAN telemetry v3 source iat_raw on 1nh0c at 0xffff2902"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff2902"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:0003e1d4"
+note = "Verified CAN telemetry v3 source iat_raw on 1nh0d at 0xffff2902"
 
 [[symbol]]
 layout = "7mfk"

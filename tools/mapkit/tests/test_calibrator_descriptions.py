@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from patches import rom_address_profiles
 from tools.mapkit import calibrator_descriptions
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -65,7 +66,9 @@ def test_every_patch_overlay_table_and_axis_has_clean_calibrator_description():
 
     overlays_dir = DEFS / "patch-overlays"
     index_doc = json.loads((overlays_dir / "index.json").read_text(encoding="utf-8"))
-    assert len(index_doc["layouts"]) == 7
+    expected_layouts = sorted(rom_address_profiles.load_layout_registry())
+    assert sorted(entry["layout_id"] for entry in index_doc["layouts"]) == expected_layouts
+    assert len(expected_layouts) >= 17
     for entry in index_doc["layouts"]:
         shard = json.loads((overlays_dir / entry["file"]).read_text(encoding="utf-8"))
         lid = shard["layout_id"]

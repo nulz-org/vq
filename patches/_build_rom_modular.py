@@ -42,7 +42,6 @@ from tools.rom_builder import (
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-_STOCK_INACTIVE_BYTES = mailbox.STOCK_INACTIVE_RECORD.to_bytes(4, "big")
 _CANONICAL_FEATURE_ORDER: tuple[str, ...] = (
     "map_switching",
     "launch_control",
@@ -204,21 +203,31 @@ def stamp_canonical_vqbh(
 
     if target.telemetry_layout is not None:
         base_can_id = validated_profile.telemetry.can_id
+        scan = mailbox.scan_mailbox_table(
+            target.stock_image.data,
+            addr_profile.hcan1_mailbox_table,
+        )
+        use_icc_fallback = not scan.table_free_mailboxes
         mb_alloc = mailbox.allocate_mailboxes(
             target.stock_image.data,
             addr_profile.hcan1_mailbox_table,
             base_can_id=base_can_id,
             window_end=base_can_id + 0x0F,
-            require_table_tx=True,
+            require_table_tx=not use_icc_fallback,
+            allow_off_table_mb31_mb0_fallback=use_icc_fallback,
         )
         tx_mailbox = mb_alloc.tx_mailbox
         rx_mailbox = mb_alloc.rx_mailbox
-        journal = (
-            vqbh.JournalEntry(
-                target.telemetry_layout.mailbox_record_address,
-                _STOCK_INACTIVE_BYTES,
-            ),
-        )
+        if (
+            target.telemetry_layout.mailbox_record_address is not None
+            and target.telemetry_layout.mailbox_record_stock is not None
+        ):
+            journal = (
+                vqbh.JournalEntry(
+                    target.telemetry_layout.mailbox_record_address,
+                    target.telemetry_layout.mailbox_record_stock.to_bytes(4, "big"),
+                ),
+            )
     elif (
         target.live_tuning_layout is not None
         and target.live_tuning_layout.standalone_can

@@ -12,7 +12,7 @@ import nulz_studio_sdk as sdk
 import pytest
 from romcore import rom_defs_pack
 
-from patches import build_rom, runtime_targets
+from patches import build_rom, rom_address_profiles, runtime_targets
 from patches.live_tuning import live_tuning as lt_patch
 from tools.ci import package_defs
 from tools.nulz_vq_plugin import build_plugin_zip, data_pack, rom_overlays, rom_resolver
@@ -94,7 +94,10 @@ def test_patch_overlay_shards_use_section_relative_addressing_only() -> None:
     assert index_doc["schema_version"] == 1
     assert index_doc["pack_format"] == "patch-overlays-v1"
     assert index_doc["pack_format"] != "sharded-v1"
-    assert len(index_doc["layouts"]) == 7
+    expected_layouts = sorted(rom_address_profiles.load_layout_registry())
+    actual_layouts = sorted(entry["layout_id"] for entry in index_doc["layouts"])
+    assert actual_layouts == expected_layouts
+    assert len(actual_layouts) >= 17
 
     for layout_entry in index_doc["layouts"]:
         shard = json.loads((PATCH_OVERLAYS_PATH / layout_entry["file"]).read_text(encoding="utf-8"))

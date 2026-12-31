@@ -110,6 +110,66 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff23d6"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000c61ee"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_target_raw on 1ba0a at \
+0xffff23d6"""
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff23f6"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000c6cce"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_target_raw on 1bf0a at \
+0xffff23f6"""
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff2476"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000cecda"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_target_raw on 1ca4a at \
+0xffff2476"""
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff2476"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000cedf2"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_target_raw on 1cj0c at \
+0xffff2476"""
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff2476"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:000cedf2"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_target_raw on 1cj1b at \
+0xffff2476"""
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe92f0"
 width = 16
@@ -131,6 +191,18 @@ at = "1ek7a:000217c8"
 note = """
 The 16-bit stock access at 0x217C8 covers the first byte that telemetry \
 reads."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff2330"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000d02d6"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_target_raw on 1mb6a at \
+0xffff2330"""
 
 [[symbol]]
 layout = "1me3b"
@@ -155,6 +227,18 @@ supports = "identity"
 at = "1me3b:00077378"
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff239a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000c1a60"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_target_raw on 1nb0a at \
+0xffff239a"""
+
+[[symbol]]
 layout = "1nd"
 address = "fffe9326"
 
@@ -175,6 +259,42 @@ identity and cadence require separate target qualification."""
 kind = "l0"
 supports = "identity"
 at = "1nd:00073392"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff2330"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000d09fe"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_target_raw on 1nf2d at \
+0xffff2330"""
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff2330"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000d081a"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_target_raw on 1nh0c at \
+0xffff2330"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff2330"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:000d0ac2"
+note = """
+Verified CAN telemetry v3 source intake_cvtc_target_raw on 1nh0d at \
+0xffff2330"""
 
 [[symbol]]
 layout = "7mfk"

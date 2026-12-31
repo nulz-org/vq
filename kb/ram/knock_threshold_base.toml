@@ -44,6 +44,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff21e8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0004b404"
+note = "Verified CAN telemetry knock_threshold_base on 1ba0a at 0xffff21e8"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff2208"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0004b7dc"
+note = "Verified CAN telemetry knock_threshold_base on 1bf0a at 0xffff2208"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff2288"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0004ccb8"
+note = "Verified CAN telemetry knock_threshold_base on 1ca4a at 0xffff2288"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff2288"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:0004cbe0"
+note = "Verified CAN telemetry knock_threshold_base on 1cj0c at 0xffff2288"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff2288"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:0004cbe0"
+note = "Verified CAN telemetry knock_threshold_base on 1cj1b at 0xffff2288"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe90fc"
 
@@ -51,6 +101,16 @@ address = "fffe90fc"
 kind = "l0"
 at = "1ek7a:00073d84"
 note = "The stock threshold lookup selects the word at base + 2 * (n - 1)."
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff2140"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_threshold_base on 1mb6a at 0xffff2140"
 
 [[symbol]]
 layout = "1me3b"
@@ -66,6 +126,16 @@ Target threshold lookup stores the threshold of channel n at base plus 2 * \
 (n - 1)"""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff21b4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0004ac64"
+note = "Verified CAN telemetry knock_threshold_base on 1nb0a at 0xffff21b4"
+
+[[symbol]]
 layout = "1nd"
 address = "fffe9138"
 
@@ -77,6 +147,36 @@ to = "7mfk:ffff2144"
 note = """
 Target threshold lookup stores the threshold of channel n at base plus 2 * \
 (n - 1)"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff2140"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_threshold_base on 1nf2d at 0xffff2140"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff2140"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_threshold_base on 1nh0c at 0xffff2140"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff2140"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_threshold_base on 1nh0d at 0xffff2140"
 
 [[symbol]]
 layout = "7mfk"

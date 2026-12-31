@@ -74,6 +74,26 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff11ca"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000591b0"
+note = "Verified rpm_coarse_address on 1ba0a at 0xffff11ca"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff11ca"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0005912e"
+note = "Verified rpm_coarse_address on 1bf0a at 0xffff11ca"
+
+[[symbol]]
 layout = "1bu4a"
 address = "fffe819e"
 level = "code"
@@ -92,6 +112,36 @@ Direct stock-binary bin-reader match against 1me3b:000ec726 (reader \
 000ea614, pool 000eae8c, 343 masked words)."""
 
 [[symbol]]
+layout = "1ca4a"
+address = "ffff11ca"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000cc20a"
+note = "Verified rpm_coarse_address on 1ca4a at 0xffff11ca"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff11ca"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000e437a"
+note = "Verified rpm_coarse_address on 1cj0c at 0xffff11ca"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff11ca"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:00053cf4"
+note = "Verified rpm_coarse_address on 1cj1b at 0xffff11ca"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe81c4"
 
@@ -99,6 +149,16 @@ address = "fffe81c4"
 kind = "l0"
 at = "1ek7a:0007c8e6"
 note = "Coarse engine speed word (12.5 RPM/count) on 1ek7a"
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff11a8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:0004f462"
+note = "Verified rpm_coarse_address on 1mb6a at 0xffff11a8"
 
 [[symbol]]
 layout = "1me3b"
@@ -158,6 +218,16 @@ Direct stock-binary bin-reader match against 1ek7a:000658ec (reader \
 0006595e, pool 00065b90, 248 masked words)."""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff11ca"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000584c2"
+note = "Verified rpm_coarse_address on 1nb0a at 0xffff11ca"
+
+[[symbol]]
 layout = "1nd"
 address = "fffe81b6"
 
@@ -177,6 +247,36 @@ at = "1nd:00076b20"
 kind = "l0"
 supports = "identity"
 at = "1nd:00076cb0"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff11a8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:0004f9fe"
+note = "Verified rpm_coarse_address on 1nf2d at 0xffff11a8"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff11a8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0004f802"
+note = "Verified rpm_coarse_address on 1nh0c at 0xffff11a8"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff11a8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:0004faaa"
+note = "Verified rpm_coarse_address on 1nh0d at 0xffff11a8"
 
 [[symbol]]
 layout = "1nk6a"

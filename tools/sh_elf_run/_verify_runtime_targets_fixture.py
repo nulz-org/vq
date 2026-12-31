@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, TypedDict
 
@@ -228,13 +228,20 @@ def _compose_and_lock(
         )
     can_result: map_switching.Composition | can_telemetry.Composition
     if target.telemetry_layout is not None:
+        can_layout = replace(
+            target.telemetry_layout,
+            base_composition_sha256=map_result.sha256,
+        )
         can_result = can_telemetry.compose(
-            layout=target.telemetry_layout,
+            layout=can_layout,
             base=map_result.data,
             blobs=can_blobs,
         )
         relocated_can = can_telemetry.compose(
-            layout=target.telemetry_layout,
+            layout=replace(
+                target.telemetry_layout,
+                base_composition_sha256=relocated_map.sha256,
+            ),
             base=relocated_map.data,
             blobs=target.telemetry_payloads,
         )
@@ -266,6 +273,21 @@ def _map_stock_stub_keys(target: runtime_targets.RuntimeTarget) -> set[str]:
         )
         if profile.has_ignition_state_surfaces:
             map_keys.add("ignition_state_lookup")
+    elif profile.cvtc_model == "single_exhaust":
+        map_keys = {
+            "selector_host_call",
+            "startup_initializer",
+            "overrun_cut_lookup",
+            "overrun_restore_lookup",
+            "ignition_lookup_493e8",
+            "ignition_lookup_4e1c0_a",
+            "fuel_compensation_lookup_2c648",
+            "fuel_compensation_lookup_3be3c",
+            "exhaust_cvtc_target_lookup",
+            "idle_ignition_lookup",
+        }
+        if "ignition_lookup_4e1c0_b" in profile.map_hook_by_key:
+            map_keys.add("ignition_lookup_4e1c0_b")
     else:
         map_keys = {
             "selector_host_call",

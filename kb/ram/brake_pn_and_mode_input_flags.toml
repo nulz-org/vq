@@ -248,6 +248,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff2511"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000398b0"
+note = "Verified brake_address on 1ba0a at 0xffff2511"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff2539"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000d2e80"
+note = "Verified brake_address on 1bf0a at 0xffff2539"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff25b9"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0003a794"
+note = "Verified brake_address on 1ca4a at 0xffff25b9"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff25bd"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000284f2"
+note = "Verified brake_address on 1cj0c at 0xffff25bd"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff25bd"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:000d8314"
+note = "Verified brake_address on 1cj1b at 0xffff25bd"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe944f"
 level = "code"
@@ -269,6 +319,16 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Active-high brake switch status byte for cruise-free selector on 1ek7a"
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff245f"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000390be"
+note = "Verified brake_address on 1mb6a at 0xffff245f"
 
 [[symbol]]
 layout = "1me3b"
@@ -294,6 +354,16 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Active-high brake switch status byte for cruise-free selector on 1me3b"
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff24d5"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000282ba"
+note = "Verified brake_address on 1nb0a at 0xffff24d5"
+
+[[symbol]]
 layout = "1nd"
 address = "fffe9473"
 level = "code"
@@ -315,6 +385,36 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Active-high brake switch status byte for cruise-free selector on 1nd"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff245f"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:00039462"
+note = "Verified brake_address on 1nf2d at 0xffff245f"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff245f"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0003945a"
+note = "Verified brake_address on 1nh0c at 0xffff245f"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff245f"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:0003950e"
+note = "Verified brake_address on 1nh0d at 0xffff245f"
 
 [[symbol]]
 layout = "7mfk"

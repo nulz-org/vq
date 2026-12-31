@@ -6,6 +6,56 @@ role = "service"
 block = "can_network/block"
 
 [[symbol]]
+layout = "1ba0a"
+address = "000d310e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000d310e"
+note = "Verified CAN telemetry function stock_isr_helper on 1ba0a at 0x000d310e"
+
+[[symbol]]
+layout = "1bf0a"
+address = "000d3c1a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000d3c1a"
+note = "Verified CAN telemetry function stock_isr_helper on 1bf0a at 0x000d3c1a"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000dc03e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000dc03e"
+note = "Verified CAN telemetry function stock_isr_helper on 1ca4a at 0x000dc03e"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000dc49e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000dc49e"
+note = "Verified CAN telemetry function stock_isr_helper on 1cj0c at 0x000dc49e"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000dc37a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:000dc37a"
+note = "Verified CAN telemetry function stock_isr_helper on 1cj1b at 0x000dc37a"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00146c7c"
 level = "code"
@@ -30,6 +80,16 @@ at = "1me3b:0012796c"
 to = "1nd:0011b390"
 count = 1
 value = 0
+
+[[symbol]]
+layout = "1nb0a"
+address = "000cd6da"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000cd6da"
+note = "Verified CAN telemetry function stock_isr_helper on 1nb0a at 0x000cd6da"
 
 [[symbol]]
 layout = "1nd"

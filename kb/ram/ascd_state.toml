@@ -47,6 +47,156 @@ at = "7mfk:000d0200"
 note = "mov.b r0,@(0x9,r12) with r12 = ffff41a5 stores the byte"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff438f"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000e0b9c"
+note = "Verified ascd_state on 1ba0a at 0xffff438f"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff43eb"
+
+[[symbol.bit]]
+bit = 5
+name = "main"
+level = "code"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "1bf0a:000e1624"
+value = "cb20"
+note = "or #0x20,r0 sets bit 5 while MAIN is pressed"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "1bf0a:000e1676"
+value = "c9df"
+note = "and #0xdf,r0 clears bit 5 otherwise"
+
+[[symbol.bit.evidence]]
+kind = "l0"
+supports = "role"
+at = "1bf0a:000e1678"
+note = "stores ascd_state byte on 1bf0a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000e1678"
+note = "Verified ascd_state on 1bf0a at 0xffff43eb"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff45b5"
+
+[[symbol.bit]]
+bit = 6
+name = "main"
+level = "code"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "1ca4a:000e9c44"
+value = "cb40"
+note = "or #0x40,r0 sets bit 6 while MAIN is pressed"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "1ca4a:000e9c48"
+value = "c9bf"
+note = "and #0xbf,r0 clears bit 6 otherwise"
+
+[[symbol.bit.evidence]]
+kind = "l0"
+supports = "role"
+at = "1ca4a:000e9c4a"
+note = "stores ascd_state byte on 1ca4a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000e9ba0"
+note = "Verified ascd_state on 1ca4a at 0xffff45b5"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff45b9"
+
+[[symbol.bit]]
+bit = 6
+name = "main"
+level = "code"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "1cj0c:000ea0a4"
+value = "cb40"
+note = "or #0x40,r0 sets bit 6 while MAIN is pressed"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "1cj0c:000ea0a8"
+value = "c9bf"
+note = "and #0xbf,r0 clears bit 6 otherwise"
+
+[[symbol.bit.evidence]]
+kind = "l0"
+supports = "role"
+at = "1cj0c:000ea0aa"
+note = "stores ascd_state byte on 1cj0c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:00073e2c"
+note = "Verified ascd_state on 1cj0c at 0xffff45b9"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff45b9"
+
+[[symbol.bit]]
+bit = 6
+name = "main"
+level = "code"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "1cj1b:000e9f80"
+value = "cb40"
+note = "or #0x40,r0 sets bit 6 while MAIN is pressed"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "1cj1b:000e9f84"
+value = "c9bf"
+note = "and #0xbf,r0 clears bit 6 otherwise"
+
+[[symbol.bit.evidence]]
+kind = "l0"
+supports = "role"
+at = "1cj1b:000e9f86"
+note = "stores ascd_state byte on 1cj1b"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:00073e2c"
+note = "Verified ascd_state on 1cj1b at 0xffff45b9"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffebd15"
 
@@ -66,6 +216,35 @@ kind = "l0"
 supports = "identity"
 at = "1ek7a:00157910"
 note = "The MAIN-button path updates bit 7 of the ASCD flag byte at 00157910."
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff4472"
+
+[[symbol.bit]]
+bit = 6
+name = "main"
+level = "code"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "1mb6a:000eac0a"
+value = "cb40"
+note = "or #0x40,r0 sets bit 6 while MAIN is pressed"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "1mb6a:000eac72"
+value = "c9bf"
+note = "and #0xbf,r0 clears bit 6 otherwise"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000eac74"
+note = "Verified ascd_state on 1mb6a at 0xffff4472"
 
 [[symbol]]
 layout = "1me3b"
@@ -120,6 +299,16 @@ The MAIN switch block of 00134ec8 stores the byte after it copies bit 0 of \
 7mfk:ffff41ae at 7mfk:000d0200 after it copies the button bit into bit 7"""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff4321"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000dafc8"
+note = "Verified ascd_state on 1nb0a at 0xffff4321"
+
+[[symbol]]
 layout = "1nd"
 address = "fffeb823"
 note = """
@@ -167,6 +356,93 @@ supports = "homology"
 at = "1nd:000ae4a2"
 to = "7mfk:ffff41ae"
 note = "Selector reads this ASCD state byte"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff4482"
+
+[[symbol.bit]]
+bit = 6
+name = "main"
+level = "code"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "1nf2d:000eb64a"
+value = "cb40"
+note = "or #0x40,r0 sets bit 6 while MAIN is pressed"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "1nf2d:000eb6b2"
+value = "c9bf"
+note = "and #0xbf,r0 clears bit 6 otherwise"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000eb6b4"
+note = "Verified ascd_state on 1nf2d at 0xffff4482"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff447a"
+
+[[symbol.bit]]
+bit = 6
+name = "main"
+level = "code"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "1nh0c:000eb35e"
+value = "cb40"
+note = "or #0x40,r0 sets bit 6 while MAIN is pressed"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "1nh0c:000eb3c6"
+value = "c9bf"
+note = "and #0xbf,r0 clears bit 6 otherwise"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000eb3c8"
+note = "Verified ascd_state on 1nh0c at 0xffff447a"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff4482"
+
+[[symbol.bit]]
+bit = 6
+name = "main"
+level = "code"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "1nh0d:000eb70e"
+value = "cb40"
+note = "or #0x40,r0 sets bit 6 while MAIN is pressed"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "1nh0d:000eb776"
+value = "c9bf"
+note = "and #0xbf,r0 clears bit 6 otherwise"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:000eb778"
+note = "Verified ascd_state on 1nh0d at 0xffff4482"
 
 [[symbol]]
 layout = "7mfk"

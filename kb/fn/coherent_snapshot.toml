@@ -745,6 +745,56 @@ sections = ["Data flow", "Pressure channel", "Scope"]
 anchor = "FUN_00020F1A"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00020e68"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:00020e68"
+note = "Verified CAN telemetry function coherent_snapshot on 1ba0a at 0x00020e68"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00020e68"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:00020e68"
+note = "Verified CAN telemetry function coherent_snapshot on 1bf0a at 0x00020e68"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00020f3a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:00020f3a"
+note = "Verified CAN telemetry function coherent_snapshot on 1ca4a at 0x00020f3a"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00020f3a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:00020f3a"
+note = "Verified CAN telemetry function coherent_snapshot on 1cj0c at 0x00020f3a"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00020f3a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:00020f3a"
+note = "Verified CAN telemetry function coherent_snapshot on 1cj1b at 0x00020f3a"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00020d20"
 
@@ -764,6 +814,16 @@ The application main-loop loads the periodic snapshot target at 0x337C6 and \
 calls it at 0x337C8."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "00020dba"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:00020dba"
+note = "Verified CAN telemetry function coherent_snapshot on 1mb6a at 0x00020dba"
+
+[[symbol]]
 layout = "1me3b"
 address = "00020d04"
 
@@ -775,6 +835,16 @@ to = "7mfk:00020dfe"
 note = "Exact target snapshot function is bound by its caller"
 
 [[symbol]]
+layout = "1nb0a"
+address = "00020e28"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00020e28"
+note = "Verified CAN telemetry function coherent_snapshot on 1nb0a at 0x00020e28"
+
+[[symbol]]
 layout = "1nd"
 address = "00020cf4"
 
@@ -784,6 +854,36 @@ supports = "homology"
 at = "1nd:00020cf4"
 to = "7mfk:00020dfe"
 note = "Exact target snapshot function is bound by its caller"
+
+[[symbol]]
+layout = "1nf2d"
+address = "00020dba"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:00020dba"
+note = "Verified CAN telemetry function coherent_snapshot on 1nf2d at 0x00020dba"
+
+[[symbol]]
+layout = "1nh0c"
+address = "00020dba"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00020dba"
+note = "Verified CAN telemetry function coherent_snapshot on 1nh0c at 0x00020dba"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00020dba"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:00020dba"
+note = "Verified CAN telemetry function coherent_snapshot on 1nh0d at 0x00020dba"
 
 [[symbol]]
 layout = "7mfk"

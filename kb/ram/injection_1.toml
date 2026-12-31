@@ -122,6 +122,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff2482"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry v3 source injection_1_raw on 1ba0a at 0xffff2482"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff24a6"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry v3 source injection_1_raw on 1bf0a at 0xffff24a6"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff2526"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry v3 source injection_1_raw on 1ca4a at 0xffff2526"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff2528"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry v3 source injection_1_raw on 1cj0c at 0xffff2528"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff2528"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry v3 source injection_1_raw on 1cj1b at 0xffff2528"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe93ac"
 
@@ -139,6 +189,16 @@ value = "fffe93ac"
 note = """
 The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, \
 from FFFE93AC on 1EK7A."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff23d2"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry v3 source injection_1_raw on 1mb6a at 0xffff23d2"
 
 [[symbol]]
 layout = "1me3b"
@@ -166,6 +226,16 @@ and bank assignment, diagnostic identity, helper arithmetic and cadence \
 retain separate target qualification."""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff2446"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry v3 source injection_1_raw on 1nb0a at 0xffff2446"
+
+[[symbol]]
 layout = "1nd"
 address = "fffe93d8"
 
@@ -189,6 +259,36 @@ dispatch. The normalized access index names the array base; no direct \
 accessor link is transferred to a sibling. Physical pulse duration, cylinder \
 and bank assignment, diagnostic identity, helper arithmetic and cadence \
 retain separate target qualification."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff23d2"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry v3 source injection_1_raw on 1nf2d at 0xffff23d2"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff23d2"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry v3 source injection_1_raw on 1nh0c at 0xffff23d2"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff23d2"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry v3 source injection_1_raw on 1nh0d at 0xffff23d2"
 
 [[symbol]]
 layout = "7mfk"

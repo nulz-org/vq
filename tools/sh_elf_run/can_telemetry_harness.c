@@ -10,6 +10,12 @@
 
 #define TEST_RAM_BASE 0x01000000U
 #ifndef ARCH_BINDINGS_HEADER
+#define CAN_HAS_LC 1
+#define CAN_HAS_RI 1
+#define CAN_TX_OFF_TABLE_INIT 0
+#define CAN_COMPLETION_TAIL_CHAIN 0
+#define CF_PORT_READY_MASK 0x80U
+#define CF_HCAN1_INIT_MASK 0x01U
 #define TELEMETRY_STATE 0xffff5e00U
 #define TELEMETRY_ACTIVE_SIZE 0x1a0U
 #define BANK_A 0xffff5e20U
@@ -58,6 +64,7 @@
 #define TXPR1 0xffffd820U
 #define TXACK1 0xffffd830U
 #define ABACK1 0xffffd838U
+#define TX_MBIMR1 0xffffd850U
 #define IRR1 0xffffd808U
 #define RXPR1 0xffffd840U
 #define RFPR1 0xffffd848U
@@ -479,8 +486,11 @@ static int test_config_validation_all_callers(void)
             return 0;
     }
 
-    /* Valid hcan1_init_wrapper configures mailbox 31 for 0x6FF, DLC=8, RX. */
+    /* Valid hcan1_init_wrapper configures control RX mailbox for 0x6FF, DLC=8, RX. */
     reset_environment();
+#if CAN_TX_OFF_TABLE_INIT
+    write_u16(ram_pointer(TX_MBIMR1), MAILBOX26_MASK);
+#endif
     if (!expect_u32("init-valid-ret", invoke_r0(HCAN1_INIT_WRAPPER), 1U))
         return 0;
     if (!expect_u32(
@@ -492,6 +502,17 @@ static int test_config_validation_all_callers(void)
         return 0;
     if (!expect_u32("init-mbimr1", read_u16(ram_pointer(MBIMR1)), CONTROL_MAILBOX_MASK))
         return 0;
+#if CAN_TX_OFF_TABLE_INIT
+    if (!expect_u32(
+            "init-off-tx-id",
+            read_u16(ram_pointer(MAILBOX_CTRL)),
+            (uint16_t)(BASE_CAN_ID << 4)))
+        return 0;
+    if (!expect_u32("init-off-tx-ctrl2", read_u16(ram_pointer(MAILBOX_CTRL) + 4), 0x0008U))
+        return 0;
+    if (!expect_u32("init-off-tx-mbimr", read_u16(ram_pointer(TX_MBIMR1)) & MAILBOX26_MASK, 0U))
+        return 0;
+#endif
     return 1;
 }
 
@@ -1267,16 +1288,15 @@ static int test_ecu_control_commands(void)
     volatile uint8_t *watch = ram_pointer(WATCH_STATE);
     volatile uint8_t *sel = ram_pointer(MAP_SELECTOR_STATE);
     volatile uint8_t *cf_ram = ram_pointer(CF_RAM_BASE);
-    volatile uint8_t *lc_state = ram_pointer(LC_STATE_BASE);
-    volatile uint8_t *lc_adj = ram_pointer(LC_LIVE_ADJ_BASE);
-    volatile uint8_t *ri_cmd = ram_pointer(RI_CAN_CMD_ADDR);
-    volatile uint8_t *lc_cfg = rom_pointer(LC_CONFIG_ADDR);
-    volatile uint8_t *mscf_cfg = rom_pointer(MSCF_CONFIG_ADDR);
-    volatile uint8_t *ri_cfg = rom_pointer(RI_CONFIG_ADDR);
     volatile uint8_t *pool = find_ecu_control_literal_pool();
     uint32_t saved_lit;
+    uint16_t std_id = (uint16_t)((BASE_CAN_ID + 0x0fU) << 4);
+#if CAN_HAS_LC
+    volatile uint8_t *lc_state = ram_pointer(LC_STATE_BASE);
+    volatile uint8_t *lc_adj = ram_pointer(LC_LIVE_ADJ_BASE);
+    volatile uint8_t *lc_cfg = rom_pointer(LC_CONFIG_ADDR);
+    volatile uint8_t *mscf_cfg = rom_pointer(MSCF_CONFIG_ADDR);
     uint32_t saved_lc_magic;
-    uint32_t saved_ri_magic;
     uint8_t saved_lc_ver;
     uint8_t saved_lc_mask;
     uint16_t saved_lc_step;
@@ -1285,7 +1305,12 @@ static int test_ecu_control_commands(void)
     uint16_t step_rpm;
     uint16_t min_rpm;
     uint16_t max_rpm;
-    uint16_t std_id = (uint16_t)((BASE_CAN_ID + 0x0fU) << 4);
+#endif
+#if CAN_HAS_RI
+    volatile uint8_t *ri_cmd = ram_pointer(RI_CAN_CMD_ADDR);
+    volatile uint8_t *ri_cfg = rom_pointer(RI_CONFIG_ADDR);
+    uint32_t saved_ri_magic;
+#endif
 
     if (!expect_u32("ecu-pool-found", pool != NULL ? 1U : 0U, 1U))
         return 0;
@@ -1413,6 +1438,20 @@ static int test_ecu_control_commands(void)
     if (!expect_u32("ecu-lc-add-lo", watch[0x01] & 0x0fU, 3U))
         return 0;
 
+#if !CAN_HAS_LC
+    /* Launch Control absent on this target: valid ADD/RESET fail closed with UNSUPPORTED (2). */
+    make_cmd(cmd, 0x41U, 0, 1, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-lc-absent-add", watch[0x01] & 0x0fU, 2U))
+        return 0;
+
+    make_cmd(cmd, 0x41U, 1, 0, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-lc-absent-rst", watch[0x01] & 0x0fU, 2U))
+        return 0;
+#else
     /* Absent lc_cfg pointer (0) -> UNSUPPORTED (2) before dereferencing @r10. */
     saved_lit = read_u32(pool + 8U);
     write_u32(pool + 8U, 0U);
@@ -1524,8 +1563,8 @@ static int test_ecu_control_commands(void)
         return 0;
 
     /* Case B: stationary + accel pressed -> offset updated, tach timer stays 0. */
-    *ram_pointer(PORT_READY_BYTE) = 0x80U;
-    *ram_pointer(HCAN1_INIT_BYTE) = 0x01U;
+    *ram_pointer(PORT_READY_BYTE) = CF_PORT_READY_MASK;
+    *ram_pointer(HCAN1_INIT_BYTE) = CF_HCAN1_INIT_MASK;
     cf_ram[0] = 0x03U;
     cf_ram[1] = 0x00U;
     write_u16(cf_ram + 2, 0U);
@@ -1647,6 +1686,7 @@ static int test_ecu_control_commands(void)
         }
     }
     lc_cfg[5] = saved_lc_mask;
+#endif
 
     /* --- 0x42 ROTATIONAL_IDLE --- */
     /* Reject non-zero bytes 2..3 and mode > 2. */
@@ -1662,6 +1702,14 @@ static int test_ecu_control_commands(void)
     if (!expect_u32("ecu-ri-badmode", watch[0x01] & 0x0fU, 3U))
         return 0;
 
+#if !CAN_HAS_RI
+    /* Rotational Idle absent on this target: valid mode fails closed with UNSUPPORTED (2). */
+    make_cmd(cmd, 0x42U, 1, 0, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-ri-absent-target", watch[0x01] & 0x0fU, 2U))
+        return 0;
+#else
     /* Absent ri_cfg pointer (0) -> UNSUPPORTED (2) before dereferencing @r2. */
     saved_lit = read_u32(pool + 48U);
     write_u32(pool + 48U, 0U);
@@ -1727,6 +1775,7 @@ static int test_ecu_control_commands(void)
         return 0;
     if (!expect_u32("ecu-ri-tog-cmd", *ri_cmd, 3U))
         return 0;
+#endif
 
     return 1;
 }

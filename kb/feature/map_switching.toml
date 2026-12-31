@@ -12,6 +12,911 @@ specs = [
 ]
 
 [[target]]
+layout = "1ba0a"
+status = "supported"
+
+[target.basis]
+maps = """
+Exact SH7058 HR call-pool hooks, calibration families, ASCD/cruise-free \
+selector, and two-copy EEPROM bindings verified on 1ba0a across all member \
+stock ROMs."""
+
+[target.cruise_free]
+brake_mask = 128
+hcan1_init_mask = 1
+mil_mask = 32
+port_ready_mask = 128
+ram_end = "ffff6320"
+ram_start = "ffff6300"
+rom_end = "000e7800"
+rom_start = "000e7000"
+rx_new_frame_mask = 8
+startup_wrapper_end = "000e76c0"
+startup_wrapper_start = "000e75c0"
+
+[target.eeprom_persistence]
+acquire_entry_word = 20243
+ig_on_mask = 128
+page_a_address = 1664
+page_b_address = 1792
+pcdr_cs_mask = 16
+pldr_ig_mask = 16
+ram_end = "ffff6360"
+ram_start = "ffff6320"
+release_entry_word = 20243
+rom_end = "000e8100"
+rom_start = "000e7800"
+shutdown_req_mask = 4
+start_mask = 64
+startup_cold_return_pc = "00028a8a"
+startup_shared_pointer = true
+startup_warm_return_pc = "00028808"
+vbat_min_raw = 138
+
+[target.extra_cvtc_storage]
+adapter_end = "000e6340"
+adapter_start = "000e6300"
+copies = ["000e6400", "000e6500", "000e6600", "000e6700"]
+pointer_table = "000e6350"
+
+[target.families]
+cold_idle_ignition_timing = "cold_idle_ignition_timing/tbl"
+exhaust_cvtc_target = "exhaust_cvtc_target/tbl"
+fuel_compensation_main = "fuel_compensation_main/tbl"
+high_detonation_timing_state = "high_detonation_timing_state/tbl"
+high_octane_timing_state = "high_octane_timing_state/tbl"
+idle_ignition_timing = "idle_ignition_timing/tbl"
+intake_cvtc_target = "intake_cvtc_target/tbl"
+over_run_fuel_cut = "over_run_fuel_cut/tbl"
+over_run_fuel_hold = "over_run_fuel_hold/tbl"
+over_run_fuel_intermediate_restore = "over_run_fuel_intermediate_restore/tbl"
+over_run_fuel_restore = "over_run_fuel_restore/tbl"
+rev_limit_fuel_cut = "rev_limit_fuel_cut/tbl"
+rev_limit_throttle_cut = "rev_limit_throttle_cut/tbl"
+
+[target.hooks.cruise_feedback_serializer]
+hook = "cruise_feedback_serializer/hook"
+replacement = "000e44e0"
+
+[target.hooks.eeprom_periodic_task]
+hook = "eeprom_periodic_task/hook"
+replacement = "000e79a0"
+
+[target.hooks.exhaust_cvtc_target_lookup]
+hook = "exhaust_cvtc_extra_target_lookup/hook"
+replacement = "000e6300"
+
+[target.hooks.fuel_compensation_lookup_runtime]
+hook = "fuel_compensation_lookup_3be3c/hook"
+replacement = "000e3280"
+
+[target.hooks.fuel_compensation_lookup_startup]
+hook = "fuel_compensation_lookup_2c648/hook"
+replacement = "000e3280"
+
+[target.hooks.idle_ignition_lookup]
+hook = "idle_ignition_lookup/hook"
+replacement = "000e4f00"
+
+[target.hooks.ignition_lookup_knock]
+hook = "ignition_lookup_493e8/hook"
+replacement = "000e3240"
+
+[target.hooks.ignition_lookup_primary_a]
+hook = "ignition_lookup_4e1c0_a/hook"
+replacement = "000e3240"
+
+[target.hooks.ignition_lookup_primary_b]
+hook = "ignition_lookup_4e1c0_b/hook"
+replacement = "000e3240"
+
+[target.hooks.intake_cvtc_target_lookup]
+hook = "exhaust_cvtc_target_lookup/hook"
+replacement = "000e32c0"
+
+[target.hooks.overrun_cut_lookup]
+hook = "overrun_cut_lookup/hook"
+replacement = "000e3380"
+
+[target.hooks.overrun_restore_lookup]
+hook = "overrun_restore_lookup/hook"
+replacement = "000e3380"
+
+[target.hooks.rev_fuel_cut_base]
+hook = "rev_fuel_cut_base/hook"
+replacement = "ffff6010"
+
+[target.hooks.rev_throttle_cluster_base]
+hook = "rev_throttle_cluster_base/hook"
+replacement = "ffff6020"
+
+[target.hooks.rev_throttle_scalar_base]
+hook = "rev_throttle_scalar_base/hook"
+replacement = "ffff6028"
+
+[target.hooks.selector_host_call]
+hook = "selector_host_call/hook"
+replacement = "000e3008"
+
+[target.hooks.startup_initializer]
+hook = "startup_initializer/hook"
+replacement = "000e75c0"
+
+[target.hooks.stationary_rx_dispatch]
+hook = "stationary_rx_dispatch/hook"
+replacement = "000e7040"
+
+[target.hooks.tach_180_serializer]
+hook = "tach_180_serializer/hook"
+replacement = "000e74a0"
+
+[target.hooks.tach_1f9_serializer]
+hook = "tach_1f9_serializer/hook"
+replacement = "000e74c0"
+
+[target.symbols]
+app1_address = "app1/ram"
+app2_address = "app2/ram"
+ascd_state = "ascd_state/ram"
+brake_address = "brake_pn_and_mode_input_flags/ram"
+button_state = "button_state/ram"
+dfco_lookup = "dfco_lookup/fn"
+diagnostic_state = "diagnostic_state/ram"
+eeprom_reinit_mode_address = "foreground_reinit_mode/ram"
+eeprom_shutdown_req_address = "eeprom_shutdown_request/ram"
+eeprom_shutdown_state_address = "eeprom_orderly_shutdown_state/ram"
+exhaust_lookup = "exhaust_lookup/fn"
+feedback_serializer = "feedback_serializer/fn"
+feedback_status_byte = "feedback_status_byte/ram"
+fuel_compensation_lookup = "fuel_compensation_lookup/fn"
+hcan1_state_address = "hcan1_state/ram"
+idle_ignition_lookup = "idle_ignition_lookup/fn"
+ignition_lookup = "ignition_lookup/fn"
+mil_byte_address = "mil_551_status_byte/ram"
+pcdr_address = "pcdr/reg"
+pldr_address = "port_l_data_register/reg"
+port_state_address = "start_signal_and_debounced_pldr_flags/ram"
+rpm_coarse_address = "rpm/ram"
+rpm_fine_address = "rpm_div_3p125_live_word/ram"
+rx_raw_speed_address = "stationary_rx_raw_speed_hi/ram"
+rx_state_address = "stationary_rx_record_state/ram"
+sci2_base_address = "sci2_smr/reg"
+selector_function = "selector_function/fn"
+startup_initializer = "startup_initializer/fn"
+stock_busy_address = "eeprom_stock_queue_busy/ram"
+stock_sci2_acquire = "eeprom_sci2_acquire/fn"
+stock_sci2_release = "eeprom_sci2_release/fn"
+tach_180_payload_address = "can_180_tx_record_payload_base/ram"
+tach_1f9_payload_address = "tach_1f9_payload_rpm_hi/ram"
+throttle_container = "speed_limiter_filter_blend_gain_q10/tbl"
+throttle_runtime = "throttle_runtime/ram"
+vbat_address = "battery_voltage/ram"
+
+[[target]]
+layout = "1bf0a"
+status = "supported"
+
+[target.basis]
+maps = """
+Exact SH7058 HR call-pool hooks, calibration families, ASCD/cruise-free \
+selector, and two-copy EEPROM bindings verified on 1bf0a across all member \
+stock ROMs."""
+
+[target.cruise_free]
+brake_mask = 128
+hcan1_init_mask = 1
+mil_mask = 32
+port_ready_mask = 128
+ram_end = "ffff6420"
+ram_start = "ffff6400"
+rom_end = "000e8000"
+rom_start = "000e7800"
+rx_new_frame_mask = 8
+startup_wrapper_end = "000e7ec0"
+startup_wrapper_start = "000e7dc0"
+
+[target.eeprom_persistence]
+acquire_entry_word = 20243
+ig_on_mask = 128
+page_a_address = 1664
+page_b_address = 1792
+pcdr_cs_mask = 16
+pldr_ig_mask = 16
+ram_end = "ffff6460"
+ram_start = "ffff6420"
+release_entry_word = 20243
+rom_end = "000e8900"
+rom_start = "000e8000"
+shutdown_req_mask = 32
+start_mask = 64
+startup_cold_return_pc = "00028a12"
+startup_shared_pointer = true
+startup_warm_return_pc = "00028790"
+vbat_min_raw = 138
+
+[target.extra_cvtc_storage]
+adapter_end = "000e6b40"
+adapter_start = "000e6b00"
+copies = ["000e6c00", "000e6d00", "000e6e00", "000e6f00"]
+pointer_table = "000e6b50"
+
+[target.families]
+cold_idle_ignition_timing = "cold_idle_ignition_timing/tbl"
+exhaust_cvtc_target = "exhaust_cvtc_target/tbl"
+fuel_compensation_main = "fuel_compensation_main/tbl"
+high_detonation_timing_state = "high_detonation_timing_state/tbl"
+high_octane_timing_state = "high_octane_timing_state/tbl"
+idle_ignition_timing = "idle_ignition_timing/tbl"
+intake_cvtc_target = "intake_cvtc_target/tbl"
+over_run_fuel_cut = "over_run_fuel_cut/tbl"
+over_run_fuel_hold = "over_run_fuel_hold/tbl"
+over_run_fuel_intermediate_restore = "over_run_fuel_intermediate_restore/tbl"
+over_run_fuel_restore = "over_run_fuel_restore/tbl"
+rev_limit_fuel_cut = "rev_limit_fuel_cut/tbl"
+rev_limit_throttle_cut = "rev_limit_throttle_cut/tbl"
+
+[target.hooks.cruise_feedback_serializer]
+hook = "cruise_feedback_serializer/hook"
+replacement = "000e4ce0"
+
+[target.hooks.eeprom_periodic_task]
+hook = "eeprom_periodic_task/hook"
+replacement = "000e81a0"
+
+[target.hooks.exhaust_cvtc_target_lookup]
+hook = "exhaust_cvtc_extra_target_lookup/hook"
+replacement = "000e6b00"
+
+[target.hooks.fuel_compensation_lookup_runtime]
+hook = "fuel_compensation_lookup_3be3c/hook"
+replacement = "000e3a80"
+
+[target.hooks.fuel_compensation_lookup_startup]
+hook = "fuel_compensation_lookup_2c648/hook"
+replacement = "000e3a80"
+
+[target.hooks.idle_ignition_lookup]
+hook = "idle_ignition_lookup/hook"
+replacement = "000e5700"
+
+[target.hooks.ignition_lookup_knock]
+hook = "ignition_lookup_493e8/hook"
+replacement = "000e3a40"
+
+[target.hooks.ignition_lookup_primary_a]
+hook = "ignition_lookup_4e1c0_a/hook"
+replacement = "000e3a40"
+
+[target.hooks.ignition_lookup_primary_b]
+hook = "ignition_lookup_4e1c0_b/hook"
+replacement = "000e3a40"
+
+[target.hooks.intake_cvtc_target_lookup]
+hook = "exhaust_cvtc_target_lookup/hook"
+replacement = "000e3ac0"
+
+[target.hooks.overrun_cut_lookup]
+hook = "overrun_cut_lookup/hook"
+replacement = "000e3b80"
+
+[target.hooks.overrun_restore_lookup]
+hook = "overrun_restore_lookup/hook"
+replacement = "000e3b80"
+
+[target.hooks.rev_fuel_cut_base]
+hook = "rev_fuel_cut_base/hook"
+replacement = "ffff6110"
+
+[target.hooks.rev_throttle_cluster_base]
+hook = "rev_throttle_cluster_base/hook"
+replacement = "ffff6120"
+
+[target.hooks.rev_throttle_scalar_base]
+hook = "rev_throttle_scalar_base/hook"
+replacement = "ffff6128"
+
+[target.hooks.selector_host_call]
+hook = "selector_host_call/hook"
+replacement = "000e3808"
+
+[target.hooks.startup_initializer]
+hook = "startup_initializer/hook"
+replacement = "000e7dc0"
+
+[target.hooks.stationary_rx_dispatch]
+hook = "stationary_rx_dispatch/hook"
+replacement = "000e7840"
+
+[target.hooks.tach_180_serializer]
+hook = "tach_180_serializer/hook"
+replacement = "000e7ca0"
+
+[target.hooks.tach_1f9_serializer]
+hook = "tach_1f9_serializer/hook"
+replacement = "000e7cc0"
+
+[target.symbols]
+app1_address = "app1/ram"
+app2_address = "app2/ram"
+ascd_state = "ascd_state/ram"
+brake_address = "brake_pn_and_mode_input_flags/ram"
+button_state = "button_state/ram"
+dfco_lookup = "dfco_lookup/fn"
+diagnostic_state = "diagnostic_state/ram"
+eeprom_reinit_mode_address = "foreground_reinit_mode/ram"
+eeprom_shutdown_req_address = "eeprom_shutdown_request/ram"
+eeprom_shutdown_state_address = "eeprom_orderly_shutdown_state/ram"
+exhaust_lookup = "exhaust_lookup/fn"
+feedback_serializer = "feedback_serializer/fn"
+feedback_status_byte = "feedback_status_byte/ram"
+fuel_compensation_lookup = "fuel_compensation_lookup/fn"
+hcan1_state_address = "hcan1_state/ram"
+idle_ignition_lookup = "idle_ignition_lookup/fn"
+ignition_lookup = "ignition_lookup/fn"
+mil_byte_address = "mil_551_status_byte/ram"
+pcdr_address = "pcdr/reg"
+pldr_address = "port_l_data_register/reg"
+port_state_address = "start_signal_and_debounced_pldr_flags/ram"
+rpm_coarse_address = "rpm/ram"
+rpm_fine_address = "rpm_div_3p125_live_word/ram"
+rx_raw_speed_address = "stationary_rx_raw_speed_hi/ram"
+rx_state_address = "stationary_rx_record_state/ram"
+sci2_base_address = "sci2_smr/reg"
+selector_function = "selector_function/fn"
+startup_initializer = "startup_initializer/fn"
+stock_busy_address = "eeprom_stock_queue_busy/ram"
+stock_sci2_acquire = "eeprom_sci2_acquire/fn"
+stock_sci2_release = "eeprom_sci2_release/fn"
+tach_180_payload_address = "can_180_tx_record_payload_base/ram"
+tach_1f9_payload_address = "tach_1f9_payload_rpm_hi/ram"
+throttle_container = "speed_limiter_filter_blend_gain_q10/tbl"
+throttle_runtime = "throttle_runtime/ram"
+vbat_address = "battery_voltage/ram"
+
+[[target]]
+layout = "1ca4a"
+status = "supported"
+
+[target.basis]
+maps = """
+Exact SH7058 HR call-pool hooks, calibration families, ASCD/cruise-free \
+selector, and two-copy EEPROM bindings verified on 1ca4a across all member \
+stock ROMs."""
+
+[target.cruise_free]
+brake_mask = 128
+hcan1_init_mask = 128
+mil_mask = 32
+port_ready_mask = 128
+ram_end = "ffff6720"
+ram_start = "ffff6700"
+rom_end = "000f0800"
+rom_start = "000f0000"
+rx_new_frame_mask = 8
+startup_wrapper_end = "000f06c0"
+startup_wrapper_start = "000f05c0"
+
+[target.eeprom_persistence]
+acquire_entry_word = 20243
+ig_on_mask = 128
+page_a_address = 1664
+page_b_address = 1792
+pcdr_cs_mask = 16
+pldr_ig_mask = 16
+ram_end = "ffff6760"
+ram_start = "ffff6720"
+release_entry_word = 20243
+rom_end = "000f1100"
+rom_start = "000f0800"
+shutdown_req_mask = 64
+start_mask = 64
+startup_cold_return_pc = "0002983a"
+startup_shared_pointer = true
+startup_warm_return_pc = "000295b0"
+vbat_min_raw = 138
+
+[target.extra_cvtc_storage]
+adapter_end = "000ef340"
+adapter_start = "000ef300"
+copies = ["000ef400", "000ef500", "000ef600", "000ef700"]
+pointer_table = "000ef350"
+
+[target.families]
+cold_idle_ignition_timing = "cold_idle_ignition_timing/tbl"
+exhaust_cvtc_target = "exhaust_cvtc_target/tbl"
+fuel_compensation_main = "fuel_compensation_main/tbl"
+high_detonation_timing_state = "high_detonation_timing_state/tbl"
+high_octane_timing_state = "high_octane_timing_state/tbl"
+idle_ignition_timing = "idle_ignition_timing/tbl"
+intake_cvtc_target = "intake_cvtc_target/tbl"
+over_run_fuel_cut = "over_run_fuel_cut/tbl"
+over_run_fuel_hold = "over_run_fuel_hold/tbl"
+over_run_fuel_intermediate_restore = "over_run_fuel_intermediate_restore/tbl"
+over_run_fuel_restore = "over_run_fuel_restore/tbl"
+rev_limit_fuel_cut = "rev_limit_fuel_cut/tbl"
+rev_limit_throttle_cut = "rev_limit_throttle_cut/tbl"
+
+[target.hooks.cruise_feedback_serializer]
+hook = "cruise_feedback_serializer/hook"
+replacement = "000ed4e0"
+
+[target.hooks.eeprom_periodic_task]
+hook = "eeprom_periodic_task/hook"
+replacement = "000f09a0"
+
+[target.hooks.exhaust_cvtc_target_lookup]
+hook = "exhaust_cvtc_extra_target_lookup/hook"
+replacement = "000ef300"
+
+[target.hooks.fuel_compensation_lookup_runtime]
+hook = "fuel_compensation_lookup_3be3c/hook"
+replacement = "000ec280"
+
+[target.hooks.fuel_compensation_lookup_startup]
+hook = "fuel_compensation_lookup_2c648/hook"
+replacement = "000ec280"
+
+[target.hooks.idle_ignition_lookup]
+hook = "idle_ignition_lookup/hook"
+replacement = "000edf00"
+
+[target.hooks.ignition_lookup_knock]
+hook = "ignition_lookup_493e8/hook"
+replacement = "000ec240"
+
+[target.hooks.ignition_lookup_primary_a]
+hook = "ignition_lookup_4e1c0_a/hook"
+replacement = "000ec240"
+
+[target.hooks.ignition_lookup_primary_b]
+hook = "ignition_lookup_4e1c0_b/hook"
+replacement = "000ec240"
+
+[target.hooks.intake_cvtc_target_lookup]
+hook = "exhaust_cvtc_target_lookup/hook"
+replacement = "000ec2c0"
+
+[target.hooks.overrun_cut_lookup]
+hook = "overrun_cut_lookup/hook"
+replacement = "000ec380"
+
+[target.hooks.overrun_restore_lookup]
+hook = "overrun_restore_lookup/hook"
+replacement = "000ec380"
+
+[target.hooks.rev_fuel_cut_base]
+hook = "rev_fuel_cut_base/hook"
+replacement = "ffff6410"
+
+[target.hooks.rev_throttle_cluster_base]
+hook = "rev_throttle_cluster_base/hook"
+replacement = "ffff6420"
+
+[target.hooks.rev_throttle_scalar_base]
+hook = "rev_throttle_scalar_base/hook"
+replacement = "ffff6428"
+
+[target.hooks.selector_host_call]
+hook = "selector_host_call/hook"
+replacement = "000ec008"
+
+[target.hooks.startup_initializer]
+hook = "startup_initializer/hook"
+replacement = "000f05c0"
+
+[target.hooks.stationary_rx_dispatch]
+hook = "stationary_rx_dispatch/hook"
+replacement = "000f0040"
+
+[target.hooks.tach_180_serializer]
+hook = "tach_180_serializer/hook"
+replacement = "000f04a0"
+
+[target.hooks.tach_1f9_serializer]
+hook = "tach_1f9_serializer/hook"
+replacement = "000f04c0"
+
+[target.symbols]
+app1_address = "app1/ram"
+app2_address = "app2/ram"
+ascd_state = "ascd_state/ram"
+brake_address = "brake_pn_and_mode_input_flags/ram"
+button_state = "button_state/ram"
+dfco_lookup = "dfco_lookup/fn"
+diagnostic_state = "diagnostic_state/ram"
+eeprom_reinit_mode_address = "foreground_reinit_mode/ram"
+eeprom_shutdown_req_address = "eeprom_shutdown_request/ram"
+eeprom_shutdown_state_address = "eeprom_orderly_shutdown_state/ram"
+exhaust_lookup = "exhaust_lookup/fn"
+feedback_serializer = "feedback_serializer/fn"
+feedback_status_byte = "feedback_status_byte/ram"
+fuel_compensation_lookup = "fuel_compensation_lookup/fn"
+hcan1_state_address = "hcan1_state/ram"
+idle_ignition_lookup = "idle_ignition_lookup/fn"
+ignition_lookup = "ignition_lookup/fn"
+mil_byte_address = "mil_551_status_byte/ram"
+pcdr_address = "pcdr/reg"
+pldr_address = "port_l_data_register/reg"
+port_state_address = "start_signal_and_debounced_pldr_flags/ram"
+rpm_coarse_address = "rpm/ram"
+rpm_fine_address = "rpm_div_3p125_live_word/ram"
+rx_raw_speed_address = "stationary_rx_raw_speed_hi/ram"
+rx_state_address = "stationary_rx_record_state/ram"
+sci2_base_address = "sci2_smr/reg"
+selector_function = "selector_function/fn"
+startup_initializer = "startup_initializer/fn"
+stock_busy_address = "eeprom_stock_queue_busy/ram"
+stock_sci2_acquire = "eeprom_sci2_acquire/fn"
+stock_sci2_release = "eeprom_sci2_release/fn"
+tach_180_payload_address = "can_180_tx_record_payload_base/ram"
+tach_1f9_payload_address = "tach_1f9_payload_rpm_hi/ram"
+throttle_container = "speed_limiter_filter_blend_gain_q10/tbl"
+throttle_runtime = "throttle_runtime/ram"
+vbat_address = "battery_voltage/ram"
+
+[[target]]
+layout = "1cj0c"
+status = "supported"
+
+[target.basis]
+maps = """
+Exact SH7058 HR call-pool hooks, calibration families, ASCD/cruise-free \
+selector, and two-copy EEPROM bindings verified on 1cj0c across all member \
+stock ROMs."""
+
+[target.cruise_free]
+brake_mask = 128
+hcan1_init_mask = 128
+mil_mask = 32
+port_ready_mask = 128
+ram_end = "ffff6720"
+ram_start = "ffff6700"
+rom_end = "000f0c00"
+rom_start = "000f0400"
+rx_new_frame_mask = 8
+startup_wrapper_end = "000f0ac0"
+startup_wrapper_start = "000f09c0"
+
+[target.eeprom_persistence]
+acquire_entry_word = 20243
+ig_on_mask = 128
+page_a_address = 1664
+page_b_address = 1792
+pcdr_cs_mask = 16
+pldr_ig_mask = 16
+ram_end = "ffff6760"
+ram_start = "ffff6720"
+release_entry_word = 20243
+rom_end = "000f1500"
+rom_start = "000f0c00"
+shutdown_req_mask = 64
+start_mask = 64
+startup_cold_return_pc = "0002983a"
+startup_shared_pointer = true
+startup_warm_return_pc = "000295b0"
+vbat_min_raw = 138
+
+[target.extra_cvtc_storage]
+adapter_end = "000ef740"
+adapter_start = "000ef700"
+copies = ["000ef800", "000ef900", "000efa00", "000efb00"]
+pointer_table = "000ef750"
+
+[target.families]
+cold_idle_ignition_timing = "cold_idle_ignition_timing/tbl"
+exhaust_cvtc_target = "exhaust_cvtc_target/tbl"
+fuel_compensation_main = "fuel_compensation_main/tbl"
+high_detonation_timing_state = "high_detonation_timing_state/tbl"
+high_octane_timing_state = "high_octane_timing_state/tbl"
+idle_ignition_timing = "idle_ignition_timing/tbl"
+intake_cvtc_target = "intake_cvtc_target/tbl"
+over_run_fuel_cut = "over_run_fuel_cut/tbl"
+over_run_fuel_hold = "over_run_fuel_hold/tbl"
+over_run_fuel_intermediate_restore = "over_run_fuel_intermediate_restore/tbl"
+over_run_fuel_restore = "over_run_fuel_restore/tbl"
+rev_limit_fuel_cut = "rev_limit_fuel_cut/tbl"
+rev_limit_throttle_cut = "rev_limit_throttle_cut/tbl"
+
+[target.hooks.cruise_feedback_serializer]
+hook = "cruise_feedback_serializer/hook"
+replacement = "000ed8e0"
+
+[target.hooks.eeprom_periodic_task]
+hook = "eeprom_periodic_task/hook"
+replacement = "000f0da0"
+
+[target.hooks.exhaust_cvtc_target_lookup]
+hook = "exhaust_cvtc_extra_target_lookup/hook"
+replacement = "000ef700"
+
+[target.hooks.fuel_compensation_lookup_runtime]
+hook = "fuel_compensation_lookup_3be3c/hook"
+replacement = "000ec680"
+
+[target.hooks.fuel_compensation_lookup_startup]
+hook = "fuel_compensation_lookup_2c648/hook"
+replacement = "000ec680"
+
+[target.hooks.idle_ignition_lookup]
+hook = "idle_ignition_lookup/hook"
+replacement = "000ee300"
+
+[target.hooks.ignition_lookup_knock]
+hook = "ignition_lookup_493e8/hook"
+replacement = "000ec640"
+
+[target.hooks.ignition_lookup_primary_a]
+hook = "ignition_lookup_4e1c0_a/hook"
+replacement = "000ec640"
+
+[target.hooks.ignition_lookup_primary_b]
+hook = "ignition_lookup_4e1c0_b/hook"
+replacement = "000ec640"
+
+[target.hooks.intake_cvtc_target_lookup]
+hook = "exhaust_cvtc_target_lookup/hook"
+replacement = "000ec6c0"
+
+[target.hooks.overrun_cut_lookup]
+hook = "overrun_cut_lookup/hook"
+replacement = "000ec780"
+
+[target.hooks.overrun_restore_lookup]
+hook = "overrun_restore_lookup/hook"
+replacement = "000ec780"
+
+[target.hooks.rev_fuel_cut_base]
+hook = "rev_fuel_cut_base/hook"
+replacement = "ffff6410"
+
+[target.hooks.rev_throttle_cluster_base]
+hook = "rev_throttle_cluster_base/hook"
+replacement = "ffff6420"
+
+[target.hooks.rev_throttle_scalar_base]
+hook = "rev_throttle_scalar_base/hook"
+replacement = "ffff6428"
+
+[target.hooks.selector_host_call]
+hook = "selector_host_call/hook"
+replacement = "000ec408"
+
+[target.hooks.startup_initializer]
+hook = "startup_initializer/hook"
+replacement = "000f09c0"
+
+[target.hooks.stationary_rx_dispatch]
+hook = "stationary_rx_dispatch/hook"
+replacement = "000f0440"
+
+[target.hooks.tach_180_serializer]
+hook = "tach_180_serializer/hook"
+replacement = "000f08a0"
+
+[target.hooks.tach_1f9_serializer]
+hook = "tach_1f9_serializer/hook"
+replacement = "000f08c0"
+
+[target.symbols]
+app1_address = "app1/ram"
+app2_address = "app2/ram"
+ascd_state = "ascd_state/ram"
+brake_address = "brake_pn_and_mode_input_flags/ram"
+button_state = "button_state/ram"
+dfco_lookup = "dfco_lookup/fn"
+diagnostic_state = "diagnostic_state/ram"
+eeprom_reinit_mode_address = "foreground_reinit_mode/ram"
+eeprom_shutdown_req_address = "eeprom_shutdown_request/ram"
+eeprom_shutdown_state_address = "eeprom_orderly_shutdown_state/ram"
+exhaust_lookup = "exhaust_lookup/fn"
+feedback_serializer = "feedback_serializer/fn"
+feedback_status_byte = "feedback_status_byte/ram"
+fuel_compensation_lookup = "fuel_compensation_lookup/fn"
+hcan1_state_address = "hcan1_state/ram"
+idle_ignition_lookup = "idle_ignition_lookup/fn"
+ignition_lookup = "ignition_lookup/fn"
+mil_byte_address = "mil_551_status_byte/ram"
+pcdr_address = "pcdr/reg"
+pldr_address = "port_l_data_register/reg"
+port_state_address = "start_signal_and_debounced_pldr_flags/ram"
+rpm_coarse_address = "rpm/ram"
+rpm_fine_address = "rpm_div_3p125_live_word/ram"
+rx_raw_speed_address = "stationary_rx_raw_speed_hi/ram"
+rx_state_address = "stationary_rx_record_state/ram"
+sci2_base_address = "sci2_smr/reg"
+selector_function = "selector_function/fn"
+startup_initializer = "startup_initializer/fn"
+stock_busy_address = "eeprom_stock_queue_busy/ram"
+stock_sci2_acquire = "eeprom_sci2_acquire/fn"
+stock_sci2_release = "eeprom_sci2_release/fn"
+tach_180_payload_address = "can_180_tx_record_payload_base/ram"
+tach_1f9_payload_address = "tach_1f9_payload_rpm_hi/ram"
+throttle_container = "speed_limiter_filter_blend_gain_q10/tbl"
+throttle_runtime = "throttle_runtime/ram"
+vbat_address = "battery_voltage/ram"
+
+[[target]]
+layout = "1cj1b"
+status = "supported"
+
+[target.basis]
+maps = """
+Exact SH7058 HR call-pool hooks, calibration families, ASCD/cruise-free \
+selector, and two-copy EEPROM bindings verified on 1cj1b across all member \
+stock ROMs."""
+
+[target.cruise_free]
+brake_mask = 128
+hcan1_init_mask = 128
+mil_mask = 32
+port_ready_mask = 128
+ram_end = "ffff6720"
+ram_start = "ffff6700"
+rom_end = "000f0c00"
+rom_start = "000f0400"
+rx_new_frame_mask = 8
+startup_wrapper_end = "000f0ac0"
+startup_wrapper_start = "000f09c0"
+
+[target.eeprom_persistence]
+acquire_entry_word = 20243
+ig_on_mask = 128
+page_a_address = 1664
+page_b_address = 1792
+pcdr_cs_mask = 16
+pldr_ig_mask = 16
+ram_end = "ffff6760"
+ram_start = "ffff6720"
+release_entry_word = 20243
+rom_end = "000f1500"
+rom_start = "000f0c00"
+shutdown_req_mask = 64
+start_mask = 64
+startup_cold_return_pc = "0002983a"
+startup_shared_pointer = true
+startup_warm_return_pc = "000295b0"
+vbat_min_raw = 138
+
+[target.extra_cvtc_storage]
+adapter_end = "000ef740"
+adapter_start = "000ef700"
+copies = ["000ef800", "000ef900", "000efa00", "000efb00"]
+pointer_table = "000ef750"
+
+[target.families]
+cold_idle_ignition_timing = "cold_idle_ignition_timing/tbl"
+exhaust_cvtc_target = "exhaust_cvtc_target/tbl"
+fuel_compensation_main = "fuel_compensation_main/tbl"
+high_detonation_timing_state = "high_detonation_timing_state/tbl"
+high_octane_timing_state = "high_octane_timing_state/tbl"
+idle_ignition_timing = "idle_ignition_timing/tbl"
+intake_cvtc_target = "intake_cvtc_target/tbl"
+over_run_fuel_cut = "over_run_fuel_cut/tbl"
+over_run_fuel_hold = "over_run_fuel_hold/tbl"
+over_run_fuel_intermediate_restore = "over_run_fuel_intermediate_restore/tbl"
+over_run_fuel_restore = "over_run_fuel_restore/tbl"
+rev_limit_fuel_cut = "rev_limit_fuel_cut/tbl"
+rev_limit_throttle_cut = "rev_limit_throttle_cut/tbl"
+
+[target.hooks.cruise_feedback_serializer]
+hook = "cruise_feedback_serializer/hook"
+replacement = "000ed8e0"
+
+[target.hooks.eeprom_periodic_task]
+hook = "eeprom_periodic_task/hook"
+replacement = "000f0da0"
+
+[target.hooks.exhaust_cvtc_target_lookup]
+hook = "exhaust_cvtc_extra_target_lookup/hook"
+replacement = "000ef700"
+
+[target.hooks.fuel_compensation_lookup_runtime]
+hook = "fuel_compensation_lookup_3be3c/hook"
+replacement = "000ec680"
+
+[target.hooks.fuel_compensation_lookup_startup]
+hook = "fuel_compensation_lookup_2c648/hook"
+replacement = "000ec680"
+
+[target.hooks.idle_ignition_lookup]
+hook = "idle_ignition_lookup/hook"
+replacement = "000ee300"
+
+[target.hooks.ignition_lookup_knock]
+hook = "ignition_lookup_493e8/hook"
+replacement = "000ec640"
+
+[target.hooks.ignition_lookup_primary_a]
+hook = "ignition_lookup_4e1c0_a/hook"
+replacement = "000ec640"
+
+[target.hooks.ignition_lookup_primary_b]
+hook = "ignition_lookup_4e1c0_b/hook"
+replacement = "000ec640"
+
+[target.hooks.intake_cvtc_target_lookup]
+hook = "exhaust_cvtc_target_lookup/hook"
+replacement = "000ec6c0"
+
+[target.hooks.overrun_cut_lookup]
+hook = "overrun_cut_lookup/hook"
+replacement = "000ec780"
+
+[target.hooks.overrun_restore_lookup]
+hook = "overrun_restore_lookup/hook"
+replacement = "000ec780"
+
+[target.hooks.rev_fuel_cut_base]
+hook = "rev_fuel_cut_base/hook"
+replacement = "ffff6410"
+
+[target.hooks.rev_throttle_cluster_base]
+hook = "rev_throttle_cluster_base/hook"
+replacement = "ffff6420"
+
+[target.hooks.rev_throttle_scalar_base]
+hook = "rev_throttle_scalar_base/hook"
+replacement = "ffff6428"
+
+[target.hooks.selector_host_call]
+hook = "selector_host_call/hook"
+replacement = "000ec408"
+
+[target.hooks.startup_initializer]
+hook = "startup_initializer/hook"
+replacement = "000f09c0"
+
+[target.hooks.stationary_rx_dispatch]
+hook = "stationary_rx_dispatch/hook"
+replacement = "000f0440"
+
+[target.hooks.tach_180_serializer]
+hook = "tach_180_serializer/hook"
+replacement = "000f08a0"
+
+[target.hooks.tach_1f9_serializer]
+hook = "tach_1f9_serializer/hook"
+replacement = "000f08c0"
+
+[target.symbols]
+app1_address = "app1/ram"
+app2_address = "app2/ram"
+ascd_state = "ascd_state/ram"
+brake_address = "brake_pn_and_mode_input_flags/ram"
+button_state = "button_state/ram"
+dfco_lookup = "dfco_lookup/fn"
+diagnostic_state = "diagnostic_state/ram"
+eeprom_reinit_mode_address = "foreground_reinit_mode/ram"
+eeprom_shutdown_req_address = "eeprom_shutdown_request/ram"
+eeprom_shutdown_state_address = "eeprom_orderly_shutdown_state/ram"
+exhaust_lookup = "exhaust_lookup/fn"
+feedback_serializer = "feedback_serializer/fn"
+feedback_status_byte = "feedback_status_byte/ram"
+fuel_compensation_lookup = "fuel_compensation_lookup/fn"
+hcan1_state_address = "hcan1_state/ram"
+idle_ignition_lookup = "idle_ignition_lookup/fn"
+ignition_lookup = "ignition_lookup/fn"
+mil_byte_address = "mil_551_status_byte/ram"
+pcdr_address = "pcdr/reg"
+pldr_address = "port_l_data_register/reg"
+port_state_address = "start_signal_and_debounced_pldr_flags/ram"
+rpm_coarse_address = "rpm/ram"
+rpm_fine_address = "rpm_div_3p125_live_word/ram"
+rx_raw_speed_address = "stationary_rx_raw_speed_hi/ram"
+rx_state_address = "stationary_rx_record_state/ram"
+sci2_base_address = "sci2_smr/reg"
+selector_function = "selector_function/fn"
+startup_initializer = "startup_initializer/fn"
+stock_busy_address = "eeprom_stock_queue_busy/ram"
+stock_sci2_acquire = "eeprom_sci2_acquire/fn"
+stock_sci2_release = "eeprom_sci2_release/fn"
+tach_180_payload_address = "can_180_tx_record_payload_base/ram"
+tach_1f9_payload_address = "tach_1f9_payload_rpm_hi/ram"
+throttle_container = "speed_limiter_filter_blend_gain_q10/tbl"
+throttle_runtime = "throttle_runtime/ram"
+vbat_address = "battery_voltage/ram"
+
+[[target]]
 layout = "1ek7a"
 status = "supported"
 
@@ -256,6 +1161,172 @@ variant = "activation_release"
 [[target.variants]]
 symbol = "rev_limit_fuel_cut_curves/tbl"
 variant = "activation_release"
+
+[[target]]
+layout = "1mb6a"
+status = "supported"
+
+[target.basis]
+maps = """
+Exact SH7058 HR call-pool hooks, calibration families, ASCD/cruise-free \
+selector, and two-copy EEPROM bindings verified on 1mb6a across all member \
+stock ROMs."""
+
+[target.cruise_free]
+brake_mask = 128
+hcan1_init_mask = 2
+mil_mask = 32
+port_ready_mask = 128
+ram_end = "ffff6620"
+ram_start = "ffff6600"
+rom_end = "000f3800"
+rom_start = "000f3000"
+rx_new_frame_mask = 8
+startup_wrapper_end = "000f36c0"
+startup_wrapper_start = "000f35c0"
+
+[target.eeprom_persistence]
+acquire_entry_word = 32756
+ig_on_mask = 128
+page_a_address = 1664
+page_b_address = 1792
+pcdr_cs_mask = 16
+pldr_ig_mask = 16
+ram_end = "ffff6660"
+ram_start = "ffff6620"
+release_entry_word = 38161
+rom_end = "000f4100"
+rom_start = "000f3800"
+shutdown_req_mask = 64
+start_mask = 32
+startup_cold_return_pc = "000299de"
+startup_shared_pointer = true
+startup_warm_return_pc = "00029790"
+vbat_min_raw = 138
+
+[target.families]
+cold_idle_ignition_timing = "cold_idle_ignition_timing/tbl"
+exhaust_cvtc_target = "exhaust_cvtc_target/tbl"
+fuel_compensation_main = "fuel_compensation_main/tbl"
+high_detonation_timing_state = "high_detonation_timing_state/tbl"
+high_octane_timing_state = "high_octane_timing_state/tbl"
+idle_ignition_timing = "idle_ignition_timing/tbl"
+over_run_fuel_cut = "over_run_fuel_cut/tbl"
+over_run_fuel_hold = "over_run_fuel_hold/tbl"
+over_run_fuel_intermediate_restore = "over_run_fuel_intermediate_restore/tbl"
+over_run_fuel_restore = "over_run_fuel_restore/tbl"
+rev_limit_fuel_cut = "rev_limit_fuel_cut/tbl"
+rev_limit_throttle_cut = "rev_limit_throttle_cut/tbl"
+
+[target.hooks.cruise_feedback_serializer]
+hook = "cruise_feedback_serializer/hook"
+replacement = "000f05e0"
+
+[target.hooks.eeprom_periodic_task]
+hook = "eeprom_periodic_task/hook"
+replacement = "000f39a0"
+
+[target.hooks.exhaust_cvtc_target_lookup]
+hook = "exhaust_cvtc_target_lookup/hook"
+replacement = "000ef3c0"
+
+[target.hooks.fuel_compensation_lookup_2c648]
+hook = "fuel_compensation_lookup_2c648/hook"
+replacement = "000ef380"
+
+[target.hooks.fuel_compensation_lookup_3be3c]
+hook = "fuel_compensation_lookup_3be3c/hook"
+replacement = "000ef380"
+
+[target.hooks.idle_ignition_lookup]
+hook = "idle_ignition_lookup/hook"
+replacement = "000f1000"
+
+[target.hooks.ignition_lookup_493e8]
+hook = "ignition_lookup_493e8/hook"
+replacement = "000ef340"
+
+[target.hooks.ignition_lookup_4e1c0_a]
+hook = "ignition_lookup_4e1c0_a/hook"
+replacement = "000ef340"
+
+[target.hooks.overrun_cut_lookup]
+hook = "overrun_cut_lookup/hook"
+replacement = "000ef480"
+
+[target.hooks.overrun_restore_lookup]
+hook = "overrun_restore_lookup/hook"
+replacement = "000ef480"
+
+[target.hooks.rev_fuel_cut_base]
+hook = "rev_fuel_cut_base/hook"
+replacement = "ffff6310"
+
+[target.hooks.rev_throttle_cluster_base]
+hook = "rev_throttle_cluster_base/hook"
+replacement = "ffff6320"
+
+[target.hooks.rev_throttle_scalar_base]
+hook = "rev_throttle_scalar_base/hook"
+replacement = "ffff6328"
+
+[target.hooks.selector_host_call]
+hook = "selector_host_call/hook"
+replacement = "000ef108"
+
+[target.hooks.startup_initializer]
+hook = "startup_initializer/hook"
+replacement = "000f35c0"
+
+[target.hooks.stationary_rx_dispatch]
+hook = "stationary_rx_dispatch/hook"
+replacement = "000f3040"
+
+[target.hooks.tach_180_serializer]
+hook = "tach_180_serializer/hook"
+replacement = "000f34a0"
+
+[target.hooks.tach_1f9_serializer]
+hook = "tach_1f9_serializer/hook"
+replacement = "000f34c0"
+
+[target.symbols]
+app1_address = "app1/ram"
+app2_address = "app2/ram"
+ascd_state = "ascd_state/ram"
+brake_address = "brake_pn_and_mode_input_flags/ram"
+button_state = "button_state/ram"
+dfco_lookup = "dfco_lookup/fn"
+diagnostic_state = "diagnostic_state/ram"
+eeprom_reinit_mode_address = "foreground_reinit_mode/ram"
+eeprom_shutdown_req_address = "eeprom_shutdown_request/ram"
+eeprom_shutdown_state_address = "eeprom_orderly_shutdown_state/ram"
+exhaust_lookup = "exhaust_lookup/fn"
+feedback_serializer = "feedback_serializer/fn"
+feedback_status_byte = "feedback_status_byte/ram"
+fuel_compensation_lookup = "fuel_compensation_lookup/fn"
+hcan1_state_address = "hcan1_state/ram"
+idle_ignition_lookup = "idle_ignition_lookup/fn"
+ignition_lookup = "ignition_lookup/fn"
+mil_byte_address = "mil_551_status_byte/ram"
+pcdr_address = "pcdr/reg"
+pldr_address = "port_l_data_register/reg"
+port_state_address = "start_signal_and_debounced_pldr_flags/ram"
+rpm_coarse_address = "rpm/ram"
+rpm_fine_address = "rpm_div_3p125_live_word/ram"
+rx_raw_speed_address = "stationary_rx_raw_speed_hi/ram"
+rx_state_address = "stationary_rx_record_state/ram"
+sci2_base_address = "sci2_smr/reg"
+selector_function = "selector_function/fn"
+startup_initializer = "startup_initializer/fn"
+stock_busy_address = "eeprom_stock_queue_busy/ram"
+stock_sci2_acquire = "eeprom_sci2_acquire/fn"
+stock_sci2_release = "eeprom_sci2_release/fn"
+tach_180_payload_address = "can_180_tx_record_payload_base/ram"
+tach_1f9_payload_address = "tach_1f9_payload_rpm_hi/ram"
+throttle_container = "speed_limiter_filter_blend_gain_q10/tbl"
+throttle_runtime = "throttle_runtime/ram"
+vbat_address = "battery_voltage/ram"
 
 [[target]]
 layout = "1me3b"
@@ -555,6 +1626,187 @@ symbol = "rev_limit_fuel_cut_delay_calibration/tbl"
 variant = "zero_delay"
 
 [[target]]
+layout = "1nb0a"
+status = "supported"
+
+[target.basis]
+maps = """
+Exact SH7058 HR call-pool hooks, calibration families, ASCD/cruise-free \
+selector, and two-copy EEPROM bindings verified on 1nb0a across all member \
+stock ROMs."""
+
+[target.cruise_free]
+brake_mask = 128
+hcan1_init_mask = 1
+mil_mask = 32
+port_ready_mask = 128
+ram_end = "ffff6320"
+ram_start = "ffff6300"
+rom_end = "000e3000"
+rom_start = "000e2800"
+rx_new_frame_mask = 8
+startup_wrapper_end = "000e2ec0"
+startup_wrapper_start = "000e2dc0"
+
+[target.eeprom_persistence]
+acquire_entry_word = 20243
+ig_on_mask = 128
+page_a_address = 1664
+page_b_address = 1792
+pcdr_cs_mask = 16
+pldr_ig_mask = 16
+ram_end = "ffff6360"
+ram_start = "ffff6320"
+release_entry_word = 20243
+rom_end = "000e3900"
+rom_start = "000e3000"
+shutdown_req_mask = 1
+start_mask = 64
+startup_cold_return_pc = "00028ae8"
+startup_shared_pointer = true
+startup_warm_return_pc = "0002886c"
+vbat_min_raw = 138
+
+[target.extra_cvtc_storage]
+adapter_end = "000e1b40"
+adapter_start = "000e1b00"
+copies = ["000e1c00", "000e1d00", "000e1e00", "000e1f00"]
+pointer_table = "000e1b50"
+
+[target.families]
+cold_idle_ignition_timing = "cold_idle_ignition_timing/tbl"
+exhaust_cvtc_target = "exhaust_cvtc_target/tbl"
+fuel_compensation_main = "fuel_compensation_main/tbl"
+high_detonation_timing_state = "high_detonation_timing_state/tbl"
+high_octane_timing_state = "high_octane_timing_state/tbl"
+idle_ignition_timing = "idle_ignition_timing/tbl"
+intake_cvtc_target = "intake_cvtc_target/tbl"
+over_run_fuel_cut = "over_run_fuel_cut/tbl"
+over_run_fuel_hold = "over_run_fuel_hold/tbl"
+over_run_fuel_intermediate_restore = "over_run_fuel_intermediate_restore/tbl"
+over_run_fuel_restore = "over_run_fuel_restore/tbl"
+rev_limit_fuel_cut = "rev_limit_fuel_cut/tbl"
+rev_limit_throttle_cut = "rev_limit_throttle_cut/tbl"
+
+[target.hooks.cruise_feedback_serializer]
+hook = "cruise_feedback_serializer/hook"
+replacement = "000dfce0"
+
+[target.hooks.eeprom_periodic_task]
+hook = "eeprom_periodic_task/hook"
+replacement = "000e31a0"
+
+[target.hooks.exhaust_cvtc_target_lookup]
+hook = "exhaust_cvtc_extra_target_lookup/hook"
+replacement = "000e1b00"
+
+[target.hooks.fuel_compensation_lookup_runtime]
+hook = "fuel_compensation_lookup_3be3c/hook"
+replacement = "000dea80"
+
+[target.hooks.fuel_compensation_lookup_startup]
+hook = "fuel_compensation_lookup_2c648/hook"
+replacement = "000dea80"
+
+[target.hooks.idle_ignition_lookup]
+hook = "idle_ignition_lookup/hook"
+replacement = "000e0700"
+
+[target.hooks.ignition_lookup_knock]
+hook = "ignition_lookup_493e8/hook"
+replacement = "000dea40"
+
+[target.hooks.ignition_lookup_primary_a]
+hook = "ignition_lookup_4e1c0_a/hook"
+replacement = "000dea40"
+
+[target.hooks.ignition_lookup_primary_b]
+hook = "ignition_lookup_4e1c0_b/hook"
+replacement = "000dea40"
+
+[target.hooks.intake_cvtc_target_lookup]
+hook = "exhaust_cvtc_target_lookup/hook"
+replacement = "000deac0"
+
+[target.hooks.overrun_cut_lookup]
+hook = "overrun_cut_lookup/hook"
+replacement = "000deb80"
+
+[target.hooks.overrun_restore_lookup]
+hook = "overrun_restore_lookup/hook"
+replacement = "000deb80"
+
+[target.hooks.rev_fuel_cut_base]
+hook = "rev_fuel_cut_base/hook"
+replacement = "ffff6010"
+
+[target.hooks.rev_throttle_cluster_base]
+hook = "rev_throttle_cluster_base/hook"
+replacement = "ffff6020"
+
+[target.hooks.rev_throttle_scalar_base]
+hook = "rev_throttle_scalar_base/hook"
+replacement = "ffff6028"
+
+[target.hooks.selector_host_call]
+hook = "selector_host_call/hook"
+replacement = "000de808"
+
+[target.hooks.startup_initializer]
+hook = "startup_initializer/hook"
+replacement = "000e2dc0"
+
+[target.hooks.stationary_rx_dispatch]
+hook = "stationary_rx_dispatch/hook"
+replacement = "000e2840"
+
+[target.hooks.tach_180_serializer]
+hook = "tach_180_serializer/hook"
+replacement = "000e2ca0"
+
+[target.hooks.tach_1f9_serializer]
+hook = "tach_1f9_serializer/hook"
+replacement = "000e2cc0"
+
+[target.symbols]
+app1_address = "app1/ram"
+app2_address = "app2/ram"
+ascd_state = "ascd_state/ram"
+brake_address = "brake_pn_and_mode_input_flags/ram"
+button_state = "button_state/ram"
+dfco_lookup = "dfco_lookup/fn"
+diagnostic_state = "diagnostic_state/ram"
+eeprom_reinit_mode_address = "foreground_reinit_mode/ram"
+eeprom_shutdown_req_address = "eeprom_shutdown_request/ram"
+eeprom_shutdown_state_address = "eeprom_orderly_shutdown_state/ram"
+exhaust_lookup = "exhaust_lookup/fn"
+feedback_serializer = "feedback_serializer/fn"
+feedback_status_byte = "feedback_status_byte/ram"
+fuel_compensation_lookup = "fuel_compensation_lookup/fn"
+hcan1_state_address = "hcan1_state/ram"
+idle_ignition_lookup = "idle_ignition_lookup/fn"
+ignition_lookup = "ignition_lookup/fn"
+mil_byte_address = "mil_551_status_byte/ram"
+pcdr_address = "pcdr/reg"
+pldr_address = "port_l_data_register/reg"
+port_state_address = "start_signal_and_debounced_pldr_flags/ram"
+rpm_coarse_address = "rpm/ram"
+rpm_fine_address = "rpm_div_3p125_live_word/ram"
+rx_raw_speed_address = "stationary_rx_raw_speed_hi/ram"
+rx_state_address = "stationary_rx_record_state/ram"
+sci2_base_address = "sci2_smr/reg"
+selector_function = "selector_function/fn"
+startup_initializer = "startup_initializer/fn"
+stock_busy_address = "eeprom_stock_queue_busy/ram"
+stock_sci2_acquire = "eeprom_sci2_acquire/fn"
+stock_sci2_release = "eeprom_sci2_release/fn"
+tach_180_payload_address = "can_180_tx_record_payload_base/ram"
+tach_1f9_payload_address = "tach_1f9_payload_rpm_hi/ram"
+throttle_container = "speed_limiter_filter_blend_gain_q10/tbl"
+throttle_runtime = "throttle_runtime/ram"
+vbat_address = "battery_voltage/ram"
+
+[[target]]
 layout = "1nd"
 status = "supported"
 note = """
@@ -842,6 +2094,512 @@ variant = "activation_release"
 [[target.variants]]
 symbol = "rev_limit_fuel_cut_delay_calibration/tbl"
 variant = "zero_delay"
+
+[[target]]
+layout = "1nf2d"
+status = "supported"
+
+[target.basis]
+maps = """
+Exact SH7058 HR call-pool hooks, calibration families, ASCD/cruise-free \
+selector, and two-copy EEPROM bindings verified on 1nf2d across all member \
+stock ROMs."""
+
+[target.cruise_free]
+brake_mask = 128
+hcan1_init_mask = 2
+mil_mask = 32
+port_ready_mask = 128
+ram_end = "ffff6620"
+ram_start = "ffff6600"
+rom_end = "000f3800"
+rom_start = "000f3000"
+rx_new_frame_mask = 8
+startup_wrapper_end = "000f36c0"
+startup_wrapper_start = "000f35c0"
+
+[target.eeprom_persistence]
+acquire_entry_word = 32756
+ig_on_mask = 128
+page_a_address = 1664
+page_b_address = 1792
+pcdr_cs_mask = 16
+pldr_ig_mask = 16
+ram_end = "ffff6660"
+ram_start = "ffff6620"
+release_entry_word = 38161
+rom_end = "000f4100"
+rom_start = "000f3800"
+shutdown_req_mask = 32
+start_mask = 32
+startup_cold_return_pc = "00029d7a"
+startup_shared_pointer = true
+startup_warm_return_pc = "00029b2c"
+vbat_min_raw = 138
+
+[target.families]
+cold_idle_ignition_timing = "cold_idle_ignition_timing/tbl"
+exhaust_cvtc_target = "exhaust_cvtc_target/tbl"
+fuel_compensation_main = "fuel_compensation_main/tbl"
+high_detonation_timing_state = "high_detonation_timing_state/tbl"
+high_octane_timing_state = "high_octane_timing_state/tbl"
+idle_ignition_timing = "idle_ignition_timing/tbl"
+over_run_fuel_cut = "over_run_fuel_cut/tbl"
+over_run_fuel_hold = "over_run_fuel_hold/tbl"
+over_run_fuel_intermediate_restore = "over_run_fuel_intermediate_restore/tbl"
+over_run_fuel_restore = "over_run_fuel_restore/tbl"
+rev_limit_fuel_cut = "rev_limit_fuel_cut/tbl"
+rev_limit_throttle_cut = "rev_limit_throttle_cut/tbl"
+
+[target.hooks.cruise_feedback_serializer]
+hook = "cruise_feedback_serializer/hook"
+replacement = "000f05e0"
+
+[target.hooks.eeprom_periodic_task]
+hook = "eeprom_periodic_task/hook"
+replacement = "000f39a0"
+
+[target.hooks.exhaust_cvtc_target_lookup]
+hook = "exhaust_cvtc_target_lookup/hook"
+replacement = "000ef3c0"
+
+[target.hooks.fuel_compensation_lookup_2c648]
+hook = "fuel_compensation_lookup_2c648/hook"
+replacement = "000ef380"
+
+[target.hooks.fuel_compensation_lookup_3be3c]
+hook = "fuel_compensation_lookup_3be3c/hook"
+replacement = "000ef380"
+
+[target.hooks.idle_ignition_lookup]
+hook = "idle_ignition_lookup/hook"
+replacement = "000f1000"
+
+[target.hooks.ignition_lookup_493e8]
+hook = "ignition_lookup_493e8/hook"
+replacement = "000ef340"
+
+[target.hooks.ignition_lookup_4e1c0_a]
+hook = "ignition_lookup_4e1c0_a/hook"
+replacement = "000ef340"
+
+[target.hooks.ignition_lookup_4e1c0_b]
+hook = "ignition_lookup_4e1c0_b/hook"
+replacement = "000ef340"
+
+[target.hooks.overrun_cut_lookup]
+hook = "overrun_cut_lookup/hook"
+replacement = "000ef480"
+
+[target.hooks.overrun_restore_lookup]
+hook = "overrun_restore_lookup/hook"
+replacement = "000ef480"
+
+[target.hooks.rev_fuel_cut_base]
+hook = "rev_fuel_cut_base/hook"
+replacement = "ffff6310"
+
+[target.hooks.rev_throttle_cluster_base]
+hook = "rev_throttle_cluster_base/hook"
+replacement = "ffff6320"
+
+[target.hooks.rev_throttle_scalar_base]
+hook = "rev_throttle_scalar_base/hook"
+replacement = "ffff6328"
+
+[target.hooks.selector_host_call]
+hook = "selector_host_call/hook"
+replacement = "000ef108"
+
+[target.hooks.startup_initializer]
+hook = "startup_initializer/hook"
+replacement = "000f35c0"
+
+[target.hooks.stationary_rx_dispatch]
+hook = "stationary_rx_dispatch/hook"
+replacement = "000f3040"
+
+[target.hooks.tach_180_serializer]
+hook = "tach_180_serializer/hook"
+replacement = "000f34a0"
+
+[target.hooks.tach_1f9_serializer]
+hook = "tach_1f9_serializer/hook"
+replacement = "000f34c0"
+
+[target.symbols]
+app1_address = "app1/ram"
+app2_address = "app2/ram"
+ascd_state = "ascd_state/ram"
+brake_address = "brake_pn_and_mode_input_flags/ram"
+button_state = "button_state/ram"
+dfco_lookup = "dfco_lookup/fn"
+diagnostic_state = "diagnostic_state/ram"
+eeprom_reinit_mode_address = "foreground_reinit_mode/ram"
+eeprom_shutdown_req_address = "eeprom_shutdown_request/ram"
+eeprom_shutdown_state_address = "eeprom_orderly_shutdown_state/ram"
+exhaust_lookup = "exhaust_lookup/fn"
+feedback_serializer = "feedback_serializer/fn"
+feedback_status_byte = "feedback_status_byte/ram"
+fuel_compensation_lookup = "fuel_compensation_lookup/fn"
+hcan1_state_address = "hcan1_state/ram"
+idle_ignition_lookup = "idle_ignition_lookup/fn"
+ignition_lookup = "ignition_lookup/fn"
+mil_byte_address = "mil_551_status_byte/ram"
+pcdr_address = "pcdr/reg"
+pldr_address = "port_l_data_register/reg"
+port_state_address = "start_signal_and_debounced_pldr_flags/ram"
+rpm_coarse_address = "rpm/ram"
+rpm_fine_address = "rpm_div_3p125_live_word/ram"
+rx_raw_speed_address = "stationary_rx_raw_speed_hi/ram"
+rx_state_address = "stationary_rx_record_state/ram"
+sci2_base_address = "sci2_smr/reg"
+selector_function = "selector_function/fn"
+startup_initializer = "startup_initializer/fn"
+stock_busy_address = "eeprom_stock_queue_busy/ram"
+stock_sci2_acquire = "eeprom_sci2_acquire/fn"
+stock_sci2_release = "eeprom_sci2_release/fn"
+tach_180_payload_address = "can_180_tx_record_payload_base/ram"
+tach_1f9_payload_address = "tach_1f9_payload_rpm_hi/ram"
+throttle_container = "speed_limiter_filter_blend_gain_q10/tbl"
+throttle_runtime = "throttle_runtime/ram"
+vbat_address = "battery_voltage/ram"
+
+[[target]]
+layout = "1nh0c"
+status = "supported"
+
+[target.basis]
+maps = """
+Exact SH7058 HR call-pool hooks, calibration families, ASCD/cruise-free \
+selector, and two-copy EEPROM bindings verified on 1nh0c across all member \
+stock ROMs."""
+
+[target.cruise_free]
+brake_mask = 128
+hcan1_init_mask = 2
+mil_mask = 32
+port_ready_mask = 128
+ram_end = "ffff6620"
+ram_start = "ffff6600"
+rom_end = "000f3800"
+rom_start = "000f3000"
+rx_new_frame_mask = 8
+startup_wrapper_end = "000f36c0"
+startup_wrapper_start = "000f35c0"
+
+[target.eeprom_persistence]
+acquire_entry_word = 32756
+ig_on_mask = 128
+page_a_address = 1664
+page_b_address = 1792
+pcdr_cs_mask = 16
+pldr_ig_mask = 16
+ram_end = "ffff6660"
+ram_start = "ffff6620"
+release_entry_word = 38161
+rom_end = "000f4100"
+rom_start = "000f3800"
+shutdown_req_mask = 64
+start_mask = 32
+startup_cold_return_pc = "00029d7a"
+startup_shared_pointer = true
+startup_warm_return_pc = "00029b2c"
+vbat_min_raw = 138
+
+[target.families]
+cold_idle_ignition_timing = "cold_idle_ignition_timing/tbl"
+exhaust_cvtc_target = "exhaust_cvtc_target/tbl"
+fuel_compensation_main = "fuel_compensation_main/tbl"
+high_detonation_timing_state = "high_detonation_timing_state/tbl"
+high_octane_timing_state = "high_octane_timing_state/tbl"
+idle_ignition_timing = "idle_ignition_timing/tbl"
+over_run_fuel_cut = "over_run_fuel_cut/tbl"
+over_run_fuel_hold = "over_run_fuel_hold/tbl"
+over_run_fuel_intermediate_restore = "over_run_fuel_intermediate_restore/tbl"
+over_run_fuel_restore = "over_run_fuel_restore/tbl"
+rev_limit_fuel_cut = "rev_limit_fuel_cut/tbl"
+rev_limit_throttle_cut = "rev_limit_throttle_cut/tbl"
+
+[target.hooks.cruise_feedback_serializer]
+hook = "cruise_feedback_serializer/hook"
+replacement = "000f05e0"
+
+[target.hooks.eeprom_periodic_task]
+hook = "eeprom_periodic_task/hook"
+replacement = "000f39a0"
+
+[target.hooks.exhaust_cvtc_target_lookup]
+hook = "exhaust_cvtc_target_lookup/hook"
+replacement = "000ef3c0"
+
+[target.hooks.fuel_compensation_lookup_2c648]
+hook = "fuel_compensation_lookup_2c648/hook"
+replacement = "000ef380"
+
+[target.hooks.fuel_compensation_lookup_3be3c]
+hook = "fuel_compensation_lookup_3be3c/hook"
+replacement = "000ef380"
+
+[target.hooks.idle_ignition_lookup]
+hook = "idle_ignition_lookup/hook"
+replacement = "000f1000"
+
+[target.hooks.ignition_lookup_493e8]
+hook = "ignition_lookup_493e8/hook"
+replacement = "000ef340"
+
+[target.hooks.ignition_lookup_4e1c0_a]
+hook = "ignition_lookup_4e1c0_a/hook"
+replacement = "000ef340"
+
+[target.hooks.overrun_cut_lookup]
+hook = "overrun_cut_lookup/hook"
+replacement = "000ef480"
+
+[target.hooks.overrun_restore_lookup]
+hook = "overrun_restore_lookup/hook"
+replacement = "000ef480"
+
+[target.hooks.rev_fuel_cut_base]
+hook = "rev_fuel_cut_base/hook"
+replacement = "ffff6310"
+
+[target.hooks.rev_throttle_cluster_base]
+hook = "rev_throttle_cluster_base/hook"
+replacement = "ffff6320"
+
+[target.hooks.rev_throttle_scalar_base]
+hook = "rev_throttle_scalar_base/hook"
+replacement = "ffff6328"
+
+[target.hooks.selector_host_call]
+hook = "selector_host_call/hook"
+replacement = "000ef108"
+
+[target.hooks.startup_initializer]
+hook = "startup_initializer/hook"
+replacement = "000f35c0"
+
+[target.hooks.stationary_rx_dispatch]
+hook = "stationary_rx_dispatch/hook"
+replacement = "000f3040"
+
+[target.hooks.tach_180_serializer]
+hook = "tach_180_serializer/hook"
+replacement = "000f34a0"
+
+[target.hooks.tach_1f9_serializer]
+hook = "tach_1f9_serializer/hook"
+replacement = "000f34c0"
+
+[target.symbols]
+app1_address = "app1/ram"
+app2_address = "app2/ram"
+ascd_state = "ascd_state/ram"
+brake_address = "brake_pn_and_mode_input_flags/ram"
+button_state = "button_state/ram"
+dfco_lookup = "dfco_lookup/fn"
+diagnostic_state = "diagnostic_state/ram"
+eeprom_reinit_mode_address = "foreground_reinit_mode/ram"
+eeprom_shutdown_req_address = "eeprom_shutdown_request/ram"
+eeprom_shutdown_state_address = "eeprom_orderly_shutdown_state/ram"
+exhaust_lookup = "exhaust_lookup/fn"
+feedback_serializer = "feedback_serializer/fn"
+feedback_status_byte = "feedback_status_byte/ram"
+fuel_compensation_lookup = "fuel_compensation_lookup/fn"
+hcan1_state_address = "hcan1_state/ram"
+idle_ignition_lookup = "idle_ignition_lookup/fn"
+ignition_lookup = "ignition_lookup/fn"
+mil_byte_address = "mil_551_status_byte/ram"
+pcdr_address = "pcdr/reg"
+pldr_address = "port_l_data_register/reg"
+port_state_address = "start_signal_and_debounced_pldr_flags/ram"
+rpm_coarse_address = "rpm/ram"
+rpm_fine_address = "rpm_div_3p125_live_word/ram"
+rx_raw_speed_address = "stationary_rx_raw_speed_hi/ram"
+rx_state_address = "stationary_rx_record_state/ram"
+sci2_base_address = "sci2_smr/reg"
+selector_function = "selector_function/fn"
+startup_initializer = "startup_initializer/fn"
+stock_busy_address = "eeprom_stock_queue_busy/ram"
+stock_sci2_acquire = "eeprom_sci2_acquire/fn"
+stock_sci2_release = "eeprom_sci2_release/fn"
+tach_180_payload_address = "can_180_tx_record_payload_base/ram"
+tach_1f9_payload_address = "tach_1f9_payload_rpm_hi/ram"
+throttle_container = "speed_limiter_filter_blend_gain_q10/tbl"
+throttle_runtime = "throttle_runtime/ram"
+vbat_address = "battery_voltage/ram"
+
+[[target]]
+layout = "1nh0d"
+status = "supported"
+
+[target.basis]
+maps = """
+Exact SH7058 HR call-pool hooks, calibration families, ASCD/cruise-free \
+selector, and two-copy EEPROM bindings verified on 1nh0d across all member \
+stock ROMs."""
+
+[target.cruise_free]
+brake_mask = 128
+hcan1_init_mask = 2
+mil_mask = 32
+port_ready_mask = 128
+ram_end = "ffff6620"
+ram_start = "ffff6600"
+rom_end = "000f3800"
+rom_start = "000f3000"
+rx_new_frame_mask = 8
+startup_wrapper_end = "000f36c0"
+startup_wrapper_start = "000f35c0"
+
+[target.eeprom_persistence]
+acquire_entry_word = 32756
+ig_on_mask = 128
+page_a_address = 1664
+page_b_address = 1792
+pcdr_cs_mask = 16
+pldr_ig_mask = 16
+ram_end = "ffff6660"
+ram_start = "ffff6620"
+release_entry_word = 38161
+rom_end = "000f4100"
+rom_start = "000f3800"
+shutdown_req_mask = 32
+start_mask = 32
+startup_cold_return_pc = "00029e26"
+startup_shared_pointer = true
+startup_warm_return_pc = "00029bd8"
+vbat_min_raw = 138
+
+[target.families]
+cold_idle_ignition_timing = "cold_idle_ignition_timing/tbl"
+exhaust_cvtc_target = "exhaust_cvtc_target/tbl"
+fuel_compensation_main = "fuel_compensation_main/tbl"
+high_detonation_timing_state = "high_detonation_timing_state/tbl"
+high_octane_timing_state = "high_octane_timing_state/tbl"
+idle_ignition_timing = "idle_ignition_timing/tbl"
+over_run_fuel_cut = "over_run_fuel_cut/tbl"
+over_run_fuel_hold = "over_run_fuel_hold/tbl"
+over_run_fuel_intermediate_restore = "over_run_fuel_intermediate_restore/tbl"
+over_run_fuel_restore = "over_run_fuel_restore/tbl"
+rev_limit_fuel_cut = "rev_limit_fuel_cut/tbl"
+rev_limit_throttle_cut = "rev_limit_throttle_cut/tbl"
+
+[target.hooks.cruise_feedback_serializer]
+hook = "cruise_feedback_serializer/hook"
+replacement = "000f05e0"
+
+[target.hooks.eeprom_periodic_task]
+hook = "eeprom_periodic_task/hook"
+replacement = "000f39a0"
+
+[target.hooks.exhaust_cvtc_target_lookup]
+hook = "exhaust_cvtc_target_lookup/hook"
+replacement = "000ef3c0"
+
+[target.hooks.fuel_compensation_lookup_2c648]
+hook = "fuel_compensation_lookup_2c648/hook"
+replacement = "000ef380"
+
+[target.hooks.fuel_compensation_lookup_3be3c]
+hook = "fuel_compensation_lookup_3be3c/hook"
+replacement = "000ef380"
+
+[target.hooks.idle_ignition_lookup]
+hook = "idle_ignition_lookup/hook"
+replacement = "000f1000"
+
+[target.hooks.ignition_lookup_493e8]
+hook = "ignition_lookup_493e8/hook"
+replacement = "000ef340"
+
+[target.hooks.ignition_lookup_4e1c0_a]
+hook = "ignition_lookup_4e1c0_a/hook"
+replacement = "000ef340"
+
+[target.hooks.ignition_lookup_4e1c0_b]
+hook = "ignition_lookup_4e1c0_b/hook"
+replacement = "000ef340"
+
+[target.hooks.overrun_cut_lookup]
+hook = "overrun_cut_lookup/hook"
+replacement = "000ef480"
+
+[target.hooks.overrun_restore_lookup]
+hook = "overrun_restore_lookup/hook"
+replacement = "000ef480"
+
+[target.hooks.rev_fuel_cut_base]
+hook = "rev_fuel_cut_base/hook"
+replacement = "ffff6310"
+
+[target.hooks.rev_throttle_cluster_base]
+hook = "rev_throttle_cluster_base/hook"
+replacement = "ffff6320"
+
+[target.hooks.rev_throttle_scalar_base]
+hook = "rev_throttle_scalar_base/hook"
+replacement = "ffff6328"
+
+[target.hooks.selector_host_call]
+hook = "selector_host_call/hook"
+replacement = "000ef108"
+
+[target.hooks.startup_initializer]
+hook = "startup_initializer/hook"
+replacement = "000f35c0"
+
+[target.hooks.stationary_rx_dispatch]
+hook = "stationary_rx_dispatch/hook"
+replacement = "000f3040"
+
+[target.hooks.tach_180_serializer]
+hook = "tach_180_serializer/hook"
+replacement = "000f34a0"
+
+[target.hooks.tach_1f9_serializer]
+hook = "tach_1f9_serializer/hook"
+replacement = "000f34c0"
+
+[target.symbols]
+app1_address = "app1/ram"
+app2_address = "app2/ram"
+ascd_state = "ascd_state/ram"
+brake_address = "brake_pn_and_mode_input_flags/ram"
+button_state = "button_state/ram"
+dfco_lookup = "dfco_lookup/fn"
+diagnostic_state = "diagnostic_state/ram"
+eeprom_reinit_mode_address = "foreground_reinit_mode/ram"
+eeprom_shutdown_req_address = "eeprom_shutdown_request/ram"
+eeprom_shutdown_state_address = "eeprom_orderly_shutdown_state/ram"
+exhaust_lookup = "exhaust_lookup/fn"
+feedback_serializer = "feedback_serializer/fn"
+feedback_status_byte = "feedback_status_byte/ram"
+fuel_compensation_lookup = "fuel_compensation_lookup/fn"
+hcan1_state_address = "hcan1_state/ram"
+idle_ignition_lookup = "idle_ignition_lookup/fn"
+ignition_lookup = "ignition_lookup/fn"
+mil_byte_address = "mil_551_status_byte/ram"
+pcdr_address = "pcdr/reg"
+pldr_address = "port_l_data_register/reg"
+port_state_address = "start_signal_and_debounced_pldr_flags/ram"
+rpm_coarse_address = "rpm/ram"
+rpm_fine_address = "rpm_div_3p125_live_word/ram"
+rx_raw_speed_address = "stationary_rx_raw_speed_hi/ram"
+rx_state_address = "stationary_rx_record_state/ram"
+sci2_base_address = "sci2_smr/reg"
+selector_function = "selector_function/fn"
+startup_initializer = "startup_initializer/fn"
+stock_busy_address = "eeprom_stock_queue_busy/ram"
+stock_sci2_acquire = "eeprom_sci2_acquire/fn"
+stock_sci2_release = "eeprom_sci2_release/fn"
+tach_180_payload_address = "can_180_tx_record_payload_base/ram"
+tach_1f9_payload_address = "tach_1f9_payload_rpm_hi/ram"
+throttle_container = "speed_limiter_filter_blend_gain_q10/tbl"
+throttle_runtime = "throttle_runtime/ram"
+vbat_address = "battery_voltage/ram"
 
 [[target]]
 layout = "7mfk"

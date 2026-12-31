@@ -3,11 +3,29 @@
 "canonical_layout" = "7mfk"
 
 ["images"]
+"1BA0A" = "1ba0a"
+"1BF0A" = "1bf0a"
+"1BF2A" = "1bf0a"
+"1CA4A" = "1ca4a"
+"1CA5A" = "1ca4a"
+"1CJ0A" = "1ca4a"
+"1CJ1A" = "1ca4a"
+"1CL0A" = "1ca4a"
+"1CJ0C" = "1cj0c"
+"1CJ1B" = "1cj1b"
 "1EK7A" = "1ek7a"
+"1MB6A" = "1mb6a"
 "1ME3B" = "1me3b"
+"1NB0A" = "1nb0a"
+"1NB0B" = "1nb0a"
 "1ND0A" = "1nd"
 "1ND3B" = "1nd"
 "JU66B" = "1nd"
+"1NF2D" = "1nf2d"
+"1NH0C" = "1nh0c"
+"1NH1C" = "1nh0c"
+"1UV1B" = "1nh0c"
+"1NH0D" = "1nh0d"
 "JK00A" = "7mfk"
 "JK03A" = "7mfk"
 "JK03B" = "7mfk"
@@ -78,6 +96,111 @@
 
 ["map_hook_keys"]
 
+["map_hook_keys"."1ba0a"]
+"00021850" = "stationary_rx_dispatch"
+"00021b38" = "eeprom_periodic_task"
+"00027d28" = "startup_initializer"
+"0002cf1c" = "fuel_compensation_lookup_startup"
+"0003c388" = "fuel_compensation_lookup_runtime"
+"000496c0" = "ignition_lookup_knock"
+"0004b224" = "idle_ignition_lookup"
+"0004e474" = "ignition_lookup_primary_a"
+"0004e58c" = "ignition_lookup_primary_b"
+"0004f468" = "rev_fuel_cut_base"
+"0004fdd0" = "overrun_cut_lookup"
+"00050258" = "overrun_restore_lookup"
+"00075964" = "rev_throttle_cluster_base"
+"00077bac" = "rev_throttle_scalar_base"
+"000c0020" = "intake_cvtc_target_lookup"
+"000c3f98" = "tach_180_serializer"
+"000c3fa4" = "cruise_feedback_serializer"
+"000c3fa8" = "tach_1f9_serializer"
+"000ce8dc" = "selector_host_call"
+
+["map_hook_keys"."1bf0a"]
+"00021850" = "stationary_rx_dispatch"
+"00021b38" = "eeprom_periodic_task"
+"00027d28" = "startup_initializer"
+"0002cf1c" = "fuel_compensation_lookup_startup"
+"0003c388" = "fuel_compensation_lookup_runtime"
+"000496c0" = "ignition_lookup_knock"
+"0004b224" = "idle_ignition_lookup"
+"0004e474" = "ignition_lookup_primary_a"
+"0004e58c" = "ignition_lookup_primary_b"
+"0004f468" = "rev_fuel_cut_base"
+"0004fdd0" = "overrun_cut_lookup"
+"00050258" = "overrun_restore_lookup"
+"00075964" = "rev_throttle_cluster_base"
+"00077bac" = "rev_throttle_scalar_base"
+"000c0020" = "intake_cvtc_target_lookup"
+"000c3f98" = "tach_180_serializer"
+"000c3fa4" = "cruise_feedback_serializer"
+"000c3fa8" = "tach_1f9_serializer"
+"000ce8dc" = "selector_host_call"
+
+["map_hook_keys"."1ca4a"]
+"00021850" = "stationary_rx_dispatch"
+"00021b38" = "eeprom_periodic_task"
+"00027d28" = "startup_initializer"
+"0002cf1c" = "fuel_compensation_lookup_startup"
+"0003c388" = "fuel_compensation_lookup_runtime"
+"000496c0" = "ignition_lookup_knock"
+"0004b224" = "idle_ignition_lookup"
+"0004e474" = "ignition_lookup_primary_a"
+"0004e58c" = "ignition_lookup_primary_b"
+"0004f468" = "rev_fuel_cut_base"
+"0004fdd0" = "overrun_cut_lookup"
+"00050258" = "overrun_restore_lookup"
+"00075964" = "rev_throttle_cluster_base"
+"00077bac" = "rev_throttle_scalar_base"
+"000c0020" = "intake_cvtc_target_lookup"
+"000c3f98" = "tach_180_serializer"
+"000c3fa4" = "cruise_feedback_serializer"
+"000c3fa8" = "tach_1f9_serializer"
+"000ce8dc" = "selector_host_call"
+
+["map_hook_keys"."1cj0c"]
+"00021850" = "stationary_rx_dispatch"
+"00021b38" = "eeprom_periodic_task"
+"00027d28" = "startup_initializer"
+"0002cf1c" = "fuel_compensation_lookup_startup"
+"0003c388" = "fuel_compensation_lookup_runtime"
+"000496c0" = "ignition_lookup_knock"
+"0004b224" = "idle_ignition_lookup"
+"0004e474" = "ignition_lookup_primary_a"
+"0004e58c" = "ignition_lookup_primary_b"
+"0004f468" = "rev_fuel_cut_base"
+"0004fdd0" = "overrun_cut_lookup"
+"00050258" = "overrun_restore_lookup"
+"00075964" = "rev_throttle_cluster_base"
+"00077bac" = "rev_throttle_scalar_base"
+"000c0020" = "intake_cvtc_target_lookup"
+"000c3f98" = "tach_180_serializer"
+"000c3fa4" = "cruise_feedback_serializer"
+"000c3fa8" = "tach_1f9_serializer"
+"000ce8dc" = "selector_host_call"
+
+["map_hook_keys"."1cj1b"]
+"00021850" = "stationary_rx_dispatch"
+"00021b38" = "eeprom_periodic_task"
+"00027d28" = "startup_initializer"
+"0002cf1c" = "fuel_compensation_lookup_startup"
+"0003c388" = "fuel_compensation_lookup_runtime"
+"000496c0" = "ignition_lookup_knock"
+"0004b224" = "idle_ignition_lookup"
+"0004e474" = "ignition_lookup_primary_a"
+"0004e58c" = "ignition_lookup_primary_b"
+"0004f468" = "rev_fuel_cut_base"
+"0004fdd0" = "overrun_cut_lookup"
+"00050258" = "overrun_restore_lookup"
+"00075964" = "rev_throttle_cluster_base"
+"00077bac" = "rev_throttle_scalar_base"
+"000c0020" = "intake_cvtc_target_lookup"
+"000c3f98" = "tach_180_serializer"
+"000c3fa4" = "cruise_feedback_serializer"
+"000c3fa8" = "tach_1f9_serializer"
+"000ce8dc" = "selector_host_call"
+
 ["map_hook_keys"."1ek7a"]
 "00021850" = "stationary_rx_dispatch"
 "00021b38" = "eeprom_periodic_task"
@@ -90,6 +213,26 @@
 "0004fdd0" = "overrun_cut_lookup"
 "00050258" = "overrun_restore_lookup"
 "00077bac" = "rev_throttle_scalar_base"
+"000c3f98" = "tach_180_serializer"
+"000c3fa4" = "cruise_feedback_serializer"
+"000c3fa8" = "tach_1f9_serializer"
+"000ce8dc" = "selector_host_call"
+
+["map_hook_keys"."1mb6a"]
+"00021850" = "stationary_rx_dispatch"
+"00021b38" = "eeprom_periodic_task"
+"00027d28" = "startup_initializer"
+"0002cf1c" = "fuel_compensation_lookup_2c648"
+"0003c388" = "fuel_compensation_lookup_3be3c"
+"000496c0" = "ignition_lookup_493e8"
+"0004b224" = "idle_ignition_lookup"
+"0004e474" = "ignition_lookup_4e1c0_a"
+"0004f468" = "rev_fuel_cut_base"
+"0004fdd0" = "overrun_cut_lookup"
+"00050258" = "overrun_restore_lookup"
+"00075964" = "rev_throttle_cluster_base"
+"00077bac" = "rev_throttle_scalar_base"
+"000c0020" = "exhaust_cvtc_target_lookup"
 "000c3f98" = "tach_180_serializer"
 "000c3fa4" = "cruise_feedback_serializer"
 "000c3fa8" = "tach_1f9_serializer"
@@ -112,6 +255,27 @@
 "000c3fa8" = "tach_1f9_serializer"
 "000ce8dc" = "selector_host_call"
 
+["map_hook_keys"."1nb0a"]
+"00021850" = "stationary_rx_dispatch"
+"00021b38" = "eeprom_periodic_task"
+"00027d28" = "startup_initializer"
+"0002cf1c" = "fuel_compensation_lookup_startup"
+"0003c388" = "fuel_compensation_lookup_runtime"
+"000496c0" = "ignition_lookup_knock"
+"0004b224" = "idle_ignition_lookup"
+"0004e474" = "ignition_lookup_primary_a"
+"0004e58c" = "ignition_lookup_primary_b"
+"0004f468" = "rev_fuel_cut_base"
+"0004fdd0" = "overrun_cut_lookup"
+"00050258" = "overrun_restore_lookup"
+"00075964" = "rev_throttle_cluster_base"
+"00077bac" = "rev_throttle_scalar_base"
+"000c0020" = "intake_cvtc_target_lookup"
+"000c3f98" = "tach_180_serializer"
+"000c3fa4" = "cruise_feedback_serializer"
+"000c3fa8" = "tach_1f9_serializer"
+"000ce8dc" = "selector_host_call"
+
 ["map_hook_keys"."1nd"]
 "00021850" = "stationary_rx_dispatch"
 "00021b38" = "eeprom_periodic_task"
@@ -125,6 +289,68 @@
 "0004fdd0" = "overrun_cut_lookup"
 "00050258" = "overrun_restore_lookup"
 "00077bac" = "rev_throttle_scalar_base"
+"000c3f98" = "tach_180_serializer"
+"000c3fa4" = "cruise_feedback_serializer"
+"000c3fa8" = "tach_1f9_serializer"
+"000ce8dc" = "selector_host_call"
+
+["map_hook_keys"."1nf2d"]
+"00021850" = "stationary_rx_dispatch"
+"00021b38" = "eeprom_periodic_task"
+"00027d28" = "startup_initializer"
+"0002cf1c" = "fuel_compensation_lookup_2c648"
+"0003c388" = "fuel_compensation_lookup_3be3c"
+"000496c0" = "ignition_lookup_493e8"
+"0004b224" = "idle_ignition_lookup"
+"0004e474" = "ignition_lookup_4e1c0_a"
+"0004e58c" = "ignition_lookup_4e1c0_b"
+"0004f468" = "rev_fuel_cut_base"
+"0004fdd0" = "overrun_cut_lookup"
+"00050258" = "overrun_restore_lookup"
+"00075964" = "rev_throttle_cluster_base"
+"00077bac" = "rev_throttle_scalar_base"
+"000c0020" = "exhaust_cvtc_target_lookup"
+"000c3f98" = "tach_180_serializer"
+"000c3fa4" = "cruise_feedback_serializer"
+"000c3fa8" = "tach_1f9_serializer"
+"000ce8dc" = "selector_host_call"
+
+["map_hook_keys"."1nh0c"]
+"00021850" = "stationary_rx_dispatch"
+"00021b38" = "eeprom_periodic_task"
+"00027d28" = "startup_initializer"
+"0002cf1c" = "fuel_compensation_lookup_2c648"
+"0003c388" = "fuel_compensation_lookup_3be3c"
+"000496c0" = "ignition_lookup_493e8"
+"0004b224" = "idle_ignition_lookup"
+"0004e474" = "ignition_lookup_4e1c0_a"
+"0004f468" = "rev_fuel_cut_base"
+"0004fdd0" = "overrun_cut_lookup"
+"00050258" = "overrun_restore_lookup"
+"00075964" = "rev_throttle_cluster_base"
+"00077bac" = "rev_throttle_scalar_base"
+"000c0020" = "exhaust_cvtc_target_lookup"
+"000c3f98" = "tach_180_serializer"
+"000c3fa4" = "cruise_feedback_serializer"
+"000c3fa8" = "tach_1f9_serializer"
+"000ce8dc" = "selector_host_call"
+
+["map_hook_keys"."1nh0d"]
+"00021850" = "stationary_rx_dispatch"
+"00021b38" = "eeprom_periodic_task"
+"00027d28" = "startup_initializer"
+"0002cf1c" = "fuel_compensation_lookup_2c648"
+"0003c388" = "fuel_compensation_lookup_3be3c"
+"000496c0" = "ignition_lookup_493e8"
+"0004b224" = "idle_ignition_lookup"
+"0004e474" = "ignition_lookup_4e1c0_a"
+"0004e58c" = "ignition_lookup_4e1c0_b"
+"0004f468" = "rev_fuel_cut_base"
+"0004fdd0" = "overrun_cut_lookup"
+"00050258" = "overrun_restore_lookup"
+"00075964" = "rev_throttle_cluster_base"
+"00077bac" = "rev_throttle_scalar_base"
+"000c0020" = "exhaust_cvtc_target_lookup"
 "000c3f98" = "tach_180_serializer"
 "000c3fa4" = "cruise_feedback_serializer"
 "000c3fa8" = "tach_1f9_serializer"
@@ -200,11 +426,47 @@
 
 ["layouts"]
 
+["layouts"."1ba0a"]
+"ascd_main_bit" = 0x7
+
+["layouts"."1ba0a"."field_bits"]
+"knock_surface_state" = 0x6
+
+["layouts"."1bf0a"]
+"ascd_main_bit" = 0x5
+
+["layouts"."1bf0a"."field_bits"]
+"knock_surface_state" = 0x6
+
+["layouts"."1ca4a"]
+"ascd_main_bit" = 0x6
+
+["layouts"."1ca4a"."field_bits"]
+"knock_surface_state" = 0x6
+
+["layouts"."1cj0c"]
+"ascd_main_bit" = 0x6
+
+["layouts"."1cj0c"."field_bits"]
+"knock_surface_state" = 0x6
+
+["layouts"."1cj1b"]
+"ascd_main_bit" = 0x6
+
+["layouts"."1cj1b"."field_bits"]
+"knock_surface_state" = 0x6
+
 ["layouts"."1ek7a"]
 "ascd_main_bit" = 0x7
 
 ["layouts"."1ek7a"."field_bits"]
 "knock_surface_state" = 0x7
+
+["layouts"."1mb6a"]
+"ascd_main_bit" = 0x6
+
+["layouts"."1mb6a"."field_bits"]
+"knock_surface_state" = 0x6
 
 ["layouts"."1me3b"]
 "ascd_main_bit" = 0x1
@@ -212,10 +474,34 @@
 ["layouts"."1me3b"."field_bits"]
 "knock_surface_state" = 0x7
 
+["layouts"."1nb0a"]
+"ascd_main_bit" = 0x7
+
+["layouts"."1nb0a"."field_bits"]
+"knock_surface_state" = 0x6
+
 ["layouts"."1nd"]
 "ascd_main_bit" = 0x5
 
 ["layouts"."1nd"."field_bits"]
+"knock_surface_state" = 0x6
+
+["layouts"."1nf2d"]
+"ascd_main_bit" = 0x6
+
+["layouts"."1nf2d"."field_bits"]
+"knock_surface_state" = 0x6
+
+["layouts"."1nh0c"]
+"ascd_main_bit" = 0x6
+
+["layouts"."1nh0c"."field_bits"]
+"knock_surface_state" = 0x6
+
+["layouts"."1nh0d"]
+"ascd_main_bit" = 0x6
+
+["layouts"."1nh0d"."field_bits"]
 "knock_surface_state" = 0x6
 
 ["layouts"."7mfk"]

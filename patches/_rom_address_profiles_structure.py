@@ -175,10 +175,9 @@ def _expected_map_hooks(
         "eeprom_periodic_task": eeprom_persistence.rom.start + 0x1A0,
     }
     if profile.cvtc_model == "single_exhaust":
-        return common | {
+        single = common | {
             "ignition_lookup_493e8": _rebased(code["ignition_adapter"].entry, rom_offset),
             "ignition_lookup_4e1c0_a": _rebased(code["ignition_adapter"].entry, rom_offset),
-            "ignition_lookup_4e1c0_b": _rebased(code["ignition_adapter"].entry, rom_offset),
             "fuel_compensation_lookup_2c648": _rebased(
                 code["fuel_compensation_adapter"].entry, rom_offset
             ),
@@ -194,6 +193,9 @@ def _expected_map_hooks(
             ),
             "idle_ignition_lookup": _rebased(code["idle_ignition_adapter"].entry, rom_offset),
         }
+        if "ignition_lookup_4e1c0_b" in profile.map_hook_by_key:
+            single["ignition_lookup_4e1c0_b"] = _rebased(code["ignition_adapter"].entry, rom_offset)
+        return single
     if profile.has_dual_cvtc:
         extra = profile.extra_cvtc_storage
         if extra is None:
@@ -312,7 +314,14 @@ def _validate_can_mailbox_symbols(
             f"{profile.rom}: telemetry mailbox_index {mailbox_index} must be "
             "a non-diagnostic mailbox in HCAN1 1..31"
         )
-    if profile.capabilities.can_telemetry:
+    regs = mailbox.bank_registers(mailbox_index)
+    expected_record_addr = profile.hcan1_mailbox_table.record_address_for(mailbox_index)
+    off_table_tx = (
+        expected_record_addr is None
+        and mailbox_index == mailbox.TXCR1_PROHIBITED_TX_MAILBOX
+        and profile.hcan1_mailbox_table.off_table_mb31_available
+    )
+    if profile.capabilities.can_telemetry and not off_table_tx:
         control_mailbox = dict(telemetry_layout.control_mailbox_overrides).get(
             profile.rom, telemetry_layout.control_mailbox
         )
@@ -321,15 +330,20 @@ def _validate_can_mailbox_symbols(
                 f"{profile.rom}: telemetry mailbox_index {mailbox_index} "
                 "conflicts with control mailbox"
             )
-    regs = mailbox.bank_registers(mailbox_index)
-    expected_record_addr = profile.hcan1_mailbox_table.record_address_for(mailbox_index)
     feedback_record = 0xA308AA20 if profile.uses_mb1_alias_hcan1 else 0x0308AA20
+    record_mismatch = (
+        ("mailbox_record_address" in symbols or "mailbox_record_stock" in symbols)
+        if off_table_tx
+        else (
+            expected_record_addr is None
+            or symbols.get("mailbox_record_address") != expected_record_addr
+            or symbols.get("mailbox_record_stock") not in mailbox.STOCK_INACTIVE_RECORDS
+        )
+    )
     if (
-        expected_record_addr is None
-        or symbols["mailbox_record_address"] != expected_record_addr
+        record_mismatch
         or symbols["mailbox_data"] != regs.mailbox_data
         or symbols["mailbox_mask"] != regs.mailbox_mask
-        or symbols["mailbox_record_stock"] not in mailbox.STOCK_INACTIVE_RECORDS
         or symbols["occupied_mailbox_record_stock"] != 0x04000000
         or symbols["feedback_config_record_value"] != feedback_record
     ):

@@ -85,6 +85,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff2782"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000afdf8"
+note = "Verified app2_address on 1ba0a at 0xffff2782"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff27b4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000aee12"
+note = "Verified app2_address on 1bf0a at 0xffff27b4"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff2852"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000b1d4c"
+note = "Verified app2_address on 1ca4a at 0xffff2852"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff2856"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000b1fbc"
+note = "Verified app2_address on 1cj0c at 0xffff2856"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff2856"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:000b1fbc"
+note = "Verified app2_address on 1cj1b at 0xffff2856"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe96fc"
 
@@ -102,6 +152,16 @@ value = "fffe96fc"
 note = """
 The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, \
 from FFFE96FC on 1EK7A."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff26dc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000b0ce4"
+note = "Verified app2_address on 1mb6a at 0xffff26dc"
 
 [[symbol]]
 layout = "1me3b"
@@ -125,6 +185,16 @@ supports = "identity"
 at = "1me3b:000faaac"
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff2732"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000ab802"
+note = "Verified app2_address on 1nb0a at 0xffff2732"
+
+[[symbol]]
 layout = "1nd"
 address = "fffe96fa"
 
@@ -144,6 +214,36 @@ separate target qualification."""
 kind = "l0"
 supports = "identity"
 at = "1nd:000eec98"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff26dc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000b13f4"
+note = "Verified app2_address on 1nf2d at 0xffff26dc"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff26dc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000b1210"
+note = "Verified app2_address on 1nh0c at 0xffff26dc"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff26dc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:000b14a0"
+note = "Verified app2_address on 1nh0d at 0xffff26dc"
 
 [[symbol]]
 layout = "7mfk"

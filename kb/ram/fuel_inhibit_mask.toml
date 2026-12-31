@@ -173,6 +173,61 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff2390"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:00050772"
+note = """
+Verified CAN telemetry v3 source fuel_inhibit_mask on 1ba0a at 0xffff2390"""
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff23b0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:00050892"
+note = """
+Verified CAN telemetry v3 source fuel_inhibit_mask on 1bf0a at 0xffff23b0"""
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff2430"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:00051d76"
+note = """
+Verified CAN telemetry v3 source fuel_inhibit_mask on 1ca4a at 0xffff2430"""
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff2430"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:00051f7e"
+note = """
+Verified CAN telemetry v3 source fuel_inhibit_mask on 1cj0c at 0xffff2430"""
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff2430"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:00051f7e"
+note = """
+Verified CAN telemetry v3 source fuel_inhibit_mask on 1cj1b at 0xffff2430"""
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe92ac"
 width = 16
@@ -193,6 +248,17 @@ at = "1ek7a:000213ee"
 note = """
 The 16-bit stock access at 0x213EE covers the first byte that telemetry \
 reads."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff22e8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:0004f05a"
+note = """
+Verified CAN telemetry v3 source fuel_inhibit_mask on 1mb6a at 0xffff22e8"""
 
 [[symbol]]
 layout = "1me3b"
@@ -222,6 +288,17 @@ against it at 00033056. A set bit selects unsigned fallback word fffe937e at \
 binding without a physical cylinder-order claim."""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff2354"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0004ff38"
+note = """
+Verified CAN telemetry v3 source fuel_inhibit_mask on 1nb0a at 0xffff2354"""
+
+[[symbol]]
 layout = "1nd"
 address = "fffe92e4"
 
@@ -247,6 +324,39 @@ Function 000302b6 reads byte fffe92e4 at 0003030c and tests the request mask \
 against it at 0003030e. A set bit selects unsigned fallback word fffe93ae at \
 00030320 instead of the requested pulse word. This is a target consumer \
 binding without a physical cylinder-order claim."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff22e8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:0004f5f6"
+note = """
+Verified CAN telemetry v3 source fuel_inhibit_mask on 1nf2d at 0xffff22e8"""
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff22e8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0004f3fa"
+note = """
+Verified CAN telemetry v3 source fuel_inhibit_mask on 1nh0c at 0xffff22e8"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff22e8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:0004f6a2"
+note = """
+Verified CAN telemetry v3 source fuel_inhibit_mask on 1nh0d at 0xffff22e8"""
 
 [[symbol]]
 layout = "7mfk"

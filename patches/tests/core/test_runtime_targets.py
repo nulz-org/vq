@@ -205,8 +205,8 @@ def test_relocated_8mfk_target_has_complete_projected_runtime(layout_id):
     assert target.map_layout.variant == "dual-cvtc"
     assert target.launch_control_layout is None
     assert not target.launch_control_payloads
-    assert target.telemetry_layout is None
-    assert not target.telemetry_payloads
+    assert (target.telemetry_layout is not None) == profile.capabilities.can_telemetry
+    assert bool(target.telemetry_payloads) == profile.capabilities.can_telemetry
     assert set(profile.map_family_by_key) <= set(target.map_layout.family_by_key)
     assert set(target.map_payloads) == {unit.key for unit in target.map_layout.assembly_units}
 
@@ -301,8 +301,8 @@ def test_vq37_target_has_complete_target_specific_runtime(layout_id):
     assert (target.family, target.map_layout.variant) == (profile.family, profile.map_variant)
     assert target.launch_control_layout is None
     assert not target.launch_control_payloads
-    assert target.telemetry_layout is None
-    assert not target.telemetry_payloads
+    assert (target.telemetry_layout is not None) == profile.capabilities.can_telemetry
+    assert bool(target.telemetry_payloads) == profile.capabilities.can_telemetry
     assert set(profile.map_family_by_key) <= set(target.map_layout.family_by_key)
     assert set(target.map_payloads) == {unit.key for unit in target.map_layout.assembly_units}
     assert (
@@ -423,10 +423,13 @@ def test_write_can_bindings_header_uses_target_cruise_free_and_mailbox_bindings(
     base_target = runtime_targets.load_runtime_target(rom)
     with pytest.raises(runtime_targets.RuntimeTargetError, match="mailbox_allocation"):
         runtime_targets.project_can_layout(profile, "0" * 64)
+    scan = mailbox.scan_mailbox_table(base_target.stock_image.data, profile.hcan1_mailbox_table)
+    use_icc_fallback = not scan.table_free_mailboxes
     alloc = mailbox.allocate_mailboxes(
         base_target.stock_image.data,
         profile.hcan1_mailbox_table,
-        require_table_tx=True,
+        require_table_tx=not use_icc_fallback,
+        allow_off_table_mb31_mb0_fallback=use_icc_fallback,
     )
     can_layout = runtime_targets.project_can_layout(profile, "0" * 64, mailbox_allocation=alloc)
     synth_target = replace(base_target, telemetry_layout=can_layout)

@@ -178,6 +178,61 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff2526"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0004ae22"
+note = """
+Verified CAN telemetry v3 source knock_surface_state on 1ba0a at 0xffff2526"""
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff254e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0004af58"
+note = """
+Verified CAN telemetry v3 source knock_surface_state on 1bf0a at 0xffff254e"""
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff25ce"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0004c43a"
+note = """
+Verified CAN telemetry v3 source knock_surface_state on 1ca4a at 0xffff25ce"""
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff25d2"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:0004c604"
+note = """
+Verified CAN telemetry v3 source knock_surface_state on 1cj0c at 0xffff25d2"""
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff25d2"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:0004c604"
+note = """
+Verified CAN telemetry v3 source knock_surface_state on 1cj1b at 0xffff25d2"""
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe9467"
 
@@ -189,6 +244,17 @@ name = "high_detonation"
 kind = "l0"
 at = "1ek7a:000ac3d6"
 note = "The target controller reads FFFE9467 and tests bit 7 at 0xAC3DC."
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff2474"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:0002e25c"
+note = """
+Verified CAN telemetry v3 source knock_surface_state on 1mb6a at 0xffff2474"""
 
 [[symbol]]
 layout = "1me3b"
@@ -301,6 +367,17 @@ Bit 7 of the calibration byte enables the hysteresis block of the knock \
 function; the stock image sets it"""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff24ea"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0002d87c"
+note = """
+Verified CAN telemetry v3 source knock_surface_state on 1nb0a at 0xffff24ea"""
+
+[[symbol]]
 layout = "1nd"
 address = "fffe9488"
 
@@ -317,6 +394,39 @@ independently reviewed. This grounds the target selector-byte storage and \
 this bit-6 branch without transferring the canonical producer hysteresis, \
 claiming physical knock detection, or establishing cadence. Other bits \
 retain their distinct roles."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff2474"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:0002e5f8"
+note = """
+Verified CAN telemetry v3 source knock_surface_state on 1nf2d at 0xffff2474"""
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff2474"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0002e5f8"
+note = """
+Verified CAN telemetry v3 source knock_surface_state on 1nh0c at 0xffff2474"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff2474"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:0002e6a4"
+note = """
+Verified CAN telemetry v3 source knock_surface_state on 1nh0d at 0xffff2474"""
 
 [[symbol]]
 layout = "7mfk"

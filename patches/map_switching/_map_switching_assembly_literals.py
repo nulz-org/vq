@@ -154,9 +154,10 @@ def _expected_long_literals(layout: Layout) -> dict[str, int]:
         if ee.startup_cold_return_pc is not None:
             if ee.startup_can_return_pc is None:
                 raise ValueError("eeprom_persistence requires startup_can_return_pc")
+            if ee.startup_can_return_pc:
+                literals["startup_can_pr"] = ee.startup_can_return_pc
             literals.update(
                 {
-                    "startup_can_pr": ee.startup_can_return_pc,
                     "startup_cold_pr": ee.startup_cold_return_pc,
                     "startup_eeprom_boot_restore": code["eeprom_boot_restore"].entry,
                     "startup_eeprom_warm_sync": code["eeprom_warm_sync"].entry,

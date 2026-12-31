@@ -2,6 +2,86 @@ former = ["feedback_dispatch_literal"]
 width = 32
 
 [[symbol]]
+layout = "1ba0a"
+address = "000cea9c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:000cea9c"
+value = "000d15f6"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "cruise_feedback_serializer hook on 1ba0a"
+
+[[symbol]]
+layout = "1bf0a"
+address = "000cf618"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:000cf618"
+value = "000d2130"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "cruise_feedback_serializer hook on 1bf0a"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000d7964"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:000d7964"
+value = "000da53c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "cruise_feedback_serializer hook on 1ca4a"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000d7dc4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:000d7dc4"
+value = "000da99c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "cruise_feedback_serializer hook on 1cj0c"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000d7ca0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:000d7ca0"
+value = "000da878"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "cruise_feedback_serializer hook on 1cj1b"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00141d28"
 
@@ -31,6 +111,22 @@ value = "001438e0"
 note = "The exact stock word holds the displaced target."
 
 [[symbol]]
+layout = "1mb6a"
+address = "000da668"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:000da668"
+value = "000dbada"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "cruise_feedback_serializer hook on 1mb6a"
+
+[[symbol]]
 layout = "1me3b"
 address = "001216e4"
 
@@ -48,6 +144,22 @@ at = "1me3b:001216e4"
 value = "00123264"
 
 [[symbol]]
+layout = "1nb0a"
+address = "000c9060"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:000c9060"
+value = "000cbbc2"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "cruise_feedback_serializer hook on 1nb0a"
+
+[[symbol]]
 layout = "1nd"
 address = "00115490"
 
@@ -63,6 +175,54 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1nd:00115490"
 value = "00116e4c"
+
+[[symbol]]
+layout = "1nf2d"
+address = "000dae98"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:000dae98"
+value = "000dc30a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "cruise_feedback_serializer hook on 1nf2d"
+
+[[symbol]]
+layout = "1nh0c"
+address = "000dabac"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:000dabac"
+value = "000dc01e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "cruise_feedback_serializer hook on 1nh0c"
+
+[[symbol]]
+layout = "1nh0d"
+address = "000daf5c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:000daf5c"
+value = "000dc3ce"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-selector.md"
+note = "cruise_feedback_serializer hook on 1nh0d"
 
 [[symbol]]
 layout = "7mfk"
@@ -150,3 +310,63 @@ supports = "identity"
 at = "1ek7a:00141d28"
 value = "001438e0"
 note = "The exact stock word holds the displaced target."
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:000c9060"
+value = "000cbbc2"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:000cea9c"
+value = "000d15f6"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:000cf618"
+value = "000d2130"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:000d7964"
+value = "000da53c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:000d7ca0"
+value = "000da878"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:000d7dc4"
+value = "000da99c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:000dabac"
+value = "000dc01e"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:000dae98"
+value = "000dc30a"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:000daf5c"
+value = "000dc3ce"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:000da668"
+value = "000dbada"

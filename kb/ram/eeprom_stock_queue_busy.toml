@@ -2,6 +2,56 @@ home = "jk00c"
 width = 8
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff2db2"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0006b31c"
+note = "Verified stock_busy_address on 1ba0a at 0xffff2db2"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff2df4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0006bbc2"
+note = "Verified stock_busy_address on 1bf0a at 0xffff2df4"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff2ec6"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0006d0b8"
+note = "Verified stock_busy_address on 1ca4a at 0xffff2ec6"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff2eca"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:0006d4ea"
+note = "Verified stock_busy_address on 1cj0c at 0xffff2eca"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff2eca"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:0006d4ea"
+note = "Verified stock_busy_address on 1cj1b at 0xffff2eca"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffea21e"
 level = "code"
@@ -22,6 +72,16 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM queue busy flag byte (idle at 0) on 1ek7a"
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff2e8a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:00068bc6"
+note = "Verified stock_busy_address on 1mb6a at 0xffff2e8a"
 
 [[symbol]]
 layout = "1me3b"
@@ -46,6 +106,16 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM queue busy flag byte (idle at 0) on 1me3b"
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff2d6e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0006969a"
+note = "Verified stock_busy_address on 1nb0a at 0xffff2d6e"
+
+[[symbol]]
 layout = "1nd"
 address = "fffea016"
 level = "code"
@@ -66,6 +136,36 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM queue busy flag byte (idle at 0) on 1nd"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff2e8e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000692e6"
+note = "Verified stock_busy_address on 1nf2d at 0xffff2e8e"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff2e8e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000690ee"
+note = "Verified stock_busy_address on 1nh0c at 0xffff2e8e"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff2e8e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:00069392"
+note = "Verified stock_busy_address on 1nh0d at 0xffff2e8e"
 
 [[symbol]]
 layout = "jk00c"

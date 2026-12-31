@@ -1,0 +1,24 @@
+summary = """
+HCAN1 physical mailbox 31 eight-byte message-data base at control base +8."""
+note = [
+    """
+Custom CAN telemetry uses off-table physical mailbox 31 for transmission on \
+zero-table-free SH7058 ICC layouts where all 30 stock mailbox table records \
+(MB1..MB30) are occupied.""",
+]
+level = "code"
+home = "1cj1b"
+unit = "CAN payload bytes"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffffdce8"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
+note = """
+SH7058S hardware manual REJ09B0177-0500, sections 17.2.4 and 17.3.1 to \
+17.3.3, places the eight data bytes of HCAN1 mailbox 31 at 0xffffd800 + \
+0x108 + 31*0x20 = 0xffffdce8."""

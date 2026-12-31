@@ -80,9 +80,18 @@ def knock_evaluator_stub(address: int) -> bytes:
     offset-binary metric of the evaluated channel, so a wrapper that reads the
     channel state before the stock call observes the stale metric instead.
     """
-    if address % 4:
+    if address % 2:
         raise VerificationError(f"knock evaluator stub is not aligned at {address:#x}")
-    return EVALUATOR_STUB_CODE + EVALUATOR_STAGE_ADDRESS.to_bytes(4, "big")
+    if address % 4 == 0:
+        return EVALUATOR_STUB_CODE + EVALUATOR_STAGE_ADDRESS.to_bytes(4, "big")
+    # 2-byte-aligned SH-2E function entry: adjust PC-relative mov.l disp from 5 to 6
+    # and append one unreachable nop after the rts delay slot so the literal is 4-byte aligned.
+    return (
+        bytes.fromhex("d106")
+        + EVALUATOR_STUB_CODE[2:]
+        + bytes.fromhex("0009")
+        + EVALUATOR_STAGE_ADDRESS.to_bytes(4, "big")
+    )
 
 
 def _bounded_capture_callers(
@@ -137,6 +146,45 @@ def _measured_regions(key: str) -> tuple[str, ...] | None:
     return None
 
 
+def _ecu_control_dead_scope(
+    parsed: core_assembly.ParsedSource,
+) -> tuple[tuple[tuple[int, int], ...], set[tuple[int, int]]]:
+    """Return statically unreachable ranges and outcomes when LC/RI pointers are bound to 0."""
+    literals = core_assembly.long_literals(parsed)
+    lc_absent = literals.get("ecu_ctrl_lc_cfg", 1) == 0
+    ri_absent = literals.get("ecu_ctrl_ri_cfg", 1) == 0
+    if not lc_absent and not ri_absent:
+        return (), set()
+    dead_ranges: list[tuple[int, int]] = []
+    dead_outcomes: set[tuple[int, int]] = set()
+    labels = parsed.labels
+    if lc_absent:
+        bt_lc = next(
+            row.address
+            for row in parsed.statements
+            if row.kind == "instruction"
+            and row.address >= labels["ecu_ctrl_lc_chk_rom"]
+            and row.text == "bt ecu_ctrl_lc_unsupported"
+        )
+        dead_outcomes.add((bt_lc, bt_lc + 2))
+        dead_ranges.append((bt_lc + 2, labels["ecu_ctrl_lc_unsupported"]))
+        dead_ranges.append((labels["ecu_ctrl_lc_validate"], labels["ecu_ctrl_rot_idle"]))
+    if ri_absent:
+        bt_ri = next(
+            row.address
+            for row in parsed.statements
+            if row.kind == "instruction"
+            and row.address >= labels["ecu_ctrl_rot_idle"]
+            and row.text == "bt ecu_ctrl_ri_unsupported"
+        )
+        dead_outcomes.add((bt_ri, bt_ri + 2))
+        dead_ranges.append((bt_ri + 2, labels["ecu_ctrl_ri_unsupported"]))
+        dead_ranges.append((labels["ecu_ctrl_ri_enqueue"], labels["ecu_ctrl_ok"]))
+    if lc_absent and ri_absent:
+        dead_ranges.append((labels["ecu_ctrl_ok"], labels["ecu_ctrl_arg_err"]))
+    return tuple(dead_ranges), dead_outcomes
+
+
 def _measured_statements(
     key: str,
     parsed: core_assembly.ParsedSource,
@@ -145,6 +193,15 @@ def _measured_statements(
     """Select fixed regions without qualifying the other entries of a unit."""
     if not parsed.statements:
         return parsed.statements
+    if key == "ecu_control":
+        dead_ranges, _ = _ecu_control_dead_scope(parsed)
+        if not dead_ranges:
+            return parsed.statements
+        return tuple(
+            row
+            for row in parsed.statements
+            if not any(start <= row.address < end for start, end in dead_ranges)
+        )
     regions = _measured_regions(key)
     if regions is None:
         return parsed.statements
@@ -423,6 +480,8 @@ def _build_wrapper_model(
         for row in _measured_statements(key, parsed, layout):
             if row.kind == "instruction":
                 _record_measured_instruction(model, parsed, row, fixture, layout)
+    _, dead_ecu_outcomes = _ecu_control_dead_scope(parsed_by_unit["ecu_control"])
+    model.outcomes.difference_update(dead_ecu_outcomes)
     if (
         not model.entries <= model.instructions.keys()
         or not private_returns

@@ -11,6 +11,56 @@ role = "service"
 block = "cruise/block"
 
 [[symbol]]
+layout = "1ba0a"
+address = "000e1438"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000e1438"
+note = "Verified selector_function function on 1ba0a at 0x000e1438"
+
+[[symbol]]
+layout = "1bf0a"
+address = "000e1e80"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000e1e80"
+note = "Verified selector_function function on 1bf0a at 0x000e1e80"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000ea480"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000ea480"
+note = "Verified selector_function function on 1ca4a at 0x000ea480"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000ea8e0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000ea8e0"
+note = "Verified selector_function function on 1cj0c at 0x000ea8e0"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000ea7bc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:000ea7bc"
+note = "Verified selector_function function on 1cj1b at 0x000ea7bc"
+
+[[symbol]]
 layout = "1ek7a"
 address = "0015894c"
 
@@ -19,6 +69,16 @@ kind = "l0"
 supports = "identity"
 at = "1ek7a:0015894c"
 note = "The selector host word at 001555E0 names the displaced stock function."
+
+[[symbol]]
+layout = "1mb6a"
+address = "000eb734"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000eb734"
+note = "Verified selector_function function on 1mb6a at 0x000eb734"
 
 [[symbol]]
 layout = "1me3b"
@@ -32,6 +92,16 @@ to = "7mfk:000d09d8"
 note = "Exact selector entry recovered from its caller"
 
 [[symbol]]
+layout = "1nb0a"
+address = "000db7bc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000db7bc"
+note = "Verified selector_function function on 1nb0a at 0x000db7bc"
+
+[[symbol]]
 layout = "1nd"
 address = "00129cbc"
 
@@ -41,6 +111,36 @@ supports = "homology"
 at = "1nd:00129cbc"
 to = "7mfk:000d09d8"
 note = "Exact selector entry recovered from its caller"
+
+[[symbol]]
+layout = "1nf2d"
+address = "000ec174"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000ec174"
+note = "Verified selector_function function on 1nf2d at 0x000ec174"
+
+[[symbol]]
+layout = "1nh0c"
+address = "000ebe88"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000ebe88"
+note = "Verified selector_function function on 1nh0c at 0x000ebe88"
+
+[[symbol]]
+layout = "1nh0d"
+address = "000ec238"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:000ec238"
+note = "Verified selector_function function on 1nh0d at 0x000ec238"
 
 [[symbol]]
 layout = "7mfk"

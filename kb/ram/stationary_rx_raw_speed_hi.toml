@@ -2,6 +2,56 @@ home = "jk00c"
 width = 8
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff3caf"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000cfabc"
+note = "Verified rx_raw_speed_address on 1ba0a at 0xffff3caf"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff3cf7"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000d0658"
+note = "Verified rx_raw_speed_address on 1bf0a at 0xffff3cf7"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff3e41"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000d8a1e"
+note = "Verified rx_raw_speed_address on 1ca4a at 0xffff3e41"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff3e45"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000d8e7e"
+note = "Verified rx_raw_speed_address on 1cj0c at 0xffff3e45"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff3e45"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:000d8d5a"
+note = "Verified rx_raw_speed_address on 1cj1b at 0xffff3e45"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffeb4e9"
 level = "code"
@@ -21,6 +71,16 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Stationary vehicle-speed CAN RX raw speed high byte (big-endian u16) on \
 1ek7a"""
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff3e79"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000dac38"
+note = "Verified rx_raw_speed_address on 1mb6a at 0xffff3e79"
 
 [[symbol]]
 layout = "1me3b"
@@ -44,6 +104,16 @@ Stationary vehicle-speed CAN RX raw speed high byte (big-endian u16) on \
 1me3b"""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff3c4b"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000ca08c"
+note = "Verified rx_raw_speed_address on 1nb0a at 0xffff3c4b"
+
+[[symbol]]
 layout = "1nd"
 address = "fffeb06f"
 level = "code"
@@ -61,6 +131,36 @@ supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Stationary vehicle-speed CAN RX raw speed high byte (big-endian u16) on 1nd"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff3e89"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000db468"
+note = "Verified rx_raw_speed_address on 1nf2d at 0xffff3e89"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff3e81"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000db17c"
+note = "Verified rx_raw_speed_address on 1nh0c at 0xffff3e81"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff3e89"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:000db52c"
+note = "Verified rx_raw_speed_address on 1nh0d at 0xffff3e89"
 
 [[symbol]]
 layout = "jk00c"

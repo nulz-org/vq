@@ -34,13 +34,13 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def test_minimal_runtime_kb_contract_and_fleet_growth_budget():
     est = runtime_contract.estimate_fleet_growth(root=ROOT)
-    assert len(est.donor_layouts) == 7
-    assert len(est.remaining_qualified_layouts) == 26
+    assert len(est.donor_layouts) == 17
+    assert len(est.remaining_qualified_layouts) == 16
     assert est.deferred_layouts == {"6gg0c": "unqualified_1ux0e_image"}
     assert "6gg0c" not in est.remaining_qualified_layouts
-    # Total KB growth stays around ~4-6% instead of +54k full-census functions.
+    # Total KB growth stays bounded (~2-7%) instead of +54k full-census functions.
     assert 0.5 < est.growth_percent <= 7.0
-    assert est.full_census_functions_avoided > 54_000
+    assert est.full_census_functions_avoided >= len(est.remaining_qualified_layouts) * 2_000
 
     # 7mfk minimal single_exhaust contract includes all 12 map families, 19 map hooks,
     # and 7 can hooks (not just its sparse kb/feature/*.toml symbol subset).
@@ -54,10 +54,25 @@ def test_minimal_runtime_kb_contract_and_fleet_growth_budget():
     assert (
         sum(1 for r in c7.requirements if r.feature == "can_telemetry" and r.section == "hook") == 7
     )
-    for single_lid in ("jl20a", "1nh0c", "1nf2d", "1nh0d", "1mb6a"):
-        assert est.per_layout_missing[single_lid] >= 70
+    assert est.per_layout_missing["jl20a"] >= 70
 
-    for donor in ("jk00c", "jk78c", "1nd", "1me3b", "1ek7a"):
+    for donor in (
+        "jk00c",
+        "jk78c",
+        "1nd",
+        "1me3b",
+        "1ek7a",
+        "1nb0a",
+        "1ba0a",
+        "1bf0a",
+        "1ca4a",
+        "1cj1b",
+        "1cj0c",
+        "1nh0c",
+        "1nf2d",
+        "1nh0d",
+        "1mb6a",
+    ):
         audit = runtime_contract.audit_layout_runtime_contract(donor, root=ROOT)
         assert audit.complete is True
         assert audit.missing_meanings == ()
@@ -66,6 +81,24 @@ def test_minimal_runtime_kb_contract_and_fleet_growth_budget():
     assert audit_7mfk.has_runtime_metadata is True
     assert audit_7mfk.missing_metadata_keys == ()
     assert len(audit_7mfk.bound_meanings) >= 80
+
+
+def test_runtime_contract_audit_detects_dropped_feature_target(tmp_path: Path) -> None:
+    import shutil
+    import tomllib
+
+    from kb import store
+
+    shutil.copytree(ROOT / "kb", tmp_path / "kb")
+    ct_path = tmp_path / "kb" / "feature" / "can_telemetry.toml"
+    doc = tomllib.loads(ct_path.read_text(encoding="utf-8"))
+    doc["target"] = [t for t in doc["target"] if t.get("layout") != "1nh0c"]
+    ct_path.write_text(store.render("feature", doc), encoding="utf-8")
+
+    audit = runtime_contract.audit_layout_runtime_contract("1nh0c", root=tmp_path)
+    assert audit.donor_layout == "7mfk"
+    assert audit.complete is False
+    assert "feature:can_telemetry" in audit.missing_metadata_keys
 
 
 def test_verified_cascade_donor_chains():

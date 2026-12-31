@@ -1,6 +1,86 @@
 width = 32
 
 [[symbol]]
+layout = "1ba0a"
+address = "00021b08"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:00021b08"
+value = "0004a7a0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "knock_interval_latch CAN telemetry hook on 1ba0a"
+
+[[symbol]]
+layout = "1bf0a"
+address = "00021b04"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:00021b04"
+value = "0004a8a0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "knock_interval_latch CAN telemetry hook on 1bf0a"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00021b4c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:00021b4c"
+value = "0004bd88"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "knock_interval_latch CAN telemetry hook on 1ca4a"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00021b4c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:00021b4c"
+value = "0004bf88"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "knock_interval_latch CAN telemetry hook on 1cj0c"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00021b4c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:00021b4c"
+value = "0004bf88"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "knock_interval_latch CAN telemetry hook on 1cj1b"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00022280"
 
@@ -18,6 +98,22 @@ value = "00073348"
 note = """
 The periodic task word selects the knock coordinator, which consumes the \
 saturating count and clears it at 0x736C0."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "00021b54"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:00021b54"
+value = "000497a4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "knock_interval_latch CAN telemetry hook on 1mb6a"
 
 [[symbol]]
 layout = "1me3b"
@@ -40,6 +136,22 @@ at = "1me3b:000221f0"
 value = "00071d64"
 
 [[symbol]]
+layout = "1nb0a"
+address = "00021ab4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:00021ab4"
+value = "0004a01c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "knock_interval_latch CAN telemetry hook on 1nb0a"
+
+[[symbol]]
 layout = "1nd"
 address = "00022184"
 
@@ -58,6 +170,54 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1nd:00022184"
 value = "0006d948"
+
+[[symbol]]
+layout = "1nf2d"
+address = "00021b54"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:00021b54"
+value = "00049b4c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "knock_interval_latch CAN telemetry hook on 1nf2d"
+
+[[symbol]]
+layout = "1nh0c"
+address = "00021b54"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:00021b54"
+value = "00049b44"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "knock_interval_latch CAN telemetry hook on 1nh0c"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00021b54"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:00021b54"
+value = "00049bf8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "knock_interval_latch CAN telemetry hook on 1nh0d"
 
 [[symbol]]
 layout = "7mfk"
@@ -156,3 +316,63 @@ value = "00073348"
 note = """
 The periodic task word selects the knock coordinator, which consumes the \
 saturating count and clears it at 0x736C0."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:00021ab4"
+value = "0004a01c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:00021b08"
+value = "0004a7a0"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:00021b04"
+value = "0004a8a0"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:00021b4c"
+value = "0004bd88"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:00021b4c"
+value = "0004bf88"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:00021b4c"
+value = "0004bf88"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:00021b54"
+value = "00049b44"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:00021b54"
+value = "00049b4c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:00021b54"
+value = "00049bf8"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:00021b54"
+value = "000497a4"

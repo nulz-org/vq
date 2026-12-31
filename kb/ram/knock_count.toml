@@ -43,6 +43,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff21e6"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0004b40e"
+note = "Verified CAN telemetry knock_count on 1ba0a at 0xffff21e6"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff2206"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0004b50e"
+note = "Verified CAN telemetry knock_count on 1bf0a at 0xffff2206"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff2286"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0004c9ea"
+note = "Verified CAN telemetry knock_count on 1ca4a at 0xffff2286"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff2286"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:0004cbea"
+note = "Verified CAN telemetry knock_count on 1cj0c at 0xffff2286"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff2286"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:0004cbea"
+note = "Verified CAN telemetry knock_count on 1cj1b at 0xffff2286"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe90fa"
 
@@ -62,6 +112,16 @@ The periodic coordinator reads the saturating event count at 0x73640 and \
 0x73688 and clears it at 0x736C0."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "ffff213e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_count on 1mb6a at 0xffff213e"
+
+[[symbol]]
 layout = "1me3b"
 address = "fffe90fe"
 
@@ -76,6 +136,16 @@ The knock function 1me3b:00071d64 reads this saturating counter at \
 7mfk coordinator consumes and clears the count."""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff21b2"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0004afb8"
+note = "Verified CAN telemetry knock_count on 1nb0a at 0xffff21b2"
+
+[[symbol]]
 layout = "1nd"
 address = "fffe9136"
 
@@ -85,6 +155,36 @@ supports = "homology"
 at = "1nd:0006dbde"
 to = "7mfk:ffff2142"
 note = "Target knock event function updates this saturating counter"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff213e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_count on 1nf2d at 0xffff213e"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff213e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_count on 1nh0c at 0xffff213e"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff213e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_count on 1nh0d at 0xffff213e"
 
 [[symbol]]
 layout = "7mfk"

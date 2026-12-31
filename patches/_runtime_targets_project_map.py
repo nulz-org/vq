@@ -18,7 +18,6 @@ from patches._runtime_targets_types import (
     ZERO_SHA256,
     RuntimeTargetError,
 )
-from patches.can_telemetry import can_telemetry_layout
 from patches.map_switching import map_switching_layout
 
 if TYPE_CHECKING:
@@ -573,21 +572,22 @@ def _project_map(
     mailbox_allocation: mailbox.MailboxAllocation | None = None,
 ) -> map_switching_layout.Layout:
     base = map_switching_layout.load_layout()
-    can_base = can_telemetry_layout.load_layout()
     cf_prof = profile.cruise_free
     ee_prof = profile.eeprom_persistence
     if cf_prof is None or ee_prof is None:
         raise RuntimeTargetError(f"{profile.rom}: missing cruise_free or eeprom_persistence")
     rom_offset, ram_offset = _envelope_offsets(profile, base)
-    can_return_pc = (
-        can_base.code_region_by_key["startup_wrapper"].entry + rom_offset + 0x24
-        if profile.capabilities.can_telemetry
-        else 0
-    )
+    # CAN Telemetry v3 telemetry_startup_wrapper tail-jumps via jmp @r0 without
+    # modifying PR or pushing onto r15, so startup_wrapper never sees a CAN return PC.
+    can_return_pc = 0
     unit_prototypes = _project_unit_prototypes(profile, base)
     equ_header = target_symbols.render_equ_header(
         profile.rom,
-        symbols=target_symbols.symbols_for_profile(profile, mailbox_allocation=mailbox_allocation),
+        symbols=target_symbols.symbols_for_profile(
+            profile,
+            mailbox_allocation=mailbox_allocation,
+            feature=None if mailbox_allocation is not None else "map_switching",
+        ),
     )
     source_texts = {
         unit.key: _bind_target_source(
@@ -709,11 +709,21 @@ def _project_map(
             purpose=f"Exact {profile.rom} stock SCI2 release helper entry word.",
         ),
     )
-    base_anchors = (
-        ()
-        if profile.is_vq37
-        else tuple(anchor for anchor in base.anchors if anchor.key == "startup_clear_start_stock")
-    )
+    _sh7058_startup_clear_addrs = {
+        "1mb6a": 0x000029C4,
+        "1nh0c": 0x000028D8,
+        "1nf2d": 0x000028D8,
+        "1nh0d": 0x000028D8,
+    }
+    if profile.is_vq37:
+        base_anchors = ()
+    else:
+        clear_addr = _sh7058_startup_clear_addrs.get(profile.layout_id, 0x000029CC)
+        base_anchors = tuple(
+            replace(anchor, address=clear_addr)
+            for anchor in base.anchors
+            if anchor.key == "startup_clear_start_stock"
+        )
     layout = replace(
         base,
         rom=profile.rom,

@@ -36,22 +36,22 @@ required meanings without a symbol there, each by the state of its status.
 
 | Layout | Images | Runtime allocation | Map Switching | Rolling Launch | CAN telemetry | Rotational Idle | Live Tuning | Editor definitions |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `1ba0a` | 1BA0A | no target | no target | no target | no target | no target | no target | supported; 2 meanings without a symbol (2 absent) |
-| `1bf0a` | 1BF0A, 1BF2A | no target | no target | no target | no target | no target | no target | supported; 2 meanings without a symbol (2 absent) |
+| `1ba0a` | 1BA0A | supported; ROM `0xE3008..0xE6F00`, RAM `0xFFFF6000..0xFFFF6300` | supported; 13 switched families | planned | supported; mailbox 26; every field available | no target | no target | supported; 2 meanings without a symbol (2 absent) |
+| `1bf0a` | 1BF0A, 1BF2A | supported; ROM `0xE3808..0xE7700`, RAM `0xFFFF6100..0xFFFF6400` | supported; 13 switched families | planned | supported; mailbox 2; every field available | no target | no target | supported; 2 meanings without a symbol (2 absent) |
 | `1bu4a` | 1BU4A, 1BU5A, 1WW2A, 1WW3A | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
-| `1ca4a` | 1CA4A, 1CA5A, 1CJ0A, 1CJ1A, 1CL0A | no target | no target | no target | no target | no target | no target | supported; 2 meanings without a symbol (2 absent) |
-| `1cj0c` | 1CJ0C | no target | no target | no target | no target | no target | no target | supported; 2 meanings without a symbol (2 absent) |
-| `1cj1b` | 1CJ1B | no target | no target | no target | no target | no target | no target | supported; 2 meanings without a symbol (2 absent) |
+| `1ca4a` | 1CA4A, 1CA5A, 1CJ0A, 1CJ1A, 1CL0A | supported; ROM `0xEC008..0xEFF00`, RAM `0xFFFF6400..0xFFFF6700` | supported; 13 switched families | planned | supported; mailbox 2; every field available | no target | no target | supported; 2 meanings without a symbol (2 absent) |
+| `1cj0c` | 1CJ0C | supported; ROM `0xEC408..0xF0300`, RAM `0xFFFF6400..0xFFFF6700` | supported; 13 switched families | planned | supported; mailbox 2; every field available | no target | no target | supported; 2 meanings without a symbol (2 absent) |
+| `1cj1b` | 1CJ1B | supported; ROM `0xEC408..0xF0300`, RAM `0xFFFF6400..0xFFFF6700` | supported; 13 switched families | planned | supported; mailbox 31; every field available | no target | no target | supported; 2 meanings without a symbol (2 absent) |
 | `1ek7a` | 1EK7A | supported; ROM `0x162108..0x166000`, RAM `0xFFFF5600..0xFFFF5900` | supported; 18 switched families | planned | planned; mailbox 26; 4 fields unavailable (4 absent) | no target | no target | supported; 16 meanings without a symbol (16 absent) |
-| `1mb6a` | 1MB6A | no target | no target | no target | no target | no target | no target | supported; 4 meanings without a symbol (4 absent) |
+| `1mb6a` | 1MB6A | supported; ROM `0xEF108..0xF3000`, RAM `0xFFFF6300..0xFFFF6600` | supported; 12 switched families | planned | supported; mailbox 26; every field available | no target | no target | supported; 4 meanings without a symbol (4 absent) |
 | `1me3b` | 1ME3B | supported; ROM `0x13B108..0x13F000`, RAM `0xFFFF0C00..0xFFFF0F00` | supported; 18 switched families, 4 unsupported | planned | planned; mailbox 26; 4 fields unavailable (4 absent) | no target | supported | supported; 16 meanings without a symbol (16 absent) |
 | `1mh2a` | 1MH2A | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `1my2a` | 1MY2A, 1MY3A | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
-| `1nb0a` | 1NB0A, 1NB0B | no target | no target | no target | no target | no target | no target | supported; 2 meanings without a symbol (2 absent) |
+| `1nb0a` | 1NB0A, 1NB0B | supported; ROM `0xDE808..0xE2700`, RAM `0xFFFF6000..0xFFFF6300` | supported; 13 switched families | planned | supported; mailbox 2; every field available | no target | no target | supported; 2 meanings without a symbol (2 absent) |
 | `1nd` | 1ND0A, 1ND3B, JU66B | supported; ROM `0x132108..0x136000`, RAM `0xFFFF0C00..0xFFFF0F00` | supported; 18 switched families, 4 unsupported | planned | planned; mailbox 26; 3 fields unavailable (3 absent) | no target | no target | supported; 13 meanings without a symbol (13 absent) |
-| `1nf2d` | 1NF2D | no target | no target | no target | no target | no target | no target | supported; 4 meanings without a symbol (4 absent) |
-| `1nh0c` | 1NH0C, 1NH1C, 1UV1B | no target | no target | no target | no target | no target | no target | supported; 4 meanings without a symbol (4 absent) |
-| `1nh0d` | 1NH0D | no target | no target | no target | no target | no target | no target | supported; 4 meanings without a symbol (4 absent) |
+| `1nf2d` | 1NF2D | supported; ROM `0xEF108..0xF3000`, RAM `0xFFFF6300..0xFFFF6600` | supported; 12 switched families | planned | supported; mailbox 26; every field available | no target | no target | supported; 4 meanings without a symbol (4 absent) |
+| `1nh0c` | 1NH0C, 1NH1C, 1UV1B | supported; ROM `0xEF108..0xF3000`, RAM `0xFFFF6300..0xFFFF6600` | supported; 12 switched families | planned | supported; mailbox 26; every field available | no target | no target | supported; 4 meanings without a symbol (4 absent) |
+| `1nh0d` | 1NH0D | supported; ROM `0xEF108..0xF3000`, RAM `0xFFFF6300..0xFFFF6600` | supported; 12 switched families | planned | supported; mailbox 26; every field available | no target | no target | supported; 4 meanings without a symbol (4 absent) |
 | `1nk6a` | 1NK6A | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `1pn5a` | 1A45B, 1A46C, 1A46D, 1A47B, 1PN5A, 1PN5B, 1PP9A, 3GY0D, 3GY1D, 3GY2D, 3GY3D, 3LW0C, 3LW1C, 3LW2C, 3LW3C, 3LW4C, 3LW5C, 3LW6C, CT60C, CT61C, CT62C, CT63C, CT64C, JK35C, JK36C, JK37C, JK38C, JK39C, JK50C, JK51C | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `1ww3b` | 1WW3B, 3EV2A, 3EV3A | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |

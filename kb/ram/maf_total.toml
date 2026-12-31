@@ -131,6 +131,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff39a2"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0003d768"
+note = "Verified CAN telemetry v3 source maf_total_raw on 1ba0a at 0xffff39a2"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff39ea"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0003d838"
+note = "Verified CAN telemetry v3 source maf_total_raw on 1bf0a at 0xffff39ea"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff3b1e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0003e958"
+note = "Verified CAN telemetry v3 source maf_total_raw on 1ca4a at 0xffff3b1e"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff3b22"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:0003e968"
+note = "Verified CAN telemetry v3 source maf_total_raw on 1cj0c at 0xffff3b22"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff3b22"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:0003e968"
+note = "Verified CAN telemetry v3 source maf_total_raw on 1cj1b at 0xffff3b22"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffeb186"
 
@@ -150,6 +200,16 @@ The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, \
 from FFFEB186 on 1EK7A."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "ffff3b44"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:0003cf94"
+note = "Verified CAN telemetry v3 source maf_total_raw on 1mb6a at 0xffff3b44"
+
+[[symbol]]
 layout = "1me3b"
 address = "fffeae4e"
 
@@ -166,6 +226,16 @@ product publication; upstream combined-flow production, physical mass-flow \
 conversion, diagnostic identity and cadence retain separate qualification."""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff394a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0003cfa8"
+note = "Verified CAN telemetry v3 source maf_total_raw on 1nb0a at 0xffff394a"
+
+[[symbol]]
 layout = "1nd"
 address = "fffead0a"
 
@@ -180,6 +250,36 @@ eight and caps it at 0xffff. Store 000456d4 publishes the low word to \
 fffeab70+0x19a=fffead0a. This independently grounds target storage and its \
 product publication; upstream combined-flow production, physical mass-flow \
 conversion, diagnostic identity and cadence retain separate qualification."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff3b54"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:0003d33c"
+note = "Verified CAN telemetry v3 source maf_total_raw on 1nf2d at 0xffff3b54"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff3b4c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0003d334"
+note = "Verified CAN telemetry v3 source maf_total_raw on 1nh0c at 0xffff3b4c"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff3b54"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:0003d3e8"
+note = "Verified CAN telemetry v3 source maf_total_raw on 1nh0d at 0xffff3b54"
 
 [[symbol]]
 layout = "7mfk"

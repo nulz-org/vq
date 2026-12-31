@@ -5,6 +5,86 @@ storage = "uint32"
 emit = false
 
 [[symbol]]
+layout = "1ba0a"
+address = "0000988a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:0000988a"
+value = "0308aa20"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for feedback_config_record_address on 1ba0a"
+
+[[symbol]]
+layout = "1bf0a"
+address = "000098b6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:000098b6"
+value = "0308aa20"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for feedback_config_record_address on 1bf0a"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000099f4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:000099f4"
+value = "0308aa20"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for feedback_config_record_address on 1ca4a"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000099f8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:000099f8"
+value = "0308aa20"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for feedback_config_record_address on 1cj0c"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000099f8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:000099f8"
+value = "0308aa20"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for feedback_config_record_address on 1cj1b"
+
+[[symbol]]
 layout = "1ek7a"
 address = "000099c4"
 
@@ -22,6 +102,22 @@ value = "a308aa20"
 note = """
 Type A3 configures stock feedback ID 0x551 as an alias of physical HCAN1 \
 mailbox 1."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "000096a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:000096a0"
+value = "a308aa20"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for feedback_config_record_address on 1mb6a"
 
 [[symbol]]
 layout = "1me3b"
@@ -42,6 +138,22 @@ at = "1me3b:0000984c"
 value = "a308aa20"
 
 [[symbol]]
+layout = "1nb0a"
+address = "0000980e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:0000980e"
+value = "0308aa20"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for feedback_config_record_address on 1nb0a"
+
+[[symbol]]
 layout = "1nd"
 address = "00009768"
 
@@ -58,6 +170,54 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1nd:00009768"
 value = "a308aa20"
+
+[[symbol]]
+layout = "1nf2d"
+address = "000096a4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:000096a4"
+value = "a308aa20"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for feedback_config_record_address on 1nf2d"
+
+[[symbol]]
+layout = "1nh0c"
+address = "000096a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:000096a0"
+value = "a308aa20"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for feedback_config_record_address on 1nh0c"
+
+[[symbol]]
+layout = "1nh0d"
+address = "000096a4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:000096a4"
+value = "a308aa20"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for feedback_config_record_address on 1nh0d"
 
 [[symbol]]
 layout = "7mfk"

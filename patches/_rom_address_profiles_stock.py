@@ -64,6 +64,31 @@ def _validate_unreferenced_routine(profile: AddressProfile, data: bytes) -> None
             )
 
 
+def _validate_dual_octane_ignition_pools(profile: AddressProfile, data: bytes) -> None:
+    if profile.ignition_coordinator != "dual_octane":
+        return
+    ign_fn = profile.map_symbol_by_key.get("ignition_lookup")
+    if ign_fn is None:
+        return
+    needle = ign_fn.to_bytes(4, "big")
+    search_space = data[: profile.free_rom.start]
+    actual_pools: set[int] = set()
+    pos = search_space.find(needle)
+    while pos != -1:
+        if pos % 4 == 0:
+            actual_pools.add(pos)
+        pos = search_space.find(needle, pos + 1)
+    declared_pools = {
+        hook.address for hook in profile.map_hooks if hook.key.startswith("ignition_lookup_")
+    }
+    if actual_pools != declared_pools:
+        raise AddressProfileError(
+            f"{profile.rom}: ignition_lookup literal pools "
+            f"{sorted(hex(a) for a in actual_pools)} != declared hooks "
+            f"{sorted(hex(a) for a in declared_pools)}"
+        )
+
+
 def _validate_stock_hooks_and_dids(profile: AddressProfile, data: bytes) -> None:
     hooks = profile.map_hooks + profile.rolling_hooks + profile.can_hooks
     checked: dict[int, int] = {}
@@ -81,6 +106,8 @@ def _validate_stock_hooks_and_dids(profile: AddressProfile, data: bytes) -> None
         actual = _read_u32(data, item.pointer_address, f"{profile.rom}.{item.key}")
         if actual != 0xFFFFFFFF:
             raise AddressProfileError(f"{profile.rom}.{item.key}: diagnostic pointer is occupied")
+
+    _validate_dual_octane_ignition_pools(profile, data)
 
 
 def _validate_allocated_tx_mailbox(
@@ -126,8 +153,15 @@ def _validate_stock_can_anchors(profile: AddressProfile, data: bytes) -> None:
                 f"{profile.rom}.{key}: stock is {actual:#010x}, expected {expected:#010x}"
             )
 
-    canonical_mb_addr = can["mailbox_record_address"]
-    if profile.rom == profile.canonical_rom or alloc.tx_record_address == canonical_mb_addr:
+    canonical_mb_addr = can.get("mailbox_record_address")
+    if canonical_mb_addr is None:
+        if profile.rom == profile.canonical_rom and not (
+            alloc.uses_off_table_mb31_tx and alloc.uses_off_table_mb0_rx
+        ):
+            raise AddressProfileError(
+                f"{profile.rom}.mailbox_record: off-table profile requires MB31 TX / MB0 RX"
+            )
+    elif profile.rom == profile.canonical_rom or alloc.tx_record_address == canonical_mb_addr:
         actual_mb = _read_u32(data, canonical_mb_addr, f"{profile.rom}.mailbox_record")
         expected_mb = can["mailbox_record_stock"]
         if actual_mb != expected_mb:

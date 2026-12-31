@@ -410,6 +410,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff11f5"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0004f926"
+note = "Verified CAN telemetry v3 source apc_command_raw on 1ba0a at 0xffff11f5"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff11f5"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0004fa2a"
+note = "Verified CAN telemetry v3 source apc_command_raw on 1bf0a at 0xffff11f5"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff11f5"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:00050f24"
+note = "Verified CAN telemetry v3 source apc_command_raw on 1ca4a at 0xffff11f5"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff11f5"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:00051130"
+note = "Verified CAN telemetry v3 source apc_command_raw on 1cj0c at 0xffff11f5"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff11f5"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:00051130"
+note = "Verified CAN telemetry v3 source apc_command_raw on 1cj1b at 0xffff11f5"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe81e7"
 
@@ -427,6 +477,16 @@ value = "fffe81e7"
 note = """
 The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, \
 from FFFE81E7 on 1EK7A."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff11cf"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:0004e4ba"
+note = "Verified CAN telemetry v3 source apc_command_raw on 1mb6a at 0xffff11cf"
 
 [[symbol]]
 layout = "1me3b"
@@ -456,6 +516,16 @@ supports = "identity"
 at = "1me3b:00079154"
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff11f5"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0004f0e2"
+note = "Verified CAN telemetry v3 source apc_command_raw on 1nb0a at 0xffff11f5"
+
+[[symbol]]
 layout = "1nd"
 address = "fffe81dd"
 
@@ -481,6 +551,36 @@ at = "1nd:00074d1a"
 kind = "l0"
 supports = "identity"
 at = "1nd:00074d44"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff11cf"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:0004e862"
+note = "Verified CAN telemetry v3 source apc_command_raw on 1nf2d at 0xffff11cf"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff11cf"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0004e85a"
+note = "Verified CAN telemetry v3 source apc_command_raw on 1nh0c at 0xffff11cf"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff11cf"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:0004e90e"
+note = "Verified CAN telemetry v3 source apc_command_raw on 1nh0d at 0xffff11cf"
 
 [[symbol]]
 layout = "7mfk"

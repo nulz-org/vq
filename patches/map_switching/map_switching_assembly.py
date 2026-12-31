@@ -222,7 +222,7 @@ def validate_assembly_sources(layout: Layout | None = None) -> dict[str, ParsedS
     actual_literals: dict[str, int] = {}
     parsed_by_unit: dict[str, ParsedSource] = {}
     source_texts = layout.source_text_by_unit
-    rom_symbols = target_symbols.symbols_for_rom(layout.rom)
+    rom_symbols = target_symbols.symbols_for_rom(layout.rom, feature="map_switching")
 
     for unit in layout.assembly_units:
         parsed = _parse_unit_source(unit, source_dir, source_texts, rom_symbols)

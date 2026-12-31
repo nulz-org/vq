@@ -231,6 +231,76 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff4364"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0003a2d4"
+note = "Verified port_state_address on 1ba0a at 0xffff4364"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff43c0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0003a2f4"
+note = "Verified port_state_address on 1bf0a at 0xffff43c0"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff4588"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0003b1d6"
+note = "Verified port_state_address on 1ca4a at 0xffff4588"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff458c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:0003adf4"
+note = "Verified port_state_address on 1cj0c at 0xffff458c"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff458c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:0003adf4"
+note = "Verified port_state_address on 1cj1b at 0xffff458c"
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff444a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:0003950a"
+note = "Verified port_state_address on 1mb6a at 0xffff444a"
+
+[[symbol]]
+layout = "1nb0a"
+address = "ffff42f8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00039af4"
+note = "Verified port_state_address on 1nb0a at 0xffff42f8"
+
+[[symbol]]
 layout = "1nd"
 address = "fffeb7f4"
 level = "code"
@@ -281,6 +351,36 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Ignition/port state byte gating CAN stationary frame reception and EEPROM \
 write admission on 1nd"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff445a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000398ae"
+note = "Verified port_state_address on 1nf2d at 0xffff445a"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff4452"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000398a6"
+note = "Verified port_state_address on 1nh0c at 0xffff4452"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff445a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:0003995a"
+note = "Verified port_state_address on 1nh0d at 0xffff445a"
 
 [[symbol]]
 layout = "7mfk"

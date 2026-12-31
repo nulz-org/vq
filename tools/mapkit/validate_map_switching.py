@@ -9,7 +9,7 @@ from typing import Any
 from romcore import rom as romkit
 from romcore import rom_checksums, rom_defs_pack
 
-from patches import launch_control, map_switching
+from patches import launch_control, map_switching, rom_address_profiles
 from tools.mapkit import (
     build_patch_overlays,
     build_rom_defs,
@@ -229,8 +229,13 @@ def _validate_tracked_pack_and_overlays(
     index_doc = json.loads(index_path.read_text(encoding="utf-8"))
     if index_doc.get("pack_format") != build_patch_overlays.OVERLAY_PACK_FORMAT:
         raise ValueError("invalid defs/patch-overlays/index.json pack_format")
-    if len(index_doc.get("layouts") or ()) != 7:
-        raise ValueError("defs/patch-overlays/index.json must cover all 7 patched layouts")
+    expected_layouts = sorted(rom_address_profiles.load_layout_registry())
+    actual_layouts = sorted(str(entry.get("layout_id")) for entry in index_doc.get("layouts") or ())
+    if actual_layouts != expected_layouts:
+        raise ValueError(
+            "defs/patch-overlays/index.json must cover all patched layouts: "
+            f"expected {len(expected_layouts)}, got {len(actual_layouts)}"
+        )
     shard_path = overlay_dir / "7mfk.overlay.json"
     if not shard_path.is_file():
         raise ValueError(f"missing tracked 7mfk patch overlay shard: {shard_path}")

@@ -73,6 +73,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "000d3eb0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000d3eb0"
+note = "Verified CAN telemetry function stock_sle1_isr on 1ba0a at 0x000d3eb0"
+
+[[symbol]]
+layout = "1bf0a"
+address = "000d49bc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000d49bc"
+note = "Verified CAN telemetry function stock_sle1_isr on 1bf0a at 0x000d49bc"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000dcde0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000dcde0"
+note = "Verified CAN telemetry function stock_sle1_isr on 1ca4a at 0x000dcde0"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000dd240"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000dd240"
+note = "Verified CAN telemetry function stock_sle1_isr on 1cj0c at 0x000dd240"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000dd11c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:000dd11c"
+note = "Verified CAN telemetry function stock_sle1_isr on 1cj1b at 0x000dd11c"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00148084"
 
@@ -92,6 +142,16 @@ The stock HCAN1 SLE1 vector selects the 178-byte interrupt handler that \
 terminates with RTE."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "000de626"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000de626"
+note = "Verified CAN telemetry function stock_sle1_isr on 1mb6a at 0x000de626"
+
+[[symbol]]
 layout = "1me3b"
 address = "00127910"
 
@@ -103,6 +163,16 @@ to = "7mfk:000c7914"
 note = "Vector target supplies the complete ISR tail-chain entry"
 
 [[symbol]]
+layout = "1nb0a"
+address = "000ce47c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000ce47c"
+note = "Verified CAN telemetry function stock_sle1_isr on 1nb0a at 0x000ce47c"
+
+[[symbol]]
 layout = "1nd"
 address = "0011b334"
 
@@ -112,6 +182,36 @@ supports = "homology"
 at = "1nd:0011b334"
 to = "7mfk:000c7914"
 note = "Vector target supplies the complete ISR tail-chain entry"
+
+[[symbol]]
+layout = "1nf2d"
+address = "000dee6a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000dee6a"
+note = "Verified CAN telemetry function stock_sle1_isr on 1nf2d at 0x000dee6a"
+
+[[symbol]]
+layout = "1nh0c"
+address = "000deb7e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000deb7e"
+note = "Verified CAN telemetry function stock_sle1_isr on 1nh0c at 0x000deb7e"
+
+[[symbol]]
+layout = "1nh0d"
+address = "000def2e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:000def2e"
+note = "Verified CAN telemetry function stock_sle1_isr on 1nh0d at 0x000def2e"
 
 [[symbol]]
 layout = "7mfk"

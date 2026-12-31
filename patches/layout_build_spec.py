@@ -161,13 +161,12 @@ def _make_extra_symbol_resolver(
         has_lt = "live_tuning" in active_features
 
         if has_ms:
-            has_can_ret = use_cold_pr and has_ct
+            # CAN Telemetry v3 telemetry_startup_wrapper tail-jumps via jmp @r0
+            # without modifying PR or pushing onto r15.
             out["MS_STARTUP_USE_COLD_PR"] = 1 if use_cold_pr else 0
-            out["MS_STARTUP_HAS_CAN_RETURN_PC"] = 1 if has_can_ret else 0
+            out["MS_STARTUP_HAS_CAN_RETURN_PC"] = 0
             out["MS_STARTUP_HAS_MSPE"] = 1 if has_mspe else 0
-            out["MS_STARTUP_CAN_PR"] = (
-                flash_plan.addr("can_wrappers") + 0x70 + 0x24 if has_can_ret else 0
-            )
+            out["MS_STARTUP_CAN_PR"] = 0
             if has_mspe:
                 out["EE_TELEMETRY_STATUS"] = (
                     ram_plan.addr("can_state") + 0x07 if has_ct else ram_plan.addr("ee_ram") + 0x3F

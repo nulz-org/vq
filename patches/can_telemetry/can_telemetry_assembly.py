@@ -539,10 +539,16 @@ def validate_assembly_sources(
     can_telemetry_profile.generate(check=True)
     manifest = can_telemetry_profile.load_manifest()
     identity = _manifest_identity(manifest)
-    rom_symbols = {
-        **target_symbols.symbols_for_rom(layout.rom, feature="can_telemetry"),
-        **layout.hcan_symbols(),
-    }
+    if layout.source_literal_by_unit:
+        rom_symbols = {
+            **layout.hcan_symbols(),
+            "CAN_TX_OFF_TABLE_INIT": 1 if layout.mailbox_record_address is None else 0,
+        }
+    else:
+        rom_symbols = {
+            **target_symbols.symbols_for_rom(layout.rom, feature="can_telemetry"),
+            **layout.hcan_symbols(),
+        }
     expected_literals = layout.source_literal_by_unit or _expected_long_literals(
         layout, rom_symbols
     )

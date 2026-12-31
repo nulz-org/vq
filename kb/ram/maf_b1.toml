@@ -134,6 +134,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff1024"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0003d7bc"
+note = "Verified CAN telemetry v3 source maf_b1_raw on 1ba0a at 0xffff1024"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff1024"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0003d88c"
+note = "Verified CAN telemetry v3 source maf_b1_raw on 1bf0a at 0xffff1024"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff1024"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0003e9ac"
+note = "Verified CAN telemetry v3 source maf_b1_raw on 1ca4a at 0xffff1024"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff1024"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:0003e9bc"
+note = "Verified CAN telemetry v3 source maf_b1_raw on 1cj0c at 0xffff1024"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff1024"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:0003e9bc"
+note = "Verified CAN telemetry v3 source maf_b1_raw on 1cj1b at 0xffff1024"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe8028"
 
@@ -153,6 +203,16 @@ The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, \
 from FFFE8028 on 1EK7A."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "ffff1020"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:0003cfe0"
+note = "Verified CAN telemetry v3 source maf_b1_raw on 1mb6a at 0xffff1020"
+
+[[symbol]]
 layout = "1me3b"
 address = "fffe8024"
 
@@ -170,6 +230,16 @@ diagnostic-word storage and its publication without inheriting the scaler \
 contract, physical voltage conversion, diagnostic bank identity or cadence."""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff1024"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0003cffc"
+note = "Verified CAN telemetry v3 source maf_b1_raw on 1nb0a at 0xffff1024"
+
+[[symbol]]
 layout = "1nd"
 address = "fffe8024"
 
@@ -185,6 +255,36 @@ corresponding raw source is fffe8d76+2*channel; an original source equal to \
 supplies channel zero in delay slot 0004564a. This grounds the first \
 diagnostic-word storage and its publication without inheriting the scaler \
 contract, physical voltage conversion, diagnostic bank identity or cadence."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff1020"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000895bc"
+note = "Verified CAN telemetry v3 source maf_b1_raw on 1nf2d at 0xffff1020"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff1020"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000893cc"
+note = "Verified CAN telemetry v3 source maf_b1_raw on 1nh0c at 0xffff1020"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff1020"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:00089668"
+note = "Verified CAN telemetry v3 source maf_b1_raw on 1nh0d at 0xffff1020"
 
 [[symbol]]
 layout = "7mfk"

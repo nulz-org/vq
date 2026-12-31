@@ -5,6 +5,72 @@ storage = "uint32"
 emit = false
 
 [[symbol]]
+layout = "1ba0a"
+address = "000098de"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:000098de"
+value = "05000000"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for mailbox_record_address on 1ba0a"
+
+[[symbol]]
+layout = "1bf0a"
+address = "000098aa"
+images = ["1BF0A"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:000098aa"
+value = "05000000"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for mailbox_record_address on 1bf0a"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000099e8"
+images = ["1CA4A", "1CJ0A", "1CL0A"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:000099e8"
+value = "05000000"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for mailbox_record_address on 1ca4a"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000099ec"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:000099ec"
+value = "05000000"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for mailbox_record_address on 1cj0c"
+
+[[symbol]]
 layout = "1ek7a"
 address = "000099a8"
 
@@ -22,6 +88,22 @@ value = "05000000"
 note = """
 The stock mailbox 26 record is inactive in the 36-record application HCAN1 \
 table at 0x9944."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "00009684"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:00009684"
+value = "05000000"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for mailbox_record_address on 1mb6a"
 
 [[symbol]]
 layout = "1me3b"
@@ -42,6 +124,22 @@ at = "1me3b:00009830"
 value = "05000000"
 
 [[symbol]]
+layout = "1nb0a"
+address = "00009802"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:00009802"
+value = "05000000"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for mailbox_record_address on 1nb0a"
+
+[[symbol]]
 layout = "1nd"
 address = "0000974c"
 images = ["1ND0A", "1ND3B"]
@@ -59,6 +157,55 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1nd:0000974c"
 value = "05000000"
+
+[[symbol]]
+layout = "1nf2d"
+address = "00009688"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:00009688"
+value = "05000000"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for mailbox_record_address on 1nf2d"
+
+[[symbol]]
+layout = "1nh0c"
+address = "00009684"
+images = ["1NH0C", "1NH1C"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:00009684"
+value = "05000000"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for mailbox_record_address on 1nh0c"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00009688"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:00009688"
+value = "05000000"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for mailbox_record_address on 1nh0d"
 
 [[symbol]]
 layout = "7mfk"

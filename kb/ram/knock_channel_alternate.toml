@@ -1,4 +1,54 @@
 [[symbol]]
+layout = "1ba0a"
+address = "ffff21e7"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0004ba1a"
+note = "Verified CAN telemetry knock_channel_alternate on 1ba0a at 0xffff21e7"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff2207"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0004bb1a"
+note = "Verified CAN telemetry knock_channel_alternate on 1bf0a at 0xffff2207"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff2287"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0004cff6"
+note = "Verified CAN telemetry knock_channel_alternate on 1ca4a at 0xffff2287"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff2287"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:0004d1f6"
+note = "Verified CAN telemetry knock_channel_alternate on 1cj0c at 0xffff2287"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff2287"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:0004d1f6"
+note = "Verified CAN telemetry knock_channel_alternate on 1cj1b at 0xffff2287"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe90fb"
 
@@ -8,6 +58,16 @@ at = "1ek7a:00073d5a"
 note = """
 The knock threshold lookup selects the alternate channel byte while stock \
 selector bit 3 is set."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff213f"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_channel_alternate on 1mb6a at 0xffff213f"
 
 [[symbol]]
 layout = "1me3b"
@@ -21,6 +81,16 @@ to = "7mfk:ffff2143"
 note = "Target evaluator reads this channel byte while selector bit 3 is set"
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff21b3"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0004b27a"
+note = "Verified CAN telemetry knock_channel_alternate on 1nb0a at 0xffff21b3"
+
+[[symbol]]
 layout = "1nd"
 address = "fffe9137"
 
@@ -30,6 +100,36 @@ supports = "homology"
 at = "1nd:0006ee84"
 to = "7mfk:ffff2143"
 note = "Target evaluator reads this channel byte while selector bit 3 is set"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff213f"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_channel_alternate on 1nf2d at 0xffff213f"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff213f"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_channel_alternate on 1nh0c at 0xffff213f"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff213f"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified CAN telemetry knock_channel_alternate on 1nh0d at 0xffff213f"
 
 [[symbol]]
 layout = "7mfk"

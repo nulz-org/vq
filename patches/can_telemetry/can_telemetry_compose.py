@@ -66,13 +66,14 @@ def composition_write_ranges(
         for unit in layout.assembly_units
     ]
     ranges.append(layout.configuration)
-    ranges.append(
-        common.AddressRange(
-            layout.mailbox_record_address,
-            layout.mailbox_record_address + 4,
-            "mailbox_record",
+    if layout.mailbox_record_address is not None:
+        ranges.append(
+            common.AddressRange(
+                layout.mailbox_record_address,
+                layout.mailbox_record_address + 4,
+                "mailbox_record",
+            )
         )
-    )
     ranges.extend(
         common.AddressRange(hook.address, hook.address + hook.width, f"hook.{hook.key}")
         for hook in layout.hooks
@@ -201,8 +202,9 @@ def build_expected(
     for unit in layout.assembly_units:
         data[unit.span.start : unit.span.end] = blobs[unit.key]
     data[layout.configuration.start : layout.configuration.end] = configuration
-    start = layout.mailbox_record_address
-    data[start : start + 4] = mailbox_record
+    if layout.mailbox_record_address is not None:
+        start = layout.mailbox_record_address
+        data[start : start + 4] = mailbox_record
     for hook in layout.hooks:
         data[hook.address : hook.address + hook.width] = hook.replacement.to_bytes(
             hook.width, order
@@ -281,9 +283,10 @@ def validate_composed(
         actual = int.from_bytes(composed[hook.address : hook.address + hook.width], order)
         if actual != hook.replacement:
             raise ValueError(f"{hook.key}: composed hook differs")
-    start = layout.mailbox_record_address
-    if composed[start : start + 4] != expected_parts.mailbox_record:
-        raise ValueError(f"mailbox-{layout.mailbox_index} record differs")
+    if layout.mailbox_record_address is not None:
+        start = layout.mailbox_record_address
+        if composed[start : start + 4] != expected_parts.mailbox_record:
+            raise ValueError(f"mailbox-{layout.mailbox_index} record differs")
     if (
         composed[layout.reserved_rom.start : layout.reserved_rom.end]
         != bytes([0xFF]) * layout.reserved_rom.size
@@ -309,7 +312,7 @@ def compose(
     model, configuration_bytes = validated_configuration(
         configuration, layout=layout, base=base_bytes
     )
-    mailbox_record = model.mailbox_record()
+    mailbox_record = model.mailbox_record() if layout.mailbox_record_address is not None else b""
     data = build_expected(
         layout, base_bytes, validated_unit_blobs, configuration_bytes, mailbox_record
     )

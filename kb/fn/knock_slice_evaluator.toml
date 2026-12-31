@@ -94,6 +94,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "0004b60c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0004b60c"
+note = "Stock target function for knock_margin_latch on 1ba0a at 0x0004b60c"
+
+[[symbol]]
+layout = "1bf0a"
+address = "0004b70c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0004b70c"
+note = "Stock target function for knock_margin_latch on 1bf0a at 0x0004b70c"
+
+[[symbol]]
+layout = "1ca4a"
+address = "0004cbe8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0004cbe8"
+note = "Stock target function for knock_margin_latch on 1ca4a at 0x0004cbe8"
+
+[[symbol]]
+layout = "1cj0c"
+address = "0004cde8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:0004cde8"
+note = "Stock target function for knock_margin_latch on 1cj0c at 0x0004cde8"
+
+[[symbol]]
+layout = "1cj1b"
+address = "0004cde8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:0004cde8"
+note = "Stock target function for knock_margin_latch on 1cj1b at 0x0004cde8"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00073f08"
 former = ["aboriginal-chupacabra/fn/1ek7a-00073f08"]
@@ -119,6 +169,16 @@ supports = "identity"
 at = "1ek7a:00073f08"
 
 [[symbol]]
+layout = "1mb6a"
+address = "0004a456"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:0004a456"
+note = "Stock target function for knock_margin_latch on 1mb6a at 0x0004a456"
+
+[[symbol]]
 layout = "1me3b"
 address = "00072920"
 former = ["heavenly-fox/fn/1me3b-00072920"]
@@ -129,6 +189,16 @@ supports = "identity"
 at = "1me3b:00072920"
 
 [[symbol]]
+layout = "1nb0a"
+address = "0004ae6c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0004ae6c"
+note = "Stock target function for knock_margin_latch on 1nb0a at 0x0004ae6c"
+
+[[symbol]]
 layout = "1nd"
 address = "0006ea18"
 former = ["ruby-boobook/fn/1nd-0006ea18"]
@@ -137,6 +207,16 @@ former = ["ruby-boobook/fn/1nd-0006ea18"]
 kind = "l0"
 supports = "identity"
 at = "1nd:0006ea18"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0004a7fe"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:0004a7fe"
+note = "Stock target function for knock_margin_latch on 1nf2d at 0x0004a7fe"
 
 [[symbol]]
 layout = "1nh0c"
@@ -154,6 +234,16 @@ note = """
 Strict 1-to-1 mnemonic L0 function match (466 insns, 932 bytes) from \
 1nd:0006ea18; corroborated by 1ek7a, 1me3b; homologous callers=1, \
 callees=4."""
+
+[[symbol]]
+layout = "1nh0d"
+address = "0004a8aa"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:0004a8aa"
+note = "Stock target function for knock_margin_latch on 1nh0d at 0x0004a8aa"
 
 [[symbol]]
 layout = "7mfk"

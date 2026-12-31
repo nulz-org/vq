@@ -189,6 +189,61 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff1034"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:0004fc18"
+note = """
+Verified CAN telemetry v3 source normalized_load_raw on 1ba0a at 0xffff1034"""
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff1034"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0004fd0c"
+note = """
+Verified CAN telemetry v3 source normalized_load_raw on 1bf0a at 0xffff1034"""
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff1034"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0004d65c"
+note = """
+Verified CAN telemetry v3 source normalized_load_raw on 1ca4a at 0xffff1034"""
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff1034"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:00055cf8"
+note = """
+Verified CAN telemetry v3 source normalized_load_raw on 1cj0c at 0xffff1034"""
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff1034"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:00055cf8"
+note = """
+Verified CAN telemetry v3 source normalized_load_raw on 1cj1b at 0xffff1034"""
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe8050"
 width = 32
@@ -209,6 +264,17 @@ at = "1ek7a:00021326"
 note = """
 The 32-bit stock access at 0x21326 covers the first byte that telemetry \
 reads."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff1048"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000499fe"
+note = """
+Verified CAN telemetry v3 source normalized_load_raw on 1mb6a at 0xffff1048"""
 
 [[symbol]]
 layout = "1me3b"
@@ -244,6 +310,17 @@ supports = "identity"
 at = "1me3b:00079a44"
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff1034"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0005104a"
+note = """
+Verified CAN telemetry v3 source normalized_load_raw on 1nb0a at 0xffff1034"""
+
+[[symbol]]
 layout = "1nd"
 address = "fffe8034"
 level = "code"
@@ -270,6 +347,39 @@ identity remains unestablished."""
 kind = "l0"
 supports = "identity"
 at = "1nd:00021294"
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff1048"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:00049da6"
+note = """
+Verified CAN telemetry v3 source normalized_load_raw on 1nf2d at 0xffff1048"""
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff1048"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00049d9e"
+note = """
+Verified CAN telemetry v3 source normalized_load_raw on 1nh0c at 0xffff1048"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff1048"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:00049e52"
+note = """
+Verified CAN telemetry v3 source normalized_load_raw on 1nh0d at 0xffff1048"""
 
 [[symbol]]
 layout = "7mfk"

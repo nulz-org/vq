@@ -66,6 +66,106 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "000ce2f4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000ce2f4"
+note = "Stock target function for stationary_rx_dispatch on 1ba0a at 0x000ce2f4"
+
+[[symbol]]
+layout = "1bf0a"
+address = "000cee70"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000cee70"
+note = "Stock target function for stationary_rx_dispatch on 1bf0a at 0x000cee70"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000d71b8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000d71b8"
+note = "Stock target function for stationary_rx_dispatch on 1ca4a at 0x000d71b8"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000d7618"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000d7618"
+note = "Stock target function for stationary_rx_dispatch on 1cj0c at 0x000d7618"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000d74f4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:000d74f4"
+note = "Stock target function for stationary_rx_dispatch on 1cj1b at 0x000d74f4"
+
+[[symbol]]
+layout = "1mb6a"
+address = "000da1e0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000da1e0"
+note = "Stock target function for stationary_rx_dispatch on 1mb6a at 0x000da1e0"
+
+[[symbol]]
+layout = "1nb0a"
+address = "000c88b8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000c88b8"
+note = "Stock target function for stationary_rx_dispatch on 1nb0a at 0x000c88b8"
+
+[[symbol]]
+layout = "1nf2d"
+address = "000daa10"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000daa10"
+note = "Stock target function for stationary_rx_dispatch on 1nf2d at 0x000daa10"
+
+[[symbol]]
+layout = "1nh0c"
+address = "000da724"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000da724"
+note = "Stock target function for stationary_rx_dispatch on 1nh0c at 0x000da724"
+
+[[symbol]]
+layout = "1nh0d"
+address = "000daad4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:000daad4"
+note = "Stock target function for stationary_rx_dispatch on 1nh0d at 0x000daad4"
+
+[[symbol]]
 layout = "7mfk"
 address = "000c3b14"
 

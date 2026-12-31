@@ -464,14 +464,10 @@ def _eeprom_persistence_profile(row: object, context: str) -> EepromPersistenceP
         ),
         startup_shared_pointer=shared,
         acquire_entry_word=_uint(
-            table["acquire_entry_word"],
-            f"{context}.acquire_entry_word",
-            maximum=0xFFFF,
+            table["acquire_entry_word"], f"{context}.acquire_entry_word", maximum=0xFFFF
         ),
         release_entry_word=_uint(
-            table["release_entry_word"],
-            f"{context}.release_entry_word",
-            maximum=0xFFFF,
+            table["release_entry_word"], f"{context}.release_entry_word", maximum=0xFFFF
         ),
     )
     if result.pcdr_cs_mask != 0x0010:
@@ -629,6 +625,17 @@ def _parse_profile(layout_id: str, row: object, context: str) -> AddressProfile:
             )
         live_tuning_pool_size = pool_size
 
+    raw_map_hooks = table.get("map_hooks")
+    has_second_4e1c0 = is_canonical_7mfk or (
+        isinstance(raw_map_hooks, dict) and "ignition_lookup_4e1c0_b" in raw_map_hooks
+    )
+    raw_can_syms = table.get("can_symbols")
+    off_table_tx = (
+        isinstance(raw_can_syms, dict)
+        and raw_can_syms.get("mailbox_index") == mailbox.TXCR1_PROHIBITED_TX_MAILBOX
+        and "mailbox_record_address" not in raw_can_syms
+        and hcan1_mailbox_table.off_table_mb31_available
+    )
     profile = AddressProfile(
         layout_id=layout_id,
         canonical_rom=canonical_rom,
@@ -646,13 +653,11 @@ def _parse_profile(layout_id: str, row: object, context: str) -> AddressProfile:
         header_anchor_addr=scalar_ints["header_anchor_addr"],
         free_rom=AddressRange(scalar_ints["free_rom_start"], scalar_ints["free_rom_end"]),
         injected_rom=AddressRange(
-            scalar_ints["injected_rom_start"],
-            scalar_ints["injected_rom_end"],
+            scalar_ints["injected_rom_start"], scalar_ints["injected_rom_end"]
         ),
         free_ram=AddressRange(scalar_ints["free_ram_start"], scalar_ints["free_ram_end"]),
         injected_ram=AddressRange(
-            scalar_ints["injected_ram_start"],
-            scalar_ints["injected_ram_end"],
+            scalar_ints["injected_ram_start"], scalar_ints["injected_ram_end"]
         ),
         free_rom_windows=free_rom_windows,
         free_ram_windows=free_ram_windows,
@@ -670,7 +675,9 @@ def _parse_profile(layout_id: str, row: object, context: str) -> AddressProfile:
         map_hooks=(
             _hooks(
                 table["map_hooks"],
-                expected_map_hook_keys(cvtc_model, ignition_coordinator),
+                expected_map_hook_keys(
+                    cvtc_model, ignition_coordinator, has_second_4e1c0=has_second_4e1c0
+                ),
                 f"{context}.map_hooks",
                 chained=False,
             )
@@ -715,19 +722,16 @@ def _parse_profile(layout_id: str, row: object, context: str) -> AddressProfile:
             else ()
         ),
         can_hooks=(
-            _hooks(
-                table["can_hooks"],
-                CAN_HOOK_KEYS,
-                f"{context}.can_hooks",
-                chained=True,
-            )
+            _hooks(table["can_hooks"], CAN_HOOK_KEYS, f"{context}.can_hooks", chained=True)
             if "can_hooks" in table
             else ()
         ),
         can_symbols=(
             _address_table(
                 table["can_symbols"],
-                expected_can_symbol_keys(cvtc_model, telemetry_completion),
+                expected_can_symbol_keys(
+                    cvtc_model, telemetry_completion, off_table_tx=off_table_tx
+                ),
                 f"{context}.can_symbols",
             )
             if capabilities.map_switching or capabilities.can_telemetry
@@ -744,25 +748,18 @@ def _parse_profile(layout_id: str, row: object, context: str) -> AddressProfile:
         ),
         telemetry_unavailable=unavailable,
         telemetry_zero_source=(
-            _uint(
-                table["telemetry_zero_source"],
-                f"{context}.telemetry_zero_source",
-            )
+            _uint(table["telemetry_zero_source"], f"{context}.telemetry_zero_source")
             if "telemetry_zero_source" in table
             else None
         ),
         extra_cvtc_storage=(
-            _extra_storage(
-                table["extra_cvtc_storage"],
-                f"{context}.extra_cvtc_storage",
-            )
+            _extra_storage(table["extra_cvtc_storage"], f"{context}.extra_cvtc_storage")
             if cvtc_model == "dual_cvtc"
             else None
         ),
         ignition_state_storage=(
             _ignition_state_storage(
-                table["ignition_state_storage"],
-                f"{context}.ignition_state_storage",
+                table["ignition_state_storage"], f"{context}.ignition_state_storage"
             )
             if ignition_coordinator in ("vq37_gated_state", "vq37_fused_state")
             else None
@@ -787,8 +784,7 @@ def _parse_profile(layout_id: str, row: object, context: str) -> AddressProfile:
         ),
         eeprom_persistence=(
             _eeprom_persistence_profile(
-                table["eeprom_persistence"],
-                f"{context}.eeprom_persistence",
+                table["eeprom_persistence"], f"{context}.eeprom_persistence"
             )
             if capabilities.map_switching
             else None

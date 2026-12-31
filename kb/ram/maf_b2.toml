@@ -134,6 +134,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff1026"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000887b8"
+note = "Verified CAN telemetry v3 source maf_b2_raw on 1ba0a at 0xffff1026"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff1026"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0008918a"
+note = "Verified CAN telemetry v3 source maf_b2_raw on 1bf0a at 0xffff1026"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff1026"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0008b69a"
+note = "Verified CAN telemetry v3 source maf_b2_raw on 1ca4a at 0xffff1026"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff1026"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000b2f00"
+note = "Verified CAN telemetry v3 source maf_b2_raw on 1cj0c at 0xffff1026"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff1026"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:000b2f00"
+note = "Verified CAN telemetry v3 source maf_b2_raw on 1cj1b at 0xffff1026"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe802a"
 
@@ -153,6 +203,16 @@ The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, \
 from FFFE802A on 1EK7A."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "ffff1022"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:00088eba"
+note = "Verified CAN telemetry v3 source maf_b2_raw on 1mb6a at 0xffff1022"
+
+[[symbol]]
 layout = "1me3b"
 address = "fffe8026"
 
@@ -170,6 +230,16 @@ scaler contract, physical voltage conversion, diagnostic bank identity and \
 cadence retain separate qualification."""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff1026"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000862aa"
+note = "Verified CAN telemetry v3 source maf_b2_raw on 1nb0a at 0xffff1026"
+
+[[symbol]]
 layout = "1nd"
 address = "fffe8026"
 
@@ -185,6 +255,36 @@ fffe8026 at 0004568c through offset 2 of literal base fffe8024. This direct \
 store grounds the sibling storage independently of the indexed helper; the \
 scaler contract, physical voltage conversion, diagnostic bank identity and \
 cadence retain separate qualification."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff1022"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000895d2"
+note = "Verified CAN telemetry v3 source maf_b2_raw on 1nf2d at 0xffff1022"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff1022"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000893e2"
+note = "Verified CAN telemetry v3 source maf_b2_raw on 1nh0c at 0xffff1022"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff1022"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:0008967e"
+note = "Verified CAN telemetry v3 source maf_b2_raw on 1nh0d at 0xffff1022"
 
 [[symbol]]
 layout = "7mfk"

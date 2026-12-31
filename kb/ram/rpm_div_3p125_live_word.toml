@@ -6,6 +6,56 @@ identifier 0x180.""",
 ]
 
 [[symbol]]
+layout = "1ba0a"
+address = "ffff1200"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000396e0"
+note = "Verified rpm_fine_address on 1ba0a at 0xffff1200"
+
+[[symbol]]
+layout = "1bf0a"
+address = "ffff1200"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:00039700"
+note = "Verified rpm_fine_address on 1bf0a at 0xffff1200"
+
+[[symbol]]
+layout = "1ca4a"
+address = "ffff1200"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0003a5c0"
+note = "Verified rpm_fine_address on 1ca4a at 0xffff1200"
+
+[[symbol]]
+layout = "1cj0c"
+address = "ffff1200"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:0003a5d0"
+note = "Verified rpm_fine_address on 1cj0c at 0xffff1200"
+
+[[symbol]]
+layout = "1cj1b"
+address = "ffff1200"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:0003a5d0"
+note = "Verified rpm_fine_address on 1cj1b at 0xffff1200"
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe81f6"
 level = "code"
@@ -26,6 +76,16 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Fine engine speed word (3.125 RPM/count) for cruise-free stationary guard \
 and tach override on 1ek7a"""
+
+[[symbol]]
+layout = "1mb6a"
+address = "ffff11da"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000dc116"
+note = "Verified rpm_fine_address on 1mb6a at 0xffff11da"
 
 [[symbol]]
 layout = "1me3b"
@@ -50,6 +110,16 @@ Fine engine speed word (3.125 RPM/count) for cruise-free stationary guard \
 and tach override on 1me3b"""
 
 [[symbol]]
+layout = "1nb0a"
+address = "ffff1200"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00038f08"
+note = "Verified rpm_fine_address on 1nb0a at 0xffff1200"
+
+[[symbol]]
 layout = "1nd"
 address = "fffe81e8"
 level = "code"
@@ -70,6 +140,36 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Fine engine speed word (3.125 RPM/count) for cruise-free stationary guard \
 and tach override on 1nd"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "ffff11da"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000dc946"
+note = "Verified rpm_fine_address on 1nf2d at 0xffff11da"
+
+[[symbol]]
+layout = "1nh0c"
+address = "ffff11da"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000dc65a"
+note = "Verified rpm_fine_address on 1nh0c at 0xffff11da"
+
+[[symbol]]
+layout = "1nh0d"
+address = "ffff11da"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:000dca0a"
+note = "Verified rpm_fine_address on 1nh0d at 0xffff11da"
 
 [[symbol]]
 layout = "7mfk"

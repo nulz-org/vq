@@ -786,6 +786,7 @@ def test_verify_branch_outcomes_enforces_both_outcomes_and_exact_allowlist(lt_1m
 
 
 EXPECTED_MAP_HARNESS_COUNTS = {
+    (): (132, 91, 12),
     ("ARCH_CVTC_DUAL",): (140, 99, 13),
     ("ARCH_CVTC_VVEL_INTAKE", "ARCH_IGN_GATED"): (168, 107, 13),
     ("ARCH_CVTC_VVEL_INTAKE", "ARCH_IGN_STATE", "ARCH_IGN_GATED"): (197, 136, 14),

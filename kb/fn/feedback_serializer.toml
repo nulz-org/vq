@@ -7,6 +7,56 @@ role = "service"
 block = "can_network/block"
 
 [[symbol]]
+layout = "1ba0a"
+address = "000d15f6"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ba0a:000d15f6"
+note = "Verified feedback_serializer function on 1ba0a at 0x000d15f6"
+
+[[symbol]]
+layout = "1bf0a"
+address = "000d2130"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000d2130"
+note = "Verified feedback_serializer function on 1bf0a at 0x000d2130"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000da53c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000da53c"
+note = "Verified feedback_serializer function on 1ca4a at 0x000da53c"
+
+[[symbol]]
+layout = "1cj0c"
+address = "000da99c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj0c:000da99c"
+note = "Verified feedback_serializer function on 1cj0c at 0x000da99c"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000da878"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1cj1b:000da878"
+note = "Verified feedback_serializer function on 1cj1b at 0x000da878"
+
+[[symbol]]
 layout = "1ek7a"
 address = "001438e0"
 level = "code"
@@ -16,6 +66,16 @@ kind = "l0"
 supports = "identity"
 at = "1ek7a:001438e0"
 note = "The ASCD dispatch word at 00141D28 names the stock feedback serializer."
+
+[[symbol]]
+layout = "1mb6a"
+address = "000dbada"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1mb6a:000dbada"
+note = "Verified feedback_serializer function on 1mb6a at 0x000dbada"
 
 [[symbol]]
 layout = "1me3b"
@@ -30,6 +90,16 @@ to = "7mfk:000c5372"
 note = "0x551 dispatcher resolves this serializer"
 
 [[symbol]]
+layout = "1nb0a"
+address = "000cbbc2"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000cbbc2"
+note = "Verified feedback_serializer function on 1nb0a at 0x000cbbc2"
+
+[[symbol]]
 layout = "1nd"
 address = "00116e4c"
 level = "code"
@@ -40,6 +110,36 @@ supports = "homology"
 at = "1nd:00116e4c"
 to = "7mfk:000c5372"
 note = "0x551 dispatcher resolves this serializer"
+
+[[symbol]]
+layout = "1nf2d"
+address = "000dc30a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nf2d:000dc30a"
+note = "Verified feedback_serializer function on 1nf2d at 0x000dc30a"
+
+[[symbol]]
+layout = "1nh0c"
+address = "000dc01e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000dc01e"
+note = "Verified feedback_serializer function on 1nh0c at 0x000dc01e"
+
+[[symbol]]
+layout = "1nh0d"
+address = "000dc3ce"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0d:000dc3ce"
+note = "Verified feedback_serializer function on 1nh0d at 0x000dc3ce"
 
 [[symbol]]
 layout = "7mfk"

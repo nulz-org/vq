@@ -32,6 +32,66 @@ if TYPE_CHECKING:
     from patches._runtime_targets_types import RuntimeTarget
 
 
+def _resolve_can_mailbox(
+    profile: rom_address_profiles.AddressProfile,
+    base: can_telemetry.Layout,
+    mailbox_allocation: mailbox.MailboxAllocation | None,
+) -> tuple[int, int, int | None, int | None]:
+    if mailbox_allocation is not None:
+        mailbox_index = mailbox_allocation.tx_mailbox
+        control_mailbox = mailbox_allocation.rx_mailbox
+        if mailbox_allocation.tx_record_address is None:
+            if not mailbox_allocation.uses_off_table_mb31_tx:
+                raise RuntimeTargetError(f"{profile.rom}: allocated TX mailbox has no ROM record")
+            return mailbox_index, control_mailbox, None, None
+        stock_word = mailbox_allocation.scan.records[mailbox_index - 1].raw_word
+        return mailbox_index, control_mailbox, mailbox_allocation.tx_record_address, stock_word
+    if not profile.is_canonical_7mfk:
+        raise RuntimeTargetError(
+            f"{profile.layout_id} ({profile.rom}): non-canonical CAN telemetry "
+            "requires an explicit mailbox_allocation"
+        )
+    can_symbols = profile.can_symbol_by_key
+    control_mailbox = dict(base.control_mailbox_overrides).get(profile.rom, base.control_mailbox)
+    return (
+        can_symbols["mailbox_index"],
+        control_mailbox,
+        can_symbols["mailbox_record_address"],
+        can_symbols["mailbox_record_stock"],
+    )
+
+
+def _project_can_regions_and_units(
+    base: can_telemetry.Layout,
+    rom_offset: int,
+    source_texts: Mapping[str, str],
+    payloads: Mapping[str, bytes] | None,
+    *,
+    off_table_tx: bool,
+) -> tuple[tuple[core_layout.CodeRegion, ...], tuple[core_layout.AssemblyUnit, ...]]:
+    off_table_ecu_org = target_symbols.OFF_TABLE_CAN_ECU_CONTROL_ORG + rom_offset
+    code_regions: list[core_layout.CodeRegion] = []
+    for item in base.code_regions:
+        span = _shift_range(item.span, rom_offset)
+        entry = item.entry + rom_offset
+        if off_table_tx and item.key == "control_poll":
+            span = core_layout.AddressRange(span.start, off_table_ecu_org, span.key)
+        elif off_table_tx and item.key == "ecu_control":
+            span = core_layout.AddressRange(off_table_ecu_org, span.end, span.key)
+            entry = off_table_ecu_org
+        code_regions.append(replace(item, span=span, entry=entry))
+    units: list[core_layout.AssemblyUnit] = []
+    for unit in base.assembly_units:
+        start = unit.span.start + rom_offset
+        end = unit.span.end + rom_offset
+        if off_table_tx and unit.key == "control":
+            end = off_table_ecu_org
+        elif off_table_tx and unit.key == "ecu_control":
+            start = off_table_ecu_org
+        units.append(_projected_unit(unit, source_texts[unit.key], (start, end), payloads))
+    return tuple(code_regions), tuple(units)
+
+
 def _project_can(  # noqa: PLR0913
     profile: rom_address_profiles.AddressProfile,
     source_sha256: str,
@@ -42,26 +102,9 @@ def _project_can(  # noqa: PLR0913
     mailbox_allocation: mailbox.MailboxAllocation | None = None,
 ) -> can_telemetry.Layout:
     base = can_telemetry.load_layout()
-    can_symbols = profile.can_symbol_by_key
-    if mailbox_allocation is not None:
-        if mailbox_allocation.tx_record_address is None:
-            raise RuntimeTargetError(f"{profile.rom}: allocated TX mailbox has no ROM record")
-        mailbox_index = mailbox_allocation.tx_mailbox
-        control_mailbox = mailbox_allocation.rx_mailbox
-        mailbox_record_address = mailbox_allocation.tx_record_address
-        mailbox_record_stock = mailbox.STOCK_INACTIVE_RECORD
-    else:
-        if not profile.is_canonical_7mfk:
-            raise RuntimeTargetError(
-                f"{profile.layout_id} ({profile.rom}): non-canonical CAN telemetry "
-                "requires an explicit mailbox_allocation"
-            )
-        mailbox_index = can_symbols["mailbox_index"]
-        control_mailbox = dict(base.control_mailbox_overrides).get(
-            profile.rom, base.control_mailbox
-        )
-        mailbox_record_address = can_symbols["mailbox_record_address"]
-        mailbox_record_stock = can_symbols["mailbox_record_stock"]
+    mailbox_index, control_mailbox, mailbox_record_address, mailbox_record_stock = (
+        _resolve_can_mailbox(profile, base, mailbox_allocation)
+    )
     base_map = map_switching.load_layout()
     rom_offset = profile.injected_rom.start - base_map.free_rom.start
     ram_offset = profile.injected_ram.start - base_map.ram.reservation.start
@@ -69,30 +112,22 @@ def _project_can(  # noqa: PLR0913
         profile.rom,
         symbols=target_symbols.symbols_for_profile(profile, mailbox_allocation=mailbox_allocation),
     )
-    source_texts: dict[str, str] = {}
-    for unit in base.assembly_units:
-        if unit.key == "tables":
-            source_texts[unit.key] = _render_relocated_telemetry_tables(profile)
-        else:
-            source_texts[unit.key] = _bind_target_source(
+    source_texts = {
+        unit.key: (
+            _render_relocated_telemetry_tables(profile)
+            if unit.key == "tables"
+            else _bind_target_source(
                 profile.rom, unit.source, feature_key="can_telemetry", equ_header=equ_header
             )
-    code_regions = tuple(
-        replace(
-            item,
-            span=_shift_range(item.span, rom_offset),
-            entry=item.entry + rom_offset,
-        )
-        for item in base.code_regions
-    )
-    units = tuple(
-        _projected_unit(
-            unit,
-            source_texts[unit.key],
-            (unit.span.start + rom_offset, unit.span.end + rom_offset),
-            payloads,
         )
         for unit in base.assembly_units
+    }
+    code_regions, units = _project_can_regions_and_units(
+        base,
+        rom_offset,
+        source_texts,
+        payloads,
+        off_table_tx=mailbox_record_address is None,
     )
     hooks = tuple(
         core_layout.Hook(
@@ -153,8 +188,8 @@ def _project_can(  # noqa: PLR0913
         mailbox_index=mailbox_index,
         control_mailbox=control_mailbox,
         ram=ram,
-        code_regions=code_regions,
-        assembly_units=units,
+        code_regions=tuple(code_regions),
+        assembly_units=tuple(units),
         hooks=hooks,
         variant=profile.telemetry_completion_variant,
         source_texts=tuple(sorted(source_texts.items())),
@@ -217,12 +252,6 @@ def _mailbox_record_matches(
     telemetry = target.telemetry_layout
     if telemetry is None:
         return True
-    can_symbols = profile.can_symbol_by_key
-    if (
-        telemetry.mailbox_record_address == can_symbols["mailbox_record_address"]
-        and telemetry.mailbox_record_stock == can_symbols["mailbox_record_stock"]
-    ):
-        return True
     scan = mailbox.scan_mailbox_table(target.stock_image.data, profile.hcan1_mailbox_table)
     use_icc_fallback = not scan.table_free_mailboxes
     alloc = mailbox.allocate_mailboxes(
@@ -232,10 +261,17 @@ def _mailbox_record_matches(
         allow_off_table_mb31_mb0_fallback=use_icc_fallback,
     )
     if alloc.uses_off_table_mb31_tx:
-        return telemetry.mailbox_index == mailbox.TXCR1_PROHIBITED_TX_MAILBOX
+        return (
+            telemetry.mailbox_index == mailbox.TXCR1_PROHIBITED_TX_MAILBOX
+            and telemetry.control_mailbox == alloc.rx_mailbox
+            and telemetry.mailbox_record_address is None
+            and telemetry.mailbox_record_stock is None
+        )
     return (
-        alloc.tx_record_address == telemetry.mailbox_record_address
-        and telemetry.mailbox_record_stock in mailbox.STOCK_INACTIVE_RECORDS
+        telemetry.mailbox_index == alloc.tx_mailbox
+        and telemetry.control_mailbox == alloc.rx_mailbox
+        and telemetry.mailbox_record_address == alloc.tx_record_address
+        and telemetry.mailbox_record_stock == alloc.scan.records[alloc.tx_mailbox - 1].raw_word
     )
 
 

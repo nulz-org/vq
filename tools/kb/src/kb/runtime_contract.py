@@ -100,6 +100,9 @@ _SINGLE_EXHAUST_EXCLUDED_KEYS: Mapping[str, frozenset[str]] = {
     "family": frozenset({"intake_cvtc_target"}),
     "hook": frozenset({"exhaust_cvtc_target_lookup"}),
 }
+_TWO_POOL_SINGLE_EXHAUST_LAYOUTS: frozenset[str] = frozenset({"1nh0c", "1mb6a"})
+_TAIL_CHAIN_EXCLUDED_REFS: frozenset[str] = frozenset({"hcan1_mb28_diag_tx_owner_state_byte/ram"})
+_TAIL_CHAIN_NON_DUAL_CVTC_EXCLUDED_REFS: frozenset[str] = frozenset({"stock_isr_helper/fn"})
 
 
 @dataclass(frozen=True)
@@ -305,6 +308,61 @@ def _bound_layouts_for_meaning(meaning_ref: str, root: Path) -> set[str]:
     return out
 
 
+def _is_requirement_exempt_for_layout(
+    layout_id: str,
+    ref: str,
+    rt_entry: Mapping[str, Any] | None,
+    ct_entry: Mapping[str, Any] | None,
+) -> bool:
+    if rt_entry is None:
+        return False
+    if rt_entry.get("telemetry_completion") == "tail_chain":
+        if ref in _TAIL_CHAIN_EXCLUDED_REFS:
+            return True
+        if (
+            rt_entry.get("cvtc_model") != "dual_cvtc"
+            and ref in _TAIL_CHAIN_NON_DUAL_CVTC_EXCLUDED_REFS
+        ):
+            return True
+    if ref == "ignition_lookup_4e1c0_b/hook" and layout_id in _TWO_POOL_SINGLE_EXHAUST_LAYOUTS:
+        return True
+    if ref == "mailbox_record_address/tbl":
+        hcan = rt_entry.get("hcan1_mailbox_table") or {}
+        if (
+            hcan.get("off_table_mb31_available") is True
+            and ct_entry is not None
+            and ct_entry.get("mailbox_index") == 31
+            and "mailbox_record_address" not in (ct_entry.get("symbols") or {})
+        ):
+            return True
+    return False
+
+
+def _is_meaning_bound_for_layout(
+    layout_id: str,
+    ref: str,
+    ct_entry: Mapping[str, Any] | None,
+    root: Path,
+) -> bool:
+    if layout_id in _bound_layouts_for_meaning(ref, root):
+        return True
+    if ref == "mailbox_data/reg" and ct_entry is not None:
+        role = (ct_entry.get("roles") or {}).get("mailbox_data")
+        alt_ref = (
+            role.get("symbol")
+            if isinstance(role, dict)
+            else (ct_entry.get("symbols") or {}).get("mailbox_data")
+        )
+        if (
+            isinstance(alt_ref, str)
+            and alt_ref.startswith("hcan1_mb")
+            and alt_ref.endswith("_data/reg")
+            and layout_id in _bound_layouts_for_meaning(alt_ref, root)
+        ):
+            return True
+    return False
+
+
 def audit_layout_runtime_contract(
     layout_id: str,
     *,
@@ -327,15 +385,25 @@ def audit_layout_runtime_contract(
     runtime_targets = _load_feature_targets("runtime", root)
     rt_entry = runtime_targets.get(layout_id)
     has_rt = rt_entry is not None
-    missing_meta = tuple(
+    missing_meta_list = [
         key for key in REQUIRED_RUNTIME_METADATA_KEYS if rt_entry is None or key not in rt_entry
-    )
+    ]
+    feature_targets = {feat: _load_feature_targets(feat, root) for feat in spec.features}
+    if rt_entry is not None:
+        missing_meta_list.extend(
+            f"feature:{feat}" for feat in spec.features if layout_id not in feature_targets[feat]
+        )
+    ct_entry = feature_targets.get("can_telemetry", {}).get(layout_id)
 
     bound: list[str] = []
     missing: list[str] = []
     missing_by_kind: dict[str, int] = {}
+    effective_required = 0
     for ref in sorted(spec.unique_meanings):
-        if layout_id in _bound_layouts_for_meaning(ref, root):
+        if _is_requirement_exempt_for_layout(layout_id, ref, rt_entry, ct_entry):
+            continue
+        effective_required += 1
+        if _is_meaning_bound_for_layout(layout_id, ref, ct_entry, root):
             bound.append(ref)
         else:
             missing.append(ref)
@@ -347,8 +415,8 @@ def audit_layout_runtime_contract(
         donor_layout=resolved_donor,
         features=spec.features,
         has_runtime_metadata=has_rt,
-        missing_metadata_keys=missing_meta,
-        required_count=len(spec.unique_meanings),
+        missing_metadata_keys=tuple(missing_meta_list),
+        required_count=effective_required,
         bound_meanings=tuple(bound),
         missing_meanings=tuple(missing),
         missing_by_kind=missing_by_kind,
