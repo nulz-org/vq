@@ -78,6 +78,10 @@ def test_vq_demo_full_cycle_populates_all_channels_events_and_hold_last_margins(
     saw_high_detonation = False
     saw_low_knock_margin = False
     saw_dfco_cut = False
+    saw_right_turn_polarity = False
+    saw_pkb_on = False
+    saw_pkb_off = False
+    max_awd_cmd = 0.0
     max_vss = 0.0
     min_lat_g = 0.0
     max_lat_g = 0.0
@@ -120,6 +124,30 @@ def test_vq_demo_full_cycle_populates_all_channels_events_and_hold_last_margins(
         if isinstance(lat_g, (int, float)):
             min_lat_g = min(min_lat_g, float(lat_g))
             max_lat_g = max(max_lat_g, float(lat_g))
+        steer = model.value("steering_angle_deg")
+        ws_fl = model.value("wheel_speed_fl_kmh")
+        ws_fr = model.value("wheel_speed_fr_kmh")
+        ws_rl = model.value("wheel_speed_rl_kmh")
+        ws_rr = model.value("wheel_speed_rr_kmh")
+        if (
+            isinstance(steer, (int, float))
+            and float(steer) > 20.0
+            and isinstance(ws_fl, (int, float))
+            and isinstance(ws_fr, (int, float))
+            and isinstance(ws_rl, (int, float))
+            and isinstance(ws_rr, (int, float))
+        ):
+            assert float(ws_fl) > float(ws_fr)
+            assert float(ws_rl) > float(ws_rr)
+            saw_right_turn_polarity = True
+        pkb = model.value("parking_brake")
+        if pkb == 1.0:
+            saw_pkb_on = True
+        elif pkb == 0.0:
+            saw_pkb_off = True
+        awd_cmd = model.value("awd_clutch_cmd_raw")
+        if isinstance(awd_cmd, (int, float)):
+            max_awd_cmd = max(max_awd_cmd, float(awd_cmd))
 
     # Every declared channel in vq-telemetry-def.json receives a non-None value during one cycle.
     assert decoder.telemetry_def is not None
@@ -131,6 +159,11 @@ def test_vq_demo_full_cycle_populates_all_channels_events_and_hold_last_margins(
     assert saw_high_detonation is True
     assert saw_low_knock_margin is True
     assert saw_dfco_cut is True
+    assert saw_right_turn_polarity is True
+    assert saw_pkb_on is True
+    assert saw_pkb_off is True
+    assert max_awd_cmd > 0.0
+    assert model.value("odometer_km") == 128450.0
     assert max_vss > 200.0
     assert min_lat_g < -0.4
     assert max_lat_g > 0.4

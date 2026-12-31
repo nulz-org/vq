@@ -1,7 +1,7 @@
 """Synthetic CAN Telemetry v3 and stock Nissan CAN demo source for ``nulz.vq``.
 
 Emits RX-only ``FrameRecord`` batches for ``0x6F0..0x6F8`` (or configured base
-CAN ID) and all 22 stock Nissan powertrain/chassis CAN frames through the
+CAN ID) and all 23 stock Nissan powertrain/chassis CAN frames through the
 standard ``TelemetryModel.ingest_frame() -> VqCanFrameDecoder`` pipeline.
 """
 
@@ -29,10 +29,21 @@ VQ_DEMO_INTERVAL_SECONDS = 0.02
 _DEFAULT_PROTOCOL_VERSION = 3
 _DEFAULT_SCHEMA_CRC16 = 0x94E7
 _THROTTLE_TARGET_SCALE = 0.030773387235753676
+_WHEEL_SPEED_FACTOR = 0.00512
 
 _STOCK_FAST_IDS: tuple[int, ...] = (0x180, 0x280, 0x284, 0x285, 0x2A0, 0x002)
 _STOCK_MED_EVEN_IDS: tuple[int, ...] = (0x160, 0x174, 0x176, 0x182, 0x1A5, 0x1F9, 0x245, 0x2B4)
-_STOCK_MED_ODD_IDS: tuple[int, ...] = (0x177, 0x239, 0x2DE, 0x354, 0x35D, 0x421, 0x551, 0x560)
+_STOCK_MED_ODD_IDS: tuple[int, ...] = (
+    0x177,
+    0x239,
+    0x2DE,
+    0x354,
+    0x35D,
+    0x421,
+    0x551,
+    0x560,
+    0x5C5,
+)
 _TCM_560_MUX_SEQUENCE: tuple[tuple[int, int], ...] = (
     (0x10, ord("R")),
     (0x11, ord("X")),
@@ -245,6 +256,10 @@ def _encode_stock_tcm_and_meter_frames(st: DriveState, *, tick: int) -> dict[int
     b560[1] = mux_tag
     b560[2] = mux_data
 
+    b5c5 = bytearray(8)
+    b5c5[0] = 0x44 if st.parking_brake else 0x40
+    b5c5[1:4] = (st.odometer_km & 0xFFFFFF).to_bytes(3, "big")
+
     return {
         0x174: bytes(b174),
         0x176: bytes(b176),
@@ -252,6 +267,7 @@ def _encode_stock_tcm_and_meter_frames(st: DriveState, *, tick: int) -> dict[int
         0x2DE: bytes(b2de),
         0x421: bytes(b421),
         0x560: bytes(b560),
+        0x5C5: bytes(b5c5),
     }
 
 
@@ -315,6 +331,7 @@ def _encode_stock_chassis_frames(st: DriveState) -> dict[int, bytes]:
     b002[2] = st.steering_rate_raw & 0xFF
 
     b1a5 = bytearray(8)
+    b1a5[2] = st.awd_clutch_cmd_raw & 0xFF
 
     b245 = bytearray(8)
     _pack_msb0(b245, 27, 2, 3)  # B3[4:3] == 3 -> TCS gear-keep inactive
@@ -324,15 +341,15 @@ def _encode_stock_chassis_frames(st: DriveState) -> dict[int, bytes]:
 
     b284 = struct.pack(
         ">HHHH",
-        clamp_int(st.wheel_fl_kmh * 200.0, 0, 65534),
-        clamp_int(st.wheel_fr_kmh * 200.0, 0, 65534),
+        clamp_int(st.wheel_fr_kmh / _WHEEL_SPEED_FACTOR, 0, 65534),
+        clamp_int(st.wheel_fl_kmh / _WHEEL_SPEED_FACTOR, 0, 65534),
         clamp_int(kin.vss_kmh * 100.0, 0, 65534),
         0,
     )
     b285 = struct.pack(
         ">HHHH",
-        clamp_int(st.wheel_rl_kmh * 200.0, 0, 65534),
-        clamp_int(st.wheel_rr_kmh * 200.0, 0, 65534),
+        clamp_int(st.wheel_rr_kmh / _WHEEL_SPEED_FACTOR, 0, 65534),
+        clamp_int(st.wheel_rl_kmh / _WHEEL_SPEED_FACTOR, 0, 65534),
         0,
         0,
     )
@@ -375,7 +392,7 @@ class VqDemoSourceProvider:
     default_scenario: str = VQ_DEMO_DEFAULT_SCENARIO
     description: str = (
         "Deterministic 32-second VQ HR drive cycle emitting CAN Telemetry v3 frames "
-        "(0x6F0..0x6F8) and all 22 stock Nissan powertrain/chassis CAN IDs."
+        "(0x6F0..0x6F8) and all 23 stock Nissan powertrain/chassis CAN IDs."
     )
 
     def __init__(

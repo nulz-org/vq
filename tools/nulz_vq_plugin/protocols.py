@@ -121,6 +121,7 @@ VQ_STOCK_CAN_IDS: tuple[int, ...] = (
     0x421,
     0x551,
     0x560,
+    0x5C5,
 )
 
 _STOCK_DECODER_CACHE: list[TelemetryFrameDecoder] = []

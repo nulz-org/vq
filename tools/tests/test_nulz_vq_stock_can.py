@@ -44,7 +44,7 @@ def test_vq_stock_can_ids_match_telemetry_def_stock_frames() -> None:
         )
     )
     assert def_stock_ids == protocols.VQ_STOCK_CAN_IDS
-    for can_id in (0x1A5, 0x1F9, 0x245, 0x2DE, 0x35D, 0x560):
+    for can_id in (0x1A5, 0x1F9, 0x245, 0x2DE, 0x35D, 0x560, 0x5C5):
         assert can_id in protocols.VQ_STOCK_CAN_IDS
         assert decoder.can_handle_frame(can_id)
 
@@ -349,11 +349,19 @@ def test_0x560_0x182_0x2de_0x245_0x1f9_0x1a5_and_0x2a0_center() -> None:
     assert protocols.decode_stock_nissan_frame(0x1F9, bytes((0x08,))) == {"ecm_1f9_status": 1.0}
     assert protocols.decode_stock_nissan_frame(0x1F9, bytes((0xF7,))) == {"ecm_1f9_status": 0.0}
 
-    # 0x1A5: B3[5:4] == 3 ATTESA E-TS snow-lock mode.
-    for b3, expected in ((0x00, 0.0), (0x10, 0.0), (0x20, 0.0), (0x30, 1.0), (0xCF, 0.0)):
-        assert protocols.decode_stock_nissan_frame(0x1A5, bytes((0, 0, 0, b3))) == {
-            "attesa_snow_lock": expected
+    # 0x1A5: B2 live AWD clutch command (u8 raw) + B3[5:4] == 3 ATTESA E-TS snow-lock mode.
+    for b2, b3, exp_snow in (
+        (0x00, 0x00, 0.0),
+        (0x12, 0x10, 0.0),
+        (0x24, 0x20, 0.0),
+        (0x24, 0x30, 1.0),
+        (0xFF, 0xCF, 0.0),
+    ):
+        assert protocols.decode_stock_nissan_frame(0x1A5, bytes((0, 0, b2, b3, 0))) == {
+            "awd_clutch_cmd_raw": float(b2),
+            "attesa_snow_lock": exp_snow,
         }
+    assert protocols.decode_stock_nissan_frame(0x1A5, bytes((0, 0, 0x10))) == {}
 
     # 0x2A0: 0x7FFF zero-point (not 0x8000).
     d2a0_zero = protocols.decode_stock_nissan_frame(0x2A0, struct.pack(">BHH", 0, 0x7FFF, 0x7FFF))
@@ -362,3 +370,75 @@ def test_0x560_0x182_0x2de_0x245_0x1f9_0x1a5_and_0x2a0_center() -> None:
     d2a0_plus1 = protocols.decode_stock_nissan_frame(0x2A0, struct.pack(">BHH", 0, 0x8000, 0x8000))
     assert d2a0_plus1["lateral_g"] == pytest.approx(-0.005, abs=1e-9)
     assert d2a0_plus1["yaw_rate_deg_s"] == pytest.approx(-0.20, abs=1e-9)
+
+
+def test_0x284_0x285_wheel_speed_polarity_scale_and_sentinels() -> None:
+    # Right turn per Nissan 0x002 convention: inner right wheels (bytes 0..1) < outer left (2..3).
+    d284 = protocols.decode_stock_nissan_frame(0x284, struct.pack(">HHH", 9500, 9900, 5000))
+    assert d284["wheel_speed_fr_kmh"] == pytest.approx(9500 * 0.00512)
+    assert d284["wheel_speed_fl_kmh"] == pytest.approx(9900 * 0.00512)
+    assert d284["wheel_speed_fr_kmh"] < d284["wheel_speed_fl_kmh"]
+    assert d284["vehicle_speed_284_kmh"] == pytest.approx(50.0)
+
+    d285 = protocols.decode_stock_nissan_frame(0x285, struct.pack(">HH", 9400, 9800))
+    assert d285["wheel_speed_rr_kmh"] == pytest.approx(9400 * 0.00512)
+    assert d285["wheel_speed_rl_kmh"] == pytest.approx(9800 * 0.00512)
+    assert d285["wheel_speed_rr_kmh"] < d285["wheel_speed_rl_kmh"]
+
+    # Straight-line calibration check: 0.00512 (= 1/195.3125) stays within < 0.5% of v284
+    # across observed road ratios (mean 195.54..195.61, OLS slope 195.02..195.25).
+    for obs_ratio in (195.02, 195.25, 195.54, 195.58, 195.61):
+        assert abs(obs_ratio * 0.00512 - 1.0) < 0.005
+
+    # Invalid sentinel 0xFFFF decodes to None; short frames return {}.
+    inv284 = protocols.decode_stock_nissan_frame(0x284, struct.pack(">HHH", 0xFFFF, 0xFFFF, 0xFFFF))
+    assert inv284 == {
+        "wheel_speed_fr_kmh": None,
+        "wheel_speed_fl_kmh": None,
+        "vehicle_speed_284_kmh": None,
+    }
+    inv285 = protocols.decode_stock_nissan_frame(0x285, struct.pack(">HH", 0xFFFF, 0xFFFF))
+    assert inv285 == {"wheel_speed_rr_kmh": None, "wheel_speed_rl_kmh": None}
+    assert protocols.decode_stock_nissan_frame(0x284, b"\x00\x01\x00\x02") == {}
+    assert protocols.decode_stock_nissan_frame(0x285, b"\x00\x01") == {}
+
+    # Descriptions reflect updated factor and byte offsets (never legacy u16 / 200).
+    for key in (
+        "wheel_speed_fr_kmh",
+        "wheel_speed_fl_kmh",
+        "wheel_speed_rr_kmh",
+        "wheel_speed_rl_kmh",
+    ):
+        assert "u16 / 200" not in presets.VQ_CHANNEL_DESCRIPTIONS[key]
+        assert "0.00512" in presets.VQ_CHANNEL_DESCRIPTIONS[key]
+
+
+def test_0x5c5_combination_meter_parking_brake_and_odometer() -> None:
+    # Vehicle capture evidence: 0x44 ON / 0x40 OFF on byte 0 bit 2 (0x04);
+    # bytes 1..3 u24be odometer (1 km/LSB; 0x04003F -> 0x040045 = +6 km).
+    on_frame = bytes((0x44, 0x04, 0x00, 0x3F, 0x00, 0x00, 0x00, 0x00))
+    off_frame = bytes((0x40, 0x04, 0x00, 0x45, 0x00, 0x00, 0x00, 0x00))
+    dec_on = protocols.decode_stock_nissan_frame(0x5C5, on_frame)
+    dec_off = protocols.decode_stock_nissan_frame(0x5C5, off_frame)
+    assert dec_on == {"parking_brake": 1.0, "odometer_km": 262207.0}
+    assert dec_off == {"parking_brake": 0.0, "odometer_km": 262213.0}
+    assert dec_off["odometer_km"] - dec_on["odometer_km"] == 6.0
+
+    # Unrelated byte 0 bits (e.g. 0x80) do not trigger parking_brake; 0xFFFFFF odometer is invalid.
+    assert protocols.decode_stock_nissan_frame(0x5C5, bytes((0x80, 0xFF, 0xFF, 0xFF))) == {
+        "parking_brake": 0.0,
+        "odometer_km": None,
+    }
+    assert protocols.decode_stock_nissan_frame(0x5C5, bytes((0x04, 0x00, 0x00, 0x01))) == {
+        "parking_brake": 1.0,
+        "odometer_km": 1.0,
+    }
+    assert protocols.decode_stock_nissan_frame(0x5C5, bytes((0x44, 0x04, 0x00))) == {}
+
+    decoder = protocols.VqCanFrameDecoder()
+    assert decoder.telemetry_def is not None
+    by_key = {ch.key: ch for ch in decoder.telemetry_def.all_channel_defs()}
+    assert by_key["odometer_km"].unit == "km"
+    assert by_key["odometer_km"].digits == 0
+    assert by_key["parking_brake"].digits == 0
+    assert by_key["awd_clutch_cmd_raw"].unit == "raw"

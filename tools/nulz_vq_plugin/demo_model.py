@@ -107,6 +107,9 @@ class DriveState:
     wheel_fr_kmh: float
     wheel_rl_kmh: float
     wheel_rr_kmh: float
+    awd_clutch_cmd_raw: int
+    parking_brake: int
+    odometer_km: int
 
 
 def clamp(value: float, lo: float, hi: float) -> float:
@@ -489,15 +492,16 @@ def _compute_dynamics(
 
     lr_delta = 0.012 * vss * (angle / 45.0)
     rear_slip = (0.026 * vss) if is_wot_low_gear else 0.0
+    # Nissan 0x002 right turn (steer > 0, yaw > 0, lat_g > 0): outer (left) wheels run faster.
     return (
         angle,
         steer_rate,
         lat_g,
         yaw,
-        max(0.0, vss - lr_delta),
         max(0.0, vss + lr_delta),
-        max(0.0, vss - lr_delta + rear_slip),
-        max(0.0, vss + lr_delta + rear_slip * 1.05),
+        max(0.0, vss - lr_delta),
+        max(0.0, vss + lr_delta + rear_slip),
+        max(0.0, vss - lr_delta + rear_slip * 1.05),
     )
 
 
@@ -538,6 +542,17 @@ def build_drive_state(elapsed_s: float, *, initial_tick: bool) -> DriveState:
     angle, steer_rate, lat_g, yaw, ws_fl, ws_fr, ws_rl, ws_rr = _compute_dynamics(
         c, kin.vss_kmh, is_wot_low_gear=(6.2 <= c < 9.6)
     )
+    awd_clutch_cmd_raw = (
+        0
+        if (kin.is_idle or kin.brake_switch == 1)
+        else clamp_int(
+            0x24 * (kin.app_pct / 100.0) * (1.0 if kin.vss_kmh < 120.0 else 0.4),
+            0,
+            0x24,
+        )
+    )
+    parking_brake = 1 if kin.selector_raw == _SEL_P else 0
+    odometer_km = 128450
 
     return DriveState(
         kin=kin,
@@ -575,6 +590,9 @@ def build_drive_state(elapsed_s: float, *, initial_tick: bool) -> DriveState:
         wheel_fr_kmh=ws_fr,
         wheel_rl_kmh=ws_rl,
         wheel_rr_kmh=ws_rr,
+        awd_clutch_cmd_raw=awd_clutch_cmd_raw,
+        parking_brake=parking_brake,
+        odometer_km=odometer_km,
     )
 
 

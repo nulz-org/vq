@@ -105,10 +105,16 @@ def test_vq_can_frame_decoder_all_derived_channels_and_enums() -> None:
     assert out_rpm["idc_b1_pct"] == pytest.approx(30.0)
     assert out_rpm["idc_b2_pct"] == pytest.approx(32.0)
 
-    # Wheel speeds 0x284/0x285 -> rear_wheel_slip_pct = ((110 - 100) / 100) * 100 = 10%
-    decoder.decode_frame(0x284, struct.pack(">HHH", 20000, 20000, 10000), timestamp=1.07)
-    out_ws = decoder.decode_frame(0x285, struct.pack(">HH", 22000, 22000), timestamp=1.08)
+    # Wheel speeds 0x284/0x285 (bytes 0..1 = FR/RR, bytes 2..3 = FL/RL, * 0.00512 km/h)
+    # -> rear_wheel_slip_pct = ((22000 - 20000) / 20000) * 100 = 10%
+    out_284 = decoder.decode_frame(0x284, struct.pack(">HHH", 19800, 20200, 10240), timestamp=1.07)
+    assert out_284 is not None
+    assert out_284["wheel_speed_fr_kmh"] == pytest.approx(19800 * 0.00512)
+    assert out_284["wheel_speed_fl_kmh"] == pytest.approx(20200 * 0.00512)
+    out_ws = decoder.decode_frame(0x285, struct.pack(">HH", 21780, 22220), timestamp=1.08)
     assert out_ws is not None
+    assert out_ws["wheel_speed_rr_kmh"] == pytest.approx(21780 * 0.00512)
+    assert out_ws["wheel_speed_rl_kmh"] == pytest.approx(22220 * 0.00512)
     assert out_ws["rear_wheel_slip_pct"] == pytest.approx(10.0, abs=1e-4)
 
     # Speed ramp on 0x280 -> longitudinal_g > 0

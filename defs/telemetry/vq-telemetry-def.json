@@ -2217,6 +2217,23 @@
       "id": "stock_0x1a5_attesa_awd",
       "signals": [
         {
+          "channel": {
+            "alias": "awd_cmd",
+            "description": "ATTESA E-TS AWD clutch command from frame 0x1A5 byte 2 (u8 raw count).",
+            "digits": 0,
+            "group": "Vehicle dynamics",
+            "label": "AWD clutch command",
+            "unit": "raw"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "awd_clutch_cmd_raw",
+          "offset": 2,
+          "width": 1
+        },
+        {
           "bit_length": 2,
           "bit_offset": 26,
           "channel": {
@@ -2417,31 +2434,8 @@
       "signals": [
         {
           "channel": {
-            "alias": "ws_fl",
-            "description": "Front-left wheel speed from VDC frame 0x284 bytes 0..1 (u16 / 200 km/h).",
-            "digits": 2,
-            "group": "Vehicle dynamics",
-            "label": "Wheel speed FL",
-            "semantics": [
-              "wheel_speed_fl"
-            ],
-            "unit": "km/h"
-          },
-          "codec": {
-            "factor": 0.005,
-            "invalid_raw": [
-              65535
-            ],
-            "kind": "linear"
-          },
-          "key": "wheel_speed_fl_kmh",
-          "offset": 0,
-          "width": 2
-        },
-        {
-          "channel": {
             "alias": "ws_fr",
-            "description": "Front-right wheel speed from VDC frame 0x284 bytes 2..3 (u16 / 200 km/h).",
+            "description": "Front-right wheel speed from VDC frame 0x284 bytes 0..1 (u16be * 0.00512 km/h = u16 / 195.3125; native 1/24 RPM/LSB at 2.048 m effective circumference).",
             "digits": 2,
             "group": "Vehicle dynamics",
             "label": "Wheel speed FR",
@@ -2451,13 +2445,36 @@
             "unit": "km/h"
           },
           "codec": {
-            "factor": 0.005,
+            "factor": 0.00512,
             "invalid_raw": [
               65535
             ],
             "kind": "linear"
           },
           "key": "wheel_speed_fr_kmh",
+          "offset": 0,
+          "width": 2
+        },
+        {
+          "channel": {
+            "alias": "ws_fl",
+            "description": "Front-left wheel speed from VDC frame 0x284 bytes 2..3 (u16be * 0.00512 km/h = u16 / 195.3125; native 1/24 RPM/LSB at 2.048 m effective circumference).",
+            "digits": 2,
+            "group": "Vehicle dynamics",
+            "label": "Wheel speed FL",
+            "semantics": [
+              "wheel_speed_fl"
+            ],
+            "unit": "km/h"
+          },
+          "codec": {
+            "factor": 0.00512,
+            "invalid_raw": [
+              65535
+            ],
+            "kind": "linear"
+          },
+          "key": "wheel_speed_fl_kmh",
           "offset": 2,
           "width": 2
         },
@@ -2490,31 +2507,8 @@
       "signals": [
         {
           "channel": {
-            "alias": "ws_rl",
-            "description": "Rear-left wheel speed from VDC frame 0x285 bytes 0..1 (u16 / 200 km/h).",
-            "digits": 2,
-            "group": "Vehicle dynamics",
-            "label": "Wheel speed RL",
-            "semantics": [
-              "wheel_speed_rl"
-            ],
-            "unit": "km/h"
-          },
-          "codec": {
-            "factor": 0.005,
-            "invalid_raw": [
-              65535
-            ],
-            "kind": "linear"
-          },
-          "key": "wheel_speed_rl_kmh",
-          "offset": 0,
-          "width": 2
-        },
-        {
-          "channel": {
             "alias": "ws_rr",
-            "description": "Rear-right wheel speed from VDC frame 0x285 bytes 2..3 (u16 / 200 km/h).",
+            "description": "Rear-right wheel speed from VDC frame 0x285 bytes 0..1 (u16be * 0.00512 km/h = u16 / 195.3125; native 1/24 RPM/LSB at 2.048 m effective circumference).",
             "digits": 2,
             "group": "Vehicle dynamics",
             "label": "Wheel speed RR",
@@ -2524,13 +2518,36 @@
             "unit": "km/h"
           },
           "codec": {
-            "factor": 0.005,
+            "factor": 0.00512,
             "invalid_raw": [
               65535
             ],
             "kind": "linear"
           },
           "key": "wheel_speed_rr_kmh",
+          "offset": 0,
+          "width": 2
+        },
+        {
+          "channel": {
+            "alias": "ws_rl",
+            "description": "Rear-left wheel speed from VDC frame 0x285 bytes 2..3 (u16be * 0.00512 km/h = u16 / 195.3125; native 1/24 RPM/LSB at 2.048 m effective circumference).",
+            "digits": 2,
+            "group": "Vehicle dynamics",
+            "label": "Wheel speed RL",
+            "semantics": [
+              "wheel_speed_rl"
+            ],
+            "unit": "km/h"
+          },
+          "codec": {
+            "factor": 0.00512,
+            "invalid_raw": [
+              65535
+            ],
+            "kind": "linear"
+          },
+          "key": "wheel_speed_rl_kmh",
           "offset": 2,
           "width": 2
         }
@@ -3104,6 +3121,51 @@
           "key": "tcm_diag_mux_data",
           "offset": 2,
           "width": 1
+        }
+      ]
+    },
+    {
+      "can_id": "0x5C5",
+      "dlc_min": 4,
+      "group": "stock_bus",
+      "id": "stock_0x5c5_meter_odometer",
+      "signals": [
+        {
+          "bit_length": 1,
+          "bit_offset": 5,
+          "channel": {
+            "alias": "pkb",
+            "description": "Parking brake switch status from Combination Meter frame 0x5C5 byte 0 bit 2 (0x04; 1 = engaged, 0 = released).",
+            "digits": 0,
+            "group": "Vehicle",
+            "label": "Parking brake",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "parking_brake"
+        },
+        {
+          "channel": {
+            "alias": "odo",
+            "description": "Vehicle odometer reading from Combination Meter frame 0x5C5 bytes 1..3 (u24be, 1 km/LSB; 0xFFFFFF invalid).",
+            "digits": 0,
+            "group": "Vehicle",
+            "label": "Odometer",
+            "unit": "km"
+          },
+          "codec": {
+            "factor": 1.0,
+            "invalid_raw": [
+              16777215
+            ],
+            "kind": "linear"
+          },
+          "key": "odometer_km",
+          "offset": 1,
+          "width": 3
         }
       ]
     }
