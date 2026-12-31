@@ -63,6 +63,27 @@ KWP_SESSION_DEFAULT = 0x81
 KWP_SESSION_PROGRAMMING = 0x85
 KWP_BAUD_CUSTOM_24BIT_ID = MPC555_BAUD_CUSTOM_24BIT_ID
 
+# Conservative ISO 14230-2 K-Line framing/turnaround floor (10 bits/byte + P4 5 ms/byte
+# on TX, P3_min 55 ms, P2_max 50 ms, multi-byte RX and adapter/USB jitter).
+KWP_KLINE_TX_P4_MARGIN_S = 0.005
+KWP_KLINE_FRAME_OVERHEAD_BYTES = 5
+KWP_KLINE_BASE_TURNAROUND_S = 0.70
+
+
+class KwpKlineTimeoutError(ProtocolError):
+    """Raised when waiting for a KWP2000 K-Line frame or byte stream times out."""
+
+
+def kline_wire_timeout_floor(
+    payload_len: int,
+    *,
+    baudrate: int = KWP_INIT_BAUDRATE,
+) -> float:
+    """Return a K-Line-safe minimum single-request timeout for ``payload_len`` bytes."""
+    eff_baud = max(1200, int(baudrate))
+    tx_bytes = max(1, int(payload_len)) + KWP_KLINE_FRAME_OVERHEAD_BYTES
+    return KWP_KLINE_BASE_TURNAROUND_S + tx_bytes * (10.0 / eff_baud + KWP_KLINE_TX_P4_MARGIN_S)
+
 
 @dataclass(frozen=True)
 class KwpFrame:
@@ -187,7 +208,7 @@ class Kwp2000KlineClient:
         while len(buf) < nbytes:
             rem = deadline - self._clock()
             if rem <= 0:
-                raise ProtocolError(f"K-Line timeout waiting for {nbytes} byte(s)")
+                raise KwpKlineTimeoutError(f"K-Line timeout waiting for {nbytes} byte(s)")
             chunk = self._conn.read_bytes(nbytes - len(buf), timeout_s=min(0.25, rem))
             if chunk:
                 buf.extend(chunk)
@@ -196,12 +217,12 @@ class Kwp2000KlineClient:
     def _recv_raw_frame(self, *, deadline: float) -> KwpFrame:
         rem = deadline - self._clock()
         if rem <= 0:
-            raise ProtocolError("K-Line timeout waiting for KWP2000 response")
+            raise KwpKlineTimeoutError("K-Line timeout waiting for KWP2000 response")
         read_msg_fn = getattr(self._conn, "read_kline_message", None)
         if callable(read_msg_fn):
             raw = read_msg_fn(timeout_s=rem)
             if not raw:
-                raise ProtocolError("K-Line timeout waiting for KWP2000 response")
+                raise KwpKlineTimeoutError("K-Line timeout waiting for KWP2000 response")
             return _decode_kwp2000_frame(bytes(raw), has_checksum=not self._has_hw_checksum)
         raw_buf = bytearray(self._read_exact_stream(1, deadline=deadline))
         fmt = raw_buf[0]
@@ -228,9 +249,11 @@ class Kwp2000KlineClient:
         req_sid: int,
         timeout_s: float,
         max_pending: int = 32,
+        ignore_unexpected_sid: bool = False,
     ) -> bytes:
         deadline = self._clock() + max(0.05, float(timeout_s))
         pending_count = 0
+        expected_pos = (req_sid + 0x40) & 0xFF
         for _ in range(max(32, max_pending + 16)):
             frame = self._recv_raw_frame(deadline=deadline)
             if self._is_tx_echo_or_foreign(frame):
@@ -247,10 +270,23 @@ class Kwp2000KlineClient:
                     raise ProtocolError(f"KWP2000 SID 0x{req_sid:02X} exceeded NRC 0x78 limit")
                 deadline = self._clock() + max(0.05, float(timeout_s))
                 continue
+            if ignore_unexpected_sid:
+                is_pos = bool(resp) and resp[0] == expected_pos
+                is_neg = (
+                    len(resp) >= 2 and resp[0] == KWP_SID_NEGATIVE_RESPONSE and resp[1] == req_sid
+                )
+                if not (is_pos or is_neg):
+                    continue
             return resp
         raise ProtocolError(f"KWP2000 SID 0x{req_sid:02X} received only ignored/echo frames")
 
-    def request(self, payload: bytes, *, timeout_s: float | None = None) -> bytes:
+    def request(
+        self,
+        payload: bytes,
+        *,
+        timeout_s: float | None = None,
+        ignore_unexpected_sid: bool = False,
+    ) -> bytes:
         eff_timeout = float(self.timeout_s if timeout_s is None else timeout_s)
         frame = _encode_kwp2000_frame(
             payload,
@@ -259,7 +295,11 @@ class Kwp2000KlineClient:
             include_checksum=not self._has_hw_checksum,
         )
         self._conn.write_bytes(frame)
-        return self._recv_ecu_payload(req_sid=payload[0], timeout_s=eff_timeout)
+        return self._recv_ecu_payload(
+            req_sid=payload[0],
+            timeout_s=eff_timeout,
+            ignore_unexpected_sid=ignore_unexpected_sid,
+        )
 
     def flush(self) -> None:
         flush_fn = getattr(self._conn, "flush", None)
@@ -324,7 +364,12 @@ class Kwp2000KlineClient:
             resp_payload[2] if len(resp_payload) > 2 else 0,
         )
 
-    def start_communication(self, *, attempts: int = 2) -> tuple[int, int]:
+    def start_communication(
+        self,
+        *,
+        attempts: int = 2,
+        should_stop: Callable[[], bool] | None = None,
+    ) -> tuple[int, int]:
         self.set_timings(loopback=0)
         self._restore_init_baud()
         start_frame = _encode_kwp2000_frame(
@@ -344,7 +389,7 @@ class Kwp2000KlineClient:
                 return self._attempt_start_comm(start_frame, fast_init_fn)
             except (ProtocolError, TransportError) as exc:
                 last_err = str(exc)
-                if attempt + 1 >= total_attempts:
+                if attempt + 1 >= total_attempts or (should_stop is not None and should_stop()):
                     raise
         raise ProtocolError(f"StartCommunication (0x81) failed: {last_err}")
 
@@ -378,6 +423,26 @@ class Kwp2000KlineClient:
             return bool(resp) and resp[0] == (KWP_SID_TESTER_PRESENT + 0x40)
         except Exception:  # noqa: BLE001
             return False
+
+    def probe_alive(self, *, timeout_s: float | None = None) -> bool:
+        """Flush stale RX and probe ECU liveness with ``SID 0x3E`` without re-init."""
+        self.flush()
+        eff = (
+            kline_wire_timeout_floor(1, baudrate=self._active_baud)
+            if timeout_s is None
+            else timeout_s
+        )
+        try:
+            resp = self.request(
+                bytes((KWP_SID_TESTER_PRESENT,)),
+                timeout_s=eff,
+                ignore_unexpected_sid=True,
+            )
+        except NegativeResponseError:
+            return True
+        except (ProtocolError, TransportError):
+            return False
+        return bool(resp)
 
     def _apply_post_baud_timing(self, timing_payload: bytes | None) -> None:
         if timing_payload is None or not timing_payload:
