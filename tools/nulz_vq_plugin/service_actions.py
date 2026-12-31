@@ -29,13 +29,25 @@ from .protocols_ncs_services import (
 )
 from .protocols_tcm import NissanTcmKlineSession
 from .service_actions_catalog import (
-    VQ_ACTIONS_BY_ID,
     VQ_ECM_TARGET_ID,
-    VQ_SERVICE_ACTION_DEFS,
     VQ_TCM_KLINE_TARGET_ID,
     WS_MODE_MAP,
     VqActionDef,
 )
+from .service_actions_catalog import (
+    VQ_SERVICE_ACTION_DEFS as _CORE_VQ_SERVICE_ACTION_DEFS,
+)
+from .service_actions_chassis import (
+    CHASSIS_SERVICE_ACTION_DEFS,
+    CHASSIS_WIRE_KINDS,
+    execute_chassis_service_action,
+)
+
+VQ_SERVICE_ACTION_DEFS: tuple[VqActionDef, ...] = (
+    *_CORE_VQ_SERVICE_ACTION_DEFS,
+    *CHASSIS_SERVICE_ACTION_DEFS,
+)
+VQ_ACTIONS_BY_ID: dict[str, VqActionDef] = {item.action_id: item for item in VQ_SERVICE_ACTION_DEFS}
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -419,6 +431,8 @@ def execute_vq_service_action(  # noqa: PLR0913
     action = VQ_ACTIONS_BY_ID.get(action_id)
     if action is None:
         raise ProtocolError(f"unknown VQ service action: {action_id!r}")
+    if action.wire_kind in CHASSIS_WIRE_KINDS:
+        return execute_chassis_service_action(session, action, op, params, timeout_s=timeout_s)
     if action.wire_kind == "tcm_sid14_reset":
         tcm = _require_tcm_kline_session(session)
         return _exec_tcm_sid14_reset(tcm, action, op, confirmed=confirmed, timeout_s=timeout_s)

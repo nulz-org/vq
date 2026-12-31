@@ -15,7 +15,24 @@ from nulz_studio_sdk import (
 )
 
 from .dtc_catalog import load_dtc_catalog
-from .protocols import NISSAN_NCS_PROTOCOL_ID, NISSAN_TCM_KLINE_PROTOCOL_ID
+from .protocols import (
+    NISSAN_CHASSIS_CAN_PROTOCOL_ID,
+    NISSAN_CHASSIS_KLINE_PROTOCOL_ID,
+    NISSAN_NCS_PROTOCOL_ID,
+    NISSAN_TCM_KLINE_PROTOCOL_ID,
+)
+from .protocols_chassis_can import NissanChassisCanSession
+from .protocols_chassis_dids import (
+    VQ_4WAS_FRONT_TARGET_ID,
+    VQ_4WAS_MAIN_TARGET_ID,
+    VQ_ABS_CAN_TARGET_ID,
+    VQ_ABS_KLINE_TARGET_ID,
+    VQ_AWD_CAN_TARGET_ID,
+    VQ_AWD_KLINE_TARGET_ID,
+    VQ_EPS_CAN_TARGET_ID,
+    VQ_TCM_CAN_TARGET_ID,
+)
+from .protocols_chassis_kline import NissanChassisKlineSession
 from .protocols_tcm import NissanTcmKlineSession
 
 if TYPE_CHECKING:
@@ -122,8 +139,42 @@ class _NissanTcmKlineDiagnosticsDelegate:
         return _format_tcm_freeze_frame_snapshot(self.protocol_id, ff)
 
 
+class _NissanChassisDiagnosticsDelegate:
+    """Session-bound ``DiagnosticsProviderProtocol`` delegate for CAN/K-Line chassis ECUs."""
+
+    def __init__(self, session: NissanChassisCanSession | NissanChassisKlineSession) -> None:
+        self._session = session
+
+    @property
+    def protocol_id(self) -> str:
+        return self._session.protocol_id
+
+    def read_dtcs(
+        self,
+        *,
+        include_pending: bool = True,
+        include_permanent: bool = False,
+        timeout_s: float = 1.0,
+    ) -> list[DtcEntry]:
+        del include_pending, include_permanent
+        return self._session.read_dtcs(timeout_s=timeout_s)
+
+    def clear_dtcs(
+        self,
+        *,
+        confirmed: bool = False,
+        timeout_s: float = 2.0,
+    ) -> bool:
+        if confirmed is not True:
+            raise ProtocolError(
+                f"Clearing {self._session.target_id} DTCs requires explicit operator confirmation "
+                "(confirmed=True)"
+            )
+        return self._session.clear_dtcs(timeout_s=timeout_s)
+
+
 def _build_vq_diagnostic_targets() -> tuple[DiagnosticTargetSpec, ...]:
-    tcm_kline_extra: dict[str, Any] = (
+    live_poll_on: dict[str, Any] = (
         {"supports_live_polling": True}
         if _spec_supports_live_polling_field(DiagnosticTargetSpec)
         else {}
@@ -137,31 +188,59 @@ def _build_vq_diagnostic_targets() -> tuple[DiagnosticTargetSpec, ...]:
             protocol_options={"tx_id": 0x7E0, "rx_id": 0x7E8},
             supports_clear=True,
             supports_freeze_frame=False,
-            supports_live_polling=True,
             description="Engine Control Module (Nissan NCS)",
             order=20,
+            **live_poll_on,
         ),
         DiagnosticTargetSpec(
-            target_id="nissan.vq.tcm_can",
+            target_id=VQ_TCM_CAN_TARGET_ID,
             name="Nissan TCM (7AT Transmission)",
-            protocol_id=NISSAN_NCS_PROTOCOL_ID,
+            protocol_id=NISSAN_CHASSIS_CAN_PROTOCOL_ID,
             transport_hint="can",
-            protocol_options={"tx_id": 0x7E1, "rx_id": 0x7E9},
+            protocol_options={
+                "tx_id": 0x7E1,
+                "rx_id": 0x7E9,
+                "module_profile": "tcm_can",
+                "target_id": VQ_TCM_CAN_TARGET_ID,
+            },
             supports_clear=True,
             supports_freeze_frame=False,
-            description="7-speed automatic transmission control module",
+            description="7-speed automatic transmission control module (RE7R01A)",
             order=25,
         ),
         DiagnosticTargetSpec(
-            target_id="nissan.vq.abs",
-            name="Nissan ABS / VDC / TCS",
-            protocol_id=NISSAN_NCS_PROTOCOL_ID,
+            target_id=VQ_AWD_CAN_TARGET_ID,
+            name="Nissan ALL MODE AWD / 4WD",
+            protocol_id=NISSAN_CHASSIS_CAN_PROTOCOL_ID,
             transport_hint="can",
-            protocol_options={"tx_id": 0x740, "rx_id": 0x760},
+            protocol_options={
+                "tx_id": 0x748,
+                "rx_id": 0x768,
+                "module_profile": "awd_can",
+                "target_id": VQ_AWD_CAN_TARGET_ID,
+            },
             supports_clear=True,
             supports_freeze_frame=False,
-            description="ABS, Vehicle Dynamic Control, and Traction Control module",
+            description="ATTESA E-TS ALL MODE AWD / 4WD control module (CAN)",
+            order=28,
+            **live_poll_on,
+        ),
+        DiagnosticTargetSpec(
+            target_id=VQ_ABS_CAN_TARGET_ID,
+            name="Nissan ABS / VDC / TCS",
+            protocol_id=NISSAN_CHASSIS_CAN_PROTOCOL_ID,
+            transport_hint="can",
+            protocol_options={
+                "tx_id": 0x740,
+                "rx_id": 0x760,
+                "module_profile": "abs_can",
+                "target_id": VQ_ABS_CAN_TARGET_ID,
+            },
+            supports_clear=True,
+            supports_freeze_frame=False,
+            description="ABS, Vehicle Dynamic Control, and Traction Control module (CAN)",
             order=30,
+            **live_poll_on,
         ),
         DiagnosticTargetSpec(
             target_id="nissan.vq.meter",
@@ -206,7 +285,89 @@ def _build_vq_diagnostic_targets() -> tuple[DiagnosticTargetSpec, ...]:
             supports_freeze_frame=True,
             description="5-speed automatic transmission control module (RE5R05A over K-Line)",
             order=55,
-            **tcm_kline_extra,
+            **live_poll_on,
+        ),
+        DiagnosticTargetSpec(
+            target_id=VQ_AWD_KLINE_TARGET_ID,
+            name="Nissan ALL MODE AWD / 4WD (K-Line)",
+            protocol_id=NISSAN_CHASSIS_KLINE_PROTOCOL_ID,
+            transport_hint="kline",
+            protocol_options={
+                "target_addr": 0x22,
+                "source_addr": 0xF1,
+                "module_profile": "awd_kline",
+                "target_id": VQ_AWD_KLINE_TARGET_ID,
+            },
+            supports_clear=True,
+            supports_freeze_frame=False,
+            description="Early-V36 ATTESA E-TS ALL MODE AWD / 4WD control module (K-Line DDL2)",
+            order=58,
+            **live_poll_on,
+        ),
+        DiagnosticTargetSpec(
+            target_id=VQ_ABS_KLINE_TARGET_ID,
+            name="Nissan ABS / VDC / TCS (K-Line)",
+            protocol_id=NISSAN_CHASSIS_KLINE_PROTOCOL_ID,
+            transport_hint="kline",
+            protocol_options={
+                "target_addr": 0x28,
+                "source_addr": 0xF1,
+                "module_profile": "abs_kline",
+                "target_id": VQ_ABS_KLINE_TARGET_ID,
+            },
+            supports_clear=True,
+            supports_freeze_frame=False,
+            description="Early-V36 ABS / VDC / TCS control module (K-Line DDL2)",
+            order=60,
+            **live_poll_on,
+        ),
+        DiagnosticTargetSpec(
+            target_id=VQ_4WAS_MAIN_TARGET_ID,
+            name="Nissan 4WAS Main / RAS / HICAS",
+            protocol_id=NISSAN_CHASSIS_CAN_PROTOCOL_ID,
+            transport_hint="can",
+            protocol_options={
+                "tx_id": 0x753,
+                "rx_id": 0x773,
+                "module_profile": "4was_main",
+                "target_id": VQ_4WAS_MAIN_TARGET_ID,
+            },
+            supports_clear=True,
+            supports_freeze_frame=False,
+            description="Optional 4-Wheel Active Steer Main / Rear Active Steer control unit",
+            order=65,
+        ),
+        DiagnosticTargetSpec(
+            target_id=VQ_4WAS_FRONT_TARGET_ID,
+            name="Nissan 4WAS Front Actuator",
+            protocol_id=NISSAN_CHASSIS_CAN_PROTOCOL_ID,
+            transport_hint="can",
+            protocol_options={
+                "tx_id": 0x701,
+                "rx_id": 0x721,
+                "module_profile": "4was_front",
+                "target_id": VQ_4WAS_FRONT_TARGET_ID,
+            },
+            supports_clear=True,
+            supports_freeze_frame=False,
+            description="Optional 4-Wheel Active Steer Front actuator control unit",
+            order=68,
+        ),
+        DiagnosticTargetSpec(
+            target_id=VQ_EPS_CAN_TARGET_ID,
+            name="Nissan EPS / EHPS (Power Steering)",
+            protocol_id=NISSAN_CHASSIS_CAN_PROTOCOL_ID,
+            transport_hint="can",
+            protocol_options={
+                "tx_id": 0x742,
+                "rx_id": 0x762,
+                "module_profile": "eps_can",
+                "target_id": VQ_EPS_CAN_TARGET_ID,
+            },
+            supports_clear=True,
+            supports_freeze_frame=False,
+            description="Optional Electric / Electro-Hydraulic Power Steering control unit",
+            order=70,
         ),
     )
 
@@ -250,6 +411,8 @@ class VqDiagnosticsProvider(DiagnosticsExtensionProvider):
     ) -> Any:  # noqa: ANN401
         if isinstance(session, NissanTcmKlineSession):
             return _NissanTcmKlineDiagnosticsDelegate(session)
+        if isinstance(session, (NissanChassisCanSession, NissanChassisKlineSession)):
+            return _NissanChassisDiagnosticsDelegate(session)
         return None
 
 

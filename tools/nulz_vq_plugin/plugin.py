@@ -39,6 +39,8 @@ from .presets import (
 )
 from .protocols import (
     VQ_DEFAULT_CAN_ID,
+    NissanChassisCanProtocol,
+    NissanChassisKlineProtocol,
     NissanNcsProtocol,
     NissanTcmKlineProtocol,
     VqCanFrameDecoder,
@@ -51,7 +53,7 @@ from .watch import NissanNcsDynamicWatchProvider, VqDynamicWatchProvider
 
 VQ_PLUGIN_ID = "nulz.vq"
 VQ_PLUGIN_NAME = "Nissan VQ HR / Hitachi Platform"
-VQ_PLUGIN_VERSION = "1.19.1"
+VQ_PLUGIN_VERSION = "1.20.0"
 
 VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
     "protocol",
@@ -130,6 +132,8 @@ class VqPlatformPlugin:
         )
         self.ncs_protocol = NissanNcsProtocol()
         self.tcm_kline_protocol = NissanTcmKlineProtocol()
+        self.chassis_can_protocol = NissanChassisCanProtocol()
+        self.chassis_kline_protocol = NissanChassisKlineProtocol()
         self.hitachi_flasher = HitachiCanFlashProvider(data_pack=self.data_pack)
         self.tcm_flasher = NissanTcmFlashProvider()
         self.live_tuning_provider = VqLiveTuningProvider(
@@ -171,6 +175,8 @@ class VqPlatformPlugin:
         ctx.register_protocol(self.telemetry_protocol)
         ctx.register_protocol(self.ncs_protocol)
         ctx.register_protocol(self.tcm_kline_protocol)
+        ctx.register_protocol(self.chassis_can_protocol)
+        ctx.register_protocol(self.chassis_kline_protocol)
         ctx.register_can_decoder(self.can_decoder)
         if hasattr(ctx, "register_demo_source"):
             ctx.register_demo_source(self.demo_source)

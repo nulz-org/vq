@@ -20,7 +20,18 @@ VQ_ECM_TARGET_ID = "nissan.vq.ecm"
 VQ_TCM_KLINE_TARGET_ID = "nissan.vq.tcm_kline"
 
 ActionKind = Literal["active_test", "work_support", "routine"]
-WireKind = Literal["io_control", "routine", "work_support", "vin_write", "tcm_sid14_reset"]
+WireKind = Literal[
+    "io_control",
+    "routine",
+    "work_support",
+    "vin_write",
+    "tcm_sid14_reset",
+    "chassis_can_io",
+    "chassis_can_io_specb00",
+    "chassis_can_routine",
+    "chassis_can_eps_sas",
+    "chassis_kline_ddl2_io",
+]
 
 
 @dataclass(frozen=True)

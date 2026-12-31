@@ -33,6 +33,16 @@ from nulz_telemetry import (
 )
 
 from .data_pack import VqDataPack, discover_default_data_pack
+from .protocols_chassis_can import (
+    NISSAN_CHASSIS_CAN_PROTOCOL_ID,
+    NissanChassisCanProtocol,
+    NissanChassisCanSession,
+)
+from .protocols_chassis_kline import (
+    NISSAN_CHASSIS_KLINE_PROTOCOL_ID,
+    NissanChassisKlineProtocol,
+    NissanChassisKlineSession,
+)
 from .protocols_ncs import (
     NISSAN_DYNAMIC_LID,
     NISSAN_DYNAMIC_LID_MAX,
@@ -698,6 +708,8 @@ class VqTelemetryV3Protocol(ProtocolProvider):
 
 
 __all__ = [
+    "NISSAN_CHASSIS_CAN_PROTOCOL_ID",
+    "NISSAN_CHASSIS_KLINE_PROTOCOL_ID",
     "NISSAN_DYNAMIC_LID",
     "NISSAN_DYNAMIC_LID_MAX",
     "NISSAN_DYNAMIC_LID_MAX_BYTES",
@@ -735,6 +747,10 @@ __all__ = [
     "VQ_LIVE_TUNING_RESPONSE_OFFSET",
     "VQ_STOCK_CAN_IDS",
     "VQ_TELEMETRY_V3_PROTOCOL_ID",
+    "NissanChassisCanProtocol",
+    "NissanChassisCanSession",
+    "NissanChassisKlineProtocol",
+    "NissanChassisKlineSession",
     "NissanDiagnosticCapabilities",
     "NissanKeepaliveLoop",
     "NissanNcsProtocol",
