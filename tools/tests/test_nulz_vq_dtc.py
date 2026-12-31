@@ -322,7 +322,7 @@ def test_vq_diagnostics_provider_declares_all_vq_hr_targets_and_descriptions() -
 
     targets = tuple(prov.diagnostic_targets())
     by_id = {t.target_id: t for t in targets}
-    assert len(by_id) == len(targets) == 13
+    assert len(by_id) == len(targets) == 26
     assert "nissan.vq.srs" not in by_id
     assert by_id["nissan.vq.ecm"].protocol_id == protocols_mod.NISSAN_NCS_PROTOCOL_ID
     assert by_id["nissan.vq.ecm"].protocol_options == {"tx_id": 0x7E0, "rx_id": 0x7E8}

@@ -28,6 +28,11 @@ from .protocols_ncs_services import (
     NISSAN_ROUTINE_STATUS_IN_PROGRESS,
 )
 from .protocols_tcm import NissanTcmKlineSession
+from .service_actions_body import (
+    BODY_SERVICE_ACTION_DEFS,
+    BODY_WIRE_KINDS,
+    execute_body_service_action,
+)
 from .service_actions_catalog import (
     VQ_ECM_TARGET_ID,
     VQ_TCM_KLINE_TARGET_ID,
@@ -46,6 +51,7 @@ from .service_actions_chassis import (
 VQ_SERVICE_ACTION_DEFS: tuple[VqActionDef, ...] = (
     *_CORE_VQ_SERVICE_ACTION_DEFS,
     *CHASSIS_SERVICE_ACTION_DEFS,
+    *BODY_SERVICE_ACTION_DEFS,
 )
 VQ_ACTIONS_BY_ID: dict[str, VqActionDef] = {item.action_id: item for item in VQ_SERVICE_ACTION_DEFS}
 
@@ -418,6 +424,25 @@ def _verify_live_bitmap_support(
     )
 
 
+def _execute_ncs_service_action(
+    ncs: NissanNcsSession,
+    action: VqActionDef,
+    op: Literal["start", "update", "poll", "stop"],
+    params: Mapping[str, Any],
+    timeout_s: float,
+) -> dict[str, Any]:
+    with ncs.nissan_service_transaction():
+        if op == "start":
+            _verify_live_bitmap_support(ncs, action, timeout_s)
+        if action.wire_kind == "io_control":
+            return _exec_io_control(ncs, action, op, params, timeout_s)
+        if action.wire_kind == "routine":
+            return _exec_routine(ncs, action, op, timeout_s)
+        if action.wire_kind == "work_support":
+            return _exec_work_support(ncs, action, op, params, timeout_s)
+        return _exec_vin_write(ncs, action, op, params, timeout_s)
+
+
 def execute_vq_service_action(  # noqa: PLR0913
     session: object,
     action_id: str,
@@ -427,27 +452,20 @@ def execute_vq_service_action(  # noqa: PLR0913
     confirmed: bool = False,
     timeout_s: float = 2.0,
 ) -> dict[str, Any]:
-    """Execute one VQ service action operation against a ``NissanNcsSession`` or TCM session."""
+    """Execute one VQ service action operation against an active platform diagnostic session."""
     action = VQ_ACTIONS_BY_ID.get(action_id)
     if action is None:
         raise ProtocolError(f"unknown VQ service action: {action_id!r}")
     if action.wire_kind in CHASSIS_WIRE_KINDS:
         return execute_chassis_service_action(session, action, op, params, timeout_s=timeout_s)
+    if action.wire_kind in BODY_WIRE_KINDS:
+        return execute_body_service_action(session, action, op, params, timeout_s=timeout_s)
     if action.wire_kind == "tcm_sid14_reset":
         tcm = _require_tcm_kline_session(session)
         return _exec_tcm_sid14_reset(tcm, action, op, confirmed=confirmed, timeout_s=timeout_s)
-    ncs = _require_ncs_session(session)
-    eff_params = params or {}
-    with ncs.nissan_service_transaction():
-        if op == "start":
-            _verify_live_bitmap_support(ncs, action, timeout_s)
-        if action.wire_kind == "io_control":
-            return _exec_io_control(ncs, action, op, eff_params, timeout_s)
-        if action.wire_kind == "routine":
-            return _exec_routine(ncs, action, op, timeout_s)
-        if action.wire_kind == "work_support":
-            return _exec_work_support(ncs, action, op, eff_params, timeout_s)
-        return _exec_vin_write(ncs, action, op, eff_params, timeout_s)
+    return _execute_ncs_service_action(
+        _require_ncs_session(session), action, op, params or {}, timeout_s
+    )
 
 
 def _to_sdk_spec(sdk: Any, item: VqActionDef) -> Any:  # noqa: ANN401

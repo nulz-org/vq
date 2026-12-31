@@ -473,9 +473,9 @@ def test_plugin_zip_bundles_new_modules_self_contained(tmp_path: Path) -> None:
 
 
 def test_vq_service_actions_active_tests_routines_work_support_and_vin() -> None:
-    assert len(service_actions.VQ_SERVICE_ACTION_DEFS) == 34
+    assert len(service_actions.VQ_SERVICE_ACTION_DEFS) == 66
     ids = [d.action_id for d in service_actions.VQ_SERVICE_ACTION_DEFS]
-    assert len(set(ids)) == 34
+    assert len(set(ids)) == 66
     ecm_actions = [
         d for d in service_actions.VQ_SERVICE_ACTION_DEFS if d.target_id == "nissan.vq.ecm"
     ]
@@ -624,11 +624,14 @@ def test_vq_service_actions_fail_closed_gen1_bitmaps_and_valid_channel_keys() ->
         for sig in frame.get("signals", [])
         if isinstance(sig, dict) and "key" in sig
     } | {str(d["key"]) for d in tdef.get("derived", []) if isinstance(d, dict) and "key" in d}
+    from tools.nulz_vq_plugin.protocols_body_dids import ALL_BODY_CHANNEL_KEYS
     from tools.nulz_vq_plugin.protocols_chassis_dids import ALL_CHASSIS_CHANNEL_KEYS
 
     did_keys = {sp.key for sp in protocols.NISSAN_NCS_STANDARD_DIDS}
     tcm_did_keys = {f"tcm:{sp.key}" for sp in protocols.NISSAN_TCM_STANDARD_DIDS}
-    known_keys = tdef_keys | did_keys | tcm_did_keys | ALL_CHASSIS_CHANNEL_KEYS
+    known_keys = (
+        tdef_keys | did_keys | tcm_did_keys | ALL_CHASSIS_CHANNEL_KEYS | ALL_BODY_CHANNEL_KEYS
+    )
     for action in service_actions.VQ_SERVICE_ACTION_DEFS:
         for pre in action.preconditions:
             if pre.channel_key:

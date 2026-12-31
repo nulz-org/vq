@@ -31,6 +31,13 @@ WireKind = Literal[
     "chassis_can_routine",
     "chassis_can_eps_sas",
     "chassis_kline_ddl2_io",
+    "body_can_io",
+    "body_can_ws_3b",
+    "body_can_routine",
+    "body_can_dual_adjust",
+    "body_can_uds_routine",
+    "body_kline_ddl2_io",
+    "body_kline_ddl2_ws_3b",
 ]
 
 

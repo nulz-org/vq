@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import struct
 from typing import TYPE_CHECKING
 
@@ -248,6 +249,21 @@ def clean_ascii(raw: bytes) -> str:
     return bytes(b for b in raw if 0x20 <= b <= 0x7E).decode("ascii", errors="ignore").strip()
 
 
+_ECU_ID_2183_TOKEN_RE = re.compile(rb"[A-Za-z0-9][A-Za-z0-9-]{3,}")
+
+
+def parse_nissan_2183_ecu_id(payload: bytes) -> str:
+    """Extract the clean Nissan ASCII ECU/part ID from a ``21 83`` response payload."""
+    tokens = [
+        tok.decode("ascii", errors="ignore").strip("-")
+        for tok in _ECU_ID_2183_TOKEN_RE.findall(payload)
+    ]
+    tokens = [tok for tok in tokens if len(tok) >= 4 and any(ch.isalpha() for ch in tok)]
+    if tokens:
+        return max(tokens, key=len)
+    return clean_ascii(payload)
+
+
 _KWP_STORAGE_LABELS: dict[int, str] = {
     0x03: "active",
     0x02: "confirmed",
@@ -353,6 +369,7 @@ __all__ = [
     "decode_kwp_dtc_status_label",
     "opt_float",
     "opt_int",
+    "parse_nissan_2183_ecu_id",
     "validate_mem_span",
     "validate_ram_window",
 ]
