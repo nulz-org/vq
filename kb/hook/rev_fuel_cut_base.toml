@@ -189,6 +189,16 @@ supports = "homology"
 at = "jk00d:00050c22"
 to = "7mfk:0004f468"
 
+[[symbol]]
+layout = "jl20a"
+address = "0004f3d4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:0004f3d4"
+value = "0000934e"
+
 [[link]]
 type = "target"
 to = "rev_limit_fuel_cut/tbl"
@@ -264,3 +274,9 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1mb6a:0004f5e0"
 value = "0000915e"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:0004f3d4"
+value = "0000934e"

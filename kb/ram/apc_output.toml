@@ -583,6 +583,39 @@ at = "1nh0d:0004e90e"
 note = "Verified CAN telemetry v3 source apc_command_raw on 1nh0d at 0xffff11cf"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe81e7"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (apc_output/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe81e7"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (apc_output/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe81e7"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (apc_output/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2022"
 former = ["arcane-beaver/ram/7mfk-ffff2022"]
@@ -653,6 +686,17 @@ value = {named = ["000083d5", "000147da", "000226c8", "000226cc", "000226d0", "0
 key = "reference"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe81df"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (apc_output/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff11f5"
 
@@ -696,6 +740,28 @@ require separate qualification."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:00069948"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff2022"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (apc_output/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe81df"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (apc_output/ram)."
 
 [[link]]
 type = "depends"

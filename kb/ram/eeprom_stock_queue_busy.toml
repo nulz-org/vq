@@ -168,6 +168,50 @@ at = "1nh0d:00069392"
 note = "Verified stock_busy_address on 1nh0d at 0xffff2e8e"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffea21e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (eeprom_stock_queue_busy/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffea27c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (eeprom_stock_queue_busy/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffea294"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (eeprom_stock_queue_busy/ram)."
+
+[[symbol]]
+layout = "ey00e"
+address = "fffea200"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (eeprom_stock_queue_busy/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff2d8a"
 level = "code"
@@ -232,3 +276,25 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM queue busy flag byte (idle at 0) on jk78c"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff2cd4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (eeprom_stock_queue_busy/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffea1f4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (eeprom_stock_queue_busy/ram)."

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from romcore import layout_model, rom_checksums
+from romcore import rom_checksums
 
 from patches import (
     byte_diff,
@@ -207,8 +207,7 @@ def stamp_canonical_vqbh(
     )
     features_mask = vqbh.mask_from_features(active_features, has_mspe=has_mspe)
 
-    model = layout_model.load_layout_model()
-    cs_id = model.code_layout(addr_profile.layout_id).default_checksum_layout_id
+    cs_id = target.checksum_layout.key
 
     tx_mailbox: int | None = None
     rx_mailbox: int | None = None

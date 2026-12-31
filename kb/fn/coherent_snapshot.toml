@@ -886,6 +886,39 @@ at = "1nh0d:00020dba"
 note = "Verified CAN telemetry function coherent_snapshot on 1nh0d at 0x00020dba"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00020d20"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (coherent_snapshot/fn)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "00020d1c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (coherent_snapshot/fn)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "00020d1c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (coherent_snapshot/fn)."
+
+[[symbol]]
 layout = "7mfk"
 address = "00020dfe"
 note = [
@@ -1246,6 +1279,17 @@ path = "defs/analysis/fuel/JK08A.injection.md"
 key = "Bounded injection result snapshot"
 
 [[symbol]]
+layout = "ey00e"
+address = "00020d20"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (coherent_snapshot/fn)."
+
+[[symbol]]
 layout = "jk00c"
 address = "00020e30"
 
@@ -1280,6 +1324,28 @@ at = "jk78c:0002aa7c"
 to = "7mfk:00028090"
 value = "00020f1a"
 note = "Unique mapped-neighbor fingerprint and aligned caller agree"
+
+[[symbol]]
+layout = "jl20a"
+address = "00020dfe"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (coherent_snapshot/fn)."
+
+[[symbol]]
+layout = "jl26b"
+address = "00020d24"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (coherent_snapshot/fn)."
 
 [[link]]
 type = "depends"

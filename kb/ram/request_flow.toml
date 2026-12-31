@@ -288,6 +288,39 @@ at = "1nh0d:000767d0"
 note = "Verified CAN telemetry v3 source request_flow_raw on 1nh0d at 0xffff1994"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe899e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (request_flow/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe89a6"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (request_flow/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe89a6"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (request_flow/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff1980"
 former = ["voracious-goat/ram/7mfk-ffff1980"]
@@ -383,6 +416,17 @@ value = {named = ["00015500", "0001553e", "00015540", "00015690", "000156d0", "0
 key = "reference"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe89aa"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (request_flow/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff19e6"
 note = """
@@ -428,6 +472,28 @@ value = 22
 note = """
 Homologous stage 00093164 stores the curve-pair coordinate to this word and \
 passes it as the column of surface 0000face"""
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff1980"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (request_flow/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe89aa"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (request_flow/ram)."
 
 [[link]]
 type = "input"

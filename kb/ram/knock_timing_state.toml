@@ -337,6 +337,17 @@ note = """
 The slew step of the word, which the knock function reads at 00062f2e, as it \
 reads ROM16[0x9078] = 0x500 on 7mfk"""
 
+[[symbol]]
+layout = "jl20a"
+address = "ffff121a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (knock_timing_state/ram)."
+
 [[status]]
 layout = "1ek7a"
 state = "absent"
@@ -392,6 +403,81 @@ supports = "identity"
 at = "1me3b:00008a7d"
 value = "0x1c"
 note = "Bit 3 set enables the state-code selection of 000797cc"
+
+[[status]]
+layout = "1pn5a"
+state = "absent"
+note = """
+Fused SH7059 knock coordinator lacks a separate signed Q8 knock timing state \
+word."""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = """
+Fused SH7059 knock coordinator lacks a separate signed Q8 knock timing state \
+word."""
+
+[[status]]
+layout = "3wj0c"
+state = "absent"
+note = """
+Fused SH7059 knock coordinator lacks a separate signed Q8 knock timing state \
+word."""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = """
+Fused SH7059 knock coordinator lacks a separate signed Q8 knock timing state \
+word."""
+
+[[status]]
+layout = "6wa0b"
+state = "absent"
+note = """
+Fused SH7059 knock coordinator lacks a separate signed Q8 knock timing state \
+word."""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = """
+Fused SH7059 knock coordinator lacks a separate signed Q8 knock timing state \
+word."""
+
+[[status]]
+layout = "ey00e"
+state = "absent"
+note = """
+Fused SH7059 knock coordinator lacks a separate signed Q8 knock timing state \
+word."""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = """
+Fused SH7059 knock coordinator lacks a separate signed Q8 knock timing state \
+word."""
+
+[[status]]
+layout = "jl26b"
+state = "absent"
+note = """
+Fused SH7059 knock coordinator lacks a separate signed Q8 knock timing state \
+word."""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = """
+Fused SH7059 knock coordinator lacks a separate signed Q8 knock timing state \
+word."""
 
 [[link]]
 type = "base"

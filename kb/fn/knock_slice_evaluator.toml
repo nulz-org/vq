@@ -246,6 +246,39 @@ at = "1nh0d:0004a8aa"
 note = "Stock target function for knock_margin_latch on 1nh0d at 0x0004a8aa"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00073f0c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (knock_slice_evaluator/fn)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "00079a94"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (knock_slice_evaluator/fn)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "00079aa4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (knock_slice_evaluator/fn)."
+
+[[symbol]]
 layout = "7mfk"
 address = "0004a238"
 
@@ -348,6 +381,17 @@ value = {named = ["000493e8", "00049ffc", "0004a238", "ffff2142", "ffff2144", "f
 key = "reference"
 
 [[symbol]]
+layout = "ey00e"
+address = "000742f4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (knock_slice_evaluator/fn)."
+
+[[symbol]]
 layout = "jk00c"
 address = "0004b27c"
 former = ["vivid-capuchin/fn/jk00c-0004b27c"]
@@ -400,6 +444,28 @@ at = "jk78c:00063ac8"
 to = "7mfk:0004a238"
 count = 1
 value = "mnemonic"
+
+[[symbol]]
+layout = "jl20a"
+address = "0004a224"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (knock_slice_evaluator/fn)."
+
+[[symbol]]
+layout = "jl26b"
+address = "00073df8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (knock_slice_evaluator/fn)."
 
 [[link]]
 type = "depends"

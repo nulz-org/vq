@@ -181,6 +181,16 @@ note = """
 Literal shared by both coordinator halves; the executed half reads the hot \
 and cold surfaces through it"""
 
+[[symbol]]
+layout = "jl20a"
+address = "0004e4f8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:0004e4f8"
+value = "0002622c"
+
 [[link]]
 type = "target"
 to = "ignition_lookup/fn"
@@ -256,3 +266,9 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1nh0d:0004ee4c"
 value = "000277ac"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:0004e4f8"
+value = "0002622c"

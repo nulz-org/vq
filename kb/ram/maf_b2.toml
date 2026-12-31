@@ -287,6 +287,39 @@ at = "1nh0d:0008967e"
 note = "Verified CAN telemetry v3 source maf_b2_raw on 1nh0d at 0xffff1022"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe802a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (maf_b2/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe802a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (maf_b2/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe802a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (maf_b2/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff101e"
 former = ["happy-potoo/ram/7mfk-ffff101e"]
@@ -331,6 +364,17 @@ supports = "identity"
 key = "esm-ec163-maf-display-idle-0.8-1.1v"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe802a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (maf_b2/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff1026"
 
@@ -370,6 +414,28 @@ fallback-word and countdown update. Its first comparison separately reads \
 sibling ffff1024. This grounds the second monitored word and its bounded \
 unsigned consumer; producer, physical voltage conversion, diagnostic bank \
 identity and cadence require separate target qualification."""
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff101e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (maf_b2/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe802a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (maf_b2/ram)."
 
 [[link]]
 type = "input"

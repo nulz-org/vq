@@ -417,6 +417,39 @@ at = "1nh0d:0003950e"
 note = "Verified brake_address on 1nh0d at 0xffff245f"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe944f"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (brake_pn_and_mode_input_flags/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe9459"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (brake_pn_and_mode_input_flags/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe9459"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (brake_pn_and_mode_input_flags/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2451"
 former = ["nickel-magpie/ram/7mfk-ffff2451"]
@@ -551,6 +584,17 @@ value = {named = ["00008b3f", "00011e44", "00012704", "00020dfe", "00022a08", "0
 key = "reference"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe9457"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (brake_pn_and_mode_input_flags/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff24d5"
 level = "code"
@@ -603,6 +647,28 @@ kind = "spec"
 supports = "identity"
 path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Active-high brake switch status byte for cruise-free selector on jk78c"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff2451"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (brake_pn_and_mode_input_flags/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe9453"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (brake_pn_and_mode_input_flags/ram)."
 
 [[link]]
 type = "depends"

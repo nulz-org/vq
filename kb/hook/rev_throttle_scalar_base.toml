@@ -198,6 +198,36 @@ path = "patches/map_switching/map-switching-selector.md"
 note = "rev_throttle_scalar_base hook on 1nh0d"
 
 [[symbol]]
+layout = "1pn5a"
+address = "000b7840"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:000b7840"
+value = "000094ac"
+
+[[symbol]]
+layout = "3wj0c"
+address = "000be5b0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:000be5b0"
+value = "00009506"
+
+[[symbol]]
+layout = "6wa0b"
+address = "000be958"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:000be958"
+value = "00009514"
+
+[[symbol]]
 layout = "7mfk"
 address = "00077bac"
 
@@ -205,6 +235,16 @@ address = "00077bac"
 kind = "l0"
 supports = "identity"
 at = "7mfk:00077ac0"
+
+[[symbol]]
+layout = "ey00e"
+address = "000b791c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:000b791c"
+value = "00009482"
 
 [[symbol]]
 layout = "jk00c"
@@ -235,6 +275,26 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:00096fae"
 note = "Target consumer owns one scalar instead of the source container"
+
+[[symbol]]
+layout = "jl20a"
+address = "00077758"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:00077758"
+value = "0000942c"
+
+[[symbol]]
+layout = "jl26b"
+address = "000b73f8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:000b73f8"
+value = "000094c4"
 
 [[link]]
 type = "target"
@@ -336,3 +396,39 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1mb6a:0007b490"
 value = "00009226"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:000b7840"
+value = "000094ac"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:00077758"
+value = "0000942c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:000b791c"
+value = "00009482"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:000b73f8"
+value = "000094c4"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:000be5b0"
+value = "00009506"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:000be958"
+value = "00009514"

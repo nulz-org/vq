@@ -242,6 +242,39 @@ at = "1nh0d:00057470"
 note = "Verified app1_address on 1nh0d at 0xffff26d8"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe96f8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (app1/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe970c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (app1/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe9718"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (app1/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff269e"
 former = ["optimal-hoatzin/ram/7mfk-ffff269e"]
@@ -293,6 +326,17 @@ supports = "identity"
 key = "esm-ec427-app1-released-0.5-1.0v"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe96fe"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (app1/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff272e"
 
@@ -328,6 +372,28 @@ to = "7mfk:00056ee0"
 count = 1
 value = 12
 note = "Aligned diagnostic pointer table and direct references agree"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff269e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (app1/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe96f8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (app1/ram)."
 
 [[link]]
 type = "copy"

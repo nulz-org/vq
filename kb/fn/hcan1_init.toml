@@ -159,6 +159,39 @@ at = "1nh0d:000da350"
 note = "Verified CAN telemetry function hcan1_init on 1nh0d at 0x000da350"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0013fa14"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (hcan1_init/fn)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "001472e0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (hcan1_init/fn)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "00148424"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (hcan1_init/fn)."
+
+[[symbol]]
 layout = "7mfk"
 address = "000c338a"
 level = "code"
@@ -167,6 +200,17 @@ level = "code"
 kind = "l0"
 supports = "identity"
 at = "7mfk:000c338a"
+
+[[symbol]]
+layout = "ey00e"
+address = "0013cccc"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (hcan1_init/fn)."
 
 [[symbol]]
 layout = "jk00c"
@@ -207,3 +251,25 @@ to = "7mfk:000c3378"
 count = 1
 value = 34
 note = "Initializer writes the HCAN1 register window at 0xffffd800"
+
+[[symbol]]
+layout = "jl20a"
+address = "000c2f36"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (hcan1_init/fn)."
+
+[[symbol]]
+layout = "jl26b"
+address = "0013779c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (hcan1_init/fn)."

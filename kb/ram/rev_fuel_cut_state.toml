@@ -184,9 +184,32 @@ Direct stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
 layout = "1pn5a"
 address = "fffe9497"
 level = "code"
+width = 8
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007c8d8 (reader \
 0007c894, pool 0007ca04, offset 0x29, 95 masked words)."""
+
+[[symbol.bit]]
+bit = 6
+name = "armed"
+level = "code"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+at = "1pn5a:0007c90c"
+value = "cb40"
+note = "The stock predicate sets the armed flag with OR #0x40."
+
+[[symbol.bit]]
+bit = 7
+name = "active"
+level = "code"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+at = "1pn5a:0007c926"
+value = "cb80"
+note = "The stock predicate sets the active flag with OR #0x80."
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -469,9 +492,32 @@ Direct stock-binary bin-reader match against 1ek7a:0007c8d8 (reader \
 layout = "ey00e"
 address = "fffe94a1"
 level = "code"
+width = 8
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007c8d8 (reader \
 0007ccde, pool 0007ce4c, offset 0x29, 95 masked words)."""
+
+[[symbol.bit]]
+bit = 6
+name = "armed"
+level = "code"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+at = "ey00e:0007cd56"
+value = "cb40"
+note = "The stock predicate sets the armed flag with OR #0x40."
+
+[[symbol.bit]]
+bit = 7
+name = "active"
+level = "code"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+at = "ey00e:0007cd70"
+value = "cb80"
+note = "The stock predicate sets the active flag with OR #0x80."
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -558,9 +604,32 @@ note = "Bits 0x08 and 0x10 retain the armed and active hysteresis state"
 layout = "jl26b"
 address = "fffe949d"
 level = "code"
+width = 8
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007c8d8 (reader \
 0007c78e, pool 0007c8fc, offset 0x29, 95 masked words)."""
+
+[[symbol.bit]]
+bit = 6
+name = "armed"
+level = "code"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+at = "jl26b:0007c806"
+value = "cb40"
+note = "The stock predicate sets the armed flag with OR #0x40."
+
+[[symbol.bit]]
+bit = 7
+name = "active"
+level = "code"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+at = "jl26b:0007c820"
+value = "cb80"
+note = "The stock predicate sets the active flag with OR #0x80."
 
 [[symbol.evidence]]
 kind = "bin-reader"

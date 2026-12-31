@@ -146,9 +146,36 @@ SH7058S hardware manual REJ09B0177-0500, sections 17.2.4 and 17.3.1 to \
 0x108 + 26*0x20 = 0xffffdc48."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "ffffdc48"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
+
+[[symbol]]
+layout = "6wa0b"
+address = "ffffdc48"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
+
+[[symbol]]
 layout = "7mfk"
 address = "ffffdc48"
 former = ["auburn-mussel/reg/7mfk-ffffdc48"]
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
+
+[[symbol]]
+layout = "ey00e"
+address = "ffffdc48"
 
 [[symbol.evidence]]
 kind = "manual"
@@ -213,3 +240,21 @@ The joint SH7059/SH7058S hardware manual REJ09B0177-0500, sections 17.2.4 \
 and 17.3.1 to 17.3.3, places the eight data bytes of HCAN1 mailbox 26 at \
 0xffffd800 + 0x108 + 26*0x20 = 0xffffdc48. The source establishes register \
 geometry, not a board's physical MCU marking."""
+
+[[symbol]]
+layout = "jl20a"
+address = "ffffdc48"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
+
+[[symbol]]
+layout = "jl26b"
+address = "ffffdc48"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"

@@ -333,6 +333,39 @@ at = "1nh0d:00034d18"
 note = "Verified vbat_address on 1nh0d at 0xffff1170"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe818a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (battery_voltage/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe818a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (battery_voltage/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe818a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (battery_voltage/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff1188"
 former = ["heretic-vole/ram/7mfk-ffff1188"]
@@ -414,6 +447,17 @@ to = "maf_battery_adc_q15_trim_scaler/fn/7mfk"
 relies = "level"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe8182"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (battery_voltage/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff1193"
 
@@ -449,6 +493,28 @@ to = "7mfk:000390fa"
 count = 1
 value = 30
 note = "Aligned diagnostic pointer table and direct references agree"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff1188"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (battery_voltage/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe8182"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (battery_voltage/ram)."
 
 [[link]]
 type = "depends"

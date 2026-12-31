@@ -535,10 +535,28 @@ def plan_build(
     )
 
     embedded_id = extract_embedded_rom_id(base_image)
-    base_xmlid = (request.base_xmlid or embedded_id or spec.canonical_rom).strip().upper()
+    req_xmlid = request.base_xmlid.strip().upper()
+    if (
+        req_xmlid
+        and embedded_id is not None
+        and req_xmlid in spec.checksum_layout_by_rom
+        and embedded_id in spec.checksum_layout_by_rom
+        and spec.checksum_layout_by_rom[req_xmlid] != spec.checksum_layout_by_rom[embedded_id]
+    ):
+        raise BuildPlanError(
+            f"base_xmlid {req_xmlid!r} (checksum {spec.checksum_layout_by_rom[req_xmlid]!r}) "
+            f"conflicts with embedded ROM ID {embedded_id!r} "
+            f"(checksum {spec.checksum_layout_by_rom[embedded_id]!r})"
+        )
+    base_xmlid = (req_xmlid or embedded_id or spec.canonical_rom).strip().upper()
+    checksum_layout_id = (
+        spec.checksum_layout_by_rom.get(base_xmlid)
+        or (spec.checksum_layout_by_rom.get(embedded_id) if embedded_id is not None else None)
+        or spec.checksum_layout_id
+    )
     header = VqBuildHeader(
         code_layout_id=spec.code_layout_id,
-        checksum_layout_id=spec.checksum_layout_id,
+        checksum_layout_id=checksum_layout_id,
         features_mask=features_mask,
         patch_pack_version=request.patch_pack_version,
         base_xmlid=base_xmlid,
@@ -567,7 +585,7 @@ def plan_build(
     cal_windows = occupied_cal_region_windows(flash_plan)
     return BuildPlan(
         code_layout_id=spec.code_layout_id,
-        checksum_layout_id=spec.checksum_layout_id,
+        checksum_layout_id=checksum_layout_id,
         base_xmlid=base_xmlid,
         features=active_features,
         has_mspe=has_mspe,

@@ -18,6 +18,7 @@ from romcore import layout_model, rom_checksums, rom_homology
 
 from patches import build_rom, layout_build_spec, rom_address_profiles, runtime_targets
 from tools.rom_builder import (
+    BuildPlanError,
     BuildRequest,
     MailboxAllocationError,
     extract_overlay_index_for_identify,
@@ -269,10 +270,16 @@ def test_supported_sibling_roms_calibration_variant_build_and_reversible_rebuild
     rom: str,
 ) -> None:
     catalog = fleet_context.catalog
+    physical_prefix = fleet_context.physical_2fz_prefix
     target = runtime_targets.load_runtime_target(rom)
     profile = rom_address_profiles.profile_for_rom(rom)
     canonical_target = runtime_targets.load_layout_target(profile.layout_id)
-    stock = target.stock_image.data
+    raw_stock = target.stock_image.data
+    stock = (
+        bytes(physical_prefix + raw_stock[0x8200:])
+        if identify.is_synthetic_donor_prefix(raw_stock)
+        else raw_stock
+    )
     spec = layout_build_spec.build_layout_spec(rom)
     bundle = layout_build_spec.load_default_bundle()
     recalc = _recalc_for(target.checksum_layout)
@@ -286,6 +293,8 @@ def test_supported_sibling_roms_calibration_variant_build_and_reversible_rebuild
     variant = bytearray(stock)
     variant[cal_addr] ^= 0x27
     _stamp_embedded_id(variant, "9VAR1")
+    if identify.is_synthetic_donor_prefix(variant):
+        variant[:0x8200] = physical_prefix
     variant_img = bytes(rom_checksums.recalculate(variant, target.checksum_layout))
 
     var_class = identify.classify_rom_image(variant_img, catalog)
@@ -322,13 +331,19 @@ def test_supported_sibling_roms_calibration_variant_build_and_reversible_rebuild
     assert bytes(rom_checksums.recalculate(rb_var.data, target.checksum_layout)) == variant_img
 
     # 2. Default stock build -> classify -> mutate Map 2..5 -> reversible rebuild -> exact rollback.
-    built = build_rom.build_image(stock, rom=rom)
+    built = build_rom.build_image(raw_stock, rom=rom)
     assert rom_checksums.verify(built.data, target.checksum_layout).valid
     hdr = parse_vqbh(built.data, profile.header_anchor_addr)
     assert hdr is not None
     assert hdr.code_layout_id == profile.layout_id
+    assert hdr.checksum_layout_id == target.checksum_layout.key
 
-    patched_class = identify.classify_rom_image(built.data, catalog)
+    built_for_classify = (
+        bytes(physical_prefix + built.data[0x8200:])
+        if identify.is_synthetic_donor_prefix(built.data)
+        else built.data
+    )
+    patched_class = identify.classify_rom_image(built_for_classify, catalog)
     assert patched_class.match_kind == "patched"
     assert patched_class.code_layout_id == profile.layout_id
     assert patched_class.checksum_layout_id == target.checksum_layout.key
@@ -345,6 +360,7 @@ def test_supported_sibling_roms_calibration_variant_build_and_reversible_rebuild
     assert rom_checksums.verify(rebuilt.data, target.checksum_layout).valid
     rebuilt_hdr = parse_vqbh(rebuilt.data, profile.header_anchor_addr)
     assert rebuilt_hdr is not None
+    assert rebuilt_hdr.checksum_layout_id == target.checksum_layout.key
     rebuilt_slots = rebuilt_hdr.section_by_id["MS_SLOTS"]
     assert rebuilt.data[rebuilt_slots.flash_addr + 3] == expected_slot_byte
 
@@ -354,15 +370,25 @@ def test_supported_sibling_roms_calibration_variant_build_and_reversible_rebuild
         hook_stock_by_address=spec.hook_stock_by_address,
         expected_code_layout_id=profile.layout_id,
     )
-    assert bytes(rom_checksums.recalculate(rb_stock.data, target.checksum_layout)) == stock
+    assert bytes(rom_checksums.recalculate(rb_stock.data, target.checksum_layout)) == raw_stock
 
 
 def test_exact_code_sibling_cross_bank_can_telemetry_build() -> None:
-    """Siblings of ``1nd`` (``1ND0A`` vs ``JU66B``) allocate distinct HCAN1 banks cleanly."""
+    """Siblings across banks, MB22/MB19, and distinct checksum schemas build cleanly."""
     bundle = layout_build_spec.load_default_bundle()
     expected_mb = {
         "1ND0A": (26, 31, 0xFFFFD820),  # Bank 1 TX=MB26, Bank 1 RX=MB31
         "JU66B": (15, 31, 0xFFFFD822),  # Bank 0 TX=MB15, Bank 1 RX=MB31
+        "1PN5A": (22, 19, 0xFFFFD820),  # Bank 1 TX=MB22, Bank 1 RX=MB19 (sh7059_1pn5a)
+        "1PN5B": (22, 19, 0xFFFFD820),  # Bank 1 TX=MB22, Bank 1 RX=MB19 (sh7059_1pn5b)
+        "1PP9A": (22, 19, 0xFFFFD820),  # Bank 1 TX=MB22, Bank 1 RX=MB19 (sh7059_1pp9a)
+        "JL20A": (26, 31, 0xFFFFD820),  # SH7058 single_exhaust tail_chain
+        "EY00E": (26, 31, 0xFFFFD820),  # SH7059 fused Bank 1
+        "JL26B": (26, 31, 0xFFFFD820),  # SH7059 fused Bank 1
+        "3WJ0C": (26, 31, 0xFFFFD820),  # Gen D 37-rec Bank 1
+        "3WJ5C": (15, 31, 0xFFFFD822),  # Gen D 37-rec cross-bank TX=MB15 / RX=MB31
+        "6WA0B": (26, 31, 0xFFFFD820),  # Gen D 37-rec Bank 1
+        "6WA5B": (15, 31, 0xFFFFD822),  # Gen D 37-rec cross-bank TX=MB15 / RX=MB31
     }
     for rom_name, (exp_tx, exp_rx, exp_txpr) in expected_mb.items():
         target = runtime_targets.load_runtime_target(rom_name)
@@ -376,6 +402,7 @@ def test_exact_code_sibling_cross_bank_can_telemetry_build() -> None:
             BuildRequest(features=("map_switching", "can_telemetry")),
             checksum_recalculator=_recalc_for(target.checksum_layout),
         )
+        assert built.header.checksum_layout_id == target.checksum_layout.key
         assert built.header.tx_mailbox == exp_tx
         assert built.header.rx_mailbox == exp_rx
         assert built.plan.global_symbols["CAN_TXPR"] == exp_txpr
@@ -390,3 +417,31 @@ def test_exact_code_sibling_cross_bank_can_telemetry_build() -> None:
             bytes(rom_checksums.recalculate(rb.data, target.checksum_layout))
             == target.stock_image.data
         )
+
+
+def test_conflicting_base_xmlid_and_embedded_id_fails_closed() -> None:
+    """Explicit base_xmlid with a different checksum schema than embedded ROM ID fails closed."""
+    bundle = layout_build_spec.load_default_bundle()
+    spec = layout_build_spec.build_layout_spec("1PN5A")
+    for rom_name in ("1PN5B", "1PP9A"):
+        target = runtime_targets.load_runtime_target(rom_name)
+        with pytest.raises(BuildPlanError, match="conflicts with embedded ROM ID"):
+            layer0_build_rom(
+                target.stock_image.data,
+                spec,
+                bundle,
+                BuildRequest(features=("map_switching",), base_xmlid="1PN5A"),
+                checksum_recalculator=_recalc_for(target.checksum_layout),
+            )
+
+
+@pytest.mark.parametrize("rom", ("1PN5A", "JL20A", "EY00E", "JL26B", "3WJ0C", "6WA0B"))
+def test_wave12_canonical_roms_build_without_tail_windows(rom: str) -> None:
+    """Every Wave 1.2 layout has a non-tail primary flash window."""
+    target = runtime_targets.load_runtime_target(rom)
+    built = build_rom.build_image(
+        target.stock_image.data,
+        rom=rom,
+        allow_tail_windows=False,
+    )
+    assert rom_checksums.verify(built.data, target.checksum_layout).valid

@@ -202,6 +202,36 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "coherent_snapshot_call CAN telemetry hook on 1nh0d"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00033878"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00033878"
+value = "00020d20"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00036c04"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00036c04"
+value = "00020d1c"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00036c30"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00036c30"
+value = "00020d1c"
+
+[[symbol]]
 layout = "7mfk"
 address = "00028090"
 
@@ -209,6 +239,16 @@ address = "00028090"
 kind = "l0"
 supports = "identity"
 at = "7mfk:00027f02"
+
+[[symbol]]
+layout = "ey00e"
+address = "00033848"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00033848"
+value = "00020d20"
 
 [[symbol]]
 layout = "jk00c"
@@ -240,6 +280,26 @@ supports = "homology"
 at = "jk78c:0002a8e2"
 to = "7mfk:00028090"
 note = "Aligned caller instruction binds the coherent snapshot boundary"
+
+[[symbol]]
+layout = "jl20a"
+address = "0002808c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:0002808c"
+value = "00020dfe"
+
+[[symbol]]
+layout = "jl26b"
+address = "00033574"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:00033574"
+value = "00020d24"
 
 [[link]]
 type = "target"
@@ -342,3 +402,39 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1mb6a:00029ba0"
 value = "00020dba"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00033878"
+value = "00020d20"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:0002808c"
+value = "00020dfe"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00033848"
+value = "00020d20"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:00033574"
+value = "00020d24"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00036c04"
+value = "00020d1c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00036c30"
+value = "00020d1c"

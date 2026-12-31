@@ -957,6 +957,224 @@ occupied_mailbox_record_address = "occupied_mailbox_record_address/tbl"
 stock_sle1_isr = "stock_sle1_isr/fn"
 
 [[target]]
+layout = "1pn5a"
+status = "supported"
+feedback_payload_offset = 322
+mailbox_index = 22
+mailbox_mask = 64
+
+[target.basis]
+can = """
+Stock 36-record HCAN1 initializer at 0x9944 has MB22 (0x9998) free across \
+all 30 sibling ROMs (canonical 1PN5A occupies MB26/MB31 and dynamically \
+pairs TX=MB22 with RX=MB19); completion tail-chains stock SLE1 ISR \
+0x148150."""
+telemetry = """
+Matched accessors and diagnostic tables bind all 30 active VQ37VHR ECU-RAM \
+fields; knock_surface_state uses bit 7 and ltft_publication_neutral_control \
+uses bit 5. Exhaust CVTC and knock_timing_state are absent and routed to \
+cleared can_state+0x1E."""
+
+[target.hooks.coherent_snapshot_call]
+hook = "coherent_snapshot_call/hook"
+replacement = "00164280"
+
+[target.hooks.hcan1_primary_init]
+hook = "hcan1_primary_init/hook"
+replacement = "00164e10"
+
+[target.hooks.hcan1_recovery_init]
+hook = "hcan1_recovery_init/hook"
+replacement = "00164e10"
+
+[target.hooks.hcan1_sle1_vector]
+hook = "hcan1_sle1_vector/hook"
+replacement = "00164800"
+
+[target.hooks.knock_interval_latch]
+hook = "knock_interval_latch/hook"
+replacement = "001642b0"
+
+[target.hooks.knock_margin_latch]
+hook = "knock_margin_latch/hook"
+replacement = "00164600"
+
+[target.hooks.startup_state_clear]
+hook = "startup_initializer/hook"
+replacement = "001642f0"
+
+[target.roles.alpha_n_flow_raw]
+note = "Fuel compensation column snapshot on 1pn5a"
+symbol = "fuel_compensation_column_coordinate_snapshot/ram"
+
+[target.roles.mailbox_data]
+note = "Physical mailbox 22 data register on 1pn5a"
+symbol = "hcan1_mailbox_22_data/reg"
+
+[target.symbols]
+coherent_snapshot = "coherent_snapshot/fn"
+feedback_config_record_address = "feedback_config_record_address/tbl"
+feedback_dispatch_literal = "cruise_feedback_serializer/hook"
+feedback_payload_base = "feedback_payload_base/ram"
+feedback_payload_base_literal = "feedback_payload_base_literal/const"
+feedback_status_byte = "feedback_status_byte/ram"
+hcan1_init = "hcan1_init/fn"
+knock_channel_alternate = "knock_channel_alternate/ram"
+knock_channel_primary = "knock_channel_primary/ram"
+knock_count = "knock_count/ram"
+knock_function = "knock_function/fn"
+knock_mask = "knock_mask/ram"
+knock_metric_base = "knock_metric_base/ram"
+knock_selector_config = "knock_selector_config/tbl"
+knock_threshold_base = "knock_threshold_base/ram"
+mailbox_record_address = "mailbox_record_address/tbl"
+occupied_mailbox_record_address = "occupied_mailbox_record_address/tbl"
+stock_sle1_isr = "stock_sle1_isr/fn"
+
+[[target]]
+layout = "3wj0c"
+status = "supported"
+feedback_payload_offset = 322
+mailbox_index = 26
+mailbox_mask = 1024
+
+[target.basis]
+can = """
+Gen D 37-record HCAN1 initializer at 0x99B4 has MB26 (0x9A18) inactive on 18 \
+siblings and allocates cross-bank TX=MB15 (Bank 0) / RX=MB31 (Bank 1) on ICC \
+siblings 3WJ5C and 3WJ6C; completion tail-chains stock SLE1 ISR 0x150230."""
+telemetry = """
+Matched accessors and diagnostic tables bind all 30 active VQ37VHR ECU-RAM \
+fields; knock_surface_state uses bit 7 and ltft_publication_neutral_control \
+(0xFFFEBDFC) uses bit 5. Exhaust CVTC and knock_timing_state route to \
+cleared can_state+0x1E (0xFFFF391E)."""
+
+[target.hooks.coherent_snapshot_call]
+hook = "coherent_snapshot_call/hook"
+replacement = "00166280"
+
+[target.hooks.hcan1_primary_init]
+hook = "hcan1_primary_init/hook"
+replacement = "00166e10"
+
+[target.hooks.hcan1_recovery_init]
+hook = "hcan1_recovery_init/hook"
+replacement = "00166e10"
+
+[target.hooks.hcan1_sle1_vector]
+hook = "hcan1_sle1_vector/hook"
+replacement = "00166800"
+
+[target.hooks.knock_interval_latch]
+hook = "knock_interval_latch/hook"
+replacement = "001662b0"
+
+[target.hooks.knock_margin_latch]
+hook = "knock_margin_latch/hook"
+replacement = "00166600"
+
+[target.hooks.startup_state_clear]
+hook = "startup_initializer/hook"
+replacement = "001662f0"
+
+[target.roles.alpha_n_flow_raw]
+note = "Fuel compensation column snapshot on 3wj0c"
+symbol = "fuel_compensation_column_coordinate_snapshot/ram"
+
+[target.symbols]
+coherent_snapshot = "coherent_snapshot/fn"
+feedback_config_record_address = "feedback_config_record_address/tbl"
+feedback_dispatch_literal = "cruise_feedback_serializer/hook"
+feedback_payload_base = "feedback_payload_base/ram"
+feedback_payload_base_literal = "feedback_payload_base_literal/const"
+feedback_status_byte = "feedback_status_byte/ram"
+hcan1_init = "hcan1_init/fn"
+knock_channel_alternate = "knock_channel_alternate/ram"
+knock_channel_primary = "knock_channel_primary/ram"
+knock_count = "knock_count/ram"
+knock_function = "knock_function/fn"
+knock_mask = "knock_mask/ram"
+knock_metric_base = "knock_metric_base/ram"
+knock_selector_config = "knock_selector_config/tbl"
+knock_threshold_base = "knock_threshold_base/ram"
+mailbox_data = "mailbox_data/reg"
+mailbox_record_address = "mailbox_record_address/tbl"
+occupied_mailbox_record_address = "occupied_mailbox_record_address/tbl"
+stock_sle1_isr = "stock_sle1_isr/fn"
+
+[[target]]
+layout = "6wa0b"
+status = "supported"
+feedback_payload_offset = 322
+mailbox_index = 26
+mailbox_mask = 1024
+
+[target.basis]
+can = """
+Gen D 37-record HCAN1 initializer at 0x99C8 has MB26 (0x9A2C) inactive on 12 \
+siblings and allocates cross-bank TX=MB15 (Bank 0) / RX=MB31 (Bank 1) on ICC \
+siblings 6WA5B, 6WA6B, and 6WJ1B; completion tail-chains stock SLE1 ISR \
+0x15137C."""
+telemetry = """
+Matched accessors and diagnostic tables bind all 30 active VQ37VHR ECU-RAM \
+fields; knock_surface_state uses bit 7 and ltft_publication_neutral_control \
+(0xFFFEBDE8) uses bit 1. Exhaust CVTC and knock_timing_state route to \
+cleared can_state+0x1E (0xFFFF3A1E)."""
+
+[target.hooks.coherent_snapshot_call]
+hook = "coherent_snapshot_call/hook"
+replacement = "00167280"
+
+[target.hooks.hcan1_primary_init]
+hook = "hcan1_primary_init/hook"
+replacement = "00167e10"
+
+[target.hooks.hcan1_recovery_init]
+hook = "hcan1_recovery_init/hook"
+replacement = "00167e10"
+
+[target.hooks.hcan1_sle1_vector]
+hook = "hcan1_sle1_vector/hook"
+replacement = "00167800"
+
+[target.hooks.knock_interval_latch]
+hook = "knock_interval_latch/hook"
+replacement = "001672b0"
+
+[target.hooks.knock_margin_latch]
+hook = "knock_margin_latch/hook"
+replacement = "00167600"
+
+[target.hooks.startup_state_clear]
+hook = "startup_initializer/hook"
+replacement = "001672f0"
+
+[target.roles.alpha_n_flow_raw]
+note = "Fuel compensation column snapshot on 6wa0b"
+symbol = "fuel_compensation_column_coordinate_snapshot/ram"
+
+[target.symbols]
+coherent_snapshot = "coherent_snapshot/fn"
+feedback_config_record_address = "feedback_config_record_address/tbl"
+feedback_dispatch_literal = "cruise_feedback_serializer/hook"
+feedback_payload_base = "feedback_payload_base/ram"
+feedback_payload_base_literal = "feedback_payload_base_literal/const"
+feedback_status_byte = "feedback_status_byte/ram"
+hcan1_init = "hcan1_init/fn"
+knock_channel_alternate = "knock_channel_alternate/ram"
+knock_channel_primary = "knock_channel_primary/ram"
+knock_count = "knock_count/ram"
+knock_function = "knock_function/fn"
+knock_mask = "knock_mask/ram"
+knock_metric_base = "knock_metric_base/ram"
+knock_selector_config = "knock_selector_config/tbl"
+knock_threshold_base = "knock_threshold_base/ram"
+mailbox_data = "mailbox_data/reg"
+mailbox_record_address = "mailbox_record_address/tbl"
+occupied_mailbox_record_address = "occupied_mailbox_record_address/tbl"
+stock_sle1_isr = "stock_sle1_isr/fn"
+
+[[target]]
 layout = "7mfk"
 status = "supported"
 configuration_address = "000d4e00"
@@ -1070,6 +1288,77 @@ mailbox_data = "mailbox_data/reg"
 mailbox_record_address = "mailbox_record_address/tbl"
 occupied_mailbox_record_address = "occupied_mailbox_record_address/tbl"
 stock_isr_helper = "stock_isr_helper/fn"
+stock_sle1_isr = "stock_sle1_isr/fn"
+
+[[target]]
+layout = "ey00e"
+status = "supported"
+feedback_payload_offset = 322
+mailbox_index = 26
+mailbox_mask = 1024
+
+[target.basis]
+can = """
+Stock 36-record HCAN1 initializer at 0x9904 has MB26 (0x9968) inactive on 22 \
+siblings and dynamically allocates mailboxes on 4 ICC siblings (1JT5E, \
+1JT6E, EY05E, EY06E); completion tail-chains stock SLE1 ISR 0x1454F8."""
+telemetry = """
+Matched accessors and diagnostic tables bind all 30 active VQ37VHR ECU-RAM \
+fields; knock_surface_state uses bit 7 and ltft_publication_neutral_control \
+(0xFFFEBCEE) uses bit 0. Exhaust CVTC and knock_timing_state route to \
+cleared can_state+0x1E (0xFFFF1E1E)."""
+
+[target.hooks.coherent_snapshot_call]
+hook = "coherent_snapshot_call/hook"
+replacement = "0015b280"
+
+[target.hooks.hcan1_primary_init]
+hook = "hcan1_primary_init/hook"
+replacement = "0015be10"
+
+[target.hooks.hcan1_recovery_init]
+hook = "hcan1_recovery_init/hook"
+replacement = "0015be10"
+
+[target.hooks.hcan1_sle1_vector]
+hook = "hcan1_sle1_vector/hook"
+replacement = "0015b800"
+
+[target.hooks.knock_interval_latch]
+hook = "knock_interval_latch/hook"
+replacement = "0015b2b0"
+
+[target.hooks.knock_margin_latch]
+hook = "knock_margin_latch/hook"
+replacement = "0015b600"
+
+[target.hooks.startup_state_clear]
+hook = "startup_initializer/hook"
+replacement = "0015b2f0"
+
+[target.roles.alpha_n_flow_raw]
+note = "Fuel compensation column snapshot on ey00e"
+symbol = "fuel_compensation_column_coordinate_snapshot/ram"
+
+[target.symbols]
+coherent_snapshot = "coherent_snapshot/fn"
+feedback_config_record_address = "feedback_config_record_address/tbl"
+feedback_dispatch_literal = "cruise_feedback_serializer/hook"
+feedback_payload_base = "feedback_payload_base/ram"
+feedback_payload_base_literal = "feedback_payload_base_literal/const"
+feedback_status_byte = "feedback_status_byte/ram"
+hcan1_init = "hcan1_init/fn"
+knock_channel_alternate = "knock_channel_alternate/ram"
+knock_channel_primary = "knock_channel_primary/ram"
+knock_count = "knock_count/ram"
+knock_function = "knock_function/fn"
+knock_mask = "knock_mask/ram"
+knock_metric_base = "knock_metric_base/ram"
+knock_selector_config = "knock_selector_config/tbl"
+knock_threshold_base = "knock_threshold_base/ram"
+mailbox_data = "mailbox_data/reg"
+mailbox_record_address = "mailbox_record_address/tbl"
+occupied_mailbox_record_address = "occupied_mailbox_record_address/tbl"
 stock_sle1_isr = "stock_sle1_isr/fn"
 
 [[target]]
@@ -1286,6 +1575,142 @@ note = """
 The high byte of this word, not the JK08A coordinate cell, is the column of \
 the target Fuel Compensation surfaces; diamond-macaque/ram holds the \
 evidence."""
+symbol = "fuel_compensation_column_coordinate_snapshot/ram"
+
+[target.symbols]
+coherent_snapshot = "coherent_snapshot/fn"
+feedback_config_record_address = "feedback_config_record_address/tbl"
+feedback_dispatch_literal = "cruise_feedback_serializer/hook"
+feedback_payload_base = "feedback_payload_base/ram"
+feedback_payload_base_literal = "feedback_payload_base_literal/const"
+feedback_status_byte = "feedback_status_byte/ram"
+hcan1_init = "hcan1_init/fn"
+knock_channel_alternate = "knock_channel_alternate/ram"
+knock_channel_primary = "knock_channel_primary/ram"
+knock_count = "knock_count/ram"
+knock_function = "knock_function/fn"
+knock_mask = "knock_mask/ram"
+knock_metric_base = "knock_metric_base/ram"
+knock_selector_config = "knock_selector_config/tbl"
+knock_threshold_base = "knock_threshold_base/ram"
+mailbox_data = "mailbox_data/reg"
+mailbox_record_address = "mailbox_record_address/tbl"
+occupied_mailbox_record_address = "occupied_mailbox_record_address/tbl"
+stock_sle1_isr = "stock_sle1_isr/fn"
+
+[[target]]
+layout = "jl20a"
+status = "supported"
+feedback_payload_offset = 32
+mailbox_index = 26
+mailbox_mask = 1024
+
+[target.basis]
+can = """
+Stock 30-record HCAN1 initializer at 0x975A has MB26 (0x97BE) inactive and \
+off-table MB31 free; completion tail-chains stock SLE1 ISR 0x0C74C0."""
+telemetry = """
+All 34 ECU-RAM telemetry fields match canonical 7mfk addresses with zero \
+unavailable channels; knock_surface_state uses bit 6 and \
+ltft_publication_neutral_control uses bit 0."""
+
+[target.hooks.coherent_snapshot_call]
+hook = "coherent_snapshot_call/hook"
+replacement = "000d4280"
+
+[target.hooks.hcan1_primary_init]
+hook = "hcan1_primary_init/hook"
+replacement = "000d4e10"
+
+[target.hooks.hcan1_recovery_init]
+hook = "hcan1_recovery_init/hook"
+replacement = "000d4e10"
+
+[target.hooks.hcan1_sle1_vector]
+hook = "hcan1_sle1_vector/hook"
+replacement = "000d4800"
+
+[target.hooks.knock_interval_latch]
+hook = "knock_interval_latch/hook"
+replacement = "000d42b0"
+
+[target.hooks.knock_margin_latch]
+hook = "knock_margin_latch/hook"
+replacement = "000d4600"
+
+[target.hooks.startup_state_clear]
+hook = "startup_initializer/hook"
+replacement = "000d42f0"
+
+[target.symbols]
+coherent_snapshot = "coherent_snapshot/fn"
+feedback_config_record_address = "feedback_config_record_address/tbl"
+feedback_dispatch_literal = "cruise_feedback_serializer/hook"
+feedback_payload_base = "feedback_payload_base/ram"
+feedback_payload_base_literal = "feedback_payload_base_literal/const"
+feedback_status_byte = "feedback_status_byte/ram"
+hcan1_init = "hcan1_init/fn"
+knock_channel_alternate = "knock_channel_alternate/ram"
+knock_channel_primary = "knock_channel_primary/ram"
+knock_count = "knock_count/ram"
+knock_function = "knock_function/fn"
+knock_mask = "knock_mask/ram"
+knock_metric_base = "knock_metric_base/ram"
+knock_selector_config = "knock_selector_config/tbl"
+knock_threshold_base = "knock_threshold_base/ram"
+mailbox_data = "mailbox_data/reg"
+mailbox_record_address = "mailbox_record_address/tbl"
+occupied_mailbox_record_address = "occupied_mailbox_record_address/tbl"
+stock_sle1_isr = "stock_sle1_isr/fn"
+
+[[target]]
+layout = "jl26b"
+status = "supported"
+feedback_payload_offset = 322
+mailbox_index = 26
+mailbox_mask = 1024
+
+[target.basis]
+can = """
+Stock 36-record HCAN1 initializer at 0x9978 has MB26 (0x99DC) inactive on 24 \
+siblings and dynamically allocates mailboxes on 4 ICC siblings (JL36B, \
+JL37B, JL48B, JL49B); completion tail-chains stock SLE1 ISR 0x13FE1C."""
+telemetry = """
+Matched accessors and diagnostic tables bind all 30 active VQ37VHR ECU-RAM \
+fields; knock_surface_state uses bit 7 and ltft_publication_neutral_control \
+(0xFFFEBC2D) uses bit 4. Exhaust CVTC and knock_timing_state route to \
+cleared can_state+0x1E (0xFFFF1E1E)."""
+
+[target.hooks.coherent_snapshot_call]
+hook = "coherent_snapshot_call/hook"
+replacement = "00156280"
+
+[target.hooks.hcan1_primary_init]
+hook = "hcan1_primary_init/hook"
+replacement = "00156e10"
+
+[target.hooks.hcan1_recovery_init]
+hook = "hcan1_recovery_init/hook"
+replacement = "00156e10"
+
+[target.hooks.hcan1_sle1_vector]
+hook = "hcan1_sle1_vector/hook"
+replacement = "00156800"
+
+[target.hooks.knock_interval_latch]
+hook = "knock_interval_latch/hook"
+replacement = "001562b0"
+
+[target.hooks.knock_margin_latch]
+hook = "knock_margin_latch/hook"
+replacement = "00156600"
+
+[target.hooks.startup_state_clear]
+hook = "startup_initializer/hook"
+replacement = "001562f0"
+
+[target.roles.alpha_n_flow_raw]
+note = "Fuel compensation column snapshot on jl26b"
 symbol = "fuel_compensation_column_coordinate_snapshot/ram"
 
 [target.symbols]

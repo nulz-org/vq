@@ -245,6 +245,39 @@ at = "1nh0d:000ea574"
 note = "Verified button_state on 1nh0d at 0xffff2ba5"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe9c25"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (button_state/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe9c51"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (button_state/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe9c65"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (button_state/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2a85"
 former = ["orthodox-ostrich/ram/7mfk-ffff2a85"]
@@ -292,6 +325,17 @@ value = {named = ["000913d0", "000cf020", "ffff2a85"], span = 1}
 key = "reference"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe9c09"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (button_state/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff2b37"
 
@@ -327,6 +371,28 @@ to = "7mfk:000cf1e4"
 count = 1
 value = 16
 note = "Selector reads this button byte"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff2a85"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (button_state/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe9bf9"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (button_state/ram)."
 
 [[link]]
 type = "input"

@@ -679,6 +679,17 @@ supports = "identity"
 at = "jk78c:0006af24"
 
 [[symbol]]
+layout = "jl20a"
+address = "ffff11bc"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (rpm/ram)."
+
+[[symbol]]
 layout = "jl26b"
 address = "fffe81bc"
 level = "code"

@@ -200,6 +200,36 @@ path = "patches/map_switching/map-switching-selector.md"
 note = "overrun_restore_lookup hook on 1nh0d"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0007dc1c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0007dc1c"
+value = "0002b5e0"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00083730"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00083730"
+value = "0002e91c"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00083720"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00083720"
+value = "0002e948"
+
+[[symbol]]
 layout = "7mfk"
 address = "00050258"
 
@@ -207,6 +237,16 @@ address = "00050258"
 kind = "l0"
 supports = "identity"
 at = "7mfk:000500aa"
+
+[[symbol]]
+layout = "ey00e"
+address = "0007e064"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0007e064"
+value = "0002b5c8"
 
 [[symbol]]
 layout = "jk00c"
@@ -238,6 +278,26 @@ supports = "homology"
 at = "jk78c:0006c13a"
 to = "7mfk:00050258"
 note = "Target restore-classifier literal calls the exact DFCO lookup"
+
+[[symbol]]
+layout = "jl20a"
+address = "000501c4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:000501c4"
+value = "00026384"
+
+[[symbol]]
+layout = "jl26b"
+address = "0007dc1c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0007dc1c"
+value = "0002b438"
 
 [[link]]
 type = "target"
@@ -339,3 +399,39 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1mb6a:0005026c"
 value = "00027568"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0007dc1c"
+value = "0002b5e0"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:000501c4"
+value = "00026384"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0007e064"
+value = "0002b5c8"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0007dc1c"
+value = "0002b438"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00083730"
+value = "0002e91c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00083720"
+value = "0002e948"

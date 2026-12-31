@@ -620,6 +620,19 @@ note = """
 Ignition/port state byte gating CAN stationary frame reception and EEPROM \
 write admission on jk78c"""
 
+[[symbol]]
+layout = "jl20a"
+address = "ffff4185"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for jl20a \
+(start_signal_and_debounced_pldr_flags/ram)."""
+
 [[link]]
 type = "depends"
 to = "pn_off_and_start_signal_input_flags/ram"

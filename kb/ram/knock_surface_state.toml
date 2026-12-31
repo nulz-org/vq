@@ -429,6 +429,51 @@ note = """
 Verified CAN telemetry v3 source knock_surface_state on 1nh0d at 0xffff2474"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe9467"
+
+[[symbol.bit]]
+bit = 7
+name = "high_detonation"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (knock_surface_state/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe9471"
+
+[[symbol.bit]]
+bit = 7
+name = "high_detonation"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (knock_surface_state/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe9471"
+
+[[symbol.bit]]
+bit = 7
+name = "high_detonation"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (knock_surface_state/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2466"
 former = ["liberal-trout/ram/7mfk-ffff2466"]
@@ -444,6 +489,21 @@ kind = "rom-bytes"
 supports = "identity"
 at = "7mfk:00008f02"
 value = "0xf900"
+
+[[symbol]]
+layout = "ey00e"
+address = "fffe9471"
+
+[[symbol.bit]]
+bit = 7
+name = "high_detonation"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (knock_surface_state/ram)."
 
 [[symbol]]
 layout = "jk00c"
@@ -480,6 +540,36 @@ at = "jk78c:000657c0"
 to = "7mfk:0004bc84"
 value = "ffff23c6"
 note = "Ignition and correction consumers test bit 0x40 to select the surface"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff2466"
+
+[[symbol.bit]]
+bit = 6
+name = "high_detonation"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (knock_surface_state/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe946d"
+
+[[symbol.bit]]
+bit = 7
+name = "high_detonation"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (knock_surface_state/ram)."
 
 [[link]]
 type = "input"

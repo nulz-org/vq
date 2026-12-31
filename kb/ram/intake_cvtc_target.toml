@@ -297,6 +297,45 @@ Verified CAN telemetry v3 source intake_cvtc_target_raw on 1nh0d at \
 0xffff2330"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe92f0"
+width = 16
+note = "The 16-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (intake_cvtc_target/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe9300"
+width = 16
+note = "The 16-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (intake_cvtc_target/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe9304"
+width = 16
+note = "The 16-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (intake_cvtc_target/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2326"
 former = ["translucent-moth/ram/7mfk-ffff2326"]
@@ -351,6 +390,19 @@ value = {named = ["0000ab5a", "0000b43a", "0000b53a", "0004d2a6", "000bdc66", "f
 key = "reference"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe9300"
+width = 16
+note = "The 16-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (intake_cvtc_target/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff239a"
 
@@ -394,6 +446,30 @@ conversion, diagnostic identity and cadence retain separate qualification."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:000687a2"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff2326"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (intake_cvtc_target/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe92fc"
+width = 16
+note = "The 16-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (intake_cvtc_target/ram)."
 
 [[link]]
 type = "input"

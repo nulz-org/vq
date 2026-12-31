@@ -184,6 +184,12 @@ def _map_harness_archetype(
             "adapters=99 limiter=14 feedback=9 feedback_invocations=17 "
             "entries=13"
         )
+    elif profile.cvtc_model == "single_exhaust":
+        marker = (
+            "VQ_SH_ELF_MAP_SWITCHING status=PASS cases=132 selector=18 "
+            "adapters=91 limiter=14 feedback=9 feedback_invocations=17 "
+            "entries=12"
+        )
     elif profile.is_vq37:
         defines.append("ARCH_CVTC_VVEL_INTAKE")
         if profile.has_ignition_state_surfaces:

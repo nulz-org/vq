@@ -266,6 +266,39 @@ at = "1nh0d:0003e1d4"
 note = "Verified CAN telemetry v3 source iat_raw on 1nh0d at 0xffff2902"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe9972"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (iat/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe99a4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (iat/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe99b0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (iat/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2837"
 former = ["boisterous-gaur/ram/7mfk-ffff2837"]
@@ -331,6 +364,17 @@ to = "an1_unfiltered_temperature_code_update/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe996a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (iat/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff28d6"
 
@@ -366,6 +410,28 @@ to = "7mfk:0003d536"
 count = 1
 value = 18
 note = "Aligned diagnostic pointer table and direct references agree"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff2837"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (iat/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe9956"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (iat/ram)."
 
 [[link]]
 type = "input"

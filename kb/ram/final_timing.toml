@@ -257,6 +257,45 @@ at = "1nh0d:0004e4f0"
 note = "Verified CAN telemetry v3 source final_timing_raw on 1nh0d at 0xffff11c0"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe81d8"
+width = 32
+note = "The 32-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (final_timing/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe81d8"
+width = 32
+note = "The 32-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (final_timing/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe81d8"
+width = 32
+note = "The 32-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (final_timing/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff11d4"
 former = ["axiomatic-copperhead/ram/7mfk-ffff11d4"]
@@ -376,6 +415,19 @@ value = {named = ["0000821e", "00008221", "000083d5", "000147da", "0002a892", "0
 key = "reference"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe81d0"
+width = 32
+note = "The 32-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (final_timing/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff11e4"
 
@@ -424,6 +476,30 @@ The joined command is published separately to ffff11cf and passed to \
 0002d6f6. This directly binds the upstream signed coordinate and \
 distinguishes it from the effective command; target producer decomposition, \
 physical degree conversion and cadence require separate qualification."""
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff11d4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (final_timing/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe81d0"
+width = 32
+note = "The 32-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (final_timing/ram)."
 
 [[link]]
 type = "depends"

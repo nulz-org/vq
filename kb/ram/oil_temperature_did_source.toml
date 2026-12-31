@@ -365,6 +365,39 @@ Verified CAN telemetry v3 source oil_temperature_did_source_raw on 1nh0d at \
 0xffff116c"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe8187"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (oil_temperature_did_source/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe8187"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (oil_temperature_did_source/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe8187"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (oil_temperature_did_source/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2876"
 former = ["little-harrier/ram/7mfk-ffff2876"]
@@ -457,6 +490,17 @@ to = "adc_sample_glitch_filter/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe817f"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (oil_temperature_did_source/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff2914"
 
@@ -511,6 +555,28 @@ at = "jk78c:00043aea"
 kind = "l0"
 supports = "identity"
 at = "jk78c:00043c7a"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff2876"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (oil_temperature_did_source/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe817f"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (oil_temperature_did_source/ram)."
 
 [[link]]
 type = "input"

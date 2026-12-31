@@ -106,3 +106,58 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Foreground ECU reinitialization mode 32-bit word gating EEPROM writes on \
 1nd"""
+
+[[symbol]]
+layout = "1pn5a"
+address = "ffff8008"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (foreground_reinit_mode_sh7059/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "ffff8008"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (foreground_reinit_mode_sh7059/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "ffff8008"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (foreground_reinit_mode_sh7059/ram)."
+
+[[symbol]]
+layout = "ey00e"
+address = "ffff8008"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (foreground_reinit_mode_sh7059/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "ffff8008"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (foreground_reinit_mode_sh7059/ram)."

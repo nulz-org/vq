@@ -326,6 +326,39 @@ at = "1nh0d:00057f0a"
 note = "Verified CAN telemetry v3 source ltft_b1_raw on 1nh0d at 0xffff2306"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe92c8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (ltft_b1/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe92d4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (ltft_b1/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe92d8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (ltft_b1/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2302"
 former = ["omniscient-kakapo/ram/7mfk-ffff2302"]
@@ -396,6 +429,17 @@ path = "defs/analysis/fuel/JK08A.fuel.md"
 key = "Bounded LTFT publication"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe92d8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (ltft_b1/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff2376"
 
@@ -428,6 +472,28 @@ at = "jk78c:000ac8b8"
 to = "7mfk:0008a594"
 value = "ffff225a"
 note = "Aligned diagnostic pointer table and direct references agree"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff2302"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (ltft_b1/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe92d4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (ltft_b1/ram)."
 
 [[link]]
 type = "input"

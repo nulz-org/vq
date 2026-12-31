@@ -131,6 +131,39 @@ at = "1nh0d:000dc490"
 note = "Verified feedback_status_byte on 1nh0d at 0xffff3f0c"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffeb56c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (feedback_status_byte/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffeb603"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (feedback_status_byte/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffeb62f"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (feedback_status_byte/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff3ada"
 
@@ -138,6 +171,17 @@ address = "ffff3ada"
 kind = "l0"
 supports = "identity"
 at = "7mfk:000c53cc"
+
+[[symbol]]
+layout = "ey00e"
+address = "fffeb518"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (feedback_status_byte/ram)."
 
 [[symbol]]
 layout = "jk00c"
@@ -205,3 +249,25 @@ to = "7mfk:000c53d4"
 count = 1
 value = 15
 note = "Serializer payload offset 0x2a places status at byte 5"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff3ada"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (feedback_status_byte/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffeb47e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (feedback_status_byte/ram)."

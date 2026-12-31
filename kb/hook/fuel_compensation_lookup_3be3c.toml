@@ -210,6 +210,36 @@ path = "patches/map_switching/map-switching-selector.md"
 note = "fuel_compensation_lookup_3be3c hook on 1nh0d"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00049eac"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00049eac"
+value = "0002a44c"
+
+[[symbol]]
+layout = "3wj0c"
+address = "0004d148"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:0004d148"
+value = "0002d788"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0004d38c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:0004d38c"
+value = "0002d7b4"
+
+[[symbol]]
 layout = "7mfk"
 address = "0003c388"
 
@@ -217,6 +247,16 @@ address = "0003c388"
 kind = "l0"
 supports = "identity"
 at = "7mfk:0003c290"
+
+[[symbol]]
+layout = "ey00e"
+address = "00049e6c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00049e6c"
+value = "0002a434"
 
 [[symbol]]
 layout = "jk00c"
@@ -247,6 +287,26 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:00040dca"
 note = "Runtime coordinator literal calls the common lookup"
+
+[[symbol]]
+layout = "jl20a"
+address = "0003c384"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:0003c384"
+value = "000261ec"
+
+[[symbol]]
+layout = "jl26b"
+address = "00049b20"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:00049b20"
+value = "0002a2a4"
 
 [[link]]
 type = "target"
@@ -348,3 +408,39 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1mb6a:0003cf1c"
 value = "000273d0"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00049eac"
+value = "0002a44c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:0003c384"
+value = "000261ec"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00049e6c"
+value = "0002a434"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:00049b20"
+value = "0002a2a4"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:0004d148"
+value = "0002d788"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:0004d38c"
+value = "0002d7b4"

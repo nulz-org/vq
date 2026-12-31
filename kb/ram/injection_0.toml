@@ -291,6 +291,39 @@ at = "1nh0d:000b202e"
 note = "Verified CAN telemetry v3 source injection_0_raw on 1nh0d at 0xffff23d0"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe93aa"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (injection_0/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe93b8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (injection_0/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe93ba"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (injection_0/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff23c8"
 former = ["chocolate-hound/ram/7mfk-ffff23c8"]
@@ -375,6 +408,17 @@ path = "defs/analysis/fuel/JK08A.fuel.md"
 key = "Bounded channel pulse calculation and word snapshot"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe93b6"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (injection_0/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff2444"
 
@@ -410,6 +454,28 @@ to = "7mfk:0004ec9c"
 count = 1
 value = 79
 note = "Aligned diagnostic pointer table and channel-array producer agree"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff23c8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (injection_0/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe93b2"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (injection_0/ram)."
 
 [[link]]
 type = "input"

@@ -219,6 +219,74 @@ class IgnitionBinding:
     reference_axes: tuple[int, int] = (0, 0)
 
 
+_BINDING_1EK7A = IgnitionBinding(
+    "sh7059-fused",
+    0x2A73C,
+    (0x7AB08, 0x7ADDC, 0x7B08C, 0x7B394, 0x7B50C),
+    CONSUMERS_1EK7A,
+    (0x13BC6, 0x13BD6),
+    0x29F6C,
+    (0xA5FC, 0xA6FC, 0xA67C, 0xA6BC),
+    (0x7AAEC, 0x7B07C),
+    STATE_CONSUMERS_1EK7A,
+    (0x1424E, 0x14256),
+    0x24,
+    REFERENCE_1EK7A,
+    (0x13BAE, 0x13BB6),
+)
+
+
+def _shift_consumers(
+    consumers: tuple[Consumer, ...],
+    *,
+    code_delta: int,
+    table_delta: int,
+) -> tuple[Consumer, ...]:
+    return tuple(
+        Consumer(
+            load=c.load + code_delta,
+            literal=c.literal + code_delta,
+            register=c.register,
+            call=c.call + code_delta,
+            table_pool=c.table_pool + code_delta,
+            table=c.table + table_delta,
+            first_axis_pool=c.first_axis_pool + code_delta,
+            second_axis_pool=c.second_axis_pool + code_delta,
+            first_axis_load=(None if c.first_axis_load is None else c.first_axis_load + code_delta),
+            stack_store=None if c.stack_store is None else c.stack_store + code_delta,
+        )
+        for c in consumers
+    )
+
+
+def _relocate_1ek7a_binding(  # noqa: PLR0913
+    *,
+    code_delta: int,
+    table_delta: int,
+    lookup: int,
+    state_lookup: int,
+    axes: tuple[int, int],
+    state_axes: tuple[int, int],
+    reference_axes: tuple[int, int],
+) -> IgnitionBinding:
+    base = _BINDING_1EK7A
+    return IgnitionBinding(
+        base.variant,
+        lookup,
+        tuple(addr + code_delta for addr in base.literals),
+        _shift_consumers(base.consumers, code_delta=code_delta, table_delta=table_delta),
+        axes,
+        state_lookup,
+        tuple(addr + table_delta for addr in base.state_bases),
+        tuple(addr + code_delta for addr in base.state_literals),
+        _shift_consumers(base.state_consumers, code_delta=code_delta, table_delta=table_delta),
+        state_axes,
+        base.stack_r7_displacement,
+        _shift_consumers(base.reference_consumers, code_delta=code_delta, table_delta=table_delta),
+        reference_axes,
+    )
+
+
 BINDINGS = {
     "1me3b": IgnitionBinding(
         "sh7059-fused",
@@ -233,20 +301,51 @@ BINDINGS = {
         (0x13DC6, 0x13DCE),
         0x22,
     ),
-    "1ek7a": IgnitionBinding(
-        "sh7059-fused",
-        0x2A73C,
-        (0x7AB08, 0x7ADDC, 0x7B08C, 0x7B394, 0x7B50C),
-        CONSUMERS_1EK7A,
-        (0x13BC6, 0x13BD6),
-        0x29F6C,
-        (0xA5FC, 0xA6FC, 0xA67C, 0xA6BC),
-        (0x7AAEC, 0x7B07C),
-        STATE_CONSUMERS_1EK7A,
-        (0x1424E, 0x14256),
-        0x24,
-        REFERENCE_1EK7A,
-        (0x13BAE, 0x13BB6),
+    "1ek7a": _BINDING_1EK7A,
+    "1pn5a": _relocate_1ek7a_binding(
+        code_delta=0x0004,
+        table_delta=0x0000,
+        lookup=0x2A740,
+        state_lookup=0x29F70,
+        axes=(0x13BC6, 0x13BD6),
+        state_axes=(0x1424E, 0x14256),
+        reference_axes=(0x13BAE, 0x13BB6),
+    ),
+    "ey00e": _relocate_1ek7a_binding(
+        code_delta=0x0400,
+        table_delta=-0x0040,
+        lookup=0x2A728,
+        state_lookup=0x29F58,
+        axes=(0x13856, 0x13866),
+        state_axes=(0x13EDE, 0x13EE6),
+        reference_axes=(0x1383E, 0x13846),
+    ),
+    "jl26b": _relocate_1ek7a_binding(
+        code_delta=-0x013C,
+        table_delta=0x0174,
+        lookup=0x2A598,
+        state_lookup=0x29DC8,
+        axes=(0x13E1A, 0x13E2A),
+        state_axes=(0x144DA, 0x144E2),
+        reference_axes=(0x13E02, 0x13E0A),
+    ),
+    "3wj0c": _relocate_1ek7a_binding(
+        code_delta=0x5B7C,
+        table_delta=0x0074,
+        lookup=0x2DA7C,
+        state_lookup=0x2D2AC,
+        axes=(0x13BE9, 0x13BF9),
+        state_axes=(0x14291, 0x14299),
+        reference_axes=(0x13BD1, 0x13BD9),
+    ),
+    "6wa0b": _relocate_1ek7a_binding(
+        code_delta=0x5B74,
+        table_delta=0x00A8,
+        lookup=0x2DAA8,
+        state_lookup=0x2D2D8,
+        axes=(0x13D1D, 0x13D2D),
+        state_axes=(0x143C5, 0x143CD),
+        reference_axes=(0x13D05, 0x13D0D),
     ),
 }
 

@@ -329,6 +329,19 @@ difference between the bounded threshold and the entry speed-filter state. \
 The reviewed operand and arithmetic role correspond to 00009424 of canonical \
 reader 0007584e. Canonical physical-conversion confidence is retained."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00009424"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = """
+Verified runtime binding for jl20a \
+(speed_limiter_filter_blend_gain_q10/tbl)."""
+
 [[link]]
 type = "index"
 to = "rpm_request_limiter_filtered_speed/ram"

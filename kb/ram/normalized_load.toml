@@ -382,6 +382,45 @@ note = """
 Verified CAN telemetry v3 source normalized_load_raw on 1nh0d at 0xffff1048"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe8050"
+width = 32
+note = "The 32-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (normalized_load/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe8050"
+width = 32
+note = "The 32-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (normalized_load/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe8050"
+width = 32
+note = "The 32-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (normalized_load/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff102c"
 former = ["inquisitive-spoonbill/ram/7mfk-ffff102c"]
@@ -456,6 +495,19 @@ to = "memcpy_u32_short_tail_dispatch/fn/7mfk"
 relies = "contract"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe8050"
+width = 32
+note = "The 32-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (normalized_load/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff1034"
 
@@ -509,6 +561,30 @@ scheduler copy at 00020f84 snapshots it into this byte"""
 kind = "l0"
 supports = "identity"
 at = "jk78c:00020f78"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff102c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (normalized_load/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe8050"
+width = 32
+note = "The 32-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (normalized_load/ram)."
 
 [[link]]
 type = "copy"

@@ -1,3 +1,5 @@
+home = "1ek7a"
+
 [[symbol]]
 layout = "1ek7a"
 address = "0007ab08"
@@ -27,10 +29,60 @@ at = "1ek7a:0007ab08"
 value = "0002a73c"
 note = "The exact stock word holds the displaced target."
 
+[[symbol]]
+layout = "1pn5a"
+address = "0007ab0c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0007ab0c"
+value = "0002a740"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00080684"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00080684"
+value = "0002da7c"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0008067c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:0008067c"
+value = "0002daa8"
+
+[[symbol]]
+layout = "ey00e"
+address = "0007af08"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0007af08"
+value = "0002a728"
+
+[[symbol]]
+layout = "jl26b"
+address = "0007a9cc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0007a9cc"
+value = "0002a598"
+
 [[link]]
 type = "target"
 to = "ignition_lookup/fn"
-layouts = ["1ek7a"]
+layouts = ["1ek7a", "1pn5a", "ey00e", "jl26b", "3wj0c", "6wa0b"]
 
 [[link.evidence]]
 kind = "rom-bytes"
@@ -38,3 +90,33 @@ supports = "identity"
 at = "1ek7a:0007ab08"
 value = "0002a73c"
 note = "The exact stock word holds the displaced target."
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0007ab0c"
+value = "0002a740"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0007af08"
+value = "0002a728"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0007a9cc"
+value = "0002a598"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00080684"
+value = "0002da7c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:0008067c"
+value = "0002daa8"

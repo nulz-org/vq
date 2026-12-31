@@ -38,6 +38,56 @@ supports = "identity"
 at = "1nd:00076ae6"
 note = "Native state-machine literal selects the eight-point activation curve"
 
+[[symbol]]
+layout = "1pn5a"
+address = "0007ca20"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0007ca20"
+value = "00017d1e"
+
+[[symbol]]
+layout = "3wj0c"
+address = "000825a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:000825a0"
+value = "000183e6"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00082598"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00082598"
+value = "0001855a"
+
+[[symbol]]
+layout = "ey00e"
+address = "0007ce68"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0007ce68"
+value = "00017856"
+
+[[symbol]]
+layout = "jl26b"
+address = "0007c918"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0007c918"
+value = "00017eaa"
+
 [[link]]
 type = "target"
 to = "rev_limit_fuel_cut_curves/tbl"
@@ -60,3 +110,33 @@ supports = "identity"
 at = "1ek7a:0007ca1c"
 value = "00017d1e"
 note = "The exact stock word holds the displaced target."
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0007ca20"
+value = "00017d1e"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0007ce68"
+value = "00017856"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0007c918"
+value = "00017eaa"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:000825a0"
+value = "000183e6"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00082598"
+value = "0001855a"

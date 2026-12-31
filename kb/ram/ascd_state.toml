@@ -445,6 +445,51 @@ at = "1nh0d:000eb778"
 note = "Verified ascd_state on 1nh0d at 0xffff4482"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffebd15"
+
+[[symbol.bit]]
+bit = 7
+name = "main"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (ascd_state/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffebdab"
+
+[[symbol.bit]]
+bit = 4
+name = "main"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (ascd_state/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffebdd7"
+
+[[symbol.bit]]
+bit = 3
+name = "main"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (ascd_state/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff41ae"
 note = """
@@ -455,6 +500,21 @@ JK00A, JK03A, and JK03B store 0x00, which skips the block."""
 kind = "l0"
 supports = "identity"
 at = "7mfk:0006e706"
+
+[[symbol]]
+layout = "ey00e"
+address = "fffebcc0"
+
+[[symbol.bit]]
+bit = 2
+name = "main"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (ascd_state/ram)."
 
 [[symbol]]
 layout = "jk00c"
@@ -528,3 +588,33 @@ note = """
 The MAIN switch block of 000fb9c0 stores the byte after it copies bit 0 of \
 [[button_state/ram]] into bit 4, as the block of 7mfk:000cf020 stores \
 7mfk:ffff41ae at 7mfk:000d0200 after it copies the button bit into bit 7"""
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff41ae"
+
+[[symbol.bit]]
+bit = 7
+name = "main"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (ascd_state/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffebc00"
+
+[[symbol.bit]]
+bit = 6
+name = "main"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (ascd_state/ram)."

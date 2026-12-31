@@ -208,6 +208,39 @@ at = "1nh0d:000daaf6"
 note = "Verified hcan1_state_address on 1nh0d at 0xffff4467"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffebcf4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (hcan1_state/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffebd89"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (hcan1_state/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffebdb5"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (hcan1_state/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff4195"
 
@@ -220,6 +253,17 @@ at = "7mfk:000c3402"
 kind = "l0"
 supports = "identity"
 at = "7mfk:000c3b30"
+
+[[symbol]]
+layout = "ey00e"
+address = "fffebca0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (hcan1_state/ram)."
 
 [[symbol]]
 layout = "jk00c"
@@ -298,3 +342,25 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 HCAN1 initialization state byte gating CAN stationary frame reception on \
 jk78c"""
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff4195"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (hcan1_state/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffebbe0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (hcan1_state/ram)."

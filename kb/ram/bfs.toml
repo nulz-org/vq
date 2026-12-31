@@ -366,6 +366,39 @@ at = "1nh0d:0002e8b2"
 note = "Verified CAN telemetry v3 source bfs_raw on 1nh0d at 0xffff102a"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe8032"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (bfs/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe8032"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (bfs/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe8032"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (bfs/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff1026"
 former = ["taupe-swan/ram/7mfk-ffff1026"]
@@ -415,6 +448,17 @@ value = {named = ["00020dfe", "0002c648", "0003235c", "0003b75c", "ffff1026"], s
 key = "reference"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe8032"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (bfs/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff102e"
 
@@ -457,6 +501,28 @@ note = "Aligned diagnostic pointer table and direct references agree"
 kind = "l0"
 supports = "identity"
 at = "jk78c:000402c6"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff1026"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (bfs/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe8032"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (bfs/ram)."
 
 [[link]]
 type = "input"

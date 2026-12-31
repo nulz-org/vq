@@ -200,6 +200,36 @@ path = "patches/map_switching/map-switching-selector.md"
 note = "startup_initializer hook on 1nh0d"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0002ee98"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0002ee98"
+value = "000342c4"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00032210"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00032210"
+value = "0003764c"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00032238"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00032238"
+value = "0003767c"
+
+[[symbol]]
 layout = "7mfk"
 address = "00027d28"
 
@@ -207,6 +237,16 @@ address = "00027d28"
 kind = "l0"
 supports = "identity"
 at = "7mfk:00027ce4"
+
+[[symbol]]
+layout = "ey00e"
+address = "0002ee68"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0002ee68"
+value = "00034298"
 
 [[symbol]]
 layout = "jk00c"
@@ -238,6 +278,26 @@ supports = "homology"
 at = "jk78c:0002a6b0"
 to = "7mfk:00027d28"
 note = "Literal jump target identifies the startup initializer"
+
+[[symbol]]
+layout = "jl20a"
+address = "00027d24"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:00027d24"
+value = "0002c644"
+
+[[symbol]]
+layout = "jl26b"
+address = "0002eb98"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0002eb98"
+value = "00033fc0"
 
 [[link]]
 type = "target"
@@ -344,3 +404,39 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1mb6a:00029898"
 value = "0002de02"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0002ee98"
+value = "000342c4"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:00027d24"
+value = "0002c644"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0002ee68"
+value = "00034298"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0002eb98"
+value = "00033fc0"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00032210"
+value = "0003764c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00032238"
+value = "0003767c"

@@ -18,7 +18,15 @@ SOURCES = (
     "stock_ignition_consumer_invoke.s",
     "ignition_consumer_callee.s",
 )
-STOCK_SOURCES_BY_LAYOUT = {"1me3b": SOURCES[1], "1ek7a": "stock_1ek7a_ignition_consumers.s"}
+STOCK_SOURCES_BY_LAYOUT = {
+    "1me3b": SOURCES[1],
+    "1ek7a": "stock_1ek7a_ignition_consumers.s",
+    "1pn5a": "stock_1pn5a_ignition_consumers.s",
+    "ey00e": "stock_ey00e_ignition_consumers.s",
+    "jl26b": "stock_jl26b_ignition_consumers.s",
+    "3wj0c": "stock_3wj0c_ignition_consumers.s",
+    "6wa0b": "stock_6wa0b_ignition_consumers.s",
+}
 SELECTORS = (0, 1, 2, 3, 4, 5, 255)
 INPUTS = (
     (0x00000000, 0x00000000, 0x000000FF, 0x000),

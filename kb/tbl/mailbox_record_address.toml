@@ -208,6 +208,70 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "Stock HCAN1 record for mailbox_record_address on 1nh0d"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00009998"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00009998"
+value = "05000000"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00009a18"
+images = [
+    "1A45C",
+    "1A46E",
+    "1A47A",
+    "1A47C",
+    "3GM0C",
+    "3GM1C",
+    "3GM2C",
+    "3GM3C",
+    "3WJ0C",
+    "3WJ1C",
+    "3WJ2C",
+    "3WJ3C",
+    "3WJ4C",
+    "3WK0C",
+    "3WK1C",
+    "3WK2C",
+    "3WK3C",
+    "3WK4C",
+]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00009a18"
+value = "05000000"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00009a2c"
+images = [
+    "1A47D",
+    "6WA0B",
+    "6WA1B",
+    "6WA2B",
+    "6WA3B",
+    "6WA4B",
+    "6WJ0B",
+    "KK00B",
+    "KK01B",
+    "KK02B",
+    "KK03B",
+    "KK04B",
+]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00009a2c"
+value = "05000000"
+
+[[symbol]]
 layout = "7mfk"
 address = "000097be"
 
@@ -215,6 +279,40 @@ address = "000097be"
 kind = "rom-bytes"
 supports = "identity"
 at = "7mfk:000097be"
+value = "05000000"
+
+[[symbol]]
+layout = "ey00e"
+address = "00009968"
+images = [
+    "1A45A",
+    "1A46A",
+    "1A46B",
+    "1EH0D",
+    "1EH1D",
+    "1JT0E",
+    "1JT1E",
+    "1JT2E",
+    "1JT3E",
+    "1JT4E",
+    "1TH0D",
+    "1TH1D",
+    "1VZ4E",
+    "EY00E",
+    "EY01E",
+    "EY02E",
+    "EY03E",
+    "EY04E",
+    "JJ78A",
+    "JJ78B",
+    "JJ79A",
+    "JJ79B",
+]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00009968"
 value = "05000000"
 
 [[symbol]]
@@ -253,4 +351,50 @@ note = "Physical mailbox 26 is stock inactive"
 kind = "rom-bytes"
 supports = "identity"
 at = "jk78c:000094ae"
+value = "05000000"
+
+[[symbol]]
+layout = "jl20a"
+address = "000097be"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:000097be"
+value = "05000000"
+
+[[symbol]]
+layout = "jl26b"
+address = "000099dc"
+images = [
+    "1A44H",
+    "1A45D",
+    "1A45E",
+    "1EW0E",
+    "1NY4E",
+    "1NY5E",
+    "1TG0E",
+    "1TG1E",
+    "1TG2E",
+    "1VU4E",
+    "1VU5E",
+    "3WN6C",
+    "3WN7C",
+    "3WN8C",
+    "3WP4C",
+    "3WP5C",
+    "3WP6C",
+    "3WP7E",
+    "JL26B",
+    "JL27B",
+    "JL28B",
+    "JL29B",
+    "JL38B",
+    "JL39B",
+]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:000099dc"
 value = "05000000"

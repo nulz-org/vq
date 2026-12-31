@@ -818,7 +818,15 @@ class ProfileAdapterTest(unittest.TestCase):
         knock = m.meaning_of(SymbolKey("7mfk", "ram", 0xFFFF121A))
         self.assertEqual(
             {layout: status.state for layout, status in knock.statuses.items()},
-            {"1ek7a": "absent", "1me3b": "absent"},
+            {
+                "1ek7a": "absent",
+                "1me3b": "absent",
+                "1pn5a": "absent",
+                "3wj0c": "absent",
+                "6wa0b": "absent",
+                "ey00e": "absent",
+                "jl26b": "absent",
+            },
         )
         self.assertEqual(
             (knock.symbols["jk78c"].address, knock.symbols["1nd"].address), (0xFFFF1204, 0xFFFE8214)
@@ -893,11 +901,20 @@ class ProfileAdapterTest(unittest.TestCase):
         self.assertEqual(byte.key, "ignition_coordinator_config_byte/tbl")
         self.assertEqual(
             {layout: symbol.address for layout, symbol in byte.symbols.items()},
-            {"1ek7a": 0x8AF5, "1me3b": 0x8A7D, "1nd": 0x8A2C},
+            {
+                "1ek7a": 0x8AF5,
+                "1me3b": 0x8A7D,
+                "1nd": 0x8A2C,
+                "1pn5a": 0x8AF5,
+                "3wj0c": 0x8B14,
+                "6wa0b": 0x8B14,
+                "ey00e": 0x8AE0,
+                "jl26b": 0x8B0E,
+            },
         )
         self.assertFalse([issue for issue in m.issues if "refused join" in issue.message])
 
-    def test_every_layout_writes_the_data_register_of_mailbox_26(self):
+    def test_every_layout_writes_the_data_register_of_its_mailbox(self):
         m = model()
         address = 0xFFFFDC48
         data = m.meaning_of(SymbolKey("7mfk", "reg", address))
@@ -1089,10 +1106,16 @@ class ProfileAdapterTest(unittest.TestCase):
                 "1nf2d",
                 "1nh0c",
                 "1nh0d",
+                "1pn5a",
+                "3wj0c",
+                "6wa0b",
                 "7mfk",
+                "ey00e",
                 "jk00c",
                 "jk00d",
                 "jk78c",
+                "jl20a",
+                "jl26b",
             },
             set(document["layout"]),
         )

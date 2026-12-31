@@ -1,3 +1,5 @@
+home = "1ek7a"
+
 [[symbol]]
 layout = "1ek7a"
 address = "0007aaec"
@@ -27,10 +29,60 @@ at = "1ek7a:0007aaec"
 value = "00029f6c"
 note = "The exact stock word holds the displaced target."
 
+[[symbol]]
+layout = "1pn5a"
+address = "0007aaf0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0007aaf0"
+value = "00029f70"
+
+[[symbol]]
+layout = "3wj0c"
+address = "00080668"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00080668"
+value = "0002d2ac"
+
+[[symbol]]
+layout = "6wa0b"
+address = "00080660"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00080660"
+value = "0002d2d8"
+
+[[symbol]]
+layout = "ey00e"
+address = "0007aeec"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0007aeec"
+value = "00029f58"
+
+[[symbol]]
+layout = "jl26b"
+address = "0007a9b0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0007a9b0"
+value = "00029dc8"
+
 [[link]]
 type = "target"
 to = "interp_8x8_u8_x4_first_axis_mask7f_sh7059/fn"
-layouts = ["1ek7a"]
+layouts = ["1ek7a", "1pn5a", "ey00e", "jl26b", "3wj0c", "6wa0b"]
 
 [[link.evidence]]
 kind = "rom-bytes"
@@ -38,3 +90,33 @@ supports = "identity"
 at = "1ek7a:0007aaec"
 value = "00029f6c"
 note = "The exact stock word holds the displaced target."
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0007aaf0"
+value = "00029f70"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0007aeec"
+value = "00029f58"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0007a9b0"
+value = "00029dc8"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00080668"
+value = "0002d2ac"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00080660"
+value = "0002d2d8"

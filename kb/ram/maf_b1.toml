@@ -287,6 +287,39 @@ at = "1nh0d:00089668"
 note = "Verified CAN telemetry v3 source maf_b1_raw on 1nh0d at 0xffff1020"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe8028"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (maf_b1/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe8028"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (maf_b1/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe8028"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (maf_b1/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff101c"
 former = ["intelligent-mouflon/ram/7mfk-ffff101c"]
@@ -331,6 +364,17 @@ supports = "identity"
 key = "esm-ec163-maf-display-idle-0.8-1.1v"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe8028"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (maf_b1/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff1024"
 
@@ -366,6 +410,28 @@ to = "7mfk:0003aa4c"
 count = 1
 value = 65
 note = "Aligned diagnostic pointer table and direct references agree"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff101c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (maf_b1/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe8028"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (maf_b1/ram)."
 
 [[link]]
 type = "input"

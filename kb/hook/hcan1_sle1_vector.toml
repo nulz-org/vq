@@ -238,6 +238,36 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "hcan1_sle1_vector CAN telemetry hook on 1nh0d"
 
 [[symbol]]
+layout = "1pn5a"
+address = "000203a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:000203a0"
+value = "00148150"
+
+[[symbol]]
+layout = "3wj0c"
+address = "000203a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:000203a0"
+value = "00150230"
+
+[[symbol]]
+layout = "6wa0b"
+address = "000203a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:000203a0"
+value = "0015137c"
+
+[[symbol]]
 layout = "7mfk"
 address = "000203a0"
 
@@ -258,6 +288,16 @@ kind = "rom-bytes"
 supports = "identity"
 at = "7mfk:000203a0"
 value = "000c7914"
+
+[[symbol]]
+layout = "ey00e"
+address = "000203a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:000203a0"
+value = "001454f8"
 
 [[symbol]]
 layout = "jk00c"
@@ -343,6 +383,26 @@ kind = "rom-bytes"
 supports = "identity"
 at = "jk78c:000203a0"
 value = "000f0410"
+
+[[symbol]]
+layout = "jl20a"
+address = "000203a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:000203a0"
+value = "000c74c0"
+
+[[symbol]]
+layout = "jl26b"
+address = "000203a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:000203a0"
+value = "0013fe1c"
 
 [[link]]
 type = "target"
@@ -445,3 +505,39 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1mb6a:000203a0"
 value = "000de626"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:000203a0"
+value = "00148150"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:000203a0"
+value = "000c74c0"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:000203a0"
+value = "001454f8"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:000203a0"
+value = "0013fe1c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:000203a0"
+value = "00150230"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:000203a0"
+value = "0015137c"

@@ -314,6 +314,39 @@ at = "1nh0d:0005950e"
 note = "Verified CAN telemetry v3 source stft_b1_raw on 1nh0d at 0xffff22e4"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe92a8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (stft_b1/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe92b4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (stft_b1/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe92b8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (stft_b1/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff22dc"
 former = ["ultramarine-fox/ram/7mfk-ffff22dc"]
@@ -374,6 +407,17 @@ path = "defs/analysis/fuel/JK08A.fuel.md"
 key = "Bounded bank base-pulse builder"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe92b8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (stft_b1/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff2350"
 
@@ -409,6 +453,28 @@ to = "7mfk:0003c4e6"
 count = 1
 value = 0
 note = "Aligned diagnostic pointer table and direct references agree"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff22dc"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (stft_b1/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe92b4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (stft_b1/ram)."
 
 [[link]]
 type = "input"

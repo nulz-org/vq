@@ -207,6 +207,39 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "Verified CAN telemetry knock_channel_primary on 1nh0d at 0xffff11c8"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe81e0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 1pn5a (knock_channel_primary/ram)."
+
+[[symbol]]
+layout = "3wj0c"
+address = "fffe81e0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 3wj0c (knock_channel_primary/ram)."
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe81e0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for 6wa0b (knock_channel_primary/ram)."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff11de"
 level = "code"
@@ -315,6 +348,17 @@ path = "defs/analysis/fuel/JK08A.injection.md"
 key = "Bounded injection slot construction"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe81d8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for ey00e (knock_channel_primary/ram)."
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff11ee"
 
@@ -350,6 +394,28 @@ to = "7mfk:00049d88"
 count = 1
 value = "mnemonic"
 note = "Target evaluator reads this channel byte while selector bit 3 is clear"
+
+[[symbol]]
+layout = "jl20a"
+address = "ffff11de"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl20a (knock_channel_primary/ram)."
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe81d8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.2 correspondence"
+note = "Verified runtime binding for jl26b (knock_channel_primary/ram)."
 
 [[link]]
 type = "input"
