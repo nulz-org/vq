@@ -322,13 +322,20 @@ def test_vq_diagnostics_provider_declares_all_vq_hr_targets_and_descriptions() -
 
     targets = tuple(prov.diagnostic_targets())
     by_id = {t.target_id: t for t in targets}
-    assert len(by_id) == len(targets) == 7
+    assert len(by_id) == len(targets) == 13
     assert "nissan.vq.srs" not in by_id
     assert by_id["nissan.vq.ecm"].protocol_id == protocols_mod.NISSAN_NCS_PROTOCOL_ID
     assert by_id["nissan.vq.ecm"].protocol_options == {"tx_id": 0x7E0, "rx_id": 0x7E8}
     assert by_id["nissan.vq.ecm"].supports_freeze_frame is False
-    assert by_id["nissan.vq.tcm_can"].protocol_options == {"tx_id": 0x7E1, "rx_id": 0x7E9}
-    assert by_id["nissan.vq.abs"].protocol_options == {"tx_id": 0x740, "rx_id": 0x760}
+    assert by_id["nissan.vq.tcm_can"].protocol_id == protocols_mod.NISSAN_CHASSIS_CAN_PROTOCOL_ID
+    assert by_id["nissan.vq.tcm_can"].protocol_options["tx_id"] == 0x7E1
+    assert by_id["nissan.vq.tcm_can"].protocol_options["rx_id"] == 0x7E9
+    assert by_id["nissan.vq.awd"].protocol_id == protocols_mod.NISSAN_CHASSIS_CAN_PROTOCOL_ID
+    assert by_id["nissan.vq.awd"].protocol_options["tx_id"] == 0x748
+    assert by_id["nissan.vq.awd"].protocol_options["rx_id"] == 0x768
+    assert by_id["nissan.vq.abs"].protocol_id == protocols_mod.NISSAN_CHASSIS_CAN_PROTOCOL_ID
+    assert by_id["nissan.vq.abs"].protocol_options["tx_id"] == 0x740
+    assert by_id["nissan.vq.abs"].protocol_options["rx_id"] == 0x760
     assert by_id["nissan.vq.meter"].protocol_options == {"tx_id": 0x743, "rx_id": 0x763}
     assert by_id["nissan.vq.bcm"].protocol_options == {"tx_id": 0x745, "rx_id": 0x765}
     assert by_id["nissan.vq.ipdm"].protocol_options == {"tx_id": 0x74D, "rx_id": 0x76D}
@@ -336,6 +343,17 @@ def test_vq_diagnostics_provider_declares_all_vq_hr_targets_and_descriptions() -
     assert by_id["nissan.vq.tcm_kline"].transport_hint == "kline"
     assert by_id["nissan.vq.tcm_kline"].supports_freeze_frame is True
     assert by_id["nissan.vq.tcm_kline"].protocol_options["target_addr"] == 0x18
+    assert (
+        by_id["nissan.vq.awd_kline"].protocol_id == protocols_mod.NISSAN_CHASSIS_KLINE_PROTOCOL_ID
+    )
+    assert by_id["nissan.vq.awd_kline"].protocol_options["target_addr"] == 0x22
+    assert (
+        by_id["nissan.vq.abs_kline"].protocol_id == protocols_mod.NISSAN_CHASSIS_KLINE_PROTOCOL_ID
+    )
+    assert by_id["nissan.vq.abs_kline"].protocol_options["target_addr"] == 0x28
+    assert by_id["nissan.vq.4was_main"].protocol_options["tx_id"] == 0x753
+    assert by_id["nissan.vq.4was_front"].protocol_options["tx_id"] == 0x701
+    assert by_id["nissan.vq.eps"].protocol_options["tx_id"] == 0x742
 
     descs = prov.dtc_descriptions()
     assert descs["P1089"] == "VVEL Position Sensor Circuit Bank 1"

@@ -25,6 +25,20 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
     opt-in `0x21` LID reads, Nissan + Bosch `0x1A` ECU IDs, KWP2000 S3
     re-init recovery, preflight-guarded `0x14` DTC clear, and live-checked
     KOEO-gated Level 11/12 NVM resets).
+  - `nissan-chassis-can` - FM-platform CAN chassis & drivetrain diagnostics
+    (`PR_DiagOnCANSpecA`/`SpecB`, `0x10 0xC0`, `0x17`/`0x18`/`0x19` DTC read,
+    `14 FF 00`/`14 FF FF`/`14 FF FF FF` DTC clear, live `0x22` bitmap discovery
+    & polling, and fail-closed `0x30`/`0x31`/`0x32` capability-gated service
+    actions) covering ALL MODE AWD (`0x748/0x768`), ABS/VDC/TCS (`0x740/0x760`),
+    7AT RE7R01A TCM (`0x7E1/0x7E9`), optional 4WAS Main/RAS (`0x753/0x773`),
+    4WAS Front (`0x701/0x721`), and EPS/EHPS (`0x742/0x762`).
+  - `nissan-chassis-kline` - Early-V36 K-Line `PR_DDL2` (`ISO 14230`,
+    `10400 baud`, `fast_init`) chassis & drivetrain diagnostics covering
+    ALL MODE AWD (`target 0x22`, field-verified `41650-JK500`: `1A 80/81`,
+    `SID 0xA3` DTCs, `22 <DID> 04 01` + `AC 81`/`21 81 04 01` batch polling,
+    `30 00` capability bitmap, `30 02 <raw> 00`/`30 02 00 FF` ETS S/V) and
+    ABS/VDC/TCS (`target 0x28`, `47660-JK51A`, C3P EV 604 live DIDs and
+    `0x30` sensor calibrations).
 - **Telemetry Stream UI (`toolbar`, `status_pill`, `menu`)**:
   - Dedicated movable `Nissan VQ HR` plugin toolbar with a native Qt split
     button (`Stream` / `Stop` 1-click toggle plus right dropdown menu for
@@ -94,18 +108,24 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
 - **Diagnostics & Service Functions (`diagnostics`, `service_action` on API v1.1+)**:
   - VQ HR / VHR diagnostic module targets (`diagnostic_targets()`) for the
     generic `nulz` DTC Manager: ECM (`0x7E0/0x7E8`), 7AT/CAN TCM
-    (`0x7E1/0x7E9`), ABS/VDC/TCS (`0x740/0x760`), Combination Meter
-    (`0x743/0x763`), BCM (`0x745/0x765`), IPDM E/R (`0x74D/0x76D`), and
-    RE5R05A 5AT TCM K-Line (`0x18`).
-  - Target-scoped Nissan VQ HR / Hitachi / RE5R05A / chassis / body / CAN
-    manufacturer DTC description catalog (`dtc_descriptions_for_target()`,
-    306/306 ECM + 6 adjacent modules).
-  - Declarative `ServiceActionProvider` (`service_actions.py`, activated
-    automatically on Plugin API v1.1+ hosts) exposing 18 silicon-verified ECM
-    Active Tests (`0x30`), Work Support Routines (`0x31`/`0x32`), and Write
-    Work Support (`0x3B`, including `3B 81` VIN with CRC-16/X-25 LE), plus 2
-    KOEO/state-gated RE5R05A TCM K-Line `0x14` NVM reset actions (Level 11
-    adaptation/history reset and Level 12 full factory init).
+    (`0x7E1/0x7E9`), ALL MODE AWD CAN (`0x748/0x768`), ABS/VDC/TCS CAN
+    (`0x740/0x760`), Combination Meter (`0x743/0x763`), BCM (`0x745/0x765`),
+    IPDM E/R (`0x74D/0x76D`), RE5R05A 5AT TCM K-Line (`0x18`), ALL MODE AWD
+    K-Line (`0x22`), ABS/VDC/TCS K-Line (`0x28`), optional 4WAS Main/RAS
+    (`0x753/0x773`), 4WAS Front (`0x701/0x721`), and EPS/EHPS (`0x742/0x762`).
+  - Target-scoped Nissan VQ HR / Hitachi / RE5R05A / RE7R01A / ATTESA E-TS /
+    ABS / 4WAS / EPS / body / CAN manufacturer DTC description catalog
+    (`dtc_descriptions_for_target()`, 306/306 ECM + 12 adjacent modules).
+  - Declarative `ServiceActionProvider` (`service_actions.py`,
+    `service_actions_chassis.py`, activated automatically on Plugin API v1.1+
+    hosts) exposing 18 silicon-verified ECM Active Tests (`0x30`), Work Support
+    Routines (`0x31`/`0x32`), and Write Work Support (`0x3B`, including
+    `3B 81` VIN with CRC-16/X-25 LE), 2 KOEO/state-gated RE5R05A TCM K-Line
+    `0x14` NVM reset actions (Level 11/12), and 14 capability-bitmap-gated
+    CAN & K-Line chassis/drivetrain actions (AWD ETS S/V CAN/K-Line, AWD oil
+    reset & K-Line air bleed, ABS SAS / Decel-G / Side-G / Brake Pressure
+    calibrations, ABS Roller Bench Mode, 7AT G-sensor calibration, 4WAS Self
+    Diagnostic Mode, and EPS SAS adjustment).
 - **Bundled Data Pack, Stock ROM Definitions, Image Resolver & Patch Overlays (`rom_definition_source`, `rom_image_resolver`, `rom_overlay_provider`)**:
   - `data/pack.toml` declares the bundled data-pack metadata (`id`, `name`,
     `rom_defs_name`, `version`) and `[pack.assets]` paths alongside the strictly

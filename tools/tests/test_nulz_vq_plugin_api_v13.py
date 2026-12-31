@@ -97,13 +97,23 @@ def _make_sim_session(
 
 def test_target_live_polling_and_ncs_reset_modes() -> None:
     targets = {t.target_id: t for t in diagnostics.NISSAN_VQ_DIAGNOSTIC_TARGETS}
-    assert targets["nissan.vq.ecm"].supports_live_polling is True
+    for tid in (
+        "nissan.vq.ecm",
+        "nissan.vq.awd",
+        "nissan.vq.abs",
+        "nissan.vq.tcm_kline",
+        "nissan.vq.awd_kline",
+        "nissan.vq.abs_kline",
+    ):
+        assert targets[tid].supports_live_polling is True, f"expected live_polling on {tid}"
     for tid in (
         "nissan.vq.tcm_can",
-        "nissan.vq.abs",
         "nissan.vq.meter",
         "nissan.vq.bcm",
         "nissan.vq.ipdm",
+        "nissan.vq.4was_main",
+        "nissan.vq.4was_front",
+        "nissan.vq.eps",
     ):
         assert targets[tid].supports_live_polling is False, f"unexpected live_polling on {tid}"
     assert protocols.NissanNcsProtocol().supported_reset_modes() == (
