@@ -211,6 +211,32 @@ class CanTelemetryTransportVehicleTest(unittest.TestCase):
         self.assertEqual(record["cruise_ltft_exact_b1"], record["cruise_ltft_exact_b2"])
         self.assertGreater(record["cruise_ltft_exact_b1"], 0)
 
+    def test_v3_vehicle_2026_12_30_and_tcm_read_records_are_consistent(self):
+        v3 = _entry(self.registry, "can_telemetry.v3_vehicle_2026_12_30")
+        self.assertEqual(v3["hardware_status"], "pass")
+        self.assertEqual(v3["protocol_version"], 3)
+        self.assertEqual(v3["schema_crc16"], 0x94E7)
+        self.assertEqual(v3["ecu_overrun_increments"], 0)
+        self.assertEqual(v3["ecu_tx_abort_increments"], 0)
+        self.assertEqual(v3["stationary_pairing_value_mismatches"], 0)
+        self.assertEqual(v3["drive_pairing_value_mismatches"], 0)
+        self.assertEqual(v3["lt_replies_ok"], v3["lt_replies_total"])
+        self.assertTrue(v3["autostart_key_on_verified"])
+        for key in (
+            "image_sha256",
+            "baseline_capture_trc_sha256",
+            "stationary_capture_trc_sha256",
+            "autostart_capture_trc_sha256",
+            "drive_capture_trc_sha256",
+        ):
+            self.assertEqual(len(v3[key]), 64)
+
+        tcm = _entry(self.registry, "tcm_flasher.jk04c_kline_2026_12_30")
+        self.assertEqual(tcm["hardware_status"], "pass")
+        self.assertEqual(tcm["readback_sha256"], tcm["stock_reference_sha256"])
+        self.assertEqual(len(tcm["readback_sha256"]), 64)
+        self.assertLess(tcm["read_duration_s"], tcm["baseline_read_duration_s"])
+
 
 if __name__ == "__main__":
     unittest.main()

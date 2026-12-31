@@ -1819,3 +1819,76 @@ p0605_observed = false
 result = "Bench validation of SH7059 stock Service 0xA0 mode 0x01 ([0xFFFE8000, 0xFFFFC000) longword RAM test in engineering session 10 FB; returns 7F A0 80 in 10 C0) passed on 23710-1ME3B (11ME3B00000, cal 9FZ3V5DD1, VBAT 11.48..11.58 V): stock baseline returned E0 01 55 (PASS) with cursor 0xFFFEA49C caught mid-flight at 0xFFFEC660, 0/1024 diffs in [0xFFFF0C00, 0xFFFF1000), and 0 new DTCs (20 -> 20). After flashing the preflash-verified 2-layer MSCF v2 + Live Tuning image (34 82 Full, 12,028 blocks, 0 retries, dual-SUM16 verified, sha256=f27954178df9...) and mutating live runtime state (LT_UNLOCK, slot 0 @ 0xFFFF1180 markers 0xA55A/0x5AA5, slot 1 @ 0xFFFF5080 marker 0xCAFE, Direct Scalar 0 K-Value 0x68B6 -> 0x68B7 @ 0xFFFF1040, MSCF limiter scalar_id 7 0x0264 -> 0x0265 @ 0xFFFF0C10), three consecutive A0 01 sweeps (50.6..65.0 ms each) advanced cursor 0xFFFEA49C across the runtime span (0xFFFEB4AC -> 0xFFFF8F04 -> 0xFFFFC000 -> 0x00000000) and returned E0 01 55 with live DMAC DMAOR=0x0001 and CHCR0..3=0x00000000 (DE=0), 0 diffs across MSCF+Pkg3 [0xFFFF0C00, 0xFFFF1000) (1,024 B) and Live Tuning head/tail [0xFFFF1000, 0xFFFF1280) / [0xFFFF5080, 0xFFFF51C0) (960 B), 100% LT_HELLO/LT_READ parity, and 0 new DTCs (0 P0605/P0601/P0607); a 5-minute soak completed 5,673 consecutive A0 01 cycles without error. During a subsequent continuous A0 01 loop (239 completed sweeps), bench power was asynchronously removed mid-sweep (in_flight_polls=2, last_resp=7F A0 23, vbat_min=5.37 V) and restored (50 C0 after 2.37 s): MSCF and Live Tuning reinitialized cleanly to fail-closed Flash defaults before first use (LT_HELLO(0)=01400080 locked/active=0, sc0=0x68B6, lim7=0x0264, redirect_table=0, 0/16,640 non-zero bytes in active LT [0xFFFF1080, 0xFFFF5180), 0 residual 0x55555555/0xAAAAAAAA words across all 17,856 B of runtime RAM [0xFFFF0C00, 0xFFFF51C0), DMAOR=0x0001 / CHCR0..3=0, 0 P0605/P0601/P0607), and a post-reset A0 01 sweep returned E0 01 55 (45.7 ms) with 0 MSCF+Pkg3 diffs"
 evidence_boundary = "Bench validation applies to KOEO 23710-1ME3B (SH7059, RPM=0) running MSCF v2 + Live Tuning (standalone HCAN1); CAN Telemetry v3 is disabled on active 1ME3B builds (capabilities.can_telemetry = false), and running-engine DMAC CH2 knock transfer coexistence plus physical 1EK7A/1ND ECU bench parity remain untested"
 
+[can_telemetry.v3_vehicle_2026_12_30]
+target_ecu = "23710-JK08A"
+replacement_pcb = "23710-JK00D"
+mcu = "SH7058"
+rom_size = 0x100000
+recorded_on = "2026-12-30"
+image_label = "1JK08A-tune-v4-0"
+image_sha256 = "0d89427dd2cf6f7b0befc6374ffe7725b9baeda6b450e97b5c2b994fc1506ea3"
+stack = "MSCF v2 + Launch Control LCCF v1 + Rotational Idle v2 + CAN Telemetry v3 + Live Tuning (LTCF v1)"
+tool = "nulz studio v1.0.0-rc.27 + nulz.vq (Scanmatik 2 Pro / sm2:can on macOS)"
+software_status = "pass"
+hardware_status = "pass"
+flash_blocks = 7932
+flash_retries = 0
+flash_duration_s = 191
+protocol_version = 3
+schema_crc16 = 0x94E7
+baseline_capture_trc = "2026-12-30_23-28-29_nulz-v1.0.0-rc.27.trc"
+baseline_capture_trc_sha256 = "6e0277831f131d27614274ae6e50435e949861f4694b4058db8e8f5156513820"
+baseline_capture_mlg = "2026-12-30_23-28-29_nulz-v1.0.0-rc.27.mlg"
+baseline_capture_mlg_sha256 = "908f8504e00eee019f8c68bdfa60ea265790a52394b49e53b8651eae730d9840"
+stationary_capture_trc = "2026-12-30_23-30-55_nulz-v1.0.0-rc.27.trc"
+stationary_capture_trc_sha256 = "39ca5e6086eb0d0f751a45124e46f495b8205cdc29012bf25f168bd16e40d445"
+stationary_capture_mlg = "2026-12-30_23-30-55_nulz-v1.0.0-rc.27.mlg"
+stationary_capture_mlg_sha256 = "cd8da83dae90f867aab7fdd7b1d47b87d948a6654a18f9ff0add283c0de72457"
+autostart_capture_trc = "2026-12-30_23-48-56_nulz-v1.0.0-rc.27.trc"
+autostart_capture_trc_sha256 = "82c14b6a0383f55d0a40d02502620d2470adfbd2475fede5234efe9c7c999458"
+autostart_capture_mlg = "2026-12-30_23-48-56_nulz-v1.0.0-rc.27.mlg"
+autostart_capture_mlg_sha256 = "26ae3c98d0baad1e4831195afff8b36a2e1d59fbbeb26dcd950cefda12a4ebd6"
+drive_capture_trc = "2026-12-31_00-02-02_nulz-v1.0.0-rc.27.trc"
+drive_capture_trc_sha256 = "c6a953a8616855deba60b5a7cd5a18bc0a015df6919e19e8790b27245695a60e"
+drive_capture_mlg = "2026-12-31_00-02-02_nulz-v1.0.0-rc.27.mlg"
+drive_capture_mlg_sha256 = "9fd01ee7faa461cd52b1351f70afcf1265e3ff66187e48f89a3d43c312d4d7d6"
+stationary_snapshots = 98674
+stationary_mlg_records = 97840
+stationary_pairing_value_mismatches = 0
+drive_clean_snapshots = 59553
+drive_total_snapshots = 77802
+drive_mlg_records = 88680
+drive_pairing_value_mismatches = 0
+dynamic_watch_dividers_verified = [1, 2, 4, 8]
+lt_replies_total = 384
+lt_replies_ok = 384
+ecu_overrun_increments = 0
+ecu_tx_abort_increments = 0
+bus_error_warning_count = 0
+schema_mismatch_count = 0
+autostart_key_on_verified = true
+tx_0x6ff_trc_recording_verified = true
+result = "Full-vehicle qualification of 1JK08A-tune-v4-0 (stock NATS enabled, native group_enable Rear O2 disable, full 5-layer stack; full CAN flash 7,932 blocks in 191 s, 0 retries, VBAT 12.30->11.91 V) and CAN Telemetry v3 over Scanmatik 2 Pro + nulz studio v1.0.0-rc.27 passed: stream-off baseline (23-28-29, 128.0 s, 248,900 frames, 0 CAN warnings/errors) established stock-bus cadence reference; stationary active capture (23-30-55, 1,010.7 s, 98,674 snapshots, 12,335/12,335 health groups [v3, 0x94E7]) passed with 0 incomplete/malformed/missed/overrun/tx_abort, 97,840/97,840 paired studio MLG rows (0 value/date mismatches, ~3.4 MB/min across 152 fields), Dynamic Watch 0x6F9 dividers 1/2/4/8 across generations 1..6 (3,656 watch frames), and 384/384 Live Tuning 0x6FF->0x6FE OK; dedicated Autostart Key-On cycle (23-48-56, 206.35 s, Tx 0x6FF recorded in TRC) confirmed autonomous 0x6F0..0x6F8 startup on Key-ON after 20.0 s Key-OFF without host START command (t=37.55..48.78 s, 1,097 groups) and clean silence after Tx 0x6FF 03 00 AUTOSTART_OFF across subsequent Key-OFF/ON cycles; road drive (00-02-02, clean drive segment 0..612.15 s, 59,553 snapshots, 77,802 total snapshots across full 923.1 s capture) ran with 0 missed/overrun/tx_abort, MIL=0, AT CHECK=0, stock-bus median period delta <= 0.104 ms / p99 <= 1.399 ms against baseline, and 88,680/88,680 paired studio MLG rows with 0 value/date mismatches"
+evidence_boundary = "Stationary capture 23-30-55 exercised live Dynamic Watch 0x6F9 generations 1..6 without an exported .watch.json sidecar, drive capture 00-02-02 includes operator key-off and manual stream restart pauses after t=612.15 s, and sm2:can does not emit hardware CAN error-frame records; vehicle WOT fuel-delivery repair remains an external prerequisite before road Launch Control Ki sweep (#269 LC-5)"
+
+[tcm_flasher.jk04c_kline_2026_12_30]
+target_ecu = "31000-JK04C"
+part_number = "JK04C"
+cal_id = "RX2339"
+mcu = "MPC555"
+rom_size = 0x70000
+recorded_on = "2026-12-30"
+tool = "nulz studio v1.0.0-rc.27 + nulz.vq (Nissan TCM RE5R05A Bosch MPC555 K-Line, Scanmatik 2 Pro)"
+software_status = "pass"
+hardware_status = "pass"
+stock_reference_image = "rom-images/31000-JK04C/1JK04C-20261227-stock.bin"
+stock_reference_sha256 = "cabd1d057fb8499b6d5b4796431db7b7f27e7de49be0171851501c48228a9304"
+readback_sha256 = "cabd1d057fb8499b6d5b4796431db7b7f27e7de49be0171851501c48228a9304"
+read_blocks = 14
+read_duration_s = 406
+baseline_read_duration_s = 1333
+speedup_ratio = 3.28
+vbat_v = 13.39
+result = "Accelerated in-vehicle K-Line ROM read of 31000-JK04C (Bosch GS19 MPC555, 448 KiB, 14 x 32 KiB blocks, VBAT 13.39 V) completed in 406 s (3.28x faster than the 1,333 s baseline 10,400 baud dump on 2026-12-27) and verified byte-for-byte identical to the stock reference image (sha256=cabd1d057fb8499b6d5b4796431db7b7f27e7de49be0171851501c48228a9304)"
+evidence_boundary = "Read-only K-Line ROM dump qualification on 31000-JK04C (RX2339); TCM flash write remains untested on vehicle hardware and K-Line live polling timeout under studio 0.35 s poll budget is tracked in #402"
+
