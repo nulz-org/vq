@@ -201,6 +201,44 @@ def _assemble_stage(request: StageAssembleRequest) -> dict[str, bytes]:
     return assembled
 
 
+def _require_coherent_snapshot_hook(
+    target: runtime_targets.RuntimeTarget,
+    composition: map_switching.Composition | can_telemetry.Composition,
+) -> None:
+    """Fail-closed verification of the stock coherent_snapshot_call hook and target."""
+    if target.telemetry_layout is None:
+        return
+    profiles_mod = runtime_targets.rom_address_profiles
+    profile = profiles_mod.profile_for_rom(target.rom)
+    can_hook = target.telemetry_layout.hook_by_key["coherent_snapshot_call"]
+    startup_hook = next(h for h in target.map_layout.hooks if h.key == "startup_initializer")
+    main_entry = target.telemetry_layout.code_region_by_key["main_wrapper"].entry
+    snapshot_sym = profile.can_symbol_by_key.get("coherent_snapshot")
+    if snapshot_sym != can_hook.stock:
+        sym_desc = f"{snapshot_sym:#010x}" if snapshot_sym is not None else "None"
+        raise VerificationError(
+            f"{target.rom}.coherent_snapshot: profile symbol {sym_desc} differs from "
+            f"coherent_snapshot_call stock {can_hook.stock:#010x}"
+        )
+    try:
+        profiles_mod.validate_coherent_snapshot_callsite(
+            target.stock_image.data,
+            can_hook.address,
+            can_hook.stock,
+            startup_hook.address,
+            is_sh7059=profile.is_sh7059,
+            context=f"{target.rom}.coherent_snapshot_call",
+        )
+    except profiles_mod.AddressProfileError as error:
+        raise VerificationError(str(error)) from error
+    wired = int.from_bytes(composition.data[can_hook.address : can_hook.address + 4], "big")
+    if wired != main_entry:
+        raise VerificationError(
+            f"{target.rom}.coherent_snapshot_call: composed pool {can_hook.address:#010x} holds "
+            f"{wired:#010x}, expected main_wrapper {main_entry:#010x}"
+        )
+
+
 def _compose_and_lock(
     target: runtime_targets.RuntimeTarget,
     map_blobs: Mapping[str, bytes],

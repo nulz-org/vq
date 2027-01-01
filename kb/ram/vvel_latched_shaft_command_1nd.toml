@@ -32,7 +32,7 @@ note = """
 [[link]]
 type = "copy"
 to = "vvel_bounded_shaft_word_1nd/ram"
-via = ["canram_enable_commit/fn"]
+via = ["coherent_snapshot/fn"]
 layouts = ["1nd"]
 
 [[link.evidence]]

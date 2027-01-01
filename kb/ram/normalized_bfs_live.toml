@@ -334,28 +334,25 @@ at = "1ek7a:0004986c"
 
 [[link]]
 type = "reader"
-to = "canram_enable_commit/fn"
-layouts = ["1nd", "1me3b"]
-relies = "structure"
-supports = "identity"
-
-[[link.evidence]]
-kind = "l0"
-at = "1nd:00021276"
-
-[[link.evidence]]
-kind = "l0"
-at = "1me3b:00021298"
-
-[[link]]
-type = "reader"
 to = "coherent_snapshot/fn"
-layouts = ["7mfk"]
+layouts = ["1nd", "1me3b", "7mfk", "1ek7a"]
 relies = "structure"
 supports = "identity"
 reverse_relies = "structure"
 reverse_supports = "identity"
 role = "indexed_by"
+
+[[link.evidence]]
+kind = "l0"
+at = "1ek7a:0002130c"
+
+[[link.evidence]]
+kind = "l0"
+at = "1me3b:00021298"
+
+[[link.evidence]]
+kind = "l0"
+at = "1nd:00021276"
 
 [[link]]
 type = "reader"
@@ -373,15 +370,6 @@ supports = "identity"
 reverse_relies = "structure"
 reverse_supports = "identity"
 role = "indexed_by"
-
-[[link]]
-type = "reader"
-to = "sh7059_periodic_snapshot_1ek7a/fn"
-layouts = ["1ek7a"]
-
-[[link.evidence]]
-kind = "l0"
-at = "1ek7a:0002130c"
 
 [[link]]
 type = "writer"

@@ -106,18 +106,13 @@ value = "5243564432628905e60022625544720432528bfa"
 
 [[link]]
 type = "reader"
-to = "canram_enable_commit/fn"
-layouts = ["1me3b"]
-
-[[link.evidence]]
-kind = "l0"
-at = "1me3b:0002127e"
-
-[[link]]
-type = "reader"
-to = "sh7059_periodic_snapshot_1ek7a/fn"
-layouts = ["1ek7a"]
+to = "coherent_snapshot/fn"
+layouts = ["1me3b", "1ek7a"]
 
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:000212b8"
+
+[[link.evidence]]
+kind = "l0"
+at = "1me3b:0002127e"

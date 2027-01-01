@@ -41,6 +41,7 @@ from tools.sh_elf_run._verify_runtime_targets_fixture import (
     _install_stock_stubs,
     _marker_cases,
     _render_harness,
+    _require_coherent_snapshot_hook,
     _simulator_env,
     _write_p3_bindings_header,
 )
@@ -95,6 +96,7 @@ __all__ = [
     "_measure_can_telemetry",
     "_measure_map_switching",
     "_render_harness",
+    "_require_coherent_snapshot_hook",
     "_require_stock_warm_trace",
     "_run_harnesses",
     "_simulator_env",
@@ -624,6 +626,7 @@ def verify_target(
             else None
         )
         map_composition, composition = _compose_and_lock(target, map_blobs, can_blobs)
+        _require_coherent_snapshot_hook(target, composition)
         (
             fixture,
             map_relocated,

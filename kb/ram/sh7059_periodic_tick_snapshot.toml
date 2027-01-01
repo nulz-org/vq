@@ -81,7 +81,7 @@ value = "mnemonic"
 [[link]]
 type = "copy"
 to = "sh7059_periodic_tick_pending/ram"
-via = ["canram_enable_commit/fn", "sh7059_periodic_snapshot_1ek7a/fn"]
+via = ["coherent_snapshot/fn"]
 layouts = ["1me3b", "1ek7a"]
 
 [[link.evidence]]
@@ -184,18 +184,13 @@ note = "Bit 7 admits the saturating count update."
 
 [[link]]
 type = "writer"
-to = "canram_enable_commit/fn"
-layouts = ["1me3b"]
-
-[[link.evidence]]
-kind = "l0"
-at = "1me3b:0002127c"
-
-[[link]]
-type = "writer"
-to = "sh7059_periodic_snapshot_1ek7a/fn"
-layouts = ["1ek7a"]
+to = "coherent_snapshot/fn"
+layouts = ["1me3b", "1ek7a"]
 
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:000212b6"
+
+[[link.evidence]]
+kind = "l0"
+at = "1me3b:0002127c"

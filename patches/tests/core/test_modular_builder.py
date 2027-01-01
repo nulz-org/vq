@@ -285,6 +285,8 @@ def test_1me3b_subsets_standalone_lt_and_six_mscf_adapters() -> None:
         assert plan_ct.flash_plan.placements["lt_wrappers"].size == 0x300
         can_hooks = profile.can_hook_by_key
         lt_wrap = plan_ct.flash_plan.addr("lt_wrappers")
+        assert can_hooks["coherent_snapshot_call"].address == 0x0002E4D4
+        assert can_hooks["coherent_snapshot_call"].stock == 0x00021240
         assert (
             _u32_be(built_ct_lt.data, can_hooks["coherent_snapshot_call"].address) == lt_wrap + 0x80
         )
@@ -292,8 +294,8 @@ def test_1me3b_subsets_standalone_lt_and_six_mscf_adapters() -> None:
         assert _u32_be(built_ct_lt.data, can_hooks["hcan1_primary_init"].address) == (
             plan_ct.flash_plan.addr("can_control")
         )
-        # Standalone 0x0002E4D4 hook stays untouched stock when layered over CAN Telemetry.
-        assert _u32_be(built_ct_lt.data, 0x0002E4D4) == 0x00021240
+        # Engine-event feeder pool 0x00032B50 stays untouched stock.
+        assert _u32_be(built_ct_lt.data, 0x00032B50) == 0x00020D04
         if "map_switching" in combo:
             lt_hooks_ct = plan_ct.flash_plan.addr("lt_hooks")
             assert plan_ct.global_symbols["MS_IGNITION_TARGET_INTERP"] == lt_hooks_ct + 0x090

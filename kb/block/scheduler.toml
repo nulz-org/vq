@@ -31,12 +31,10 @@ members = [
 id = "engine_event_and_sh7059_tasks"
 title = "Engine-event dispatcher & SH7059 task ticks"
 summary = """
-Engine-event timing-task feeder/dispatcher and SH7059 periodic snapshot, \
-tick, and CAN-RAM state transfer schedulers."""
+Engine-event timing-task feeder/dispatcher and SH7059 periodic task-tick \
+schedulers."""
 members = [
     "engine_event_task_dispatcher/fn",
-    "canram_enable_commit/fn",
-    "sh7059_periodic_snapshot_1ek7a/fn",
     "sh7059_scheduler_tick/fn",
     "crank_event_task_feeder_jk78c/fn",
 ]

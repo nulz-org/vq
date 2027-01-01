@@ -20,4 +20,4 @@ from = "normalized_bfs_live/ram"
 to = "normalized_load/ram"
 effect = "copies"
 sign = "positive"
-via = ["sh7059_periodic_snapshot_1ek7a/fn"]
+via = ["coherent_snapshot/fn"]

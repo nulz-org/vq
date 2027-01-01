@@ -409,7 +409,6 @@ def _verify_decoupled_sibling_variants(
                 **target_symbols.symbols_for_rom("1ME3B", feature="live_tuning"),
                 "LT_STANDALONE_CAN": 0,
                 "LT_HAS_EARLY_RAM_INIT": 1,
-                "LT_MAIN_STOCK": 0x00020D04,
                 "CAN_CONFIG_ADDR": 0x0013DE00,
                 "CAN_CONFIG_VALID_ORG": 0x0013D400,
                 "CAN_CONTROL_POLL_ORG": 0x0013DE80,

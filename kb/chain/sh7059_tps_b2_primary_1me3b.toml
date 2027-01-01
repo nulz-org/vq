@@ -20,4 +20,4 @@ from = "tps_b2/ram"
 to = "sh7059_tps_b2_primary_snapshot/ram"
 effect = "copies"
 sign = "positive"
-via = ["canram_enable_commit/fn"]
+via = ["coherent_snapshot/fn"]

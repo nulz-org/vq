@@ -234,7 +234,7 @@ note = "Aligned diagnostic pointer table and direct references agree"
 [[link]]
 type = "copy"
 to = "sh7059_tps_b1_secondary_live/ram"
-via = ["canram_enable_commit/fn", "sh7059_periodic_snapshot_1ek7a/fn"]
+via = ["coherent_snapshot/fn"]
 layouts = ["1me3b", "1ek7a"]
 note = """
 The scheduler copies the bank-1 secondary halfword at offset 0x142 or 0x154 \

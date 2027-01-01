@@ -26,6 +26,7 @@ from romcore import layout_model, rom_homology
 
 from kb import match as kb_match
 from kb import runtime_contract
+from patches import rom_address_profiles
 from tools import rom_correspondence as rc
 
 if TYPE_CHECKING:
@@ -449,49 +450,116 @@ def _collect_alignment_votes(
     return val_votes, pool_votes
 
 
-def _resolve_non_hook_bindings(  # noqa: PLR0913
+def _passes_coherent_snapshot_target(t_rom: bytes, addr: int) -> bool:
+    try:
+        rom_address_profiles.validate_coherent_snapshot_target(
+            t_rom, addr, is_sh7059=(len(t_rom) == 0x180000)
+        )
+    except rom_address_profiles.AddressProfileError:
+        return False
+    return True
+
+
+def _passes_coherent_snapshot_callsite(
+    t_rom: bytes, pool_addr: int, target_addr: int, startup_addr: int
+) -> bool:
+    try:
+        rom_address_profiles.validate_coherent_snapshot_callsite(
+            t_rom, pool_addr, target_addr, startup_addr, is_sh7059=(len(t_rom) == 0x180000)
+        )
+    except rom_address_profiles.AddressProfileError:
+        return False
+    return True
+
+
+def _resolve_non_hook_bindings(  # noqa: C901, PLR0913
     *,
     contract: runtime_contract.RuntimeContractSpec,
     target_layout: str,
     donor_addrs: dict[str, int],
     fn_map: dict[int, int],
     t_funcs: set[int],
-    t_flash_size: int,
+    t_rom: bytes,
     val_votes: dict[int, dict[int, int]],
     root: Path,
     use_kb_tbl_xrefs: bool,
     ignore_existing_target_non_tbl: bool,
 ) -> tuple[dict[str, tuple[int, str, int]], list[UnresolvedBinding]]:
+    t_flash_size = len(t_rom)
     resolved: dict[str, tuple[int, str, int]] = {}
     unresolved: list[UnresolvedBinding] = []
     for ref in sorted(donor_addrs):
         kind = ref.rsplit("/", 1)[1]
         if kind == "hook":
             continue
-        d_addr = donor_addrs[ref]
+        d_addr, is_snap = donor_addrs[ref], ref == "coherent_snapshot/fn"
         if (kind == "tbl" and use_kb_tbl_xrefs) or not ignore_existing_target_non_tbl:
             existing_t, _ = _read_meaning_symbol_for_layout(ref, target_layout, root)
-            if existing_t is not None:
+            if existing_t is not None and (
+                not is_snap or _passes_coherent_snapshot_target(t_rom, existing_t)
+            ):
                 resolved[ref] = (existing_t, "kb_tbl" if kind == "tbl" else "kb_existing", 1)
                 continue
         if kind == "fn" and d_addr in fn_map and fn_map[d_addr] in t_funcs:
-            resolved[ref] = (fn_map[d_addr], "rom_correspondence", 1)
+            cand = fn_map[d_addr]
+            if not is_snap or _passes_coherent_snapshot_target(t_rom, cand):
+                resolved[ref] = (cand, "rom_correspondence", 1)
+            elif ref in contract.unique_meanings:
+                reason = "failed_coherent_snapshot_invariant"
+                unresolved.append(UnresolvedBinding(ref, kind, d_addr, reason, (cand,)))
             continue
-        votes = val_votes.get(d_addr, {})
-        valid_votes = {
+        raw_valid = {
             tv: cnt
-            for tv, cnt in votes.items()
+            for tv, cnt in val_votes.get(d_addr, {}).items()
             if _address_valid_for_kind(tv, kind, t_flash_size) and (kind != "fn" or tv in t_funcs)
         }
+        valid_votes = (
+            {k: v for k, v in raw_valid.items() if _passes_coherent_snapshot_target(t_rom, k)}
+            if is_snap
+            else raw_valid
+        )
         if len(valid_votes) == 1:
             tv, cnt = next(iter(valid_votes.items()))
             resolved[ref] = (tv, "masked_align", cnt)
         elif ref in contract.unique_meanings:
-            reason = "no_aligned_sites" if not valid_votes else "ambiguous_candidates"
-            unresolved.append(
-                UnresolvedBinding(ref, kind, d_addr, reason, tuple(sorted(valid_votes)))
-            )
+            if is_snap and raw_valid and not valid_votes:
+                reason, cands = "failed_coherent_snapshot_invariant", tuple(sorted(raw_valid))
+            else:
+                reason = "no_aligned_sites" if not valid_votes else "ambiguous_candidates"
+                cands = tuple(sorted(valid_votes))
+            unresolved.append(UnresolvedBinding(ref, kind, d_addr, reason, cands))
     return resolved, unresolved
+
+
+def _select_hook_pool(  # noqa: PLR0913
+    *,
+    ref: str,
+    kind: str,
+    d_addr: int,
+    raw_pools: dict[int, tuple[int, int]],
+    resolved: dict[str, tuple[int, str, int]],
+    t_rom: bytes,
+) -> tuple[int, int] | UnresolvedBinding:
+    is_snap = ref == "coherent_snapshot_call/hook"
+    if is_snap:
+        startup = resolved.get("startup_initializer/hook")
+        if startup is None:
+            reason = "missing_startup_initializer_for_coherent_snapshot"
+            return UnresolvedBinding(ref, kind, d_addr, reason, tuple(sorted(raw_pools)))
+        matched = {
+            tp: cnt
+            for tp, (cnt, tv) in raw_pools.items()
+            if _passes_coherent_snapshot_callsite(t_rom, tp, tv, startup[0])
+        }
+    else:
+        matched = {tp: cnt for tp, (cnt, _tv) in raw_pools.items()}
+    if len(matched) == 1:
+        return next(iter(matched.items()))
+    if is_snap and raw_pools and not matched:
+        reason = "failed_coherent_snapshot_callsite_invariant"
+        return UnresolvedBinding(ref, kind, d_addr, reason, tuple(sorted(raw_pools)))
+    reason = "no_verified_hook_pool" if not matched else "ambiguous_hook_pools"
+    return UnresolvedBinding(ref, kind, d_addr, reason, tuple(sorted(matched)))
 
 
 def _resolve_hook_bindings(  # noqa: PLR0913
@@ -504,7 +572,10 @@ def _resolve_hook_bindings(  # noqa: PLR0913
     t_rom: bytes,
 ) -> list[UnresolvedBinding]:
     unresolved: list[UnresolvedBinding] = []
-    for ref in sorted(contract.unique_meanings):
+    ordered_refs = sorted(
+        contract.unique_meanings, key=lambda r: (r == "coherent_snapshot_call/hook", r)
+    )
+    for ref in ordered_refs:
         kind = ref.rsplit("/", 1)[1]
         if kind != "hook" or ref not in donor_addrs:
             continue
@@ -521,18 +592,17 @@ def _resolve_hook_bindings(  # noqa: PLR0913
         ):
             resolved[ref] = (d_addr, "vector", 1)
             continue
-        matching_pools: dict[int, int] = {}
+        raw_pools: dict[int, tuple[int, int]] = {}
         for (tp, tv), cnt in pool_votes.get(d_addr, {}).items():
             if tp % 4 == 0 and (expected_stock is None or tv == expected_stock):
-                matching_pools[tp] = matching_pools.get(tp, 0) + cnt
-        if len(matching_pools) == 1:
-            tp, cnt = next(iter(matching_pools.items()))
-            resolved[ref] = (tp, "hook_pool", cnt)
+                raw_pools[tp] = (raw_pools.get(tp, (0, tv))[0] + cnt, tv)
+        outcome = _select_hook_pool(
+            ref=ref, kind=kind, d_addr=d_addr, raw_pools=raw_pools, resolved=resolved, t_rom=t_rom
+        )
+        if isinstance(outcome, UnresolvedBinding):
+            unresolved.append(outcome)
         else:
-            reason = "no_verified_hook_pool" if not matching_pools else "ambiguous_hook_pools"
-            unresolved.append(
-                UnresolvedBinding(ref, kind, d_addr, reason, tuple(sorted(matching_pools)))
-            )
+            resolved[ref] = (outcome[0], "hook_pool", outcome[1])
     return unresolved
 
 
@@ -582,7 +652,7 @@ def transfer_runtime_bindings(  # noqa: PLR0913
         donor_addrs=donor_addrs,
         fn_map=fn_map,
         t_funcs=t_funcs,
-        t_flash_size=len(t_rom),
+        t_rom=t_rom,
         val_votes=val_votes,
         root=root,
         use_kb_tbl_xrefs=use_kb_tbl_xrefs,

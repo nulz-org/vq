@@ -44,7 +44,7 @@ value = "d143"
 [[link]]
 type = "copy"
 to = "sh7059_ascd_live_history/ram"
-via = ["canram_enable_commit/fn", "sh7059_periodic_snapshot_1ek7a/fn"]
+via = ["coherent_snapshot/fn"]
 layouts = ["1me3b", "1ek7a"]
 note = """
 All five code bytes are contained in the scheduler copy at offsets 0xdd and \

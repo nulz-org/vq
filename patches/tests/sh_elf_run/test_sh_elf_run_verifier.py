@@ -618,6 +618,76 @@ mov.l @(0x10,pc),r0
             ):
                 TELEMETRY_VERIFIER.marker_cases(output)
 
+    def test_coherent_snapshot_gate_checks_fail_closed(self):
+        from unittest import mock
+
+        from patches import runtime_targets
+
+        # Canonical JK08A check passes on composed image and fails on unwired pool or bad call-site.
+        base_layout = layout_model.load_layout()
+        telemetry_layout = can_telemetry_layout.load_layout()
+        composition = can_telemetry_compose.compose(layout=telemetry_layout)
+        TELEMETRY_VERIFIER.require_coherent_snapshot_hook(
+            base_layout, telemetry_layout, composition
+        )
+        unwired = bytearray(composition.data)
+        call_addr = telemetry_layout.hook_by_key["coherent_snapshot_call"].address
+        unwired[call_addr : call_addr + 4] = b"\x00\x00\x00\x00"
+        with self.assertRaisesRegex(TELEMETRY_VERIFIER.VerificationError, "expected main_wrapper"):
+            TELEMETRY_VERIFIER.require_coherent_snapshot_hook(
+                base_layout, telemetry_layout, replace(composition, data=bytes(unwired))
+            )
+
+        bad_base_hooks = tuple(
+            replace(h, address=call_addr - 904) if h.key == "startup_initializer" else h
+            for h in base_layout.hooks
+        )
+        with self.assertRaisesRegex(TELEMETRY_VERIFIER.VerificationError, r"\+770\.\.\+900 B"):
+            TELEMETRY_VERIFIER.require_coherent_snapshot_hook(
+                replace(base_layout, hooks=bad_base_hooks), telemetry_layout, composition
+            )
+
+        # Relocated 1ME3B check passes on real hook and fails closed on symbol mismatch
+        # and inside validate_coherent_snapshot_callsite for the old event-feeder pool.
+        target = runtime_targets.load_runtime_target("1ME3B")
+        assert target.telemetry_layout is not None
+        _, can_comp = RUNTIME_VERIFIER._compose_and_lock(
+            target, target.map_payloads, target.telemetry_payloads
+        )
+        RUNTIME_VERIFIER._require_coherent_snapshot_hook(target, can_comp)
+
+        bad_hooks = tuple(
+            replace(h, address=0x00032B50, stock=0x00020D04)
+            if h.key == "coherent_snapshot_call"
+            else h
+            for h in target.telemetry_layout.hooks
+        )
+        bad_target = replace(
+            target,
+            telemetry_layout=replace(target.telemetry_layout, hooks=bad_hooks),
+        )
+        with self.assertRaisesRegex(
+            RUNTIME_VERIFIER.VerificationError,
+            "differs from coherent_snapshot_call stock",
+        ):
+            RUNTIME_VERIFIER._require_coherent_snapshot_hook(bad_target, can_comp)
+
+        real_profile = runtime_targets.rom_address_profiles.profile_for_rom("1ME3B")
+        bad_can_symbols = tuple(
+            (k, 0x00020D04) if k == "coherent_snapshot" else (k, v)
+            for k, v in real_profile.can_symbols
+        )
+        bad_profile = replace(real_profile, can_symbols=bad_can_symbols)
+        with (
+            mock.patch.object(
+                runtime_targets.rom_address_profiles,
+                "profile_for_rom",
+                return_value=bad_profile,
+            ),
+            self.assertRaisesRegex(RUNTIME_VERIFIER.VerificationError, "prologue invariant"),
+        ):
+            RUNTIME_VERIFIER._require_coherent_snapshot_hook(bad_target, can_comp)
+
 
 if __name__ == "__main__":
     unittest.main()

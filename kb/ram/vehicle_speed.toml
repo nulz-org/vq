@@ -267,7 +267,7 @@ Homologous DFCO consumers compare this byte against the same raw threshold"""
 [[link]]
 type = "copy"
 to = "vehicle_speed_current_coarse_byte/ram"
-via = ["canram_enable_commit/fn", "sh7059_periodic_snapshot_1ek7a/fn"]
+via = ["coherent_snapshot/fn"]
 layouts = ["1me3b", "1ek7a"]
 note = """
 The periodic scheduler copies the containing 0x74-byte block. The speed byte \

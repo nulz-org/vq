@@ -32,7 +32,7 @@ from = "maf_range_measured_air_live_1ek7a/ram"
 to = "maf_range_measured_air_snapshot_1ek7a/ram"
 effect = "copies"
 sign = "none"
-via = ["sh7059_periodic_snapshot_1ek7a/fn"]
+via = ["coherent_snapshot/fn"]
 
 [[step]]
 from = "maf_circuit_reports_sh7059/fn"
@@ -114,20 +114,14 @@ from = "sh7059_maf_bank1_transfer_output/ram"
 to = "maf_range_bank1_transfer_snapshot_1ek7a/ram"
 effect = "copies"
 sign = "none"
-via = [
-    "sh7059_dual_bank_maf_transfer/fn",
-    "sh7059_periodic_snapshot_1ek7a/fn",
-]
+via = ["sh7059_dual_bank_maf_transfer/fn", "coherent_snapshot/fn"]
 
 [[step]]
 from = "sh7059_maf_bank2_transfer_output/ram"
 to = "maf_range_bank2_transfer_snapshot_1ek7a/ram"
 effect = "copies"
 sign = "none"
-via = [
-    "sh7059_dual_bank_maf_transfer/fn",
-    "sh7059_periodic_snapshot_1ek7a/fn",
-]
+via = ["sh7059_dual_bank_maf_transfer/fn", "coherent_snapshot/fn"]
 
 [[step]]
 from = "maf_range_bank1_transfer_snapshot_1ek7a/ram"

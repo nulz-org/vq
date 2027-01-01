@@ -44,7 +44,7 @@ value = "8511"
 [[link]]
 type = "copy"
 to = "tps_b2/ram"
-via = ["canram_enable_commit/fn", "sh7059_periodic_snapshot_1ek7a/fn"]
+via = ["coherent_snapshot/fn"]
 layouts = ["1me3b", "1ek7a"]
 note = """
 The scheduler copies the bank-2 primary halfword at offset 0x13c or 0x14e in \

@@ -338,3 +338,30 @@ def test_sh2e_pointer_usage_stops_at_unconditional_branch_and_catches_loop_bound
     # following bra MUST exclude 0xFFFF5700..0xFFFF5800 from audited free RAM.
     ra_jk71b = audit_ram_windows("jk71b", root=ROOT)
     assert not any(w.start < 0xFFFF5800 and w.end > 0xFFFF5700 for w in ra_jk71b.windows)
+
+
+def test_extractor_fails_closed_on_wrong_sh7059_coherent_snapshot_donor():
+    """Poisoning donor coherent_snapshot/call to the event feeder must fail closed."""
+    poisoned = transfer_runtime_bindings(
+        "1me3b",
+        "1ek7a",
+        root=ROOT,
+        donor_addrs_override={
+            "coherent_snapshot/fn": 0x00020D04,
+            "coherent_snapshot_call/hook": 0x00032B50,
+        },
+    )
+    transferred = poisoned.transferred_by_ref
+    assert "coherent_snapshot/fn" not in transferred
+    assert "coherent_snapshot_call/hook" not in transferred
+    unresolved_by_ref = {u.meaning_ref: u for u in poisoned.unresolved}
+    assert unresolved_by_ref["coherent_snapshot/fn"].reason == "failed_coherent_snapshot_invariant"
+    assert (
+        unresolved_by_ref["coherent_snapshot_call/hook"].reason
+        == "failed_coherent_snapshot_callsite_invariant"
+    )
+
+    # Clean 1me3b -> 1ek7a transfer reproduces the verified 10.24 ms hook and target.
+    clean = transfer_runtime_bindings("1me3b", "1ek7a", root=ROOT).transferred_by_ref
+    assert clean["coherent_snapshot/fn"].target_address == 0x00021274
+    assert clean["coherent_snapshot_call/hook"].target_address == 0x0002F1DC

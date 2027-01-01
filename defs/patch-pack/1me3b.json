@@ -3555,7 +3555,7 @@
         "CAN_KNOCK_MARGIN_STOCK": 469280,
         "CAN_KNOCK_MASK": 4294873356,
         "CAN_KNOCK_STOCK": 466276,
-        "CAN_MAIN_STOCK": 134404,
+        "CAN_MAIN_STOCK": 135744,
         "CAN_MARGIN_CH_ALT": 4294873343,
         "CAN_MARGIN_CH_PRI": 4294869436,
         "CAN_MARGIN_METRIC": 4294873492,
@@ -4195,7 +4195,7 @@
         "LT_FUSED_R4_8": 174912,
         "LT_FUSED_R4_9": 175000,
         "LT_HAS_EARLY_RAM_INIT": 1,
-        "LT_MAIN_STOCK": 134404,
+        "LT_MAIN_STOCK": 135744,
         "LT_STANDALONE_CAN": 0,
         "LT_STOCK_SLE1_ISR": 1210640,
         "LT_VQ37_LIMITERS": 1,
@@ -4476,7 +4476,7 @@
       ],
       "static_hooks": {
         "can_telemetry": [
-          "coherent_snapshot_call|32b50|00020d04|can_wrappers|0|f||||live_tuning",
+          "coherent_snapshot_call|2e4d4|00021240|can_wrappers|0|f||||live_tuning",
           "knock_interval_latch|221f0|00071d64|can_wrappers|30|f||||",
           "knock_margin_latch|7308c|00072920|can_capture|2c0|f||||",
           "hcan1_sle1_vector|203a0|00127910|can_completion|0|f||||live_tuning",
@@ -5127,7 +5127,7 @@
           "scalar_6_8a0f0|8a0f0|00009096|lt_scalar_shadow|a|r||||",
           "early_cold_ram_init|2e048|0002bf9e|lt_wrappers|10|f||||",
           "early_warm_ram_init|2e184|0002c0ce|lt_wrappers|20|f||||",
-          "lt_layered_main|32b50|00020d04|lt_wrappers|80|f|||can_telemetry|",
+          "lt_layered_main|2e4d4|00021240|lt_wrappers|80|f|||can_telemetry|",
           "lt_layered_sle1|203a0|00127910|lt_wrappers|1c0|f|||can_telemetry|",
           "lt_standalone_hcan1_init_1|34a7c|0011f2ec|lt_wrappers|a0|f||||can_telemetry",
           "lt_standalone_hcan1_init_2|1207b8|0011f2ec|lt_wrappers|a0|f||||can_telemetry",
@@ -5305,8 +5305,8 @@
     },
     "can_hooks": {
       "coherent_snapshot_call": {
-        "address": 207696,
-        "stock": 134404
+        "address": 189652,
+        "stock": 135744
       },
       "hcan1_primary_init": {
         "address": 215676,
@@ -5334,7 +5334,7 @@
       }
     },
     "can_symbols": {
-      "coherent_snapshot": 134404,
+      "coherent_snapshot": 135744,
       "feedback_config_record_address": 38988,
       "feedback_config_record_value": 2735254048,
       "feedback_dispatch_literal": 1185508,

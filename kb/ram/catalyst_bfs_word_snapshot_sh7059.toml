@@ -82,8 +82,12 @@ at = "1nd:000cb978"
 
 [[link]]
 type = "writer"
-to = "canram_enable_commit/fn"
-layouts = ["1me3b", "1nd"]
+to = "coherent_snapshot/fn"
+layouts = ["1me3b", "1nd", "1ek7a"]
+
+[[link.evidence]]
+kind = "l0"
+at = "1ek7a:00021302"
 
 [[link.evidence]]
 kind = "l0"
@@ -92,12 +96,3 @@ at = "1me3b:000212d0"
 [[link.evidence]]
 kind = "l0"
 at = "1nd:000212a8"
-
-[[link]]
-type = "writer"
-to = "sh7059_periodic_snapshot_1ek7a/fn"
-layouts = ["1ek7a"]
-
-[[link.evidence]]
-kind = "l0"
-at = "1ek7a:00021302"

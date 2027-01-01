@@ -559,3 +559,119 @@ def test_split_injected_can_rom_validation_fails_closed():
         match="does not fit inside any carved verified free_rom_window",
     ):
         rom_address_profiles.parse_registry(outside_win, "injected_can_rom outside verified_tail")
+
+
+EXPECTED_SH7059_COHERENT_SNAPSHOT: dict[str, tuple[int, int]] = {
+    "1bu4a": (0x02E4B0, 0x021240),
+    "1ek7a": (0x02F1DC, 0x021274),
+    "1me3b": (0x02E4D4, 0x021240),
+    "1mh2a": (0x02E71C, 0x02127C),
+    "1my2a": (0x02EEE4, 0x021278),
+    "1nd": (0x02B6E0, 0x021218),
+    "1nk6a": (0x02E7F0, 0x02124C),
+    "1pn5a": (0x02F1E0, 0x021274),
+    "1ww3b": (0x02E7F0, 0x02124C),
+    "3wj0c": (0x032554, 0x02126C),
+    "6ga0b": (0x03257C, 0x02126C),
+    "6gc0b": (0x032664, 0x02126C),
+    "6ge0c": (0x034600, 0x02137C),
+    "6wa0b": (0x03257C, 0x02126C),
+    "ey00e": (0x02F1B0, 0x021278),
+    "jl26b": (0x02EEE0, 0x02127C),
+}
+
+
+def test_sh7059_coherent_snapshot_bindings_and_fail_closed_invariants(layouts):
+    sh7059_layouts = {lid: p for lid, p in layouts.items() if p.is_sh7059}
+    assert set(sh7059_layouts) == set(EXPECTED_SH7059_COHERENT_SNAPSHOT)
+    for lid, (expected_call, expected_target) in EXPECTED_SH7059_COHERENT_SNAPSHOT.items():
+        prof = sh7059_layouts[lid]
+        hook = prof.can_hook_by_key["coherent_snapshot_call"]
+        assert hook.address == expected_call, lid
+        assert hook.stock == expected_target, lid
+        assert prof.can_symbol_by_key["coherent_snapshot"] == expected_target, lid
+
+    me3b = layouts["1me3b"]
+    stock_1me3b = rom_homology.load_image("1ME3B").data
+    si_1me3b = me3b.map_hook_by_key["startup_initializer"].address
+
+    # Wrong SH7059 event-feeder pool and target fail closed.
+    with pytest.raises(rom_address_profiles.AddressProfileError, match="prologue invariant"):
+        rom_address_profiles.validate_coherent_snapshot_target(
+            stock_1me3b, 0x00020D04, is_sh7059=True
+        )
+    with pytest.raises(rom_address_profiles.AddressProfileError, match="prologue invariant"):
+        rom_address_profiles.validate_coherent_snapshot_callsite(
+            stock_1me3b, 0x00032B50, 0x00020D04, si_1me3b, is_sh7059=True
+        )
+
+    # Call-site outside +770..+900 B from startup_initializer fails closed.
+    with pytest.raises(rom_address_profiles.AddressProfileError, match=r"\+770\.\.\+900 B"):
+        rom_address_profiles.validate_coherent_snapshot_callsite(
+            stock_1me3b, 0x0002E4D4, 0x00021240, 0x0002E4D4 - 904, is_sh7059=True
+        )
+
+    # Corrupted target prologue (clobbering or #0xf0,r0) fails closed.
+    bad_prologue = bytearray(stock_1me3b)
+    idx_cbf0 = bad_prologue.index(b"\xcb\xf0", 0x00021240, 0x00021240 + 40)
+    bad_prologue[idx_cbf0 : idx_cbf0 + 2] = b"\x00\x09"
+    with pytest.raises(rom_address_profiles.AddressProfileError, match="prologue invariant"):
+        rom_address_profiles.validate_stock_profile(me3b, bad_prologue)
+
+    # Corrupted caller pattern (clobbering c804 before jsr or c9df after jsr) fails closed.
+    for pos, opcode in ((0x0002E476, b"\xc8\x04"), (0x0002E488, b"\xc9\xdf")):
+        bad_caller = bytearray(stock_1me3b)
+        assert bad_caller[pos : pos + 2] == opcode
+        bad_caller[pos : pos + 2] = b"\x00\x09"
+        with pytest.raises(rom_address_profiles.AddressProfileError, match="caller pattern"):
+            rom_address_profiles.validate_stock_profile(me3b, bad_caller)
+
+
+def test_sh2_clobber_decoder_and_caller_control_flow_boundaries():
+    from patches._rom_address_profiles_stock import (
+        _has_main_loop_caller_pattern,
+        _sh2_clobbers_register,
+    )
+
+    # Missed clobber classes fixed against full SH-2E opcode table:
+    assert _sh2_clobbers_register(0x0803, 0)  # bsrf r8 clobbers caller-saved r0..r7
+    assert not _sh2_clobbers_register(0x0803, 8)  # bsrf preserves callee-saved r8..r14
+    assert _sh2_clobbers_register(0x0A29, 10)  # movt r10
+    assert _sh2_clobbers_register(0x2A06, 10)  # mov.l r0,@-r10 (pre-decrement r10)
+    assert _sh2_clobbers_register(0x60A6, 10)  # mov.l @r10+,r0 (post-increment r10)
+    assert _sh2_clobbers_register(0xFA0B, 10)  # fmov.s fr0,@-r10
+    assert _sh2_clobbers_register(0xF0A9, 10)  # fmov.s @r10+,fr0
+    assert _sh2_clobbers_register(0x4A22, 10)  # sts.l pr,@-r10
+    assert _sh2_clobbers_register(0x4A03, 10)  # stc.l sr,@-r10
+    assert _sh2_clobbers_register(0x4A26, 10)  # lds.l @r10+,pr
+    assert _sh2_clobbers_register(0x4A07, 10)  # ldc.l @r10+,sr
+    assert _sh2_clobbers_register(0x01AF, 10)  # mac.l @r10+,@r1+
+    assert _sh2_clobbers_register(0x0A1F, 10)  # mac.l @r1+,@r10+
+    assert _sh2_clobbers_register(0x41AF, 10)  # mac.w @r10+,@r1+
+    assert _sh2_clobbers_register(0x4A1F, 10)  # mac.w @r1+,@r10+
+
+    # Non-clobbering instructions must not produce false positives:
+    assert not _sh2_clobbers_register(0x4A11, 10)  # cmp/pz r10
+    assert not _sh2_clobbers_register(0x4A15, 10)  # cmp/pl r10
+    assert not _sh2_clobbers_register(0x3A15, 10)  # dmulu.l r1,r10 (writes MACH/MACL)
+    assert not _sh2_clobbers_register(0x3A1D, 10)  # dmuls.l r1,r10 (writes MACH/MACL)
+
+    # Synthetic caller: mov.l @(pool),r10 at 0x20 -> separator at 0x24 -> c804 -> jsr @r10 -> c9df
+    def _build_caller(separator_word: int) -> bytearray:
+        buf = bytearray(0x60)
+        # 0x20: dA0B -> mov.l @(0x20 + 4 + 0xB*4 = 0x50), r10
+        buf[0x20:0x22] = (0xDA0B).to_bytes(2, "big")
+        buf[0x24:0x26] = separator_word.to_bytes(2, "big")
+        buf[0x28:0x2A] = (0xC804).to_bytes(2, "big")
+        buf[0x2C:0x2E] = (0x4A0B).to_bytes(2, "big")  # jsr @r10
+        buf[0x30:0x32] = (0xC9DF).to_bytes(2, "big")
+        return buf
+
+    # Intra-function bra (e.g. 3wj0c/6ga0b/6gc0b/6wa0b) does not break caller detection.
+    assert _has_main_loop_caller_pattern(_build_caller(0xA002), 0x50)
+    # Function-terminating transfers rts / rte / jmp @rM must stop the scan.
+    assert not _has_main_loop_caller_pattern(_build_caller(0x000B), 0x50)  # rts
+    assert not _has_main_loop_caller_pattern(_build_caller(0x002B), 0x50)  # rte
+    assert not _has_main_loop_caller_pattern(_build_caller(0x422B), 0x50)  # jmp @r2
+    # Register clobber between mov.l and jsr must stop the scan.
+    assert not _has_main_loop_caller_pattern(_build_caller(0x4A22), 0x50)  # sts.l pr,@-r10
