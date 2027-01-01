@@ -8,6 +8,7 @@ standard ``TelemetryModel.ingest_frame() -> VqCanFrameDecoder`` pipeline.
 from __future__ import annotations
 
 import struct
+from collections.abc import Mapping
 from typing import TYPE_CHECKING, Literal
 
 from nulz_studio_sdk import DemoScenarioSpec, FrameRecord
@@ -126,7 +127,7 @@ def _resolve_wire_identity(data_pack: VqDataPack) -> tuple[int, int]:
                 int(tdef.wire_identity.expected_crc16),
             )
     schema = data_pack.load_telemetry_schema()
-    if isinstance(schema, dict):
+    if isinstance(schema, Mapping):
         ver = _parse_wire_int(schema.get("protocol_version"), minimum=0, maximum=0xFF)
         crc = _parse_wire_int(schema.get("schema_crc16"), minimum=0, maximum=0xFFFF)
         if ver is not None and crc is not None:

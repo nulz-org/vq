@@ -160,13 +160,33 @@ def test_committed_patch_pack_validates_and_meets_size_and_coverage_contract() -
         "rotational_idle",
         "live_tuning",
     }
-    can_tables = [t for t in ov["shared_tables"] if t["feature_id"] == "can_telemetry"]
-    assert {t["id"] for t in can_tables} == {
+    can_tables = {t["id"]: t for t in ov["shared_tables"] if t["feature_id"] == "can_telemetry"}
+    assert set(can_tables) == {
         "patch:can_telemetry:enabled",
         "patch:can_telemetry:tick_divisor",
     }
     assert "patch:can_telemetry:base_can_id" not in {t["id"] for t in ov["shared_tables"]}
-    assert all("address" not in t and t["section_id"] == "CAN_CFG" for t in can_tables)
+    assert all("address" not in t and t["section_id"] == "CAN_CFG" for t in can_tables.values())
+
+    can_en = can_tables["patch:can_telemetry:enabled"]
+    assert can_en["type"] == "Switch"
+    assert can_en["storage_type"] == "uint8"
+    assert can_en["states"] == [
+        {"name": "Disabled (Wait for START)", "data": "00"},
+        {"name": "Enabled (Autostart)", "data": "01"},
+    ]
+
+    can_div = can_tables["patch:can_telemetry:tick_divisor"]
+    assert can_div["type"] == "1D"
+    assert can_div["storage_type"] == "uint8"
+    assert can_div["scaling"] == {
+        "units": "ticks",
+        "expression": "x",
+        "to_raw": "x",
+        "format": "0",
+        "fine": 1.0,
+        "coarse": 5.0,
+    }
 
     # Compact map slots and live_tuning presets expand losslessly.
     ov_7mfk = ov["layouts"]["7mfk"]
@@ -212,6 +232,102 @@ def test_patch_pack_validator_fails_closed_on_mutations() -> None:
     ]
     with pytest.raises(RomBuilderError, match="can_telemetry/CAN_CFG"):
         validate_patch_pack_doc(bad_can)
+
+    bad_switch_legacy = copy.deepcopy(pack)
+    for tbl in bad_switch_legacy["overlay_descriptors"]["shared_tables"]:
+        if tbl["id"] == "patch:can_telemetry:enabled":
+            tbl["states"] = [{"name": "Off", "value": 0}, {"name": "On", "value": 1}]
+    with pytest.raises(RomBuilderError, match="unsupported switch state key"):
+        validate_patch_pack_doc(bad_switch_legacy)
+
+    bad_switch_len = copy.deepcopy(pack)
+    for tbl in bad_switch_len["overlay_descriptors"]["shared_tables"]:
+        if tbl["id"] == "patch:can_telemetry:enabled":
+            tbl["states"] = [{"name": "Off", "data": "00 00"}, {"name": "On", "data": "00 01"}]
+    with pytest.raises(RomBuilderError, match="switch state byte length"):
+        validate_patch_pack_doc(bad_switch_len)
+
+    bad_scaling_legacy = copy.deepcopy(pack)
+    for tbl in bad_scaling_legacy["overlay_descriptors"]["shared_tables"]:
+        if tbl["id"] == "patch:can_telemetry:tick_divisor":
+            tbl["scaling"] = {
+                "units": "ticks",
+                "to_expr": "x",
+                "from_expr": "x",
+                "format": "%.0f",
+                "increment": 1.0,
+            }
+    with pytest.raises(RomBuilderError, match="unsupported scaling key"):
+        validate_patch_pack_doc(bad_scaling_legacy)
+
+    bad_scaling_printf = copy.deepcopy(pack)
+    for tbl in bad_scaling_printf["overlay_descriptors"]["shared_tables"]:
+        if tbl["id"] == "patch:can_telemetry:tick_divisor":
+            tbl["scaling"]["format"] = "%.0f"
+    with pytest.raises(RomBuilderError, match="Studio DecimalFormat"):
+        validate_patch_pack_doc(bad_scaling_printf)
+
+    # Strict address-independence and Studio def_parsing parity on shared_tables.
+    bad_segments = copy.deepcopy(pack)
+    for tbl in bad_segments["overlay_descriptors"]["shared_tables"]:
+        if tbl["id"] == "patch:can_telemetry:enabled":
+            tbl["states"] = [{"name": "Off", "segments": [{"address": 0x12340, "data": "00"}]}]
+    with pytest.raises(RomBuilderError, match="unsupported switch state key"):
+        validate_patch_pack_doc(bad_segments)
+
+    bad_bit_addr = copy.deepcopy(pack)
+    for tbl in bad_bit_addr["overlay_descriptors"]["shared_tables"]:
+        if tbl["type"] == "BitwiseSwitch":
+            tbl["bits"][0]["address"] = 0x12340
+            break
+    with pytest.raises(RomBuilderError, match="unsupported bit key"):
+        validate_patch_pack_doc(bad_bit_addr)
+
+    bad_rom_axis = copy.deepcopy(pack)
+    bad_rom_axis["overlay_descriptors"]["shared_tables"][0]["x_axis"] = {
+        "kind": "rom",
+        "address": 0x12340,
+    }
+    with pytest.raises(RomBuilderError, match="must be 'static'"):
+        validate_patch_pack_doc(bad_rom_axis)
+
+    bad_axis_missing_kind = copy.deepcopy(pack)
+    bad_axis_missing_kind["overlay_descriptors"]["shared_tables"][0]["x_axis"] = {"name": "Axis"}
+    with pytest.raises(RomBuilderError, match=r"x_axis\.kind"):
+        validate_patch_pack_doc(bad_axis_missing_kind)
+
+    bad_missing_name = copy.deepcopy(pack)
+    bad_missing_name["overlay_descriptors"]["shared_tables"][0].pop("name")
+    with pytest.raises(RomBuilderError, match=r"\.name"):
+        validate_patch_pack_doc(bad_missing_name)
+
+    bad_1d_size_y = copy.deepcopy(pack)
+    for tbl in bad_1d_size_y["overlay_descriptors"]["shared_tables"]:
+        if tbl["type"] == "1D":
+            tbl["size_y"] = 2
+            break
+    with pytest.raises(RomBuilderError, match="must have size_y == 1"):
+        validate_patch_pack_doc(bad_1d_size_y)
+
+    bad_endian = copy.deepcopy(pack)
+    bad_endian["overlay_descriptors"]["shared_tables"][0]["endian"] = "middle"
+    with pytest.raises(RomBuilderError, match="unsupported endian"):
+        validate_patch_pack_doc(bad_endian)
+
+    bad_scalings_list = copy.deepcopy(pack)
+    for tbl in bad_scalings_list["overlay_descriptors"]["shared_tables"]:
+        if tbl["id"] == "patch:can_telemetry:tick_divisor":
+            tbl["scalings"] = [{"units": "ticks", "to_expr": "x", "format": "%.0f"}]
+    with pytest.raises(RomBuilderError, match="unsupported scaling key"):
+        validate_patch_pack_doc(bad_scalings_list)
+
+    bad_1d_states = copy.deepcopy(pack)
+    for tbl in bad_1d_states["overlay_descriptors"]["shared_tables"]:
+        if tbl["type"] == "1D":
+            tbl["states"] = [{"name": "Off", "data": "00"}]
+            break
+    with pytest.raises(RomBuilderError, match="must not define states"):
+        validate_patch_pack_doc(bad_1d_states)
 
     bad_cs = copy.deepcopy(pack)
     bad_cs["checksum_schemas"].pop(next(iter(bad_cs["checksum_schemas"])))

@@ -939,3 +939,23 @@ def test_ncs_read_ecu_info_vin_crc_status_unprogrammed_and_corrupted() -> None:
             assert info_corrupt.extra["VIN CRC-16/X-25"] == f"0x{want_crc:04X} (MISMATCH)"
     finally:
         sess.close()
+
+
+def test_ncs_poll_watch_values_accepts_mapping_proxy() -> None:
+    """_poll_watch_values accepts frozen MappingProxyType samples from DynamicWatchProvider."""
+    import types
+
+    _sim, sess = _make_sim_session(gen2=True, nats_locked=False)
+    try:
+        watch_prov = types.SimpleNamespace(
+            status=lambda: types.SimpleNamespace(active=True),
+            read_sample=lambda _conn: types.MappingProxyType(
+                {"afr_target": 14.7, "watch:rpm": 850.0, "empty": None}
+            ),
+        )
+        assert sess._poll_watch_values(watch_prov) == {
+            "watch:afr_target": 14.7,
+            "watch:rpm": 850.0,
+        }
+    finally:
+        sess.close()

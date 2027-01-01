@@ -10,13 +10,14 @@ import importlib
 import json
 import re
 import zipfile
+from collections.abc import Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from . import data_pack_sharded as _sharded
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Sequence
     from types import ModuleType
 
 DEFAULT_PATCH_PACK_DIR = "patch-pack"
@@ -248,7 +249,7 @@ def _shard_from_monolithic_pack(
     mod: ModuleType,
 ) -> dict[str, Any] | None:
     lay = (pack.get("layouts") or {}).get(layout_id)
-    if not isinstance(lay, dict):
+    if not isinstance(lay, Mapping):
         return None
     shard: dict[str, Any] = {
         "schema_version": int(pack.get("schema_version") or mod.PATCH_PACK_SCHEMA_VERSION),
@@ -298,7 +299,7 @@ def load_patch_pack_shard_from_disk_or_zip(  # noqa: PLR0913
         return _shard_from_monolithic_pack(resolved_index, layout_id, mod)
 
     idx_lay = (resolved_index.get("layouts") or {}).get(layout_id)
-    if not isinstance(idx_lay, dict):
+    if not isinstance(idx_lay, Mapping):
         return None
     safe_name = _sharded.validate_shard_filename(
         idx_lay.get("file"), field_name=f"patch-pack layouts[{layout_id}].file"
@@ -676,9 +677,9 @@ def _resolve_layout_overlay_descriptor(
 ) -> Mapping[str, Any] | None:
     if shard is not None:
         raw = shard.get("overlay_descriptor")
-        return raw if isinstance(raw, dict) else None
+        return raw if isinstance(raw, Mapping) else None
     raw = ((pack.get("overlay_descriptors") or {}).get("layouts") or {}).get(layout_id)
-    return raw if isinstance(raw, dict) else None
+    return raw if isinstance(raw, Mapping) else None
 
 
 def patch_pack_layout_needs_stock_tables(
@@ -755,7 +756,7 @@ def materialize_overlay_shard_from_patch_pack(
         "tables": tables,
     }
     raw_lt = ov_lay.get("live_tuning")
-    if isinstance(raw_lt, dict) and "live_tuning" in active_set:
+    if isinstance(raw_lt, Mapping) and "live_tuning" in active_set:
         out["live_tuning"] = pp_mod.expand_live_tuning_doc(raw_lt)
     return out
 

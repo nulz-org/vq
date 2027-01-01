@@ -11,6 +11,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+import nulz_studio_sdk as sdk
+
 from tools.ci import release_version
 from tools.nulz_vq_plugin import data_pack
 from tools.nulz_vq_plugin import mcp_ext as mcp_ext_mod
@@ -153,13 +155,17 @@ def test_plugin_omits_settings_tab_ignores_legacy_settings_and_keeps_protocol_in
     lt_transport = plugin.live_tuning_provider.create_transport(dummy_ctrl)
     assert lt_transport.base_can_id == 0x6F0
 
-    # Live Tuning manager inherits a non-default VQBH base_can_id from protocol_meta when omitted.
+    # Live Tuning manager inherits a non-default VQBH base_can_id from frozen MappingProxyType
+    # protocol_meta when base_can_id is omitted.
+    frozen_lt_meta = sdk.LiveTuningRomMeta(
+        protocol="vq_ramtune_v1",
+        protocol_meta={"base_can_id": 0x6A0},
+    )
+    assert isinstance(frozen_lt_meta.protocol_meta, types.MappingProxyType)
+    assert not isinstance(frozen_lt_meta.protocol_meta, dict)
     custom_rom_def = types.SimpleNamespace(
         rom_id=types.SimpleNamespace(xmlid="JK08A"),
-        live_tuning=types.SimpleNamespace(
-            protocol="vq_ramtune_v1",
-            protocol_meta={"base_can_id": 0x6A0},
-        ),
+        live_tuning=frozen_lt_meta,
         tables=(),
     )
     custom_session: Any = types.SimpleNamespace(
@@ -384,3 +390,66 @@ def test_plugin_without_studio_rom_defs_skips_rom_source_registration(
     legacy_rows = dict(legacy_ctx.protocol_info_contributors["nulz.vq.info"]()[0])
     assert "host fallback" in legacy_rows["ROM Definition Pack"]
     assert "rom_defs=yes" in legacy_rows["Bundled Assets"]
+
+
+def test_live_tuning_provider_create_manager_reads_frozen_mapping_proxy_base_can_id() -> None:
+    """VqLiveTuningProvider.create_manager() forwards base_can_id from MappingProxyType meta."""
+    from tools.nulz_vq_plugin.live_tuning import VqLiveTuningProvider
+
+    seen_base_can_ids: list[int | None] = []
+
+    class _RecordingProvider(VqLiveTuningProvider):
+        def create_transport(
+            self,
+            controller: Any,
+            base_can_id: int | None = None,
+            *,
+            timeout_s: float = 0.5,
+            max_retries: int = 2,
+        ) -> Any:
+            seen_base_can_ids.append(base_can_id)
+            return super().create_transport(
+                controller,
+                base_can_id=base_can_id,
+                timeout_s=timeout_s,
+                max_retries=max_retries,
+            )
+
+    provider = _RecordingProvider(default_base_can_id_getter=lambda: 0x6F0)
+    dummy_ctrl: Any = types.SimpleNamespace()
+
+    def _session_with_meta(lt_meta: Any) -> Any:
+        rom_def = types.SimpleNamespace(
+            rom_id=types.SimpleNamespace(xmlid="1ME3B"),
+            live_tuning=lt_meta,
+            tables=(),
+        )
+        return types.SimpleNamespace(
+            definition=rom_def,
+            stock_bytes=b"\xff" * 64,
+            working_bytes=bytearray(64),
+        )
+
+    # 1. Real SDK LiveTuningRomMeta freezes protocol_meta as MappingProxyType.
+    sdk_meta = sdk.LiveTuningRomMeta(
+        protocol="vq_ramtune_v1",
+        protocol_meta={"base_can_id": 0x6A0},
+    )
+    assert isinstance(sdk_meta.protocol_meta, types.MappingProxyType)
+    mgr_frozen = provider.create_manager(_session_with_meta(sdk_meta), dummy_ctrl)
+    assert seen_base_can_ids[-1] == 0x6A0
+    assert getattr(mgr_frozen._provider, "base_can_id", None) == 0x6A0
+
+    # 2. Explicit base_can_id overrides protocol_meta.
+    mgr_override = provider.create_manager(
+        _session_with_meta(sdk_meta), dummy_ctrl, base_can_id=0x6B0
+    )
+    assert seen_base_can_ids[-1] == 0x6B0
+    assert getattr(mgr_override._provider, "base_can_id", None) == 0x6B0
+
+    # 3. Missing, boolean, or non-positive base_can_id in MappingProxyType falls back to default.
+    for bad_pm in ({}, {"base_can_id": True}, {"base_can_id": 0}, {"base_can_id": -1}):
+        meta = sdk.LiveTuningRomMeta(protocol="vq_ramtune_v1", protocol_meta=bad_pm)
+        mgr_fb = provider.create_manager(_session_with_meta(meta), dummy_ctrl)
+        assert seen_base_can_ids[-1] is None
+        assert getattr(mgr_fb._provider, "base_can_id", None) == 0x6F0

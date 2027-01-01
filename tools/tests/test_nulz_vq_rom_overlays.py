@@ -807,6 +807,23 @@ def test_vqbh_modular_builds_relocate_sections_and_live_tuning_in_dir_and_zip(
         }
         assert can_added["patch:can_telemetry:enabled"].address == can_cfg_base + 3
         assert can_added["patch:can_telemetry:tick_divisor"].address == can_cfg_base + 6
+        en_def = can_added["patch:can_telemetry:enabled"].definition
+        assert en_def["type"] == "Switch"
+        assert en_def["storage_type"] == "uint8"
+        assert tuple(dict(st) for st in en_def["states"]) == (
+            {"name": "Disabled (Wait for START)", "data": "00"},
+            {"name": "Enabled (Autostart)", "data": "01"},
+        )
+        div_def = can_added["patch:can_telemetry:tick_divisor"].definition
+        assert div_def["type"] == "1D"
+        assert dict(div_def["scaling"]) == {
+            "units": "ticks",
+            "expression": "x",
+            "to_raw": "x",
+            "format": "0",
+            "fine": 1.0,
+            "coarse": 5.0,
+        }
 
     # 2. Modular 1me3b (MS + LT) verifies MS_SLOTS, MS_SLOTS_ALT, MS_SLOTS_IGN_STATE, LT_CFG.
     me3b_stock = runtime_targets.load_runtime_target("1ME3B").stock_image.data
@@ -890,6 +907,38 @@ def test_patch_pack_map_slot_materialization_fails_closed_on_missing_stock_table
             active_features=("map_switching",),
             stock_tables_by_id={},
         )
+
+
+def test_patch_pack_materialization_accepts_frozen_mapping_proxy() -> None:
+    from tools.nulz_vq_plugin import data_pack_patch
+
+    def _freeze(obj: Any) -> Any:
+        if isinstance(obj, dict):
+            return types.MappingProxyType({k: _freeze(v) for k, v in obj.items()})
+        if isinstance(obj, list):
+            return [_freeze(v) for v in obj]
+        return obj
+
+    dp = data_pack.discover_default_data_pack()
+    pack = dp.load_patch_pack()
+    idx = dp.load_patch_pack_index()
+    shard = dp.load_patch_pack_shard("7mfk", index_doc=idx)
+    assert pack is not None and idx is not None and shard is not None
+
+    frozen_pack = _freeze(pack)
+    frozen_shard = _freeze(shard)
+    materialized = data_pack_patch.materialize_overlay_shard_from_patch_pack(
+        frozen_pack,
+        "7mfk",
+        active_features=("can_telemetry", "live_tuning"),
+        shard=frozen_shard,
+    )
+    assert "live_tuning" in materialized
+    assert materialized["live_tuning"]["table_live_tuning"]
+    assert {t["id"] for t in materialized["tables"]} == {
+        "patch:can_telemetry:enabled",
+        "patch:can_telemetry:tick_divisor",
+    }
 
 
 def test_corrupt_or_mismatched_vqbh_fails_closed_without_legacy_fallback() -> None:
