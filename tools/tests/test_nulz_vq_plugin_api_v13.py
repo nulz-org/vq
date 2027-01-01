@@ -97,7 +97,7 @@ def _make_sim_session(
 
 def test_target_live_polling_and_ncs_reset_modes() -> None:
     targets = {t.target_id: t for t in diagnostics.NISSAN_VQ_DIAGNOSTIC_TARGETS}
-    for tid in (
+    live_poll_ids = (
         "nissan.vq.ecm",
         "nissan.vq.awd",
         "nissan.vq.abs",
@@ -111,11 +111,11 @@ def test_target_live_polling_and_ncs_reset_modes() -> None:
         "nissan.vq.afs",
         "nissan.vq.headlamp_levelizer",
         "nissan.vq.sonar",
-    ):
-        assert targets[tid].supports_live_polling is True, f"expected live_polling on {tid}"
-    for tid in (
+    )
+    non_poll_ids = (
         "nissan.vq.tcm_can",
         "nissan.vq.meter",
+        "nissan.vq.meter_early",
         "nissan.vq.bcm",
         "nissan.vq.ipdm",
         "nissan.vq.4was_main",
@@ -127,7 +127,11 @@ def test_target_live_polling_and_ncs_reset_modes() -> None:
         "nissan.vq.laser_radar",
         "nissan.vq.precrash_seatbelt",
         "nissan.vq.convertible_roof",
-    ):
+    )
+    assert set(live_poll_ids) | set(non_poll_ids) == set(targets)
+    for tid in live_poll_ids:
+        assert targets[tid].supports_live_polling is True, f"expected live_polling on {tid}"
+    for tid in non_poll_ids:
         assert targets[tid].supports_live_polling is False, f"unexpected live_polling on {tid}"
     assert protocols.NissanNcsProtocol().supported_reset_modes() == (
         ("learned", "Clear DTCs / Diagnostic Memory"),

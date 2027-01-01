@@ -234,7 +234,7 @@ def test_body_comfort_adas_targets_and_dtc_catalogs() -> None:
     prov = diagnostics.VqDiagnosticsProvider()
     targets = tuple(prov.diagnostic_targets())
     by_id = {t.target_id: t for t in targets}
-    assert len(targets) == len(by_id) == 26
+    assert len(targets) == len(by_id) == 27
 
     # Air Bag / SRS (0x752/0x772) MUST remain out of scope.
     assert "nissan.vq.srs" not in by_id
@@ -966,7 +966,7 @@ def test_security_sensitive_and_optional_readonly_exclusions_and_packaging(
 
     # 4. Self-contained plugin ZIP bundles all new modules and passes Studio SDK v1.5 contract.
     summary = build_plugin_zip.build_plugin_archive(output_dir=tmp_path)
-    assert summary.version == plugin_mod.VQ_PLUGIN_VERSION == "1.22.0"
+    assert summary.version == plugin_mod.VQ_PLUGIN_VERSION == "1.22.1"
     with zipfile.ZipFile(summary.zip_path, "r") as zf:
         names = set(zf.namelist())
         for mod in (
