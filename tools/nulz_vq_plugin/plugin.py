@@ -48,6 +48,7 @@ from .protocols import (
     VqCanFrameDecoder,
     VqTelemetryV3Protocol,
 )
+from .rom_builder import VqRomBuilderProvider
 from .rom_overlays import VqRomDefinitionOverlayProvider
 from .rom_resolver import VqRomImageResolver
 from .service_actions import build_vq_service_action_provider
@@ -106,6 +107,7 @@ VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
     "rom_definition_source",
     "rom_overlay_provider",
     "rom_image_resolver",
+    "rom_builder",
     "toolbar",
     "status_pill",
     "menu",
@@ -114,13 +116,13 @@ VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
 
 
 class VqPlatformPlugin:
-    """Self-contained Nissan VQ HR / Hitachi platform plugin for ``nulz`` Plugin API v1.5."""
+    """Self-contained Nissan VQ HR / Hitachi platform plugin for ``nulz`` Plugin API v1.6."""
 
     manifest = PluginManifest(
         plugin_id=VQ_PLUGIN_ID,
         name=VQ_PLUGIN_NAME,
         version=VQ_PLUGIN_VERSION,
-        api_version="1.5",
+        api_version="1.6",
         description=(
             "Hitachi SH7058/SH7059 ECU support for Nissan/Infiniti VQ25HR, VQ35HR, "
             "and VQ37VHR engines: CAN Telemetry v3 (0x6F0..0x6F9 + stock CAN), "
@@ -179,6 +181,10 @@ class VqPlatformPlugin:
             data_pack=self.data_pack,
             overlay_provider=self.overlay_provider,
         )
+        self.rom_builder_provider = VqRomBuilderProvider(
+            data_pack=self.data_pack,
+            resolver=self.rom_resolver,
+        )
         self.preset_provider = VqPresetProvider(data_pack=self.data_pack)
         self.diagnostics_provider = VqDiagnosticsProvider(data_pack=self.data_pack)
         self.mcp_extension = VqMcpExtensionProvider()
@@ -199,8 +205,20 @@ class VqPlatformPlugin:
         self.live_tuning_provider.set_data_pack(resolved)
         self.overlay_provider.set_data_pack(resolved)
         self.rom_resolver.set_data_pack(resolved)
+        self.rom_builder_provider.set_data_pack(resolved)
         self.preset_provider.set_data_pack(resolved)
         self.diagnostics_provider.set_data_pack(resolved)
+
+    def _register_rom_providers(self, ctx: PluginContext) -> None:
+        rom_defs_source = self.data_pack.rom_defs_source_path()
+        if rom_defs_source is not None and hasattr(ctx, "register_rom_definition_source"):
+            ctx.register_rom_definition_source(rom_defs_source)
+        if hasattr(ctx, "register_rom_overlay_provider"):
+            ctx.register_rom_overlay_provider(self.overlay_provider)
+        if hasattr(ctx, "register_rom_image_resolver"):
+            ctx.register_rom_image_resolver(self.rom_resolver)
+        if hasattr(ctx, "register_rom_builder"):
+            ctx.register_rom_builder(self.rom_builder_provider)
 
     def register_core(self, ctx: PluginContext) -> None:
         """Register all toolkit-free VQ / Nissan capabilities on ``PluginContext``."""
@@ -218,13 +236,7 @@ class VqPlatformPlugin:
             ctx.register_dynamic_watch(self.watch_provider)
             ctx.register_dynamic_watch(self.ncs_watch_provider)
 
-        rom_defs_source = self.data_pack.rom_defs_source_path()
-        if rom_defs_source is not None and hasattr(ctx, "register_rom_definition_source"):
-            ctx.register_rom_definition_source(rom_defs_source)
-        if hasattr(ctx, "register_rom_overlay_provider"):
-            ctx.register_rom_overlay_provider(self.overlay_provider)
-        if hasattr(ctx, "register_rom_image_resolver"):
-            ctx.register_rom_image_resolver(self.rom_resolver)
+        self._register_rom_providers(ctx)
 
         ctx.register_checksum(HitachiSh705xChecksumProvider())
         ctx.register_checksum(NissanXmlChecksumProvider())

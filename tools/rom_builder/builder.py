@@ -76,6 +76,7 @@ if TYPE_CHECKING:
 ChecksumRecalculator = Callable[[bytes, str], bytes]
 
 __all__ = [
+    "OFF_TABLE_CAN_CONTROL_MIN_SIZE",
     "BuildPlan",
     "BuildRequest",
     "BuiltRom",
@@ -140,6 +141,7 @@ def _prepare_base_image(
         anchor_addr=spec.header_anchor_addr,
         hook_stock_by_address=spec.hook_stock_by_address,
         allowed_non_window_hook_values=spec.allowed_non_window_hook_values,
+        hook_kinds_by_address=spec.hook_kinds_by_address or None,
         verify_code_fingerprint=fp_check,
         expected_code_layout_id=spec.code_layout_id,
         allowed_flash_intervals=allowed_flash,
@@ -388,7 +390,7 @@ def _sibling_buckets(
     return ms, lc, can, ri, lt
 
 
-_OFF_TABLE_CAN_CONTROL_MIN_SIZE = 0x2A0
+OFF_TABLE_CAN_CONTROL_MIN_SIZE = 0x2A0
 
 
 def _apply_conditional_unit_sizes(
@@ -399,7 +401,7 @@ def _apply_conditional_unit_sizes(
 ) -> tuple[AtomicGroup, ...]:
     if mailbox_alloc is not None and mailbox_alloc.uses_off_table_mb31_tx:
         flash_groups = ensure_min_unit_size(
-            flash_groups, "can_control", _OFF_TABLE_CAN_CONTROL_MIN_SIZE
+            flash_groups, "can_control", OFF_TABLE_CAN_CONTROL_MIN_SIZE
         )
     for rule in spec.conditional_unit_min_sizes:
         if rule.feature in active_features and rule.absent_feature not in active_features:

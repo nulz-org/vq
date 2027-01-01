@@ -637,12 +637,16 @@ def _fallback_vqbh_anchors_for_size(vqbh_mod: ModuleType, flash_size: int) -> tu
     return ()
 
 
+def _positive_int(raw: object) -> int:
+    return raw if type(raw) is int and raw > 0 else 0
+
+
 def _extract_vqbh_live_tuning_meta(
     image: bytes | bytearray,
     *,
     vqbh_anchors: Sequence[int] | None = None,
-) -> tuple[int, int, int] | None:
-    """Extract ``(pool_base, pool_size, lt_cfg_addr)`` from embedded ``VQBH`` fail-closed."""
+) -> tuple[int, int, int, int] | None:
+    """Extract ``(pool_base, pool_size, lt_cfg_addr, base_can_id)`` from ``VQBH`` fail-closed."""
     vqbh_mod = _import_rom_builder_module("vqbh")
     candidates = (
         tuple(dict.fromkeys(int(anchor) for anchor in vqbh_anchors))
@@ -653,19 +657,26 @@ def _extract_vqbh_live_tuning_meta(
         return None
     rb_errors = _import_rom_builder_module("errors")
     magic = vqbh_mod.VQ_BUILD_HEADER_MAGIC
+    first_corrupt: tuple[int, Exception] | None = None
     for anchor in candidates:
         if 0 <= anchor <= len(image) - 4 and bytes(image[anchor : anchor + 4]) == magic:
             try:
                 hdr = vqbh_mod.parse_vqbh(image, anchor)
             except rb_errors.RomBuilderError as exc:
-                raise LiveTuningError(f"Corrupt VQBH at 0x{anchor:06X}: {exc}") from exc
+                if first_corrupt is None and isinstance(exc, Exception):
+                    first_corrupt = (anchor, exc)
+                continue
             if hdr is not None:
                 lt_cfg = hdr.section_by_id.get("LT_CFG")
                 return (
                     int(hdr.lt_pool_ram_base),
                     int(hdr.lt_pool_size),
                     int(lt_cfg.flash_addr) if lt_cfg is not None else 0,
+                    int(hdr.base_can_id),
                 )
+    if first_corrupt is not None:
+        bad_anchor, exc = first_corrupt
+        raise LiveTuningError(f"Corrupt VQBH at 0x{bad_anchor:06X}: {exc}") from exc
     return None
 
 

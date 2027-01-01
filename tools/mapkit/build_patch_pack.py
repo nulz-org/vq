@@ -40,6 +40,7 @@ from tools.mapkit._patch_pack_sections import (
     build_checksum_schemas,
     build_donor_runtime_spec,
     build_feature_graph_metadata,
+    build_hardware_verified_by_layout,
 )
 from tools.mapkit.build_rom_defs_sharding import check_sharded_pack, write_sharded_pack
 from tools.rom_builder import (
@@ -155,7 +156,7 @@ def _build_one_layout_entry(  # noqa: PLR0913
         anchor = prof.header_anchor_addr
         flash_wins, ram_wins = _serialize_donor_windows(prof)
         supported_features = [fid for fid, cap in spec_obj.capabilities.items() if cap.supported]
-        runtime_spec: dict[str, Any] | None = build_donor_runtime_spec(lid)
+        runtime_spec: dict[str, Any] | None = build_donor_runtime_spec(lid, build_spec_obj=spec_obj)
         status = "ready"
     else:
         anchor = default_header_anchor_addr(lid, flash_size)
@@ -262,6 +263,18 @@ def _build_layout_entries(
         layouts[lid] = entry
         if callsites is not None:
             fused_callsites[lid] = callsites
+
+    rom_to_layout = {
+        str(rom).upper(): lid for lid, entry in layouts.items() for rom in entry["roms"]
+    }
+    supported_by_layout = {lid: list(entry["supported_features"]) for lid, entry in layouts.items()}
+    hw_verified = build_hardware_verified_by_layout(
+        root,
+        rom_to_layout=rom_to_layout,
+        supported_by_layout=supported_by_layout,
+    )
+    for lid, entry in layouts.items():
+        entry["hardware_verified_features"] = hw_verified.get(lid, [])
     return layouts, deferred, fused_callsites
 
 
@@ -332,6 +345,7 @@ def _build_layout_shard_and_index_entry(
         "checksum_layout_by_rom": lay["checksum_layout_by_rom"],
         "header_anchor_addr": lay["header_anchor_addr"],
         "supported_features": lay["supported_features"],
+        "hardware_verified_features": lay.get("hardware_verified_features", []),
     }
     if "fingerprint" in lay:
         idx_entry["fingerprint"] = lay["fingerprint"]

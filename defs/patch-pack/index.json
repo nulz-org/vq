@@ -5975,7 +5975,6 @@
   },
   "checksum_schemas": {
     "sh7058_1ba0a": {
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -5985,10 +5984,47 @@
       "rom_size": 1048576,
       "roms": [
         "1BA0A"
+      ],
+      "runtime32": [
+        {
+          "end": 1048576,
+          "exclusions": [
+            38900,
+            38908,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33284,
+          "sum_field": 38908,
+          "xor_field": 38900
+        },
+        {
+          "end": 140660,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1048576,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        }
       ]
     },
     "sh7058_1bf0a": {
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -5999,10 +6035,47 @@
       "roms": [
         "1BF0A",
         "1BF2A"
+      ],
+      "runtime32": [
+        {
+          "end": 1048576,
+          "exclusions": [
+            38936,
+            38944,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33284,
+          "sum_field": 38944,
+          "xor_field": 38936
+        },
+        {
+          "end": 140660,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1048576,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        }
       ]
     },
     "sh7058_1ca4a": {
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6016,10 +6089,47 @@
         "1CJ0A",
         "1CJ1A",
         "1CL0A"
+      ],
+      "runtime32": [
+        {
+          "end": 1048576,
+          "exclusions": [
+            39164,
+            39172,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33284,
+          "sum_field": 39172,
+          "xor_field": 39164
+        },
+        {
+          "end": 140732,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1048576,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        }
       ]
     },
     "sh7058_1cj0c": {
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6030,10 +6140,47 @@
       "roms": [
         "1CJ0C",
         "1CJ1B"
+      ],
+      "runtime32": [
+        {
+          "end": 1048576,
+          "exclusions": [
+            39168,
+            39176,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33284,
+          "sum_field": 39176,
+          "xor_field": 39168
+        },
+        {
+          "end": 140732,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1048576,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        }
       ]
     },
     "sh7058_1nb0a": {
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6044,10 +6191,47 @@
       "roms": [
         "1NB0A",
         "1NB0B"
+      ],
+      "runtime32": [
+        {
+          "end": 1048576,
+          "exclusions": [
+            38776,
+            38784,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33284,
+          "sum_field": 38784,
+          "xor_field": 38776
+        },
+        {
+          "end": 140772,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1048576,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        }
       ]
     },
     "sh7058_1nh0c": {
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6060,10 +6244,47 @@
         "1NH0C",
         "1NH1C",
         "1UV1B"
+      ],
+      "runtime32": [
+        {
+          "end": 1048576,
+          "exclusions": [
+            38212,
+            38220,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33284,
+          "sum_field": 38220,
+          "xor_field": 38212
+        },
+        {
+          "end": 140356,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1048576,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        }
       ]
     },
     "sh7058_1nh0d": {
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6074,10 +6295,47 @@
       "roms": [
         "1NF2D",
         "1NH0D"
+      ],
+      "runtime32": [
+        {
+          "end": 1048576,
+          "exclusions": [
+            38216,
+            38224,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33284,
+          "sum_field": 38224,
+          "xor_field": 38216
+        },
+        {
+          "end": 140356,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1048576,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        }
       ]
     },
     "sh7058_7mfkatn841": {
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6087,10 +6345,47 @@
       "rom_size": 1048576,
       "roms": [
         "JL20A"
+      ],
+      "runtime32": [
+        {
+          "end": 1048576,
+          "exclusions": [
+            38612,
+            38620,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33284,
+          "sum_field": 38620,
+          "xor_field": 38612
+        },
+        {
+          "end": 140700,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1048576,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        }
       ]
     },
     "sh7058_7mfkavn86": {
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6103,10 +6398,47 @@
         "JK03A",
         "JK03B",
         "JK08A"
+      ],
+      "runtime32": [
+        {
+          "end": 1048576,
+          "exclusions": [
+            38612,
+            38620,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33284,
+          "sum_field": 38620,
+          "xor_field": 38612
+        },
+        {
+          "end": 140700,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1048576,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        }
       ]
     },
     "sh7058_8mfk_jk00c": {
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6116,10 +6448,47 @@
       "rom_size": 1048576,
       "roms": [
         "JK00C"
+      ],
+      "runtime32": [
+        {
+          "end": 1048576,
+          "exclusions": [
+            38808,
+            38816,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33284,
+          "sum_field": 38816,
+          "xor_field": 38808
+        },
+        {
+          "end": 140840,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1048576,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        }
       ]
     },
     "sh7058_8mfk_jk00d": {
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6129,10 +6498,47 @@
       "rom_size": 1048576,
       "roms": [
         "JK00D"
+      ],
+      "runtime32": [
+        {
+          "end": 1048576,
+          "exclusions": [
+            38824,
+            38832,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33284,
+          "sum_field": 38832,
+          "xor_field": 38824
+        },
+        {
+          "end": 140840,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1048576,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        }
       ]
     },
     "sh7058_jk71b": {
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6142,10 +6548,47 @@
       "rom_size": 1048576,
       "roms": [
         "JK71B"
+      ],
+      "runtime32": [
+        {
+          "end": 1048576,
+          "exclusions": [
+            37796,
+            37804,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33284,
+          "sum_field": 37804,
+          "xor_field": 37796
+        },
+        {
+          "end": 140720,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1048576,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        }
       ]
     },
     "sh7058_jk75c": {
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6155,10 +6598,47 @@
       "rom_size": 1048576,
       "roms": [
         "JK75C"
+      ],
+      "runtime32": [
+        {
+          "end": 1048576,
+          "exclusions": [
+            37808,
+            37816,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33284,
+          "sum_field": 37816,
+          "xor_field": 37808
+        },
+        {
+          "end": 140720,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1048576,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        }
       ]
     },
     "sh7058_jk78c": {
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6168,10 +6648,47 @@
       "rom_size": 1048576,
       "roms": [
         "JK78C"
+      ],
+      "runtime32": [
+        {
+          "end": 1048576,
+          "exclusions": [
+            37844,
+            37852,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33284,
+          "sum_field": 37852,
+          "xor_field": 37844
+        },
+        {
+          "end": 140804,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1048576,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        }
       ]
     },
     "sh7059_1bu4a": {
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6186,14 +6703,69 @@
         "1BU5A",
         "1WW2A",
         "1WW3A"
+      ],
+      "runtime32": [
+        {
+          "end": 1572864,
+          "exclusions": [
+            33280,
+            38592,
+            38600,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33280,
+          "sum_field": 38600,
+          "xor_field": 38592
+        },
+        {
+          "end": 141772,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1572864,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        },
+        {
+          "end": 24574,
+          "exclusions": [],
+          "field": 24574,
+          "key": "boot_sum16",
+          "start": 0
+        },
+        {
+          "end": 33280,
+          "exclusions": [
+            28414
+          ],
+          "field": 28414,
+          "key": "vector_sum16",
+          "start": 24576
+        }
       ]
     },
     "sh7059_1ek7a": {
       "build_stock_prefix": {
         "end": 33280,
-        "retained_sum16": "vector_sum16"
+        "retained_sum16": "vector_sum16",
+        "sha256": "aec32451c11df15ae64b8b42e34e89b5df13902ff77622e72d2890fc4bb58904"
       },
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6205,10 +6777,64 @@
       "rom_size": 1572864,
       "roms": [
         "1EK7A"
+      ],
+      "runtime32": [
+        {
+          "end": 1572864,
+          "exclusions": [
+            33280,
+            39020,
+            39024,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33280,
+          "sum_field": 39024,
+          "xor_field": 39020
+        },
+        {
+          "end": 141920,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1572864,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        },
+        {
+          "end": 24574,
+          "exclusions": [],
+          "field": 24574,
+          "key": "boot_sum16",
+          "start": 0
+        },
+        {
+          "end": 33280,
+          "exclusions": [
+            28414
+          ],
+          "field": 28414,
+          "key": "vector_sum16",
+          "start": 24576
+        }
       ]
     },
     "sh7059_1me3b": {
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6220,10 +6846,64 @@
       "rom_size": 1572864,
       "roms": [
         "1ME3B"
+      ],
+      "runtime32": [
+        {
+          "end": 1572864,
+          "exclusions": [
+            33280,
+            38644,
+            38652,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33280,
+          "sum_field": 38652,
+          "xor_field": 38644
+        },
+        {
+          "end": 141772,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1572864,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        },
+        {
+          "end": 24574,
+          "exclusions": [],
+          "field": 24574,
+          "key": "boot_sum16",
+          "start": 0
+        },
+        {
+          "end": 33280,
+          "exclusions": [
+            28414
+          ],
+          "field": 28414,
+          "key": "vector_sum16",
+          "start": 24576
+        }
       ]
     },
     "sh7059_1mh2a": {
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6235,14 +6915,69 @@
       "rom_size": 1572864,
       "roms": [
         "1MH2A"
+      ],
+      "runtime32": [
+        {
+          "end": 1572864,
+          "exclusions": [
+            33280,
+            38720,
+            38728,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33280,
+          "sum_field": 38728,
+          "xor_field": 38720
+        },
+        {
+          "end": 141876,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1572864,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        },
+        {
+          "end": 24574,
+          "exclusions": [],
+          "field": 24574,
+          "key": "boot_sum16",
+          "start": 0
+        },
+        {
+          "end": 33280,
+          "exclusions": [
+            28414
+          ],
+          "field": 28414,
+          "key": "vector_sum16",
+          "start": 24576
+        }
       ]
     },
     "sh7059_1my2a": {
       "build_stock_prefix": {
         "end": 33280,
-        "retained_sum16": "vector_sum16"
+        "retained_sum16": "vector_sum16",
+        "sha256": "7701bc4512baba24cd601fcb3ab1ef1d56f8097346bc6c3ed5d583e320510988"
       },
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6254,14 +6989,69 @@
       "rom_size": 1572864,
       "roms": [
         "1MY2A"
+      ],
+      "runtime32": [
+        {
+          "end": 1572864,
+          "exclusions": [
+            33280,
+            39028,
+            39036,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33280,
+          "sum_field": 39036,
+          "xor_field": 39028
+        },
+        {
+          "end": 141972,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1572864,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        },
+        {
+          "end": 24574,
+          "exclusions": [],
+          "field": 24574,
+          "key": "boot_sum16",
+          "start": 0
+        },
+        {
+          "end": 33280,
+          "exclusions": [
+            28414
+          ],
+          "field": 28414,
+          "key": "vector_sum16",
+          "start": 24576
+        }
       ]
     },
     "sh7059_1my3a": {
       "build_stock_prefix": {
         "end": 33280,
-        "retained_sum16": "vector_sum16"
+        "retained_sum16": "vector_sum16",
+        "sha256": "df760f8594b5dc07c6b5ebf053d2debfb9c04a51b262a27edffcbb82b759ddb3"
       },
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6273,10 +7063,64 @@
       "rom_size": 1572864,
       "roms": [
         "1MY3A"
+      ],
+      "runtime32": [
+        {
+          "end": 1572864,
+          "exclusions": [
+            33280,
+            39028,
+            39036,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33280,
+          "sum_field": 39036,
+          "xor_field": 39028
+        },
+        {
+          "end": 141972,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1572864,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        },
+        {
+          "end": 24574,
+          "exclusions": [],
+          "field": 24574,
+          "key": "boot_sum16",
+          "start": 0
+        },
+        {
+          "end": 33280,
+          "exclusions": [
+            28414
+          ],
+          "field": 28414,
+          "key": "vector_sum16",
+          "start": 24576
+        }
       ]
     },
     "sh7059_1nd": {
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6290,14 +7134,69 @@
         "1ND0A",
         "1ND3B",
         "JU66B"
+      ],
+      "runtime32": [
+        {
+          "end": 1572864,
+          "exclusions": [
+            33280,
+            38416,
+            38424,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33280,
+          "sum_field": 38424,
+          "xor_field": 38416
+        },
+        {
+          "end": 141648,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1572864,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        },
+        {
+          "end": 24574,
+          "exclusions": [],
+          "field": 24574,
+          "key": "boot_sum16",
+          "start": 0
+        },
+        {
+          "end": 33280,
+          "exclusions": [
+            28414
+          ],
+          "field": 28414,
+          "key": "vector_sum16",
+          "start": 24576
+        }
       ]
     },
     "sh7059_1nk6a": {
       "build_stock_prefix": {
         "end": 33280,
-        "retained_sum16": "vector_sum16"
+        "retained_sum16": "vector_sum16",
+        "sha256": "c92720ca92c432febaaa116e5da6a8e4a2bdb8395f7300832391b40a5da8b05e"
       },
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6309,14 +7208,69 @@
       "rom_size": 1572864,
       "roms": [
         "1NK6A"
+      ],
+      "runtime32": [
+        {
+          "end": 1572864,
+          "exclusions": [
+            33280,
+            38676,
+            38684,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33280,
+          "sum_field": 38684,
+          "xor_field": 38676
+        },
+        {
+          "end": 141796,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1572864,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        },
+        {
+          "end": 24574,
+          "exclusions": [],
+          "field": 24574,
+          "key": "boot_sum16",
+          "start": 0
+        },
+        {
+          "end": 33280,
+          "exclusions": [
+            28414
+          ],
+          "field": 28414,
+          "key": "vector_sum16",
+          "start": 24576
+        }
       ]
     },
     "sh7059_1pn5a": {
       "build_stock_prefix": {
         "end": 33280,
-        "retained_sum16": "vector_sum16"
+        "retained_sum16": "vector_sum16",
+        "sha256": "a260abb3de9907b916ea9f856006c71133743ca3fda3ac6e3e2e374df2666f5a"
       },
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6355,14 +7309,69 @@
         "JK39C",
         "JK50C",
         "JK51C"
+      ],
+      "runtime32": [
+        {
+          "end": 1572864,
+          "exclusions": [
+            33280,
+            39020,
+            39024,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33280,
+          "sum_field": 39024,
+          "xor_field": 39020
+        },
+        {
+          "end": 141920,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1572864,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        },
+        {
+          "end": 24574,
+          "exclusions": [],
+          "field": 24574,
+          "key": "boot_sum16",
+          "start": 0
+        },
+        {
+          "end": 33280,
+          "exclusions": [
+            28414
+          ],
+          "field": 28414,
+          "key": "vector_sum16",
+          "start": 24576
+        }
       ]
     },
     "sh7059_1pn5b": {
       "build_stock_prefix": {
         "end": 33280,
-        "retained_sum16": "vector_sum16"
+        "retained_sum16": "vector_sum16",
+        "sha256": "4fedfc591a32edc9af6b3b3010d6fcac61a94e3f4656e56ae8920f07111ef4d5"
       },
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6374,14 +7383,69 @@
       "rom_size": 1572864,
       "roms": [
         "1PN5B"
+      ],
+      "runtime32": [
+        {
+          "end": 1572864,
+          "exclusions": [
+            33280,
+            39020,
+            39024,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33280,
+          "sum_field": 39024,
+          "xor_field": 39020
+        },
+        {
+          "end": 141920,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1572864,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        },
+        {
+          "end": 24574,
+          "exclusions": [],
+          "field": 24574,
+          "key": "boot_sum16",
+          "start": 0
+        },
+        {
+          "end": 33280,
+          "exclusions": [
+            28414
+          ],
+          "field": 28414,
+          "key": "vector_sum16",
+          "start": 24576
+        }
       ]
     },
     "sh7059_1pp9a": {
       "build_stock_prefix": {
         "end": 33280,
-        "retained_sum16": "vector_sum16"
+        "retained_sum16": "vector_sum16",
+        "sha256": "e239fb420a58103319962ade2a2e8368675834fa3b29f1f43dd10b328c20aa89"
       },
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6393,14 +7457,69 @@
       "rom_size": 1572864,
       "roms": [
         "1PP9A"
+      ],
+      "runtime32": [
+        {
+          "end": 1572864,
+          "exclusions": [
+            33280,
+            39020,
+            39024,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33280,
+          "sum_field": 39024,
+          "xor_field": 39020
+        },
+        {
+          "end": 141920,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1572864,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        },
+        {
+          "end": 24574,
+          "exclusions": [],
+          "field": 24574,
+          "key": "boot_sum16",
+          "start": 0
+        },
+        {
+          "end": 33280,
+          "exclusions": [
+            28414
+          ],
+          "field": 28414,
+          "key": "vector_sum16",
+          "start": 24576
+        }
       ]
     },
     "sh7059_1ww3b": {
       "build_stock_prefix": {
         "end": 33280,
-        "retained_sum16": "vector_sum16"
+        "retained_sum16": "vector_sum16",
+        "sha256": "aa8d498a7cf35b2a2323abb213ebec3ffadc683eb8fe427bb03b6df58f580dbd"
       },
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6412,14 +7531,69 @@
       "rom_size": 1572864,
       "roms": [
         "1WW3B"
+      ],
+      "runtime32": [
+        {
+          "end": 1572864,
+          "exclusions": [
+            33280,
+            38656,
+            38664,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33280,
+          "sum_field": 38664,
+          "xor_field": 38656
+        },
+        {
+          "end": 141796,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1572864,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        },
+        {
+          "end": 24574,
+          "exclusions": [],
+          "field": 24574,
+          "key": "boot_sum16",
+          "start": 0
+        },
+        {
+          "end": 33280,
+          "exclusions": [
+            28414
+          ],
+          "field": 28414,
+          "key": "vector_sum16",
+          "start": 24576
+        }
       ]
     },
     "sh7059_3ev2a": {
       "build_stock_prefix": {
         "end": 33280,
-        "retained_sum16": "vector_sum16"
+        "retained_sum16": "vector_sum16",
+        "sha256": "ecf9cad677700d97f23ec0a3dd502c0fd274e7007274a7e0e622f4ef9bb3c34d"
       },
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6431,14 +7605,69 @@
       "rom_size": 1572864,
       "roms": [
         "3EV2A"
+      ],
+      "runtime32": [
+        {
+          "end": 1572864,
+          "exclusions": [
+            33280,
+            38656,
+            38664,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33280,
+          "sum_field": 38664,
+          "xor_field": 38656
+        },
+        {
+          "end": 141796,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1572864,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        },
+        {
+          "end": 24574,
+          "exclusions": [],
+          "field": 24574,
+          "key": "boot_sum16",
+          "start": 0
+        },
+        {
+          "end": 33280,
+          "exclusions": [
+            28414
+          ],
+          "field": 28414,
+          "key": "vector_sum16",
+          "start": 24576
+        }
       ]
     },
     "sh7059_3ev3a": {
       "build_stock_prefix": {
         "end": 33280,
-        "retained_sum16": "vector_sum16"
+        "retained_sum16": "vector_sum16",
+        "sha256": "a71cb679fd8e2819a216cae5d72ee6c8904b93ecf5f800e06523211c080f2f79"
       },
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6450,14 +7679,69 @@
       "rom_size": 1572864,
       "roms": [
         "3EV3A"
+      ],
+      "runtime32": [
+        {
+          "end": 1572864,
+          "exclusions": [
+            33280,
+            38656,
+            38664,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33280,
+          "sum_field": 38664,
+          "xor_field": 38656
+        },
+        {
+          "end": 141796,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1572864,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        },
+        {
+          "end": 24574,
+          "exclusions": [],
+          "field": 24574,
+          "key": "boot_sum16",
+          "start": 0
+        },
+        {
+          "end": 33280,
+          "exclusions": [
+            28414
+          ],
+          "field": 28414,
+          "key": "vector_sum16",
+          "start": 24576
+        }
       ]
     },
     "sh7059_3wj0c": {
       "build_stock_prefix": {
         "end": 33280,
-        "retained_sum16": "vector_sum16"
+        "retained_sum16": "vector_sum16",
+        "sha256": "a260abb3de9907b916ea9f856006c71133743ca3fda3ac6e3e2e374df2666f5a"
       },
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6488,14 +7772,69 @@
         "3WK2C",
         "3WK3C",
         "3WK4C"
+      ],
+      "runtime32": [
+        {
+          "end": 1572864,
+          "exclusions": [
+            33280,
+            39132,
+            39136,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33280,
+          "sum_field": 39136,
+          "xor_field": 39132
+        },
+        {
+          "end": 141956,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1572864,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        },
+        {
+          "end": 24574,
+          "exclusions": [],
+          "field": 24574,
+          "key": "boot_sum16",
+          "start": 0
+        },
+        {
+          "end": 33280,
+          "exclusions": [
+            28414
+          ],
+          "field": 28414,
+          "key": "vector_sum16",
+          "start": 24576
+        }
       ]
     },
     "sh7059_6ga0b": {
       "build_stock_prefix": {
         "end": 33280,
-        "retained_sum16": "vector_sum16"
+        "retained_sum16": "vector_sum16",
+        "sha256": "a260abb3de9907b916ea9f856006c71133743ca3fda3ac6e3e2e374df2666f5a"
       },
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6512,14 +7851,69 @@
         "6GA3B",
         "6GA4B",
         "6GA5B"
+      ],
+      "runtime32": [
+        {
+          "end": 1572864,
+          "exclusions": [
+            33280,
+            39128,
+            39136,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33280,
+          "sum_field": 39136,
+          "xor_field": 39128
+        },
+        {
+          "end": 141952,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1572864,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        },
+        {
+          "end": 24574,
+          "exclusions": [],
+          "field": 24574,
+          "key": "boot_sum16",
+          "start": 0
+        },
+        {
+          "end": 33280,
+          "exclusions": [
+            28414
+          ],
+          "field": 28414,
+          "key": "vector_sum16",
+          "start": 24576
+        }
       ]
     },
     "sh7059_6gc0b": {
       "build_stock_prefix": {
         "end": 33280,
-        "retained_sum16": "vector_sum16"
+        "retained_sum16": "vector_sum16",
+        "sha256": "a260abb3de9907b916ea9f856006c71133743ca3fda3ac6e3e2e374df2666f5a"
       },
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6536,14 +7930,69 @@
         "6GC3A",
         "6GC4A",
         "6GC5B"
+      ],
+      "runtime32": [
+        {
+          "end": 1572864,
+          "exclusions": [
+            33280,
+            39196,
+            39204,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33280,
+          "sum_field": 39204,
+          "xor_field": 39196
+        },
+        {
+          "end": 141888,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1572864,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        },
+        {
+          "end": 24574,
+          "exclusions": [],
+          "field": 24574,
+          "key": "boot_sum16",
+          "start": 0
+        },
+        {
+          "end": 33280,
+          "exclusions": [
+            28414
+          ],
+          "field": 28414,
+          "key": "vector_sum16",
+          "start": 24576
+        }
       ]
     },
     "sh7059_6ge0c": {
       "build_stock_prefix": {
         "end": 33280,
-        "retained_sum16": "vector_sum16"
+        "retained_sum16": "vector_sum16",
+        "sha256": "a260abb3de9907b916ea9f856006c71133743ca3fda3ac6e3e2e374df2666f5a"
       },
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6560,14 +8009,69 @@
         "6GE3C",
         "6GE4C",
         "6GE5C"
+      ],
+      "runtime32": [
+        {
+          "end": 1572864,
+          "exclusions": [
+            33280,
+            39460,
+            39468,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33280,
+          "sum_field": 39468,
+          "xor_field": 39460
+        },
+        {
+          "end": 142100,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1572864,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        },
+        {
+          "end": 24574,
+          "exclusions": [],
+          "field": 24574,
+          "key": "boot_sum16",
+          "start": 0
+        },
+        {
+          "end": 33280,
+          "exclusions": [
+            28414
+          ],
+          "field": 28414,
+          "key": "vector_sum16",
+          "start": 24576
+        }
       ]
     },
     "sh7059_6gg0c": {
       "build_stock_prefix": {
         "end": 33280,
-        "retained_sum16": "vector_sum16"
+        "retained_sum16": "vector_sum16",
+        "sha256": "a260abb3de9907b916ea9f856006c71133743ca3fda3ac6e3e2e374df2666f5a"
       },
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6584,14 +8088,69 @@
         "6GG3C",
         "6GG4C",
         "6GG5C"
+      ],
+      "runtime32": [
+        {
+          "end": 1572864,
+          "exclusions": [
+            33280,
+            39620,
+            39636,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33280,
+          "sum_field": 39636,
+          "xor_field": 39620
+        },
+        {
+          "end": 142096,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1572864,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        },
+        {
+          "end": 24574,
+          "exclusions": [],
+          "field": 24574,
+          "key": "boot_sum16",
+          "start": 0
+        },
+        {
+          "end": 33280,
+          "exclusions": [
+            28414
+          ],
+          "field": 28414,
+          "key": "vector_sum16",
+          "start": 24576
+        }
       ]
     },
     "sh7059_6wa0b": {
       "build_stock_prefix": {
         "end": 33280,
-        "retained_sum16": "vector_sum16"
+        "retained_sum16": "vector_sum16",
+        "sha256": "a260abb3de9907b916ea9f856006c71133743ca3fda3ac6e3e2e374df2666f5a"
       },
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6617,14 +8176,69 @@
         "KK02B",
         "KK03B",
         "KK04B"
+      ],
+      "runtime32": [
+        {
+          "end": 1572864,
+          "exclusions": [
+            33280,
+            39148,
+            39156,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33280,
+          "sum_field": 39156,
+          "xor_field": 39148
+        },
+        {
+          "end": 141952,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1572864,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        },
+        {
+          "end": 24574,
+          "exclusions": [],
+          "field": 24574,
+          "key": "boot_sum16",
+          "start": 0
+        },
+        {
+          "end": 33280,
+          "exclusions": [
+            28414
+          ],
+          "field": 28414,
+          "key": "vector_sum16",
+          "start": 24576
+        }
       ]
     },
     "sh7059_ey00e": {
       "build_stock_prefix": {
         "end": 33280,
-        "retained_sum16": "vector_sum16"
+        "retained_sum16": "vector_sum16",
+        "sha256": "a260abb3de9907b916ea9f856006c71133743ca3fda3ac6e3e2e374df2666f5a"
       },
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6661,14 +8275,69 @@
         "JJ78B",
         "JJ79A",
         "JJ79B"
+      ],
+      "runtime32": [
+        {
+          "end": 1572864,
+          "exclusions": [
+            33280,
+            38956,
+            38960,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33280,
+          "sum_field": 38960,
+          "xor_field": 38956
+        },
+        {
+          "end": 141928,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1572864,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        },
+        {
+          "end": 24574,
+          "exclusions": [],
+          "field": 24574,
+          "key": "boot_sum16",
+          "start": 0
+        },
+        {
+          "end": 33280,
+          "exclusions": [
+            28414
+          ],
+          "field": 28414,
+          "key": "vector_sum16",
+          "start": 24576
+        }
       ]
     },
     "sh7059_jl26b": {
       "build_stock_prefix": {
         "end": 33280,
-        "retained_sum16": "vector_sum16"
+        "retained_sum16": "vector_sum16",
+        "sha256": "a260abb3de9907b916ea9f856006c71133743ca3fda3ac6e3e2e374df2666f5a"
       },
-      "domains": {},
       "recalculation_order": [
         "runtime_b",
         "runtime_a",
@@ -6707,6 +8376,61 @@
         "JL39B",
         "JL48B",
         "JL49B"
+      ],
+      "runtime32": [
+        {
+          "end": 1572864,
+          "exclusions": [
+            33280,
+            39068,
+            39076,
+            131072
+          ],
+          "key": "runtime_a",
+          "start": 33280,
+          "sum_field": 39076,
+          "xor_field": 39068
+        },
+        {
+          "end": 141968,
+          "exclusions": [],
+          "key": "runtime_b",
+          "start": 132108,
+          "sum_field": 132100,
+          "xor_field": 132104
+        }
+      ],
+      "sum16": [
+        {
+          "end": 131072,
+          "exclusions": [],
+          "field": 33280,
+          "key": "sum16_a",
+          "start": 33282
+        },
+        {
+          "end": 1572864,
+          "exclusions": [],
+          "field": 131072,
+          "key": "sum16_b",
+          "start": 131074
+        },
+        {
+          "end": 24574,
+          "exclusions": [],
+          "field": 24574,
+          "key": "boot_sum16",
+          "start": 0
+        },
+        {
+          "end": 33280,
+          "exclusions": [
+            28414
+          ],
+          "field": 28414,
+          "key": "vector_sum16",
+          "start": 24576
+        }
       ]
     }
   },
@@ -6714,6 +8438,531 @@
     "6gg0c": "unqualified_1ux0e_image"
   },
   "feature_graph": {
+    "can_telemetry_manifest": {
+      "candidate_can_id": 1776,
+      "configuration_address": 871936,
+      "control_can_id_offset": 15,
+      "fields": [
+        {
+          "frame": 0,
+          "kind": "telemetry_state",
+          "name": "seq8",
+          "offset": 0,
+          "signed": false,
+          "source": 4294925833,
+          "width": 1
+        },
+        {
+          "frame": 0,
+          "kind": "ecu_ram",
+          "name": "bfs_raw",
+          "offset": 1,
+          "signed": false,
+          "source": 4294905894,
+          "width": 2
+        },
+        {
+          "frame": 0,
+          "kind": "ecu_ram",
+          "name": "normalized_load_raw",
+          "offset": 3,
+          "signed": false,
+          "source": 4294905900,
+          "width": 1
+        },
+        {
+          "frame": 0,
+          "kind": "ecu_ram",
+          "name": "apc_command_raw",
+          "offset": 4,
+          "signed": false,
+          "source": 4294909986,
+          "width": 1
+        },
+        {
+          "frame": 0,
+          "kind": "ecu_ram",
+          "name": "final_timing_raw",
+          "offset": 5,
+          "signed": true,
+          "source": 4294906324,
+          "width": 1
+        },
+        {
+          "frame": 0,
+          "kind": "ecu_ram",
+          "name": "knock_timing_state_raw",
+          "offset": 6,
+          "signed": true,
+          "source": 4294906394,
+          "width": 2
+        },
+        {
+          "frame": 1,
+          "kind": "ecu_ram",
+          "name": "maf_total_raw",
+          "offset": 0,
+          "signed": false,
+          "source": 4294916178,
+          "width": 2
+        },
+        {
+          "frame": 1,
+          "kind": "ecu_ram",
+          "name": "throttle_target_channel_0_raw",
+          "offset": 2,
+          "signed": false,
+          "source": 4294912188,
+          "width": 2
+        },
+        {
+          "frame": 1,
+          "kind": "ecu_ram",
+          "name": "absolute_throttle_raw",
+          "offset": 4,
+          "signed": false,
+          "source": 4294905973,
+          "width": 1
+        },
+        {
+          "frame": 1,
+          "kind": "ecu_ram",
+          "name": "fuel_inhibit_mask",
+          "offset": 5,
+          "signed": false,
+          "source": 4294910688,
+          "width": 1
+        },
+        {
+          "frame": 1,
+          "kind": "telemetry_state",
+          "name": "knock_count_latched",
+          "offset": 6,
+          "signed": false,
+          "source": 4294925836,
+          "width": 1
+        },
+        {
+          "frame": 1,
+          "kind": "telemetry_state",
+          "name": "knock_channel_mask_latched",
+          "offset": 7,
+          "signed": false,
+          "source": 4294925837,
+          "width": 1
+        },
+        {
+          "frame": 2,
+          "kind": "ecu_ram",
+          "name": "injection_0_raw",
+          "offset": 0,
+          "signed": false,
+          "source": 4294910920,
+          "width": 2
+        },
+        {
+          "frame": 2,
+          "kind": "ecu_ram",
+          "name": "injection_1_raw",
+          "offset": 2,
+          "signed": false,
+          "source": 4294910922,
+          "width": 2
+        },
+        {
+          "frame": 2,
+          "kind": "ecu_ram",
+          "name": "request_flow_raw",
+          "offset": 4,
+          "signed": false,
+          "source": 4294908288,
+          "width": 2
+        },
+        {
+          "frame": 2,
+          "kind": "ecu_ram",
+          "name": "knock_surface_state",
+          "offset": 6,
+          "signed": false,
+          "source": 4294911078,
+          "width": 1
+        },
+        {
+          "frame": 2,
+          "kind": "runtime_state",
+          "name": "rolling_launch_phase",
+          "offset": 7,
+          "signed": false,
+          "source": 4294925632,
+          "width": 1
+        },
+        {
+          "frame": 3,
+          "kind": "ecu_ram",
+          "name": "measured_afr_b1_raw",
+          "offset": 0,
+          "signed": false,
+          "source": 4294912482,
+          "width": 2
+        },
+        {
+          "frame": 3,
+          "kind": "ecu_ram",
+          "name": "measured_afr_b2_raw",
+          "offset": 2,
+          "signed": false,
+          "source": 4294912484,
+          "width": 2
+        },
+        {
+          "frame": 3,
+          "kind": "ecu_ram",
+          "name": "af_state_factor_raw",
+          "offset": 4,
+          "signed": false,
+          "source": 4294910696,
+          "width": 2
+        },
+        {
+          "frame": 3,
+          "kind": "ecu_ram",
+          "name": "alpha_n_flow_raw",
+          "offset": 6,
+          "signed": false,
+          "source": 4294906224,
+          "width": 1
+        },
+        {
+          "frame": 3,
+          "kind": "runtime_state",
+          "name": "active_map_index",
+          "offset": 7,
+          "signed": false,
+          "source": 4294925568,
+          "width": 1
+        },
+        {
+          "frame": 4,
+          "kind": "telemetry_state",
+          "name": "knock_margin_min_ch1_raw",
+          "offset": 0,
+          "signed": true,
+          "source": 4294925840,
+          "width": 2
+        },
+        {
+          "frame": 4,
+          "kind": "telemetry_state",
+          "name": "knock_margin_min_ch2_raw",
+          "offset": 2,
+          "signed": true,
+          "source": 4294925842,
+          "width": 2
+        },
+        {
+          "frame": 4,
+          "kind": "telemetry_state",
+          "name": "knock_margin_min_ch4_raw",
+          "offset": 4,
+          "signed": true,
+          "source": 4294925846,
+          "width": 2
+        },
+        {
+          "frame": 4,
+          "kind": "telemetry_state",
+          "name": "knock_margin_min_ch6_raw",
+          "offset": 6,
+          "signed": true,
+          "source": 4294925850,
+          "width": 2
+        },
+        {
+          "frame": 5,
+          "kind": "ecu_ram",
+          "name": "intake_cvtc_target_raw",
+          "offset": 0,
+          "signed": false,
+          "source": 4294910758,
+          "width": 1
+        },
+        {
+          "frame": 5,
+          "kind": "ecu_ram",
+          "name": "intake_cvtc_actual_b1_raw",
+          "offset": 1,
+          "signed": false,
+          "source": 4294911042,
+          "width": 1
+        },
+        {
+          "frame": 5,
+          "kind": "ecu_ram",
+          "name": "intake_cvtc_actual_b2_raw",
+          "offset": 2,
+          "signed": false,
+          "source": 4294911043,
+          "width": 1
+        },
+        {
+          "frame": 5,
+          "kind": "ecu_ram",
+          "name": "intake_cvtc_duty_b1_raw",
+          "offset": 3,
+          "signed": false,
+          "source": 4294911040,
+          "width": 1
+        },
+        {
+          "frame": 5,
+          "kind": "ecu_ram",
+          "name": "intake_cvtc_duty_b2_raw",
+          "offset": 4,
+          "signed": false,
+          "source": 4294911041,
+          "width": 1
+        },
+        {
+          "frame": 5,
+          "kind": "ecu_ram",
+          "name": "exhaust_cvtc_target_raw",
+          "offset": 5,
+          "signed": false,
+          "source": 4294910759,
+          "width": 1
+        },
+        {
+          "frame": 5,
+          "kind": "ecu_ram",
+          "name": "exhaust_cvtc_actual_b1_raw",
+          "offset": 6,
+          "signed": false,
+          "source": 4294910756,
+          "width": 1
+        },
+        {
+          "frame": 5,
+          "kind": "ecu_ram",
+          "name": "exhaust_cvtc_actual_b2_raw",
+          "offset": 7,
+          "signed": false,
+          "source": 4294910757,
+          "width": 1
+        },
+        {
+          "frame": 6,
+          "kind": "ecu_ram",
+          "name": "maf_b1_raw",
+          "offset": 0,
+          "signed": false,
+          "source": 4294905884,
+          "width": 2
+        },
+        {
+          "frame": 6,
+          "kind": "ecu_ram",
+          "name": "maf_b2_raw",
+          "offset": 2,
+          "signed": false,
+          "source": 4294905886,
+          "width": 2
+        },
+        {
+          "frame": 6,
+          "kind": "ecu_ram",
+          "name": "stft_b1_raw",
+          "offset": 4,
+          "signed": true,
+          "source": 4294910684,
+          "width": 2
+        },
+        {
+          "frame": 6,
+          "kind": "ecu_ram",
+          "name": "stft_b2_raw",
+          "offset": 6,
+          "signed": true,
+          "source": 4294910686,
+          "width": 2
+        },
+        {
+          "frame": 7,
+          "kind": "ecu_ram",
+          "name": "iat_raw",
+          "offset": 0,
+          "signed": false,
+          "source": 4294912055,
+          "width": 1
+        },
+        {
+          "frame": 7,
+          "kind": "ecu_ram",
+          "name": "oil_temperature_did_source_raw",
+          "offset": 1,
+          "signed": false,
+          "source": 4294912118,
+          "width": 1
+        },
+        {
+          "frame": 7,
+          "kind": "ecu_ram",
+          "name": "battery_voltage_raw",
+          "offset": 2,
+          "signed": false,
+          "source": 4294906248,
+          "width": 1
+        },
+        {
+          "frame": 7,
+          "kind": "runtime_state",
+          "name": "rolling_launch_abort_reason",
+          "offset": 3,
+          "signed": false,
+          "source": 4294925633,
+          "width": 1
+        },
+        {
+          "frame": 7,
+          "kind": "ecu_ram",
+          "name": "ltft_b1_raw",
+          "offset": 4,
+          "signed": true,
+          "source": 4294910722,
+          "width": 2
+        },
+        {
+          "frame": 7,
+          "kind": "ecu_ram",
+          "name": "ltft_b2_raw",
+          "offset": 6,
+          "signed": true,
+          "source": 4294910724,
+          "width": 2
+        },
+        {
+          "frame": 8,
+          "kind": "rom_configuration",
+          "name": "protocol_version",
+          "offset": 0,
+          "signed": false,
+          "source": 871938,
+          "width": 1
+        },
+        {
+          "frame": 8,
+          "kind": "rom_configuration",
+          "name": "schema_crc16",
+          "offset": 1,
+          "signed": false,
+          "source": 871946,
+          "width": 2
+        },
+        {
+          "frame": 8,
+          "kind": "telemetry_state",
+          "name": "telemetry_status",
+          "offset": 3,
+          "signed": false,
+          "source": 4294925831,
+          "width": 1
+        },
+        {
+          "frame": 8,
+          "kind": "telemetry_state",
+          "name": "snapshot_overrun_count",
+          "offset": 4,
+          "signed": false,
+          "source": 4294925838,
+          "width": 1
+        },
+        {
+          "frame": 8,
+          "kind": "telemetry_state",
+          "name": "tx_abort_count",
+          "offset": 5,
+          "signed": false,
+          "source": 4294925839,
+          "width": 1
+        },
+        {
+          "frame": 8,
+          "kind": "telemetry_state",
+          "name": "watch_state",
+          "offset": 6,
+          "signed": false,
+          "source": 4294926000,
+          "width": 1
+        },
+        {
+          "frame": 8,
+          "kind": "telemetry_state",
+          "name": "cmd_status",
+          "offset": 7,
+          "signed": false,
+          "source": 4294926001,
+          "width": 1
+        }
+      ],
+      "frames": [
+        {
+          "frame": 0,
+          "name": "fast_engine_timing",
+          "phase": 0,
+          "rate_div": 1
+        },
+        {
+          "frame": 1,
+          "name": "fast_air_throttle_knock",
+          "phase": 0,
+          "rate_div": 1
+        },
+        {
+          "frame": 2,
+          "name": "fast_injection_flow_launch",
+          "phase": 0,
+          "rate_div": 1
+        },
+        {
+          "frame": 3,
+          "name": "medium_afr_map",
+          "phase": 0,
+          "rate_div": 2
+        },
+        {
+          "frame": 4,
+          "name": "medium_knock_margins",
+          "phase": 1,
+          "rate_div": 2
+        },
+        {
+          "frame": 5,
+          "name": "medium_cvtc",
+          "phase": 0,
+          "rate_div": 2
+        },
+        {
+          "frame": 6,
+          "name": "medium_maf_stft",
+          "phase": 1,
+          "rate_div": 2
+        },
+        {
+          "frame": 7,
+          "name": "slow_temp_ltft_launch",
+          "phase": 3,
+          "rate_div": 8
+        },
+        {
+          "frame": 8,
+          "name": "health",
+          "phase": 7,
+          "rate_div": 8
+        }
+      ],
+      "protocol_version": 3,
+      "schema_crc16": 38119,
+      "state_address": 4294925824
+    },
     "chain_hook_points": [
       "startup_initializer",
       "periodic_10ms",
@@ -6845,6 +9094,7 @@
         ]
       },
       "flash_size": 1048576,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1048064,
       "layout_id": "1ba0a",
       "legacy_probes": {
@@ -6915,7 +9165,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "a9db83474fc7a708adeca44654275b638c9284611015860e7341e029e22a98c6",
+      "shard_sha256": "59f11dddd827f47e00359853afc503a95f6d3a94a2fe5a8aae99afe9ed2f2cd6",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -6949,6 +9199,7 @@
         ]
       },
       "flash_size": 1048576,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1048064,
       "layout_id": "1bf0a",
       "legacy_probes": {
@@ -7020,7 +9271,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "341ca4428aa656757aa87262ba2e2919c549c6f693f414f49a5c53ed03bb9162",
+      "shard_sha256": "89b7dac6ce1a5990031619d7aa71eb70062717e2455e49891d47a387aecd1202",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -7064,6 +9315,7 @@
         ]
       },
       "flash_size": 1572864,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1572352,
       "layout_id": "1bu4a",
       "legacy_probes": {
@@ -7137,7 +9389,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "e6669f2b3e7f7878b6f4530567e135689c1492e8635fb6f72fdc8aca33ab1c7a",
+      "shard_sha256": "d949246dbb2304d021440bab3856b16f5cbbb1b4f37aab0200bd76ef9d871fac",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -7178,6 +9430,7 @@
         ]
       },
       "flash_size": 1048576,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1048064,
       "layout_id": "1ca4a",
       "legacy_probes": {
@@ -7252,7 +9505,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "2897aeacb671ab506bfac4a8304bf4cddcc47fb3dc6387d40ac12d94682cf7dd",
+      "shard_sha256": "73b0332767791dd21e66fab0683587c212f28df86272629f56090e071391ae42",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -7285,6 +9538,7 @@
         ]
       },
       "flash_size": 1048576,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1048064,
       "layout_id": "1cj0c",
       "legacy_probes": {
@@ -7355,7 +9609,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "12a34c76da9bad9f9f134d8a7e8ea2f401dc6119f75a41303168c94ddf9d0400",
+      "shard_sha256": "d579db5e1ae2cbbe4fc960678d0f6e318680ec09050d3ce31ea9fa8bd65df4bd",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -7388,6 +9642,7 @@
         ]
       },
       "flash_size": 1048576,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1048064,
       "layout_id": "1cj1b",
       "legacy_probes": {
@@ -7458,7 +9713,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "a9e4fa8195f8cad933c590ebb00dcac18c3373926e4ddefa7cf985d143779105",
+      "shard_sha256": "e1254035fe3e179e0b2281c46db8b58fd8b717bc0a864782c20f287719e1c489",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -7499,6 +9754,7 @@
         ]
       },
       "flash_size": 1572864,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1572352,
       "layout_id": "1ek7a",
       "legacy_probes": {
@@ -7569,7 +9825,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "dbbc8a783194eb530d8d8340117401189c610ef6c90536624c48225c3c0522cd",
+      "shard_sha256": "4134539ff647b74b083e1cc109c95d1a679361ade1160fa4cf12eb055da157ac",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -7602,6 +9858,7 @@
         ]
       },
       "flash_size": 1048576,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1048064,
       "layout_id": "1mb6a",
       "legacy_probes": {
@@ -7668,7 +9925,7 @@
           "size": 320
         }
       },
-      "shard_sha256": "cdedfece670d4ae818513fe15b0ee453c321d32ec02ed0357c5457a91da62e22",
+      "shard_sha256": "266815cafa7751ee0be36f86e32f5f0f52950bb4cab39bd48510ec15954f6d9a",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -7709,6 +9966,10 @@
         ]
       },
       "flash_size": 1572864,
+      "hardware_verified_features": [
+        "map_switching",
+        "live_tuning"
+      ],
       "header_anchor_addr": 1572352,
       "layout_id": "1me3b",
       "legacy_probes": {
@@ -7797,7 +10058,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "8a9138face4a628ae204d79f5cff2da7680033ac22eaf714b34fac64e975cc6d",
+      "shard_sha256": "00c4cf90f38578ccffa74a643bb4a1940c419b655fe23fdfa4109d0aaf8b1317",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -7839,6 +10100,7 @@
         ]
       },
       "flash_size": 1572864,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1572352,
       "layout_id": "1mh2a",
       "legacy_probes": {
@@ -7909,7 +10171,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "c8cb5aa4a791d6963e01e96aad8ddb0ccd659ae455b90a625ca07609a358a6ce",
+      "shard_sha256": "ec1dfe145d2f1fca7efda0b63a0f491eea068cc70691a4079f6db366045ab118",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -7951,6 +10213,7 @@
         ]
       },
       "flash_size": 1572864,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1572352,
       "layout_id": "1my2a",
       "legacy_probes": {
@@ -8022,7 +10285,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "818e35980d379723a10907a03a1665aa05c75d59f728daf8846e6e41525faea6",
+      "shard_sha256": "4957922abdfaeeb0d039646f7e410739d245c69218319cf3e0301276a09d83a6",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -8056,6 +10319,7 @@
         ]
       },
       "flash_size": 1048576,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1048064,
       "layout_id": "1nb0a",
       "legacy_probes": {
@@ -8127,7 +10391,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "15368fc09134445e1fe27fd964ac4371a59a5821ce7dd2187d8114b6968e5159",
+      "shard_sha256": "4b95ae88fadff1446beac6162b16d2f297649fab9c85d929cec7de685e527a9b",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -8170,6 +10434,7 @@
         ]
       },
       "flash_size": 1572864,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1572352,
       "layout_id": "1nd",
       "legacy_probes": {
@@ -8242,7 +10507,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "987d8de78de4b4929ce531f09c734f9ea5e70c11850d588a344287c4e65ca8ff",
+      "shard_sha256": "28e27ec24e6a0c78b20709ab98372ccb6d1fc225b248848f97f062327dc2e229",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -8275,6 +10540,7 @@
         ]
       },
       "flash_size": 1048576,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1048064,
       "layout_id": "1nf2d",
       "legacy_probes": {
@@ -8341,7 +10607,7 @@
           "size": 320
         }
       },
-      "shard_sha256": "71b42654878cae65ccd311ce6b73b4e3047980c27c8c2cb53554ef21440c70a7",
+      "shard_sha256": "8e8db341c06aa134d6ebc85d90e857cd49234b135ed439c1061809a1156aaa34",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -8376,6 +10642,7 @@
         ]
       },
       "flash_size": 1048576,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1048064,
       "layout_id": "1nh0c",
       "legacy_probes": {
@@ -8444,7 +10711,7 @@
           "size": 320
         }
       },
-      "shard_sha256": "a906f8b8403a7ceea5cf4a3398a1c8fce0fe58e339a45c3505cda316810a6ff9",
+      "shard_sha256": "fbe9fa41739855494a6733f721a8b5109334aa0d9ef695cbe0515bafdcfa1b6e",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -8477,6 +10744,7 @@
         ]
       },
       "flash_size": 1048576,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1048064,
       "layout_id": "1nh0d",
       "legacy_probes": {
@@ -8543,7 +10811,7 @@
           "size": 320
         }
       },
-      "shard_sha256": "70e0db722e4274dfb6fa2123e081b813bc7d0f5d620c33e905c526d3c58a8858",
+      "shard_sha256": "5d90ffd46328aa2552aa118d4e8a10ca7ffa5508e6ca63405438b2c84861919f",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -8584,6 +10852,7 @@
         ]
       },
       "flash_size": 1572864,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1572352,
       "layout_id": "1nk6a",
       "legacy_probes": {
@@ -8654,7 +10923,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "384ed91e9bed1568176f0e2827308b76fafc812a5daf506ca590a92e7b0eaca5",
+      "shard_sha256": "df9b6d9db257944f7cc049ef9f44b6d6791e398b60ca4dac623d8d1a55a0bfc7",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -8724,6 +10993,7 @@
         ]
       },
       "flash_size": 1572864,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1572352,
       "layout_id": "1pn5a",
       "legacy_probes": {
@@ -8823,7 +11093,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "0fd0bca2055bc67d358c02d659cb0103bb80338dce9ba458d62ccf6f30d0ab14",
+      "shard_sha256": "93a32272afdb11b56a244a8990f6e5b8bbb56d1076ed18482fc617a71751ed1d",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -8866,6 +11136,7 @@
         ]
       },
       "flash_size": 1572864,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1572352,
       "layout_id": "1ww3b",
       "legacy_probes": {
@@ -8938,7 +11209,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "24a8a76863622c5398b72cb868cbb66b9a4c60e0751fa20e64081c4527234875",
+      "shard_sha256": "eba3a5f2ac9fba8c78fb8cffda8bb6e1eb20cfec51e106ebd13bfcecc04d124f",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -8998,6 +11269,7 @@
         ]
       },
       "flash_size": 1572864,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1572352,
       "layout_id": "3wj0c",
       "legacy_probes": {
@@ -9087,7 +11359,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "eca0a0a5c75bdbce86fde77aefccd8fefa52a650a503363678497d0d69f7a3cf",
+      "shard_sha256": "b5229f58250bd152dbaafb098d13f1c8916692aebac6798044439a0d9b2a173a",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -9133,6 +11405,7 @@
         ]
       },
       "flash_size": 1572864,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1572352,
       "layout_id": "6ga0b",
       "legacy_probes": {
@@ -9208,7 +11481,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "def4869446f16f069ec0a8768cc1a300dfd5e02b93cd13405ec4159f1ecaf1a4",
+      "shard_sha256": "13baf4aacff9ce695046cc68603ad9f88c33a02bc74146dbfe6ba6db8c27e213",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -9254,6 +11527,7 @@
         ]
       },
       "flash_size": 1572864,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1572352,
       "layout_id": "6gc0b",
       "legacy_probes": {
@@ -9329,7 +11603,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "1cbc4c12a08e128cd405c8191ec6ba658c05829cc2d7ab68c2abca407a2c6575",
+      "shard_sha256": "1ae314062d9f0236dffd68b819ddc6b33f986fc3b6f036e7a4938792ce401c57",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -9375,6 +11649,7 @@
         ]
       },
       "flash_size": 1572864,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1572352,
       "layout_id": "6ge0c",
       "legacy_probes": {
@@ -9450,7 +11725,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "a4889a4c3030eca2ceaac28196616a0d9caaa54c085f406b230e29f6b2fd199b",
+      "shard_sha256": "9873908c80aa2f0fafbf875ff2626ce45437434fab9699b86e9c8d3bf20e8513",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -9505,6 +11780,7 @@
         ]
       },
       "flash_size": 1572864,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1572352,
       "layout_id": "6wa0b",
       "legacy_probes": {
@@ -9589,7 +11865,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "4afeb2c269fc3cfedc3c31d1936451ba3f862f25195d3336fa9e6e46d67f614b",
+      "shard_sha256": "7dcf0a542a08b488d7f2b9b831baae2006ade3936afe55337a0fcefd14f45f97",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -9625,6 +11901,13 @@
         ]
       },
       "flash_size": 1048576,
+      "hardware_verified_features": [
+        "map_switching",
+        "launch_control",
+        "can_telemetry",
+        "rotational_idle",
+        "live_tuning"
+      ],
       "header_anchor_addr": 924160,
       "layout_id": "7mfk",
       "legacy_probes": {
@@ -9759,7 +12042,7 @@
           "size": 48
         }
       },
-      "shard_sha256": "e2913bebbf9c8bca9c11c8d4f7c3d60dc90ff35e538392766db3cd41ce75dac8",
+      "shard_sha256": "a028aa09e10f1139b27f96c411914e4d9f50cac75d929aa01583924aa4187f7e",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -9828,6 +12111,7 @@
         ]
       },
       "flash_size": 1572864,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1572352,
       "layout_id": "ey00e",
       "legacy_probes": {
@@ -9923,7 +12207,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "ff006333286840c37f4afe27f1eca8b854428296394005d238144ec14db1b533",
+      "shard_sha256": "691212a23db04b71d96a3d4047fa7febb0dedbeff3a107e0f36633b7b8e31ca3",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -9956,6 +12240,7 @@
         ]
       },
       "flash_size": 1048576,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1048064,
       "layout_id": "jk00c",
       "legacy_probes": {
@@ -10026,7 +12311,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "0a09ab0d1c6abbfffba0614a9cbf1ab7609a8d6d4c685a12ca837f6d3ceac21d",
+      "shard_sha256": "b44db5fdcf2dea9940fb356b0eae89b5474736b23f9070d95e22897d450a534b",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -10059,6 +12344,7 @@
         ]
       },
       "flash_size": 1048576,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1048064,
       "layout_id": "jk00d",
       "legacy_probes": {
@@ -10129,7 +12415,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "d5af46a3c570b615427684305c3adaab6f85b88074e1c503005a869bae0a4905",
+      "shard_sha256": "0bc72175914f9bd5ab88473eb9f9b1574da6b04d2c81373a8879a296fac281c8",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -10162,6 +12448,7 @@
         ]
       },
       "flash_size": 1048576,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1048064,
       "layout_id": "jk71b",
       "legacy_probes": {
@@ -10228,7 +12515,7 @@
           "size": 320
         }
       },
-      "shard_sha256": "38b9be1631cd334c29039b43c8c05928936d28ab580d1f14576b7c36eb941b41",
+      "shard_sha256": "397e0277170d5d168f84856a4701a5b91c6240b527e3c193abef779850b7e941",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -10261,6 +12548,7 @@
         ]
       },
       "flash_size": 1048576,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1048064,
       "layout_id": "jk75c",
       "legacy_probes": {
@@ -10327,7 +12615,7 @@
           "size": 320
         }
       },
-      "shard_sha256": "0805e48f1c5361ac3d92816ed7138189bf05630a94e32ce1ca54f33c362a24fd",
+      "shard_sha256": "174c7b34ee60906f925611484a266a3e1aba1d4e248020abf6843434e39635b1",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -10360,6 +12648,7 @@
         ]
       },
       "flash_size": 1048576,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1045504,
       "layout_id": "jk78c",
       "legacy_probes": {
@@ -10426,7 +12715,7 @@
           "size": 320
         }
       },
-      "shard_sha256": "ae55486bea7a461b85b6e70f78654add8f3b426ba2d8ff55ffacf102cbb1a2b4",
+      "shard_sha256": "b5c6340971a7d6e9cff461515a554755c60b13616ea451a8a29c551c1db64d8a",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -10459,6 +12748,7 @@
         ]
       },
       "flash_size": 1048576,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1048064,
       "layout_id": "jl20a",
       "legacy_probes": {
@@ -10525,7 +12815,7 @@
           "size": 320
         }
       },
-      "shard_sha256": "c9c101c59a8db5690caf866b2b962af388b86eaf5f5408b3a3a97a562e978d2f",
+      "shard_sha256": "e656221511c52611591e6f88dc3534601d65323c70f4db081af67fc87b01ba92",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -10593,6 +12883,7 @@
         ]
       },
       "flash_size": 1572864,
+      "hardware_verified_features": [],
       "header_anchor_addr": 1572352,
       "layout_id": "jl26b",
       "legacy_probes": {
@@ -10690,7 +12981,7 @@
           "size": 1024
         }
       },
-      "shard_sha256": "b2b57a676dcc2d9f3cb0914d42e3247d5c324ef552611c1228a45beda08e26cd",
+      "shard_sha256": "5f30e9bc3a56cc713c892ef9978f860e184d7356e137793476d3c5ed2c8e4fbe",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -12788,6 +15079,6 @@
     ]
   },
   "pack_format": "patch-pack-sharded-v1",
-  "pack_version": "v1-849e73de12a4",
+  "pack_version": "v1-d08f631af0c9",
   "schema_version": 1
 }

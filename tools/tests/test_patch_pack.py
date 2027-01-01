@@ -49,7 +49,14 @@ FORBIDDEN_LAYER0_IMPORTS = frozenset({"tools", "romcore", "patches", "kb", "nulz
 
 
 def test_patch_pack_module_is_layer0_stdlib_only_and_isolated_python_compatible() -> None:
-    for fname in ("patch_pack.py", "_patch_pack_validate.py"):
+    for fname in (
+        "patch_pack.py",
+        "_patch_pack_validate.py",
+        "_patch_pack_build_validate.py",
+        "codecs.py",
+        "spec_loader.py",
+        "_vqbh_rollback.py",
+    ):
         src_path = ROOT / "tools" / "rom_builder" / fname
         tree = ast.parse(src_path.read_text(encoding="utf-8"), filename=str(src_path))
         for node in ast.walk(tree):
@@ -68,13 +75,16 @@ def test_patch_pack_module_is_layer0_stdlib_only_and_isolated_python_compatible(
             "-c",
             (
                 "import sys; sys.path.insert(0, sys.argv[1]); "
-                "from rom_builder import patch_pack; "
+                "from rom_builder import codecs, patch_pack, spec_loader; "
                 "idx = patch_pack.load_patch_pack_index(sys.argv[2]); "
                 "shard = patch_pack.load_patch_pack_shard("
                 "f'{sys.argv[2]}/7mfk.json', expected_layout_id='7mfk', index_doc=idx); "
                 "full = patch_pack.load_patch_pack(sys.argv[2]); "
+                "spec = spec_loader.build_layout_spec_from_patch_pack('7mfk', idx, shard); "
                 "assert idx['pack_version'] == full['pack_version']; "
                 "assert shard['layout_id'] == '7mfk'; "
+                "assert spec.code_layout_id == '7mfk'; "
+                "assert callable(codecs.recalculate_hitachi_checksums); "
                 "assert len(full['layouts']) == 33"
             ),
             str(ROOT / "tools"),
@@ -381,6 +391,30 @@ def test_patch_pack_validator_fails_closed_on_mutations() -> None:
         decode_fused_callsite_sites(
             {"interp": 0x28000, "abi": "exp2d", "sites_wdelta": [0x21000, 0]}
         )
+
+    # Checksum schema domains must be non-empty and well-formed.
+    bad_cs_domains = copy.deepcopy(pack)
+    bad_cs_domains["checksum_schemas"]["sh7058_7mfkavn86"]["sum16"] = []
+    with pytest.raises(RomBuilderError, match="non-empty sum16 and runtime32"):
+        validate_patch_pack_doc(bad_cs_domains)
+
+    # CAN telemetry manifest is mandatory under feature_graph.
+    bad_can_manifest = copy.deepcopy(pack)
+    bad_can_manifest["feature_graph"].pop("can_telemetry_manifest")
+    with pytest.raises(RomBuilderError, match="can_telemetry_manifest"):
+        validate_patch_pack_doc(bad_can_manifest)
+
+    # Tampered build_spec fails closed.
+    bad_bspec = copy.deepcopy(pack)
+    bad_bspec["layouts"]["7mfk"]["runtime_spec"]["build_spec"]["static_hooks"] = ["bad_entry"]
+    with pytest.raises(RomBuilderError, match="static_hooks"):
+        validate_patch_pack_doc(bad_bspec)
+
+    # Unknown hardware_verified_features fails closed.
+    bad_hw = copy.deepcopy(pack)
+    bad_hw["layouts"]["7mfk"]["hardware_verified_features"] = ["nonexistent_feature"]
+    with pytest.raises(RomBuilderError, match="hardware_verified_features"):
+        validate_patch_pack_doc(bad_hw)
 
 
 def test_sharded_patch_pack_cross_references_hashes_and_layout_isolation() -> None:

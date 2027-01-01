@@ -209,6 +209,7 @@ class LayoutBuildSpec:
     allowed_non_window_hook_values: Mapping[int, frozenset[bytes]] = field(
         default_factory=_empty_map
     )
+    hook_kinds_by_address: Mapping[int, frozenset[str]] = field(default_factory=_empty_map)
     fingerprint_spec: CodeFingerprintSpec | None = None
     code_fingerprint_sha256: str | None = None
     custom_data_writers: Mapping[str, CustomDataWriter] = field(default_factory=_empty_map)

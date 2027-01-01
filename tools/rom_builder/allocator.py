@@ -409,8 +409,7 @@ def _check_erased_flash(
             f"group {group_key!r}: placement [{span.start:#08x}..{span.end:#08x}) "
             f"exceeds image length {len(image):#08x}"
         )
-    chunk = memoryview(image)[span.start : span.end]
-    if any(byte != 0xFF for byte in chunk):
+    if bytes(memoryview(image)[span.start : span.end]) != b"\xff" * (span.end - span.start):
         raise AllocationError(
             f"group {group_key!r}: flash range [{span.start:#08x}..{span.end:#08x}) "
             "contains non-0xFF bytes"

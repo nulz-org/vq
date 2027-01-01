@@ -245,6 +245,7 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
         rom_checksum_layout: object,
         patch_windows: Sequence[tuple[int, int]] | None,
         vqbh_anchors: Sequence[int],
+        legacy_probe_addrs: Sequence[int],
         allow_engine_running: bool,
     ) -> tuple[WriteMode, bytes | bytearray | None, bool, EcuIdentity | None, bool]:
         validate_write_image(
@@ -308,6 +309,7 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
                     rom_checksum_layout=rom_checksum_layout,
                     patch_windows=patch_windows,
                     vqbh_anchors=vqbh_anchors,
+                    legacy_probe_addrs=legacy_probe_addrs,
                 ):
                     return "cal_only", base, True, pre_ident, True
                 return "full", reference_image, True, pre_ident, False
@@ -335,6 +337,7 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
         rom_checksum_layout: object = None,
         patch_windows: Sequence[tuple[int, int]] | None = None,
         vqbh_anchors: Sequence[int] = (),
+        legacy_probe_addrs: Sequence[int] = (),
         allow_engine_running: bool = False,
     ) -> FlashWriteReport:
         """Flash ROM via ``34 82`` (or auto-selected ``34 81`` Cal-Only when ``auto_cal_only``).
@@ -365,6 +368,7 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
                 rom_checksum_layout=rom_checksum_layout,
                 patch_windows=patch_windows,
                 vqbh_anchors=vqbh_anchors,
+                legacy_probe_addrs=legacy_probe_addrs,
                 allow_engine_running=allow_engine_running,
             )
         return self._program_ners(
@@ -382,6 +386,7 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
                 rom_checksum_layout=rom_checksum_layout,
                 patch_windows=patch_windows,
                 vqbh_anchors=vqbh_anchors,
+                legacy_probe_addrs=legacy_probe_addrs,
             ),
         )
 
@@ -396,6 +401,7 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
         rom_checksum_layout: object = None,
         patch_windows: Sequence[tuple[int, int]] | None = None,
         vqbh_anchors: Sequence[int] = (),
+        legacy_probe_addrs: Sequence[int] = (),
         allow_engine_running: bool = False,
     ) -> FlashWriteReport:
         """Fast calibrations-only write ``[0x008200..0x01FFFF)`` via native low-ROM ``34 81``.
@@ -415,6 +421,7 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
                 rom_checksum_layout=rom_checksum_layout,
                 patch_windows=patch_windows,
                 vqbh_anchors=vqbh_anchors,
+                legacy_probe_addrs=legacy_probe_addrs,
             ),
         )
 

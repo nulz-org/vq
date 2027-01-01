@@ -172,10 +172,11 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
                 "import hitachi_flasher, hitachi_flasher.vqbh_probe, "
                 "vq_protocols.crc16, vq_protocols.live_tuning_protocol, "
                 "vq_rom_builder, vq_rom_builder._builder_types, vq_rom_builder.allocator, "
-                "vq_rom_builder.builder, vq_rom_builder.errors, vq_rom_builder.feature_graph, "
-                "vq_rom_builder.identify, vq_rom_builder.mailbox, "
-                "vq_rom_builder._patch_pack_validate, vq_rom_builder.patch_pack, "
-                "vq_rom_builder.relocator, vq_rom_builder.vqbh"
+                "vq_rom_builder.builder, vq_rom_builder.codecs, vq_rom_builder.errors, "
+                "vq_rom_builder.feature_graph, vq_rom_builder.identify, vq_rom_builder.mailbox, "
+                "vq_rom_builder._patch_pack_build_validate, vq_rom_builder._patch_pack_validate, "
+                "vq_rom_builder._vqbh_rollback, vq_rom_builder.patch_pack, "
+                "vq_rom_builder.relocator, vq_rom_builder.spec_loader, vq_rom_builder.vqbh"
             ),
             str(extract_dir),
         ],
@@ -455,22 +456,23 @@ def test_data_pack_directory_skips_symlinks_and_appledouble_and_fails_closed_on_
 
 
 def test_plugin_zip_passes_sdk_verify_plugin_contract(tmp_path: Path) -> None:
-    """Built nulz-plugin-vq archive must pass API v1.5 verification and reject v1.4 hosts."""
+    """Built nulz-plugin-vq archive must pass API v1.6 verification and reject v1.5 hosts."""
     summary = build_plugin_zip.build_plugin_archive(
         output_dir=tmp_path / "dist",
         repo_root=ROOT,
     )
-    compat_14 = verify_plugin_contract(summary.zip_path, api_version="1.4")
-    assert compat_14.passed is False
-    assert any(issue.code == "api_incompatible" for issue in compat_14.errors)
+    compat_15 = verify_plugin_contract(summary.zip_path, api_version="1.5")
+    assert compat_15.passed is False
+    assert any(issue.code == "api_incompatible" for issue in compat_15.errors)
 
-    report = verify_plugin_contract(summary.zip_path, api_version="1.5")
+    report = verify_plugin_contract(summary.zip_path, api_version="1.6")
     assert report.passed is True, f"verify_plugin_contract failed: {report.issues}"
     assert report.plugin_id == "nulz.vq"
     assert report.errors == ()
     assert report.warnings == ()
     assert report.owned_capabilities["rom_overlay_provider"] == ("nulz.vq.patch_overlays",)
     assert report.owned_capabilities["rom_image_resolver"] == ("nulz.vq.rom_resolver",)
+    assert report.owned_capabilities["rom_builder"] == ("nulz.vq.rom_builder",)
     assert not any(k == "PySide6" or k.startswith("PySide6.") for k in sys.modules)
 
 
@@ -632,7 +634,7 @@ def test_plugin_zip_default_dev_version_and_release_version_injection(tmp_path: 
     )
     assert dev_summary.version == "0.0.0"
     assert dev_summary.zip_path.name == "nulz-plugin-vq-v0.0.0.zip"
-    dev_report = verify_plugin_contract(dev_summary.zip_path, api_version="1.5")
+    dev_report = verify_plugin_contract(dev_summary.zip_path, api_version="1.6")
     assert dev_report.passed is True, dev_report.issues
     assert dev_report.manifest is not None
     assert dev_report.manifest.version == "0.0.0"
@@ -654,7 +656,7 @@ def test_plugin_zip_default_dev_version_and_release_version_injection(tmp_path: 
             assert plugin_meta["version"] == expected_ver
             assert pack_meta["version"] == expected_ver
 
-        report = verify_plugin_contract(summary.zip_path, api_version="1.5")
+        report = verify_plugin_contract(summary.zip_path, api_version="1.6")
         assert report.passed is True, report.issues
         assert report.manifest is not None
         assert report.manifest.version == expected_ver

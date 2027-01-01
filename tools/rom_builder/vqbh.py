@@ -15,7 +15,15 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
-from .allocator import MIN_PATCH_FLASH_ADDR, AddressInterval, coalesce_intervals
+from ._vqbh_rollback import (
+    HOOK_KIND_BRANCH12,
+    HOOK_KIND_FLASH_PTR,
+    HOOK_KIND_RAM_PTR,
+    VALID_HOOK_KINDS,
+    restore_typed_hooks_in_place,
+    validate_rollback_bounds,
+)
+from .allocator import MIN_PATCH_FLASH_ADDR, AddressInterval
 from .errors import AllocationError, IdentifyError, RollbackError
 
 if TYPE_CHECKING:
@@ -83,9 +91,13 @@ __all__ = [
     "DEFAULT_SH7059_ANCHOR",
     "FEATURE_BIT_BY_ID",
     "FEATURE_ORDER",
+    "HOOK_KIND_BRANCH12",
+    "HOOK_KIND_FLASH_PTR",
+    "HOOK_KIND_RAM_PTR",
     "LAYOUT_ANCHOR_OVERRIDES",
     "SECTION_CODE_BY_ID",
     "SECTION_ID_BY_CODE",
+    "VALID_HOOK_KINDS",
     "VQBH_SLOT_SIZE",
     "VQ_BUILD_HEADER_MAGIC",
     "VQ_BUILD_HEADER_MAX_SIZE",
@@ -644,97 +656,13 @@ def extract_preserved_state(image: bytes | bytearray, header: VqBuildHeader) -> 
     return PreservedPatchState(MappingProxyType(saved), header.base_can_id, header.features_mask)
 
 
-def _word_points_into_windows(
-    word_bytes: bytes,
-    flash_windows: Sequence[AddressInterval],
-    ram_windows: Sequence[AddressInterval],
-) -> bool:
-    if len(word_bytes) != 4:
-        return False
-    val = int.from_bytes(word_bytes, "big")
-    return any(w.contains_addr(val) for w in flash_windows) or any(
-        w.contains_addr(val) for w in ram_windows
-    )
-
-
-def _restore_hooks_in_place(
-    buf: bytearray,
-    header: VqBuildHeader,
-    hook_stock_by_address: Mapping[int, bytes],
-    allowed_map: Mapping[int, frozenset[bytes]],
-) -> tuple[int, ...]:
-    restored_hooks: list[int] = []
-    for addr in sorted(hook_stock_by_address):
-        stock_bytes = bytes(hook_stock_by_address[addr])
-        end = addr + len(stock_bytes)
-        if addr < MIN_PATCH_FLASH_ADDR or end > len(buf):
-            raise RollbackError(f"hook [{addr:#08x}..{end:#08x}) out of writable flash bounds")
-        current = bytes(buf[addr:end])
-        if current == stock_bytes:
-            continue
-        in_windows = _word_points_into_windows(current, header.flash_windows, header.ram_windows)
-        if not in_windows and current not in allowed_map.get(addr, frozenset()):
-            raise RollbackError(
-                f"hook at {addr:#08x} holds unrecognized value {current.hex()} "
-                f"(stock={stock_bytes.hex()}, outside VQBH flash/RAM windows)"
-            )
-        buf[addr:end] = stock_bytes
-        restored_hooks.append(addr)
-    return tuple(restored_hooks)
-
-
-def _validate_journal_bounds(
-    entries: Sequence[JournalEntry],
-    table: tuple[int, int, int],
-) -> None:
-    t_start, t_end, stride = table
-    if stride <= 0:
-        raise RollbackError(f"invalid journal table stride {stride}")
-    for entry in entries:
-        if (
-            len(entry.original_bytes) != stride
-            or entry.address < t_start
-            or entry.address + stride > t_end
-            or (entry.address - t_start) % stride != 0
-        ):
-            raise RollbackError(
-                f"VQBH write_journal {entry.address:#08x} ({len(entry.original_bytes)}B) "
-                f"outside [{t_start:#08x}..{t_end:#08x}) stride {stride}"
-            )
-
-
-def _validate_rollback_bounds(
-    header: VqBuildHeader,
-    *,
-    allowed_flash_intervals: Sequence[AddressInterval] | None,
-    allowed_ram_bounds: tuple[int, int] | None,
-    allowed_journal_table: tuple[int, int, int] | None,
-) -> None:
-    if allowed_flash_intervals is not None:
-        allowed_flash = coalesce_intervals(allowed_flash_intervals)
-        for fw in header.flash_windows:
-            if not any(win.contains(fw) for win in allowed_flash):
-                raise RollbackError(
-                    f"VQBH flash_window [{fw.start:#08x}..{fw.end:#08x}) outside allowed flash"
-                )
-    if allowed_ram_bounds is not None:
-        ram_lo, ram_hi = allowed_ram_bounds
-        for rw in header.ram_windows:
-            if rw.start < ram_lo or rw.end > ram_hi:
-                raise RollbackError(
-                    f"VQBH ram_window [{rw.start:#010x}..{rw.end:#010x}) "
-                    f"outside RAM [{ram_lo:#010x}..{ram_hi:#010x})"
-                )
-    if allowed_journal_table is not None:
-        _validate_journal_bounds(header.write_journal, allowed_journal_table)
-
-
 def rollback_vqbh_image(  # noqa: PLR0913
     image: bytes | bytearray,
     *,
     anchor_addr: int,
     hook_stock_by_address: Mapping[int, bytes],
     allowed_non_window_hook_values: Mapping[int, frozenset[bytes]] | None = None,
+    hook_kinds_by_address: Mapping[int, frozenset[str] | str] | None = None,
     verify_code_fingerprint: Callable[[bytes], bool] | None = None,
     expected_code_layout_id: str | None = None,
     allowed_flash_intervals: Sequence[AddressInterval] | None = None,
@@ -744,9 +672,9 @@ def rollback_vqbh_image(  # noqa: PLR0913
     """Fail-closed in-memory rollback of a ``VQBH``-patched image without stock ``.bin``.
 
     Verifies VQBH CRC32 and layout bounds, snapshots data sections, restores
-    hooks strictly by address, reverts journaled bytes, erases occupied flash
-    windows plus the VQBH slot back to ``0xFF``, and optionally checks the
-    rolled-back code SHA-256 fingerprint.
+    hooks strictly by address and typed kind, reverts journaled bytes, erases
+    occupied flash windows plus the VQBH slot back to ``0xFF``, and optionally
+    checks the rolled-back code SHA-256 fingerprint.
     """
     raw = bytes(image)
     try:
@@ -759,7 +687,7 @@ def rollback_vqbh_image(  # noqa: PLR0913
         raise RollbackError(
             f"VQBH code_layout_id {header.code_layout_id!r} != expected {expected_code_layout_id!r}"
         )
-    _validate_rollback_bounds(
+    validate_rollback_bounds(
         header,
         allowed_flash_intervals=allowed_flash_intervals,
         allowed_ram_bounds=allowed_ram_bounds,
@@ -768,8 +696,13 @@ def rollback_vqbh_image(  # noqa: PLR0913
 
     preserved = extract_preserved_state(raw, header)
     buf = bytearray(raw)
-    restored_hooks = _restore_hooks_in_place(
-        buf, header, hook_stock_by_address, allowed_non_window_hook_values or {}
+    restored_hooks = restore_typed_hooks_in_place(
+        buf,
+        header,
+        hook_stock_by_address,
+        allowed_non_window_hook_values or {},
+        hook_kinds_by_address=hook_kinds_by_address,
+        allowed_ram_bounds=allowed_ram_bounds,
     )
 
     reverted_journal: list[int] = []

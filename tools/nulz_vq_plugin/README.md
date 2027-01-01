@@ -1,7 +1,7 @@
 # `nulz.vq` - Nissan VQ HR / Hitachi Platform Plugin
 
 Self-contained external platform plugin (`id = "nulz.vq"`) implementing the
-`nulz` Plugin API v1.5 contract (`nulz-studio-sdk` + `nulz-telemetry`) for
+`nulz` Plugin API v1.6 contract (`nulz-studio-sdk` + `nulz-telemetry`) for
 Nissan/Infiniti VQ25HR, VQ35HR, and VQ37VHR vehicles (Hitachi SH7058/SH7059
 ECUs and RE5R05A Bosch MPC555 5AT TCMs).
 
@@ -83,8 +83,10 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
   - `hitachi.can_native` - Bundled `hitachi_flasher` backend (`10 FB`/`0x23`
     ROM read, `10 85`/`34 81`/`34 82` write & low-ROM recovery with live ECU
     `key32@0x5FE0` cross-flash encryption, `_primed_baseline` precedence with
-    live `probe_cal_only_eligible()` verification, synthetic `.dat` donor-prefix
-    safety guards, `10 FA` 4 KB ST M95320 EEPROM RAM-kernel, WDT reboot).
+    live `probe_cal_only_eligible()` verification including per-layout `VQBH`
+    anchors and legacy non-VQBH `Service 0x23` probes, declarative
+    `evaluate_write_constraints()`, synthetic `.dat` donor-prefix safety guards,
+    `10 FA` 4 KB ST M95320 EEPROM RAM-kernel, WDT reboot).
   - `nissan.tcm.re5r05a_mpc555` - Native RE5R05A Bosch GS19 MPC555 5AT TCM
     K-Line KWP2000 flasher (`448 KiB` flash + `26 KiB` SRAM `SID 0x23` read at
     `10400`/`38400` or custom 24-bit `0x06` `62500`/`100000`/`125000` bps with
@@ -153,7 +155,7 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
     chime/defogger tests) and IPDM E/R (`0x74D/0x76D`, 4 relay tests) SID
     `0x30` Active Tests with live multi-bank bitmap + variant-signature gating
     and multi-dialect stop fallbacks.
-- **Bundled Data Pack, Stock ROM Definitions, Image Resolver & Patch Overlays (`rom_definition_source`, `rom_image_resolver`, `rom_overlay_provider`)**:
+- **Bundled Data Pack, Stock ROM Definitions, Image Resolver, Patch Overlays & Custom ROM Builder (`rom_definition_source`, `rom_image_resolver`, `rom_overlay_provider`, `rom_builder`)**:
   - `data/pack.toml` declares the bundled data-pack metadata (`id`, `name`,
     `rom_defs_name`, `version`) and `[pack.assets]` paths alongside the strictly
     stock sharded `data/rom-defs/` bundle (including `code_layouts` code
@@ -181,6 +183,18 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
     controls, Launch Control, Rotational Idle, and two-level `live_tuning`
     metadata) only when patch features are present; stock images return
     `match_kind="known_stock"` with no overlay and zero shard reads.
+  - `nulz.vq.rom_builder` (`VqRomBuilderProvider`) implements the SDK 1.6
+    `RomBuilderProvider` protocol completely stocklessly on top of
+    `data/patch-pack/` and `vq_rom_builder/`: inspecting images fail-closed
+    (`6gg0c`, synthetic donor prefixes, legacy non-VQBH patched images, and
+    corrupt `VQBH` headers rejected), planning Flash/RAM budgets and per-feature
+    fit hints across all 33 ready runtime layouts, building arbitrary valid
+    feature subsets (with `enable_mspe`, `base_can_id`, and `lt_pool_size`
+    options), rebuilding VQBH images with clean defaults
+    (`supports_patch_settings_transfer = False`) or rolling back to stock
+    under all 4 fail-closed `VQBH` rollback invariants, and upgrading
+    `superseded` ROMs with cryptographically verified `target_base_image`
+    low-ROM `[0x0000..0x8200)` splicing and full-write (`34 82`) constraints.
   - `nulz studio` resolves the sharded ROM definition source via
     `register_rom_definition_source()` and `data/pack.toml` (`rom_defs`);
     plugin identity (`id`, `name`, `version`) comes from `plugin.toml`
@@ -216,8 +230,9 @@ This creates two deterministic release artifacts:
   package bundling the Python plugin modules, relocatable `hitachi_flasher/`,
   relocatable `vq_protocols/` (`crc16.py`, `live_tuning_protocol.py`),
   relocatable `vq_rom_builder/` (Layer-0 SH-2E runtime builder primitives:
-  `allocator.py`, `builder.py`, `errors.py`, `feature_graph.py`, `identify.py`,
-  `mailbox.py`, `patch_pack.py`, `relocator.py`, `vqbh.py`), and
+  `allocator.py`, `builder.py`, `codecs.py`, `errors.py`, `feature_graph.py`,
+  `identify.py`, `mailbox.py`, `patch_pack.py`, `relocator.py`,
+  `spec_loader.py`, `vqbh.py`, plus internal validators/helpers), and
   `data/` (`pack.toml`, `patch-pack/index.json`, `patch-pack/<layout_id>.json`,
   `can-telemetry-schema.json`,
   `vq-telemetry-def.json`, `can-telemetry-watch-catalog.json`,

@@ -570,6 +570,820 @@
   },
   "pack_format": "patch-pack-shard-v1",
   "runtime_spec": {
+    "build_spec": {
+      "base_symbols": {
+        "CAN_COMPLETION_TAIL_CHAIN": 1,
+        "CAN_DYN_WINDOW_START": 16711680,
+        "CAN_HCAN1_INIT_STOCK": 842594,
+        "CAN_KNOCK_COUNT": 4294910438,
+        "CAN_KNOCK_MARGIN_STOCK": 308748,
+        "CAN_KNOCK_MASK": 4294910452,
+        "CAN_KNOCK_STOCK": 305056,
+        "CAN_MAIN_STOCK": 134760,
+        "CAN_MARGIN_CH_ALT": 4294910439,
+        "CAN_MARGIN_CH_PRI": 4294906350,
+        "CAN_MARGIN_METRIC": 4294910588,
+        "CAN_MARGIN_SELECTOR": 35697,
+        "CAN_MARGIN_THRESHOLD": 4294910440,
+        "CAN_STOCK_SLE1_ISR": 868016,
+        "CAN_TX_OFF_TABLE_INIT": 0,
+        "CF_APP1_ADDR": 4294911870,
+        "CF_APP2_ADDR": 4294911874,
+        "CF_BRAKE_BYTE": 4294911249,
+        "CF_BRAKE_MASK": 128,
+        "CF_DIAG_STATUS": 4294912858,
+        "CF_HCAN1_INIT_MASK": 1,
+        "CF_HCAN1_STATE": 4294919028,
+        "CF_PORT_READY_MASK": 128,
+        "CF_PORT_STATE": 4294919012,
+        "CF_RPM_COARSE": 4294906314,
+        "CF_RPM_COARSE_16BIT": 1,
+        "CF_RPM_FINE": 4294906368,
+        "CF_RX_NEW_FRAME_MASK": 8,
+        "CF_RX_RAW_SPEED": 4294917295,
+        "CF_RX_STATE": 4294917289,
+        "CF_STOCK_RX_DISPATCH": 844532,
+        "CF_TACH_180_PAYLOAD": 4294917231,
+        "CF_TACH_1F9_PAYLOAD": 4294917183,
+        "EE_CS_CLEAR_MASK": 65519,
+        "EE_IG_ON_MASK": 128,
+        "EE_PAGE_A": 1664,
+        "EE_PAGE_B": 1792,
+        "EE_PCDR_ADDR": 4294965054,
+        "EE_PCDR_CS_MASK": 16,
+        "EE_PLDR_ADDR": 4294965086,
+        "EE_PLDR_IG_MASK": 16,
+        "EE_PORT_STATE_ADDR": 4294919012,
+        "EE_REINIT_MODE_ADDR": 4294935720,
+        "EE_SCI2_ACQUIRE": 435390,
+        "EE_SCI2_BASE": 4294963216,
+        "EE_SCI2_RELEASE": 435528,
+        "EE_SHUTDOWN_REQ_ADDR": 4294919164,
+        "EE_SHUTDOWN_REQ_MASK": 4,
+        "EE_SHUTDOWN_STATE_ADDR": 4294916920,
+        "EE_START_MASK": 64,
+        "EE_STOCK_BUSY": 4294913458,
+        "EE_STOCK_SCHED": 439908,
+        "EE_VBAT_ADDR": 4294906256,
+        "EE_VBAT_MIN_IMM": -118,
+        "MS_ASCD_MAIN_MASK": 128,
+        "MS_ASCD_STATUS": 4294919055,
+        "MS_BUTTON_STATE": 4294912859,
+        "MS_COLD_IDLE_IGNITION_BASE": 84415,
+        "MS_CVTC_BASE": 47130,
+        "MS_FEEDBACK_MIL_BYTE": 4294917204,
+        "MS_FEEDBACK_MIL_MASK": 32,
+        "MS_FEEDBACK_PRESERVE_STOCK_MIL": 1,
+        "MS_FUEL_COMP_BASE": 42042,
+        "MS_FUEL_CUT_STOCK_TAIL": 37900,
+        "MS_IDLE_IGNITION_BASE": 84423,
+        "MS_IGNITION_PRIMARY_BASE": 39738,
+        "MS_IGNITION_SECONDARY_BASE": 39994,
+        "MS_LIMITER_THROTTLE_UNALIGNED": 1,
+        "MS_OVERRUN_CUT_BASE": 85969,
+        "MS_OVERRUN_HOLD_BASE": 85917,
+        "MS_OVERRUN_INTERMEDIATE_RESTORE_BASE": 86621,
+        "MS_OVERRUN_RESTORE_BASE": 86225,
+        "MS_SECONDARY_CVTC_BASE": 46874,
+        "MS_STARTUP_COLD_PR": 166538,
+        "MS_STARTUP_WARM_PR": 165896,
+        "MS_THROTTLE_RUNTIME_SCALAR": 4294907918,
+        "MS_THROTTLE_STOCK_CLUSTER": 38134
+      },
+      "chain_hook_addresses": {
+        "feedback_serializer": [
+          846492
+        ],
+        "selector_host": [
+          913672
+        ],
+        "startup_initializer": [
+          166116
+        ],
+        "tach_180": [
+          846480
+        ],
+        "tach_1f9": [
+          846496
+        ]
+      },
+      "chain_hook_stocks": {
+        "feedback_serializer": 857590,
+        "selector_host": 922680,
+        "startup_initializer": 186064,
+        "tach_180": 858832,
+        "tach_1f9": 857272
+      },
+      "chain_participants": {
+        "can_telemetry": [
+          {
+            "entry_offset": 112,
+            "hook_point": "startup_initializer",
+            "next_symbol": "NEXT_STARTUP_INITIALIZER",
+            "unit_key": "can_wrappers"
+          }
+        ],
+        "map_switching": [
+          {
+            "entry_offset": 0,
+            "hook_point": "startup_initializer",
+            "next_symbol": "MS_STARTUP_STOCK_INIT",
+            "unit_key": "startup_wrapper"
+          },
+          {
+            "entry_offset": 0,
+            "hook_point": "selector_host",
+            "next_symbol": "MS_SELECTOR_HOST_STOCK",
+            "unit_key": "selector_host"
+          },
+          {
+            "entry_offset": 0,
+            "hook_point": "feedback_serializer",
+            "next_symbol": "MS_FEEDBACK_STOCK_SERIALIZER",
+            "unit_key": "cruise_feedback_wrapper"
+          },
+          {
+            "entry_offset": 192,
+            "hook_point": "tach_180",
+            "next_symbol": "CF_STOCK_TACH_180",
+            "unit_key": "cruise_free_feedback"
+          },
+          {
+            "entry_offset": 224,
+            "hook_point": "tach_1f9",
+            "next_symbol": "CF_STOCK_TACH_1F9",
+            "unit_key": "cruise_free_feedback"
+          }
+        ]
+      },
+      "data_sections": {
+        "can_telemetry": [
+          {
+            "default_hex": "435403000000010006f094e754454c33",
+            "preservable": true,
+            "section_id": "CAN_CFG",
+            "unit_key": "can_cfg"
+          }
+        ],
+        "map_switching": [
+          {
+            "preservable": true,
+            "section_id": "MS_SLOTS",
+            "unit_key": "ms_slots"
+          },
+          {
+            "preservable": true,
+            "section_id": "MS_SLOTS_ALT",
+            "unit_key": "ms_slots_alt"
+          },
+          {
+            "preservable": true,
+            "section_id": "MS_SLOTS_CVTC",
+            "unit_key": "ms_slots_cvtc"
+          },
+          {
+            "default_hex": "4d534346020f1403003c03c403e8003c010402bc024a020000000000a55a5aa5",
+            "preservable": true,
+            "section_id": "MS_CFG",
+            "unit_key": "ms_cfg"
+          },
+          {
+            "default_hex": "4d535045010100960a0200005aa5a55a",
+            "only_when_mspe": true,
+            "preservable": true,
+            "section_id": "MS_PE",
+            "unit_key": "ms_pe"
+          }
+        ]
+      },
+      "default_base_can_id": 1776,
+      "flash_groups": {
+        "can_telemetry": [
+          {
+            "align": 4,
+            "feature": "can_telemetry",
+            "key": "can.cfg",
+            "units": [
+              {
+                "align": 4,
+                "feature": "can_telemetry",
+                "is_data": true,
+                "key": "can_cfg",
+                "section_id": "CAN_CFG",
+                "size": 16
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "can_telemetry",
+            "key": "can.tables",
+            "units": [
+              {
+                "align": 4,
+                "feature": "can_telemetry",
+                "is_data": true,
+                "key": "can_tables",
+                "size": 432
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "can_telemetry",
+            "key": "can.wrappers",
+            "units": [
+              {
+                "align": 4,
+                "feature": "can_telemetry",
+                "key": "can_wrappers",
+                "size": 192
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "can_telemetry",
+            "key": "can.capture",
+            "units": [
+              {
+                "align": 4,
+                "feature": "can_telemetry",
+                "key": "can_capture",
+                "size": 1216
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "can_telemetry",
+            "key": "can.completion",
+            "units": [
+              {
+                "align": 4,
+                "feature": "can_telemetry",
+                "key": "can_completion",
+                "size": 1024
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "can_telemetry",
+            "key": "can.control",
+            "units": [
+              {
+                "align": 4,
+                "feature": "can_telemetry",
+                "key": "can_control",
+                "size": 560
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "can_telemetry",
+            "key": "can.ecu_control",
+            "units": [
+              {
+                "align": 4,
+                "feature": "can_telemetry",
+                "key": "can_ecu_control",
+                "size": 608
+              }
+            ]
+          }
+        ],
+        "map_switching": [
+          {
+            "align": 4,
+            "feature": "map_switching",
+            "key": "ms.ms_slots",
+            "units": [
+              {
+                "align": 4,
+                "feature": "map_switching",
+                "is_data": true,
+                "key": "ms_slots",
+                "section_id": "MS_SLOTS",
+                "size": 4392
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "map_switching",
+            "key": "ms.ms_slots_alt",
+            "units": [
+              {
+                "align": 4,
+                "feature": "map_switching",
+                "is_data": true,
+                "key": "ms_slots_alt",
+                "section_id": "MS_SLOTS_ALT",
+                "size": 320
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "map_switching",
+            "key": "ms.ms_slots_cvtc",
+            "units": [
+              {
+                "align": 4,
+                "feature": "map_switching",
+                "is_data": true,
+                "key": "ms_slots_cvtc",
+                "section_id": "MS_SLOTS_CVTC",
+                "size": 1024
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "map_switching",
+            "key": "ms.ptr_tables",
+            "units": [
+              {
+                "align": 4,
+                "feature": "map_switching",
+                "is_data": true,
+                "key": "ms_ptr_tables",
+                "size": 260
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "map_switching",
+            "key": "ms.adapters",
+            "max_span": 4094,
+            "units": [
+              {
+                "align": 4,
+                "feature": "map_switching",
+                "key": "adapter_select_helper",
+                "size": 48
+              },
+              {
+                "align": 4,
+                "feature": "map_switching",
+                "key": "lookup_adapters",
+                "size": 256
+              },
+              {
+                "align": 4,
+                "feature": "map_switching",
+                "key": "full_dfco_adapter",
+                "size": 96
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "map_switching",
+            "key": "ms.cruise_free",
+            "max_span": 4094,
+            "prefer_code_region": true,
+            "units": [
+              {
+                "align": 4,
+                "feature": "map_switching",
+                "is_data": true,
+                "key": "ms_cfg",
+                "offset_in_group": 0,
+                "section_id": "MS_CFG",
+                "size": 32
+              },
+              {
+                "align": 4,
+                "feature": "map_switching",
+                "key": "cruise_free_selector",
+                "offset_in_group": 32,
+                "size": 960
+              },
+              {
+                "align": 4,
+                "feature": "map_switching",
+                "key": "cruise_free_feedback",
+                "offset_in_group": 992,
+                "size": 576
+              },
+              {
+                "align": 4,
+                "feature": "map_switching",
+                "key": "cruise_free_menu",
+                "offset_in_group": 1568,
+                "size": 480
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "map_switching",
+            "key": "ms.selector_host",
+            "units": [
+              {
+                "align": 4,
+                "feature": "map_switching",
+                "key": "selector_host",
+                "size": 360
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "map_switching",
+            "key": "ms.limiter_commit",
+            "units": [
+              {
+                "align": 4,
+                "feature": "map_switching",
+                "key": "limiter_commit",
+                "size": 256
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "map_switching",
+            "key": "ms.cruise_feedback_wrapper",
+            "units": [
+              {
+                "align": 4,
+                "feature": "map_switching",
+                "key": "cruise_feedback_wrapper",
+                "size": 128
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "map_switching",
+            "key": "ms.cruise_feedback_engine",
+            "units": [
+              {
+                "align": 4,
+                "feature": "map_switching",
+                "key": "cruise_feedback_engine",
+                "size": 256
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "map_switching",
+            "key": "ms.idle_ignition_adapter",
+            "units": [
+              {
+                "align": 4,
+                "feature": "map_switching",
+                "key": "idle_ignition_adapter",
+                "size": 64
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "map_switching",
+            "key": "ms.startup_wrapper",
+            "units": [
+              {
+                "align": 4,
+                "feature": "map_switching",
+                "key": "startup_wrapper",
+                "size": 112
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "map_switching",
+            "key": "ms.secondary_cvtc_adapter",
+            "units": [
+              {
+                "align": 4,
+                "feature": "map_switching",
+                "key": "secondary_cvtc_adapter",
+                "size": 64
+              }
+            ]
+          }
+        ]
+      },
+      "is_vq37": false,
+      "live_tuning_standalone_can": false,
+      "lt_pool_ram_unit_key": "",
+      "lt_pool_size": 0,
+      "map_families": [
+        "over_run_fuel_hold|14f9d|10|ms_ptr_tables|0|ms_slots_alt|0,10,20,30|MS_SLOTS_ALT",
+        "over_run_fuel_cut|14fd1|10|ms_ptr_tables|14|ms_slots|0,10,20,30|MS_SLOTS",
+        "over_run_fuel_restore|150d1|10|ms_ptr_tables|28|ms_slots|40,50,60,70|MS_SLOTS",
+        "over_run_fuel_intermediate_restore|1525d|10|ms_ptr_tables|3c|ms_slots_alt|40,50,60,70|MS_SLOTS_ALT",
+        "high_octane_timing_state|9b3a|100|ms_ptr_tables|50|ms_slots|100,200,300,400|MS_SLOTS",
+        "high_detonation_timing_state|9c3a|100|ms_ptr_tables|64|ms_slots|500,600,700,800|MS_SLOTS",
+        "cold_idle_ignition_timing|149bf|8|ms_ptr_tables|78|ms_slots_alt|100,108,110,118|MS_SLOTS_ALT",
+        "idle_ignition_timing|149c7|8|ms_ptr_tables|8c|ms_slots_alt|120,128,130,138|MS_SLOTS_ALT",
+        "intake_cvtc_target|b81a|100|ms_ptr_tables|a0|ms_slots|900,a00,b00,c00|MS_SLOTS",
+        "fuel_compensation_main|a43a|100|ms_ptr_tables|b4|ms_slots|d00,e00,f00,1000|MS_SLOTS",
+        "rev_limit_fuel_cut|9404|8|ms_ptr_tables|c8|ms_slots|1100,1108,1110,1118|MS_SLOTS",
+        "rev_limit_throttle_cut|94fe|2|ms_ptr_tables|dc|ms_slots|1120,1122,1124,1126|MS_SLOTS",
+        "exhaust_cvtc_target|b71a|100|ms_ptr_tables|f0|ms_slots_cvtc|0,100,200,300|MS_SLOTS_CVTC"
+      ],
+      "mscf_lt_target_offsets": {},
+      "mscf_stock_targets": {
+        "MS_CVTC_TARGET_INTERP": 158848,
+        "MS_FUEL_COMP_TARGET_INTERP": 158904,
+        "MS_FULL_DFCO_TARGET_INTERP": 159376,
+        "MS_IDLE_IGNITION_TARGET_INTERP": 159352,
+        "MS_IGNITION_TARGET_INTERP": 158968,
+        "MS_OVERRUN_TARGET_INTERP": 159376,
+        "MS_SECONDARY_CVTC_TARGET_INTERP": 158848
+      },
+      "mspe_flash_groups": [
+        {
+          "align": 4,
+          "feature": "map_switching",
+          "key": "ms.eeprom",
+          "prefer_code_region": true,
+          "units": [
+            {
+              "align": 4,
+              "feature": "map_switching",
+              "is_data": true,
+              "key": "ms_pe",
+              "offset_in_group": 0,
+              "section_id": "MS_PE",
+              "size": 16
+            },
+            {
+              "align": 4,
+              "feature": "map_switching",
+              "key": "eeprom_persistence",
+              "offset_in_group": 16,
+              "size": 2032
+            }
+          ]
+        }
+      ],
+      "mspe_ram_groups": [
+        {
+          "align": 4,
+          "feature": "map_switching",
+          "key": "ms.ee_ram",
+          "units": [
+            {
+              "align": 4,
+              "feature": "map_switching",
+              "key": "ee_ram",
+              "size": 64
+            }
+          ]
+        }
+      ],
+      "ram_bounds": [
+        4294901760,
+        4294950912
+      ],
+      "ram_groups": {
+        "can_telemetry": [
+          {
+            "align": 4,
+            "feature": "can_telemetry",
+            "key": "can.ram",
+            "units": [
+              {
+                "align": 4,
+                "feature": "can_telemetry",
+                "key": "can_state",
+                "offset_in_group": 0,
+                "size": 32
+              },
+              {
+                "align": 4,
+                "feature": "can_telemetry",
+                "key": "can_bank_a",
+                "offset_in_group": 32,
+                "size": 72
+              },
+              {
+                "align": 4,
+                "feature": "can_telemetry",
+                "key": "can_bank_b",
+                "offset_in_group": 104,
+                "size": 72
+              },
+              {
+                "align": 4,
+                "feature": "can_telemetry",
+                "key": "can_watch",
+                "offset_in_group": 176,
+                "size": 240
+              }
+            ]
+          }
+        ],
+        "map_switching": [
+          {
+            "align": 4,
+            "feature": "map_switching",
+            "key": "ms.core_ram",
+            "units": [
+              {
+                "align": 4,
+                "feature": "map_switching",
+                "key": "ms_selector",
+                "offset_in_group": 0,
+                "size": 8
+              },
+              {
+                "align": 4,
+                "feature": "map_switching",
+                "key": "ms_fuel_cut_shadow",
+                "offset_in_group": 16,
+                "size": 12
+              },
+              {
+                "align": 4,
+                "feature": "map_switching",
+                "key": "ms_throttle_shadow",
+                "offset_in_group": 32,
+                "size": 28
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "map_switching",
+            "key": "ms.cf_ram",
+            "units": [
+              {
+                "align": 4,
+                "feature": "map_switching",
+                "key": "cf_ram",
+                "size": 32
+              }
+            ]
+          }
+        ]
+      },
+      "static_hooks": {
+        "can_telemetry": [
+          "coherent_snapshot_call|28c54|00020e68|can_wrappers|0|f||||live_tuning",
+          "knock_interval_latch|21b08|0004a7a0|can_wrappers|30|f||||",
+          "knock_margin_latch|4bde0|0004b60c|can_capture|2c0|f||||",
+          "hcan1_sle1_vector|203a0|000d3eb0|can_completion|0|f||||live_tuning",
+          "hcan1_primary_init|2e5dc|000cdb62|can_control|0|f||||",
+          "hcan1_recovery_init|ce2f0|000cdb62|can_control|0|f||||"
+        ],
+        "map_switching": [
+          "eeprom_periodic_task|21bd4|0006b664|eeprom_persistence|190|f||1||",
+          "exhaust_cvtc_target_lookup|c89d4|00026c80|secondary_cvtc_adapter|0|f||||",
+          "fuel_compensation_lookup_runtime|3d6f4|00026cb8|lookup_adapters|80|f||||",
+          "fuel_compensation_lookup_startup|2df94|00026cb8|lookup_adapters|80|f||||",
+          "idle_ignition_lookup|4c63c|00026e78|idle_ignition_adapter|0|f||||",
+          "ignition_lookup_knock|4aa7c|00026cf8|lookup_adapters|40|f||||",
+          "ignition_lookup_primary_a|4fd3c|00026cf8|lookup_adapters|40|f||||",
+          "ignition_lookup_primary_b|4fe54|00026cf8|lookup_adapters|40|f||||",
+          "intake_cvtc_target_lookup|c60dc|00026c80|lookup_adapters|c0|f||||",
+          "overrun_cut_lookup|518f0|00026e90|full_dfco_adapter|0|f||||",
+          "overrun_restore_lookup|51db0|00026e90|full_dfco_adapter|0|f||||",
+          "rev_fuel_cut_base|50d08|00009404|ms_fuel_cut_shadow|0|r||||",
+          "rev_throttle_cluster_base|79cb0|000094f6|ms_throttle_shadow|0|r||||",
+          "rev_throttle_scalar_base|7c298|000094fe|ms_throttle_shadow|8|r||||",
+          "stationary_rx_dispatch|218e8|000ce2f4|cruise_free_selector|20|f||||"
+        ]
+      },
+      "supports_mspe": true,
+      "telemetry_sources": {
+        "absolute_throttle_raw": 4294906002,
+        "af_state_factor_raw": 4294910872,
+        "alpha_n_flow_raw": 4294906232,
+        "apc_command_raw": 4294906357,
+        "battery_voltage_raw": 4294906256,
+        "bfs_raw": 4294905902,
+        "exhaust_cvtc_actual_b1_raw": 4294910932,
+        "exhaust_cvtc_actual_b2_raw": 4294910933,
+        "exhaust_cvtc_target_raw": 4294910935,
+        "final_timing_raw": 4294906340,
+        "fuel_inhibit_mask": 4294910864,
+        "iat_raw": 4294912284,
+        "injection_0_raw": 4294911104,
+        "injection_1_raw": 4294911106,
+        "intake_cvtc_actual_b1_raw": 4294911234,
+        "intake_cvtc_actual_b2_raw": 4294911235,
+        "intake_cvtc_duty_b1_raw": 4294911232,
+        "intake_cvtc_duty_b2_raw": 4294911233,
+        "intake_cvtc_target_raw": 4294910934,
+        "knock_surface_state": 4294911270,
+        "knock_timing_state_raw": 4294906416,
+        "ltft_b1_raw": 4294910898,
+        "ltft_b2_raw": 4294910900,
+        "maf_b1_raw": 4294905892,
+        "maf_b2_raw": 4294905894,
+        "maf_total_raw": 4294916514,
+        "measured_afr_b1_raw": 4294918890,
+        "measured_afr_b2_raw": 4294918892,
+        "normalized_load_raw": 4294905908,
+        "oil_temperature_did_source_raw": 4294906253,
+        "request_flow_raw": 4294908432,
+        "stft_b1_raw": 4294910860,
+        "stft_b2_raw": 4294910862,
+        "throttle_target_channel_0_raw": 4294918758
+      },
+      "templates": {
+        "can_telemetry": [
+          "can_wrappers|can-telemetry-wrappers.s|0",
+          "can_capture|can-telemetry-capture.s|0",
+          "can_completion|can-telemetry-completion.s|0",
+          "can_control|can-telemetry-control.s|0",
+          "can_ecu_control|can-telemetry-ecu-control.s|0"
+        ],
+        "map_switching": [
+          "adapter_select_helper|map-switching-adapter-helper.s|0",
+          "lookup_adapters|map-switching-adapters.s|0",
+          "full_dfco_adapter|map-switching-full-dfco-adapter.s|0",
+          "idle_ignition_adapter|map-switching-idle-ignition-adapter.s|0",
+          "selector_host|map-switching-selector-host.s|0",
+          "limiter_commit|map-switching-limiter-commit.s|0",
+          "cruise_feedback_wrapper|map-switching-feedback-wrapper.s|0",
+          "cruise_feedback_engine|map-switching-feedback-engine.s|0",
+          "startup_wrapper|map-switching-startup-wrapper.s|0",
+          "cruise_free_selector|map-switching-cruise-free.s|0",
+          "cruise_free_feedback|map-switching-cruise-free-feedback.s|0",
+          "cruise_free_menu|map-switching-cruise-free-menu.s|0",
+          "eeprom_persistence|map-switching-eeprom.s|1",
+          "secondary_cvtc_adapter|map-switching-secondary-cvtc-adapter.s|0"
+        ]
+      },
+      "unit_symbol_aliases": {
+        "CAN_BANK_A_RAM": "can_bank_a|0|r",
+        "CAN_BANK_B_RAM": "can_bank_b|0|r",
+        "CAN_BIT_MOVE_TABLE_ORG": "can_tables|120|f",
+        "CAN_BUILD_BANK_ORG": "can_capture|1d4|f",
+        "CAN_CAPTURE_ORG": "can_capture|0|f",
+        "CAN_COMPLETION_ORG": "can_completion|80|f",
+        "CAN_CONFIG_ADDR": "can_cfg|0|f",
+        "CAN_CONFIG_VALID_ORG": "can_capture|c0|f",
+        "CAN_CONTROL_DISPATCH_ORG": "can_completion|1f0|f",
+        "CAN_CONTROL_POLL_ORG": "can_control|70|f",
+        "CAN_CRC16_ORG": "can_capture|180|f",
+        "CAN_ECU_CONTROL_ORG": "can_ecu_control|0|f",
+        "CAN_FRAME_TABLE_ORG": "can_tables|0|f",
+        "CAN_HCAN1_INIT_ORG": "can_control|0|f",
+        "CAN_KNOCK_MARGIN_ORG": "can_capture|2c0|f",
+        "CAN_KNOCK_WRAPPER_ORG": "can_wrappers|30|f",
+        "CAN_MAIN_WRAPPER_ORG": "can_wrappers|0|f",
+        "CAN_MARGIN_LATCH_RAM": "can_state|10|r",
+        "CAN_REQUEST_FRAME_ORG": "can_capture|390|f",
+        "CAN_SLE1_ISR_ORG": "can_completion|0|f",
+        "CAN_STARTUP_WRAPPER_ORG": "can_wrappers|70|f",
+        "CAN_STATE_RAM": "can_state|0|r",
+        "CAN_TELEMETRY_STATUS": "can_state|7|r",
+        "CAN_TX_ACTIVE": "can_state|2|r",
+        "CAN_WATCH_RAM": "can_watch|0|r",
+        "CAN_WATCH_SLOT_ORG": "can_capture|130|f",
+        "CF_ACCEL_PRESSED": "ms_cfg|55c|f",
+        "CF_RAM_BASE": "cf_ram|0|r",
+        "CF_ROM_BASE": "ms_cfg|0|f",
+        "CF_STATIONARY_LIVE": "ms_cfg|51c|f",
+        "CF_VALIDATE_CFG": "ms_cfg|2e8|f",
+        "EE_RAM_BASE": "ee_ram|0|r",
+        "EE_ROM_BASE": "ms_pe|0|f",
+        "MS_ADAPTER_HELPER_ORG": "adapter_select_helper|0|f",
+        "MS_COLD_IDLE_IGNITION_PTRS": "ms_ptr_tables|78|f",
+        "MS_CVTC_ADAPTER_ORG": "lookup_adapters|c0|f",
+        "MS_CVTC_PTRS": "ms_ptr_tables|a0|f",
+        "MS_FEEDBACK_ENGINE_ORG": "cruise_feedback_engine|0|f",
+        "MS_FEEDBACK_WRAPPER_ORG": "cruise_feedback_wrapper|0|f",
+        "MS_FUEL_COMP_ADAPTER_ORG": "lookup_adapters|80|f",
+        "MS_FUEL_COMP_PTRS": "ms_ptr_tables|b4|f",
+        "MS_FUEL_CUT_PTRS": "ms_ptr_tables|c8|f",
+        "MS_FUEL_CUT_SHADOW": "ms_fuel_cut_shadow|0|r",
+        "MS_FULL_DFCO_ADAPTER_ORG": "full_dfco_adapter|0|f",
+        "MS_IDLE_IGNITION_ADAPTER_ORG": "idle_ignition_adapter|0|f",
+        "MS_IDLE_IGNITION_PTRS": "ms_ptr_tables|8c|f",
+        "MS_IGNITION_ADAPTER_ORG": "lookup_adapters|40|f",
+        "MS_IGNITION_PRIMARY_PTRS": "ms_ptr_tables|50|f",
+        "MS_IGNITION_SECONDARY_PTRS": "ms_ptr_tables|64|f",
+        "MS_LIMITER_COMMIT_ORG": "limiter_commit|0|f",
+        "MS_OVERRUN_ADAPTER_ORG": "lookup_adapters|0|f",
+        "MS_OVERRUN_CUT_PTRS": "ms_ptr_tables|14|f",
+        "MS_OVERRUN_HOLD_PTRS": "ms_ptr_tables|0|f",
+        "MS_OVERRUN_INTERMEDIATE_RESTORE_PTRS": "ms_ptr_tables|3c|f",
+        "MS_OVERRUN_RESTORE_PTRS": "ms_ptr_tables|28|f",
+        "MS_SECONDARY_CVTC_ADAPTER_ORG": "secondary_cvtc_adapter|0|f",
+        "MS_SECONDARY_CVTC_PTRS": "ms_ptr_tables|f0|f",
+        "MS_SELECTOR_HOST_ORG": "selector_host|0|f",
+        "MS_SELECTOR_STATE": "ms_selector|0|r",
+        "MS_STARTUP_WRAPPER_ORG": "startup_wrapper|0|f",
+        "MS_THROTTLE_PTRS": "ms_ptr_tables|dc|f",
+        "MS_THROTTLE_SELECTED_SHADOW": "ms_throttle_shadow|8|r",
+        "MS_THROTTLE_SHADOW": "ms_throttle_shadow|0|r"
+      },
+      "use_cold_pr": true
+    },
     "can_hooks": {
       "coherent_snapshot_call": {
         "address": 166996,

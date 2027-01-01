@@ -73,6 +73,7 @@ class _NersProgramOptions:
     rom_checksum_layout: object = None
     patch_windows: Sequence[tuple[int, int]] | None = None
     vqbh_anchors: Sequence[int] = ()
+    legacy_probe_addrs: Sequence[int] = ()
 
 
 @dataclass(frozen=True)
@@ -120,6 +121,7 @@ class _HitachiNersMixin:
             *,
             rom_checksum_layout: object = None,
             vqbh_anchors: Sequence[int] = (),
+            legacy_probe_addrs: Sequence[int] = (),
         ) -> None: ...
         def _unlock_security(
             self, *, seed_sub: int, key_sub: int, a_val: int, c_val: int
@@ -593,6 +595,7 @@ class _HitachiNersMixin:
                 raw,
                 rom_checksum_layout=options.rom_checksum_layout,
                 vqbh_anchors=options.vqbh_anchors,
+                legacy_probe_addrs=options.legacy_probe_addrs,
             )
 
         key32, a_val, c_val = self._resolve_ners_keys(

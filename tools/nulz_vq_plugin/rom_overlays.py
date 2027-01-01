@@ -10,6 +10,7 @@ ROM-definition or patch-pack layout shards.
 from __future__ import annotations
 
 import importlib
+import threading
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 
@@ -326,6 +327,20 @@ def _collect_table_renames(
     return table_renames
 
 
+class _OverlayPackState:
+    """Atomic per-data-pack cache snapshot guarded by its own ``RLock``."""
+
+    def __init__(self, data_pack: VqDataPack) -> None:
+        self.lock = threading.RLock()
+        self.data_pack: VqDataPack = data_pack
+        self.index_loaded: bool = False
+        self.index_doc: dict[str, Any] | None = None
+        self.patch_pack_index: dict[str, Any] | None = None
+        self.patch_pack_shards: dict[str, dict[str, Any]] = {}
+        self.rom_to_layout: dict[str, dict[str, Any]] = {}
+        self.rom_def_tables_cache: dict[str, dict[str, dict[str, Any]]] = {}
+
+
 class VqRomDefinitionOverlayProvider:
     """``RomDefinitionOverlayProvider`` serving binary-detected VQ HR patch overlays."""
 
@@ -334,93 +349,93 @@ class VqRomDefinitionOverlayProvider:
     priority: int = 100
 
     def __init__(self, *, data_pack: VqDataPack | None = None) -> None:
-        self._data_pack: VqDataPack = data_pack or discover_default_data_pack()
-        self._index_loaded: bool = False
-        self._index_doc: dict[str, Any] | None = None
-        self._patch_pack_index: dict[str, Any] | None = None
-        self._patch_pack_shards: dict[str, dict[str, Any]] = {}
-        self._rom_to_layout: dict[str, dict[str, Any]] = {}
-        self._rom_def_tables_cache: dict[str, dict[str, dict[str, Any]]] = {}
+        self._state: _OverlayPackState = _OverlayPackState(
+            data_pack or discover_default_data_pack()
+        )
 
     def set_data_pack(self, data_pack: VqDataPack) -> None:
-        self._data_pack = data_pack
-        self._index_loaded = False
-        self._index_doc = None
-        self._patch_pack_index = None
-        self._patch_pack_shards.clear()
-        self._rom_to_layout = {}
-        self._rom_def_tables_cache.clear()
+        self._state = _OverlayPackState(data_pack)
 
-    def _ensure_index(self) -> dict[str, Any] | None:
-        if not self._index_loaded:
-            patch_pack_index = self._data_pack.load_patch_pack_index()
-            index_doc: dict[str, Any] | None = (
-                build_index_from_patch_pack(patch_pack_index)
-                if patch_pack_index is not None
-                else None
-            )
-            rom_to_layout: dict[str, dict[str, Any]] = {}
-            if index_doc is not None:
-                for entry in index_doc["layouts"]:
-                    for rom in entry["roms"]:
-                        rom_to_layout[str(rom).upper()] = entry
-            self._patch_pack_index = patch_pack_index
-            self._index_doc = index_doc
-            self._rom_to_layout = rom_to_layout
-            self._index_loaded = True
-        return self._index_doc
+    def _ensure_index(self, *, state: _OverlayPackState | None = None) -> dict[str, Any] | None:
+        st = self._state if state is None else state
+        with st.lock:
+            if not st.index_loaded:
+                patch_pack_index = st.data_pack.load_patch_pack_index()
+                index_doc: dict[str, Any] | None = (
+                    build_index_from_patch_pack(patch_pack_index)
+                    if patch_pack_index is not None
+                    else None
+                )
+                rom_to_layout: dict[str, dict[str, Any]] = {}
+                if index_doc is not None:
+                    for entry in index_doc["layouts"]:
+                        for rom in entry["roms"]:
+                            rom_to_layout[str(rom).upper()] = entry
+                st.patch_pack_index = patch_pack_index
+                st.index_doc = index_doc
+                st.rom_to_layout = rom_to_layout
+                st.index_loaded = True
+            return st.index_doc
 
-    def _load_patch_pack_shard(self, layout_id: str) -> dict[str, Any]:
-        cached = self._patch_pack_shards.get(layout_id)
-        if cached is not None:
-            return cached
-        loaded = self._data_pack.load_patch_pack_shard(layout_id, index_doc=self._patch_pack_index)
-        if loaded is None:
-            raise FileNotFoundError(f"patch-pack shard for layout {layout_id!r} is unavailable")
-        self._patch_pack_shards[layout_id] = loaded
-        return loaded
+    def _load_patch_pack_shard(
+        self, layout_id: str, *, state: _OverlayPackState | None = None
+    ) -> dict[str, Any]:
+        st = self._state if state is None else state
+        with st.lock:
+            cached = st.patch_pack_shards.get(layout_id)
+            if cached is not None:
+                return cached
+            loaded = st.data_pack.load_patch_pack_shard(layout_id, index_doc=st.patch_pack_index)
+            if loaded is None:
+                raise FileNotFoundError(f"patch-pack shard for layout {layout_id!r} is unavailable")
+            st.patch_pack_shards[layout_id] = loaded
+            return loaded
 
-    def _stock_tables_for_rom(self, xmlid: str) -> dict[str, dict[str, Any]]:
+    @staticmethod
+    def _stock_tables_for_rom(state: _OverlayPackState, xmlid: str) -> dict[str, dict[str, Any]]:
         key = xmlid.strip().upper()
-        cached = self._rom_def_tables_cache.get(key)
-        if cached is not None:
-            return cached
-        entry = self._data_pack.load_rom_def_entry(xmlid)
-        if entry is None:
-            raise FileNotFoundError(
-                f"stock rom-def entry for {key!r} is unavailable for patch-pack map slots"
-            )
-        by_id: dict[str, dict[str, Any]] = {}
-        for tbl in entry.get("tables") or ():
-            if isinstance(tbl, Mapping) and tbl.get("id"):
-                by_id[str(tbl["id"])] = dict(tbl)
-        self._rom_def_tables_cache[key] = by_id
-        return by_id
+        with state.lock:
+            cached = state.rom_def_tables_cache.get(key)
+            if cached is not None:
+                return cached
+            entry = state.data_pack.load_rom_def_entry(xmlid)
+            if entry is None:
+                raise FileNotFoundError(
+                    f"stock rom-def entry for {key!r} is unavailable for patch-pack map slots"
+                )
+            by_id: dict[str, dict[str, Any]] = {}
+            for tbl in entry.get("tables") or ():
+                if isinstance(tbl, Mapping) and tbl.get("id"):
+                    by_id[str(tbl["id"])] = dict(tbl)
+            state.rom_def_tables_cache[key] = by_id
+            return by_id
 
     def _materialize_layout_shard(
         self,
+        state: _OverlayPackState,
         *,
         layout_id: str,
         xmlid: str,
         active_features: list[str],
     ) -> dict[str, Any]:
-        if self._patch_pack_index is None:
-            raise FileNotFoundError("patch-pack index is unavailable")
-        pp_shard = self._load_patch_pack_shard(layout_id)
-        stock_tables = (
-            self._stock_tables_for_rom(xmlid)
-            if patch_pack_layout_needs_stock_tables(
-                self._patch_pack_index, layout_id, active_features, shard=pp_shard
+        with state.lock:
+            if state.patch_pack_index is None:
+                raise FileNotFoundError("patch-pack index is unavailable")
+            pp_shard = self._load_patch_pack_shard(layout_id, state=state)
+            stock_tables = (
+                self._stock_tables_for_rom(state, xmlid)
+                if patch_pack_layout_needs_stock_tables(
+                    state.patch_pack_index, layout_id, active_features, shard=pp_shard
+                )
+                else None
             )
-            else None
-        )
-        return materialize_overlay_shard_from_patch_pack(
-            self._patch_pack_index,
-            layout_id,
-            active_features=active_features,
-            stock_tables_by_id=stock_tables,
-            shard=pp_shard,
-        )
+            return materialize_overlay_shard_from_patch_pack(
+                state.patch_pack_index,
+                layout_id,
+                active_features=active_features,
+                stock_tables_by_id=stock_tables,
+                shard=pp_shard,
+            )
 
     def _corrupt_vqbh_resolution(
         self,
@@ -450,6 +465,7 @@ class VqRomDefinitionOverlayProvider:
         self,
         raw: bytes,
         *,
+        state: _OverlayPackState,
         index_doc: Mapping[str, Any],
         layout_id: str,
         cs_layout_id: str,
@@ -513,6 +529,7 @@ class VqRomDefinitionOverlayProvider:
             )
 
         shard = self._materialize_layout_shard(
+            state,
             layout_id=layout_id,
             xmlid=xmlid,
             active_features=active_features,
@@ -575,6 +592,7 @@ class VqRomDefinitionOverlayProvider:
         self,
         raw: bytes,
         *,
+        state: _OverlayPackState,
         layout_entry: Mapping[str, Any],
         index_doc: Mapping[str, Any],
         layout_id: str,
@@ -592,6 +610,7 @@ class VqRomDefinitionOverlayProvider:
             )
 
         shard = self._materialize_layout_shard(
+            state,
             layout_id=layout_id,
             xmlid=xmlid,
             active_features=active_features,
@@ -641,8 +660,10 @@ class VqRomDefinitionOverlayProvider:
         """Detect installed VQ HR patch features using optional explicit VQBH ``anchor_addr``."""
         rom_id = getattr(base_definition, "rom_id", None)
         xmlid = str(getattr(rom_id, "xmlid", "") or "").strip()
-        index_doc = self._ensure_index() if xmlid else None
-        layout_entry = self._rom_to_layout.get(xmlid.upper()) if index_doc is not None else None
+        state = self._state
+        with state.lock:
+            index_doc = self._ensure_index(state=state) if xmlid else None
+            layout_entry = state.rom_to_layout.get(xmlid.upper()) if index_doc is not None else None
         if index_doc is None or layout_entry is None:
             return None
 
@@ -689,6 +710,7 @@ class VqRomDefinitionOverlayProvider:
         ):
             return self._resolve_vqbh_overlay(
                 raw,
+                state=state,
                 index_doc=index_doc,
                 layout_id=layout_id,
                 cs_layout_id=cs_layout_id,
@@ -699,6 +721,7 @@ class VqRomDefinitionOverlayProvider:
 
         return self._resolve_legacy_overlay(
             raw,
+            state=state,
             layout_entry=layout_entry,
             index_doc=index_doc,
             layout_id=layout_id,

@@ -35,6 +35,7 @@ class _RecordingContext:
     rom_definition_sources: list[Path] = field(default_factory=list)
     rom_overlay_providers: list[Any] = field(default_factory=list)
     rom_image_resolvers: list[Any] = field(default_factory=list)
+    rom_builders: list[Any] = field(default_factory=list)
     checksums: list[Any] = field(default_factory=list)
     flashers: list[Any] = field(default_factory=list)
     live_tuning: list[Any] = field(default_factory=list)
@@ -78,6 +79,9 @@ class _RecordingContext:
 
     def register_rom_image_resolver(self, provider: Any) -> None:
         self.rom_image_resolvers.append(provider)
+
+    def register_rom_builder(self, provider: Any) -> None:
+        self.rom_builders.append(provider)
 
     def register_checksum(self, provider: Any) -> None:
         self.checksums.append(provider)
@@ -143,6 +147,8 @@ def test_plugin_omits_settings_tab_ignores_legacy_settings_and_keeps_protocol_in
     assert ctx.rom_definition_sources == [(ROOT / "defs" / "rom-defs").resolve()]
     assert ctx.rom_overlay_providers == [plugin.overlay_provider]
     assert ctx.rom_image_resolvers == [plugin.rom_resolver]
+    assert ctx.rom_builders == [plugin.rom_builder_provider]
+    assert plugin.manifest.api_version == "1.6"
     assert plugin.hitachi_flasher._data_pack is plugin.data_pack
     assert plugin.live_tuning_provider._data_pack is plugin.data_pack
     assert release_version.parse_semver(plugin_mod.VQ_PLUGIN_VERSION).canonical == (
@@ -206,6 +212,7 @@ def test_plugin_omits_settings_tab_ignores_legacy_settings_and_keeps_protocol_in
             ("rom_definition_source", ctx.rom_definition_sources),
             ("rom_overlay_provider", ctx.rom_overlay_providers),
             ("rom_image_resolver", ctx.rom_image_resolvers),
+            ("rom_builder", ctx.rom_builders),
             ("checksum", ctx.checksums),
             ("flash", ctx.flashers),
             ("live_tuning", ctx.live_tuning),

@@ -14,6 +14,10 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from ._patch_pack_build_validate import (
+    validate_can_telemetry_manifest,
+    validate_checksum_schemas,
+)
 from .errors import RomBuilderError
 from .relocator import bundle_from_dict
 
@@ -634,40 +638,6 @@ def validate_one_fused_callsite_list(raw_groups: object, *, label: str) -> None:
         decode_fused_callsite_sites(grp, label=f"{label}[{g_idx}]")
 
 
-def validate_runtime_spec(raw: object, *, label: str) -> None:
-    rspec = require_mapping(raw, label)
-    if (
-        "live_tuning_standalone_can" in rspec
-        and type(rspec["live_tuning_standalone_can"]) is not bool
-    ):
-        raise RomBuilderError(f"{label}.live_tuning_standalone_can must be a boolean")
-
-
-def validate_window_list(raw: object, *, label: str) -> None:
-    wins = require_list(raw, label)
-    for idx, item in enumerate(wins):
-        win = require_mapping(item, f"{label}[{idx}]")
-        require_str(win.get("name"), f"{label}[{idx}].name")
-        start = require_int(win.get("start"), f"{label}[{idx}].start")
-        end = require_int(win.get("end"), f"{label}[{idx}].end")
-        if end <= start:
-            raise RomBuilderError(f"{label}[{idx}]: window end {end:#x} <= start {start:#x}")
-
-
-def validate_hcan1_mailbox_table(raw: object, *, label: str) -> None:
-    mb = require_mapping(raw, label)
-    start = require_int(mb.get("mailbox_table_start"), f"{label}.mailbox_table_start")
-    count = require_int(mb.get("mailbox_record_count"), f"{label}.mailbox_record_count")
-    if start < 0 or count <= 0:
-        raise RomBuilderError(f"{label}: invalid mailbox table ({start:#x}, count={count})")
-    tx_types = require_list(mb.get("valid_tx_types"), f"{label}.valid_tx_types")
-    if not tx_types or any(type(t) is not int for t in tx_types):
-        raise RomBuilderError(f"{label}.valid_tx_types must be a non-empty list of integers")
-    if type(mb.get("off_table_mb31_available")) is not bool:
-        raise RomBuilderError(f"{label}.off_table_mb31_available must be a boolean")
-    require_str(mb.get("driver_generation"), f"{label}.driver_generation")
-
-
 def validate_layout_roms(
     lid: str,
     lay: Mapping[str, Any],
@@ -767,16 +737,28 @@ def validate_common_sections(
     bundle_from_dict(
         dict(require_mapping(root["archetype_templates"], f"{source_label}.archetype_templates"))
     )
-    cs_schemas = require_mapping(root["checksum_schemas"], f"{source_label}.checksum_schemas")
+    cs_schemas = validate_checksum_schemas(
+        root["checksum_schemas"], label=f"{source_label}.checksum_schemas"
+    )
     if len(cs_schemas) != EXPECTED_CHECKSUM_SCHEMA_COUNT:
         raise RomBuilderError(
             f"{source_label}.checksum_schemas has {len(cs_schemas)} schemas, "
             f"expected {EXPECTED_CHECKSUM_SCHEMA_COUNT}"
         )
     fg = require_mapping(root["feature_graph"], f"{source_label}.feature_graph")
-    for fg_key in ("feature_order", "feature_bits", "chain_hook_points", "section_codes"):
+    for fg_key in (
+        "feature_order",
+        "feature_bits",
+        "chain_hook_points",
+        "section_codes",
+        "can_telemetry_manifest",
+    ):
         if fg_key not in fg:
             raise RomBuilderError(f"{source_label}.feature_graph missing {fg_key!r}")
+    validate_can_telemetry_manifest(
+        fg["can_telemetry_manifest"],
+        label=f"{source_label}.feature_graph.can_telemetry_manifest",
+    )
 
     deferred = require_mapping(root["deferred_layouts"], f"{source_label}.deferred_layouts")
     ov_doc = require_mapping(root["overlay_descriptors"], f"{source_label}.overlay_descriptors")

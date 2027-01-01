@@ -873,9 +873,9 @@ def test_chassis_kline_abs_calibrations_and_packaging_contract(tmp_path: Path) -
         assert bytes((0x30, lid, 0x00, 0xFF)) in conn.requests
     kl_abs.close()
 
-    # Verify full self-contained plugin ZIP passes Studio SDK v1.5 contract cleanly.
+    # Verify full self-contained plugin ZIP passes Studio SDK v1.6 contract cleanly.
     summary = build_plugin_zip.build_plugin_archive(output_dir=tmp_path)
-    report = verify_plugin_contract(summary.zip_path, api_version="1.5")
+    report = verify_plugin_contract(summary.zip_path, api_version="1.6")
     assert report.passed is True, f"contract errors={report.errors}, warnings={report.warnings}"
     assert report.errors == ()
     assert report.warnings == ()
