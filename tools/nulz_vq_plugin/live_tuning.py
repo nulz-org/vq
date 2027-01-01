@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import contextlib
 from bisect import bisect_right
+from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, Self
 
 from nulz_studio_sdk import (
@@ -63,7 +64,7 @@ from .live_tuning_types import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping, Sequence
+    from collections.abc import Callable, Sequence
     from types import TracebackType
 
     from nulz_studio_sdk import RomSessionProtocol as RomSession
@@ -716,7 +717,7 @@ class VqLiveTuningProvider:
                 rom_def = getattr(session, "definition", None)
                 rom_meta = getattr(rom_def, "live_tuning", None)
                 pm = getattr(rom_meta, "protocol_meta", None) or {}
-                raw_id = pm.get("base_can_id") if isinstance(pm, dict) else None
+                raw_id = pm.get("base_can_id") if isinstance(pm, Mapping) else None
                 if type(raw_id) is int and raw_id > 0:
                     eff_base_can_id = raw_id
             eff_transport = self.create_transport(

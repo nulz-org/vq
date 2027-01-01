@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from collections.abc import Mapping
 from typing import Any
@@ -30,6 +31,26 @@ EXPECTED_CHECKSUM_SCHEMA_COUNT = 36
 VALID_FUSED_ABI_CLASSES: frozenset[str] = frozenset({"exp2d", "exp1d", "r4"})
 VALID_LAYOUT_STATUSES: frozenset[str] = frozenset({"ready", "planned"})
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+_VALID_SHARED_TABLE_TYPES: frozenset[str] = frozenset({"1D", "2D", "3D", "Switch", "BitwiseSwitch"})
+_STORAGE_WIDTHS: Mapping[str, int] = {
+    "uint8": 1,
+    "int8": 1,
+    "uint16": 2,
+    "int16": 2,
+    "uint32": 4,
+    "int32": 4,
+    "float": 4,
+    "bloblist": 1,
+    "hex": 1,
+}
+_ALLOWED_SCALING_KEYS: frozenset[str] = frozenset(
+    {"units", "expression", "to_raw", "format", "fine", "coarse", "name"}
+)
+_ALLOWED_STATE_KEYS: frozenset[str] = frozenset({"name", "data", "data_hex"})
+_ALLOWED_BIT_KEYS: frozenset[str] = frozenset({"name", "position", "description"})
+_VALID_ENDIANS: frozenset[str] = frozenset(
+    {"big", "be", "big-endian", "little", "le", "little-endian"}
+)
 
 BODY_HASH_KEYS: tuple[str, ...] = (
     "archetype_templates",
@@ -247,6 +268,175 @@ def validate_sections_map(raw: object, *, label: str) -> dict[str, dict[str, int
     return out
 
 
+def _parse_hex_bytes(raw: object, label: str) -> bytes:
+    text = require_str(raw, label)
+    tokens = text.split()
+    cleaned: list[str] = []
+    for raw_tok in tokens:
+        tok = raw_tok[2:] if raw_tok.lower().startswith("0x") else raw_tok
+        if not tok:
+            raise RomBuilderError(f"{label}: empty hex token in {text!r}")
+        if len(tok) % 2 == 1:
+            if len(tokens) == 1 and len(tok) > 1:
+                raise RomBuilderError(f"{label}: odd-length hex string {text!r}")
+            tok = "0" + tok
+        cleaned.append(tok)
+    try:
+        payload = bytes.fromhex("".join(cleaned))
+    except ValueError as exc:
+        raise RomBuilderError(f"{label}: invalid hex bytes {text!r}: {exc}") from exc
+    if not payload:
+        raise RomBuilderError(f"{label}: empty hex payload")
+    return payload
+
+
+def _validate_scaling_schema(raw: object, label: str) -> None:
+    sc = require_mapping(raw, label)
+    extra = set(sc) - _ALLOWED_SCALING_KEYS
+    if extra:
+        raise RomBuilderError(f"{label}: unsupported scaling key(s) {sorted(extra)!r}")
+    require_str(sc.get("units"), f"{label}.units")
+    require_str(sc.get("expression"), f"{label}.expression")
+    if sc.get("to_raw") is not None:
+        require_str(sc["to_raw"], f"{label}.to_raw")
+    fmt = require_str(sc.get("format"), f"{label}.format")
+    if fmt.startswith("%"):
+        raise RomBuilderError(f"{label}.format must use Studio DecimalFormat, not printf {fmt!r}")
+    for step_key in ("fine", "coarse"):
+        step = sc.get(step_key)
+        if step is None:
+            continue
+        if (
+            isinstance(step, bool)
+            or not isinstance(step, (int, float))
+            or not math.isfinite(float(step))
+            or float(step) <= 0.0
+        ):
+            raise RomBuilderError(
+                f"{label}.{step_key} must be a positive finite number, got {step!r}"
+            )
+
+
+def _validate_scalings_list(raw: object, label: str) -> None:
+    items = require_list(raw, label)
+    for idx, item in enumerate(items):
+        _validate_scaling_schema(item, f"{label}[{idx}]")
+
+
+def _validate_shared_axis(raw: object, label: str) -> None:
+    ax = require_mapping(raw, label)
+    kind = require_str(ax.get("kind"), f"{label}.kind")
+    if kind != "static":
+        raise RomBuilderError(
+            f"{label}: shared table axis must be 'static' (address-independent), got {kind!r}"
+        )
+    if ax.get("address") is not None:
+        raise RomBuilderError(f"{label} must be address-independent (found 'address')")
+    if ax.get("mirrors"):
+        raise RomBuilderError(f"{label} must be address-independent (found 'mirrors')")
+    if ax.get("scaling") is not None:
+        _validate_scaling_schema(ax["scaling"], f"{label}.scaling")
+    if ax.get("scalings") is not None:
+        _validate_scalings_list(ax["scalings"], f"{label}.scalings")
+
+
+def _validate_switch_states(raw: object, *, expected_bytes: int | None, label: str) -> None:
+    states = require_list(raw, label)
+    if not states:
+        raise RomBuilderError(f"{label}: switch states must not be empty")
+    expected_len: int | None = None
+    for idx, raw_st in enumerate(states):
+        st_label = f"{label}[{idx}]"
+        st = require_mapping(raw_st, st_label)
+        extra = set(st) - _ALLOWED_STATE_KEYS
+        if extra:
+            raise RomBuilderError(f"{st_label}: unsupported switch state key(s) {sorted(extra)!r}")
+        require_str(st.get("name"), f"{st_label}.name")
+        raw_hex = st["data_hex"] if st.get("data_hex") is not None else st.get("data")
+        payload = _parse_hex_bytes(raw_hex, f"{st_label}.data")
+        if expected_len is None:
+            expected_len = len(payload)
+        elif len(payload) != expected_len:
+            raise RomBuilderError(
+                f"{st_label}: inconsistent switch state byte length "
+                f"({len(payload)} != {expected_len})"
+            )
+        if expected_bytes is not None and len(payload) != expected_bytes:
+            raise RomBuilderError(
+                f"{st_label}: switch state byte length {len(payload)} != expected {expected_bytes}"
+            )
+
+
+def _validate_bitwise_bits(raw: object, *, max_bits: int, label: str) -> None:
+    bits = require_list(raw, label)
+    if not bits:
+        raise RomBuilderError(f"{label}: bitwise switch bits must not be empty")
+    for idx, raw_bit in enumerate(bits):
+        b_label = f"{label}[{idx}]"
+        bit = require_mapping(raw_bit, b_label)
+        extra = set(bit) - _ALLOWED_BIT_KEYS
+        if extra:
+            raise RomBuilderError(f"{b_label}: unsupported bit key(s) {sorted(extra)!r}")
+        require_str(bit.get("name"), f"{b_label}.name")
+        pos = require_int(bit.get("position"), f"{b_label}.position")
+        if not (0 <= pos < max_bits):
+            raise RomBuilderError(f"{b_label}.position {pos} out of range 0..{max_bits - 1}")
+
+
+def _validate_shared_table_geometry(
+    tbl: Mapping[str, Any], label: str
+) -> tuple[str, str, int, int]:
+    require_str(tbl.get("name"), f"{label}.name")
+    ttype = require_str(tbl.get("type"), f"{label}.type")
+    if ttype not in _VALID_SHARED_TABLE_TYPES:
+        raise RomBuilderError(f"{label}: unsupported table type {ttype!r}")
+    storage = require_str(tbl.get("storage_type"), f"{label}.storage_type").lower()
+    if storage not in _STORAGE_WIDTHS:
+        raise RomBuilderError(f"{label}: unsupported storage_type {storage!r}")
+    size_x = require_int(tbl.get("size_x", 1), f"{label}.size_x")
+    size_y = require_int(tbl.get("size_y", 1), f"{label}.size_y")
+    if size_x <= 0 or size_y <= 0:
+        raise RomBuilderError(f"{label}: invalid dimensions {size_x}x{size_y}")
+    if ttype in ("1D", "2D", "BitwiseSwitch") and size_y != 1:
+        raise RomBuilderError(f"{label}: {ttype} table must have size_y == 1, got {size_y}")
+    raw_endian = tbl.get("endian")
+    if raw_endian is not None:
+        if not isinstance(raw_endian, str):
+            raise RomBuilderError(f"{label}.endian must be a string, got {raw_endian!r}")
+        norm_endian = raw_endian.strip().lower()
+        if norm_endian and norm_endian not in _VALID_ENDIANS:
+            raise RomBuilderError(f"{label}: unsupported endian {raw_endian!r}")
+    if tbl.get("mirrors"):
+        raise RomBuilderError(f"{label} must be address-independent (found 'mirrors')")
+    return ttype, storage, size_x, size_y
+
+
+def _validate_shared_table_schema(tbl: Mapping[str, Any], label: str) -> None:
+    ttype, storage, size_x, size_y = _validate_shared_table_geometry(tbl, label)
+    if tbl.get("scaling") is not None:
+        _validate_scaling_schema(tbl["scaling"], f"{label}.scaling")
+    if tbl.get("scalings") is not None:
+        _validate_scalings_list(tbl["scalings"], f"{label}.scalings")
+    for ax_key in ("x_axis", "y_axis"):
+        if tbl.get(ax_key) is not None:
+            _validate_shared_axis(tbl[ax_key], f"{label}.{ax_key}")
+    if ttype == "Switch":
+        expected_bytes = (
+            None if storage == "bloblist" else _STORAGE_WIDTHS[storage] * size_x * size_y
+        )
+        _validate_switch_states(
+            tbl.get("states"), expected_bytes=expected_bytes, label=f"{label}.states"
+        )
+    elif tbl.get("states") is not None:
+        raise RomBuilderError(f"{label}: non-Switch ({ttype}) table must not define states")
+    if ttype == "BitwiseSwitch":
+        _validate_bitwise_bits(
+            tbl.get("bits"), max_bits=_STORAGE_WIDTHS[storage] * 8, label=f"{label}.bits"
+        )
+    elif tbl.get("bits") is not None:
+        raise RomBuilderError(f"{label}: non-BitwiseSwitch ({ttype}) table must not define bits")
+
+
 def validate_shared_tables(
     shared_tables: list[Any],
     features: Mapping[str, Any],
@@ -257,26 +447,26 @@ def validate_shared_tables(
     seen_shared: set[str] = set()
     has_can_cfg_table = False
     for idx, raw_tbl in enumerate(shared_tables):
-        tbl = require_mapping(raw_tbl, f"{label}.shared_tables[{idx}]")
+        t_label = f"{label}.shared_tables[{idx}]"
+        tbl = require_mapping(raw_tbl, t_label)
         if "address" in tbl:
-            raise RomBuilderError(
-                f"{label}.shared_tables[{idx}] must be address-independent (found 'address')"
-            )
-        tid = require_str(tbl.get("id"), f"{label}.shared_tables[{idx}].id")
+            raise RomBuilderError(f"{t_label} must be address-independent (found 'address')")
+        tid = require_str(tbl.get("id"), f"{t_label}.id")
         if not tid.startswith("patch:"):
-            raise RomBuilderError(f"{label}.shared_tables[{idx}].id must start with 'patch:'")
+            raise RomBuilderError(f"{t_label}.id must start with 'patch:'")
         if tid in seen_shared:
             raise RomBuilderError(f"{label}: duplicate shared table id {tid!r}")
         seen_shared.add(tid)
-        feat_id = require_str(tbl.get("feature_id"), f"{label}.shared_tables[{idx}].feature_id")
+        feat_id = require_str(tbl.get("feature_id"), f"{t_label}.feature_id")
         if feat_id not in features:
             raise RomBuilderError(
                 f"{label}: shared table {tid!r} references unknown feature {feat_id!r}"
             )
-        sec_id = require_str(tbl.get("section_id"), f"{label}.shared_tables[{idx}].section_id")
-        off = require_int(tbl.get("offset"), f"{label}.shared_tables[{idx}].offset")
+        sec_id = require_str(tbl.get("section_id"), f"{t_label}.section_id")
+        off = require_int(tbl.get("offset"), f"{t_label}.offset")
         if off < 0:
             raise RomBuilderError(f"{label}: shared table {tid!r} has negative offset {off}")
+        _validate_shared_table_schema(tbl, f"{t_label}({tid})")
         if feat_id == "can_telemetry" and sec_id == "CAN_CFG":
             has_can_cfg_table = True
     if not has_can_cfg_table:

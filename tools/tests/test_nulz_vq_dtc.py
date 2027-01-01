@@ -752,3 +752,24 @@ def test_nissan_ncs_clear_dtcs_falls_back_to_kwp_ffff_and_uds_ffffff() -> None:
         (0x14, b"\xff\xff\xff"),
         (0x14, b"\x40\x00"),
     ]
+
+
+def test_parse_dtc_catalog_accepts_frozen_mapping_proxy() -> None:
+    """parse_dtc_catalog accepts MappingProxyType inputs matching its Mapping annotation."""
+    import types
+
+    from tools.nulz_vq_plugin.dtc_catalog import parse_dtc_catalog
+
+    doc = types.MappingProxyType(
+        {
+            "schema_version": 1,
+            "targets": types.MappingProxyType(
+                {"ecm": types.MappingProxyType({"P1234": "Test Fault"})}
+            ),
+            "flat_priority_order": ["ecm"],
+            "extra_flat_descriptions": types.MappingProxyType({}),
+        }
+    )
+    by_target, flat = parse_dtc_catalog(doc)
+    assert by_target["ecm"]["P1234"] == "Test Fault"
+    assert flat["P1234"] == "Test Fault"

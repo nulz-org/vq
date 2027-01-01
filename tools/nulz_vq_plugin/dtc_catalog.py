@@ -2,13 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from types import MappingProxyType
-from typing import TYPE_CHECKING
 
 from .data_pack import VqDataPack, discover_default_data_pack
-
-if TYPE_CHECKING:
-    from collections.abc import Mapping
 
 # Generic SAE J2012 OBD-II codes already supplied by Studio's built-in catalog.
 # Under Plugin API v1.0, ``dtc_descriptions()`` is merged globally across all
@@ -88,7 +85,7 @@ STUDIO_BUILTIN_GENERIC_SAE_CODES: frozenset[str] = frozenset(
 
 
 def _validate_str_map(raw: object, label: str) -> Mapping[str, str]:
-    if not isinstance(raw, dict):
+    if not isinstance(raw, Mapping):
         raise TypeError(f"DTC catalog {label} must be a JSON object")
     cleaned: dict[str, str] = {}
     for code, title in raw.items():
@@ -109,7 +106,7 @@ def parse_dtc_catalog(
         raise ValueError(f"unsupported DTC catalog schema_version {schema_version!r}")
 
     raw_targets = doc.get("targets")
-    if not isinstance(raw_targets, dict) or not raw_targets:
+    if not isinstance(raw_targets, Mapping) or not raw_targets:
         raise ValueError("DTC catalog must contain a non-empty 'targets' mapping")
     by_target: dict[str, Mapping[str, str]] = {}
     for target_id, mapping in raw_targets.items():

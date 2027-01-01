@@ -10078,12 +10078,12 @@
         "size_y": 1,
         "states": [
           {
-            "name": "Disabled (Wait for START)",
-            "value": 0
+            "data": "00",
+            "name": "Disabled (Wait for START)"
           },
           {
-            "name": "Enabled (Autostart)",
-            "value": 1
+            "data": "01",
+            "name": "Enabled (Autostart)"
           }
         ],
         "storage_type": "uint8",
@@ -10098,12 +10098,11 @@
         "name": "CAN Telemetry v3 Tick Divisor",
         "offset": 6,
         "scaling": {
-          "format": "%.0f",
-          "from_expr": "x",
-          "increment": 1.0,
-          "max": 255.0,
-          "min": 1.0,
-          "to_expr": "x",
+          "coarse": 5.0,
+          "expression": "x",
+          "fine": 1.0,
+          "format": "0",
+          "to_raw": "x",
           "units": "ticks"
         },
         "section_id": "CAN_CFG",
@@ -12127,6 +12126,6 @@
     ]
   },
   "pack_format": "patch-pack-sharded-v1",
-  "pack_version": "v1-5793b7aa2c4c",
+  "pack_version": "v1-652686ab2b8a",
   "schema_version": 1
 }

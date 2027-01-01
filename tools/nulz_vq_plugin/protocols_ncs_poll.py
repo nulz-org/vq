@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import math
 import struct
+from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 
 from nulz_studio_sdk import (
@@ -25,7 +26,7 @@ from .protocols_ncs_services import NISSAN_WORK_SUPPORT_VIN_LID, _import_crc16
 
 if TYPE_CHECKING:
     import threading
-    from collections.abc import Callable, Mapping, Sequence
+    from collections.abc import Callable, Sequence
 
     from nulz_studio_sdk import ProtocolParameter, UdsDidSpec
 
@@ -411,7 +412,7 @@ class _NissanNcsPollingMixin:
             raw = read_fn(self)
         except (NegativeResponseError, ProtocolError, IsoTpTimeoutError):
             return {}
-        if not isinstance(raw, dict):
+        if not isinstance(raw, Mapping):
             return {}
         out: dict[str, Any] = {}
         for raw_key, val in raw.items():
