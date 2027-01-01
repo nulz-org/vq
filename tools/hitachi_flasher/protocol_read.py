@@ -211,11 +211,27 @@ def _append_vqbh_anchor_probes(
             code_probes.append((addr, CODE_FINGERPRINT_PROBE_LEN, f"VQBH_anchor@0x{addr:06X}"))
 
 
+def _append_legacy_code_probes(
+    raw: bytes,
+    code_probes: list[tuple[int, int, str]],
+    *,
+    legacy_probe_addrs: Sequence[int] = (),
+) -> None:
+    for addr in dict.fromkeys(int(a) for a in legacy_probe_addrs):
+        if (
+            addr >= CODE_START
+            and addr + 4 <= len(raw)
+            and not _is_probe_covered(addr, 4, code_probes)
+        ):
+            code_probes.append((addr, 4, f"legacy_probe@0x{addr:06X}"))
+
+
 def _collect_cal_only_code_probes(
     raw: bytes,
     rom_checksum_layout: object,
     *,
     vqbh_anchors: Sequence[int] = (),
+    legacy_probe_addrs: Sequence[int] = (),
 ) -> list[tuple[int, int, str]]:
     code_probes: list[tuple[int, int, str]] = [
         (CODE_START, CODE_FINGERPRINT_PROBE_LEN, "SUM16_B+code_head"),
@@ -223,6 +239,7 @@ def _collect_cal_only_code_probes(
     _append_vqbh_probes(raw, code_probes, vqbh_anchors=vqbh_anchors)
     _append_scanned_magic_probes(raw, code_probes)
     _append_vqbh_anchor_probes(raw, code_probes, vqbh_anchors=vqbh_anchors)
+    _append_legacy_code_probes(raw, code_probes, legacy_probe_addrs=legacy_probe_addrs)
     _append_runtime32_probes(raw, rom_checksum_layout, code_probes)
     return code_probes
 
@@ -545,7 +562,7 @@ class _HitachiReadMixin:
     # Fast ~20-40 ms SUM16_B + code-region header probe for Cal-Only auto-detect
     # ------------------------------------------------------------------
 
-    def probe_cal_only_eligible(
+    def probe_cal_only_eligible(  # noqa: PLR0913
         self,
         target_image: bytes | bytearray,
         *,
@@ -553,6 +570,7 @@ class _HitachiReadMixin:
         rom_checksum_layout: object = None,
         patch_windows: Sequence[tuple[int, int]] | None = None,
         vqbh_anchors: Sequence[int] = (),
+        legacy_probe_addrs: Sequence[int] = (),
     ) -> bool:
         """Fail-closed ~20-40 ms ``10 FB -> SID 0x23`` probe for ``34 81`` Cal-Only eligibility.
 
@@ -605,7 +623,10 @@ class _HitachiReadMixin:
             return False
 
         code_probes = _collect_cal_only_code_probes(
-            raw, rom_checksum_layout, vqbh_anchors=vqbh_anchors
+            raw,
+            rom_checksum_layout,
+            vqbh_anchors=vqbh_anchors,
+            legacy_probe_addrs=legacy_probe_addrs,
         )
         cal_hdr_probe_len = max(CODE_FINGERPRINT_PROBE_LEN, EMBEDDED_ROM_ID_BLOCK_END - CAL_START)
         total_bytes = sum(length for _addr, length, _label in code_probes) + cal_hdr_probe_len
@@ -661,10 +682,14 @@ class _HitachiReadMixin:
         *,
         rom_checksum_layout: object = None,
         vqbh_anchors: Sequence[int] = (),
+        legacy_probe_addrs: Sequence[int] = (),
     ) -> None:
         """Fail-closed live ``10 FB -> 0x23`` check of cal header, ROM ID, and code probes."""
         code_probes = _collect_cal_only_code_probes(
-            raw, rom_checksum_layout, vqbh_anchors=vqbh_anchors
+            raw,
+            rom_checksum_layout,
+            vqbh_anchors=vqbh_anchors,
+            legacy_probe_addrs=legacy_probe_addrs,
         )
         cal_hdr_probe_len = max(CODE_FINGERPRINT_PROBE_LEN, EMBEDDED_ROM_ID_BLOCK_END - CAL_START)
         rom_id_slice_start = EMBEDDED_ROM_ID_START - CAL_START

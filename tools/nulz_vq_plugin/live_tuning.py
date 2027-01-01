@@ -56,6 +56,7 @@ from .live_tuning_types import (
     _is_axis_monotonic,  # noqa: F401
     _OwnedRegion,
     _parse_vq_direct_scalars,
+    _positive_int,
     _status_name,  # noqa: F401
     _status_or_none,  # noqa: F401
     _table_vq_fields,
@@ -111,18 +112,12 @@ class VqLiveTuningManager(
             spec.scalar_id: spec for spec in _parse_vq_direct_scalars(rom_meta)
         }
         vqbh_meta = _extract_vqbh_live_tuning_meta(session.stock_bytes, vqbh_anchors=vqbh_anchors)
-        vqbh_pool_base, vqbh_pool_size, vqbh_cfg_addr = (
-            vqbh_meta if vqbh_meta is not None else (0, 0, 0)
-        )
-        pm_pool_base = int(pm.get("pool_base") or 0)
-        pm_pool_size = int(pm.get("pool_size") or 0)
-        self._pool_base: int = (
-            pool_base
-            if pool_base is not None
-            else (pm_pool_base if pm_pool_base != 0 else vqbh_pool_base)
-        )
-        self._pool_size: int = pm_pool_size if pm_pool_size != 0 else vqbh_pool_size
-        self._vqbh_config_addr: int = vqbh_cfg_addr
+        vb, vs, vc, _ = vqbh_meta if vqbh_meta is not None else (0, 0, 0, 0)
+        pb, ps = _positive_int(pm.get("pool_base")), _positive_int(pm.get("pool_size"))
+        self._pool_base: int = pool_base if pool_base is not None else (pb or vb)
+        self._rom_pool_size: int = ps or vs
+        self._pool_size: int = self._rom_pool_size
+        self._vqbh_config_addr: int = vc
         self._max_slots: int = int(pm.get("max_slots") or ltp.MAX_SLOTS)
         self._max_slot_length: int = int(pm.get("max_slot_length") or ltp.MAX_SLOT_LENGTH)
         self._staging_size: int = int(pm.get("staging_size") or ltp.STAGING_SIZE)
@@ -708,18 +703,27 @@ class VqLiveTuningProvider:
     ) -> VqLiveTuningManager:
         """Create a ``VqLiveTuningManager`` wired to ``session`` and ``controller``."""
         del kwargs
+        vqbh_anchors = (
+            self._data_pack.vqbh_anchors_for_size(len(session.stock_bytes))
+            if self._data_pack is not None
+            else None
+        )
         if transport is not None:
-            eff_transport: LiveTuningTransportProvider = transport
-            owns_transport = False
+            eff_transport, owns_transport = transport, False
         else:
             eff_base_can_id = base_can_id
             if eff_base_can_id is None:
-                rom_def = getattr(session, "definition", None)
-                rom_meta = getattr(rom_def, "live_tuning", None)
+                rom_meta = getattr(getattr(session, "definition", None), "live_tuning", None)
                 pm = getattr(rom_meta, "protocol_meta", None) or {}
                 raw_id = pm.get("base_can_id") if isinstance(pm, Mapping) else None
                 if type(raw_id) is int and raw_id > 0:
                     eff_base_can_id = raw_id
+                else:
+                    vm = _extract_vqbh_live_tuning_meta(
+                        session.stock_bytes, vqbh_anchors=vqbh_anchors
+                    )
+                    if vm is not None and vm[3] > 0:
+                        eff_base_can_id = vm[3]
             eff_transport = self.create_transport(
                 controller,
                 base_can_id=eff_base_can_id,
@@ -727,11 +731,6 @@ class VqLiveTuningProvider:
                 max_retries=max_retries,
             )
             owns_transport = True
-        vqbh_anchors = (
-            self._data_pack.vqbh_anchors_for_size(len(session.stock_bytes))
-            if self._data_pack is not None
-            else None
-        )
         return VqLiveTuningManager(
             session,
             eff_transport,

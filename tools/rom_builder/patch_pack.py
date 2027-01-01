@@ -22,6 +22,11 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+from ._patch_pack_build_validate import (
+    validate_hcan1_mailbox_table,
+    validate_runtime_spec,
+    validate_window_list,
+)
 from ._patch_pack_validate import (
     EXPECTED_CHECKSUM_SCHEMA_COUNT,
     MAX_PATCH_PACK_BYTES,
@@ -46,14 +51,11 @@ from ._patch_pack_validate import (
     require_sha256,
     require_str,
     validate_common_sections,
-    validate_hcan1_mailbox_table,
     validate_layout_identity,
     validate_one_fused_callsite_list,
     validate_one_overlay_layout,
-    validate_runtime_spec,
     validate_sections_map,
     validate_shard_filename,
-    validate_window_list,
 )
 from .errors import RomBuilderError
 from .relocator import TemplateBundle, bundle_from_dict
@@ -144,6 +146,29 @@ _INDEX_TRANSPORT_LAYOUT_KEYS: frozenset[str] = frozenset(
 )
 
 
+def _validate_layout_feature_lists(
+    lay: Mapping[str, Any],
+    *,
+    features: Mapping[str, Any],
+    label: str,
+) -> None:
+    supported_set: set[str] = set()
+    for fid in require_list(lay.get("supported_features"), f"{label}.supported_features"):
+        f_str = require_str(fid, f"{label}.supported_features[]")
+        if f_str not in features:
+            raise RomBuilderError(f"{label}: unknown supported feature {f_str!r}")
+        supported_set.add(f_str)
+    if "hardware_verified_features" in lay:
+        for fid in require_list(
+            lay["hardware_verified_features"], f"{label}.hardware_verified_features"
+        ):
+            f_str = require_str(fid, f"{label}.hardware_verified_features[]")
+            if f_str not in supported_set:
+                raise RomBuilderError(
+                    f"{label}: hardware_verified_features entry {f_str!r} not in supported_features"
+                )
+
+
 def _validate_index_layout_entry(
     lid: str,
     raw_lay: object,
@@ -170,10 +195,7 @@ def _validate_index_layout_entry(
     mcu = require_str(lay.get("mcu"), f"{label}.mcu")
     if mcu not in ("SH7058", "SH7059"):
         raise RomBuilderError(f"{label}: invalid mcu {mcu!r}")
-    for fid in require_list(lay.get("supported_features"), f"{label}.supported_features"):
-        f_str = require_str(fid, f"{label}.supported_features[]")
-        if f_str not in features:
-            raise RomBuilderError(f"{label}: unknown supported feature {f_str!r}")
+    _validate_layout_feature_lists(lay, features=features, label=label)
     if "fingerprint" in lay:
         require_mapping(lay["fingerprint"], f"{label}.fingerprint")
     if "sections" in lay:
@@ -388,6 +410,26 @@ def _validate_full_layouts(
         validate_layout_identity(
             lid, lay, cs_schemas=cs_schemas, seen_roms=seen_roms, source_label=source_label
         )
+        supported_set = {
+            require_str(fid, f"{source_label}.layouts[{lid}].supported_features[]")
+            for fid in require_list(
+                lay.get("supported_features", []),
+                f"{source_label}.layouts[{lid}].supported_features",
+            )
+        }
+        if "hardware_verified_features" in lay:
+            for fid in require_list(
+                lay["hardware_verified_features"],
+                f"{source_label}.layouts[{lid}].hardware_verified_features",
+            ):
+                f_str = require_str(
+                    fid, f"{source_label}.layouts[{lid}].hardware_verified_features[]"
+                )
+                if supported_set and f_str not in supported_set:
+                    raise RomBuilderError(
+                        f"{source_label}.layouts[{lid}]: hardware_verified_features entry "
+                        f"{f_str!r} not in supported_features"
+                    )
         validate_hcan1_mailbox_table(
             lay.get("hcan1_mailbox_table"),
             label=f"{source_label}.layouts[{lid}].hcan1_mailbox_table",

@@ -49,6 +49,7 @@ class _VqLiveTuningLifecycleMixin:
         _expected_fingerprint: int | None
         _pool_base: int
         _pool_size: int
+        _rom_pool_size: int
         _max_slots: int
         _scalar_count: int
         _cap_flags: int
@@ -113,6 +114,12 @@ class _VqLiveTuningLifecycleMixin:
         self._validate_hello_capabilities(rom_meta, p0, p1, p2, expected_fingerprint)
         return p0, p1, p2
 
+    def _resolve_rom_pool_size(self, pm: Mapping[str, Any]) -> int:
+        pm_pool = pm.get("pool_size")
+        if type(pm_pool) is int and pm_pool > 0:
+            return pm_pool
+        return self._rom_pool_size if self._rom_pool_size > 0 else self._pool_size
+
     def _validate_hello_capabilities(
         self,
         rom_meta: LiveTuningRomMeta,
@@ -123,17 +130,13 @@ class _VqLiveTuningLifecycleMixin:
     ) -> None:
         ltp = self._ltp
         pm = getattr(rom_meta, "protocol_meta", None) or {}
-        rom_pool_size = int(pm.get("pool_size") or self._pool_size or 0)
+        rom_pool_size = self._resolve_rom_pool_size(pm)
         rom_max_slots = int(pm.get("max_slots") or ltp.MAX_SLOTS)
 
-        if self._pool_base <= 0:
+        if self._pool_base <= 0 or rom_pool_size <= 0:
+            missing = "pool_base" if self._pool_base <= 0 else "pool_size"
             self._fail_arm(
-                "Live Tuning pool_base unavailable from protocol_meta or VQBH; refusing to arm."
-            )
-            raise LiveTuningError(self._last_error)
-        if rom_pool_size <= 0:
-            self._fail_arm(
-                "Live Tuning pool_size unavailable from protocol_meta or VQBH; refusing to arm."
+                f"Live Tuning {missing} unavailable from protocol_meta or VQBH; refusing to arm."
             )
             raise LiveTuningError(self._last_error)
         if p0.protocol_version != ltp.PROTOCOL_VERSION:
@@ -166,7 +169,13 @@ class _VqLiveTuningLifecycleMixin:
                 self._fail_arm("Live Tuning config_addr unavailable from protocol_meta or VQBH")
                 raise LiveTuningError(self._last_error)
             req_fp = _extract_rom_ltcf_fingerprint(self._session.stock_bytes, config_addr=cfg_addr)
-        if req_fp is not None and p1.build_fingerprint != req_fp:
+            if req_fp is None:
+                self._fail_arm(
+                    f"Missing or corrupt LTCF build_fingerprint at 0x{cfg_addr:06X} "
+                    "in local ROM image; refusing to arm."
+                )
+                raise LiveTuningError(self._last_error)
+        if p1.build_fingerprint != req_fp:
             self._fail_arm(
                 f"ECU build_fingerprint mismatch: ECU reported 0x{p1.build_fingerprint:08X}, "
                 f"expected 0x{req_fp:08X}."

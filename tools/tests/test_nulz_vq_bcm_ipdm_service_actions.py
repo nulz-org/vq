@@ -887,7 +887,7 @@ def test_bcm_ipdm_plugin_archive_packaging_and_contract(tmp_path: Path) -> None:
         assert "service_actions_bcm_ipdm_catalog.py" in names
         assert "service_actions_bcm_ipdm.py" in names
 
-    report = verify_plugin_contract(summary.zip_path, api_version="1.5")
+    report = verify_plugin_contract(summary.zip_path, api_version="1.6")
     assert report.passed is True, f"errors={report.errors}, warnings={report.warnings}"
     assert report.errors == ()
     assert report.warnings == ()

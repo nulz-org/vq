@@ -7,6 +7,7 @@ with zero dependencies on repository-internal dashboard modules.
 from __future__ import annotations
 
 import hashlib
+import threading
 import time
 import weakref
 from contextlib import contextmanager
@@ -16,17 +17,25 @@ from nulz_studio_sdk import (
     FlashCapabilities,
     FlashEcuIdentity,
     FlashResult,
+    FlashWriteConstraints,
     IsoTpRequestClient,
     ProtocolError,
+    RomImageResolution,
     TransportConfig,
     TransportConnection,
 )
 
+from .flashers_hitachi_constraints import (
+    build_hitachi_flash_identity,
+    evaluate_hitachi_write_constraints,
+    legacy_cal_patch_windows_for_images,
+    legacy_code_probe_addrs_for_image,
+    validate_hitachi_write_blocks,
+)
 from .flashers_hitachi_support import (
     _AUTO_BLOCK_SIZE,
     _AUTO_CAL_BLOCK_INDICES,
     _EXPLICIT_CAL_BLOCK_INDICES,
-    _LOW_ROM_BLOCK_INDICES,
     HITACHI_CAL_START,
     HITACHI_CAN_PROVIDER_ID,
     HITACHI_CODE_START,
@@ -124,8 +133,12 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
+        self._lock = threading.RLock()
         self.config = config if config is not None else HitachiCanPluginConfig()
         self._data_pack: VqDataPack | None = data_pack
+        self._vqbh_anchors_cache: dict[int, tuple[int, ...]] = {}
+        self._patch_pack_index_loaded: bool = False
+        self._patch_pack_index: dict[str, Any] | None = None
         self._clock = clock
         self._sleep = sleep
         self._last_read: tuple[weakref.ReferenceType[Any], bytes] | None = None
@@ -137,12 +150,55 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         self._ignored_raw_identity: Any = None
 
     def set_data_pack(self, data_pack: VqDataPack) -> None:
-        self._data_pack = data_pack
+        with self._lock:
+            self._data_pack = data_pack
+            self._vqbh_anchors_cache.clear()
+            self._patch_pack_index_loaded = False
+            self._patch_pack_index = None
+
+    def _get_patch_pack_index(self) -> dict[str, Any] | None:
+        with self._lock:
+            if self._data_pack is None:
+                return None
+            if not self._patch_pack_index_loaded:
+                self._patch_pack_index = self._data_pack.load_patch_pack_index()
+                self._patch_pack_index_loaded = True
+            return self._patch_pack_index
 
     def _vqbh_anchors_for_image(self, image: bytes | bytearray) -> tuple[int, ...]:
-        if self._data_pack is None:
-            return ()
-        return self._data_pack.vqbh_anchors_for_size(len(image)) or ()
+        size = len(image)
+        with self._lock:
+            if self._data_pack is None:
+                return ()
+            cached = self._vqbh_anchors_cache.get(size)
+            if cached is None:
+                cached = self._data_pack.vqbh_anchors_for_size(size) or ()
+                self._vqbh_anchors_cache[size] = cached
+            return cached
+
+    def _legacy_probe_addrs_for_image(self, image: bytes | bytearray) -> tuple[int, ...]:
+        return legacy_code_probe_addrs_for_image(
+            image, patch_pack_index=self._get_patch_pack_index()
+        )
+
+    def evaluate_write_constraints(
+        self,
+        image: bytes,
+        *,
+        reference_image: bytes | None = None,
+        resolution: RomImageResolution | None = None,
+        rom_definition: Any = None,  # noqa: ANN401
+    ) -> FlashWriteConstraints:
+        """Evaluate fail-closed write constraints for target and optional ECU reference."""
+        return evaluate_hitachi_write_constraints(
+            bytes(image),
+            reference_image=bytes(reference_image) if reference_image is not None else None,
+            resolution=resolution,
+            rom_definition=rom_definition,
+            vqbh_anchors=self._vqbh_anchors_for_image(image),
+            patch_pack_index=self._get_patch_pack_index(),
+            hf_mod=_import_hitachi_flasher(),
+        )
 
     @property
     def last_battery_voltage(self) -> float | None:
@@ -155,28 +211,7 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         return self._last_battery_voltage
 
     def _to_flash_identity(self, ident: object) -> FlashEcuIdentity:
-        raw: Any = ident
-        extra: dict[str, str] = {}
-        if raw.cal_id:
-            extra["cal_id"] = raw.cal_id
-        if raw.hw_id:
-            extra["hw_id"] = raw.hw_id
-        if raw.key32_5fe0 is not None:
-            extra["key32_5fe0"] = f"0x{raw.key32_5fe0:08X}"
-        if raw.sec27_c_ners is not None:
-            extra["sec27_c_ners"] = f"0x{raw.sec27_c_ners:04X}"
-        mode = self._mcu_mode()
-        fallback_mcu = "" if mode == "AUTO" else mode
-        return FlashEcuIdentity(
-            ecu_id=raw.part_number or raw.rom_id,
-            rom_id=raw.rom_id,
-            mcu=raw.mcu or fallback_mcu,
-            rom_size=raw.rom_size,
-            protocol="hitachi-can-native",
-            battery_voltage=raw.battery_voltage_v,
-            in_bootloader=raw.in_bootloader,
-            extra=extra,
-        )
+        return build_hitachi_flash_identity(ident, mcu_mode=self._mcu_mode())
 
     def _sync_last_identity(
         self, flasher: object, *, ignored_raw: object = None
@@ -204,17 +239,23 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
     def capabilities(self) -> FlashCapabilities:
         mode = self._mcu_mode()
         if mode == "SH7058":
-            erase_blocks = SH7058_ERASE_BLOCKS
-            expected_sizes: tuple[int, ...] = (SH7058_ROM_SIZE,)
-            block_size = SH705X_BLOCK_SIZE
+            erase_blocks, expected_sizes, block_size = (
+                SH7058_ERASE_BLOCKS,
+                (SH7058_ROM_SIZE,),
+                SH705X_BLOCK_SIZE,
+            )
         elif mode == "SH7059":
-            erase_blocks = SH7059_ERASE_BLOCKS
-            expected_sizes = (SH7059_ROM_SIZE,)
-            block_size = SH705X_BLOCK_SIZE
+            erase_blocks, expected_sizes, block_size = (
+                SH7059_ERASE_BLOCKS,
+                (SH7059_ROM_SIZE,),
+                SH705X_BLOCK_SIZE,
+            )
         else:
-            erase_blocks = ()
-            expected_sizes = (SH7058_ROM_SIZE, SH7059_ROM_SIZE)
-            block_size = _AUTO_BLOCK_SIZE
+            erase_blocks, expected_sizes, block_size = (
+                (),
+                (SH7058_ROM_SIZE, SH7059_ROM_SIZE),
+                _AUTO_BLOCK_SIZE,
+            )
         return FlashCapabilities(
             supports_read=True,
             supports_verify=True,
@@ -529,6 +570,10 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         eff_ref = None if use_primed_probe else verified_read
         eff_baseline = baseline_image if baseline_image is not None else primed_ref
         vqbh_anchors = self._vqbh_anchors_for_image(image)
+        legacy_probes = self._legacy_probe_addrs_for_image(image)
+        patch_wins = legacy_cal_patch_windows_for_images(
+            image, eff_ref or eff_baseline, patch_pack_index=self._get_patch_pack_index()
+        )
         next_ref: bytes | None = None
         try:
             with self._open_flasher(connection) as (flasher, hf_mod):
@@ -538,7 +583,9 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
                     auto_cal_only=bool(auto_cal_only),
                     baseline_image=eff_baseline,
                     rom_checksum_layout=rom_checksum_layout,
+                    patch_windows=patch_wins or None,
                     vqbh_anchors=vqbh_anchors,
+                    legacy_probe_addrs=legacy_probes,
                     on_progress=self._wrap_progress(on_progress, skip_erase_polls=True),
                 )
                 if rep.ok:
@@ -562,56 +609,6 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             self._primed_baseline = None
             self._set_last_read(connection, next_ref)
 
-    def _validate_write_blocks(
-        self,
-        image: bytes,
-        blocks: Iterable[int],
-        *,
-        confirmed: bool,
-    ) -> tuple[set[int], FlashResult | None]:
-        if not confirmed:
-            return set(), FlashResult(
-                ok=False,
-                detail="Hitachi CAN block write rejected: confirmed=True required.",
-                ecu_modified=False,
-            )
-        if not image:
-            return set(), FlashResult(
-                ok=False,
-                detail="Hitachi CAN block write rejected: image is empty.",
-                ecu_modified=False,
-            )
-        block_set = {int(b) for b in blocks}
-        if not block_set:
-            return set(), FlashResult(
-                ok=True,
-                bytes_transferred=0,
-                sha256=hashlib.sha256(image).hexdigest(),
-                detail="No differing erase blocks to write.",
-                ecu_modified=False,
-            )
-        caps = self.capabilities()
-        total_blocks = (
-            len(caps.erase_blocks) if caps.erase_blocks else (len(image) // _AUTO_BLOCK_SIZE)
-        )
-        if total_blocks <= 0 or any(b < 0 or b >= total_blocks for b in block_set):
-            return set(), FlashResult(
-                ok=False,
-                detail="Hitachi CAN block write rejected: block indices out of range.",
-                ecu_modified=False,
-            )
-        protected = sorted(block_set & _LOW_ROM_BLOCK_INDICES)
-        if protected:
-            return set(), FlashResult(
-                ok=False,
-                detail=(
-                    f"Hitachi CAN block write rejected: blocks {protected} "
-                    "overlap protected low-ROM [0x0000..0x7FFF]."
-                ),
-                ecu_modified=False,
-            )
-        return block_set, None
-
     def write_blocks(
         self,
         connection: object,
@@ -621,7 +618,13 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         confirmed: bool = False,
         on_progress: Callable[[int, int], None] | None = None,
     ) -> FlashResult:
-        block_set, early = self._validate_write_blocks(image, blocks, confirmed=confirmed)
+        block_set, early = validate_hitachi_write_blocks(
+            image,
+            blocks,
+            confirmed=confirmed,
+            caps=self.capabilities(),
+            sha256_hex=hashlib.sha256(image).hexdigest() if image else "",
+        )
         if early is not None:
             return early
         verified_read = self._matching_reference(connection, len(image))
@@ -630,39 +633,29 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             _AUTO_CAL_BLOCK_INDICES if self._mcu_mode() == "AUTO" else _EXPLICIT_CAL_BLOCK_INDICES
         )
         vqbh_anchors = self._vqbh_anchors_for_image(image)
+        legacy_probes = self._legacy_probe_addrs_for_image(image)
+        patch_wins = legacy_cal_patch_windows_for_images(
+            image, primed_ref or verified_read, patch_pack_index=self._get_patch_pack_index()
+        )
+        use_primed = block_set <= cal_blocks and primed_ref is not None
+        use_cal_ref = (not use_primed) and block_set <= cal_blocks and verified_read is not None
         next_ref: bytes | None = None
-        used_primed = False
         try:
             with self._open_flasher(connection) as (flasher, hf_mod):
-                if block_set <= cal_blocks and primed_ref is not None:
-                    used_primed = True
-                    rep = flasher.write_rom(
-                        image,
-                        reference_image=None,
-                        auto_cal_only=True,
-                        baseline_image=primed_ref,
-                        vqbh_anchors=vqbh_anchors,
-                        on_progress=self._wrap_progress(on_progress, skip_erase_polls=True),
-                    )
-                elif block_set <= cal_blocks and verified_read is not None:
-                    rep = flasher.write_rom(
-                        image,
-                        reference_image=verified_read,
-                        auto_cal_only=True,
-                        vqbh_anchors=vqbh_anchors,
-                        on_progress=self._wrap_progress(on_progress, skip_erase_polls=True),
-                    )
-                else:
-                    rep = flasher.write_rom(
-                        image,
-                        reference_image=verified_read,
-                        vqbh_anchors=vqbh_anchors,
-                        on_progress=self._wrap_progress(on_progress, skip_erase_polls=True),
-                    )
+                rep = flasher.write_rom(
+                    image,
+                    reference_image=None if use_primed else verified_read,
+                    auto_cal_only=use_primed or use_cal_ref,
+                    baseline_image=primed_ref if use_primed else None,
+                    patch_windows=patch_wins or None,
+                    vqbh_anchors=vqbh_anchors,
+                    legacy_probe_addrs=legacy_probes,
+                    on_progress=self._wrap_progress(on_progress, skip_erase_polls=True),
+                )
                 if rep.ok:
                     next_ref = self._effective_post_write_reference(
                         bytes(image),
-                        ref=None if used_primed else verified_read,
+                        ref=None if use_primed else verified_read,
                         live_key32=self._extract_live_key32(rep, flasher),
                         hf_mod=hf_mod,
                         wrote_full=rep.mode != "cal_only",

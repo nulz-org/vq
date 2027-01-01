@@ -987,7 +987,7 @@ def test_security_sensitive_and_optional_readonly_exclusions_and_packaging(
             "data/vq-dtc-catalog.json",
         ):
             assert mod in names, f"{mod} missing from plugin ZIP"
-    report = verify_plugin_contract(summary.zip_path, api_version="1.5")
+    report = verify_plugin_contract(summary.zip_path, api_version="1.6")
     assert report.passed is True, f"errors={report.errors}, warnings={report.warnings}"
     assert report.errors == ()
     assert report.warnings == ()

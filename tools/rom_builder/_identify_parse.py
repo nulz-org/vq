@@ -115,6 +115,8 @@ class SupersessionRule:
     kind: str = "factory-update"
     trim_scope: str = ""
     tcm_pairing_note: str = ""
+    splice_offset: int = 0x008200
+    evidence: str = ""
 
 
 @dataclass(frozen=True)
@@ -266,7 +268,13 @@ def _parse_supersession(raw_source: str, raw: object) -> SupersessionRule:
     kind = str(raw.get("kind") or "factory-update").strip()
     scope = str(raw.get("trim_scope") or "").strip()
     note = str(raw.get("tcm_pairing_note") or "").strip()
-    return SupersessionRule(src, tgt, mcu, fsz, k_t, h_t, bs, be, rf, kind, scope, note)
+    raw_splice = raw.get("splice_offset", 0x008200)
+    if type(raw_splice) is not int or not (0 < raw_splice < fsz):
+        raise IdentifyError(f"{ctx}.splice_offset invalid ({raw_splice!r})")
+    evidence = str(raw.get("evidence") or "").strip()
+    return SupersessionRule(
+        src, tgt, mcu, fsz, k_t, h_t, bs, be, rf, kind, scope, note, raw_splice, evidence
+    )
 
 
 def _parse_overlay(raw: object, idx: int) -> OverlayLayoutEntry:
