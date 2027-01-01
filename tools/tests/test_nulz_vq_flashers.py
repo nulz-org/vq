@@ -931,29 +931,25 @@ def test_hitachi_provider_forwards_data_pack_vqbh_anchors(tmp_path: Path) -> Non
     custom_anchor = 0x000F0000
     extra_anchor = 0x000F2000
     pack_dir = tmp_path / "custom-anchors-pack"
-    (pack_dir / "patch-overlays").mkdir(parents=True)
+    (pack_dir / "patch-pack").mkdir(parents=True)
     (pack_dir / "rom-defs").mkdir(parents=True)
-    (pack_dir / "patch-overlays" / "index.json").write_text(
-        json.dumps(
-            {
-                "schema_version": 1,
-                "pack_format": "patch-overlays-v1",
-                "features": {"map_switching": {"id": "map_switching", "label": "MS"}},
-                "layouts": [
-                    {
-                        "layout_id": "custom1m",
-                        "file": "custom1m.overlay.json",
-                        "canonical_rom": "CUST1",
-                        "roms": ["CUST1"],
-                        "flash_size": 0x100000,
-                        "checksum_layout_id": "sh7058_std",
-                        "header_anchor_addr": custom_anchor,
-                        "sections": {"MS_CFG": {"base": 0x000D6800, "size": 32}},
-                        "probes": {"map_switching": {"all_of": []}},
-                    }
-                ],
-            }
-        ),
+    base_pp_index = repo_pack.load_patch_pack_index()
+    assert base_pp_index is not None
+    custom_layout = dict(base_pp_index["layouts"]["7mfk"])
+    custom_layout.update(
+        {
+            "layout_id": "custom1m",
+            "file": "custom1m.json",
+            "canonical_rom": "CUST1",
+            "roms": ["CUST1"],
+            "flash_size": 0x100000,
+            "checksum_layout_id": "sh7058_7mfkavn86",
+            "checksum_layout_by_rom": {"CUST1": "sh7058_7mfkavn86"},
+            "header_anchor_addr": custom_anchor,
+        }
+    )
+    (pack_dir / "patch-pack" / "index.json").write_text(
+        json.dumps({**base_pp_index, "layouts": {"custom1m": custom_layout}}),
         encoding="utf-8",
     )
     (pack_dir / "rom-defs" / "index.json").write_text(

@@ -84,17 +84,6 @@ def build_package(
             f"commit {commit} is missing tracked sharded definition pack defs/rom-defs/index.json"
         )
 
-    patch_overlay_paths = [
-        line
-        for line in subprocess.check_output(  # noqa: S603
-            [git_bin, "ls-tree", "-r", "--name-only", commit, "--", "defs/patch-overlays"],
-            cwd=root,
-            env=clean_env,
-            text=True,
-        ).splitlines()
-        if line
-    ]
-
     patch_pack_paths = [
         line
         for line in subprocess.check_output(  # noqa: S603
@@ -105,11 +94,14 @@ def build_package(
         ).splitlines()
         if line
     ]
+    if "defs/patch-pack/index.json" not in patch_pack_paths:
+        raise FileNotFoundError(
+            f"commit {commit} is missing tracked sharded patch pack defs/patch-pack/index.json"
+        )
 
     members = {
         "defs/README.md": read_blob("defs/README.md"),
         **{path: read_blob(path) for path in sorted(rom_def_paths)},
-        **{path: read_blob(path) for path in sorted(patch_overlay_paths)},
         **{path: read_blob(path) for path in sorted(patch_pack_paths)},
     }
 

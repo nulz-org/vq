@@ -1,8 +1,7 @@
-"""Validate stock ``defs/rom-defs/`` and sharded ``defs/patch-overlays/`` models."""
+"""Validate stock ``defs/rom-defs/`` and sharded ``defs/patch-pack/`` models."""
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any
 
@@ -11,7 +10,6 @@ from romcore import rom_checksums, rom_defs_pack
 
 from patches import launch_control, map_switching, rom_address_profiles
 from tools.mapkit import (
-    build_patch_overlays,
     build_rom_defs,
     definition_model,
     map_switching_config,
@@ -19,6 +17,13 @@ from tools.mapkit import (
 )
 from tools.mapkit import launch_control as launch_projection
 from tools.mapkit import rotational_idle as ri_projection
+from tools.rom_builder import (
+    PATCH_PACK_INDEX_FORMAT,
+    expand_live_tuning_doc,
+    load_patch_pack_index,
+    load_patch_pack_shard,
+    materialize_overlay_tables,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -35,17 +40,6 @@ def _validate_materialized_slots(
         for address in family.all_slot_addresses:
             if materialized[address : address + family.byte_length] != source:
                 raise ValueError(f"{family.key}: slot at {address:#x} differs from map 1")
-
-
-def _resolve_overlay_tables(shard: dict[str, Any]) -> list[dict[str, Any]]:
-    sections = shard["sections"]
-    resolved: list[dict[str, Any]] = []
-    for table in shard["tables"]:
-        sec = sections[table["section_id"]]
-        entry = dict(table)
-        entry["address"] = int(sec["base"]) + int(table["offset"])
-        resolved.append(entry)
-    return resolved
 
 
 def _validate_ms_slot_views_and_configs(
@@ -169,7 +163,11 @@ def _validate_launch_control(
         entry = overlay_by_name.get(name)
         if entry is None or entry["address"] != address:
             raise ValueError(f"overlay lacks {name} at {address:#x}")
-        if entry["type"] != "1D" or entry["x_axis"] is not None or entry["y_axis"] is not None:
+        if (
+            entry["type"] != "1D"
+            or entry.get("x_axis") is not None
+            or entry.get("y_axis") is not None
+        ):
             raise ValueError(f"overlay does not emit {name} as a native 1D scalar")
 
 
@@ -205,7 +203,7 @@ def _validate_bitwise_and_rotational_idle(
         "Rotational Idle Map 5 Fixed Ignition Timing",
     ):
         entry = overlay_by_name.get(name)
-        if entry is None or entry["type"] != "1D" or entry["x_axis"] is not None:
+        if entry is None or entry["type"] != "1D" or entry.get("x_axis") is not None:
             raise ValueError(f"overlay lacks native 1D scalar {name}")
 
 
@@ -222,27 +220,47 @@ def _validate_tracked_pack_and_overlays(
         raise ValueError("tracked defs/rom-defs JK08A entry differs from strictly stock build")
     rom_entry_invariants.verify_stock_rom_entry_invariants(rom, stock_json)
 
-    overlay_dir = build_patch_overlays.DEFAULT_OUTPUT
-    index_path = overlay_dir / build_patch_overlays.INDEX_FILENAME
-    if not index_path.is_file():
-        raise ValueError(f"missing tracked patch overlays index: {index_path}")
-    index_doc = json.loads(index_path.read_text(encoding="utf-8"))
-    if index_doc.get("pack_format") != build_patch_overlays.OVERLAY_PACK_FORMAT:
-        raise ValueError("invalid defs/patch-overlays/index.json pack_format")
+    patch_pack_dir = ROOT / "defs" / "patch-pack"
+    index_doc = load_patch_pack_index(patch_pack_dir)
+    if index_doc.get("pack_format") != PATCH_PACK_INDEX_FORMAT:
+        raise ValueError("invalid defs/patch-pack/index.json pack_format")
     expected_layouts = sorted(rom_address_profiles.load_layout_registry())
-    actual_layouts = sorted(str(entry.get("layout_id")) for entry in index_doc.get("layouts") or ())
+    actual_layouts = sorted(
+        lid for lid, entry in index_doc["layouts"].items() if entry.get("status") == "ready"
+    )
     if actual_layouts != expected_layouts:
         raise ValueError(
-            "defs/patch-overlays/index.json must cover all patched layouts: "
+            "defs/patch-pack/index.json must cover all patched layouts: "
             f"expected {len(expected_layouts)}, got {len(actual_layouts)}"
         )
-    shard_path = overlay_dir / "7mfk.overlay.json"
-    if not shard_path.is_file():
-        raise ValueError(f"missing tracked 7mfk patch overlay shard: {shard_path}")
-    shard = json.loads(shard_path.read_text(encoding="utf-8"))
-    if not isinstance(shard.get("live_tuning"), dict):
-        raise TypeError("7mfk.overlay.json is missing live_tuning overlay metadata")
-    return shard, _resolve_overlay_tables(shard)
+    for lid in expected_layouts:
+        idx_entry = index_doc["layouts"][lid]
+        if not idx_entry.get("sections") or not idx_entry.get("legacy_probes"):
+            raise ValueError(f"defs/patch-pack/index.json layout {lid!r} lacks sections/probes")
+
+    shard_path = patch_pack_dir / "7mfk.json"
+    shard = load_patch_pack_shard(
+        shard_path,
+        expected_layout_id="7mfk",
+        index_doc=index_doc,
+        verify_hash=True,
+    )
+    ov_desc = shard.get("overlay_descriptor")
+    if not isinstance(ov_desc, dict):
+        raise TypeError("defs/patch-pack/7mfk.json is missing overlay_descriptor")
+    if not isinstance(ov_desc.get("live_tuning"), dict):
+        raise TypeError("defs/patch-pack/7mfk.json is missing live_tuning overlay metadata")
+    expanded_lt = expand_live_tuning_doc(ov_desc["live_tuning"])
+    if not expanded_lt.get("table_live_tuning") or not expanded_lt.get("axis_live_tuning"):
+        raise ValueError("defs/patch-pack/7mfk.json live_tuning expansion is empty")
+    stock_by_id = {str(t["id"]): t for t in stock_json["tables"]}
+    return ov_desc, materialize_overlay_tables(
+        index_doc,
+        ov_desc,
+        layout_id="7mfk",
+        stock_tables_by_id=stock_by_id,
+        resolve_addresses=True,
+    )
 
 
 def validate() -> dict[str, int]:
@@ -298,7 +316,7 @@ def main() -> None:
         "map-switching definition model: "
         + ", ".join(f"{key}={value}" for key, value in stats.items())
     )
-    print("status=PASS; stock rom-defs and patch-overlays matched; no ROM file was written")
+    print("status=PASS; stock rom-defs and patch-pack matched; no ROM file was written")
 
 
 if __name__ == "__main__":

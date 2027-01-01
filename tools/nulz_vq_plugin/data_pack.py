@@ -35,7 +35,6 @@ _DEFAULT_WATCH_CATALOG_NAME = "can-telemetry-watch-catalog.json"
 _DEFAULT_DTC_CATALOG_NAME = "vq-dtc-catalog.json"
 _DEFAULT_ROM_DEFS_NAME = "vq-rom-defs.json"
 _DEFAULT_ROM_DEFS_DIR = "rom-defs"
-_DEFAULT_PATCH_OVERLAYS_DIR = "patch-overlays"
 _DEFAULT_ROM_DEFS_INDEX = "index.json"
 _SHARDED_PACK_FORMAT = "sharded-v1"
 _ROMDEF_SUFFIX = ".romdef.json"
@@ -46,7 +45,6 @@ _REPO_WATCH_CATALOG_REL = Path("defs") / "telemetry" / _DEFAULT_WATCH_CATALOG_NA
 _REPO_DTC_CATALOG_REL = Path("defs") / "diagnostics" / _DEFAULT_DTC_CATALOG_NAME
 _REPO_ROM_DEFS_REL = Path("defs") / _DEFAULT_ROM_DEFS_NAME
 _REPO_ROM_DEFS_DIR_REL = Path("defs") / _DEFAULT_ROM_DEFS_DIR
-_REPO_PATCH_OVERLAYS_DIR_REL = Path("defs") / _DEFAULT_PATCH_OVERLAYS_DIR
 
 
 def _dir_has_sharded_index(path: Path | None) -> bool:
@@ -86,7 +84,6 @@ class VqDataPack:
     dtc_catalog_path: Path | None = None
     rom_defs_path: Path | None = None
     patch_pack_path: Path | None = None
-    patch_overlays_path: Path | None = None
     source_dir: Path | None = None
     zip_archive: Path | None = None
     zip_schema_member: str = ""
@@ -98,7 +95,6 @@ class VqDataPack:
     zip_rom_defs_members: tuple[str, ...] = ()
     zip_patch_pack_index_member: str = ""
     zip_patch_pack_member: str = ""
-    zip_patch_overlays_index_member: str = ""
     metadata: Mapping[str, Any] = field(default_factory=dict)
 
     @property
@@ -182,16 +178,6 @@ class VqDataPack:
             and (self.zip_patch_pack_index_member or self.zip_patch_pack_member)
         )
 
-    @property
-    def has_patch_overlays(self) -> bool:
-        if _sharded.patch_overlays_index_path(self.patch_overlays_path) is not None:
-            return True
-        return bool(
-            self.zip_archive is not None
-            and self.zip_archive.is_file()
-            and self.zip_patch_overlays_index_member
-        )
-
     def load_patch_pack_index(self) -> dict[str, Any] | None:
         """Lazily load and validate ``patch-pack/index.json`` without reading layout shards."""
         return _patch.load_patch_pack_index_from_disk_or_zip(
@@ -221,23 +207,6 @@ class VqDataPack:
             zip_archive=self.zip_archive,
             zip_index_member=self.zip_patch_pack_index_member,
             zip_member=self.zip_patch_pack_member,
-        )
-
-    def load_patch_overlays_index(self) -> dict[str, Any] | None:
-        """Load and validate ``patch-overlays/index.json`` without reading layout shards."""
-        return _patch.load_patch_overlays_index_from_pack(
-            patch_overlays_path=self.patch_overlays_path,
-            zip_archive=self.zip_archive,
-            zip_member=self.zip_patch_overlays_index_member,
-        )
-
-    def load_patch_overlay_shard(self, filename: str) -> dict[str, Any] | None:
-        """Lazily load and validate one ``<layout>.overlay.json`` shard by plain filename."""
-        return _patch.load_patch_overlay_shard_from_pack(
-            filename,
-            patch_overlays_path=self.patch_overlays_path,
-            zip_archive=self.zip_archive,
-            zip_index_member=self.zip_patch_overlays_index_member,
         )
 
     def load_rom_def_entry(self, xmlid: str) -> dict[str, Any] | None:
@@ -447,7 +416,6 @@ class VqDataPack:
         return _sharded.extract_vqbh_anchors_for_size(
             flash_size=flash_size,
             patch_pack=self.load_patch_pack_index(),
-            patch_overlays_index=self.load_patch_overlays_index(),
             rom_defs_index=self.load_rom_defs_index(),
         )
 
@@ -542,12 +510,6 @@ def load_data_pack_from_zip(zip_path: Path | str, *, subdir: str = "data") -> Vq
         patch_pack_index_member, patch_pack_member = _patch.resolve_zip_patch_pack_members(
             prefix, _pack_asset_value(pack_tbl, "patch_pack"), names
         )
-        patch_overlays_index_member = _sharded.resolve_zip_patch_overlays_index_member(
-            prefix,
-            _pack_asset_value(pack_tbl, "patch_overlays"),
-            names,
-            default_dir_name=_DEFAULT_PATCH_OVERLAYS_DIR,
-        )
     return VqDataPack(
         pack_id=pack_id,
         version=version,
@@ -561,7 +523,6 @@ def load_data_pack_from_zip(zip_path: Path | str, *, subdir: str = "data") -> Vq
         zip_rom_defs_members=rom_defs_members,
         zip_patch_pack_index_member=patch_pack_index_member,
         zip_patch_pack_member=patch_pack_member,
-        zip_patch_overlays_index_member=patch_overlays_index_member,
         metadata=pack_tbl,
     )
 
@@ -601,13 +562,6 @@ def _load_data_pack_from_manifest(manifest_file: Path, base_dir: Path) -> VqData
     )
     if patch_pack_path is None:
         patch_pack_path = _patch.discover_patch_pack_on_disk(base_dir)
-    patch_overlays_path = _resolve_optional_path(
-        base_dir, _pack_asset_value(pack_tbl, "patch_overlays"), field_name="patch_overlays"
-    )
-    if patch_overlays_path is None:
-        cand_ov = base_dir / _DEFAULT_PATCH_OVERLAYS_DIR
-        if _sharded.patch_overlays_index_path(cand_ov) is not None:
-            patch_overlays_path = cand_ov.resolve()
     return VqDataPack(
         pack_id=pack_id,
         version=version,
@@ -617,7 +571,6 @@ def _load_data_pack_from_manifest(manifest_file: Path, base_dir: Path) -> VqData
         dtc_catalog_path=dtc_catalog_path,
         rom_defs_path=rom_defs_path,
         patch_pack_path=patch_pack_path,
-        patch_overlays_path=patch_overlays_path,
         source_dir=base_dir,
         metadata=dict(pack_tbl),
     )
@@ -638,15 +591,6 @@ def _load_data_pack_from_dir(base_dir: Path) -> VqDataPack:
             break
     if rom_defs_found is None:
         rom_defs_found = _first_existing(_DEFAULT_ROM_DEFS_NAME, _REPO_ROM_DEFS_REL)
-
-    patch_overlays_found: Path | None = None
-    for cand_ov_dir in (
-        base_dir / _DEFAULT_PATCH_OVERLAYS_DIR,
-        base_dir / _REPO_PATCH_OVERLAYS_DIR_REL,
-    ):
-        if _sharded.patch_overlays_index_path(cand_ov_dir) is not None:
-            patch_overlays_found = cand_ov_dir.resolve()
-            break
 
     meta: dict[str, Any] = (
         {
@@ -669,7 +613,6 @@ def _load_data_pack_from_dir(base_dir: Path) -> VqDataPack:
         ),
         rom_defs_path=rom_defs_found,
         patch_pack_path=_patch.discover_patch_pack_on_disk(base_dir, include_repo=True),
-        patch_overlays_path=patch_overlays_found,
         source_dir=base_dir,
         metadata=meta,
     )
@@ -702,7 +645,6 @@ def _pack_has_any_asset(pack: VqDataPack) -> bool:
         or pack.has_dtc_catalog
         or pack.has_rom_defs
         or pack.has_patch_pack
-        or pack.has_patch_overlays
     )
 
 

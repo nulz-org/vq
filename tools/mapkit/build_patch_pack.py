@@ -35,11 +35,11 @@ from tools._l0_extractor_windows import (
     discover_hcan1_mailbox_table,
     mandatory_ram_exclusions_for_layout,
 )
+from tools.mapkit._patch_pack_overlays import build_overlay_descriptors
 from tools.mapkit._patch_pack_sections import (
     build_checksum_schemas,
     build_donor_runtime_spec,
     build_feature_graph_metadata,
-    build_overlay_descriptors,
 )
 from tools.mapkit.build_rom_defs_sharding import check_sharded_pack, write_sharded_pack
 from tools.rom_builder import (

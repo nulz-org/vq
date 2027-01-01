@@ -34,7 +34,7 @@ ALLOWED_DEPENDENCIES: Mapping[str, frozenset[str]] = {
     "patches": frozenset({"romcore", "tools.protocols", "tools.rom_builder"}),
     "tools.logs": frozenset({"romcore", "tools.protocols"}),
     "tools.mapkit": frozenset({"romcore", "tools.protocols", "tools.rom_builder", "kb", "patches"}),
-    "tools.romviz": frozenset({"romcore", "tools.protocols", "kb", "patches"}),
+    "tools.romviz": frozenset({"romcore", "tools.protocols", "tools.rom_builder", "kb", "patches"}),
     "tools.nulz_vq_plugin": frozenset(
         {"romcore", "tools.protocols", "tools.rom_builder", "tools.hitachi_flasher"}
     ),

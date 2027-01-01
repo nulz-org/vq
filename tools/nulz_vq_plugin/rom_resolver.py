@@ -2,9 +2,9 @@
 
 Classifies Hitachi SH7058/SH7059 ROM images via the bundled Layer-0
 ``vq_rom_builder.identify`` engine using only ``rom-defs/index.json``,
-``supersessions.romdef.json``, and ``patch-pack/index.json`` (with legacy
-``patch-overlays/index.json`` fallback) without requiring stock ``.bin``
-dumps or eager loading of ROM definition or patch-pack layout shards.
+``supersessions.romdef.json``, and ``patch-pack/index.json`` without requiring
+stock ``.bin`` dumps or eager loading of ROM definition or patch-pack layout
+shards.
 """
 
 from __future__ import annotations
@@ -93,11 +93,11 @@ class VqRomImageResolver:
                 return None
             supersessions = self._data_pack.load_supersessions()
             patch_pack_index = self._data_pack.load_patch_pack_index()
-            if patch_pack_index is not None:
-                pp_mod = import_rom_builder_patch_pack()
-                overlays_index = pp_mod.extract_overlay_index_for_identify(patch_pack_index)
-            else:
-                overlays_index = self._data_pack.load_patch_overlays_index()
+            overlays_index = (
+                import_rom_builder_patch_pack().extract_overlay_index_for_identify(patch_pack_index)
+                if patch_pack_index is not None
+                else None
+            )
             ident = _import_rom_identify()
             catalog = ident.catalog_from_dicts(
                 rom_defs_index,

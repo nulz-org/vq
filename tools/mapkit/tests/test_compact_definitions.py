@@ -270,7 +270,7 @@ def test_sharded_pack_lazy_loading_check_stale_and_single_layout_isolation(tmp_p
 
 
 def test_tracked_sharded_defs_json_is_pretty_printed():
-    for rel_dir in ("rom-defs", "patch-overlays"):
+    for rel_dir in ("rom-defs", "patch-pack"):
         files = sorted((DEFS / rel_dir).glob("*.json"))
         assert files
         for path in files:

@@ -1,71 +1,45 @@
-"""Generate and validate sharded patch overlay definitions (``defs/patch-overlays/``).
+"""In-memory overlay descriptor compiler for ``defs/patch-pack/`` (offline, zero Memgraph).
 
-Compiles per-layout patch sections, binary detection probes, Map Switching slot
-copies and renames, ``MSCF``/``MSPE`` configuration controls, Launch Control
-(``LCCF``), Rotational Idle (``RICF``), and two-level Live Tuning (``LTCF``)
-metadata into ``defs/patch-overlays/index.json`` and
-``defs/patch-overlays/<layout>.overlay.json`` (``schema_version = 1``,
-``pack_format = "patch-overlays-v1"``).
+Compiles per-layout patch sections, legacy binary detection probes, Map Switching
+slot copies and renames, ``MSCF``/``MSPE`` configuration controls, ``CAN_CFG``
+telemetry controls, Launch Control (``LCCF``), Rotational Idle (``RICF``), and
+two-level Live Tuning (``LTCF``) metadata directly into ``defs/patch-pack/``
+in memory without Memgraph.
 """
 
 from __future__ import annotations
 
-import argparse
-import sys
-from contextlib import nullcontext
+import json
 from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Protocol
+from typing import TYPE_CHECKING, Any
 
-from romcore import rom_checksums
+from romcore import rom_defs_pack
 
-from kb import api as kb_api
 from patches import launch_control as lc_patch
 from patches import live_tuning as lt_patch
 from patches import rom_address_profiles, runtime_targets
 from patches import rotational_idle as ri_patch
 from patches._layout_build_spec_ms import partition_map_families
 from tools.mapkit import (
-    build_rom_defs,
     calibrator_descriptions,
     definition_model,
     map_switching_config,
 )
 from tools.mapkit import launch_control as lc_def
 from tools.mapkit import rotational_idle as ri_def
-from tools.mapkit.build_patch_overlays_live import build_live_tuning_overlay
-from tools.mapkit.build_patch_overlays_validate import validate_overlay_tables
-from tools.mapkit.build_rom_defs_sharding import (
-    check_sharded_pack,
-    dump_pretty_json,
-    load_rom_layout_map,
-    write_sharded_pack,
-)
+from tools.mapkit._patch_pack_overlays_live import build_live_tuning_overlay
+from tools.mapkit._patch_pack_overlays_validate import validate_overlay_tables
+from tools.mapkit.build_rom_defs_sharding import load_rom_layout_map
 from tools.rom_builder import vqbh
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping, Sequence
-
-
-class _GraphSession(Protocol):
-    def run(
-        self,
-        query: str,
-        parameters: Mapping[str, Any] | None = None,
-        **kwargs: object,
-    ) -> Iterable[Mapping[str, Any]]: ...
-
+    from collections.abc import Mapping
 
 ROOT = Path(__file__).resolve().parents[2]
-SCHEMA_VERSION = 1
-OVERLAY_PACK_FORMAT = "patch-overlays-v1"
-OVERLAY_SUFFIX = ".overlay.json"
-INDEX_FILENAME = "index.json"
-DEFAULT_OUTPUT = ROOT / "defs/patch-overlays"
-GENERATOR_ID = "tools/mapkit/build_patch_overlays.py"
 
-FEATURE_CATALOG: Mapping[str, Mapping[str, str]] = {
+FEATURE_OVERLAY_CATALOG: dict[str, dict[str, str]] = {
     "map_switching": {
         "id": "map_switching",
         "label": "Map Switching (5-Slot)",
@@ -79,6 +53,14 @@ FEATURE_CATALOG: Mapping[str, Mapping[str, str]] = {
         "label": "Launch Control (LCCF v1)",
         "description": "Stationary two-step and rolling launch control configuration.",
     },
+    "can_telemetry": {
+        "id": "can_telemetry",
+        "label": "CAN Telemetry v3 (CAN_CFG)",
+        "description": (
+            "Multi-ID HCAN1 telemetry stream configuration (autostart enable flag "
+            "and tick divisor)."
+        ),
+    },
     "rotational_idle": {
         "id": "rotational_idle",
         "label": "Rotational Idle (RICF v2)",
@@ -90,6 +72,69 @@ FEATURE_CATALOG: Mapping[str, Mapping[str, str]] = {
         "description": "Real-time CAN RAM overlay and direct-scalar live tuning.",
     },
 }
+
+# Declarative address-independent CAN_CFG (16 B) overlay descriptors matching
+# patches/can_telemetry/can_telemetry.py (>H6BHHI wire layout).
+CAN_CFG_SHARED_TABLES: tuple[dict[str, Any], ...] = (
+    {
+        "id": "patch:can_telemetry:enabled",
+        "type": "Switch",
+        "name": "CAN Telemetry v3 Autostart Enable",
+        "category": "CAN Telemetry / Configuration",
+        "description": (
+            "Enables automatic CAN Telemetry v3 streaming on ignition-on when set to 1; "
+            "0 keeps streaming fail-closed disabled until a CAN START command is received."
+        ),
+        "feature_id": "can_telemetry",
+        "compare_base_table_id": None,
+        "section_id": "CAN_CFG",
+        "offset": 3,
+        "storage_type": "uint8",
+        "endian": "big",
+        "size_x": 1,
+        "size_y": 1,
+        "bit_mask": None,
+        "scaling": None,
+        "x_axis": None,
+        "y_axis": None,
+        "states": [
+            {"name": "Disabled (Wait for START)", "data": "00"},
+            {"name": "Enabled (Autostart)", "data": "01"},
+        ],
+        "bits": None,
+    },
+    {
+        "id": "patch:can_telemetry:tick_divisor",
+        "type": "1D",
+        "name": "CAN Telemetry v3 Tick Divisor",
+        "category": "CAN Telemetry / Configuration",
+        "description": (
+            "10 ms scheduler decimation divisor (1..255). 1 streams at full 100 Hz "
+            "staggered cadence; 2 halves the capture rate to 50 Hz."
+        ),
+        "feature_id": "can_telemetry",
+        "compare_base_table_id": None,
+        "section_id": "CAN_CFG",
+        "offset": 6,
+        "storage_type": "uint8",
+        "endian": "big",
+        "size_x": 1,
+        "size_y": 1,
+        "bit_mask": None,
+        "scaling": {
+            "units": "ticks",
+            "expression": "x",
+            "to_raw": "x",
+            "format": "0",
+            "fine": 1.0,
+            "coarse": 5.0,
+        },
+        "x_axis": None,
+        "y_axis": None,
+        "states": None,
+        "bits": None,
+    },
+)
 
 # Binary probe signatures matching patches/map_switching, launch_control,
 # rotational_idle, and live_tuning wire contracts.
@@ -303,7 +348,18 @@ def _probe_matches(
     return bool(clauses) and all(_eval_probe_clause(image, clause, sections) for clause in clauses)
 
 
-def _build_ms_config_tables(sections: Mapping[str, Mapping[str, int]]) -> list[dict[str, Any]]:
+def _validate_stock_probes_negative(
+    target: runtime_targets.RuntimeTarget,
+    probes: Mapping[str, Mapping[str, Any]],
+    sections: Mapping[str, Mapping[str, int]],
+) -> None:
+    stock_bytes = target.stock_image.data
+    for feat_id, probe in probes.items():
+        if _probe_matches(stock_bytes, probe, sections):
+            raise ValueError(f"{target.rom}: binary probe for {feat_id!r} matched stock ROM image!")
+
+
+def build_ms_config_tables(sections: Mapping[str, Mapping[str, int]]) -> list[dict[str, Any]]:
     tables: list[dict[str, Any]] = []
     if "MS_CFG" in sections:
         flags_spec = map_switching_config.MSCF_FLAGS_SWITCH
@@ -397,7 +453,7 @@ def _build_map_switching_tables(
                 slot_tbl["offset"] = offset
                 tables.append(slot_tbl)
 
-    tables.extend(_build_ms_config_tables(sections))
+    tables.extend(build_ms_config_tables(sections))
     return renames, tables
 
 
@@ -477,7 +533,8 @@ def _serialize_map_enable_bitwise(  # noqa: PLR0913
     }
 
 
-def _build_launch_control_tables(canonical_rom: str) -> list[dict[str, Any]]:
+def build_launch_control_tables(canonical_rom: str) -> list[dict[str, Any]]:
+    """Build section-relative ``LC_CFG`` tables and map-enable bitwise switches."""
     tables: list[dict[str, Any]] = [
         _serialize_map_enable_bitwise(
             table_id=f"patch:launch_control:{key}",
@@ -502,7 +559,8 @@ def _build_launch_control_tables(canonical_rom: str) -> list[dict[str, Any]]:
     return tables
 
 
-def _build_rotational_idle_tables(canonical_rom: str) -> list[dict[str, Any]]:
+def build_rotational_idle_tables(canonical_rom: str) -> list[dict[str, Any]]:
+    """Build section-relative ``RI_CFG`` tables and map-enable bitwise switch."""
     tables: list[dict[str, Any]] = [
         _serialize_map_enable_bitwise(
             table_id="patch:rotational_idle:enable_mask",
@@ -523,23 +581,72 @@ def _build_rotational_idle_tables(canonical_rom: str) -> list[dict[str, Any]]:
     return tables
 
 
-def _validate_stock_probes_negative(
-    target: runtime_targets.RuntimeTarget,
-    probes: Mapping[str, Mapping[str, Any]],
-    sections: Mapping[str, Mapping[str, int]],
-) -> None:
-    stock_bytes = target.stock_image.data
-    for feat_id, probe in probes.items():
-        if _probe_matches(stock_bytes, probe, sections):
-            raise ValueError(f"{target.rom}: binary probe for {feat_id!r} matched stock ROM image!")
+def _strip_none_fields(table: dict[str, Any]) -> dict[str, Any]:
+    """Keep canonical table schema keys while omitting redundant null fields and ``address``."""
+    return {k: v for k, v in table.items() if k != "address" and v is not None}
 
 
-def _build_layout_overlay(
+def _compact_live_tuning_doc(raw_lt: dict[str, Any]) -> dict[str, Any]:
+    """Deduplicate repeated table/axis ``LiveTuningTableMeta`` objects into indexed presets."""
+    presets: list[dict[str, Any]] = []
+    preset_index: dict[str, int] = {}
+
+    def _intern(meta: dict[str, Any]) -> int:
+        key = json.dumps(meta, separators=(",", ":"), sort_keys=True)
+        idx = preset_index.get(key)
+        if idx is None:
+            idx = len(presets)
+            preset_index[key] = idx
+            presets.append(meta)
+        return idx
+
+    compact_tbl: dict[str, int] = {}
+    for tid, meta_dict in sorted((raw_lt.get("table_live_tuning") or {}).items()):
+        compact_tbl[str(tid)] = _intern(dict(meta_dict))
+
+    compact_ax: list[list[Any]] = []
+    for ax_entry in raw_lt.get("axis_live_tuning") or ():
+        meta_only = {k: v for k, v in ax_entry.items() if k not in ("table_id", "axis")}
+        compact_ax.append([str(ax_entry["table_id"]), str(ax_entry["axis"]), _intern(meta_only)])
+
+    out = {k: v for k, v in raw_lt.items() if k not in ("table_live_tuning", "axis_live_tuning")}
+    out["meta_presets"] = presets
+    out["table_live_tuning"] = compact_tbl
+    out["axis_live_tuning"] = compact_ax
+    return out
+
+
+def _partition_overlay_tables(
+    overlay_tables: list[dict[str, Any]],
+) -> tuple[list[list[Any]], list[dict[str, Any]]]:
+    map_slots: list[list[Any]] = []
+    shared_candidates: list[dict[str, Any]] = []
+    for raw_tbl in overlay_tables:
+        base_id = raw_tbl.get("compare_base_table_id")
+        if base_id is None:
+            shared_candidates.append(_strip_none_fields(dict(raw_tbl)))
+            continue
+        feat_id = str(raw_tbl["feature_id"])
+        slot: list[Any] = [
+            str(raw_tbl["id"]),
+            str(raw_tbl["name"]),
+            str(base_id),
+            str(raw_tbl["section_id"]),
+            int(raw_tbl["offset"]),
+        ]
+        if feat_id != "map_switching":
+            slot.append(feat_id)
+        map_slots.append(slot)
+    return map_slots, shared_candidates
+
+
+def _compile_layout_overlay(
     layout_target: _LayoutTarget,
     *,
-    facts_cache: dict[str, tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]],
-    graph: _GraphSession,
-) -> tuple[dict[str, Any], dict[str, Any]]:
+    stock_pack: Mapping[str, Any],
+    root: Path,
+    census_cache: dict[tuple[str, str], dict[int, dict[str, Any]]],
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     canonical_rom = layout_target.canonical_rom
     target = runtime_targets.load_runtime_target(canonical_rom)
     addr_profile = rom_address_profiles.profile_for_rom(canonical_rom)
@@ -551,14 +658,11 @@ def _build_layout_overlay(
             f"{canonical_rom}: header_anchor_addr {addr_profile.header_anchor_addr:#08x} != "
             f"default {expected_anchor:#08x}"
         )
-    stock_model = definition_model.build_target_model(
-        canonical_rom,
-        facts_cache=facts_cache,
-        graph=graph,
-        include_patch_projections=False,
-    )
-    stock_cs = rom_checksums.layout_for_rom(canonical_rom, for_build=False)
-    stock_entry = build_rom_defs.build_rom_entry(stock_model, checksum_layout=stock_cs)
+
+    raw_stock = stock_pack.get(canonical_rom)
+    if raw_stock is None:
+        raise ValueError(f"{canonical_rom}: missing stock entry in defs/rom-defs/")
+    stock_entry = rom_defs_pack.unfreeze(raw_stock)
 
     sections = _build_sections(target, addr_profile)
     probes = _build_probes(target, sections)
@@ -568,135 +672,91 @@ def _build_layout_overlay(
         target, stock_entry, sections, addr_profile
     )
     if target.launch_control_layout is not None:
-        overlay_tables.extend(_build_launch_control_tables(canonical_rom))
+        overlay_tables.extend(build_launch_control_tables(canonical_rom))
     if target.rotational_idle_layout is not None:
-        overlay_tables.extend(_build_rotational_idle_tables(canonical_rom))
+        overlay_tables.extend(build_rotational_idle_tables(canonical_rom))
+    if "CAN_CFG" in sections:
+        overlay_tables.extend(deepcopy(tbl) for tbl in CAN_CFG_SHARED_TABLES)
 
     lt_overlay = build_live_tuning_overlay(
         canonical_rom,
-        stock_model,
+        layout_target.layout_id,
         stock_entry,
         overlay_tables,
         sections,
+        root=root,
+        census_cache=census_cache,
     )
 
-    shard_file = f"{layout_target.layout_id}{OVERLAY_SUFFIX}"
-    shard_payload: dict[str, Any] = {
-        "schema_version": SCHEMA_VERSION,
-        "generated_by": GENERATOR_ID,
-        "layout_id": layout_target.layout_id,
-        "canonical_rom": canonical_rom,
-        "roms": list(layout_target.roms),
+    shard_for_validation: dict[str, Any] = {
         "sections": sections,
         "table_renames": {"map_switching": ms_renames},
         "tables": overlay_tables,
     }
     if lt_overlay is not None:
-        shard_payload["live_tuning"] = lt_overlay
+        shard_for_validation["live_tuning"] = lt_overlay
+    validate_overlay_tables(canonical_rom, stock_entry, shard_for_validation, sections)
 
-    validate_overlay_tables(canonical_rom, stock_entry, shard_payload, sections)
+    map_slots, shared_candidates = _partition_overlay_tables(overlay_tables)
 
-    index_entry: dict[str, Any] = {
-        "layout_id": layout_target.layout_id,
-        "file": shard_file,
-        "canonical_rom": canonical_rom,
-        "roms": list(layout_target.roms),
-        "flash_size": len(target.stock_image.data),
-        "checksum_layout_id": target.checksum_layout.key,
-        "checksum_layout_by_rom": {
-            r: rom_checksums.layout_for_rom(r, for_build=False).key for r in layout_target.roms
-        },
-        "header_anchor_addr": addr_profile.header_anchor_addr,
+    lay_ov: dict[str, Any] = {
         "sections": sections,
-        "probes": probes,
+        "table_renames": {"map_switching": ms_renames},
+        "map_slots": map_slots,
+        "legacy_probes": probes,
     }
-    return index_entry, shard_payload
+    if lt_overlay is not None:
+        lay_ov["live_tuning"] = _compact_live_tuning_doc(lt_overlay)
+    return lay_ov, shared_candidates
 
 
-def render_sharded_files(
-    *,
-    graph: _GraphSession | None = None,
-) -> tuple[dict[str, Any], dict[str, str]]:
-    """Render ``index.json`` and one ``<layout>.overlay.json`` per patched layout."""
-    layout_targets = _patched_layout_targets()
-    facts_cache: dict[str, tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]] = {}
-    layouts_index: list[dict[str, Any]] = []
-    files: dict[str, str] = {}
+def build_overlay_descriptors(root: Path = ROOT) -> dict[str, Any]:
+    """Build address-independent shared config tables + compact per-layout overlay descriptors.
 
-    with kb_api.read_session() if graph is None else nullcontext(graph) as session:
-        for lt in layout_targets:
-            index_entry, shard_payload = _build_layout_overlay(
-                lt,
-                facts_cache=facts_cache,
-                graph=session,
-            )
-            layouts_index.append(index_entry)
-            files[index_entry["file"]] = dump_pretty_json(shard_payload)
+    Compiles all patched layout overlays directly in memory from ``defs/rom-defs/``,
+    runtime targets, address profiles, and offline L0 accessor censuses without
+    Memgraph.
+    """
+    stock_pack = rom_defs_pack.load_resolved_pack(root / "defs" / "rom-defs")
+    census_cache: dict[tuple[str, str], dict[int, dict[str, Any]]] = {}
 
-    index_payload: dict[str, Any] = {
-        "schema_version": SCHEMA_VERSION,
-        "pack_format": OVERLAY_PACK_FORMAT,
-        "generated_by": GENERATOR_ID,
-        "features": {key: dict(meta) for key, meta in FEATURE_CATALOG.items()},
-        "layouts": layouts_index,
+    shared_by_id: dict[str, dict[str, Any]] = {}
+    layouts_out: dict[str, Any] = {}
+    for lt in _patched_layout_targets():
+        lay_ov, shared_candidates = _compile_layout_overlay(
+            lt,
+            stock_pack=stock_pack,
+            root=root,
+            census_cache=census_cache,
+        )
+        layouts_out[lt.layout_id] = lay_ov
+        for tbl in shared_candidates:
+            tid = str(tbl["id"])
+            existing = shared_by_id.get(tid)
+            if existing is None:
+                shared_by_id[tid] = tbl
+            elif existing != tbl:
+                raise ValueError(
+                    f"layout {lt.layout_id!r} shared overlay table {tid!r} diverges across layouts"
+                )
+
+    shared_tables = sorted(
+        shared_by_id.values(),
+        key=lambda t: (str(t["feature_id"]), str(t["section_id"]), int(t["offset"]), str(t["id"])),
+    )
+
+    return {
+        "features": {k: dict(v) for k, v in FEATURE_OVERLAY_CATALOG.items()},
+        "shared_tables": shared_tables,
+        "layouts": layouts_out,
     }
-    files[INDEX_FILENAME] = dump_pretty_json(index_payload)
-    return index_payload, files
-
-
-def _display_output(path: Path) -> Path:
-    try:
-        return path.relative_to(ROOT)
-    except ValueError:
-        return path
-
-
-def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--output",
-        type=Path,
-        default=DEFAULT_OUTPUT,
-        help="Destination directory for the sharded patch overlay pack.",
-    )
-    parser.add_argument(
-        "--check",
-        action="store_true",
-        help="Verify that the tracked patch overlay pack matches its sources.",
-    )
-    args = parser.parse_args(argv)
-    shown_output = _display_output(args.output)
-    index_doc, files = render_sharded_files()
-    layout_count = len(index_doc["layouts"])
-    if args.check:
-        failures = check_sharded_pack(args.output, files)
-        if failures:
-            print(
-                f"patch overlays: {shown_output} is out of date ({'; '.join(failures)}); "
-                f"run uv run python -m tools.mapkit.build_patch_overlays",
-                file=sys.stderr,
-            )
-            return 1
-        print(f"status=PASS output={shown_output} layouts={layout_count}")
-        return 0
-
-    written, total_bytes = write_sharded_pack(args.output, files)
-    print(f"wrote {shown_output} ({layout_count} layouts, {written} updated, {total_bytes} bytes)")
-    return 0
 
 
 __all__ = [
-    "DEFAULT_OUTPUT",
-    "FEATURE_CATALOG",
-    "GENERATOR_ID",
-    "INDEX_FILENAME",
-    "OVERLAY_PACK_FORMAT",
-    "OVERLAY_SUFFIX",
-    "SCHEMA_VERSION",
-    "main",
-    "render_sharded_files",
+    "CAN_CFG_SHARED_TABLES",
+    "FEATURE_OVERLAY_CATALOG",
+    "build_launch_control_tables",
+    "build_ms_config_tables",
+    "build_overlay_descriptors",
+    "build_rotational_idle_tables",
 ]
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

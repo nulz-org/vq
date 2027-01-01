@@ -103,6 +103,9 @@ FIRMWARE_EXCLUDED_EXACT = frozenset(
     {
         "tools/mapkit/build_patch_pack.py",
         "tools/mapkit/_patch_pack_sections.py",
+        "tools/mapkit/_patch_pack_overlays.py",
+        "tools/mapkit/_patch_pack_overlays_live.py",
+        "tools/mapkit/_patch_pack_overlays_validate.py",
     }
 )
 FIRMWARE_EXCLUDED_PREFIXES = (
@@ -138,6 +141,9 @@ GRAPH_EXCLUDED_EXACT = frozenset(
     {
         "tools/mapkit/build_patch_pack.py",
         "tools/mapkit/_patch_pack_sections.py",
+        "tools/mapkit/_patch_pack_overlays.py",
+        "tools/mapkit/_patch_pack_overlays_live.py",
+        "tools/mapkit/_patch_pack_overlays_validate.py",
     }
 )
 GRAPH_EXCLUDED_PREFIXES = (

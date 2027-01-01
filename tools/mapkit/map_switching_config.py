@@ -1,7 +1,7 @@
 """Editable field specifications for Map Switching ``MSCF`` v2 and ``MSPE`` v1 records.
 
-Used by ``tools/mapkit/build_patch_overlays.py`` to project section-relative
-configuration parameters into ``defs/patch-overlays/<layout>.overlay.json``.
+Used by ``tools/mapkit/_patch_pack_overlays.py`` to project section-relative
+configuration parameters into ``defs/patch-pack/``.
 Header magic, schema version, reserved bytes, and integrity sentinels stay hidden.
 """
 

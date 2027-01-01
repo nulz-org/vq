@@ -1,4 +1,4 @@
-"""Overlay table, overlap, coverage, and hygiene validators for ``build_patch_overlays``."""
+"""Overlay table, overlap, coverage, and hygiene validators for ``build_patch_pack``."""
 
 from __future__ import annotations
 

@@ -181,22 +181,31 @@ def test_registered_editor_artifacts_fit_stock_calibration_ranges(rom, rom_defs_
     )
 
 
-def test_patch_overlay_artifacts_fit_builder_writable_ranges():
-    import json
+def test_patch_overlay_artifacts_fit_builder_writable_ranges(rom_defs_pack):
+    from tools.rom_builder import patch_pack
 
-    overlays_dir = ROOT / "defs" / "patch-overlays"
-    index_doc = json.loads((overlays_dir / "index.json").read_text(encoding="utf-8"))
-    for entry in index_doc["layouts"]:
-        shard = json.loads((overlays_dir / entry["file"]).read_text(encoding="utf-8"))
-        sections = shard["sections"]
-        resolved_tables = [
-            {**tbl, "address": sections[tbl["section_id"]]["base"] + tbl["offset"]}
-            for tbl in shard["tables"]
-        ]
+    pp_dir = ROOT / "defs" / "patch-pack"
+    index_doc = patch_pack.load_patch_pack_index(pp_dir)
+    for lid, entry in sorted(index_doc["layouts"].items()):
+        shard = patch_pack.load_patch_pack_shard(
+            pp_dir / entry["file"],
+            expected_layout_id=lid,
+            index_doc=index_doc,
+            verify_hash=True,
+        )
+        canonical_rom = entry["canonical_rom"]
+        stock_by_id = {t["id"]: t for t in rom_defs_pack[canonical_rom]["tables"]}
+        resolved_tables = patch_pack.materialize_overlay_tables(
+            index_doc,
+            shard["overlay_descriptor"],
+            layout_id=lid,
+            stock_tables_by_id=stock_by_id,
+            resolve_addresses=True,
+        )
         editor_ranges.require_json_coverage(
-            entry["canonical_rom"],
+            canonical_rom,
             {"tables": resolved_tables},
-            ranges=editor_ranges.writable_ranges(entry["canonical_rom"]),
+            ranges=editor_ranges.writable_ranges(canonical_rom),
         )
 
 

@@ -26,7 +26,6 @@ from tools.rom_builder import AddressInterval, SectionEntry, VqBuildHeader, enco
 
 ROOT = Path(__file__).resolve().parents[2]
 ROM_DEFS_PATH = ROOT / "defs" / "rom-defs"
-PATCH_OVERLAYS_PATH = ROOT / "defs" / "patch-overlays"
 
 
 # ---------------------------------------------------------------------------
@@ -500,8 +499,8 @@ def test_build_rom_defs_strictly_stock_and_overlays_emit_1me3b_and_jk08a_live_tu
             assert (tid, "y") not in jk_overlay.axis_live_tuning
 
     # Non-live-tuning layout shard emits no live_tuning block.
-    jk00d_shard = provider._load_shard("jk00d.overlay.json")
-    assert "live_tuning" not in jk00d_shard
+    jk00d_shard = provider._load_patch_pack_shard("jk00d")
+    assert "live_tuning" not in jk00d_shard["overlay_descriptor"]
 
 
 def test_vq_rom_defs_unifies_paired_dtc_switches_with_short_descriptions():

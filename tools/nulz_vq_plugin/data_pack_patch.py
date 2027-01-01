@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import importlib
 import json
-import re
 import zipfile
 from collections.abc import Mapping
 from pathlib import Path
@@ -27,22 +26,6 @@ REPO_PATCH_PACK_DIR_REL = Path("defs") / DEFAULT_PATCH_PACK_DIR
 REPO_PATCH_PACK_REL = Path("defs") / DEFAULT_PATCH_PACK_NAME
 _DEFAULT_ROM_DEFS_INDEX = "index.json"
 _SHARDED_PACK_FORMAT = "sharded-v1"
-_MAP_SLOT_DESC_RE = re.compile(r":slot([2-5]):")
-_INHERITED_TABLE_KEYS: tuple[str, ...] = (
-    "type",
-    "category",
-    "description",
-    "storage_type",
-    "endian",
-    "size_x",
-    "size_y",
-    "bit_mask",
-    "scaling",
-    "x_axis",
-    "y_axis",
-    "states",
-    "bits",
-)
 
 
 def import_rom_builder_patch_pack() -> ModuleType:
@@ -415,59 +398,6 @@ def load_patch_pack_from_disk_or_zip(
     return None
 
 
-def load_patch_overlays_index_from_pack(
-    *,
-    patch_overlays_path: Path | None,
-    zip_archive: Path | None,
-    zip_member: str,
-) -> dict[str, Any] | None:
-    """Load and validate legacy ``patch-overlays/index.json`` without reading layout shards."""
-    idx_path = _sharded.patch_overlays_index_path(patch_overlays_path)
-    if idx_path is not None:
-        if idx_path.is_symlink():
-            raise ValueError(f"patch overlays index must not be a symlink: {idx_path}")
-        doc = json.loads(idx_path.read_text(encoding="utf-8"))
-        return _sharded.parse_patch_overlays_index_doc(doc, source_label=str(idx_path))
-    if zip_archive is not None and zip_archive.is_file() and zip_member:
-        with zipfile.ZipFile(zip_archive, "r") as archive:
-            doc = json.loads(archive.read(zip_member).decode("utf-8"))
-        return _sharded.parse_patch_overlays_index_doc(doc, source_label=zip_member)
-    return None
-
-
-def load_patch_overlay_shard_from_pack(
-    filename: str,
-    *,
-    patch_overlays_path: Path | None,
-    zip_archive: Path | None,
-    zip_index_member: str,
-) -> dict[str, Any] | None:
-    """Lazily load and validate one legacy ``<layout>.overlay.json`` shard by plain filename."""
-    safe_name = _sharded.validate_shard_filename(filename, field_name="overlay shard")
-    if (
-        _sharded.patch_overlays_index_path(patch_overlays_path) is not None
-        and patch_overlays_path is not None
-    ):
-        target = patch_overlays_path / safe_name
-        if target.is_symlink() or not target.is_file():
-            raise FileNotFoundError(
-                f"patch overlay shard {safe_name!r} missing in {patch_overlays_path}"
-            )
-        parsed = json.loads(target.read_text(encoding="utf-8"))
-    elif zip_archive is not None and zip_archive.is_file() and zip_index_member:
-        base_prefix = zip_index_member.rsplit("/", 1)[0] + "/" if "/" in zip_index_member else ""
-        member = f"{base_prefix}{safe_name}"
-        with zipfile.ZipFile(zip_archive, "r") as archive:
-            if member not in archive.namelist() or _sharded.is_ignored_zip_member(member):
-                raise FileNotFoundError(f"patch overlay ZIP missing shard member {member!r}")
-            parsed = json.loads(archive.read(member).decode("utf-8"))
-    else:
-        return None
-    if not isinstance(parsed, dict) or parsed.get("schema_version") != 1:
-        raise ValueError(f"invalid patch overlay shard {safe_name!r}")
-    return parsed
-
-
 def _find_entry_in_roms(roms: object, xmlid_upper: str) -> dict[str, Any] | None:
     if not isinstance(roms, list):
         return None
@@ -661,15 +591,6 @@ def build_index_from_patch_pack(pack: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def _slot_description(table_id: str, stock_desc: object) -> str:
-    base = str(stock_desc).strip() if isinstance(stock_desc, str) else ""
-    match = _MAP_SLOT_DESC_RE.search(table_id)
-    if match is None:
-        return base
-    prefix = f"Map {match.group(1)} slot (active with the Map Switching patch)."
-    return f"{prefix} {base}" if base else prefix
-
-
 def _resolve_layout_overlay_descriptor(
     pack: Mapping[str, Any],
     layout_id: str,
@@ -715,39 +636,15 @@ def materialize_overlay_shard_from_patch_pack(
 ) -> dict[str, Any]:
     """Expand compact ``patch-pack`` overlay descriptors into a layout shard mapping."""
     pp_mod = import_rom_builder_patch_pack()
-    ov_doc = pack.get("overlay_descriptors") or {}
     ov_lay = _resolve_layout_overlay_descriptor(pack, layout_id, shard) or {}
-    active_set = set(active_features)
-
-    tables: list[dict[str, Any]] = [
-        dict(raw_tbl)
-        for raw_tbl in ov_doc.get("shared_tables") or ()
-        if str(raw_tbl.get("feature_id") or "") in active_set
-    ]
-
-    for raw_slot in ov_lay.get("map_slots") or ():
-        slot = pp_mod.decode_overlay_map_slot(raw_slot)
-        if slot["feature_id"] not in active_set:
-            continue
-        base_id = slot["compare_base_table_id"]
-        if stock_tables_by_id is None or base_id not in stock_tables_by_id:
-            raise ValueError(
-                f"layout {layout_id!r} map slot {slot['id']!r} requires stock table "
-                f"{base_id!r} in rom-defs"
-            )
-        stock_tbl = stock_tables_by_id[base_id]
-        entry: dict[str, Any] = {
-            key: stock_tbl[key] for key in _INHERITED_TABLE_KEYS if key in stock_tbl
-        }
-        entry["id"] = slot["id"]
-        entry["name"] = slot["name"]
-        entry["feature_id"] = slot["feature_id"]
-        entry["compare_base_table_id"] = base_id
-        entry["section_id"] = slot["section_id"]
-        entry["offset"] = slot["offset"]
-        entry["description"] = _slot_description(slot["id"], stock_tbl.get("description"))
-        tables.append(entry)
-
+    tables = pp_mod.materialize_overlay_tables(
+        pack,
+        ov_lay,
+        layout_id=layout_id,
+        active_features=active_features,
+        stock_tables_by_id=stock_tables_by_id,
+        resolve_addresses=False,
+    )
     out: dict[str, Any] = {
         "schema_version": 1,
         "layout_id": layout_id,
@@ -756,7 +653,7 @@ def materialize_overlay_shard_from_patch_pack(
         "tables": tables,
     }
     raw_lt = ov_lay.get("live_tuning")
-    if isinstance(raw_lt, Mapping) and "live_tuning" in active_set:
+    if isinstance(raw_lt, Mapping) and "live_tuning" in set(active_features):
         out["live_tuning"] = pp_mod.expand_live_tuning_doc(raw_lt)
     return out
 
@@ -771,8 +668,6 @@ __all__ = [
     "discover_patch_pack_on_disk",
     "has_patch_pack_on_disk",
     "import_rom_builder_patch_pack",
-    "load_patch_overlay_shard_from_pack",
-    "load_patch_overlays_index_from_pack",
     "load_patch_pack_from_disk_or_zip",
     "load_patch_pack_index_from_disk_or_zip",
     "load_patch_pack_shard_from_disk_or_zip",

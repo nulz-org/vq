@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
+from romcore import rom_defs_pack
 
 from tools.romviz import model, patch_layer
+
+ROOT = Path(__file__).resolve().parents[3]
 
 
 @pytest.mark.slow
@@ -230,7 +235,7 @@ def test_address_profile_rom_builds_full_projected_patch_layer(
     copy_nodes = [node for node in layer["nodes"] if node["kind"] == "patch-map-copy"]
     assert len(copy_nodes) == expected_families * 4
     # Relocated bank copies link bidirectionally to their patch-map-copy address object
-    # and carry published metadata enriched from defs/patch-overlays/.
+    # and carry published metadata enriched from defs/patch-pack/.
     for copy in copy_nodes:
         assert copy["addressObjectId"] == copy["id"]
         assert copy["meta"].get("published")
@@ -288,3 +293,50 @@ def test_1me3b_live_tuning_uses_layout_spec_without_projected_duplicates(rom_mod
     lt_scalar_id = "patch:live-tuning:patch-data:scalar-table"
     assert by_node[lt_scalar_id]["addressObjectId"] == lt_scalar_id
     assert by_obj[lt_scalar_id]["patchNodeId"] == lt_scalar_id
+
+
+@pytest.mark.parametrize(
+    ("rom_id", "expected_min_entries", "required_names"),
+    (
+        (
+            "JK08A",
+            140,
+            {
+                "Map 5 - Exhaust CVTC Target - Main",
+                "CAN Telemetry v3 Autostart Enable",
+                "CAN Telemetry v3 Tick Divisor",
+                "Launch Control Stationary Enable by Map",
+                "Rotational Idle Enable by Map",
+            },
+        ),
+        (
+            "1ME3B",
+            80,
+            {
+                "Map 3 - Ignition Timing Surface - VVEL State Code 1",
+                "CAN Telemetry v3 Autostart Enable",
+                "CAN Telemetry v3 Tick Divisor",
+            },
+        ),
+    ),
+)
+def test_published_overlay_entries_from_patch_pack_offline(
+    rom_id: str,
+    expected_min_entries: int,
+    required_names: set[str],
+) -> None:
+    stock_entry = rom_defs_pack.load_resolved_pack(ROOT / "defs" / "rom-defs")[rom_id]
+    stock_by_id = {str(tbl["id"]): tbl for tbl in stock_entry["tables"]}
+    source, entries = patch_layer._published_overlay_entries({"rom": rom_id}, ROOT, stock_by_id)
+    assert source == "defs/patch-pack"
+    assert len(entries) >= expected_min_entries
+    by_name = {entry.name: entry for entry in entries}
+    assert required_names <= set(by_name)
+    for name in required_names:
+        assert by_name[name].start > 0
+        assert by_name[name].end > by_name[name].start
+
+
+def test_published_overlay_entries_fails_closed_on_missing_stock_table() -> None:
+    with pytest.raises(ValueError, match="requires stock table"):
+        patch_layer._published_overlay_entries({"rom": "JK08A"}, ROOT, {})

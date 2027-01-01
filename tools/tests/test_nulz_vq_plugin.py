@@ -192,7 +192,7 @@ def test_plugin_omits_settings_tab_ignores_legacy_settings_and_keeps_protocol_in
     assert "watch=yes" in rows_map["Bundled Assets"]
     assert "rom_defs=yes" in rows_map["Bundled Assets"]
     assert "patch_pack=yes" in rows_map["Bundled Assets"]
-    assert "patch_overlays=yes" in rows_map["Bundled Assets"]
+    assert "patch_overlays=" not in rows_map["Bundled Assets"]
     assert "0x6F0..0x6FF" in note
 
     # Every core capability registered by register_core() plus declared UI slots is listed.
@@ -351,7 +351,7 @@ def test_plugin_without_studio_rom_defs_skips_rom_source_registration(
     assert rows_map["ROM Definition Pack"] == "not in data pack (host fallback)"
     assert "rom_defs=no" in rows_map["Bundled Assets"]
     assert "patch_pack=no" in rows_map["Bundled Assets"]
-    assert "patch_overlays=no" in rows_map["Bundled Assets"]
+    assert "patch_overlays=" not in rows_map["Bundled Assets"]
 
     # 2. Legacy data/vq-rom-defs.json inside a .zip is not loadable by studio NativeJsonProvider;
     #    VqDataPack still reads it internally, but omits register_rom_definition_source() so

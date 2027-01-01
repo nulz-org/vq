@@ -7,7 +7,7 @@ from typing import cast
 
 from patches import launch_control as contract
 from tools.mapkit import (
-    build_patch_overlays,
+    _patch_pack_overlays,
     build_rom_defs,
     definition_model,
     rom_entry_invariants,
@@ -137,7 +137,7 @@ class LaunchControlDefinitionTest(unittest.TestCase):
                 checksum_layout=None,
             )
 
-        json_tables = build_patch_overlays._build_launch_control_tables("JK08A")
+        json_tables = _patch_pack_overlays.build_launch_control_tables("JK08A")
         self.assertEqual(len(json_tables), 55)
         cal_json = [t for t in json_tables if t["type"] == "1D"]
         bw_json = [t for t in json_tables if t["type"] == "BitwiseSwitch"]

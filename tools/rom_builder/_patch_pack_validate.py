@@ -11,7 +11,7 @@ import hashlib
 import json
 import math
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from .errors import RomBuilderError
@@ -50,6 +50,22 @@ _ALLOWED_STATE_KEYS: frozenset[str] = frozenset({"name", "data", "data_hex"})
 _ALLOWED_BIT_KEYS: frozenset[str] = frozenset({"name", "position", "description"})
 _VALID_ENDIANS: frozenset[str] = frozenset(
     {"big", "be", "big-endian", "little", "le", "little-endian"}
+)
+_MAP_SLOT_DESC_RE = re.compile(r":slot([2-5]):")
+_INHERITED_SLOT_TABLE_KEYS: tuple[str, ...] = (
+    "type",
+    "category",
+    "description",
+    "storage_type",
+    "endian",
+    "size_x",
+    "size_y",
+    "bit_mask",
+    "scaling",
+    "x_axis",
+    "y_axis",
+    "states",
+    "bits",
 )
 
 BODY_HASH_KEYS: tuple[str, ...] = (
@@ -202,6 +218,84 @@ def decode_overlay_map_slot(
         "section_id": sec_id,
         "offset": off,
     }
+
+
+def _slot_description(table_id: str, stock_desc: object) -> str:
+    base = str(stock_desc).strip() if isinstance(stock_desc, str) else ""
+    match = _MAP_SLOT_DESC_RE.search(table_id)
+    if match is None:
+        return base
+    prefix = f"Map {match.group(1)} slot (active with the Map Switching patch)."
+    return f"{prefix} {base}" if base else prefix
+
+
+def _materialize_map_slot(
+    slot: Mapping[str, Any],
+    *,
+    layout_id: str,
+    stock_tables_by_id: Mapping[str, Mapping[str, Any]] | None,
+) -> dict[str, Any]:
+    base_id = str(slot["compare_base_table_id"])
+    if stock_tables_by_id is None or base_id not in stock_tables_by_id:
+        raise ValueError(
+            f"layout {layout_id!r} map slot {slot['id']!r} requires stock table "
+            f"{base_id!r} in rom-defs"
+        )
+    stock_tbl = stock_tables_by_id[base_id]
+    entry: dict[str, Any] = {
+        key: stock_tbl[key] for key in _INHERITED_SLOT_TABLE_KEYS if key in stock_tbl
+    }
+    entry["id"] = slot["id"]
+    entry["name"] = slot["name"]
+    entry["feature_id"] = slot["feature_id"]
+    entry["compare_base_table_id"] = base_id
+    entry["section_id"] = slot["section_id"]
+    entry["offset"] = slot["offset"]
+    entry["description"] = _slot_description(str(slot["id"]), stock_tbl.get("description"))
+    return entry
+
+
+def materialize_overlay_tables(  # noqa: PLR0913
+    index_or_pack: Mapping[str, Any],
+    ov_desc: Mapping[str, Any],
+    *,
+    layout_id: str = "",
+    active_features: Sequence[str] | None = None,
+    stock_tables_by_id: Mapping[str, Mapping[str, Any]] | None = None,
+    resolve_addresses: bool = False,
+) -> list[dict[str, Any]]:
+    """Expand shared patch-pack tables and compact ``map_slots`` into canonical overlay tables."""
+    ov_common = index_or_pack.get("overlay_descriptors") or {}
+    sections = ov_desc.get("sections") or {}
+    active_set = set(active_features) if active_features is not None else None
+
+    tables: list[dict[str, Any]] = []
+    for raw_tbl in ov_common.get("shared_tables") or ():
+        if active_set is not None:
+            if str(raw_tbl.get("feature_id") or "") not in active_set:
+                continue
+        elif str(raw_tbl.get("section_id") or "") not in sections:
+            continue
+        tables.append(dict(raw_tbl))
+
+    for raw_slot in ov_desc.get("map_slots") or ():
+        slot = decode_overlay_map_slot(raw_slot)
+        if active_set is not None and slot["feature_id"] not in active_set:
+            continue
+        tables.append(
+            _materialize_map_slot(slot, layout_id=layout_id, stock_tables_by_id=stock_tables_by_id)
+        )
+
+    if resolve_addresses:
+        for entry in tables:
+            sec_id = str(entry["section_id"])
+            if sec_id not in sections:
+                raise ValueError(
+                    f"layout {layout_id!r} overlay table {entry['id']!r} "
+                    f"references unknown section {sec_id!r}"
+                )
+            entry["address"] = int(sections[sec_id]["base"]) + int(entry["offset"])
+    return tables
 
 
 def expand_live_tuning_doc(

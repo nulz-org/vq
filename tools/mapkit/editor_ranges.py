@@ -90,6 +90,8 @@ def writable_ranges(rom: str) -> tuple[tuple[int, int], ...]:
         records.append(target.map_layout.cruise_free.config)
     if target.map_layout.eeprom_persistence is not None:
         records.append(target.map_layout.eeprom_persistence.config)
+    if target.telemetry_layout is not None:
+        records.append(target.telemetry_layout.configuration)
     if target.launch_control_layout is not None:
         records.append(target.launch_control_layout.configuration)
     if target.rotational_idle_layout is not None:
@@ -159,7 +161,7 @@ def _require_switch_coverage(
     if states and any(state.get("segments") for state in states):
         for state in states:
             for seg_idx, seg in enumerate(state.get("segments") or ()):
-                seg_size = len(bytes.fromhex(seg["data_hex"]))
+                seg_size = len(bytes.fromhex(seg.get("data_hex") or seg["data"]))
                 _require_range(
                     rom,
                     ranges,
@@ -169,7 +171,7 @@ def _require_switch_coverage(
                 )
         return
     if address is not None:
-        size = max(len(bytes.fromhex(state["data_hex"])) for state in states)
+        size = max(len(bytes.fromhex(state.get("data_hex") or state["data"])) for state in states)
         _require_range(rom, ranges, address, size, f"JSON {table.get('name')}")
         for mirror_addr in table.get("mirrors", ()):
             _require_range(rom, ranges, mirror_addr, size, f"JSON {table.get('name')} mirror")
