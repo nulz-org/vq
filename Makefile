@@ -207,7 +207,7 @@ defs-generate:
 	$(PYTHON) -m tools.mapkit.factory_switches --check
 	$(PYTHON) -m tools.mapkit.stock_calibrations --check
 	$(PYTHON) -m tools.mapkit.build_rom_defs
-	$(PYTHON) -m tools.mapkit.build_patch_overlays
+	$(PYTHON) -m tools.mapkit.build_patch_pack
 	$(PYTHON) -m tools.mapkit.validate_map_switching
 
 runtime-targets-generate:

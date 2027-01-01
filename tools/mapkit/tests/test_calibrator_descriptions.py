@@ -62,17 +62,33 @@ def test_every_json_table_parameter_and_axis_has_clean_calibrator_description():
 
 
 def test_every_patch_overlay_table_and_axis_has_clean_calibrator_description():
-    import json
+    from romcore import rom_defs_pack
 
-    overlays_dir = DEFS / "patch-overlays"
-    index_doc = json.loads((overlays_dir / "index.json").read_text(encoding="utf-8"))
+    from tools.rom_builder import patch_pack
+
+    pp_dir = DEFS / "patch-pack"
+    index_doc = patch_pack.load_patch_pack_index(pp_dir)
     expected_layouts = sorted(rom_address_profiles.load_layout_registry())
-    assert sorted(entry["layout_id"] for entry in index_doc["layouts"]) == expected_layouts
+    assert sorted(index_doc["layouts"]) == expected_layouts
     assert len(expected_layouts) >= 31
-    for entry in index_doc["layouts"]:
-        shard = json.loads((overlays_dir / entry["file"]).read_text(encoding="utf-8"))
-        lid = shard["layout_id"]
-        for tbl in shard["tables"]:
+
+    rom_pack = rom_defs_pack.load_resolved_pack(DEFS / "rom-defs")
+    for lid, entry in sorted(index_doc["layouts"].items()):
+        shard = patch_pack.load_patch_pack_shard(
+            pp_dir / entry["file"],
+            expected_layout_id=lid,
+            index_doc=index_doc,
+            verify_hash=True,
+        )
+        stock_by_id = {t["id"]: t for t in rom_pack[entry["canonical_rom"]]["tables"]}
+        resolved_tables = patch_pack.materialize_overlay_tables(
+            index_doc,
+            shard["overlay_descriptor"],
+            layout_id=lid,
+            stock_tables_by_id=stock_by_id,
+            resolve_addresses=True,
+        )
+        for tbl in resolved_tables:
             tname = tbl["name"]
             tdesc = tbl.get("description") or ""
             assert tdesc.strip(), f"{lid}: {tname} has empty description"

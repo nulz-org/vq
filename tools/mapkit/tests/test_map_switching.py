@@ -1,4 +1,3 @@
-import json
 import tomllib
 import unittest
 from copy import deepcopy
@@ -7,14 +6,18 @@ from types import SimpleNamespace
 from typing import cast
 from unittest import mock
 
+from romcore import rom_defs_pack
+
 from patches import map_switching as map_switching_patch
+from patches import rom_address_profiles
 from tools.mapkit import (
-    build_patch_overlays,
     build_rom_defs,
     definition_model,
     map_switching,
+    map_switching_config,
     rom_entry_invariants,
 )
+from tools.rom_builder import patch_pack
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -318,17 +321,25 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
                 checksum_layout=None,
             )
 
-        shard = json.loads(
-            (build_patch_overlays.DEFAULT_OUTPUT / "7mfk.overlay.json").read_text(encoding="utf-8")
+        pp_dir = ROOT / "defs" / "patch-pack"
+        pp_index = patch_pack.load_patch_pack_index(pp_dir)
+        pp_shard = patch_pack.load_patch_pack_shard(
+            pp_dir / "7mfk.json",
+            expected_layout_id="7mfk",
+            index_doc=pp_index,
+            verify_hash=True,
         )
-        sections = shard["sections"]
-        by_name = {
-            table["name"]: {
-                **table,
-                "address": sections[table["section_id"]]["base"] + table["offset"],
-            }
-            for table in shard["tables"]
-        }
+        stock_jk08a = rom_defs_pack.load_resolved_pack(ROOT / "defs" / "rom-defs")["JK08A"]
+        stock_by_id = {t["id"]: t for t in stock_jk08a["tables"]}
+        ov_desc = pp_shard["overlay_descriptor"]
+        resolved_tables = patch_pack.materialize_overlay_tables(
+            pp_index,
+            ov_desc,
+            layout_id="7mfk",
+            stock_tables_by_id=stock_by_id,
+            resolve_addresses=True,
+        )
+        by_name = {table["name"]: table for table in resolved_tables}
         exhaust = by_name["Map 5 - Exhaust CVTC Target - Main"]
         self.assertEqual(exhaust["address"], 0xD3000)
         self.assertEqual(exhaust["category"], "Variable Valve Timing / Exhaust Cam")
@@ -345,7 +356,7 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
         self.assertEqual(knock_m3["address"], 0xD2600)
         self.assertEqual(knock_m3["bit_mask"], 0x80)
         self.assertEqual(
-            shard["table_renames"]["map_switching"][
+            ov_desc["table_renames"]["map_switching"][
                 "0x09A1A:Ignition Timing Surface - High-Octane State"
             ],
             "Map 1 - Ignition Timing Surface - High-Octane State",
@@ -391,6 +402,63 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
         self.assertEqual(maps["000d633e"]["storagetype"], "int16")
         self.assertEqual(maps, projection.maps)
         self.assertEqual(overrides, projection.overrides)
+
+    def test_7mfk_patch_pack_overlay_contract_offline(self):
+        pp_dir = ROOT / "defs" / "patch-pack"
+        pp_index = patch_pack.load_patch_pack_index(pp_dir)
+        expected_layouts = sorted(rom_address_profiles.load_layout_registry())
+        actual_layouts = sorted(
+            lid for lid, entry in pp_index["layouts"].items() if entry.get("status") == "ready"
+        )
+        self.assertEqual(actual_layouts, expected_layouts)
+        for lid in expected_layouts:
+            self.assertTrue(pp_index["layouts"][lid].get("sections"), lid)
+            self.assertTrue(pp_index["layouts"][lid].get("legacy_probes"), lid)
+
+        pp_shard = patch_pack.load_patch_pack_shard(
+            pp_dir / "7mfk.json",
+            expected_layout_id="7mfk",
+            index_doc=pp_index,
+            verify_hash=True,
+        )
+        ov_desc = pp_shard["overlay_descriptor"]
+        expanded_lt = patch_pack.expand_live_tuning_doc(ov_desc["live_tuning"])
+        self.assertTrue(expanded_lt["table_live_tuning"])
+        self.assertTrue(expanded_lt["axis_live_tuning"])
+
+        stock_jk08a = rom_defs_pack.load_resolved_pack(ROOT / "defs" / "rom-defs")["JK08A"]
+        stock_by_id = {t["id"]: t for t in stock_jk08a["tables"]}
+        renames = ov_desc["table_renames"]["map_switching"]
+        self.assertEqual(len(renames), 14)
+        for stock_id, renamed in renames.items():
+            self.assertIn(stock_id, stock_by_id)
+            self.assertEqual(renamed, f"Map 1 - {stock_by_id[stock_id]['name']}")
+
+        tables = patch_pack.materialize_overlay_tables(
+            pp_index,
+            ov_desc,
+            layout_id="7mfk",
+            stock_tables_by_id=stock_by_id,
+            resolve_addresses=True,
+        )
+        slot_tables = [
+            t
+            for t in tables
+            if t["feature_id"] == "map_switching" and t["section_id"].startswith("MS_SLOTS")
+        ]
+        self.assertEqual(len(slot_tables), 56)
+        self.assertFalse(any(t["category"].startswith("Map Switching") for t in slot_tables))
+        self.assertEqual(
+            len([t for t in tables if t["section_id"] == "MS_CFG"]),
+            1 + len(map_switching_config.MSCF_SCALARS),
+        )
+        self.assertEqual(
+            len([t for t in tables if t["section_id"] == "MS_PE"]),
+            1 + len(map_switching_config.MSPE_SCALARS),
+        )
+        self.assertEqual(len([t for t in tables if t["section_id"] == "CAN_CFG"]), 2)
+        self.assertEqual(len([t for t in tables if t["section_id"] == "LC_CFG"]), 55)
+        self.assertEqual(len([t for t in tables if t["section_id"] == "RI_CFG"]), 19)
 
 
 if __name__ == "__main__":

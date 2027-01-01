@@ -129,7 +129,6 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
     zip_pack = data_pack.load_data_pack_from_zip(summary.zip_path)
     assert zip_pack.has_rom_defs is True
     assert zip_pack.has_patch_pack is True
-    assert zip_pack.has_patch_overlays is False
     assert zip_pack.zip_patch_pack_index_member == "data/patch-pack/index.json"
     assert zip_pack.zip_patch_pack_member == ""
     tracked_patch_index = load_patch_pack_index(DEFS / "patch-pack")
@@ -205,7 +204,6 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
     dir_pack = data_pack.load_data_pack(extract_dir / "data")
     assert dir_pack.has_rom_defs is True
     assert dir_pack.has_patch_pack is True
-    assert dir_pack.has_patch_overlays is False
     assert dir_pack.load_patch_pack_index() == tracked_patch_index
     assert dir_pack.load_patch_pack_shard("7mfk") == tracked_patch_7mfk
     assert dir_pack.load_patch_pack() == tracked_patch_pack
@@ -254,7 +252,6 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
     repo_pack = data_pack.load_data_pack(ROOT)
     assert repo_pack.has_rom_defs is True
     assert repo_pack.has_patch_pack is True
-    assert repo_pack.has_patch_overlays is True
     assert repo_pack.load_patch_pack_index() == tracked_patch_index
     assert repo_pack.load_patch_pack_shard("7mfk") == tracked_patch_7mfk
     assert repo_pack.load_patch_pack() == tracked_patch_pack
@@ -300,31 +297,18 @@ def test_data_pack_resolves_pack_assets_section_without_top_level_keys(tmp_path:
         'telemetry_def = "custom-tdef.json"\n'
         'watch_catalog = "custom-watch.json"\n'
         'dtc_catalog = "custom-dtc.json"\n'
-        'patch_overlays = "custom-overlays"\n'
+        'patch_pack = "custom-patch-pack"\n'
     )
     payloads = {
         "custom-schema.json": json.dumps({"schema_version": 1, "frames": []}),
         "custom-tdef.json": json.dumps({"frames": [], "derived": []}),
         "custom-watch.json": json.dumps({"signals": []}),
         "custom-dtc.json": json.dumps({"schema_version": 1, "targets": {"ecm": {"P0605": "ROM"}}}),
-        "custom-overlays/index.json": json.dumps(
-            {
-                "schema_version": 1,
-                "pack_format": "patch-overlays-v1",
-                "features": {"map_switching": {"id": "map_switching", "label": "MS"}},
-                "layouts": [
-                    {
-                        "layout_id": "test",
-                        "file": "test.overlay.json",
-                        "canonical_rom": "TEST1",
-                        "roms": ["TEST1"],
-                        "flash_size": 1024,
-                        "checksum_layout_id": "test_cs",
-                        "sections": {"MS_CFG": {"base": 0, "size": 32}},
-                        "probes": {"map_switching": {"all_of": []}},
-                    }
-                ],
-            }
+        "custom-patch-pack/index.json": (DEFS / "patch-pack" / "index.json").read_text(
+            encoding="utf-8"
+        ),
+        "custom-patch-pack/7mfk.json": (DEFS / "patch-pack" / "7mfk.json").read_text(
+            encoding="utf-8"
         ),
     }
 
@@ -342,8 +326,9 @@ def test_data_pack_resolves_pack_assets_section_without_top_level_keys(tmp_path:
     assert dir_pack.has_telemetry_def is True
     assert dir_pack.has_watch_catalog is True
     assert dir_pack.has_dtc_catalog is True
-    assert dir_pack.has_patch_overlays is True
-    assert dir_pack.load_patch_overlays_index() is not None
+    assert dir_pack.has_patch_pack is True
+    assert dir_pack.load_patch_pack_index() is not None
+    assert dir_pack.load_patch_pack_shard("7mfk") is not None
     assert dir_pack.load_dtc_catalog() == expected_dtc
 
     assets_zip = tmp_path / "assets-only.zip"
@@ -357,8 +342,9 @@ def test_data_pack_resolves_pack_assets_section_without_top_level_keys(tmp_path:
     assert zpack.has_telemetry_def is True
     assert zpack.has_watch_catalog is True
     assert zpack.has_dtc_catalog is True
-    assert zpack.has_patch_overlays is True
-    assert zpack.load_patch_overlays_index() is not None
+    assert zpack.has_patch_pack is True
+    assert zpack.load_patch_pack_index() is not None
+    assert zpack.load_patch_pack_shard("7mfk") is not None
     assert zpack.load_dtc_catalog() == expected_dtc
 
 

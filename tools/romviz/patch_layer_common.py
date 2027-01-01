@@ -409,7 +409,13 @@ def _switch_definition_entries(table: Mapping[str, object]) -> list[PublishedEnt
     address = _as_opt_int(table.get("address"))
     if address is None:
         return []
-    size = max((len(bytes.fromhex(_as_str(st.get("data_hex")))) for st in states), default=0) or 1
+    size = (
+        max(
+            (len(bytes.fromhex(_as_str(st.get("data_hex") or st.get("data")))) for st in states),
+            default=0,
+        )
+        or 1
+    )
     return [
         PublishedEntry(
             start=address,

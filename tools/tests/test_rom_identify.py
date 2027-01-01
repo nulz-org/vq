@@ -15,12 +15,12 @@ from romcore import layout_model, rom_checksums, rom_defs_pack, rom_homology
 from patches import build_rom, runtime_targets
 from tools.mapkit import build_rom_defs_sharding
 from tools.nulz_vq_plugin import data_pack, rom_overlays, rom_resolver
-from tools.rom_builder import identify, vqbh
+from tools.rom_builder import identify, patch_pack, vqbh
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFS = ROOT / "defs"
 ROM_DEFS_DIR = DEFS / "rom-defs"
-PATCH_OVERLAYS_DIR = DEFS / "patch-overlays"
+PATCH_PACK_DIR = DEFS / "patch-pack"
 
 
 def _build_full_index_and_catalog(
@@ -30,7 +30,8 @@ def _build_full_index_and_catalog(
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], identify.IdentifyCatalog]:
     base_index = json.loads((ROM_DEFS_DIR / "index.json").read_text(encoding="utf-8"))
     code_layouts = build_rom_defs_sharding.build_code_layouts_index()
-    ov_doc = json.loads((PATCH_OVERLAYS_DIR / "index.json").read_text(encoding="utf-8"))
+    pp_index = patch_pack.load_patch_pack_index(PATCH_PACK_DIR)
+    ov_doc = patch_pack.extract_overlay_index_for_identify(pp_index)
     if extra_layout_anchors is not None:
         for entry in code_layouts:
             if entry["code_layout_id"] in extra_layout_anchors:
@@ -62,24 +63,24 @@ def _write_enriched_pack_dir(
     target_dir: Path,
     enriched_index: dict[str, Any],
     sup_doc: dict[str, Any],
-    ov_doc: dict[str, Any],
+    *,
+    rom_shards: tuple[str, ...] = (),
 ) -> Path:
     (target_dir / "rom-defs").mkdir(parents=True, exist_ok=True)
-    (target_dir / "patch-overlays").mkdir(parents=True, exist_ok=True)
+    (target_dir / "patch-pack").mkdir(parents=True, exist_ok=True)
     (target_dir / "rom-defs" / "index.json").write_text(
         json.dumps(enriched_index, indent=2), encoding="utf-8"
     )
     (target_dir / "rom-defs" / "supersessions.romdef.json").write_text(
         json.dumps(sup_doc, indent=2), encoding="utf-8"
     )
-    (target_dir / "patch-overlays" / "index.json").write_text(
-        json.dumps(ov_doc, indent=2), encoding="utf-8"
-    )
-    for ov_shard in PATCH_OVERLAYS_DIR.glob("*.overlay.json"):
-        (target_dir / "patch-overlays" / ov_shard.name).write_bytes(ov_shard.read_bytes())
+    for shard_name in rom_shards:
+        (target_dir / "rom-defs" / shard_name).write_bytes((ROM_DEFS_DIR / shard_name).read_bytes())
+    for pp_file in sorted(PATCH_PACK_DIR.glob("*.json")):
+        (target_dir / "patch-pack" / pp_file.name).write_bytes(pp_file.read_bytes())
     (target_dir / "pack.toml").write_text(
         '[pack]\nid = "nulz.vq"\nversion = "1.17.0"\n'
-        'rom_defs = "rom-defs"\npatch_overlays = "patch-overlays"\n',
+        'rom_defs = "rom-defs"\npatch_pack = "patch-pack"\n',
         encoding="utf-8",
     )
     return target_dir
@@ -89,19 +90,24 @@ def _write_enriched_pack_zip(
     zip_path: Path,
     enriched_index: dict[str, Any],
     sup_doc: dict[str, Any],
-    ov_doc: dict[str, Any],
+    *,
+    rom_shards: tuple[str, ...] = (),
 ) -> Path:
     with zipfile.ZipFile(zip_path, "w") as zf:
         zf.writestr(
             "data/pack.toml",
             '[pack]\nid = "nulz.vq"\nversion = "1.17.0"\n'
-            'rom_defs = "rom-defs"\npatch_overlays = "patch-overlays"\n',
+            'rom_defs = "rom-defs"\npatch_pack = "patch-pack"\n',
         )
         zf.writestr("data/rom-defs/index.json", json.dumps(enriched_index))
         zf.writestr("data/rom-defs/supersessions.romdef.json", json.dumps(sup_doc))
-        zf.writestr("data/patch-overlays/index.json", json.dumps(ov_doc))
-        for ov_shard in PATCH_OVERLAYS_DIR.glob("*.overlay.json"):
-            zf.writestr(f"data/patch-overlays/{ov_shard.name}", ov_shard.read_bytes())
+        for shard_name in rom_shards:
+            zf.writestr(
+                f"data/rom-defs/{shard_name}",
+                (ROM_DEFS_DIR / shard_name).read_bytes(),
+            )
+        for pp_file in sorted(PATCH_PACK_DIR.glob("*.json")):
+            zf.writestr(f"data/patch-pack/{pp_file.name}", pp_file.read_bytes())
     return zip_path
 
 
@@ -429,7 +435,7 @@ def test_superseded_classification_and_fail_closed_security_checks() -> None:
 def test_synthetic_donor_and_unqualified_1ux0e_guards_fail_closed_everywhere(
     tmp_path: Path,
 ) -> None:
-    enriched_index, sup_doc, ov_doc, catalog = _build_full_index_and_catalog()
+    enriched_index, sup_doc, _ov_doc, catalog = _build_full_index_and_catalog()
     images = rom_homology.load_images()
 
     ey00e = images["EY00E"].data
@@ -464,7 +470,7 @@ def test_synthetic_donor_and_unqualified_1ux0e_guards_fail_closed_everywhere(
         == "unqualified_1ux0e_image"
     )
 
-    pack_dir = _write_enriched_pack_dir(tmp_path / "pack", enriched_index, sup_doc, ov_doc)
+    pack_dir = _write_enriched_pack_dir(tmp_path / "pack", enriched_index, sup_doc)
     resolver = rom_resolver.VqRomImageResolver(data_pack=data_pack.load_data_pack(pack_dir))
     assert resolver.resolve_image(ey00e) is None
     assert resolver.resolve_image(gg0c) is None
@@ -482,13 +488,21 @@ def test_vq_rom_image_resolver_end_to_end_sdk_1_5_without_rom_shards(
     tmp_path: Path,
     mode: str,
 ) -> None:
-    enriched_index, sup_doc, ov_doc, _catalog = _build_full_index_and_catalog()
+    enriched_index, sup_doc, _ov_doc, _catalog = _build_full_index_and_catalog()
     anchor = vqbh.default_header_anchor_addr("7mfk", 0x100000)
+    # Include only 7mfk.romdef.json so patched JK08A map-slot materialization works via
+    # lazy single-shard lookup while stock/variant/superseded classification needs zero shards.
     if mode == "dir":
-        pack_path = _write_enriched_pack_dir(tmp_path / "pack", enriched_index, sup_doc, ov_doc)
+        pack_path = _write_enriched_pack_dir(
+            tmp_path / "pack", enriched_index, sup_doc, rom_shards=("7mfk.romdef.json",)
+        )
+        assert not (pack_path / "rom-defs" / "1pn5a.romdef.json").exists()
+        assert not (pack_path / "rom-defs" / "jl26b.romdef.json").exists()
         dp = data_pack.load_data_pack(pack_path)
     else:
-        zip_path = _write_enriched_pack_zip(tmp_path / "pack.zip", enriched_index, sup_doc, ov_doc)
+        zip_path = _write_enriched_pack_zip(
+            tmp_path / "pack.zip", enriched_index, sup_doc, rom_shards=("7mfk.romdef.json",)
+        )
         dp = data_pack.load_data_pack_from_zip(zip_path)
 
     # Confirm lazy index + supersessions loading works with ZERO .romdef.json layout shards present.

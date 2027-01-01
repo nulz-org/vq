@@ -52,7 +52,6 @@ def test_lanes_partition_static_source_graph_and_payload_checks():
         "kb-sync",
         "kb-check",
         "rom-defs",
-        "patch-overlays",
         "validate-map-switching",
         "romviz-build",
     ]
@@ -119,7 +118,6 @@ def test_source_and_graph_lanes_run_independently_without_static_or_docker(monke
         "kb-sync",
         "kb-check",
         "rom-defs",
-        "patch-overlays",
         "validate-map-switching",
         "romviz-build",
     }
@@ -133,7 +131,6 @@ def test_source_and_graph_lanes_run_independently_without_static_or_docker(monke
         "kb-sync",
         "kb-check",
         "rom-defs",
-        "patch-overlays",
         "validate-map-switching",
         "romviz-build",
     ]
@@ -218,7 +215,6 @@ def test_graph_lane_flags_and_status_file_decouple_kb_check_from_graph_tests(mon
     assert set(seen) == {
         "kb-check",
         "rom-defs",
-        "patch-overlays",
         "validate-map-switching",
         "graph-tests",
     }
@@ -228,7 +224,6 @@ def test_graph_lane_flags_and_status_file_decouple_kb_check_from_graph_tests(mon
     assert status == {
         "kb-check": 0,
         "rom-defs": 0,
-        "patch-overlays": 0,
         "validate-map-switching": 0,
         "graph-tests": 1,
     }
@@ -245,7 +240,7 @@ def test_sigterm_flushes_completed_output_in_canonical_order_and_writes_status(
     release_stuck = threading.Event()
 
     def fake_run(label, argv):
-        if label in ("rom-defs", "patch-overlays"):
+        if label == "rom-defs":
             return label, argv, 0, f"{label} ok\n", ""
         if label == "validate-map-switching":
             return label, argv, 0, "map-switching ok\n", ""
@@ -286,14 +281,13 @@ def test_sigterm_flushes_completed_output_in_canonical_order_and_writes_status(
         for line in captured.out.splitlines()
         if line.startswith("check[")
     ]
-    assert emitted == ["rom-defs", "patch-overlays", "validate-map-switching"]
+    assert emitted == ["rom-defs", "validate-map-switching"]
     assert "rom-defs ok" in captured.out
-    assert "patch-overlays ok" in captured.out
     assert "map-switching ok" in captured.out
     assert "interrupted[kb-check]: still running" in captured.err
     assert "terminated by signal" in captured.err
     status = json.loads(status_file.read_text(encoding="utf-8"))
-    assert status == {"rom-defs": 0, "patch-overlays": 0, "validate-map-switching": 0}
+    assert status == {"rom-defs": 0, "validate-map-switching": 0}
 
 
 def test_sigterm_terminates_real_child_subprocess_promptly(monkeypatch, tmp_path):

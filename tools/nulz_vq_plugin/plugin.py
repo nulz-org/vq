@@ -283,8 +283,7 @@ class VqPlatformPlugin:
                     f"watch={'yes' if self.data_pack.has_watch_catalog else 'no'}, "
                     f"dtc_catalog={'yes' if self.data_pack.has_dtc_catalog else 'no'}, "
                     f"rom_defs={'yes' if self.data_pack.has_rom_defs else 'no'}, "
-                    f"patch_pack={'yes' if self.data_pack.has_patch_pack else 'no'}, "
-                    f"patch_overlays={'yes' if self.data_pack.has_patch_overlays else 'no'}"
+                    f"patch_pack={'yes' if self.data_pack.has_patch_pack else 'no'}"
                 ),
             ),
         ]

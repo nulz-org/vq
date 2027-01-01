@@ -341,7 +341,6 @@ def build_lanes(  # noqa: PLR0913
         [
             ("kb-check", [*uv, "run", "kb", "check"]),
             ("rom-defs", [*py, "-m", "tools.mapkit.build_rom_defs", "--check"]),
-            ("patch-overlays", [*py, "-m", "tools.mapkit.build_patch_overlays", "--check"]),
             ("validate-map-switching", [*py, "-m", "tools.mapkit.validate_map_switching"]),
         ]
     )

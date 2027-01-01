@@ -1,19 +1,29 @@
-"""Two-level Live Tuning overlay compiler for ``defs/patch-overlays/``.
+"""Offline two-level Live Tuning overlay compiler for ``defs/patch-pack/``.
 
 Reuses ``tools/mapkit/build_rom_defs_live.py`` classification against strictly
-stock ``defs/rom-defs/`` tables and Map 2..5 overlay copies so ``live_tuning``
-metadata lives exclusively in ``defs/patch-overlays/<layout>.overlay.json`` and
+stock ``defs/rom-defs/`` tables, offline L0 accessor censuses / definition
+projections / native registries, and Map 2..5 overlay copies so ``live_tuning``
+metadata compiles into ``defs/patch-pack/<layout>.json`` without Memgraph and
 is materialized only when ``LTCF`` is detected in the target ROM binary.
 """
 
 from __future__ import annotations
 
+import csv
+import tomllib
 from collections.abc import Mapping, Sequence
 from copy import deepcopy
-from typing import TYPE_CHECKING, Any
+from pathlib import Path
+from typing import Any
 
 from patches import runtime_targets
-from tools.mapkit import editor_ranges
+from tools.mapkit import (
+    definition_targets,
+    editor_ranges,
+    stock_calibrations,
+    vq37_native_fuel_cut,
+    vq37_native_tables,
+)
 from tools.mapkit.build_rom_defs_live import (
     LiveTableCandidate,
     _annotate_live_tuning,
@@ -21,9 +31,224 @@ from tools.mapkit.build_rom_defs_live import (
     _live_table_meta,
     _load_live_tuning_context,
 )
+from tools.mapkit.build_rom_defs_sharding import load_rom_layout_map
 
-if TYPE_CHECKING:
-    from tools.mapkit import definition_model
+ROOT = Path(__file__).resolve().parents[2]
+_ROM_LO = 0x1000
+_ROM_HI = 0x180000
+
+
+def _merge_census_row(
+    models: dict[int, dict[str, Any]],
+    entry: Mapping[str, str],
+    row: Mapping[str, str],
+) -> None:
+    r4 = row.get("df_r4", "")
+    if not r4:
+        return
+    addr = int(r4, 16)
+    if not (_ROM_LO <= addr < _ROM_HI):
+        return
+    fam = entry["family"]
+    width = int(entry["width"])
+    height = int(entry["height"]) if entry["height"] else None
+    dims = 2 if height is not None else 1
+    step = int(entry["step"]) if entry["step"] else None
+    r5 = row.get("df_r5", "")
+    has_ax = fam == "explicit" and bool(r5) and (_ROM_LO <= int(r5, 16) < _ROM_HI)
+    model_entry = models.setdefault(
+        addr,
+        {
+            "addr": f"{addr:08x}",
+            "family": fam,
+            "dims": dims,
+            "width": width,
+            "height": height,
+            "axis_x": [],
+            "steps": [],
+        },
+    )
+    if step is not None and step > 0 and step not in model_entry["steps"]:
+        model_entry["steps"].append(step)
+    if has_ax and r5 not in model_entry["axis_x"]:
+        model_entry["axis_x"].append(r5)
+
+
+def _read_source_census_models(
+    source_rom: str,
+    source_layout: str,
+    root: Path,
+    census_cache: dict[tuple[str, str], dict[int, dict[str, Any]]],
+) -> dict[int, dict[str, Any]]:
+    """Load census map classification geometry from ``*.interp.csv`` + ``l0/<layout>/``."""
+    cache_key = (source_rom, source_layout)
+    cached = census_cache.get(cache_key)
+    if cached is not None:
+        return cached
+
+    interp_path = root / "defs" / "registries" / f"{source_rom}.interp.csv"
+    if not interp_path.is_file():
+        raise FileNotFoundError(
+            f"{source_rom}: missing interpolation registry {interp_path} for live_tuning overlay"
+        )
+    with interp_path.open(newline="", encoding="utf-8") as fh:
+        entries = list(csv.DictReader(fh))
+    declared = {(e["kernel"], e["wrapper"]): e for e in entries}
+    l0_dir = root / "l0" / source_layout
+
+    models: dict[int, dict[str, Any]] = {}
+    for kernel in dict.fromkeys(e["kernel"] for e in entries):
+        cpath = l0_dir / f"accessors.{int(kernel, 16):x}.csv"
+        if not cpath.is_file():
+            raise FileNotFoundError(
+                f"{source_layout}: missing L0 accessor census {cpath} for live_tuning overlay"
+            )
+        with cpath.open(newline="", encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                entry = declared.get((kernel, row["wrapper"]))
+                if entry is not None:
+                    _merge_census_row(models, entry, row)
+
+    census_cache[cache_key] = models
+    return models
+
+
+def _remap_axis_x(
+    axis_x: Sequence[Any],
+    variant: str,
+    axis_by_source: Mapping[str, list[tuple[str, str]]],
+) -> list[str]:
+    remapped: list[str] = []
+    for src_ax in axis_x:
+        candidates = axis_by_source.get(str(src_ax), ())
+        if len(candidates) == 1:
+            remapped.append(candidates[0][1])
+        else:
+            matched = [tgt for var, tgt in candidates if var == variant]
+            if matched:
+                remapped.append(matched[0])
+    return remapped
+
+
+def _project_offline_models(
+    canonical_rom: str,
+    target: definition_targets.DefinitionTarget,
+    census_models: Mapping[int, dict[str, Any]],
+    ovr: Mapping[str, Any],
+    stock_cal_addrs: frozenset[int],
+) -> tuple[dict[int, dict[str, Any]], set[int]]:
+    proj = target.definition_projection
+    if proj is None:
+        raise ValueError(f"{canonical_rom}: expected definition_projection for offline projection")
+    axis_by_source: dict[str, list[tuple[str, str]]] = {}
+    for binding in proj.bindings:
+        if binding.entity == "Axis" and binding.mapped:
+            axis_by_source.setdefault(binding.source, []).append((binding.variant, binding.target))
+
+    source_models: dict[int, dict[str, Any]] = {}
+    for binding in proj.bindings:
+        if binding.entity != "Map" or not binding.mapped:
+            continue
+        src_addr = int(binding.source, 16)
+        tgt_addr = int(binding.target, 16)
+        if src_addr not in census_models or tgt_addr in stock_cal_addrs:
+            continue
+        copied = deepcopy(census_models[src_addr])
+        copied["addr"] = binding.target
+        copied["axis_x"] = _remap_axis_x(
+            copied.get("axis_x") or (), binding.variant, axis_by_source
+        )
+        source_models[tgt_addr] = copied
+
+    src_axisviews = set(ovr.get("axisview", {}))
+    axisview_addrs = {
+        int(binding.target, 16)
+        for binding in proj.bindings
+        if binding.entity == "Axis" and binding.mapped and binding.source in src_axisviews
+    }
+
+    native_fc_maps, _ = vq37_native_fuel_cut.apply_target(
+        canonical_rom, {}, {"table": {}}, target.image
+    )
+    for addr_hex, native_model in native_fc_maps.items():
+        source_models[int(addr_hex, 16)] = native_model
+
+    projected_axis_targets = {
+        binding.target: None
+        for binding in proj.bindings
+        if binding.entity == "Axis" and binding.mapped
+    }
+    native_tbl_maps, _, _ = vq37_native_tables.apply_target(
+        canonical_rom, {}, projected_axis_targets, {"table": {}}, target.image
+    )
+    for addr_hex, native_model in native_tbl_maps.items():
+        source_models[int(addr_hex, 16)] = native_model
+
+    return source_models, axisview_addrs
+
+
+def _load_offline_stock_models(
+    canonical_rom: str,
+    layout_id: str,
+    stock_entry: Mapping[str, Any],
+    *,
+    root: Path,
+    census_cache: dict[tuple[str, str], dict[int, dict[str, Any]]],
+) -> tuple[dict[int, dict[str, Any]], set[int]]:
+    """Reconstruct table classification models and ``axisview`` addresses offline."""
+    target = definition_targets.load_target(canonical_rom)
+    rom_to_layout = load_rom_layout_map(module="ecm")
+    source_layout = rom_to_layout.get(target.source)
+    if source_layout is None or not source_layout:
+        raise ValueError(f"{canonical_rom}: source ROM {target.source!r} has no ECM layout")
+
+    census_models = _read_source_census_models(target.source, source_layout, root, census_cache)
+    stock_cal_addrs = frozenset(
+        addr
+        for spec in stock_calibrations.tables_for_layout(layout_id)
+        for addr in (spec.addr.get(layout_id), spec.mirror_addr.get(layout_id))
+        if addr is not None
+    )
+    ovr_path = root / "defs" / f"{target.source}.overrides.toml"
+    ovr = tomllib.loads(ovr_path.read_text(encoding="utf-8"))
+
+    if target.definition_projection is None:
+        models: dict[int, dict[str, Any]] = {
+            addr: m for addr, m in census_models.items() if addr not in stock_cal_addrs
+        }
+        axisview_addrs = {int(a, 16) for a in ovr.get("axisview", {})}
+    else:
+        models, axisview_addrs = _project_offline_models(
+            canonical_rom, target, census_models, ovr, stock_cal_addrs
+        )
+
+    # Non-switch, non-axisview, non-stock_calibration emitted tables absent from census/native
+    # registries are manual tables (e.g. direct-scalar/direct-indexed/direct-row-major/compare).
+    for tbl in stock_entry["tables"]:
+        addr = tbl.get("address")
+        if tbl["type"] in ("Switch", "BitwiseSwitch") or addr is None:
+            continue
+        addr_i = int(addr)
+        if addr_i in models or addr_i in axisview_addrs or addr_i in stock_cal_addrs:
+            continue
+        size_y = int(tbl.get("size_y", 1))
+        dims = 2 if size_y > 1 else 1
+        x_ax = tbl.get("x_axis") or {}
+        ax_addr = x_ax.get("address")
+        ax_list = (
+            [f"{int(ax_addr):08x}"] if x_ax.get("kind") == "rom" and ax_addr is not None else []
+        )
+        models[addr_i] = {
+            "addr": f"{addr_i:08x}",
+            "family": "manual",
+            "dims": dims,
+            "width": int(tbl.get("size_x", 1)),
+            "height": size_y if dims == 2 else None,
+            "axis_x": ax_list,
+            "steps": [],
+        }
+
+    return models, axisview_addrs
 
 
 def _split_allowed_windows(
@@ -72,12 +297,11 @@ def _split_allowed_windows(
 
 def _classify_stock_tables(
     stock_entry: Mapping[str, Any],
-    stock_model: definition_model.TargetDefinitionModel,
+    emit_by_addr: Mapping[int, dict[str, Any]],
+    axisview_addrs: set[int],
     lt_ctx: dict[str, Any],
 ) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
     """Deep-copy stock tables and attach live_tuning classification for overlay extraction."""
-    emit_by_addr = {int(m["addr"], 16): m for m in stock_model.emit}
-    axisview_addrs = {int(a, 16) for a in stock_model.ovr.get("axisview", {})}
     stock_models_by_id: dict[str, dict[str, Any]] = {}
     working: list[dict[str, Any]] = []
 
@@ -248,14 +472,17 @@ def _extract_table_and_axis_live_tuning(
     return table_lt, axis_lt
 
 
-def build_live_tuning_overlay(
+def build_live_tuning_overlay(  # noqa: PLR0913
     canonical_rom: str,
-    stock_model: definition_model.TargetDefinitionModel,
+    layout_id: str,
     stock_entry: Mapping[str, Any],
     overlay_tables: Sequence[Mapping[str, Any]],
     sections: Mapping[str, Mapping[str, int]],
+    *,
+    root: Path = ROOT,
+    census_cache: dict[tuple[str, str], dict[int, dict[str, Any]]] | None = None,
 ) -> dict[str, Any] | None:
-    """Build the section-relative two-level ``live_tuning`` overlay payload, or ``None``."""
+    """Build the section-relative two-level ``live_tuning`` overlay payload offline, or ``None``."""
     lt_ctx = _load_live_tuning_context(canonical_rom)
     if lt_ctx is None:
         return None
@@ -263,7 +490,16 @@ def build_live_tuning_overlay(
     if lt_sec is None:
         raise ValueError(f"{canonical_rom}: live_tuning context present without LT_CFG section")
 
-    stock_working, stock_models_by_id = _classify_stock_tables(stock_entry, stock_model, lt_ctx)
+    emit_by_addr, axisview_addrs = _load_offline_stock_models(
+        canonical_rom,
+        layout_id,
+        stock_entry,
+        root=root,
+        census_cache={} if census_cache is None else census_cache,
+    )
+    stock_working, stock_models_by_id = _classify_stock_tables(
+        stock_entry, emit_by_addr, axisview_addrs, lt_ctx
+    )
     slot_working = _classify_map_slot_tables(overlay_tables, stock_models_by_id, sections, lt_ctx)
     combined = [*stock_working, *slot_working]
     _annotate_live_tuning(combined, lt_ctx)

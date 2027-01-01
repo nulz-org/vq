@@ -1,4 +1,3 @@
-import json
 import tomllib
 import unittest
 from pathlib import Path
@@ -7,7 +6,7 @@ from romcore import rom as romkit
 
 from patches import map_switching
 from tools.mapkit import (
-    build_patch_overlays,
+    _patch_pack_overlays,
     build_rom_defs,
     definition_model,
     map_switching_config,
@@ -16,6 +15,7 @@ from tools.mapkit import (
     stock_calibrations,
 )
 from tools.mapkit import launch_control as launch_projection
+from tools.rom_builder import patch_pack
 
 ROOT = Path(__file__).resolve().parents[3]
 DTC_CATEGORY = "Diagnostics / DTC"
@@ -72,6 +72,9 @@ PATCH_OVERLAY_TABLES.update(
             "Fixed Ignition Timing",
         )
     }
+)
+PATCH_OVERLAY_TABLES.update(
+    {tbl["name"]: tbl["category"] for tbl in _patch_pack_overlays.CAN_CFG_SHARED_TABLES}
 )
 
 DEFAULT_VISIBLE_TABLES = {
@@ -130,15 +133,24 @@ def load_jk08a_rom():
 
 
 def load_7mfk_overlay():
-    shard = json.loads(
-        (build_patch_overlays.DEFAULT_OUTPUT / "7mfk.overlay.json").read_text(encoding="utf-8")
+    pp_dir = ROOT / "defs" / "patch-pack"
+    pp_index = patch_pack.load_patch_pack_index(pp_dir)
+    pp_shard = patch_pack.load_patch_pack_shard(
+        pp_dir / "7mfk.json",
+        expected_layout_id="7mfk",
+        index_doc=pp_index,
+        verify_hash=True,
     )
-    sections = shard["sections"]
-    resolved_tables = [
-        {**tbl, "address": sections[tbl["section_id"]]["base"] + tbl["offset"]}
-        for tbl in shard["tables"]
-    ]
-    return shard, resolved_tables
+    stock_by_id = {t["id"]: t for t in load_jk08a_rom()["tables"]}
+    ov_desc = pp_shard["overlay_descriptor"]
+    resolved_tables = patch_pack.materialize_overlay_tables(
+        pp_index,
+        ov_desc,
+        layout_id="7mfk",
+        stock_tables_by_id=stock_by_id,
+        resolve_addresses=True,
+    )
+    return dict(ov_desc), resolved_tables
 
 
 class DefinitionModelStaticAxesTest(unittest.TestCase):

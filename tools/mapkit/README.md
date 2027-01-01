@@ -74,10 +74,11 @@ make defs-generate
 stock ROM via `definition_model.build_target_model()`, deduplicates identical
 table sets across exact-code siblings with single-hop `inherits_tables_from`,
 and validates strictly stock invariants before writing `defs/rom-defs/`.
-`build_patch_overlays.py` compiles the sharded `defs/patch-overlays/` pack
-(`index.json` + `<layout>.overlay.json`) containing binary probes, section base
-maps, Map Switching slot copies and `MSCF`/`MSPE` controls, Launch Control
-(`LCCF`), Rotational Idle (`RICF`), and two-level Live Tuning (`LTCF`) metadata.
+`build_patch_pack.py` compiles the sharded `defs/patch-pack/` pack
+(`index.json` + `<layout_id>.json`) offline, embedding archetype templates,
+checksum schemas, feature graph metadata, binary feature probes, section base
+maps, shared `MSCF`/`MSPE`/`CAN_CFG`/`LCCF`/`RICF` controls, compact Map 2..5
+slot descriptors, and two-level Live Tuning (`LTCF`) metadata.
 Both generators validate the selected ROM identity, inheritance or relocated
 projection hashes, canonical graph facts, definition gate, applicable target
 DTC storage, presentation schema, and each capability enabled for a relocated
@@ -88,14 +89,14 @@ presentation token. Canonical source labels and evidence paths are preserved
 verbatim.
 
 Change the tracked canonical source layer or target identity and run the
-generator again instead of editing `defs/rom-defs/` or `defs/patch-overlays/`
+generator again instead of editing `defs/rom-defs/` or `defs/patch-pack/`
 directly.
 
 Every writable extent in `defs/rom-defs/` must fit the stock calibration SUM16
 domain (`editor_ranges.stock_writable_ranges`), with identity and checksum
-fields excluded. Every resolved overlay extent in `defs/patch-overlays/` must
+fields excluded. Every resolved overlay extent in `defs/patch-pack/` must
 fit the runtime target calibration ranges or patch configuration records
-(`MS_CFG`, `MS_PE`, `LC_CFG`, `RI_CFG`) in `editor_ranges.writable_ranges`.
+(`MS_CFG`, `MS_PE`, `CAN_CFG`, `LC_CFG`, `RI_CFG`) in `editor_ranges.writable_ranges`.
 
 An axis outside that storage, including the load axis of Engine Torque Surface,
 uses fixed read-only labels in `defs/rom-defs/`.
@@ -131,13 +132,13 @@ ROM:
 uv run python -m tools.mapkit.definition_projections --check
 ```
 
-Compare `defs/rom-defs/`, `defs/patch-overlays/`, and the 34-layout DTC
+Compare `defs/rom-defs/`, `defs/patch-pack/`, and the 34-layout DTC
 `group_enable` policy with the production renderers without replacing existing
 outputs:
 
 ```bash
 uv run python -m tools.mapkit.build_rom_defs --check
-uv run python -m tools.mapkit.build_patch_overlays --check
+uv run python -m tools.mapkit.build_patch_pack --check
 uv run python -m tools.mapkit.dtc_group_enable --check
 ```
 

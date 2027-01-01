@@ -393,6 +393,9 @@ def test_pure_patch_and_patch_pack_edits_skip_kb_core_safely():
         "defs/patch-pack/7mfk.json",
         "tools/mapkit/build_patch_pack.py",
         "tools/mapkit/_patch_pack_sections.py",
+        "tools/mapkit/_patch_pack_overlays.py",
+        "tools/mapkit/_patch_pack_overlays_live.py",
+        "tools/mapkit/_patch_pack_overlays_validate.py",
         "patches/tests/core/test_sibling_roms_fleet.py",
     )
     for path in patch_pack_and_tests:

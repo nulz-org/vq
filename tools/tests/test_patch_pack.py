@@ -466,6 +466,7 @@ def test_sharded_patch_pack_cross_references_hashes_and_layout_isolation() -> No
 
 
 def test_build_patch_pack_cli_check_passes_offline() -> None:
+    assert not (ROOT / "defs" / "patch-overlays").exists()
     assert build_patch_pack.main(["--check"]) == 0
     doc = load_patch_pack(PATCH_PACK_DIR)
     # All 4 zero-table-free ICC ROMs are recorded under their layouts.

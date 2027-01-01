@@ -28,8 +28,7 @@ Editor outputs and top-level configuration files live directly in `defs/`.
 | `vq37-native-fuel-cut.toml` | Target-native VQ37 fuel-cut coordinator, state-machine, cap, curve, and RAM bindings | no, `kb` projection |
 | `vq37-native-tables.toml` | Target-native VQ37 calibration tables, axes, accessor bindings, and absent roles | no, `kb` projection |
 | `rom-defs/` | Project-native strictly stock sharded multi-ROM definition pack (`index.json`, `<layout>.romdef.json`, `supersessions.romdef.json`) for `nulz` (`nulz.vq`) | no, regenerate |
-| `patch-overlays/` | Sharded patch definition overlays (`index.json`, `<layout>.overlay.json`) with binary feature probes, section-relative Map Switching, Launch Control, Rotational Idle, and Live Tuning definitions | no, regenerate |
-| `patch-pack/` | Sharded pretty-printed Layer-0 patch pack (`index.json`, `<layout_id>.json`) bundling archetype templates, 36 checksum schemas, feature graph, per-layout runtime specs/windows/mailboxes, fused live-tuning call-sites, and address-independent overlay descriptors | no, regenerate |
+| `patch-pack/` | Sharded pretty-printed Layer-0 patch pack (`index.json`, `<layout_id>.json`) bundling archetype templates, 36 checksum schemas, feature graph, per-layout runtime specs/windows/mailboxes, fused live-tuning call-sites, binary feature probes, and address-independent overlay descriptors | no, regenerate |
 
 The exact stock ROM supplies every map and axis value during ingestion;
 handwritten files must not duplicate image values. `tools/kb/projections.toml`
@@ -114,10 +113,12 @@ every registered ROM into `defs/rom-defs/` (`index.json`, per-layout
 `<layout>.romdef.json` shards, `supersessions.romdef.json`, `1D` scalar
 parameters, synchronized mirrors, OEM `group_enable` DTC switches, and
 single-hop `inherits_tables_from` deduplication across exact-code siblings).
-`tools/mapkit/build_patch_overlays.py` writes sharded patch feature overlays
-into `defs/patch-overlays/` (`index.json` with binary feature probes and
-section base maps plus per-layout `<layout>.overlay.json` shards) consumed by
-the `nulz.vq` plugin `RomDefinitionOverlayProvider`:
+`tools/mapkit/build_patch_pack.py` compiles the sharded Layer-0 patch pack
+into `defs/patch-pack/` (`index.json` with shared overlay tables, checksum
+schemas, and archetype templates plus per-layout `<layout_id>.json` shards with
+binary feature probes, section base maps, compact Map 2..5 slot descriptors, and
+two-level Live Tuning metadata) consumed by the `nulz.vq` plugin
+`RomDefinitionOverlayProvider` and `RomImageResolver`:
 
 ```bash
 make defs-generate
@@ -171,8 +172,9 @@ documented beside the patch specs:
 uv run pytest -q tools/mapkit/tests tools/memgraph/tests
 ```
 
-Regenerating `defs/rom-defs/` and `defs/patch-overlays/` requires a synced
-Memgraph projection (`uv run kb sync`). Use
+Regenerating `defs/rom-defs/` requires a synced Memgraph projection
+(`uv run kb sync`), while `defs/patch-pack/` compiles offline from
+`defs/rom-defs/`, runtime layouts, and L0 accessor censuses. Use
 `uv run python -m tools.mapkit.build_rom_defs --check` and
-`uv run python -m tools.mapkit.build_patch_overlays --check` to verify the
+`uv run python -m tools.mapkit.build_patch_pack --check` to verify the
 tracked packs match current sources without rewriting them.

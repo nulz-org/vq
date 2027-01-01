@@ -8,12 +8,16 @@ tracked layout, address profile, or published editor definition.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
 
 from patches import rom_address_profiles
+from tools.rom_builder import (
+    load_patch_pack_index,
+    load_patch_pack_shard,
+    materialize_overlay_tables,
+)
 from tools.romviz.patch_layer_common import (
     PATCH_LABELS,
     PROFILE_LABELS,
@@ -33,14 +37,13 @@ from tools.romviz.patch_layer_common import (
     _applicable_roms,
     _as_mapping,
     _as_mappings,
-    _as_opt_int,
     _as_str,
     _entries_from_tables,
     _find_stock_node,
     _hex,
     _humanize,
+    _load_definition_rom_entry,
     _PatchLayerBuilder,
-    _published_definition_entries,
     _slug,
     discover_patch_specs,
     projected_relocated_target,
@@ -322,45 +325,50 @@ def _attach_published_parameter(
 def _published_overlay_entries(
     manifest: Mapping[str, object],
     root: Path,
+    stock_tables_by_id: Mapping[str, Mapping[str, object]],
 ) -> tuple[str | None, list[PublishedEntry]]:
     target_rom = _as_str(manifest.get("rom")).strip().upper()
     if not target_rom:
         return None, []
-    overlays_dir = root / "defs" / "patch-overlays"
-    index_path = overlays_dir / "index.json"
-    if not index_path.is_file():
+    patch_pack_dir = root / "defs" / "patch-pack"
+    if not (patch_pack_dir / "index.json").is_file():
         return None, []
-    index_doc = json.loads(index_path.read_text(encoding="utf-8"))
-    matched = next(
+    index_doc = load_patch_pack_index(patch_pack_dir)
+    matched_pair = next(
         (
-            entry
-            for entry in (index_doc.get("layouts") or ())
+            (str(lid), entry)
+            for lid, entry in (index_doc.get("layouts") or {}).items()
             if isinstance(entry, Mapping)
             and target_rom in {str(r).strip().upper() for r in (entry.get("roms") or ())}
         ),
         None,
     )
-    if matched is None:
+    if matched_pair is None:
         return None, []
-    shard_path = overlays_dir / str(matched["file"])
+    layout_id, matched = matched_pair
+    shard_path = patch_pack_dir / str(matched["file"])
     if not shard_path.is_file():
         return None, []
-    shard = json.loads(shard_path.read_text(encoding="utf-8"))
-    sections = _as_mapping(shard.get("sections"))
-    resolved: list[Mapping[str, object]] = []
-    for raw_tbl in _as_mappings(shard.get("tables")):
-        sec = _as_mapping(sections.get(_as_str(raw_tbl.get("section_id"))))
-        base = _as_opt_int(sec.get("base"))
-        offset = _as_opt_int(raw_tbl.get("offset"))
-        if base is None or offset is None:
-            continue
-        tbl_copy = dict(raw_tbl)
-        tbl_copy["address"] = base + offset
-        resolved.append(tbl_copy)
+    shard = load_patch_pack_shard(
+        shard_path,
+        expected_layout_id=layout_id,
+        index_doc=index_doc,
+        verify_hash=True,
+    )
+    ov_desc = _as_mapping(shard.get("overlay_descriptor"))
+    if not _as_mapping(ov_desc.get("sections")):
+        return None, []
+    resolved = materialize_overlay_tables(
+        index_doc,
+        ov_desc,
+        layout_id=layout_id,
+        stock_tables_by_id=stock_tables_by_id,
+        resolve_addresses=True,
+    )
     try:
-        display = overlays_dir.resolve().relative_to(root).as_posix()
+        display = patch_pack_dir.resolve().relative_to(root).as_posix()
     except ValueError:
-        display = str(overlays_dir)
+        display = str(patch_pack_dir)
     return display, _entries_from_tables(resolved)
 
 
@@ -371,8 +379,13 @@ def _enrich_published_definitions(
     root: Path,
 ) -> None:
     """Enrich bank copies and emit explicit editor parameters and custom axes."""
-    def_source, def_entries = _published_definition_entries(manifest, root)
-    ov_source, ov_entries = _published_overlay_entries(manifest, root)
+    def_source, rom_entry = _load_definition_rom_entry(manifest, root)
+    stock_tables = _as_mappings(rom_entry.get("tables")) if rom_entry is not None else []
+    stock_tables_by_id = {
+        _as_str(tbl.get("id")): tbl for tbl in stock_tables if _as_str(tbl.get("id"))
+    }
+    def_entries = _entries_from_tables(stock_tables) if def_source is not None else []
+    ov_source, ov_entries = _published_overlay_entries(manifest, root, stock_tables_by_id)
     sources_and_entries: list[tuple[str, list[PublishedEntry]]] = []
     if def_source is not None:
         sources_and_entries.append((def_source, def_entries))

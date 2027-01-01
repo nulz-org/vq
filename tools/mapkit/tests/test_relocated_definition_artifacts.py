@@ -77,14 +77,27 @@ def _json_pack():
 
 
 def _overlay_tables(layout_id: str) -> dict[str, dict[str, Any]]:
-    import json
+    from tools.rom_builder import patch_pack
 
-    shard = json.loads((DEFS / "patch-overlays" / f"{layout_id}.overlay.json").read_text("utf-8"))
-    sections = shard["sections"]
-    return {
-        tbl["name"]: {**tbl, "address": sections[tbl["section_id"]]["base"] + tbl["offset"]}
-        for tbl in shard["tables"]
-    }
+    pp_dir = DEFS / "patch-pack"
+    pp_index = patch_pack.load_patch_pack_index(pp_dir)
+    lay_meta = pp_index["layouts"][layout_id]
+    pp_shard = patch_pack.load_patch_pack_shard(
+        pp_dir / lay_meta["file"],
+        expected_layout_id=layout_id,
+        index_doc=pp_index,
+        verify_hash=True,
+    )
+    stock_entry = _json_pack()["roms"][lay_meta["canonical_rom"]]
+    stock_by_id = {t["id"]: t for t in stock_entry["tables"]}
+    resolved_tables = patch_pack.materialize_overlay_tables(
+        pp_index,
+        pp_shard["overlay_descriptor"],
+        layout_id=layout_id,
+        stock_tables_by_id=stock_by_id,
+        resolve_addresses=True,
+    )
+    return {tbl["name"]: tbl for tbl in resolved_tables}
 
 
 def _json_tables(pack, rom):

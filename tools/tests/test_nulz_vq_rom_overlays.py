@@ -1,4 +1,4 @@
-"""Tests for ``VqRomDefinitionOverlayProvider`` and sharded ``defs/patch-overlays/``."""
+"""Tests for ``VqRomDefinitionOverlayProvider`` and sharded ``defs/patch-pack/``."""
 
 from __future__ import annotations
 
@@ -15,12 +15,19 @@ from romcore import rom_defs_pack
 from patches import build_rom, rom_address_profiles, runtime_targets
 from patches.live_tuning import live_tuning as lt_patch
 from tools.ci import package_defs
-from tools.nulz_vq_plugin import build_plugin_zip, data_pack, rom_overlays, rom_resolver
-from tools.rom_builder import vqbh
+from tools.nulz_vq_plugin import (
+    build_plugin_zip,
+    data_pack,
+    data_pack_patch,
+    rom_overlays,
+    rom_resolver,
+)
+from tools.rom_builder import errors as rb_errors
+from tools.rom_builder import patch_pack, vqbh
 
 ROOT = Path(__file__).resolve().parents[2]
 ROM_DEFS_PATH = ROOT / "defs" / "rom-defs"
-PATCH_OVERLAYS_PATH = ROOT / "defs" / "patch-overlays"
+PATCH_PACK_PATH = ROOT / "defs" / "patch-pack"
 
 _ALL_PATCHED_ROMS = (
     "JK08A",
@@ -90,26 +97,42 @@ def test_overlay_provider_implements_sdk_protocol_and_metadata() -> None:
 
 
 def test_patch_overlay_shards_use_section_relative_addressing_only() -> None:
-    index_doc = json.loads((PATCH_OVERLAYS_PATH / "index.json").read_text(encoding="utf-8"))
+    index_doc = patch_pack.load_patch_pack_index(PATCH_PACK_PATH)
     assert index_doc["schema_version"] == 1
-    assert index_doc["pack_format"] == "patch-overlays-v1"
+    assert index_doc["pack_format"] == "patch-pack-sharded-v1"
     assert index_doc["pack_format"] != "sharded-v1"
     expected_layouts = sorted(rom_address_profiles.load_layout_registry())
-    actual_layouts = sorted(entry["layout_id"] for entry in index_doc["layouts"])
+    actual_layouts = sorted(index_doc["layouts"])
     assert actual_layouts == expected_layouts
     assert len(actual_layouts) >= 33
 
-    for layout_entry in index_doc["layouts"]:
-        shard = json.loads((PATCH_OVERLAYS_PATH / layout_entry["file"]).read_text(encoding="utf-8"))
-        sections = shard["sections"]
-        assert shard["tables"]
-        for tbl in shard["tables"]:
-            assert "address" not in tbl
-            assert tbl["section_id"] in sections
-            assert isinstance(tbl["offset"], int)
-            assert tbl["id"].startswith("patch:")
-            assert tbl["feature_id"] in index_doc["features"]
-        lt = shard.get("live_tuning")
+    ov_common = index_doc["overlay_descriptors"]
+    features = ov_common["features"]
+    assert ov_common["shared_tables"]
+    for tbl in ov_common["shared_tables"]:
+        assert "address" not in tbl
+        assert isinstance(tbl["section_id"], str) and tbl["section_id"]
+        assert isinstance(tbl["offset"], int)
+        assert tbl["id"].startswith("patch:")
+        assert tbl["feature_id"] in features
+
+    for lid, layout_entry in sorted(index_doc["layouts"].items()):
+        shard = patch_pack.load_patch_pack_shard(
+            PATCH_PACK_PATH / layout_entry["file"],
+            expected_layout_id=lid,
+            index_doc=index_doc,
+            verify_hash=True,
+        )
+        ov_desc = shard["overlay_descriptor"]
+        sections = ov_desc["sections"]
+        assert ov_desc["map_slots"]
+        for raw_slot in ov_desc["map_slots"]:
+            slot = patch_pack.decode_overlay_map_slot(raw_slot)
+            assert slot["section_id"] in sections
+            assert isinstance(slot["offset"], int)
+            assert slot["id"].startswith("patch:")
+            assert slot["feature_id"] in features
+        lt = ov_desc.get("live_tuning")
         if lt is not None:
             pm = lt["protocol_meta"]
             assert "config_addr" not in pm
@@ -120,16 +143,10 @@ def test_stock_roms_return_known_stock_with_zero_shard_reads(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     pack = data_pack.discover_default_data_pack()
-    shard_reads: list[str] = []
     patch_pack_shard_reads: list[str] = []
     rom_def_reads: list[str] = []
-    orig_load = data_pack.VqDataPack.load_patch_overlay_shard
     orig_pp_shard = data_pack.VqDataPack.load_patch_pack_shard
     orig_rom_entry = data_pack.VqDataPack.load_rom_def_entry
-
-    def _spy_load(self: data_pack.VqDataPack, filename: str) -> dict[str, Any] | None:
-        shard_reads.append(filename)
-        return orig_load(self, filename)
 
     def _spy_pp_shard(
         self: data_pack.VqDataPack, layout_id: str, *, index_doc: Any = None
@@ -141,7 +158,6 @@ def test_stock_roms_return_known_stock_with_zero_shard_reads(
         rom_def_reads.append(xmlid)
         return orig_rom_entry(self, xmlid)
 
-    monkeypatch.setattr(data_pack.VqDataPack, "load_patch_overlay_shard", _spy_load)
     monkeypatch.setattr(data_pack.VqDataPack, "load_patch_pack_shard", _spy_pp_shard)
     monkeypatch.setattr(data_pack.VqDataPack, "load_rom_def_entry", _spy_rom_entry)
     provider = rom_overlays.VqRomDefinitionOverlayProvider(data_pack=pack)
@@ -172,7 +188,6 @@ def test_stock_roms_return_known_stock_with_zero_shard_reads(
     assert res_1nh0c.code_layout_id == "1nh0c"
     assert res_1nh0c.overlay is None
 
-    assert shard_reads == [], f"stock ROMs must never load overlay shards: {shard_reads}"
     assert patch_pack_shard_reads == [], (
         f"stock ROMs must never load patch-pack shards: {patch_pack_shard_reads}"
     )
@@ -192,8 +207,8 @@ def test_wrong_image_length_fails_closed_with_warning_and_zero_shard_reads(
     shard_reads: list[str] = []
     monkeypatch.setattr(
         data_pack.VqDataPack,
-        "load_patch_overlay_shard",
-        lambda _self, f: shard_reads.append(f) or None,
+        "load_patch_pack_shard",
+        lambda _self, lid, **_kw: shard_reads.append(lid) or None,
     )
     provider = rom_overlays.VqRomDefinitionOverlayProvider(data_pack=pack)
 
@@ -445,17 +460,10 @@ def test_overlay_provider_zip_archive_matches_directory_pack(
     patched = build_rom.build_image(stock, rom="JK08A").data
 
     # Zero shard reads from ZIP on stock ROM.
-    zip_shard_reads: list[str] = []
     zip_pp_shard_reads: list[str] = []
     zip_rom_def_reads: list[str] = []
-    orig_zip_load = data_pack.VqDataPack.load_patch_overlay_shard
     orig_pp_shard = data_pack.VqDataPack.load_patch_pack_shard
     orig_rom_entry = data_pack.VqDataPack.load_rom_def_entry
-
-    def _spy_zip_load(self: data_pack.VqDataPack, filename: str) -> dict[str, Any] | None:
-        if self is zip_pack:
-            zip_shard_reads.append(filename)
-        return orig_zip_load(self, filename)
 
     def _spy_pp_shard(
         self: data_pack.VqDataPack, layout_id: str, *, index_doc: Any = None
@@ -469,14 +477,12 @@ def test_overlay_provider_zip_archive_matches_directory_pack(
             zip_rom_def_reads.append(xmlid)
         return orig_rom_entry(self, xmlid)
 
-    monkeypatch.setattr(data_pack.VqDataPack, "load_patch_overlay_shard", _spy_zip_load)
     monkeypatch.setattr(data_pack.VqDataPack, "load_patch_pack_shard", _spy_pp_shard)
     monkeypatch.setattr(data_pack.VqDataPack, "load_rom_def_entry", _spy_rom_entry)
     stock_res = zip_provider.resolve_overlay(stock, _fake_base_def("JK08A"))
     assert stock_res is not None
     assert stock_res.match_kind == "known_stock"
     assert stock_res.overlay is None
-    assert zip_shard_reads == []
     assert zip_pp_shard_reads == []
     assert zip_rom_def_reads == []
 
@@ -484,7 +490,6 @@ def test_overlay_provider_zip_archive_matches_directory_pack(
     dir_res = dir_provider.resolve_overlay(patched, _fake_base_def("JK08A"))
     zip_res = zip_provider.resolve_overlay(patched, _fake_base_def("JK08A"))
     assert dir_res == zip_res
-    assert zip_shard_reads == []
     assert zip_pp_shard_reads == ["7mfk"]
     assert zip_rom_def_reads == ["JK08A"]
     # Second resolution hits the per-layout shard cache without re-reading the ZIP.
@@ -550,7 +555,7 @@ def test_live_tuning_only_gating_on_1me3b_excludes_mscf_adapter_stock_tables_and
     assert res_lt.overlay.axis_live_tuning
 
 
-def test_patch_overlays_index_does_not_hijack_sharded_rom_defs_zip_scan(tmp_path: Path) -> None:
+def test_patch_pack_index_does_not_hijack_sharded_rom_defs_zip_scan(tmp_path: Path) -> None:
     """Sorted ZIP index.json scan for sharded-v1 selects rom-defs cleanly in both zips."""
     plugin_summary = build_plugin_zip.build_plugin_archive(
         output_dir=tmp_path / "plugin", repo_root=ROOT
@@ -576,20 +581,18 @@ def test_patch_overlays_index_does_not_hijack_sharded_rom_defs_zip_scan(tmp_path
         ]
         assert plugin_sharded_matches == ["data/rom-defs/index.json"]
 
-    # Defs archive carries patch-overlays, patch-pack, and rom-defs index.json files.
+    # Defs archive carries patch-pack and rom-defs index.json files only.
     with zipfile.ZipFile(defs_zip, "r") as zf:
         index_members = [
             name
             for name in sorted(zf.namelist())
             if name == "index.json" or name.endswith("/index.json")
         ]
-        assert index_members.index("defs/patch-overlays/index.json") < index_members.index(
-            "defs/rom-defs/index.json"
-        )
-        assert "defs/patch-pack/index.json" in index_members
-        ov_doc = json.loads(zf.read("defs/patch-overlays/index.json").decode("utf-8"))
-        assert ov_doc["pack_format"] == "patch-overlays-v1"
-        assert ov_doc["pack_format"] != "sharded-v1"
+        assert index_members == ["defs/patch-pack/index.json", "defs/rom-defs/index.json"]
+        assert "defs/patch-overlays/index.json" not in index_members
+        pp_defs_doc = json.loads(zf.read("defs/patch-pack/index.json").decode("utf-8"))
+        assert pp_defs_doc["pack_format"] == "patch-pack-sharded-v1"
+        assert pp_defs_doc["pack_format"] != "sharded-v1"
         sharded_matches = [
             member
             for member in index_members
@@ -599,27 +602,22 @@ def test_patch_overlays_index_does_not_hijack_sharded_rom_defs_zip_scan(tmp_path
 
 
 @pytest.mark.parametrize(
-    ("raw_index", "expected_exc"),
+    "raw_index",
     (
-        ("{broken json", json.JSONDecodeError),
-        (json.dumps({"schema_version": 1, "pack_format": "sharded-v1", "layouts": []}), ValueError),
-        (
-            json.dumps(
-                {
-                    "schema_version": 1,
-                    "pack_format": "patch-overlays-v1",
-                    "features": {"map_switching": {"id": "map_switching"}},
-                    "layouts": "bad",
-                }
-            ),
-            ValueError,
+        "{broken json",
+        json.dumps({"schema_version": 1, "pack_format": "sharded-v1", "layouts": {}}),
+        json.dumps(
+            {
+                "schema_version": 1,
+                "pack_format": "patch-pack-sharded-v1",
+                "layouts": "bad",
+            }
         ),
     ),
 )
-def test_corrupted_patch_overlays_index_fails_closed_repeatedly_in_dir_and_zip(
+def test_corrupted_patch_pack_index_fails_closed_repeatedly_in_dir_and_zip(
     tmp_path: Path,
     raw_index: str,
-    expected_exc: type[Exception],
 ) -> None:
     target = runtime_targets.load_runtime_target("JK08A")
     stock = target.stock_image.data
@@ -627,18 +625,18 @@ def test_corrupted_patch_overlays_index_fails_closed_repeatedly_in_dir_and_zip(
 
     # 1. Directory pack (both auto-discovered and manifest-backed).
     bad_dir = tmp_path / "bad-dir"
-    (bad_dir / "patch-overlays").mkdir(parents=True)
-    (bad_dir / "patch-overlays" / "index.json").write_text(raw_index, encoding="utf-8")
+    (bad_dir / "patch-pack").mkdir(parents=True)
+    (bad_dir / "patch-pack" / "index.json").write_text(raw_index, encoding="utf-8")
     dir_pack = data_pack.load_data_pack(bad_dir)
-    assert dir_pack.has_patch_overlays is True
-    with pytest.raises(expected_exc):
-        dir_pack.load_patch_overlays_index()
+    assert dir_pack.has_patch_pack is True
+    with pytest.raises(rb_errors.RomBuilderError):
+        dir_pack.load_patch_pack_index()
 
     dir_provider = rom_overlays.VqRomDefinitionOverlayProvider(data_pack=dir_pack)
-    with pytest.raises(expected_exc):
+    with pytest.raises(rb_errors.RomBuilderError):
         dir_provider.resolve_overlay(stock, _fake_base_def("JK08A"))
     # Second call must keep failing closed (no sticky _index_loaded=True).
-    with pytest.raises(expected_exc):
+    with pytest.raises(rb_errors.RomBuilderError):
         dir_provider.resolve_overlay(stock, _fake_base_def("JK08A"))
     # Replacing the pack via set_data_pack() restores normal resolution.
     dir_provider.set_data_pack(valid_pack)
@@ -648,34 +646,33 @@ def test_corrupted_patch_overlays_index_fails_closed_repeatedly_in_dir_and_zip(
     # 2. ZIP archive pack.
     bad_zip = tmp_path / "bad.zip"
     with zipfile.ZipFile(bad_zip, "w") as zf:
-        zf.writestr("data/pack.toml", '[pack]\nid = "nulz.vq"\npatch_overlays = "patch-overlays"\n')
-        zf.writestr("data/patch-overlays/index.json", raw_index)
+        zf.writestr("data/pack.toml", '[pack]\nid = "nulz.vq"\npatch_pack = "patch-pack"\n')
+        zf.writestr("data/patch-pack/index.json", raw_index)
     zip_pack = data_pack.load_data_pack_from_zip(bad_zip)
-    assert zip_pack.has_patch_overlays is True
-    with pytest.raises(expected_exc):
-        zip_pack.load_patch_overlays_index()
+    assert zip_pack.has_patch_pack is True
+    with pytest.raises(rb_errors.RomBuilderError):
+        zip_pack.load_patch_pack_index()
 
     zip_provider = rom_overlays.VqRomDefinitionOverlayProvider(data_pack=zip_pack)
-    with pytest.raises(expected_exc):
+    with pytest.raises(rb_errors.RomBuilderError):
         zip_provider.resolve_overlay(stock, _fake_base_def("JK08A"))
-    with pytest.raises(expected_exc):
+    with pytest.raises(rb_errors.RomBuilderError):
         zip_provider.resolve_overlay(stock, _fake_base_def("JK08A"))
 
 
 def test_overlay_provider_uses_per_rom_checksum_layout_by_rom_override(tmp_path: Path) -> None:
-    ov_dir = tmp_path / "patch-overlays"
-    ov_dir.mkdir(parents=True)
-    tracked_index = json.loads((PATCH_OVERLAYS_PATH / "index.json").read_text(encoding="utf-8"))
-    for entry in tracked_index["layouts"]:
-        if entry["layout_id"] == "7mfk":
-            entry["checksum_layout_by_rom"] = {
-                "JK08A": "sh7058_7mfkavn86",
-                "JK00A": "sh7058_7mfkavn86_custom_sibling",
-            }
-    (ov_dir / "index.json").write_text(json.dumps(tracked_index, indent=2), encoding="utf-8")
-    (ov_dir / "7mfk.overlay.json").write_bytes(
-        (PATCH_OVERLAYS_PATH / "7mfk.overlay.json").read_bytes()
-    )
+    pp_dir = tmp_path / "patch-pack"
+    rd_dir = tmp_path / "rom-defs"
+    pp_dir.mkdir(parents=True)
+    rd_dir.mkdir(parents=True)
+    tracked_index = json.loads((PATCH_PACK_PATH / "index.json").read_text(encoding="utf-8"))
+    override_cs = tracked_index["layouts"]["jk00c"]["checksum_layout_id"]
+    assert override_cs != tracked_index["layouts"]["7mfk"]["checksum_layout_id"]
+    tracked_index["layouts"]["7mfk"]["checksum_layout_by_rom"]["JK00A"] = override_cs
+    (pp_dir / "index.json").write_text(json.dumps(tracked_index, indent=2), encoding="utf-8")
+    (pp_dir / "7mfk.json").write_bytes((PATCH_PACK_PATH / "7mfk.json").read_bytes())
+    (rd_dir / "index.json").write_bytes((ROM_DEFS_PATH / "index.json").read_bytes())
+    (rd_dir / "7mfk.romdef.json").write_bytes((ROM_DEFS_PATH / "7mfk.romdef.json").read_bytes())
 
     dp = data_pack.load_data_pack(tmp_path)
     provider = rom_overlays.VqRomDefinitionOverlayProvider(data_pack=dp)
@@ -684,20 +681,20 @@ def test_overlay_provider_uses_per_rom_checksum_layout_by_rom_override(tmp_path:
     stock_res = provider.resolve_overlay(target.stock_image.data, _fake_base_def("JK00A"))
     assert stock_res is not None
     assert stock_res.match_kind == "known_stock"
-    assert stock_res.checksum_layout_id == "sh7058_7mfkavn86_custom_sibling"
+    assert stock_res.checksum_layout_id == override_cs
 
     built = build_rom.build_image(target.stock_image.data, rom="JK00A").data
     patched_res = provider.resolve_overlay(built, _fake_base_def("JK00A"))
     assert patched_res is not None
     assert patched_res.match_kind == "patched"
-    assert patched_res.checksum_layout_id == "sh7058_7mfkavn86_custom_sibling"
+    assert patched_res.checksum_layout_id == override_cs
     assert patched_res.details["patch_format"] == "vq_build_header"
     assert patched_res.details["vq_build_header"] is not None
 
     legacy_res = provider.resolve_overlay(_erase_vqbh_slot(built, "7mfk"), _fake_base_def("JK00A"))
     assert legacy_res is not None
     assert legacy_res.match_kind == "patched"
-    assert legacy_res.checksum_layout_id == "sh7058_7mfkavn86_custom_sibling"
+    assert legacy_res.checksum_layout_id == override_cs
     assert legacy_res.details["patch_format"] == "legacy_vq_magic"
     assert legacy_res.details["vq_build_header"] is None
 
@@ -717,10 +714,24 @@ def test_vqbh_modular_builds_relocate_sections_and_live_tuning_in_dir_and_zip(
 
     ov_provider = rom_overlays.VqRomDefinitionOverlayProvider(data_pack=dp)
     resolver = rom_resolver.VqRomImageResolver(data_pack=dp, overlay_provider=ov_provider)
+    pp_index = patch_pack.load_patch_pack_index(PATCH_PACK_PATH)
+    stock_pack = rom_defs_pack.load_resolved_pack(ROM_DEFS_PATH)
 
     # 1. Modular 7mfk (MS + CAN + LT, with and without MSPE).
     jk_stock = runtime_targets.load_runtime_target("JK08A").stock_image.data
-    jk_shard = json.loads((PATCH_OVERLAYS_PATH / "7mfk.overlay.json").read_text(encoding="utf-8"))
+    jk_pp_shard = patch_pack.load_patch_pack_shard(
+        PATCH_PACK_PATH / "7mfk.json",
+        expected_layout_id="7mfk",
+        index_doc=pp_index,
+        verify_hash=True,
+    )
+    jk_shard = data_pack_patch.materialize_overlay_shard_from_patch_pack(
+        pp_index,
+        "7mfk",
+        active_features=("map_switching", "can_telemetry", "live_tuning"),
+        stock_tables_by_id={t["id"]: t for t in stock_pack["JK08A"]["tables"]},
+        shard=jk_pp_shard,
+    )
     for enable_mspe in (True, False):
         built = build_rom.build_image(
             jk_stock,
@@ -834,13 +845,16 @@ def test_vqbh_modular_builds_relocate_sections_and_live_tuning_in_dir_and_zip(
     me3b_hdr = vqbh.parse_vqbh(me3b_built.data, me3b_built.header_anchor_addr)
     assert me3b_hdr is not None
     me3b_secs = me3b_hdr.section_by_id
-    me3b_shard = json.loads(
-        (PATCH_OVERLAYS_PATH / "1me3b.overlay.json").read_text(encoding="utf-8")
+    me3b_pp_shard = patch_pack.load_patch_pack_shard(
+        PATCH_PACK_PATH / "1me3b.json",
+        expected_layout_id="1me3b",
+        index_doc=pp_index,
+        verify_hash=True,
     )
-    assert me3b_secs["MS_SLOTS"].flash_addr != me3b_shard["sections"]["MS_SLOTS"]["base"]
+    me3b_secs_canon = me3b_pp_shard["overlay_descriptor"]["sections"]
+    assert me3b_secs["MS_SLOTS"].flash_addr != me3b_secs_canon["MS_SLOTS"]["base"]
     assert (
-        me3b_secs["MS_SLOTS_IGN_STATE"].flash_addr
-        != me3b_shard["sections"]["MS_SLOTS_IGN_STATE"]["base"]
+        me3b_secs["MS_SLOTS_IGN_STATE"].flash_addr != me3b_secs_canon["MS_SLOTS_IGN_STATE"]["base"]
     )
     res_1m = resolver.resolve_image(me3b_built.data)
     assert res_1m is not None and res_1m.match_kind == "patched" and res_1m.overlay is not None
@@ -860,8 +874,18 @@ def test_vqbh_modular_builds_relocate_sections_and_live_tuning_in_dir_and_zip(
     jk78_hdr = vqbh.parse_vqbh(jk78_built.data, jk78_built.header_anchor_addr)
     assert jk78_hdr is not None
     jk78_secs = jk78_hdr.section_by_id
-    jk78_shard = json.loads(
-        (PATCH_OVERLAYS_PATH / "jk78c.overlay.json").read_text(encoding="utf-8")
+    jk78_pp_shard = patch_pack.load_patch_pack_shard(
+        PATCH_PACK_PATH / "jk78c.json",
+        expected_layout_id="jk78c",
+        index_doc=pp_index,
+        verify_hash=True,
+    )
+    jk78_shard = data_pack_patch.materialize_overlay_shard_from_patch_pack(
+        pp_index,
+        "jk78c",
+        active_features=("map_switching",),
+        stock_tables_by_id={t["id"]: t for t in stock_pack["JK78C"]["tables"]},
+        shard=jk78_pp_shard,
     )
     res_78 = resolver.resolve_image(jk78_built.data)
     assert res_78 is not None and res_78.match_kind == "patched" and res_78.overlay is not None
@@ -895,8 +919,6 @@ def test_vqbh_modular_builds_relocate_sections_and_live_tuning_in_dir_and_zip(
 
 
 def test_patch_pack_map_slot_materialization_fails_closed_on_missing_stock_table() -> None:
-    from tools.nulz_vq_plugin import data_pack_patch
-
     dp = data_pack.discover_default_data_pack()
     pack = dp.load_patch_pack()
     assert pack is not None
@@ -910,8 +932,6 @@ def test_patch_pack_map_slot_materialization_fails_closed_on_missing_stock_table
 
 
 def test_patch_pack_materialization_accepts_frozen_mapping_proxy() -> None:
-    from tools.nulz_vq_plugin import data_pack_patch
-
     def _freeze(obj: Any) -> Any:
         if isinstance(obj, dict):
             return types.MappingProxyType({k: _freeze(v) for k, v in obj.items()})

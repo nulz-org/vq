@@ -307,12 +307,12 @@ def verify_stock_rom_entry_invariants(
             )
         if _PATCH_MAP_PREFIX_RE.match(tname) or tname.startswith(_FORBIDDEN_STOCK_NAME_PREFIXES):
             raise RomEntryInvariantError(
-                f"{rom_name}: stock table name {tname!r} belongs in defs/patch-overlays/"
+                f"{rom_name}: stock table name {tname!r} belongs in defs/patch-pack/"
             )
         if category.startswith(_FORBIDDEN_STOCK_CATEGORY_PREFIXES):
             raise RomEntryInvariantError(
                 f"{rom_name}: stock table {tname!r} category {category!r} "
-                "belongs in defs/patch-overlays/"
+                "belongs in defs/patch-pack/"
             )
         for axis_key in ("x_axis", "y_axis"):
             axis = table.get(axis_key)
