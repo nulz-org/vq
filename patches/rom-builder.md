@@ -466,8 +466,8 @@ passes through unchanged. Its slot selection is local because the shared
 helper lies outside `BRA` range. The second literal of the lookup, `0x075570`,
 serves only the reference surface `0x00A650` of the stock-inert path and stays
 stock. The adapter, four pointer tables, and sixteen 64-byte slot copies occupy
-`0x135080..0x135580`, directly behind the fuel-cut coordinator wrapper, and the
-telemetry reserve starts at `0x135580`. The profile table
+`0x135400..0x135900`, directly behind CAN Telemetry v3 `ecu_control`, and the
+telemetry reserve starts at `0x135900`. The profile table
 `ignition_state_storage` declares that allocation, and the target validator
 requires each of the four table bases to occur exactly once in the stock
 image, inside the literal pool of the hooked literal.
@@ -510,8 +510,8 @@ aligned literals: `0x079420`, `0x0796F4`, `0x0799A4`, `0x079CAC`, and
 `0x079E24`. Each literal redirects to the adapter at `0x13B340`. The four
 8x8 state-code surfaces `0x00A544`, `0x00A644`, `0x00A5C4`, and `0x00A604`
 use lookup `0x0293D8` through literals `0x079404` and `0x079994`, both of
-which redirect to the adapter at `0x13E080`. The state adapter, four pointer
-tables, and sixteen 64-byte slot copies occupy `0x13E080..0x13E580`.
+which redirect to the adapter at `0x13E400`. The state adapter, four pointer
+tables, and sixteen 64-byte slot copies occupy `0x13E400..0x13E900`.
 
 Positive call-window obligations bind each lookup load, its actual indirect
 JSR register, delay slot, table and axis operands, and any intervening stack
@@ -528,10 +528,10 @@ inbound pointer values and direct PC-relative branch encodings to the entry.
 It does not establish absence of interior or computed control-flow entries.
 No lookup pointer is excluded from coverage because of this region key.
 
-Planned CAN Telemetry v3 binds the ECU-RAM fields to 1ME3B source symbols,
-which hold the evidence of each binding (inactive until `7mfk` v3 road
-qualification completes; standalone Live Tuning is active on `1ME3B` via
-`MB22`/`MB26`). The two intake solenoid duty command fields
+CAN Telemetry v3 binds the ECU-RAM fields to 1ME3B source symbols,
+which hold the evidence of each binding (selectable via modular
+`--features map_switching,can_telemetry`; default `1ME3B` builds keep
+standalone Live Tuning via `MB22`/`MB26` until unified CT+LT lands). The two intake solenoid duty command fields
 use the 16-bit duty scheme of 1ND. The knock surface and LTFT neutral control
 fields read target bytes that keep their bit in another bit than 7mfk; the
 capture moves each bit into the bit that the wire contract decodes and clears

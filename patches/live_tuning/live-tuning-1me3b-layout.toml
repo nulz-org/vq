@@ -10,8 +10,8 @@ byte_order = "big"
 payloads_ready = true
 standalone_can = true
 source_sha256 = "f905b78901b4ca96002a31c2fca8f1cd00dee57b02bea1921a341caa6db2a6f3"
-base_composition_sha256 = "1082eec1a44147e3726b72fb2401dea0d8612801acada67ae2e5f9e73a893815"
-expected_composition_sha256 = "b107160a65423736ae97f7b75fb827da3557c42d266d06f99b22b8eb4700cb0f"
+base_composition_sha256 = "9f550839b690cc1d625bde5becdd9cee1788836940e6d10a739eec476ac9bfc7"
+expected_composition_sha256 = "b34dd4fe3834fa92fc43b6dee5877a7de897e639e22132312b0411af5f3fd048"
 free_rom_start = 0x00140000
 free_rom_end = 0x0017FF80
 owned_rom_start = 0x00140000
@@ -5427,11 +5427,11 @@ purpose = "Redirect exp2d routine 0x000298B4 via MSCF fuel_compensation_adapter 
 
 [[hook]]
 key = "ms_ign_state_adapter_293d8"
-address = 0x0013E0BC
+address = 0x0013E43C
 width = 4
 stock = 0x000293D8
 replacement = 0x00140060
-purpose = "Redirect exp2d routine 0x000293D8 via MSCF ignition_state_adapter data literal 0x0013E0BC (lt_exp2d_293d8)."
+purpose = "Redirect exp2d routine 0x000293D8 via MSCF ignition_state_adapter data literal 0x0013E43C (lt_exp2d_293d8)."
 
 [[hook]]
 key = "ms_full_dfco_adapter_2aa48"

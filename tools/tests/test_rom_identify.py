@@ -264,8 +264,8 @@ def test_patched_classification_via_legacy_vq_magic_and_vqbh_headers() -> None:
             ("map_switching", "launch_control", "can_telemetry", "rotational_idle", "live_tuning"),
             ("map_switching", "launch_control", "rotational_idle", "live_tuning"),
         ),
-        ("1ND3B", "1nd", ("map_switching",), ("map_switching",)),
-        ("1EK7A", "1ek7a", ("map_switching",), ("map_switching",)),
+        ("1ND3B", "1nd", ("map_switching", "can_telemetry"), ("map_switching",)),
+        ("1EK7A", "1ek7a", ("map_switching", "can_telemetry"), ("map_switching",)),
     ):
         target = runtime_targets.load_runtime_target(rom_name)
         built = build_rom.build_image(target.stock_image.data, rom=rom_name)

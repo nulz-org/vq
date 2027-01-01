@@ -401,12 +401,12 @@ def test_1nd_artifacts_use_shared_sh7059_definition_projection():
         assert not any("Knock-State Path Enable" in name for name in jtables)
         assert jtables["Ignition Timing Surface - VVEL State Codes 6 and 7"]["address"] == 0x0A6D0
         state_slot = ov_tables["Map 3 - Ignition Timing Surface - VVEL State Code 3"]
-        assert state_slot["address"] == 0x1351C0
+        assert state_slot["address"] == 0x135540
         assert (state_slot["size_x"], state_slot["size_y"]) == (8, 8)
         assert state_slot["bit_mask"] == 0x7F
         assert (
             ov_tables["Map 5 - Ignition Timing Surface - VVEL State Codes 6 and 7"]["address"]
-            == 0x135540
+            == 0x1358C0
         )
         assert any(
             table["category"] == "Diagnostics / DTC" and table["type"] == "BitwiseSwitch"
@@ -500,12 +500,12 @@ def test_1me3b_artifacts_publish_the_correspondence_and_runtime_allocation():
     assert cold_slot["address"] == 0x13BA00
     assert cold_slot["bit_mask"] == 0x7F
     state_slot = ov_tables["Map 3 - Ignition Timing Surface - VVEL State Code 3"]
-    assert state_slot["address"] == 0x13E1C0
+    assert state_slot["address"] == 0x13E540
     assert (state_slot["size_x"], state_slot["size_y"]) == (8, 8)
     assert state_slot["bit_mask"] == 0x7F
     assert (
         ov_tables["Map 5 - Ignition Timing Surface - VVEL State Codes 6 and 7"]["address"]
-        == 0x13E540
+        == 0x13E8C0
     )
     assert not any("Rolling Launch" in name for name in jtables)
     assert "CAN Telemetry at Startup" not in jtables

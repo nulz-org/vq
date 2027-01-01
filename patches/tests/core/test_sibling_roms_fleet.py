@@ -9,7 +9,7 @@ calibration-variant builds, and stockless VQBH reversible rebuilds.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -367,8 +367,8 @@ def test_exact_code_sibling_cross_bank_can_telemetry_build() -> None:
     for rom_name, (exp_tx, exp_rx, exp_txpr) in expected_mb.items():
         target = runtime_targets.load_runtime_target(rom_name)
         profile = rom_address_profiles.profile_for_rom(rom_name)
-        can_prof = replace(profile, capabilities=replace(profile.capabilities, can_telemetry=True))
-        spec = layout_build_spec.build_layout_spec(rom_name, profile=can_prof)
+        assert profile.capabilities.can_telemetry is True
+        spec = layout_build_spec.build_layout_spec(rom_name)
         built = layer0_build_rom(
             target.stock_image.data,
             spec,

@@ -623,6 +623,7 @@ inputs = [
     "patches/runtime_targets.py",
     "tools/kb/src/kb/targets.py",
     "tools/rom_builder/",
+    "tools/sh_elf_run/_archetype_template_probes.py",
     "tools/sh_elf_run/_archetype_templates.py",
     "tools/sh_elf_run/_generate_runtime_targets_locks.py",
     "tools/sh_elf_run/generate_runtime_targets.py",

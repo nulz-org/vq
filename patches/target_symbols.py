@@ -635,7 +635,10 @@ def symbols_for_profile(
         "MS_THROTTLE_PTRS": 0x000D35CC + rom_offset,
     }
     symbols.update(_cvtc_and_limiter_symbols(profile, base_map))
-    if profile.capabilities.can_telemetry and feature != "map_switching":
+    include_can = profile.capabilities.can_telemetry and (
+        profile.is_canonical_7mfk or feature not in ("map_switching", "live_tuning")
+    )
+    if include_can:
         symbols.update(
             _can_telemetry_symbols(
                 profile, base_map, base_can, mailbox_allocation=mailbox_allocation
@@ -760,31 +763,15 @@ def render_equ_header(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--rom",
-        required=True,
-        help=(
-            f"Target ROM ({', '.join(SUPPORTED_ROMS)}) or layout ({', '.join(SUPPORTED_LAYOUTS)})."
-        ),
-    )
+    parser.add_argument("--rom", required=True, help="Target ROM or layout identifier.")
     parser.add_argument(
         "--feature",
         default=None,
         choices=("map_switching", "can_telemetry", "live_tuning"),
         help="Optional feature scope (e.g. map_switching omits CAN telemetry mailbox bindings).",
     )
-    parser.add_argument(
-        "--image",
-        type=Path,
-        default=None,
-        help="Optional stock ROM image used for dynamic HCAN1 mailbox allocation.",
-    )
-    parser.add_argument(
-        "--output",
-        type=Path,
-        default=None,
-        help="Optional output path for the .equ header (stdout when omitted).",
-    )
+    parser.add_argument("--image", type=Path, default=None, help="Stock ROM image for HCAN1 alloc.")
+    parser.add_argument("--output", type=Path, default=None, help="Output path (default: stdout).")
     args = parser.parse_args(argv)
     image_bytes = args.image.read_bytes() if args.image is not None else None
     rendered = render_equ_header(args.rom, feature=args.feature, image=image_bytes)

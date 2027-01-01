@@ -1024,11 +1024,11 @@ replacement = "00162340"
 
 [target.hooks.ignition_state_lookup]
 hook = "ignition_state_lookup/hook"
-replacement = "00165080"
+replacement = "00165400"
 
 [target.hooks.ignition_state_lookup_earlier]
 hook = "map_1ek7a_ignition_state_lookup_earlier/hook"
-replacement = "00165080"
+replacement = "00165400"
 
 [target.hooks.overrun_cut_lookup]
 hook = "overrun_cut_lookup/hook"
@@ -1075,24 +1075,24 @@ hook = "tach_1f9_serializer/hook"
 replacement = "001664c0"
 
 [target.ignition_state_storage]
-adapter_end = "00165100"
-adapter_start = "00165080"
+adapter_end = "00165480"
+adapter_start = "00165400"
 
 [target.ignition_state_storage.ignition_surface_state_3]
-copies = ["00165180", "001651c0", "00165200", "00165240"]
-pointer_table = "00165100"
+copies = ["00165500", "00165540", "00165580", "001655c0"]
+pointer_table = "00165480"
 
 [target.ignition_state_storage.ignition_surface_state_4]
-copies = ["00165280", "001652c0", "00165300", "00165340"]
-pointer_table = "00165114"
+copies = ["00165600", "00165640", "00165680", "001656c0"]
+pointer_table = "00165494"
 
 [target.ignition_state_storage.ignition_surface_state_5]
-copies = ["00165380", "001653c0", "00165400", "00165440"]
-pointer_table = "00165128"
+copies = ["00165700", "00165740", "00165780", "001657c0"]
+pointer_table = "001654a8"
 
 [target.ignition_state_storage.ignition_surface_state_6_7]
-copies = ["00165480", "001654c0", "00165500", "00165540"]
-pointer_table = "0016513c"
+copies = ["00165800", "00165840", "00165880", "001658c0"]
+pointer_table = "001654bc"
 
 [target.roles.eeprom_reinit_mode_address]
 note = """
@@ -1457,11 +1457,11 @@ replacement = "0013b340"
 
 [target.hooks.ignition_state_lookup]
 hook = "ignition_state_lookup/hook"
-replacement = "0013e080"
+replacement = "0013e400"
 
 [target.hooks.ignition_state_lookup_earlier]
 hook = "ignition_state_lookup_79404/hook"
-replacement = "0013e080"
+replacement = "0013e400"
 
 [target.hooks.overrun_cut_lookup]
 hook = "overrun_cut_lookup/hook"
@@ -1508,24 +1508,24 @@ hook = "tach_1f9_serializer/hook"
 replacement = "0013f4c0"
 
 [target.ignition_state_storage]
-adapter_end = "0013e100"
-adapter_start = "0013e080"
+adapter_end = "0013e480"
+adapter_start = "0013e400"
 
 [target.ignition_state_storage.ignition_surface_state_3]
-copies = ["0013e180", "0013e1c0", "0013e200", "0013e240"]
-pointer_table = "0013e100"
+copies = ["0013e500", "0013e540", "0013e580", "0013e5c0"]
+pointer_table = "0013e480"
 
 [target.ignition_state_storage.ignition_surface_state_4]
-copies = ["0013e280", "0013e2c0", "0013e300", "0013e340"]
-pointer_table = "0013e114"
+copies = ["0013e600", "0013e640", "0013e680", "0013e6c0"]
+pointer_table = "0013e494"
 
 [target.ignition_state_storage.ignition_surface_state_5]
-copies = ["0013e380", "0013e3c0", "0013e400", "0013e440"]
-pointer_table = "0013e128"
+copies = ["0013e700", "0013e740", "0013e780", "0013e7c0"]
+pointer_table = "0013e4a8"
 
 [target.ignition_state_storage.ignition_surface_state_6_7]
-copies = ["0013e480", "0013e4c0", "0013e500", "0013e540"]
-pointer_table = "0013e13c"
+copies = ["0013e800", "0013e840", "0013e880", "0013e8c0"]
+pointer_table = "0013e4bc"
 
 [target.roles.eeprom_reinit_mode_address]
 note = """
@@ -1929,7 +1929,7 @@ replacement = "00132340"
 
 [target.hooks.ignition_state_lookup]
 hook = "ignition_state_lookup/hook"
-replacement = "00135080"
+replacement = "00135400"
 
 [target.hooks.overrun_cut_lookup]
 hook = "overrun_cut_lookup/hook"
@@ -1976,24 +1976,24 @@ hook = "tach_1f9_serializer/hook"
 replacement = "001364c0"
 
 [target.ignition_state_storage]
-adapter_end = "00135100"
-adapter_start = "00135080"
+adapter_end = "00135480"
+adapter_start = "00135400"
 
 [target.ignition_state_storage.ignition_surface_state_3]
-copies = ["00135180", "001351c0", "00135200", "00135240"]
-pointer_table = "00135100"
+copies = ["00135500", "00135540", "00135580", "001355c0"]
+pointer_table = "00135480"
 
 [target.ignition_state_storage.ignition_surface_state_4]
-copies = ["00135280", "001352c0", "00135300", "00135340"]
-pointer_table = "00135114"
+copies = ["00135600", "00135640", "00135680", "001356c0"]
+pointer_table = "00135494"
 
 [target.ignition_state_storage.ignition_surface_state_5]
-copies = ["00135380", "001353c0", "00135400", "00135440"]
-pointer_table = "00135128"
+copies = ["00135700", "00135740", "00135780", "001357c0"]
+pointer_table = "001354a8"
 
 [target.ignition_state_storage.ignition_surface_state_6_7]
-copies = ["00135480", "001354c0", "00135500", "00135540"]
-pointer_table = "0013513c"
+copies = ["00135800", "00135840", "00135880", "001358c0"]
+pointer_table = "001354bc"
 
 [target.roles.eeprom_reinit_mode_address]
 note = "Layout-specific eeprom_reinit_mode_address binding on 1nd (1nd:ffff8008)"
@@ -2673,10 +2673,10 @@ startup_warm_return_pc = "000288b8"
 vbat_min_raw = 138
 
 [target.extra_cvtc_storage]
-adapter_end = "000e1740"
-adapter_start = "000e1700"
-copies = ["000e1800", "000e1900", "000e1a00", "000e1b00"]
-pointer_table = "000e1750"
+adapter_end = "000e1b40"
+adapter_start = "000e1b00"
+copies = ["000e1c00", "000e1d00", "000e1e00", "000e1f00"]
+pointer_table = "000e1b50"
 
 [target.families]
 cold_idle_ignition_timing = "cold_idle_ignition_timing/tbl"
@@ -2703,7 +2703,7 @@ replacement = "000e31a0"
 
 [target.hooks.exhaust_cvtc_target_lookup]
 hook = "exhaust_cvtc_extra_target_lookup/hook"
-replacement = "000e1700"
+replacement = "000e1b00"
 
 [target.hooks.fuel_compensation_lookup_runtime]
 hook = "fuel_compensation_lookup_3be3c/hook"
@@ -2854,10 +2854,10 @@ startup_warm_return_pc = "000288b8"
 vbat_min_raw = 138
 
 [target.extra_cvtc_storage]
-adapter_end = "000e1740"
-adapter_start = "000e1700"
-copies = ["000e1800", "000e1900", "000e1a00", "000e1b00"]
-pointer_table = "000e1750"
+adapter_end = "000e1b40"
+adapter_start = "000e1b00"
+copies = ["000e1c00", "000e1d00", "000e1e00", "000e1f00"]
+pointer_table = "000e1b50"
 
 [target.families]
 cold_idle_ignition_timing = "cold_idle_ignition_timing/tbl"
@@ -2884,7 +2884,7 @@ replacement = "000e31a0"
 
 [target.hooks.exhaust_cvtc_target_lookup]
 hook = "exhaust_cvtc_extra_target_lookup/hook"
-replacement = "000e1700"
+replacement = "000e1b00"
 
 [target.hooks.fuel_compensation_lookup_runtime]
 hook = "fuel_compensation_lookup_3be3c/hook"

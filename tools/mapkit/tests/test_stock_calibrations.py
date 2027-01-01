@@ -360,21 +360,20 @@ def test_resolve_axis_channel_key_respects_per_rom_telemetry_availability(
     # Direct ecu_stream and ecu_stream-derived channels emit only on telemetry-capable ROMs.
     ecu_dependent = ("normalized_load", "target_afr", "injection_average_ms", "lambda_error_b1_pct")
     for key in ecu_dependent:
-        for rom in ("JK08A", "JK00A"):
+        for rom in ("JK08A", "JK00A", "JK00C", "JK78C", "1ND0A", "1EK7A"):
             assert stock_calibrations.resolve_axis_channel_key(rom, key) == key
-        for rom in ("JK00C", "JK78C", "1ND0A", "6GG0C"):
-            assert stock_calibrations.resolve_axis_channel_key(rom, key) is None
+        assert stock_calibrations.resolve_axis_channel_key("6GG0C", key) is None
 
     profile = rom_address_profiles.profile_for_rom("1ND0A")
-    enabled = replace(profile, capabilities=replace(profile.capabilities, can_telemetry=True))
-    monkeypatch.setattr(rom_address_profiles, "profile_for_rom", lambda _rom: enabled)
+    disabled = replace(profile, capabilities=replace(profile.capabilities, can_telemetry=False))
+    monkeypatch.setattr(rom_address_profiles, "profile_for_rom", lambda _rom: disabled)
     for key in ecu_dependent:
-        assert stock_calibrations.resolve_axis_channel_key("1ND0A", key) == key
+        assert stock_calibrations.resolve_axis_channel_key("1ND0A", key) is None
 
     unavailable = replace(
-        enabled,
+        profile,
         telemetry_unavailable=(
-            *enabled.telemetry_unavailable,
+            *profile.telemetry_unavailable,
             "normalized_load_raw",
             "af_state_factor_raw",
         ),
@@ -492,11 +491,16 @@ def test_all_34_layouts_bind_verified_stock_calibration_channel_keys():
     assert pack["JK08A"]["tables"]
     jk08a_by_name = {tbl["name"]: tbl for tbl in pack["JK08A"]["tables"]}
     ek7a_by_name = {tbl["name"]: tbl for tbl in pack["1EK7A"]["tables"]}
+    gg0c_by_name = {tbl["name"]: tbl for tbl in pack["6GG0C"]["tables"]}
     assert (
         jk08a_by_name["Transient Fuel - Deceleration Negative Term Gain"]["x_axis"]["channel_key"]
         == "normalized_load"
     )
     assert (
         ek7a_by_name["Transient Fuel - Deceleration Negative Term Gain"]["x_axis"]["channel_key"]
+        == "normalized_load"
+    )
+    assert (
+        gg0c_by_name["Transient Fuel - Deceleration Negative Term Gain"]["x_axis"]["channel_key"]
         is None
     )

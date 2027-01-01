@@ -360,8 +360,8 @@ valid_tx_types = [3, 4]
 layout = "1ek7a"
 status = "supported"
 cvtc_model = "vvel_intake"
-free_ram_end = "ffff5a00"
-free_ram_start = "ffff5600"
+free_ram_end = "ffff7000"
+free_ram_start = "ffff2100"
 free_rom_end = "00166000"
 free_rom_start = "00162000"
 header_anchor_addr = "0017fe00"
@@ -375,24 +375,26 @@ mcu = "SH7059"
 rom_size = 1572864
 sh7059_ram_test_audited = true
 telemetry_completion = "tail_chain"
-telemetry_zero_source = "ffff57e0"
+telemetry_zero_source = "ffff571e"
 
 [target.basis]
 free_ram = """
-The periodic-access and boot-initialization audits place the runtime within \
-0xFFFF5600 through 0xFFFF59FF. Service 0xA0 mode 0x01 briefly tests each \
-word with ordinary interrupts masked and restores it before unmasking. The \
-runtime claims the first 0x300 bytes. The asynchronous diagnostic cases \
-require bench validation."""
+Boot init, linker-table, GBR, DMAC CH2, and static SH-2E pointer-bound \
+audits verify 0xFFFF2100 through 0xFFFF6FFF (20,224 bytes) free above the \
+startup zero-fill loop at 0x02EB3C..0x02EB4C (which clears through \
+0xFFFF2003 via cmp/hs against 0xFFFF2001) and below the 0xFFFF7000 stack \
+watermark. Service 0xA0 mode 0x01 briefly tests each word with ordinary \
+interrupts masked and restores it before unmasking; NMI handler writes zero \
+ECU RAM."""
 free_rom = """
 The stock image has an erased flash window from 0x00162000 through \
 0x00165FFF. The application checksums cover it. The runtime starts at \
 0x00162108."""
 
 [[target.free_ram_windows]]
-end = "ffff5a00"
+end = "ffff7000"
 name = "primary"
-start = "ffff5600"
+start = "ffff2100"
 verified = true
 
 [[target.free_rom_windows]]
@@ -499,7 +501,7 @@ valid_tx_types = [3, 4, 35, 83, 163, 179, 195]
 layout = "1me3b"
 status = "supported"
 cvtc_model = "vvel_intake"
-free_ram_end = "ffff1000"
+free_ram_end = "ffff7000"
 free_ram_start = "ffff0c00"
 free_rom_end = "0013ff00"
 free_rom_start = "00139dc4"
@@ -514,12 +516,15 @@ mcu = "SH7059"
 rom_size = 1572864
 sh7059_ram_test_audited = true
 telemetry_completion = "tail_chain"
-telemetry_zero_source = "ffff0de0"
+telemetry_zero_source = "ffff0d1e"
 
 [target.basis]
 free_ram = """
-TraceRamAccesses PASS for 0xffff0c00..0xffff0fff across the recovered 1ME3B \
-executable census: no stock access reaches the allocation."""
+TraceRamAccesses plus boot-kernel, linker-table, GBR, DMAC CH2, and Service \
+0xA0/01 audits verify 0xFFFF0C00 through 0xFFFF6FFF (25,600 bytes) free \
+above the 0xFFFF0B08 boot-kernel ceiling and below the 0xFFFF7000 stack \
+watermark: primary (0xFFFF0C00..0xFFFF1000) holds base runtime records and \
+live_tuning (0xFFFF1000..0xFFFF7000) holds expanded feature allocations."""
 free_rom = """
 AuditFreeRegion PASS for 0x00139dc4..0x0013feff: erased region with no \
 recovered stock ownership; scalar-alias references begin at 0x0013ffec, \
@@ -648,7 +653,7 @@ valid_tx_types = [3, 4]
 layout = "1nd"
 status = "supported"
 cvtc_model = "vvel_intake"
-free_ram_end = "ffff1000"
+free_ram_end = "ffff7000"
 free_ram_start = "ffff0c00"
 free_rom_end = "0017ff80"
 free_rom_start = "0012c990"
@@ -663,19 +668,21 @@ mcu = "SH7059"
 rom_size = 1572864
 sh7059_ram_test_audited = true
 telemetry_completion = "tail_chain"
-telemetry_zero_source = "ffff0de0"
+telemetry_zero_source = "ffff0d1e"
 
 [target.basis]
 free_ram = """
-TraceRamAccesses PASS for 0xffff0c00..0xffff0fff across the recovered 1ND0A \
-executable census: no stock access reaches the allocation."""
+TraceRamAccesses plus boot-kernel, linker-table, GBR, DMAC CH2, and Service \
+0xA0/01 audits verify 0xFFFF0C00 through 0xFFFF6FFF (25,600 bytes) free \
+across the 1ND0A executable census above the 0xFFFF0B08 boot-kernel ceiling \
+and below the 0xFFFF7000 stack watermark."""
 free_rom = """
 AuditFreeRegion PASS for 0x0012c990..0x0017ff7f: erased tail with no \
 recovered stock ownership; runtime uses the bounded 0x00132108..0x00135fff \
 envelope."""
 
 [[target.free_ram_windows]]
-end = "ffff1000"
+end = "ffff7000"
 name = "primary"
 start = "ffff0c00"
 verified = true
@@ -967,7 +974,7 @@ valid_tx_types = [3, 4]
 layout = "jk00c"
 status = "supported"
 cvtc_model = "dual_cvtc"
-free_ram_end = "ffff6600"
+free_ram_end = "ffff7000"
 free_ram_start = "ffff6000"
 free_rom_end = "000e2700"
 free_rom_start = "000de800"
@@ -982,20 +989,28 @@ mcu = "SH7058"
 rom_size = 1048576
 sh7059_ram_test_audited = false
 telemetry_completion = "tail_chain"
-telemetry_zero_source = "ffff61e0"
 
 [target.basis]
 free_ram = """
-TraceRamAccesses PASS for 0xffff6000..0xffff65ff across 2,382 recovered \
-functions: zero accesses, calls, candidates, or decompiler failures."""
+TraceRamAccesses plus boot-kernel, Standby-RAM trailer, DMAC CH2, and \
+pointer-literal audits verify 0xFFFF6000..0xFFFF6FFF (4,096 bytes above the \
+0xFFFF5F62 Standby-RAM trailer and below the 0xFFFF7000 stack watermark) \
+plus 0xFFFF0C00..0xFFFF0FFF (1,024 bytes above the 0xFFFF0AF4 boot-kernel \
+ceiling, excluding the 0xFFFF013C..0xFFFF0800 SH7058 debug monitor)."""
 free_rom = """
 AuditFreeRegion PASS for 0x000de800..0x000e26ff: 16,128 bytes of 0xff with \
 zero instructions, data, functions, or references."""
 
 [[target.free_ram_windows]]
-end = "ffff6600"
+end = "ffff7000"
 name = "primary"
 start = "ffff6000"
+verified = true
+
+[[target.free_ram_windows]]
+end = "ffff1000"
+name = "secondary"
+start = "ffff0c00"
 verified = true
 
 [[target.free_rom_windows]]
@@ -1029,7 +1044,7 @@ valid_tx_types = [3, 4]
 layout = "jk00d"
 status = "supported"
 cvtc_model = "dual_cvtc"
-free_ram_end = "ffff6600"
+free_ram_end = "ffff7000"
 free_ram_start = "ffff6000"
 free_rom_end = "000e2700"
 free_rom_start = "000de800"
@@ -1044,20 +1059,28 @@ mcu = "SH7058"
 rom_size = 1048576
 sh7059_ram_test_audited = false
 telemetry_completion = "tail_chain"
-telemetry_zero_source = "ffff61e0"
 
 [target.basis]
 free_ram = """
-TraceRamAccesses PASS for 0xffff6000..0xffff65ff across 2,387 recovered \
-functions: zero accesses, calls, candidates, or decompiler failures."""
+TraceRamAccesses plus boot-kernel, Standby-RAM trailer, DMAC CH2, and \
+pointer-literal audits verify 0xFFFF6000..0xFFFF6FFF (4,096 bytes above the \
+0xFFFF5F76 Standby-RAM trailer and below the 0xFFFF7000 stack watermark) \
+plus 0xFFFF0C00..0xFFFF0FFF (1,024 bytes above the 0xFFFF0AF4 boot-kernel \
+ceiling, excluding the 0xFFFF013C..0xFFFF0800 SH7058 debug monitor)."""
 free_rom = """
 AuditFreeRegion PASS for 0x000de800..0x000e26ff: 16,128 bytes of 0xff with \
 zero instructions, data, functions, or references."""
 
 [[target.free_ram_windows]]
-end = "ffff6600"
+end = "ffff7000"
 name = "primary"
 start = "ffff6000"
+verified = true
+
+[[target.free_ram_windows]]
+end = "ffff1000"
+name = "secondary"
+start = "ffff0c00"
 verified = true
 
 [[target.free_rom_windows]]
@@ -1106,12 +1129,16 @@ mcu = "SH7058"
 rom_size = 1048576
 sh7059_ram_test_audited = false
 telemetry_completion = "tail_chain"
-telemetry_zero_source = "ffff0de0"
+telemetry_zero_source = "ffff0d1e"
 
 [target.basis]
 free_ram = """
-TraceRamAccesses PASS for 0xffff0c00..0xffff0fff across 2,969 recovered \
-functions: zero accesses, calls, candidates, or decompiler failures."""
+TraceRamAccesses plus boot-kernel, linker-table, Standby-RAM trailer, DMAC \
+CH2, and pointer-literal audits verify 0xFFFF0C00..0xFFFF0FFF (1,024 bytes \
+above the 0xFFFF0AF4 boot-kernel ceiling, excluding the \
+0xFFFF013C..0xFFFF0800 SH7058 debug monitor) plus 0xFFFF6600..0xFFFF6FFF \
+(2,560 bytes above the 0xFFFF652A Standby-RAM trailer and below the \
+0xFFFF7000 stack watermark)."""
 free_rom = """
 The 0x0001caac..0x0001ffff envelope is erased; recovered stock references at \
 0x0001e30c and in the final reserve remain outside every runtime write \
@@ -1121,6 +1148,12 @@ range."""
 end = "ffff1000"
 name = "primary"
 start = "ffff0c00"
+verified = true
+
+[[target.free_ram_windows]]
+end = "ffff7000"
+name = "upper"
+start = "ffff6600"
 verified = true
 
 [[target.free_rom_windows]]

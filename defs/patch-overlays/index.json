@@ -448,7 +448,7 @@
           "size": 320
         },
         "MS_SLOTS_IGN_STATE": {
-          "base": 1462656,
+          "base": 1463552,
           "size": 1024
         },
         "MS_CFG": {
@@ -457,6 +457,10 @@
         },
         "MS_PE": {
           "base": 1468416,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 1461760,
           "size": 16
         }
       },
@@ -596,7 +600,7 @@
           "size": 320
         },
         "MS_SLOTS_IGN_STATE": {
-          "base": 1302912,
+          "base": 1303808,
           "size": 1024
         },
         "MS_CFG": {
@@ -605,6 +609,10 @@
         },
         "MS_PE": {
           "base": 1308672,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 1302016,
           "size": 16
         },
         "LT_CFG": {
@@ -772,7 +780,7 @@
           "size": 320
         },
         "MS_SLOTS_IGN_STATE": {
-          "base": 1266048,
+          "base": 1266944,
           "size": 1024
         },
         "MS_CFG": {
@@ -781,6 +789,10 @@
         },
         "MS_PE": {
           "base": 1271808,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 1265152,
           "size": 16
         }
       },
@@ -1217,7 +1229,7 @@
           "size": 320
         },
         "MS_SLOTS_CVTC": {
-          "base": 923648,
+          "base": 924672,
           "size": 1024
         },
         "MS_CFG": {
@@ -1226,6 +1238,10 @@
         },
         "MS_PE": {
           "base": 929792,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 922880,
           "size": 16
         }
       },
@@ -1291,7 +1307,7 @@
           "size": 320
         },
         "MS_SLOTS_CVTC": {
-          "base": 923648,
+          "base": 924672,
           "size": 1024
         },
         "MS_CFG": {
@@ -1300,6 +1316,10 @@
         },
         "MS_PE": {
           "base": 929792,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 922880,
           "size": 16
         }
       },
@@ -1370,6 +1390,10 @@
         },
         "MS_PE": {
           "base": 1046400,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 129024,
           "size": 16
         }
       },

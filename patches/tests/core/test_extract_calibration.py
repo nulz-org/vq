@@ -184,19 +184,23 @@ def test_builder_output_yields_its_profile_and_no_calibration(rom):
     calibration = extraction.calibration
     rolling_layout = target(rom).launch_control_layout
     telemetry_layout = target(rom).telemetry_layout
+    lt_layout = target(rom).live_tuning_layout
+    telemetry_active = telemetry_layout is not None and not (
+        lt_layout is not None and lt_layout.standalone_can
+    )
     assert dict(calibration.source)["map_switching"] == "current"
     assert dict(calibration.source)["rolling_launch"] == (
         "absent" if rolling_layout is None else "current"
     )
     assert dict(calibration.source)["can_telemetry"] == (
-        "absent" if telemetry_layout is None else "current"
+        "current" if telemetry_active else "absent"
     )
     assert calibration.elements == ()
     profile = build_rom.builtin_profile(build_rom._series_context(rom).key)
     assert extraction.rolling == profile.calibration
-    assert extraction.telemetry == (None if telemetry_layout is None else profile.telemetry)
+    assert extraction.telemetry == (profile.telemetry if telemetry_active else None)
     settings = {}
-    if telemetry_layout is not None:
+    if telemetry_active:
         telemetry = telemetry_layout.configuration
         settings["can_telemetry"] = extract_calibration.sha256(
             data[telemetry.start : telemetry.end]

@@ -247,10 +247,22 @@ def test_1me3b_subsets_standalone_lt_and_six_mscf_adapters() -> None:
     assert _u32_be(both_res.data, warm_startup_hook) == both_startup_entry
     assert _rollback_to_stock(both_res.data, "1ME3B") == stock
 
-    # 4) Readiness for MS + CAN + LT and CAN + LT on 1ME3B (layered LT over CAN Telemetry v3)
+    # 4) MS + CAN Telemetry v3 and standalone CAN Telemetry v3 build cleanly and roll back
+    ms_ct_res = build_rom.build_image(
+        stock, rom="1ME3B", features=("map_switching", "can_telemetry")
+    )
+    assert ms_ct_res.features == ("map_switching", "can_telemetry")
+    assert rom_checksums.verify(ms_ct_res.data, target.checksum_layout).valid
+    assert _rollback_to_stock(ms_ct_res.data, "1ME3B") == stock
+
+    ct_only_res = build_rom.build_image(stock, rom="1ME3B", features=("can_telemetry",))
+    assert ct_only_res.features == ("can_telemetry",)
+    assert rom_checksums.verify(ct_only_res.data, target.checksum_layout).valid
+    assert _rollback_to_stock(ct_only_res.data, "1ME3B") == stock
+
+    # 5) MS + CAN + LT and CAN + LT on 1ME3B (layered LT over CAN Telemetry v3)
     profile = rom_address_profiles.profile_for_rom("1ME3B")
-    prof_ct = replace(profile, capabilities=replace(profile.capabilities, can_telemetry=True))
-    spec_ct = layout_build_spec.build_layout_spec("1ME3B", profile=prof_ct)
+    assert profile.capabilities.can_telemetry is True
     recalc = _recalc_for_target(target)
     for combo in (
         ("can_telemetry", "live_tuning"),
@@ -258,7 +270,7 @@ def test_1me3b_subsets_standalone_lt_and_six_mscf_adapters() -> None:
     ):
         built_ct_lt = layer0_build_rom(
             stock,
-            spec_ct,
+            spec,
             bundle,
             BuildRequest(features=combo, base_can_id=0x6A0),
             checksum_recalculator=recalc,
@@ -288,9 +300,9 @@ def test_1me3b_subsets_standalone_lt_and_six_mscf_adapters() -> None:
             assert plan_ct.global_symbols["MS_IDLE_POOL_2_TARGET_INTERP"] == lt_hooks_ct + 0x360
         rb_ct = rollback_vqbh_image(
             built_ct_lt.data,
-            anchor_addr=spec_ct.header_anchor_addr,
-            hook_stock_by_address=spec_ct.hook_stock_by_address,
-            expected_code_layout_id=spec_ct.code_layout_id,
+            anchor_addr=spec.header_anchor_addr,
+            hook_stock_by_address=spec.hook_stock_by_address,
+            expected_code_layout_id=spec.code_layout_id,
         )
         assert bytes(rom_checksums.recalculate(rb_ct.data, target.checksum_layout)) == stock
 
@@ -323,9 +335,9 @@ def test_jk78c_two_window_guards_and_cal_only_write_validation() -> None:
                 reference_image=stock,
             )
 
-    # 2-window JK78C with MS + CT (via capability-enabled profile)
-    prof_ct = replace(profile, capabilities=replace(profile.capabilities, can_telemetry=True))
-    spec_ct = layout_build_spec.build_layout_spec("JK78C", profile=prof_ct)
+    # 2-window JK78C with active MS + CT (production profile, no replace override)
+    assert profile.capabilities.can_telemetry is True
+    spec_ct = layout_build_spec.build_layout_spec("JK78C")
     bundle = layout_build_spec.load_default_bundle()
     built_ct = layer0_build_rom(
         stock,
@@ -543,6 +555,47 @@ def test_all_layouts_default_build_stamps_vqbh_and_rolls_back_bit_for_bit(
     assert _rollback_to_stock(built.data, rom) == stock
 
 
+def test_1me3b_ms_ct_custom_can_id_switches_to_standalone_lt_cleanly() -> None:
+    target = runtime_targets.load_runtime_target("1ME3B")
+    stock = target.stock_image.data
+    spec = layout_build_spec.build_layout_spec("1ME3B")
+    bundle = layout_build_spec.load_default_bundle()
+
+    # Build 1ME3B MS+CT with non-default base CAN ID 0x600.
+    ms_ct_600 = layer0_build_rom(
+        stock,
+        spec,
+        bundle,
+        BuildRequest(features=("map_switching", "can_telemetry"), base_can_id=0x600),
+        checksum_recalculator=_recalc_for_target(target),
+    )
+    hdr_ct = parse_vqbh(ms_ct_600.data, spec.header_anchor_addr)
+    assert hdr_ct is not None and hdr_ct.base_can_id == 0x600
+
+    # Switching directly from MS+CT(0x600) to MS+LT preserves custom base_can_id 0x600
+    # and programs parameterized LT_CTRL0_RX / LT_CTRL0_TX cleanly.
+    switched = build_rom.build_image(
+        ms_ct_600.data, rom="1ME3B", features=("map_switching", "live_tuning")
+    )
+    assert switched.rolled_back is True
+    assert switched.features == ("map_switching", "live_tuning")
+    hdr_lt = parse_vqbh(switched.data, spec.header_anchor_addr)
+    assert hdr_lt is not None and hdr_lt.base_can_id == 0x600
+
+    # Explicit non-0x6F0 base_can_id on standalone LT also builds cleanly and rolls back.
+    explicit_lt = layer0_build_rom(
+        ms_ct_600.data,
+        spec,
+        bundle,
+        BuildRequest(features=("map_switching", "live_tuning"), base_can_id=0x6A0),
+        checksum_recalculator=_recalc_for_target(target),
+    )
+    assert explicit_lt.header.base_can_id == 0x6A0
+    assert explicit_lt.plan.global_symbols["LT_CTRL0_RX"] == (0x6A0 + 0x0F) << 4
+    assert explicit_lt.plan.global_symbols["LT_CTRL0_TX"] == (0x6A0 + 0x0E) << 4
+    assert _rollback_to_stock(explicit_lt.data, "1ME3B") == stock
+
+
 def test_cli_features_and_no_mspe_flags(tmp_path: Path) -> None:
     target = runtime_targets.load_runtime_target("JK08A")
     anchor = rom_address_profiles.profile_for_rom("JK08A").header_anchor_addr
@@ -610,8 +663,8 @@ def test_jk78c_no_mspe_with_can_telemetry_fits_startup_wrapper_without_eeprom_re
     target = runtime_targets.load_runtime_target("JK78C")
     stock = target.stock_image.data
     profile = rom_address_profiles.profile_for_rom("JK78C")
-    prof_ct = replace(profile, capabilities=replace(profile.capabilities, can_telemetry=True))
-    spec = layout_build_spec.build_layout_spec("JK78C", profile=prof_ct)
+    assert profile.capabilities.can_telemetry is True
+    spec = layout_build_spec.build_layout_spec("JK78C")
     bundle = layout_build_spec.load_default_bundle()
 
     built = layer0_build_rom(

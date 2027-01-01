@@ -6,7 +6,7 @@
  * `VQ_SH_M95320_BASE=0x01010000` (zero ROM RAM-literal relocation, zero
  * instruction mutation). All 39 stock fused interpolation routines
  * (`0x000288B4..0x0002BF3A`) and all MSCF regions (`0x0013B108..0x0013D0C0`,
- * `0x0013E080..0x0013E100`, `0x0013F000..0x00140000`) execute verbatim from
+ * `0x0013E400..0x0013E480`, `0x0013F000..0x00140000`) execute verbatim from
  * ROM.
  *
  * Dual build modes:
@@ -151,7 +151,7 @@
 #define MS_FULL_DFCO_ADAPT  0x0013B480U
 #define MS_LIMITER_COMMIT   0x0013C660U
 #define MS_IDLE_IGN_ADAPTER 0x0013D000U
-#define MS_IGN_STATE_ADAPT  0x0013E080U
+#define MS_IGN_STATE_ADAPT  0x0013E400U
 #define MS_STARTUP_WRAPPER  0x0013F5C0U
 
 /* Real non-zero, non-uniform 1ME3B calibration tables & monotonic axes. */
@@ -174,7 +174,7 @@
 #define TBL_IGN_HOT_M2      0x0013B500U
 #define TBL_IGN_COLD_M1     0x0000A444U
 #define TBL_IGN_S3_M1       0x0000A544U
-#define TBL_IGN_S3_M2       0x0013E180U
+#define TBL_IGN_S3_M2       0x0013E500U
 #define TBL_IGN_S4_M1       0x0000A644U
 #define TBL_U8_MISS         0x0000A800U
 #define TBL_U16_F700        0x0000F700U /* 255 distinct non-zero u16 values */
@@ -1271,7 +1271,7 @@ static void test_section_b_r4_all13_and_mscf(void) {
              call_2d_5("ms_fuel_m2_l", MS_FUEL_ADAPTER, TBL_FUEL_DEF_M1, AXIS_U8_16_A, AXIS_U8_16_B, 40U << 2, 32U) & 0xFFU,
              0x92U);
 
-    /* C. ignition_state_adapter (0x13E080 -> lt_exp2d_293d8) */
+    /* C. ignition_state_adapter (0x13E400 -> lt_exp2d_293d8) */
     reset_hooks_unlocked();
     *u8p(MS_ACTIVE_SLOT) = 0U;
     stock_val = call_2d_5("ms_igns3_m1_st", MS_IGN_STATE_ADAPT, TBL_IGN_S3_M1, AXIS_U8_8_A, AXIS_U8_8_B, 21U << 2, 72U) & 0xFFU;
@@ -1833,7 +1833,7 @@ static void test_section_d_protocol(void) {
     (void)dispatch_cmd("mc_win_x0", OP_MAP_COMMIT, 0U, 0U, 0U, 0U, 16U, ST_ERR_BOUNDS);
     (void)dispatch_cmd("mp_win_gap", OP_MAP_PREP, 0U, 0x13U, 0xB4U, 0x80U, 1U, ST_OK);
     (void)dispatch_cmd("mc_win_gap", OP_MAP_COMMIT, 0U, 0U, 0U, 0U, 4U, ST_ERR_BOUNDS);
-    (void)dispatch_cmd("mp_win_hi", OP_MAP_PREP, 0U, 0x13U, 0xE5U, 0x80U, 1U, ST_OK);
+    (void)dispatch_cmd("mp_win_hi", OP_MAP_PREP, 0U, 0x13U, 0xE9U, 0x00U, 1U, ST_OK);
     (void)dispatch_cmd("mc_win_hi", OP_MAP_COMMIT, 0U, 0U, 0U, 0U, 4U, ST_ERR_BOUNDS);
 
     /* Positive mapping across ALL 6 1ME3B windows + stream_active clear on PREP & COMMIT! */
@@ -1848,11 +1848,11 @@ static void test_section_d_protocol(void) {
     map_slot_flash("win2_unalign", 2U, 0x0013B501U, FLAG_COPY_FLASH, 0x018U, 5U);  /* byte-only unaligned */
     map_slot_flash("win3_dfco",    3U, 0x0013CF80U, FLAG_COPY_FLASH, 0x020U, 16U);
     map_slot_flash("win4_idle",    4U, 0x0013D080U, FLAG_COPY_FLASH, 0x030U, 8U);
-    map_slot_flash("win5_igns",    5U, 0x0013E180U, FLAG_COPY_FLASH, 0x038U, 8U);
+    map_slot_flash("win5_igns",    5U, 0x0013E500U, FLAG_COPY_FLASH, 0x038U, 8U);
     for (i = 0U; i < 16U; ++i) CHECK_EQ("win0_b", *u8p(LT_POOL + i), *u8p(TBL_U8_MISS + i));
     for (i = 0U; i < 6U; ++i) CHECK_EQ("win1_b", *u8p(LT_POOL + 0x010U + i), *u8p(0x0013B400U + i));
     for (i = 0U; i < 5U; ++i) CHECK_EQ("win2_b", *u8p(LT_POOL + 0x018U + i), *u8p(0x0013B501U + i));
-    for (i = 0U; i < 8U; ++i) CHECK_EQ("win5_b", *u8p(LT_POOL + 0x038U + i), *u8p(0x0013E180U + i));
+    for (i = 0U; i < 8U; ++i) CHECK_EQ("win5_b", *u8p(LT_POOL + 0x038U + i), *u8p(0x0013E500U + i));
 
     /* Busy slot, duplicate rom_addr, overlapping active pool span. */
     (void)dispatch_cmd("mp_busy", OP_MAP_PREP, 0U, 0x00U, 0xA8U, 0x80U, 1U, ST_ERR_SLOT_STATE);

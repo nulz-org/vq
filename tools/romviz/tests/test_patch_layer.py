@@ -196,7 +196,7 @@ def test_omitted_manifest_patch_is_auto_discovered(tmp_path, architecture_cache)
     rom = model.build_rom_model(manifest, architecture_cache)
     layer = rom["patchLayer"]
     assert layer["defaultProfile"] == "composed"
-    assert {patch["id"] for patch in layer["patches"]} == {"map-switching"}
+    assert {patch["id"] for patch in layer["patches"]} == {"map-switching", "can-telemetry"}
 
 
 @pytest.mark.slow
@@ -212,7 +212,7 @@ def test_address_profile_rom_builds_full_projected_patch_layer(
 
     assert layer["defaultProfile"] == "composed"
     assert [profile["id"] for profile in layer["profiles"]] == ["stock", "composed"]
-    assert {patch["id"] for patch in layer["patches"]} == {"map-switching"}
+    assert {patch["id"] for patch in layer["patches"]} == {"map-switching", "can-telemetry"}
 
     hook_id = "patch:runtime-address-profile:patch-hook:map-selector_host_call"
     assert hook_id in by_node
@@ -239,7 +239,7 @@ def test_address_profile_rom_builds_full_projected_patch_layer(
 
     assert any(edge["role"] == "bank-copy-of" for edge in layer["edges"])
     assert any(edge["role"] == "indexes-copy" for edge in layer["edges"])
-    assert not any(node["patch"] == "can-telemetry" for node in layer["nodes"])
+    assert any(node["patch"] == "can-telemetry" for node in layer["nodes"])
 
 
 @pytest.mark.slow
@@ -251,7 +251,7 @@ def test_1me3b_live_tuning_uses_layout_spec_without_projected_duplicates(rom_mod
     by_node = {node["id"]: node for node in layer["nodes"]}
     by_obj = {item["id"]: item for item in rom["objects"]}
 
-    assert set(by_patch) == {"map-switching", "live-tuning"}
+    assert set(by_patch) == {"map-switching", "can-telemetry", "live-tuning"}
     lt_patch = by_patch["live-tuning"]
     assert lt_patch["kind"] == "layout"
     assert lt_patch["source"] == "patches/live_tuning/live-tuning-1me3b-layout.toml"

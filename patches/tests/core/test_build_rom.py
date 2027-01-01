@@ -432,10 +432,14 @@ class BuildRomTest(unittest.TestCase):
                 profile = rom_address_profiles.profile_for_rom(rom)
                 result = self.relocated_results[rom]
                 checksum_layout = target.checksum_layout
+                skip_can_for_standalone_lt = bool(
+                    target.live_tuning_layout is not None
+                    and target.live_tuning_layout.standalone_can
+                )
                 component_offsets = build_rom._component_offsets(
                     target.map_layout,
                     target.launch_control_layout,
-                    target.telemetry_layout,
+                    None if skip_can_for_standalone_lt else target.telemetry_layout,
                     checksum_layout,
                     lt_layout=target.live_tuning_layout,
                     extra_ranges=(vqbh_slot_range(profile),),
@@ -468,15 +472,20 @@ class BuildRomTest(unittest.TestCase):
                 )
                 self.assertIsNone(target.launch_control_layout)
                 self.assertEqual(result.rolling_instruction_count, 0)
-                self.assertIsNone(target.telemetry_layout)
-                self.assertEqual(result.telemetry_instruction_count, 0)
+                self.assertIsNotNone(target.telemetry_layout)
                 if lt_feature.supports_rom(rom, profile=profile):
                     self.assertIsNotNone(target.live_tuning_layout)
                     assert target.live_tuning_layout is not None
                     self.assertTrue(target.live_tuning_layout.standalone_can)
+                    self.assertEqual(result.telemetry_instruction_count, 0)
                     self.assertEqual(result.live_tuning_instruction_count, 2135)
                 else:
                     self.assertIsNone(target.live_tuning_layout)
+                    assert target.telemetry_layout is not None
+                    self.assertEqual(
+                        result.telemetry_instruction_count,
+                        target.telemetry_layout.assembled_instruction_count,
+                    )
                     self.assertEqual(result.live_tuning_instruction_count, 0)
                 self.assertEqual(target.map_layout.variant, profile.map_variant)
 
@@ -717,7 +726,7 @@ class BuildRomTest(unittest.TestCase):
             if target.launch_control_layout is not None:
                 record = target.launch_control_layout.configuration
                 corrupt_record[record.start] ^= 0xA5
-            elif target.telemetry_layout is not None:
+            elif result.telemetry_configuration and target.telemetry_layout is not None:
                 record = target.telemetry_layout.configuration
                 corrupt_record[record.start] ^= 0xA5
             else:

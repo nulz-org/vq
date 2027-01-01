@@ -82,7 +82,7 @@ ME3B_ALLOWED_WINDOWS: tuple[tuple[int, int], ...] = (
     (0x0013B500, 0x0013C520),
     (0x0013CF80, 0x0013D000),
     (0x0013D080, 0x0013D0C0),
-    (0x0013E180, 0x0013E580),
+    (0x0013E500, 0x0013E900),
 )
 
 # Deterministic build fingerprint invariant to calibration-byte edits ("1ME3").

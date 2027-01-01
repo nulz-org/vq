@@ -16,7 +16,7 @@
       "size": 320
     },
     "MS_SLOTS_IGN_STATE": {
-      "base": 1462656,
+      "base": 1463552,
       "size": 1024
     },
     "MS_CFG": {
@@ -25,6 +25,10 @@
     },
     "MS_PE": {
       "base": 1468416,
+      "size": 16
+    },
+    "CAN_CFG": {
+      "base": 1461760,
       "size": 16
     }
   },
@@ -344,7 +348,7 @@
         },
         "static_values": null,
         "logparam": null,
-        "channel_key": null
+        "channel_key": "normalized_load"
       },
       "y_axis": {
         "kind": "rom",
@@ -410,7 +414,7 @@
         },
         "static_values": null,
         "logparam": null,
-        "channel_key": null
+        "channel_key": "normalized_load"
       },
       "y_axis": {
         "kind": "rom",
@@ -1443,7 +1447,7 @@
         },
         "static_values": null,
         "logparam": null,
-        "channel_key": null
+        "channel_key": "normalized_load"
       },
       "y_axis": {
         "kind": "rom",
@@ -1509,7 +1513,7 @@
         },
         "static_values": null,
         "logparam": null,
-        "channel_key": null
+        "channel_key": "normalized_load"
       },
       "y_axis": {
         "kind": "rom",
@@ -2542,7 +2546,7 @@
         },
         "static_values": null,
         "logparam": null,
-        "channel_key": null
+        "channel_key": "normalized_load"
       },
       "y_axis": {
         "kind": "rom",
@@ -2608,7 +2612,7 @@
         },
         "static_values": null,
         "logparam": null,
-        "channel_key": null
+        "channel_key": "normalized_load"
       },
       "y_axis": {
         "kind": "rom",
@@ -3641,7 +3645,7 @@
         },
         "static_values": null,
         "logparam": null,
-        "channel_key": null
+        "channel_key": "normalized_load"
       },
       "y_axis": {
         "kind": "rom",
@@ -3707,7 +3711,7 @@
         },
         "static_values": null,
         "logparam": null,
-        "channel_key": null
+        "channel_key": "normalized_load"
       },
       "y_axis": {
         "kind": "rom",

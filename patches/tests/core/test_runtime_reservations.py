@@ -181,6 +181,22 @@ def test_all_layout_profiles_satisfy_n_window_and_anchor_invariants():
         ("verified_tail", 0x000FEC00, 0x000FFF80),
     ]
     assert [w.name for w in layouts["1me3b"].free_ram_windows] == ["primary", "live_tuning"]
+    assert layouts["1me3b"].free_ram == rom_address_profiles.AddressRange(0xFFFF0C00, 0xFFFF7000)
+    assert [(w.name, w.start, w.end) for w in layouts["1ek7a"].free_ram_windows] == [
+        ("primary", 0xFFFF2100, 0xFFFF7000),
+    ]
+    assert [(w.name, w.start, w.end) for w in layouts["1nd"].free_ram_windows] == [
+        ("primary", 0xFFFF0C00, 0xFFFF7000),
+    ]
+    for hr_lid in ("jk00c", "jk00d"):
+        assert [(w.name, w.start, w.end) for w in layouts[hr_lid].free_ram_windows] == [
+            ("primary", 0xFFFF6000, 0xFFFF7000),
+            ("secondary", 0xFFFF0C00, 0xFFFF1000),
+        ]
+    assert [(w.name, w.start, w.end) for w in layouts["jk78c"].free_ram_windows] == [
+        ("primary", 0xFFFF0C00, 0xFFFF1000),
+        ("upper", 0xFFFF6600, 0xFFFF7000),
+    ]
     assert [w.name for w in layouts["jk00c"].free_rom_windows] == [
         "primary",
         "extension",

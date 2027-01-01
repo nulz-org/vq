@@ -241,30 +241,27 @@ def test_layout_first_symbols_and_dynamic_dual_bank_allocation():
     assert target_symbols.render_equ_header("7mfk").startswith(
         "// Auto-generated SH-2E .equ symbol header for target 7mfk.\n"
     )
-    assert target_symbols.render_equ_header("1ek7a").startswith(
+    assert target_symbols.render_equ_header("1ek7a", feature="map_switching").startswith(
         "// Auto-generated SH-2E .equ symbol header for target 1ek7a.\n"
     )
-    assert target_symbols.render_equ_header("1EK7A").startswith(
+    assert target_symbols.render_equ_header("1EK7A", feature="map_switching").startswith(
         "// Auto-generated SH-2E .equ symbol header for target 1EK7A.\n"
     )
     # 7mfk and 1me3b emit LT_* HCAN1 bank-register symbols; layouts without live tuning do not.
     assert "LT_TXPR" in target_symbols.symbols_for_layout("7mfk")
-    assert "LT_TXPR" in target_symbols.symbols_for_layout("1me3b")
-    assert "LT_TXPR" not in target_symbols.symbols_for_layout("1nd")
+    assert "LT_TXPR" in target_symbols.symbols_for_layout("1me3b", feature="live_tuning")
+    assert "LT_TXPR" not in target_symbols.symbols_for_layout("1nd", feature="map_switching")
 
     # JU66B uses Bank 0 TX=MB15 + Bank 1 RX=MB31 when allocated dynamically from its stock ROM.
     stock = rom_homology.load_images()["JU66B"].data
     ju_profile = rom_address_profiles.profile_for_rom("JU66B")
-    ju_can_profile = replace(
-        ju_profile,
-        capabilities=replace(ju_profile.capabilities, can_telemetry=True),
-    )
+    assert ju_profile.capabilities.can_telemetry is True
     alloc = mailbox.allocate_mailboxes(
         stock,
         ju_profile.hcan1_mailbox_table,
         require_table_tx=True,
     )
-    ju_syms = target_symbols.symbols_for_profile(ju_can_profile, mailbox_allocation=alloc)
+    ju_syms = target_symbols.symbols_for_profile(ju_profile, mailbox_allocation=alloc)
     assert ju_syms["CAN_TXPR"] == 0xFFFFD822
     assert ju_syms["CAN_MAILBOX_MASK"] == 0x8000
     assert ju_syms["CAN_CTRL_RXPR"] == 0xFFFFD840

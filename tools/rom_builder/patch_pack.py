@@ -401,6 +401,16 @@ def _validate_one_layout_entry(
         seen_roms=seen_roms,
         source_label=source_label,
     )
+    if "runtime_spec" in lay and lay["runtime_spec"] is not None:
+        rspec = _require_mapping(lay["runtime_spec"], f"{source_label}.layouts[{lid}].runtime_spec")
+        if (
+            "live_tuning_standalone_can" in rspec
+            and type(rspec["live_tuning_standalone_can"]) is not bool
+        ):
+            raise RomBuilderError(
+                f"{source_label}.layouts[{lid}].runtime_spec.live_tuning_standalone_can "
+                "must be a boolean"
+            )
 
 
 def _validate_layout_entries(

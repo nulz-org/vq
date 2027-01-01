@@ -62,13 +62,13 @@
 #define IDLE_IGNITION_POOL_2_ADAPTER 0x000d23c0U
 #endif
 #ifdef ARCH_CVTC_DUAL
-#define SECONDARY_CVTC_TARGET_ADAPTER 0x000d5000U
+#define SECONDARY_CVTC_TARGET_ADAPTER 0x000d5400U
 #endif
 #ifdef ARCH_IGN_STATE
 /* The SH7059 ignition coordinators read four 8x8 state-code surfaces through
-   a lookup of their own, so the layout carries a separate adapter behind the
-   VQ37 fuel-cut coordinator wrapper. */
-#define IGNITION_STATE_ADAPTER 0x000d5080U
+   a lookup of their own, so the layout carries a separate adapter after
+   CAN Telemetry v3 ecu_control. */
+#define IGNITION_STATE_ADAPTER 0x000d5400U
 #endif
 #define FEEDBACK_WRAPPER 0x000d35e0U
 #define LIMITER_COMMIT 0x000d3660U

@@ -28,6 +28,7 @@ from typing import TYPE_CHECKING
 
 from romcore import layout_model, rom_checksums, rom_homology
 
+from tools._l0_sh2e_pointers import is_sh2e_pointer_usage as _is_sh2e_pointer_usage
 from tools.rom_builder import allocator, mailbox
 from tools.sh_elf_run import verify_sh7059_ram_test
 
@@ -233,64 +234,6 @@ def _load_function_ranges_by_func(
     return by_func
 
 
-def _is_sh2e_memory_deref(word: int, tracked: set[int]) -> bool:
-    hi = word >> 12
-    rn = (word >> 8) & 0xF
-    rm = (word >> 4) & 0xF
-    lo4 = word & 0xF
-    return (
-        (hi == 0x2 and lo4 in (0, 1, 2, 4, 5, 6) and rn in tracked)
-        or (hi == 0x6 and lo4 in (0, 1, 2, 4, 5, 6) and rm in tracked)
-        or (hi == 0x0 and lo4 in (4, 5, 6) and rn in tracked)
-        or (hi == 0x0 and lo4 in (12, 13, 14) and rm in tracked)
-        or (hi == 0x1 and rn in tracked)
-        or (hi == 0x5 and rm in tracked)
-        or (hi == 0x8 and rn in (0, 1, 4, 5) and rm in tracked)
-        or (hi == 0xF and lo4 in (6, 8, 9) and rm in tracked)
-        or (hi == 0xF and lo4 in (7, 10, 11) and rn in tracked)
-        or (hi == 0x4 and (word & 0xFF) == 0x1E and rn in tracked)
-    )
-
-
-def _step_tracked_regs(word: int, tracked: set[int]) -> bool | None:
-    """Update ``tracked`` for one SH-2E opcode; return True/False on decision, None to continue."""
-    hi = word >> 12
-    rn = (word >> 8) & 0xF
-    rm = (word >> 4) & 0xF
-    lo4 = word & 0xF
-    if hi == 0x6 and lo4 == 0x3:
-        if rm in tracked:
-            tracked.add(rn)
-        else:
-            tracked.discard(rn)
-        return None
-    if hi == 0x3 and lo4 == 0xC and rm in tracked:
-        tracked.add(rn)
-        return None
-    if _is_sh2e_memory_deref(word, tracked):
-        return True
-    if hi == 0xB or (hi == 0x4 and (word & 0xFF) in (0x0B, 0x2B)):
-        if tracked & {4, 5, 6, 7}:
-            return True
-        tracked -= {0, 1, 2, 3, 4, 5, 6, 7}
-    elif word == 0x000B:
-        return bool(tracked & {0})
-    elif hi in (0xE, 0x9, 0xD) and rn in tracked:
-        tracked.discard(rn)
-    return False if not tracked else None
-
-
-def _is_sh2e_pointer_usage(words: array[int], ins_idx: int, reg: int, end_idx: int) -> bool:
-    """Return True if ``r{reg}`` loaded by ``mov.l`` is used as a memory pointer/arg."""
-    tracked: set[int] = {reg}
-    limit = min(end_idx, ins_idx + 24)
-    for k in range(ins_idx + 1, limit):
-        decision = _step_tracked_regs(words[k], tracked)
-        if decision is not None:
-            return decision
-    return False
-
-
 def _scan_segment_pointer_literals(
     rom_data: bytes,
     words: array[int],
@@ -311,7 +254,9 @@ def _scan_segment_pointer_literals(
         if pool + 4 > rom_len:
             continue
         val = unpack_u32(rom_data, pool)[0]
-        if val in remaining and _is_sh2e_pointer_usage(words, idx_w, (word >> 8) & 0xF, end_w):
+        if val in remaining and _is_sh2e_pointer_usage(
+            words, idx_w, (word >> 8) & 0xF, end_w, seg_start_idx=seg_start >> 1
+        ):
             ptr_addrs.add(val)
             remaining.discard(val)
             if not remaining:

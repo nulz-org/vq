@@ -73,7 +73,7 @@ def _make_1me3b_model(
     model.set_rom_bytes(0x0013B520, b"\x55\x66\x77\x88")
     model.set_rom_bytes(0x0013CF90, b"\x99\xaa\xbb\xcc")
     model.set_rom_bytes(0x0013D090, b"\xdd\xee\xff\x00")
-    model.set_rom_bytes(0x0013E190, b"\xa1\xb2\xc3\xd4")
+    model.set_rom_bytes(0x0013E510, b"\xa1\xb2\xc3\xd4")
     model.startup_reset()
     return model
 
@@ -358,7 +358,7 @@ def test_1me3b_model_16k_pool_6_windows_and_10_scalars():
         (2, 0x0013B520, 0x1000, 4, b"\x55\x66\x77\x88"),
         (3, 0x0013CF90, 0x2000, 4, b"\x99\xaa\xbb\xcc"),
         (4, 0x0013D090, 0x3000, 4, b"\xdd\xee\xff\x00"),
-        (5, 0x0013E190, 0x3C00, 4, b"\xa1\xb2\xc3\xd4"),
+        (5, 0x0013E510, 0x3C00, 4, b"\xa1\xb2\xc3\xd4"),
     )
     for slot, rom_addr, pool_off, length, expected in samples:
         assert (

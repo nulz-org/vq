@@ -419,10 +419,10 @@
 "000ce8dc" = "selector_host_call"
 
 ["ignition_state_template"]
-"ignition_surface_state_3" = [0xA610, 0xD5100]
-"ignition_surface_state_4" = [0xA710, 0xD5114]
-"ignition_surface_state_5" = [0xA690, 0xD5128]
-"ignition_surface_state_6_7" = [0xA6D0, 0xD513C]
+"ignition_surface_state_3" = [0xA610, 0xD5480]
+"ignition_surface_state_4" = [0xA710, 0xD5494]
+"ignition_surface_state_5" = [0xA690, 0xD54A8]
+"ignition_surface_state_6_7" = [0xA6D0, 0xD54BC]
 
 ["layouts"]
 

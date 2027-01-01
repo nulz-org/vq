@@ -612,21 +612,21 @@ class ProjectedDefinitionChannelTest(unittest.TestCase):
             with self.subTest(rom=rom):
                 self.assertEqual(
                     definition_projections.unpublished_operands(rom, self.overrides),
-                    expected_telemetry_operands,
+                    set(),
                 )
         unavailable_fields = ("normalized_load_raw", "alpha_n_flow_raw", "request_flow_raw")
         profile = self.profiles["1ND0A"]
-        enabled = replace(
+        disabled = replace(
             profile,
-            capabilities=replace(profile.capabilities, can_telemetry=True),
+            capabilities=replace(profile.capabilities, can_telemetry=False),
         )
-        with patch.object(rom_address_profiles, "profile_for_rom", return_value=enabled):
+        with patch.object(rom_address_profiles, "profile_for_rom", return_value=disabled):
             self.assertEqual(
                 definition_projections.unpublished_operands("1ND0A", self.overrides),
-                set(),
+                expected_telemetry_operands,
             )
         unavailable = replace(
-            enabled,
+            profile,
             telemetry_sources=tuple(
                 (name, address)
                 for name, address in profile.telemetry_sources
@@ -654,14 +654,14 @@ class ProjectedDefinitionChannelTest(unittest.TestCase):
             definition_projections.unpublished_operands("1ME3B", self.overrides),
         )
 
-    def test_1ek7a_mixture_overlay_keeps_stock_bus_engine_speed_while_telemetry_is_planned(self):
+    def test_1ek7a_mixture_overlay_binds_load_and_engine_speed_with_active_telemetry(self):
         mixture = next(
             table
             for table in self.pack["1EK7A"]["tables"]
             if table["name"] == "Target Mixture - Main"
         )
         self.assertIsNone(mixture["x_axis"]["logparam"])
-        self.assertIsNone(mixture["x_axis"]["channel_key"])
+        self.assertEqual(mixture["x_axis"]["channel_key"], "normalized_load")
         self.assertIsNone(mixture["y_axis"]["logparam"])
         self.assertEqual(mixture["y_axis"]["channel_key"], "stock_rpm")
 

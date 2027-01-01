@@ -59,6 +59,7 @@ def _telemetry_table_slots(
 ) -> tuple[can_telemetry.Manifest, dict[tuple[int, int], int]]:
     manifest = can_telemetry.load_manifest()
     rom_offset, ram_offset = _envelope_offsets(profile)
+    can_state_zero = can_telemetry.load_layout().ram.state.start + ram_offset + 0x1E
     target_sources = profile.telemetry_source_by_name
     slot_addrs: dict[tuple[int, int], int] = {}
     for field_item in manifest.fields:
@@ -70,6 +71,11 @@ def _telemetry_table_slots(
                 )
         elif field_item.kind == "rom_configuration":
             base_addr = field_item.source + rom_offset
+        elif not profile.capabilities.rolling_launch and field_item.name in (
+            "rolling_launch_phase",
+            "rolling_launch_abort_reason",
+        ):
+            base_addr = can_state_zero
         else:
             base_addr = field_item.source + ram_offset
         for index in range(field_item.width):

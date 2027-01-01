@@ -79,7 +79,7 @@ def md5(data: bytes | bytearray) -> str:
 
 def _records(target: runtime_targets.RuntimeTarget, data: bytes) -> dict[str, bytes]:
     records: dict[str, bytes] = {}
-    if target.telemetry_layout is not None:
+    if target.telemetry_layout is not None and not target.has_standalone_live_tuning:
         telemetry = target.telemetry_layout.configuration
         records["can_telemetry"] = bytes(data[telemetry.start : telemetry.end])
     if target.launch_control_layout is not None:

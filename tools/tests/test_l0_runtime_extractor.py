@@ -24,6 +24,7 @@ from tools._l0_extractor_windows import (
     GEN_D_HIDDEN_ARRAY_EXCLUSION,
     GEN_D_HIDDEN_COPY_BUFFER_EXCLUSION,
     SH7058_DEBUG_RAM_MONITOR,
+    _is_sh2e_pointer_usage,
     audit_ram_windows,
     discover_free_flash_windows,
     discover_hcan1_mailbox_table,
@@ -261,3 +262,35 @@ def test_l0_extractor_module_invocable():
     )
     assert proc.returncode == 0, proc.stderr
     assert json.loads(proc.stdout)["chain"] == ["jk78c", "jk75c", "jk71b"]
+
+
+def test_sh2e_pointer_usage_stops_at_unconditional_branch_and_catches_loop_bounds():
+    from array import array
+
+    # Negative signed constant loaded into r0, followed by bra + nop, then unrelated
+    # mov.b @r0, r1 after the branch target: must NOT be flagged as a pointer deref.
+    const_before_bra = array("H", [0xD002, 0xA002, 0x0009, 0x6100])
+    assert _is_sh2e_pointer_usage(const_before_bra, 0, 0, len(const_before_bra)) is False
+
+    # Dereference placed directly in the bra delay slot MUST be caught.
+    deref_in_delay_slot = array("H", [0xD002, 0xA002, 0x6100, 0x0009])
+    assert _is_sh2e_pointer_usage(deref_in_delay_slot, 0, 0, len(deref_in_delay_slot)) is True
+
+    # Forward bra landing on an indexed store mov.w r6, @(r0, r7) (0x0765) MUST be caught.
+    bra_to_indexed_store = array("H", [0xD704, 0xA001, 0x0009, 0x0009, 0x0765, 0x000B, 0x0009])
+    assert _is_sh2e_pointer_usage(bra_to_indexed_store, 0, 7, len(bra_to_indexed_store)) is True
+
+    # Unsigned cmp/hs r6, r2 (0x3262) as a zero-fill end bound MUST be caught.
+    bound_cmp_hs = array("H", [0xD604, 0x3262, 0x8904, 0x0009])
+    assert _is_sh2e_pointer_usage(bound_cmp_hs, 0, 6, len(bound_cmp_hs)) is True
+
+    # 1ek7a zero-fill loop at 0x02EB3C clears through 0xFFFF2003 via cmp/hs against 0xFFFF2001,
+    # so 0xFFFF2000..0xFFFF20FF must be excluded and the audited window must start at 0xFFFF2100.
+    ra_1ek7a = audit_ram_windows("1ek7a", root=ROOT)
+    assert any(w.start == 0xFFFF2100 and w.end == 0xFFFF7000 for w in ra_1ek7a.windows)
+    assert not any(w.start < 0xFFFF2100 < w.end or w.start == 0xFFFF2000 for w in ra_1ek7a.windows)
+
+    # jk71b 0x02EFFC loads r7=0xFFFF57F2 and jumps via bra 0x02F03C to mov.w r6, @(r0, r7);
+    # following bra MUST exclude 0xFFFF5700..0xFFFF5800 from audited free RAM.
+    ra_jk71b = audit_ram_windows("jk71b", root=ROOT)
+    assert not any(w.start < 0xFFFF5800 and w.end > 0xFFFF5700 for w in ra_jk71b.windows)

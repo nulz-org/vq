@@ -442,7 +442,8 @@ def write_can_bindings_header(
         f"#define CONTROL_MAILBOX_DATA {_fmt_u32(layout.control_mailbox_address + 8)}",
         f"#define CONTROL_MAILBOX_MASK 0x{layout.control_mailbox_mask:04x}U",
         f"#define MAILBOX26_MASK 0x{layout.mailbox_mask:04x}U",
-        "#define MAILBOX28_MASK 0x1000U",
+        f"#define MAILBOX28_MASK 0x{0x0800 if layout.mailbox_mask == 0x1000 else 0x1000:04x}U",
+        f"#define WATCH_BELOW_ADDR {_fmt_u32(syms['CAN_DYN_WINDOW_START'] - 1)}",
     ]
     if not active_profile.uses_tail_chain_completion and "stock_activity_state" in can_sym:
         lines.append(f"#define STOCK_ACTIVITY {_fmt_u32(can_sym['stock_activity_state'])}")
