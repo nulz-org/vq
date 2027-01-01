@@ -75,6 +75,8 @@ PLUGIN_ROOT_FILES: tuple[str, ...] = (
     "service_actions_chassis.py",
     "service_actions_body_catalog.py",
     "service_actions_body.py",
+    "service_actions_bcm_ipdm_catalog.py",
+    "service_actions_bcm_ipdm.py",
     "service_actions.py",
     "stream_state.py",
     "ui_stream.py",

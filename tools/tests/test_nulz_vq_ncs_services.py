@@ -473,9 +473,9 @@ def test_plugin_zip_bundles_new_modules_self_contained(tmp_path: Path) -> None:
 
 
 def test_vq_service_actions_active_tests_routines_work_support_and_vin() -> None:
-    assert len(service_actions.VQ_SERVICE_ACTION_DEFS) == 66
+    assert len(service_actions.VQ_SERVICE_ACTION_DEFS) == 89
     ids = [d.action_id for d in service_actions.VQ_SERVICE_ACTION_DEFS]
-    assert len(set(ids)) == 66
+    assert len(set(ids)) == 89
     ecm_actions = [
         d for d in service_actions.VQ_SERVICE_ACTION_DEFS if d.target_id == "nissan.vq.ecm"
     ]
@@ -642,13 +642,13 @@ def test_vq_service_actions_fail_closed_gen1_bitmaps_and_valid_channel_keys() ->
 
     # Keepalive and update capability invariants across the service action catalog.
     for action in service_actions.VQ_SERVICE_ACTION_DEFS:
-        if action.wire_kind in ("routine", "io_control", "work_support"):
+        if action.wire_kind in ("routine", "io_control", "work_support", "bcm_ipdm_ncs_io"):
             assert action.requires_keepalive is True, (
                 f"{action.action_id} ({action.wire_kind}) must set requires_keepalive=True"
             )
-        if action.wire_kind == "work_support":
+        if action.wire_kind in ("work_support", "bcm_ipdm_ncs_io"):
             assert action.supports_update is True, (
-                f"{action.action_id} (work_support) must set supports_update=True"
+                f"{action.action_id} ({action.wire_kind}) must set supports_update=True"
             )
 
     # Gen1 ECU simulator (bm31=ae100000 without RID 0x04; bm30 without 0x1D / 0x36).

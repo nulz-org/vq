@@ -38,6 +38,7 @@ WireKind = Literal[
     "body_can_uds_routine",
     "body_kline_ddl2_io",
     "body_kline_ddl2_ws_3b",
+    "bcm_ipdm_ncs_io",
 ]
 
 
