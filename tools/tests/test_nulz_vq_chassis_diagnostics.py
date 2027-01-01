@@ -201,7 +201,7 @@ def _make_kline_session(
 def test_chassis_dtc_catalog_and_delegate_contracts() -> None:
     prov = diagnostics.VqDiagnosticsProvider()
     targets = {t.target_id: t for t in prov.diagnostic_targets()}
-    assert len(targets) == 26
+    assert len(targets) == 27
 
     # Every newly added target has non-empty target-scoped C3P DTC descriptions.
     awd_can = prov.dtc_descriptions_for_target("nissan.vq.awd")

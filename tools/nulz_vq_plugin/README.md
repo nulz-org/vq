@@ -117,10 +117,11 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
   - Declarative QH0 Flow Quantity / Flow Potential live map-tracker rules.
 - **Diagnostics & Service Functions (`diagnostics`, `service_action` on API v1.1+)**:
   - VQ HR / VHR diagnostic module targets (`diagnostic_targets()`) for the
-    generic `nulz` DTC Manager (26 targets; Air Bag / SRS `0x752/0x772`
+    generic `nulz` DTC Manager (27 targets; Air Bag / SRS `0x752/0x772`
     excluded): ECM (`0x7E0/0x7E8`), 7AT/CAN TCM (`0x7E1/0x7E9`), ALL MODE AWD
     CAN (`0x748/0x768`), ABS/VDC/TCS CAN (`0x740/0x760`), Combination Meter
-    (`0x743/0x763`), BCM (`0x745/0x765`), IPDM E/R (`0x74D/0x76D`), RE5R05A
+    (`0x743/0x763`), Combination Meter Early V36 (`0x75B/0x77B`), BCM
+    (`0x745/0x765`), IPDM E/R (`0x74D/0x76D`), RE5R05A
     5AT TCM K-Line (`0x18`), ALL MODE AWD K-Line (`0x22`), ABS/VDC/TCS K-Line
     (`0x28`), optional 4WAS Main/RAS (`0x753/0x773`), 4WAS Front
     (`0x701/0x721`), EPS/EHPS (`0x742/0x762`), HVAC (`0x744/0x764`), TPMS
@@ -131,8 +132,9 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
     Precrash Seatbelt (`0x754/0x774`), and Convertible Roof (`0x74B/0x76B`).
   - Target-scoped Nissan VQ HR / Hitachi / RE5R05A / RE7R01A / ATTESA E-TS /
     ABS / 4WAS / EPS / body / comfort / lighting / ADAS manufacturer DTC
-    description catalog (`dtc_descriptions_for_target()`, 306/306 ECM + 25
-    adjacent modules).
+    description catalog (`dtc_descriptions_for_target()`, 306/306 ECM + 26
+    adjacent targets, sharing the Combination Meter DTC map across both
+    `0x743/0x763` and early-V36 `0x75B/0x77B`).
   - Declarative `ServiceActionProvider` (`service_actions.py`,
     `service_actions_chassis.py`, `service_actions_body.py`, activated
     automatically on Plugin API v1.1+ hosts) exposing 18 silicon-verified ECM

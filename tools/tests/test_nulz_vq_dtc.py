@@ -2,18 +2,25 @@
 
 from __future__ import annotations
 
+import json
 import typing
+from typing import TYPE_CHECKING
 
 import pytest
 from nulz_studio_sdk import (
+    IsoTpTimeoutError,
     NegativeResponseError,
     ProtocolError,
     TransportConfig,
     TransportConnection,
 )
 
+from tools.nulz_vq_plugin import data_pack as data_pack_mod
 from tools.nulz_vq_plugin import diagnostics as diagnostics_mod
 from tools.nulz_vq_plugin import protocols as protocols_mod
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 class _FakeUdsConnection(TransportConnection):
@@ -322,7 +329,7 @@ def test_vq_diagnostics_provider_declares_all_vq_hr_targets_and_descriptions() -
 
     targets = tuple(prov.diagnostic_targets())
     by_id = {t.target_id: t for t in targets}
-    assert len(by_id) == len(targets) == 26
+    assert len(by_id) == len(targets) == 27
     assert "nissan.vq.srs" not in by_id
     assert by_id["nissan.vq.ecm"].protocol_id == protocols_mod.NISSAN_NCS_PROTOCOL_ID
     assert by_id["nissan.vq.ecm"].protocol_options == {"tx_id": 0x7E0, "rx_id": 0x7E8}
@@ -336,7 +343,15 @@ def test_vq_diagnostics_provider_declares_all_vq_hr_targets_and_descriptions() -
     assert by_id["nissan.vq.abs"].protocol_id == protocols_mod.NISSAN_CHASSIS_CAN_PROTOCOL_ID
     assert by_id["nissan.vq.abs"].protocol_options["tx_id"] == 0x740
     assert by_id["nissan.vq.abs"].protocol_options["rx_id"] == 0x760
+    assert by_id["nissan.vq.meter"].protocol_id == protocols_mod.NISSAN_NCS_PROTOCOL_ID
     assert by_id["nissan.vq.meter"].protocol_options == {"tx_id": 0x743, "rx_id": 0x763}
+    assert by_id["nissan.vq.meter"].order == 35
+    assert by_id["nissan.vq.meter_early"].protocol_id == protocols_mod.NISSAN_NCS_PROTOCOL_ID
+    assert by_id["nissan.vq.meter_early"].transport_hint == "can"
+    assert by_id["nissan.vq.meter_early"].protocol_options == {"tx_id": 0x75B, "rx_id": 0x77B}
+    assert by_id["nissan.vq.meter_early"].supports_clear is True
+    assert by_id["nissan.vq.meter_early"].supports_freeze_frame is False
+    assert by_id["nissan.vq.meter_early"].order == 36
     assert by_id["nissan.vq.bcm"].protocol_options == {"tx_id": 0x745, "rx_id": 0x765}
     assert by_id["nissan.vq.ipdm"].protocol_options == {"tx_id": 0x74D, "rx_id": 0x76D}
     assert by_id["nissan.vq.tcm_kline"].protocol_id == protocols_mod.NISSAN_TCM_KLINE_PROTOCOL_ID
@@ -397,9 +412,152 @@ def test_vq_diagnostics_provider_declares_all_vq_hr_targets_and_descriptions() -
     missing_v1_combined = sorted(rom_codes - (set(descs) | STUDIO_BUILTIN_GENERIC_SAE_CODES))
     assert not missing_ecm, f"missing ECM DTC descriptions: {missing_ecm}"
     assert not missing_v1_combined, f"missing v1.0 combined DTC coverage: {missing_v1_combined}"
-    # Human-readable module names must not clutter the UI with raw hex CAN/K-Line addresses.
+    # Human-readable module names must not clutter the UI with raw hex CAN/K-Line addresses,
+    # and every declared diagnostic target must have a non-empty target-scoped DTC table.
     for tgt in targets:
         assert "0x" not in tgt.name
+        assert prov.dtc_descriptions_for_target(tgt.target_id), (
+            f"empty DTC catalog for target {tgt.target_id}"
+        )
+
+
+def test_early_v36_combination_meter_target_addressing_dtcs_and_session(tmp_path: Path) -> None:
+    prov = diagnostics_mod.VqDiagnosticsProvider()
+    by_id = {t.target_id: t for t in prov.diagnostic_targets()}
+    assert diagnostics_mod.VQ_METER_CAN_TARGET_ID == "nissan.vq.meter"
+    assert diagnostics_mod.VQ_METER_EARLY_CAN_TARGET_ID == "nissan.vq.meter_early"
+
+    meter_later = by_id[diagnostics_mod.VQ_METER_CAN_TARGET_ID]
+    meter_early = by_id[diagnostics_mod.VQ_METER_EARLY_CAN_TARGET_ID]
+    assert meter_later.protocol_options == {"tx_id": 0x743, "rx_id": 0x763}
+    assert meter_early.protocol_options == {"tx_id": 0x75B, "rx_id": 0x77B}
+
+    # Early V36 Combination Meter shares the full target-scoped Combination Meter DTC catalog
+    # covering all CONSULT-III Plus family_id=3 ev=102/330/357 codes (and case-insensitive lookup).
+    later_dtcs = prov.dtc_descriptions_for_target("nissan.vq.meter")
+    early_dtcs = prov.dtc_descriptions_for_target("nissan.vq.meter_early")
+    assert early_dtcs == later_dtcs
+    assert prov.dtc_descriptions_for_target(" NISSAN.VQ.METER_EARLY ") == later_dtcs
+    assert diagnostics_mod.NISSAN_VQ_DTC_DESCRIPTIONS_BY_TARGET["nissan.vq.meter_early"] == (
+        later_dtcs
+    )
+    for code in ("B2201", "B2202", "B2205", "B2267", "B2268", "B2321", "B2322", "U1000", "U1010"):
+        assert code in early_dtcs, f"missing C3P early-V36 meter DTC {code}"
+    assert early_dtcs["U1000"] == "CAN Communication Circuit (Meter)"
+
+    # Explicit target entries in a custom data pack override the default alias cleanly.
+    custom_catalog = tmp_path / "vq-dtc-catalog.json"
+    custom_catalog.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "flat_priority_order": ["nissan.vq.meter", "nissan.vq.meter_early"],
+                "targets": {
+                    "nissan.vq.meter": {"U1000": "Later Meter CAN"},
+                    "nissan.vq.meter_early": {"U1000": "Early V36 Meter CAN"},
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    custom_pack = data_pack_mod.VqDataPack(
+        pack_id="custom.meter",
+        version="1.0",
+        dtc_catalog_path=custom_catalog,
+        source_dir=tmp_path,
+    )
+    custom_prov = diagnostics_mod.VqDiagnosticsProvider(data_pack=custom_pack)
+    assert custom_prov.dtc_descriptions_for_target("nissan.vq.meter")["U1000"] == "Later Meter CAN"
+    assert (
+        custom_prov.dtc_descriptions_for_target("nissan.vq.meter_early")["U1000"]
+        == "Early V36 Meter CAN"
+    )
+
+    # Session created from nissan.vq.meter_early targets 0x75B -> 0x77B and handles field-verified
+    # 27760-JK100 10 C0 / 21 83 ("JK100") / 17 FF 00 DTC read / 14 FF FF body DTC clear.
+    payload_2183 = bytes.fromhex("4A4B31303010420517000000000000000000000000000080")
+
+    def _jk100_meter_handler(sid: int, data: bytes) -> bytes:
+        if sid == 0x10 and data in (b"\xc0", b"\x81"):
+            return data
+        if sid == 0x21 and data == b"\x83":
+            return b"\x83" + payload_2183
+        if sid == 0x17 and data == b"\xff\x00":
+            # count=2: B2205 (0xA205, active) + U1000 (0xD000, confirmed)
+            return bytes((2, 0xA2, 0x05, 0xE0, 0xD0, 0x00, 0x40))
+        if sid == 0x14 and data == b"\xff\x00":
+            raise NegativeResponseError(0x14, 0x12)
+        if sid == 0x14 and data == b"\xff\xff":
+            return b"\xff\xff"
+        if sid == 0x21 and data in (b"\x10", b"\x81"):
+            raise NegativeResponseError(0x21, 0x12)
+        raise NegativeResponseError(sid, 0x11)
+
+    conn = _FakeUdsConnection(_jk100_meter_handler)
+    sess = protocols_mod.NissanNcsProtocol().create_session(
+        conn, **dict(meter_early.protocol_options)
+    )
+    assert sess.tx_id == 0x75B
+    assert sess.rx_id == 0x77B
+    calls: list[tuple[int, bytes]] = []
+
+    def _early_uds_request(
+        sid: int,
+        data: bytes = b"",
+        *,
+        timeout_s: float = 1.0,
+        pending_timeout_s: float = 5.0,
+    ) -> bytes:
+        del timeout_s, pending_timeout_s
+        calls.append((sid, bytes(data)))
+        return _jk100_meter_handler(sid, bytes(data))
+
+    sess.uds_request = _early_uds_request
+    with sess:
+        info = sess.read_ecu_info()
+        assert info.ecu_id == "JK100"
+        assert info.part_number == "JK100"
+        assert info.extra["ecu_id_2183_hex"] == payload_2183.hex().upper()
+        dtcs = sess.read_dtcs()
+        assert [(d.code, d.status) for d in dtcs] == [
+            ("B2205", "active"),
+            ("U1000", "confirmed"),
+        ]
+        assert all(d.code in early_dtcs for d in dtcs)
+        assert sess.clear_dtcs() is True
+    assert (0x10, b"\xc0") in calls
+    assert (0x21, b"\x83") in calls
+    assert (0x14, b"\xff\xff") in calls
+
+    # Absent 0x743/0x763 meter target on early V36 fails fast on the first 10 C0 ISO-TP timeout.
+    silent_calls: list[tuple[int, bytes]] = []
+
+    def _silent_handler(sid: int, data: bytes) -> bytes:
+        del sid, data
+        raise IsoTpTimeoutError("no response on 0x743/0x763")
+
+    silent_conn = _FakeUdsConnection(_silent_handler)
+    silent_sess = protocols_mod.NissanNcsProtocol().create_session(
+        silent_conn, **dict(meter_later.protocol_options)
+    )
+    assert silent_sess.tx_id == 0x743
+    assert silent_sess.rx_id == 0x763
+
+    def _silent_uds_request(
+        sid: int,
+        data: bytes = b"",
+        *,
+        timeout_s: float = 1.0,
+        pending_timeout_s: float = 5.0,
+    ) -> bytes:
+        del timeout_s, pending_timeout_s
+        silent_calls.append((sid, bytes(data)))
+        return _silent_handler(sid, bytes(data))
+
+    silent_sess.uds_request = _silent_uds_request
+    with silent_sess, pytest.raises(IsoTpTimeoutError):
+        silent_sess.read_dtcs()
+    assert silent_calls == [(0x10, b"\xc0")]
 
 
 def test_nissan_ncs_clear_dtcs_falls_back_to_engineering_session_on_nrc22() -> None:

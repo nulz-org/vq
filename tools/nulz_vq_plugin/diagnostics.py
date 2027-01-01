@@ -56,7 +56,33 @@ if TYPE_CHECKING:
     from .data_pack import VqDataPack
     from .protocols_tcm_codec import TcmFreezeFrame
 
+    NISSAN_VQ_DTC_DESCRIPTIONS: Mapping[str, str]
+    NISSAN_VQ_DTC_DESCRIPTIONS_BY_TARGET: Mapping[str, Mapping[str, str]]
+
+VQ_METER_CAN_TARGET_ID = "nissan.vq.meter"
+VQ_METER_EARLY_CAN_TARGET_ID = "nissan.vq.meter_early"
+
 _EMPTY_DTC_MAP: Mapping[str, str] = MappingProxyType({})
+# Early-V36 Combination Meter (0x75B/0x77B, C3P family_id=3 ev=102/330/357) shares
+# the exact Combination Meter DTC vocabulary with the later 0x743/0x763 target.
+_DTC_CATALOG_TARGET_ALIASES: Mapping[str, str] = MappingProxyType(
+    {
+        VQ_METER_EARLY_CAN_TARGET_ID: VQ_METER_CAN_TARGET_ID,
+    }
+)
+
+
+def _expand_dtc_catalog_aliases(
+    by_target: Mapping[str, Mapping[str, str]],
+) -> Mapping[str, Mapping[str, str]]:
+    missing_aliases = {
+        target_id: by_target[source_id]
+        for target_id, source_id in _DTC_CATALOG_TARGET_ALIASES.items()
+        if target_id not in by_target and source_id in by_target
+    }
+    if not missing_aliases:
+        return by_target
+    return MappingProxyType({**by_target, **missing_aliases})
 
 
 def _spec_supports_live_polling_field(spec_cls: type[Any]) -> bool:
@@ -258,15 +284,29 @@ def _build_vq_diagnostic_targets() -> tuple[DiagnosticTargetSpec, ...]:
             **live_poll_on,
         ),
         DiagnosticTargetSpec(
-            target_id="nissan.vq.meter",
+            target_id=VQ_METER_CAN_TARGET_ID,
             name="Nissan Combination Meter",
             protocol_id=NISSAN_NCS_PROTOCOL_ID,
             transport_hint="can",
             protocol_options={"tx_id": 0x743, "rx_id": 0x763},
             supports_clear=True,
             supports_freeze_frame=False,
-            description="Unified Meter & A/C Amp / Instrument Cluster",
+            description="Unified Meter & A/C Amp / Instrument Cluster (later V36 / G37 / Z34 CAN)",
             order=35,
+        ),
+        DiagnosticTargetSpec(
+            target_id=VQ_METER_EARLY_CAN_TARGET_ID,
+            name="Nissan Combination Meter (Early V36)",
+            protocol_id=NISSAN_NCS_PROTOCOL_ID,
+            transport_hint="can",
+            protocol_options={"tx_id": 0x75B, "rx_id": 0x77B},
+            supports_clear=True,
+            supports_freeze_frame=False,
+            description=(
+                "Early-V36 Unified Meter & A/C Amp / Instrument Cluster "
+                "(2007-2008 CAN, e.g. 27760-JK100)"
+            ),
+            order=36,
         ),
         DiagnosticTargetSpec(
             target_id="nissan.vq.bcm",
@@ -626,7 +666,8 @@ class VqDiagnosticsProvider(DiagnosticsExtensionProvider):
 
     def _catalog(self) -> tuple[Mapping[str, Mapping[str, str]], Mapping[str, str]]:
         if self._cached is None:
-            self._cached = load_dtc_catalog(self._data_pack)
+            by_target, flat_safe = load_dtc_catalog(self._data_pack)
+            self._cached = (_expand_dtc_catalog_aliases(by_target), flat_safe)
         return self._cached
 
     def dtc_descriptions(self) -> Mapping[str, str]:
@@ -634,7 +675,10 @@ class VqDiagnosticsProvider(DiagnosticsExtensionProvider):
 
     def dtc_descriptions_for_target(self, target_id: str) -> Mapping[str, str]:
         """Return target-scoped DTC descriptions without cross-module code collisions."""
-        return self._catalog()[0].get(target_id, _EMPTY_DTC_MAP)
+        by_target = self._catalog()[0]
+        if target_id in by_target:
+            return by_target[target_id]
+        return by_target.get(target_id.strip().lower(), _EMPTY_DTC_MAP)
 
     def diagnostic_targets(self) -> Sequence[DiagnosticTargetSpec]:
         return NISSAN_VQ_DIAGNOSTIC_TARGETS
@@ -654,11 +698,13 @@ def __getattr__(name: str) -> object:
     if name == "NISSAN_VQ_DTC_DESCRIPTIONS":
         return load_dtc_catalog()[1]
     if name == "NISSAN_VQ_DTC_DESCRIPTIONS_BY_TARGET":
-        return load_dtc_catalog()[0]
+        return _expand_dtc_catalog_aliases(load_dtc_catalog()[0])
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 __all__ = [
     "NISSAN_VQ_DIAGNOSTIC_TARGETS",
+    "VQ_METER_CAN_TARGET_ID",
+    "VQ_METER_EARLY_CAN_TARGET_ID",
     "VqDiagnosticsProvider",
 ]
