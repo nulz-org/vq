@@ -564,6 +564,28 @@ and 7mfk:0004a02c. MOV.L 0004b062 loads ffff11e4 into r6, as MOV.L \
 replaces r6 with that word."""
 
 [[symbol]]
+layout = "jk71b"
+address = "ffff1ea1"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk71b (final_timing/ram)."
+
+[[symbol]]
+layout = "jk75c"
+address = "ffff1eb1"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk75c (final_timing/ram)."
+
+[[symbol]]
 layout = "jk78c"
 address = "ffff1f45"
 

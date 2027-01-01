@@ -513,3 +513,49 @@ def test_optional_live_tuning_pool_size_and_hr_cruise_free_flags_parse_from_toml
     bad_flag["layout"]["jk00c"]["cruise_free"]["rpm_coarse_16bit"] = 1
     with pytest.raises(rom_address_profiles.AddressProfileError, match="boolean"):
         rom_address_profiles.parse_registry(bad_flag, "non-bool rpm_coarse_16bit")
+
+
+def test_split_injected_can_rom_validation_fails_closed():
+    with rom_address_profiles.DEFAULT_REGISTRY.open("rb") as source:
+        document = tomllib.load(source)
+
+    half = copy.deepcopy(document)
+    del half["layout"]["jk75c"]["injected_can_rom_end"]
+    with pytest.raises(
+        rom_address_profiles.AddressProfileError,
+        match="must both be set or both omitted",
+    ):
+        rom_address_profiles.parse_registry(half, "half-specified injected_can_rom")
+
+    unaligned = copy.deepcopy(document)
+    unaligned["layout"]["jk75c"]["injected_can_rom_start"] = 0x000FDA90
+    with pytest.raises(
+        rom_address_profiles.AddressProfileError,
+        match="256-byte alignment",
+    ):
+        rom_address_profiles.parse_registry(unaligned, "unaligned injected_can_rom")
+
+    too_small = copy.deepcopy(document)
+    too_small["layout"]["jk75c"]["injected_can_rom_end"] = 0x000FEC80
+    with pytest.raises(
+        rom_address_profiles.AddressProfileError,
+        match="non-empty reserve",
+    ):
+        rom_address_profiles.parse_registry(too_small, "zero-reserve injected_can_rom")
+
+    overlaps_cf = copy.deepcopy(document)
+    overlaps_cf["layout"]["jk75c"]["injected_can_rom_end"] = 0x000FED40
+    with pytest.raises(
+        rom_address_profiles.AddressProfileError,
+        match="overlaps injected_can_rom",
+    ):
+        rom_address_profiles.parse_registry(overlaps_cf, "injected_can_rom overlapping cruise_free")
+
+    outside_win = copy.deepcopy(document)
+    outside_win["layout"]["jk75c"]["injected_can_rom_start"] = 0x000FD880
+    outside_win["layout"]["jk75c"]["injected_can_rom_end"] = 0x000FEB00
+    with pytest.raises(
+        rom_address_profiles.AddressProfileError,
+        match="does not fit inside any carved verified free_rom_window",
+    ):
+        rom_address_profiles.parse_registry(outside_win, "injected_can_rom outside verified_tail")

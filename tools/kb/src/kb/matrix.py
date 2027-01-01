@@ -37,7 +37,7 @@ PATH = Path("rom-images/support-matrix.md")
 SECTION = "features"
 RUNTIME = "runtime"
 # The spans of the runtime allocation: the prefix of their keys and the label.
-SPANS = (("injected_rom", "ROM"), ("injected_ram", "RAM"))
+SPANS = (("injected_rom", "ROM"), ("injected_can_rom", "CAN ROM"), ("injected_ram", "RAM"))
 # The states of a meaning without a symbol, in the order of a cell; a meaning
 # without a status is unknown.
 STATES = ("absent", "unresolved", "unknown", "unsupported")

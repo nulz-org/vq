@@ -196,6 +196,16 @@ def _envelope_rom_offset(
     return profile.injected_rom.start - base_map.free_rom.start
 
 
+def _can_rom_offset(
+    profile: rom_address_profiles.AddressProfile,
+    base_map: map_switching_layout.Layout,
+    base_can: can_telemetry_layout.Layout,
+) -> int:
+    if profile.injected_can_rom is not None:
+        return profile.injected_can_rom.start - base_can.owned_rom.start
+    return _envelope_rom_offset(profile, base_map)
+
+
 def _envelope_ram_offset(
     profile: rom_address_profiles.AddressProfile,
     base_map: map_switching_layout.Layout,
@@ -308,7 +318,7 @@ def _can_telemetry_symbols(
     *,
     mailbox_allocation: mailbox.MailboxAllocation | None = None,
 ) -> dict[str, int]:
-    rom_offset = _envelope_rom_offset(profile, base_map)
+    rom_offset = _can_rom_offset(profile, base_map, base_can)
     ram_offset = _envelope_ram_offset(profile, base_map)
     can_sym = profile.can_symbol_by_key
     can_hooks = profile.can_hook_by_key
@@ -367,17 +377,18 @@ def _can_telemetry_symbols(
 def _live_tuning_symbols(
     profile: rom_address_profiles.AddressProfile,
     base_map: map_switching_layout.Layout,
+    base_can: can_telemetry_layout.Layout,
     *,
     mailbox_allocation: mailbox.MailboxAllocation | None = None,
 ) -> dict[str, int]:
     if not registry.feature("live_tuning").supports_rom(profile.rom, profile=profile):
         return {}
-    rom_offset = _envelope_rom_offset(profile, base_map)
+    can_rom_offset = _can_rom_offset(profile, base_map, base_can)
     base = dict(_LT_7MFK_SYMBOLS if profile.is_canonical_7mfk else _LT_1ME3B_SYMBOLS)
     lt_layout = live_tuning_layout.load_layout(profile.canonical_rom)
     standalone_can = lt_layout.standalone_can
     if not standalone_can:
-        base["LT_CRC16_ORG"] = _CAN_COMMON_ORIGINS["CAN_CRC16_ORG"] + rom_offset
+        base["LT_CRC16_ORG"] = _CAN_COMMON_ORIGINS["CAN_CRC16_ORG"] + can_rom_offset
     base_can_id = lt_layout.can.base_can_id if lt_layout.can is not None else 0x6F0
     base.update(
         _target_symbols_features.live_tuning_stock_symbols(
@@ -644,7 +655,9 @@ def symbols_for_profile(
                 profile, base_map, base_can, mailbox_allocation=mailbox_allocation
             )
         )
-    symbols.update(_live_tuning_symbols(profile, base_map, mailbox_allocation=mailbox_allocation))
+    symbols.update(
+        _live_tuning_symbols(profile, base_map, base_can, mailbox_allocation=mailbox_allocation)
+    )
     symbols.update(_feature_chain_and_sibling_symbols(profile, base_map, symbols, feature=feature))
     if live_tuning_targets is not None:
         symbols.update(live_tuning_targets)

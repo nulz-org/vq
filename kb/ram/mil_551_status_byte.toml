@@ -344,6 +344,28 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x551 byte 3 MIL status byte on jk00d"
 
 [[symbol]]
+layout = "jk71b"
+address = "ffff3c98"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk71b (mil_551_status_byte/ram)."
+
+[[symbol]]
+layout = "jk75c"
+address = "ffff3cc0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk75c (mil_551_status_byte/ram)."
+
+[[symbol]]
 layout = "jk78c"
 address = "ffff3d60"
 level = "code"

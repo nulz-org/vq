@@ -357,6 +357,38 @@ at = "jk00d:000cd146"
 to = "7mfk:000c5434"
 
 [[symbol]]
+layout = "jk71b"
+address = "000eb460"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:000eb460"
+value = "ffff3c6b"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified feedback payload base literal on jk71b at 0x000eb460."
+
+[[symbol]]
+layout = "jk75c"
+address = "000ec004"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:000ec004"
+value = "ffff3c93"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Verified feedback payload base literal on jk75c at 0x000ec004."
+
+[[symbol]]
 layout = "jk78c"
 address = "000ed238"
 

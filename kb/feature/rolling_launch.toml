@@ -194,6 +194,20 @@ Rolling Launch v2 is ported to this layout after its vehicle acceptance on \
 7mfk; the layout carries no Rolling Launch runtime until then."""
 
 [[target]]
+layout = "jk71b"
+status = "planned"
+note = """
+Rolling Launch v2 is ported to this layout after its vehicle acceptance on \
+7mfk; the layout carries no Rolling Launch runtime until then."""
+
+[[target]]
+layout = "jk75c"
+status = "planned"
+note = """
+Rolling Launch v2 is ported to this layout after its vehicle acceptance on \
+7mfk; the layout carries no Rolling Launch runtime until then."""
+
+[[target]]
 layout = "jk78c"
 status = "planned"
 note = """

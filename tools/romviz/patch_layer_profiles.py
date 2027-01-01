@@ -49,6 +49,27 @@ def _add_injected_regions(
         ),
     )
 
+    if profile.injected_can_rom is not None:
+        builder.claimed_ranges_by_patch[context.patch_id].append(
+            ClaimedRange(profile.injected_can_rom.start, profile.injected_can_rom.end, context)
+        )
+        injected_can_rom_id = f"patch:{context.patch_id}:patch-claim:injected-can-rom"
+        builder.add_flash_container(
+            context,
+            NodeSpec(
+                node_id=injected_can_rom_id,
+                kind="patch-code",
+                marker="injected",
+                label=f"{context.patch_label}: Injected CAN telemetry runtime",
+                full_label=f"{context.patch_label}: Injected CAN telemetry runtime ({profile.rom})",
+                start=profile.injected_can_rom.start,
+                end=profile.injected_can_rom.end,
+                space="flash",
+                description="Target-specific split-window CAN telemetry Flash allocation.",
+                address_object_ids=(injected_can_rom_id,),
+            ),
+        )
+
     injected_ram_id = f"patch:{context.patch_id}:patch-ram-data:injected_ram"
     builder.add_ram_node(
         context,

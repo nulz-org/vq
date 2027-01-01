@@ -305,6 +305,26 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "SH7058/SH7059 SCI2 serial mode register (SMR2) on jk00d"
 
 [[symbol]]
+layout = "jk71b"
+address = "fffff010"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-cruise-free.md"
+note = "SH7058 peripheral register sci2_smr on jk71b at 0xfffff010."
+
+[[symbol]]
+layout = "jk75c"
+address = "fffff010"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-cruise-free.md"
+note = "SH7058 peripheral register sci2_smr on jk75c at 0xfffff010."
+
+[[symbol]]
 layout = "jk78c"
 address = "fffff010"
 level = "code"

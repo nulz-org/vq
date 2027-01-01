@@ -531,6 +531,64 @@ count = 1
 value = 16
 
 [[symbol]]
+layout = "jk71b"
+address = "ffff21d6"
+width = 16
+note = """
+The 16-bit stock access at 0x0002135e covers the first byte that telemetry \
+reads."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk71b:0006722e"
+note = """
+Function 000671a2 reads common unsigned target byte ffff21d6 at 0006722e and \
+00067264 and subtracts actual intake bytes ffff22fc and ffff22fd."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk71b:00067264"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk71b:0002135e"
+note = """
+The 16-bit stock access at 0x0002135e covers the first byte that telemetry \
+reads."""
+
+[[symbol]]
+layout = "jk75c"
+address = "ffff21e6"
+width = 16
+note = """
+The 16-bit stock access at 0x0002135e covers the first byte that telemetry \
+reads."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk75c:0006773c"
+note = """
+Function 000676b0 reads common unsigned target byte ffff21e6 at 0006773c and \
+00067772 and subtracts actual intake bytes ffff230c and ffff230d."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk75c:00067772"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk75c:0002135e"
+note = """
+The 16-bit stock access at 0x0002135e covers the first byte that telemetry \
+reads."""
+
+[[symbol]]
 layout = "jk78c"
 address = "ffff227a"
 

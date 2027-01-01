@@ -368,6 +368,44 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "a1f9hook on jk00d"
 
 [[symbol]]
+layout = "jk71b"
+address = "000e9d68"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:000e9d68"
+value = "000eb0ac"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified tach_1f9_serializer hook on jk71b at 0x000e9d68 (stock \
+0x000eb0ac)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000ea904"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:000ea904"
+value = "000ebc50"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified tach_1f9_serializer hook on jk75c at 0x000ea904 (stock \
+0x000ebc50)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000eba40"
 level = "code"
@@ -410,34 +448,36 @@ to = "can_1f9_payload_serializer/fn"
 layouts = [
     "1ba0a",
     "1bf0a",
+    "1bu4a",
     "1ca4a",
     "1cj0c",
     "1cj1b",
     "1ek7a",
     "1mb6a",
     "1me3b",
+    "1mh2a",
+    "1my2a",
     "1nb0a",
     "1nd",
     "1nf2d",
     "1nh0c",
     "1nh0d",
+    "1nk6a",
     "1pn5a",
+    "1ww3b",
     "3wj0c",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
     "6wa0b",
     "ey00e",
     "jk00c",
     "jk00d",
+    "jk71b",
+    "jk75c",
     "jk78c",
     "jl20a",
     "jl26b",
-    "1bu4a",
-    "1ww3b",
-    "1mh2a",
-    "1nk6a",
-    "1my2a",
-    "6ga0b",
-    "6gc0b",
-    "6ge0c",
 ]
 
 [[link.evidence]]
@@ -531,3 +571,15 @@ kind = "rom-bytes"
 supports = "identity"
 at = "6ge0c:00153374"
 value = "00154f18"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:000ea904"
+value = "000ebc50"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:000e9d68"
+value = "000eb0ac"

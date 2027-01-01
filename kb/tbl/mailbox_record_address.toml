@@ -416,6 +416,38 @@ at = "jk00d:00009892"
 value = "05000000"
 
 [[symbol]]
+layout = "jk71b"
+address = "0000947e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:0000947e"
+value = "05000000"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for mailbox_record_address on jk71b"
+
+[[symbol]]
+layout = "jk75c"
+address = "0000948a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:0000948a"
+value = "05000000"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for mailbox_record_address on jk75c"
+
+[[symbol]]
 layout = "jk78c"
 address = "000094ae"
 

@@ -2515,6 +2515,154 @@
       }
     },
     {
+      "layout_id": "jk71b",
+      "file": "jk71b.overlay.json",
+      "canonical_rom": "JK71B",
+      "roms": [
+        "JK71B"
+      ],
+      "flash_size": 1048576,
+      "checksum_layout_id": "sh7058_jk71b",
+      "checksum_layout_by_rom": {
+        "JK71B": "sh7058_jk71b"
+      },
+      "header_anchor_addr": 1048064,
+      "sections": {
+        "MS_SLOTS": {
+          "base": 118784,
+          "size": 4960
+        },
+        "MS_SLOTS_ALT": {
+          "base": 125824,
+          "size": 320
+        },
+        "MS_CFG": {
+          "base": 1043712,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 1045760,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 1041920,
+          "size": 16
+        }
+      },
+      "probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 1020996,
+              "any_of": [
+                "0001CD08"
+              ]
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 0,
+              "hex": "4D53434602"
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 28,
+              "hex": "A55A5AA5"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "section_id": "MS_PE",
+                  "offset": 0,
+                  "hex": "4D53504501"
+                },
+                {
+                  "section_id": "MS_PE",
+                  "offset": 12,
+                  "hex": "5AA5A55A"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "layout_id": "jk75c",
+      "file": "jk75c.overlay.json",
+      "canonical_rom": "JK75C",
+      "roms": [
+        "JK75C"
+      ],
+      "flash_size": 1048576,
+      "checksum_layout_id": "sh7058_jk75c",
+      "checksum_layout_by_rom": {
+        "JK75C": "sh7058_jk75c"
+      },
+      "header_anchor_addr": 1048064,
+      "sections": {
+        "MS_SLOTS": {
+          "base": 119040,
+          "size": 4960
+        },
+        "MS_SLOTS_ALT": {
+          "base": 126080,
+          "size": 320
+        },
+        "MS_CFG": {
+          "base": 1043712,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 1045760,
+          "size": 16
+        },
+        "CAN_CFG": {
+          "base": 1041920,
+          "size": 16
+        }
+      },
+      "probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 1023972,
+              "any_of": [
+                "0001CE08"
+              ]
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 0,
+              "hex": "4D53434602"
+            },
+            {
+              "section_id": "MS_CFG",
+              "offset": 28,
+              "hex": "A55A5AA5"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "section_id": "MS_PE",
+                  "offset": 0,
+                  "hex": "4D53504501"
+                },
+                {
+                  "section_id": "MS_PE",
+                  "offset": 12,
+                  "hex": "5AA5A55A"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
       "layout_id": "jk78c",
       "file": "jk78c.overlay.json",
       "canonical_rom": "JK78C",

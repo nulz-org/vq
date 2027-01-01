@@ -97,7 +97,7 @@ def test_patch_overlay_shards_use_section_relative_addressing_only() -> None:
     expected_layouts = sorted(rom_address_profiles.load_layout_registry())
     actual_layouts = sorted(entry["layout_id"] for entry in index_doc["layouts"])
     assert actual_layouts == expected_layouts
-    assert len(actual_layouts) >= 31
+    assert len(actual_layouts) >= 33
 
     for layout_entry in index_doc["layouts"]:
         shard = json.loads((PATCH_OVERLAYS_PATH / layout_entry["file"]).read_text(encoding="utf-8"))

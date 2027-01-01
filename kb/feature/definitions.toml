@@ -6854,15 +6854,16 @@ Direct stock-binary bin-reader and masked-match homology bindings against \
 jk78c/1nd (l0 = false), verified SH7058 four-domain checksums (runtime_a \
 0x93a4/0x93ac, runtime_b end 0x225b0), and projected DTC descriptors."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 Lightweight non-L0 definitions layout for Infiniti G37 Coupe (CV36, 2008) \
 VQ37VHR 5AT 2WD USA (sh7058_jk71b canonical), SWID 7MFVH3NM1, 36.1% against \
 JK78C (64-byte code-window similarity). Relocates the canonical JK08A stock \
 presentation and target-native 2008 MY VQ37 tables, axes, and fuel-cut \
 limits via direct stock-binary bindings against jk78c and 1nd. RomRaider \
-maintains the application and calibration checksums. Stock definitions only \
-(no map switching, rolling launch, or CAN telemetry patches)."""
+maintains the application and calibration checksums. Map 2 through Map 5 \
+storage uses the validated JK71B runtime allocation in \
+patches/rom-address-profiles.toml."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -6871,6 +6872,18 @@ target_sha256 = "c0dbb8d864c4a71557d1a247f83ec394670856eaf66dcb907d9e6d391d4a4df
 [target.images.JK71B.switch]
 cruise_control_switch = "00008946"
 developer_immobilizer = "00008615"
+
+[[target.omitted]]
+reason = "stock-inert-path"
+symbol = "ignition_gated_surface_1/tbl"
+
+[[target.omitted]]
+reason = "stock-inert-path"
+symbol = "high_octane_timing_state/tbl"
+
+[[target.omitted]]
+reason = "stock-inert-path"
+symbol = "high_detonation_timing_state/tbl"
 
 [[target.variants]]
 symbol = "fuel_compensation_main/tbl"
@@ -6953,16 +6966,16 @@ Direct stock-binary bin-reader and masked-match homology bindings against \
 jk78c/1nd (l0 = false), verified SH7058 four-domain checksums (runtime_a \
 0x93b0/0x93b8, runtime_b end 0x225b0), and projected DTC descriptors."""
 checksum = true
-map_switching = false
+map_switching = true
 note = """
 Lightweight non-L0 definitions layout for Infiniti G37 Coupe (CV36, 2008) \
 VQ37VHR 6MT 2WD ASCD USA (sh7058_jk75c canonical), SWID 7MFVHJNQ, 45.2% \
 against JK78C (64-byte code-window similarity). Relocates the canonical \
 JK08A stock presentation and target-native 2008 MY VQ37 tables, axes, and \
 fuel-cut limits via direct stock-binary bindings against jk78c and 1nd. \
-RomRaider maintains the application and calibration checksums. Stock \
-definitions only (no map switching, rolling launch, or CAN telemetry \
-patches)."""
+RomRaider maintains the application and calibration checksums. Map 2 through \
+Map 5 storage uses the validated JK75C runtime allocation in \
+patches/rom-address-profiles.toml."""
 rolling_launch = false
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -6971,6 +6984,18 @@ target_sha256 = "5ac76e6c01dd237ba07786f45313a9ec69e33ccb625e0afddf2fa1ae74015ea
 [target.images.JK75C.switch]
 cruise_control_switch = "00008947"
 developer_immobilizer = "00008616"
+
+[[target.omitted]]
+reason = "stock-inert-path"
+symbol = "ignition_gated_surface_1/tbl"
+
+[[target.omitted]]
+reason = "stock-inert-path"
+symbol = "high_octane_timing_state/tbl"
+
+[[target.omitted]]
+reason = "stock-inert-path"
+symbol = "high_detonation_timing_state/tbl"
 
 [[target.variants]]
 symbol = "fuel_compensation_main/tbl"

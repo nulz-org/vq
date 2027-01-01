@@ -368,6 +368,44 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "eehook on jk00d"
 
 [[symbol]]
+layout = "jk71b"
+address = "00021c14"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00021c14"
+value = "00085040"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified eeprom_periodic_task hook on jk71b at 0x00021c14 (stock \
+0x00085040)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00021c14"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:00021c14"
+value = "00085580"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified eeprom_periodic_task hook on jk75c at 0x00021c14 (stock \
+0x00085580)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00021c68"
 level = "code"
@@ -420,6 +458,8 @@ layouts = [
     "1nh0d",
     "jk00c",
     "jk00d",
+    "jk71b",
+    "jk75c",
     "jk78c",
     "jl20a",
 ]
@@ -437,6 +477,18 @@ kind = "rom-bytes"
 supports = "identity"
 at = "jl20a:00021b38"
 value = "00067e00"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:00021c14"
+value = "00085580"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00021c14"
+value = "00085040"
 
 [[link]]
 type = "target"

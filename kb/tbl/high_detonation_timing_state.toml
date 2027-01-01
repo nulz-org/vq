@@ -675,6 +675,36 @@ unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
 [[symbol]]
+layout = "jk71b"
+address = "0000979a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "jk71b:00062ade"
+to = "7mfk:00009b1a"
+note = """
+the homologous surface 0000979a belongs to the gated half of the ignition \
+coordinator, which stock ROM8[0x895C] = 0xba (bit 5 set) leaves unexecuted; \
+it holds the same bytes as 0000959a and 0000969a, and the executed surfaces \
+00009fda and 0000a0da are target-native tables"""
+
+[[symbol]]
+layout = "jk75c"
+address = "000097a6"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "jk75c:00062c4a"
+to = "7mfk:00009b1a"
+note = """
+the homologous surface 000097a6 belongs to the gated half of the ignition \
+coordinator, which stock ROM8[0x895D] = 0xba (bit 5 set) leaves unexecuted; \
+it holds the same bytes as 000095a6 and 000096a6, and the executed surfaces \
+00009fe6 and 0000a0e6 are target-native tables"""
+
+[[symbol]]
 layout = "jk78c"
 address = "000097ca"
 
@@ -950,32 +980,6 @@ kind = "rom-bytes"
 supports = "identity"
 at = "ey00e:00022284"
 value = "0007b2b4"
-
-[[status]]
-layout = "jk71b"
-state = "absent"
-note = """
-The JK71B ignition coordinator carries mode-selected VQ37 state surfaces \
-(0006539e) rather than the three canonical 7MFK ignition surfaces."""
-
-[[status.evidence]]
-kind = "rom-bytes"
-supports = "identity"
-at = "jk71b:0006539e"
-value = "d440602cd63180f8"
-
-[[status]]
-layout = "jk75c"
-state = "absent"
-note = """
-The JK75C ignition coordinator carries mode-selected VQ37 state surfaces \
-(000656a0) rather than the three canonical 7MFK ignition surfaces."""
-
-[[status.evidence]]
-kind = "rom-bytes"
-supports = "identity"
-at = "jk75c:000656a0"
-value = "d485602cd68580f8"
 
 [[status]]
 layout = "jl26b"

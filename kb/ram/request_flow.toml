@@ -547,6 +547,28 @@ count = 1
 value = 33
 
 [[symbol]]
+layout = "jk71b"
+address = "ffff18ea"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk71b (request_flow/ram)."
+
+[[symbol]]
+layout = "jk75c"
+address = "ffff18fa"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk75c (request_flow/ram)."
+
+[[symbol]]
 layout = "jk78c"
 address = "ffff1976"
 

@@ -333,6 +333,26 @@ SH7058/SH7059 Port C data register (PCDR, active-low EEPROM CS bit 4) on \
 jk00d"""
 
 [[symbol]]
+layout = "jk71b"
+address = "fffff73e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-cruise-free.md"
+note = "SH7058 peripheral register pcdr on jk71b at 0xfffff73e."
+
+[[symbol]]
+layout = "jk75c"
+address = "fffff73e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-cruise-free.md"
+note = "SH7058 peripheral register pcdr on jk75c at 0xfffff73e."
+
+[[symbol]]
 layout = "jk78c"
 address = "fffff73e"
 level = "code"

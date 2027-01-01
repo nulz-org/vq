@@ -509,6 +509,118 @@ class FeatureImpactTest(unittest.TestCase):
         )
 
 
+class SplitCanRomFeatureStore(FeatureStore):
+    LAYOUTS = ("1nd", "7mfk", "jk71b")
+    ENTITIES: ClassVar[Any] = {
+        **FeatureStore.ENTITIES,
+        "protocol_version/field": {
+            "key": "protocol_version/field",
+            "kind": "field",
+            "slug": "protocol_version",
+            "origin": "rom_configuration",
+            "source": "can_telemetry.protocol_version",
+        },
+        "schema_crc16/field": {
+            "key": "schema_crc16/field",
+            "kind": "field",
+            "slug": "schema_crc16",
+            "origin": "rom_configuration",
+            "source": "can_telemetry.schema_crc16",
+        },
+    }
+    REQUIRES: ClassVar[Any] = [
+        *FeatureStore.REQUIRES,
+        ("can_telemetry/feature", "protocol_version/field", None),
+        ("can_telemetry/feature", "schema_crc16/field", None),
+    ]
+    TARGETS: ClassVar[Any] = {
+        "can_telemetry/feature": {
+            "1nd": {"status": "supported"},
+            "7mfk": {
+                "status": "supported",
+                "allocations": {
+                    "protocol_version": {"address": "000d4e02", "width": 1},
+                    "schema_crc16": {"address": "000d4e0a", "width": 2},
+                },
+            },
+            "jk71b": {"status": "supported"},
+        },
+        "runtime/feature": {
+            "1nd": {
+                "status": "supported",
+                "injected_rom_start": "00132108",
+                "injected_rom_end": "00136000",
+                "injected_ram_start": "ffff0c00",
+                "injected_ram_end": "ffff0f00",
+            },
+            "7mfk": {
+                "status": "supported",
+                "injected_rom_start": "000d2108",
+                "injected_rom_end": "000d6000",
+                "injected_ram_start": "ffff5d00",
+                "injected_ram_end": "ffff6000",
+            },
+            "jk71b": {
+                "status": "supported",
+                "injected_rom_start": "0001cd08",
+                "injected_rom_end": "0001ee80",
+                "injected_can_rom_start": "000fda80",
+                "injected_can_rom_end": "000fed00",
+                "injected_ram_start": "ffff6400",
+                "injected_ram_end": "ffff6700",
+            },
+        },
+    }
+
+
+class SplitCanRomImpactTest(unittest.TestCase):
+    def impact(self, text, layout=None):
+        store = SplitCanRomFeatureStore()
+        with (
+            mock.patch.object(refs, "resolve", store.resolve),
+            mock.patch.object(read.repo, "layouts", return_value=store.LAYOUTS),
+        ):
+            return read.impact(store, text, layout)
+
+    def test_rom_configuration_field_uses_can_rom_offset_on_split_layout(self):
+        self.assertEqual(
+            self.impact("protocol_version/field").data["insertion_points"],
+            [
+                (
+                    "  1nd    can_telemetry.protocol_version at 00134e02, 1 byte  "
+                    "[derived] rom_offset +0x60000"
+                ),
+                "  7mfk   can_telemetry.protocol_version at 000d4e02, 1 byte",
+                (
+                    "  jk71b  can_telemetry.protocol_version at 000fe602, 1 byte  "
+                    "[derived] can_rom_offset +0x29800"
+                ),
+            ],
+        )
+        self.assertEqual(
+            self.impact("schema_crc16/field", "jk71b").data["insertion_points"],
+            [
+                (
+                    "  jk71b  can_telemetry.schema_crc16 at 000fe60a, 2 bytes  "
+                    "[derived] can_rom_offset +0x29800"
+                )
+            ],
+        )
+
+    def test_runtime_feature_reports_can_rom_span_when_split(self):
+        self.assertEqual(
+            self.impact("runtime/feature").data["insertion_points"],
+            [
+                "  1nd    supported; ROM 00132108..00136000; RAM ffff0c00..ffff0f00; no hook",
+                "  7mfk   supported; ROM 000d2108..000d6000; RAM ffff5d00..ffff6000; no hook",
+                (
+                    "  jk71b  supported; ROM 0001cd08..0001ee80; "
+                    "CAN ROM 000fda80..000fed00; RAM ffff6400..ffff6700; no hook"
+                ),
+            ],
+        )
+
+
 class PathTest(unittest.TestCase):
     def path(self, store, first, second, expand=()):
         with mock.patch.object(refs, "resolve", store.resolve):

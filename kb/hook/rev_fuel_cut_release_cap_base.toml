@@ -1,4 +1,43 @@
+home = "jk78c"
 width = 32
+
+[[symbol]]
+layout = "jk71b"
+address = "00069b44"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00069b44"
+value = "00009026"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified rev_fuel_cut_release_cap_base hook on jk71b at 0x00069b44 (stock \
+0x00009026)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "0006a050"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:0006a050"
+value = "0000902e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified rev_fuel_cut_release_cap_base hook on jk75c at 0x0006a050 (stock \
+0x0000902e)."""
 
 [[symbol]]
 layout = "jk78c"
@@ -22,3 +61,15 @@ kind = "rom-bytes"
 supports = "identity"
 at = "jk78c:0006b06c"
 value = "00009042"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:0006a050"
+value = "0000902e"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00069b44"
+value = "00009026"

@@ -349,6 +349,44 @@ at = "jk00d:00051ae6"
 to = "7mfk:00050258"
 
 [[symbol]]
+layout = "jk71b"
+address = "0006ab94"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:0006ab94"
+value = "00027e84"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified overrun_restore_lookup hook on jk71b at 0x0006ab94 (stock \
+0x00027e84)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "0006b0bc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:0006b0bc"
+value = "00027e84"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified overrun_restore_lookup hook on jk75c at 0x0006b0bc (stock \
+0x00027e84)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0006c2f0"
 
@@ -563,3 +601,15 @@ kind = "rom-bytes"
 supports = "identity"
 at = "6ge0c:000841c0"
 value = "00030a3c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:0006b0bc"
+value = "00027e84"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:0006ab94"
+value = "00027e84"

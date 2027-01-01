@@ -436,6 +436,42 @@ to = "7mfk:000203a0"
 key = "SH7058S-HW-7.2.6"
 
 [[symbol]]
+layout = "jk71b"
+address = "000203a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:000203a0"
+value = "000ee5f0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified hcan1_sle1_vector hook on jk71b at 0x000203a0 (stock 0x000ee5f0)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000203a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:000203a0"
+value = "000ef194"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified hcan1_sle1_vector hook on jk75c at 0x000203a0 (stock 0x000ef194)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000203a0"
 
@@ -669,3 +705,15 @@ kind = "rom-bytes"
 supports = "identity"
 at = "6ge0c:000203a0"
 value = "001597ea"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:000203a0"
+value = "000ef194"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:000203a0"
+value = "000ee5f0"

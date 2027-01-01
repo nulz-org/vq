@@ -170,6 +170,44 @@ at = "jk00d:0004fdf6"
 to = "7mfk:0004e58c"
 
 [[symbol]]
+layout = "jk71b"
+address = "00068b24"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00068b24"
+value = "00027d2c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified ignition_lookup_4e1c0_b hook on jk71b at 0x00068b24 (stock \
+0x00027d2c)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00069030"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:00069030"
+value = "00027d2c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified ignition_lookup_4e1c0_b hook on jk75c at 0x00069030 (stock \
+0x00027d2c)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0006a058"
 
@@ -272,3 +310,15 @@ kind = "rom-bytes"
 supports = "identity"
 at = "jl20a:0004e4f8"
 value = "0002622c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:00069030"
+value = "00027d2c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00068b24"
+value = "00027d2c"

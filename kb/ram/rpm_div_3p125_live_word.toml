@@ -358,6 +358,28 @@ Fine engine speed word (3.125 RPM/count) for cruise-free stationary guard \
 and tach override on jk00d"""
 
 [[symbol]]
+layout = "jk71b"
+address = "ffff11da"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk71b (rpm_div_3p125_live_word/ram)."
+
+[[symbol]]
+layout = "jk75c"
+address = "ffff11da"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk75c (rpm_div_3p125_live_word/ram)."
+
+[[symbol]]
 layout = "jk78c"
 address = "ffff11da"
 level = "code"

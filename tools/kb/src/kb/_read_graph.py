@@ -34,6 +34,7 @@ from kb._read_path import (
     _through_hubs,
     path,
 )
+from kb.adapters import layouts as layout_adapter
 from kb.answer import DETAIL, EVIDENCE, FACTS, IDENTITY, LINKS, Answer
 from kb.refs import Ref, symbol_ref
 from kb.repo import KbError
@@ -537,7 +538,7 @@ def _entity_impact(graph: Any, ref: Ref, layout: str | None, root: Path) -> Answ
                 key=node["key"],
             )
         ]
-        points = _field_points(graph, node, features, layouts)
+        points = _field_points(graph, node, features, layouts, root=root)
     else:
         points = _feature_points(graph, node, layouts)
     answer = Answer(f"kb impact {ref.text} --budget <tokens>")
@@ -572,6 +573,8 @@ def _field_points(
     node: Mapping[str, Any],
     features: list[str],
     layouts: list[str],
+    *,
+    root: Path = repo.ROOT,
 ) -> list[str]:
     """Per layout that a feature of `features` targets, the source that the
     field reads there. An `ecu_ram` field reads the symbol that fills its role
@@ -588,7 +591,7 @@ def _field_points(
         targeted[row["layout"]].append(row)
     layouts = [layout for layout in layouts if layout in targeted]
     if node.get("origin") != "ecu_ram":
-        return _allocation_points(graph, node, layouts)
+        return _allocation_points(graph, node, layouts, root=root)
     sources = [
         str(row["key"])
         for row in graph.run(
@@ -635,16 +638,57 @@ def _field_points(
     return lines
 
 
+def _canonical_can_rom_span(root: Path) -> tuple[int, int] | None:
+    """Canonical `[owned_rom_start, owned_rom_end)` span for `can_telemetry`, if present."""
+    if not (root / layout_adapter.REGISTRY).is_file():
+        return None
+    doc = layout_adapter.documents(root).get("can_telemetry")
+    if not isinstance(doc, dict):
+        return None
+    start, end = doc.get("owned_rom_start"), doc.get("owned_rom_end")
+    if (
+        isinstance(start, int)
+        and not isinstance(start, bool)
+        and isinstance(end, int)
+        and not isinstance(end, bool)
+        and start < end
+    ):
+        return (start, end)
+    return None
+
+
+def _derived_allocation_offset(
+    target_runtime: Mapping[str, Any],
+    space_name: str | None,
+    canonical_base: int | None,
+    can_rom_base: int | None,
+) -> tuple[str, int] | None:
+    """Return `(offset_label, delta)` for a derived runtime allocation, or None."""
+    if can_rom_base is not None:
+        target_can_start = target_runtime.get("injected_can_rom_start")
+        if isinstance(target_can_start, str) and target_can_start:
+            return ("can_rom_offset", int(target_can_start, 16) - can_rom_base)
+    if space_name is None or canonical_base is None:
+        return None
+    target_start = target_runtime.get(f"injected_{space_name}_start")
+    if isinstance(target_start, str) and target_start:
+        return (f"{space_name}_offset", int(target_start, 16) - canonical_base)
+    return None
+
+
 def _allocation_points(
     graph: Any,  # noqa: ANN401
     node: Mapping[str, Any],
     layouts: list[str],
+    *,
+    root: Path = repo.ROOT,
 ) -> list[str]:
     """Per layout, the allocation `<feature>.<name>` that a field of another
     origin than `ecu_ram` reads: the address that the target of the feature
     states there, or else its `7mfk` address moved by the offset between the
-    layout's `injected_ram_start` or `injected_rom_start` and `7mfk`, whichever
-    span of the `7mfk` runtime holds it."""
+    layout's `injected_ram_start`, `injected_can_rom_start` (for split
+    `can_telemetry` ROM allocations), or `injected_rom_start` and `7mfk`,
+    whichever span of the `7mfk` runtime holds it."""
     owner, _, name = str(node.get("source") or "").partition(".")
     stated = {
         row["layout"]: (row["allocations"] or {}).get(name)
@@ -677,29 +721,34 @@ def _allocation_points(
         if start and end and int(start, 16) <= address < int(end, 16):
             space_name = space
             canonical_base = int(start, 16)
+    can_rom_span = (
+        _canonical_can_rom_span(root) if space_name == "rom" and owner == "can_telemetry" else None
+    )
+    can_rom_base = (
+        can_rom_span[0]
+        if can_rom_span is not None and can_rom_span[0] <= address < can_rom_span[1]
+        else None
+    )
     lines: list[str] = []
     for layout in layouts:
         entry = stated.get(layout)
-        target_start = (
-            (runtime.get(layout) or {}).get(f"injected_{space_name}_start")
-            if space_name is not None
-            else None
-        )
         if entry is not None:
             lines.append(
                 f"  {layout:<6} {node['source']} at {entry['address']}, "
                 f"{_counted(entry['width'], 'byte')}"
             )
-        elif (
-            space_name is not None
-            and canonical_base is not None
-            and isinstance(target_start, str)
-            and target_start
-        ):
-            moved = int(target_start, 16) - canonical_base
+            continue
+        derived = _derived_allocation_offset(
+            runtime.get(layout) or {},
+            space_name,
+            canonical_base,
+            can_rom_base,
+        )
+        if derived is not None:
+            label, moved = derived
             lines.append(
                 f"  {layout:<6} {node['source']} at {address + moved:08x}, "
-                f"{_counted(width, 'byte')}  [derived] {space_name}_offset {moved:+#x}"
+                f"{_counted(width, 'byte')}  [derived] {label} {moved:+#x}"
             )
         else:
             lines.append(f"  {layout:<6} {node['source']} has no address on the layout")

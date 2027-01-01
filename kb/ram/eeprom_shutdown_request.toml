@@ -419,6 +419,28 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Orderly ECU shutdown request flag byte gating EEPROM writes on jk00d"
 
 [[symbol]]
+layout = "jk71b"
+address = "ffff44ac"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk71b (eeprom_shutdown_request/ram)."
+
+[[symbol]]
+layout = "jk75c"
+address = "ffff44d5"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk75c (eeprom_shutdown_request/ram)."
+
+[[symbol]]
 layout = "jk78c"
 address = "ffff457d"
 level = "code"

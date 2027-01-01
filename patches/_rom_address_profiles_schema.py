@@ -92,7 +92,26 @@ PROFILE_BASE_FIELDS = frozenset(
     }
 )
 
-PROFILE_OPTIONAL_FIELDS = frozenset({"live_tuning_pool_size"})
+PROFILE_OPTIONAL_FIELDS = frozenset(
+    {
+        "live_tuning_pool_size",
+        "injected_can_rom_start",
+        "injected_can_rom_end",
+    }
+)
+
+PROFILE_SCALAR_INT_KEYS = (
+    "rom_size",
+    "header_anchor_addr",
+    "free_rom_start",
+    "free_rom_end",
+    "injected_rom_start",
+    "injected_rom_end",
+    "free_ram_start",
+    "free_ram_end",
+    "injected_ram_start",
+    "injected_ram_end",
+)
 
 DUAL_CVTC_MAP_FAMILY_KEYS = frozenset(
     {

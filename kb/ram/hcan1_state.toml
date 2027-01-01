@@ -406,6 +406,28 @@ HCAN1 initialization state byte gating CAN stationary frame reception on \
 jk00d"""
 
 [[symbol]]
+layout = "jk71b"
+address = "ffff4420"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk71b (hcan1_state/ram)."
+
+[[symbol]]
+layout = "jk75c"
+address = "ffff4448"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk75c (hcan1_state/ram)."
+
+[[symbol]]
 layout = "jk78c"
 address = "ffff44f0"
 level = "code"

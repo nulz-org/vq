@@ -520,6 +520,28 @@ and bank assignment, diagnostic identity, helper arithmetic and cadence \
 retain separate target qualification."""
 
 [[symbol]]
+layout = "jk71b"
+address = "ffff227e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk71b (injection_1/ram)."
+
+[[symbol]]
+layout = "jk75c"
+address = "ffff228e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk75c (injection_1/ram)."
+
+[[symbol]]
 layout = "jk78c"
 address = "ffff231e"
 

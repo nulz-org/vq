@@ -266,6 +266,28 @@ count = 1
 value = 22
 
 [[symbol]]
+layout = "jk71b"
+address = "000e98b4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk71b (hcan1_receive_payload_dispatch/fn)."
+
+[[symbol]]
+layout = "jk75c"
+address = "000ea450"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk75c (hcan1_receive_payload_dispatch/fn)."
+
+[[symbol]]
 layout = "jl20a"
 address = "000c36c0"
 

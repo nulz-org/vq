@@ -277,21 +277,21 @@ def _validate_stock_eeprom(profile: AddressProfile, data: bytes) -> None:
     _validate_stock_eeprom_cold_boot(profile, ee, data)
 
 
-def validate_stock_profile(
-    profile: AddressProfile, image: bytes | bytearray | memoryview
-) -> AddressProfile:
-    """Bind a profile to its exact stock image and verify every stock anchor."""
-    data = bytes(image)
-    if len(data) != profile.rom_size:
-        raise AddressProfileError(
-            f"{profile.rom}: image has {len(data)} bytes, expected {profile.rom_size}"
-        )
+def _validate_stock_erased_regions(profile: AddressProfile, data: bytes) -> None:
     free = data[profile.free_rom.start : profile.free_rom.end]
     if free != bytes([0xFF]) * profile.free_rom.size:
         first = next(index for index, value in enumerate(free) if value != 0xFF)
         raise AddressProfileError(
             f"{profile.rom}: audited free ROM is occupied at {profile.free_rom.start + first:#x}"
         )
+    if profile.injected_can_rom is not None:
+        can_span = profile.injected_can_rom
+        can_bytes = data[can_span.start : can_span.end]
+        if can_bytes != bytes([0xFF]) * can_span.size:
+            first = next(index for index, value in enumerate(can_bytes) if value != 0xFF)
+            raise AddressProfileError(
+                f"{profile.rom}: injected_can_rom is occupied at {can_span.start + first:#x}"
+            )
     try:
         carved_rom = allocator.carve_intervals(
             profile.free_rom_windows,
@@ -316,6 +316,18 @@ def validate_stock_profile(
             f"{profile.rom}: VQBH anchor slot is occupied at "
             f"{profile.header_anchor_addr + first:#x}"
         )
+
+
+def validate_stock_profile(
+    profile: AddressProfile, image: bytes | bytearray | memoryview
+) -> AddressProfile:
+    """Bind a profile to its exact stock image and verify every stock anchor."""
+    data = bytes(image)
+    if len(data) != profile.rom_size:
+        raise AddressProfileError(
+            f"{profile.rom}: image has {len(data)} bytes, expected {profile.rom_size}"
+        )
+    _validate_stock_erased_regions(profile, data)
 
     _validate_stock_hooks_and_dids(profile, data)
     _validate_stock_can_anchors(profile, data)

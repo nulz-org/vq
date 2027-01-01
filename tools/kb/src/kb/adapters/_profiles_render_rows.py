@@ -151,6 +151,8 @@ _BOUND_SPACE = {
     "free_rom_end": "rom",
     "injected_rom_start": "rom",
     "injected_rom_end": "rom",
+    "injected_can_rom_start": "can_rom",
+    "injected_can_rom_end": "can_rom",
     "free_ram_start": "ram",
     "free_ram_end": "ram",
     "injected_ram_start": "ram",

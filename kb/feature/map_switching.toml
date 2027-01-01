@@ -5921,6 +5921,512 @@ throttle_runtime = "throttle_runtime/ram"
 vbat_address = "battery_voltage/ram"
 
 [[target]]
+layout = "jk71b"
+status = "supported"
+note = """
+Requires four DFCO families two fuel compensation surfaces two warm-idle \
+timing tables four ignition hooks native fuel-cut caps and curves and a \
+throttle-scalar commit"""
+requires = [
+    "over_run_channel_multiplier/tbl",
+    "rev_fuel_cut_delay/ram",
+    "rev_fuel_cut_selector/ram",
+    "rev_fuel_cut_state/ram",
+    "rev_fuel_cut_state_machine/fn",
+    "rev_limit_fuel_cut_delay_calibration/tbl",
+]
+
+[target.basis]
+maps = """
+Verified JK78C-to-JK71B interpolation contracts, call topology, bank-local \
+storage, and the native fuel-cut state machine bind fourteen supported VQ37 \
+families. The two ignition families are the 16x16 surfaces of the \
+coordinator half that stock ROM8[0x895C] bit 5 executes; the three \
+equal-byte surfaces (0x959a, 0x969a, 0x979a) of the gated half pass through \
+unchanged."""
+
+[target.cruise_free]
+brake_mask = 64
+hcan1_init_mask = 2
+mil_mask = 32
+port_ready_mask = 128
+ram_end = "ffff6720"
+ram_start = "ffff6700"
+rom_end = "000ff500"
+rom_start = "000fed00"
+rx_new_frame_mask = 8
+startup_wrapper_end = "000ff3c0"
+startup_wrapper_start = "000ff2c0"
+
+[target.eeprom_persistence]
+acquire_entry_word = 32764
+ig_on_mask = 128
+page_a_address = 1664
+page_b_address = 1792
+pcdr_cs_mask = 16
+pldr_ig_mask = 16
+ram_end = "ffff6760"
+ram_start = "ffff6720"
+release_entry_word = 38163
+rom_end = "000ffd00"
+rom_start = "000ff500"
+shutdown_req_mask = 4
+start_mask = 64
+startup_cold_return_pc = "0002a576"
+startup_shared_pointer = true
+startup_warm_return_pc = "0002a2ec"
+vbat_min_raw = 138
+
+[target.families]
+cold_idle_ignition_timing = "cold_idle_ignition_timing/tbl"
+fuel_compensation_main_alternate = "fuel_compensation_alternate/tbl"
+fuel_compensation_main_default = "fuel_compensation_main/tbl"
+idle_ignition_timing_alternate = "timing_state_addend_alternate/tbl"
+idle_ignition_timing_default = "idle_ignition_timing/tbl"
+ignition_surface_cold = "ignition_surface_cold/tbl"
+ignition_surface_hot = "ignition_surface_hot/tbl"
+over_run_fuel_cut = "over_run_fuel_cut/tbl"
+over_run_fuel_hold = "over_run_fuel_hold/tbl"
+over_run_fuel_intermediate_restore = "over_run_fuel_intermediate_restore/tbl"
+over_run_fuel_restore = "over_run_fuel_restore/tbl"
+rev_limit_fuel_cut_caps = "rev_limit_fuel_cut_caps/tbl"
+rev_limit_fuel_cut_curves = "rev_limit_fuel_cut_curves/tbl"
+rev_limit_throttle_cut = "rev_limit_throttle_cut/tbl"
+
+[target.hooks.cruise_feedback_serializer]
+hook = "cruise_feedback_serializer/hook"
+replacement = "0001e1e0"
+
+[target.hooks.eeprom_periodic_task]
+hook = "eeprom_periodic_task/hook"
+replacement = "000ff6a0"
+
+[target.hooks.fuel_compensation_lookup_runtime]
+hook = "fuel_compensation_lookup_3be3c/hook"
+replacement = "0001cf80"
+
+[target.hooks.fuel_compensation_lookup_startup]
+hook = "fuel_compensation_lookup_2c648/hook"
+replacement = "0001cf80"
+
+[target.hooks.idle_ignition_lookup_pool_1]
+hook = "idle_ignition_lookup/hook"
+replacement = "0001ec00"
+
+[target.hooks.idle_ignition_lookup_pool_2]
+hook = "idle_ignition_lookup_pool_2/hook"
+replacement = "0001cfc0"
+
+[target.hooks.ignition_lookup_1]
+hook = "ignition_lookup_493e8/hook"
+replacement = "0001cf40"
+
+[target.hooks.ignition_lookup_2]
+hook = "ignition_lookup_4e1c0_a/hook"
+replacement = "0001cf40"
+
+[target.hooks.ignition_lookup_3]
+hook = "ignition_lookup_4e1c0_b/hook"
+replacement = "0001cf40"
+
+[target.hooks.ignition_lookup_4]
+hook = "ignition_lookup_4/hook"
+replacement = "0001cf40"
+
+[target.hooks.overrun_cut_lookup]
+hook = "overrun_cut_lookup/hook"
+replacement = "0001d080"
+
+[target.hooks.overrun_restore_lookup]
+hook = "overrun_restore_lookup/hook"
+replacement = "0001d080"
+
+[target.hooks.rev_fuel_cut_caps_base]
+hook = "rev_fuel_cut_caps_base/hook"
+replacement = "ffff6410"
+
+[target.hooks.rev_fuel_cut_curves_base]
+hook = "rev_fuel_cut_curves_base/hook"
+replacement = "ffff6414"
+
+[target.hooks.rev_fuel_cut_release_cap_base]
+hook = "rev_fuel_cut_release_cap_base/hook"
+replacement = "ffff6412"
+
+[target.hooks.rev_throttle_scalar_base]
+hook = "rev_throttle_scalar_base/hook"
+replacement = "ffff6438"
+
+[target.hooks.selector_host_call]
+hook = "selector_host_call/hook"
+replacement = "0001cd08"
+
+[target.hooks.startup_initializer]
+hook = "startup_initializer/hook"
+replacement = "000ff2c0"
+
+[target.hooks.stationary_rx_dispatch]
+hook = "stationary_rx_dispatch/hook"
+replacement = "000fed40"
+
+[target.hooks.tach_180_serializer]
+hook = "tach_180_serializer/hook"
+replacement = "000ff1a0"
+
+[target.hooks.tach_1f9_serializer]
+hook = "tach_1f9_serializer/hook"
+replacement = "000ff1c0"
+
+[target.roles.ignition_coordinator_config_byte]
+note = """
+Stock value 0xba at ROM8[0x895C] sets bit 5 so the ignition coordinator \
+executes its mode-selected half"""
+symbol = "knock_selector_config/tbl"
+
+[target.symbols]
+app1_address = "app1/ram"
+app2_address = "app2/ram"
+ascd_state = "ascd_state/ram"
+brake_address = "brake_pn_and_mode_input_flags/ram"
+button_state = "button_state/ram"
+dfco_lookup = "dfco_lookup/fn"
+diagnostic_state = "diagnostic_state/ram"
+eeprom_reinit_mode_address = "foreground_reinit_mode/ram"
+eeprom_shutdown_req_address = "eeprom_shutdown_request/ram"
+eeprom_shutdown_state_address = "eeprom_orderly_shutdown_state/ram"
+feedback_serializer = "feedback_serializer/fn"
+feedback_status_byte = "feedback_status_byte/ram"
+fuel_compensation_lookup = "fuel_compensation_lookup/fn"
+hcan1_state_address = "hcan1_state/ram"
+idle_ignition_lookup = "idle_ignition_lookup/fn"
+ignition_gated_surface_1 = "ignition_gated_surface_1/tbl"
+ignition_gated_surface_2 = "high_octane_timing_state/tbl"
+ignition_gated_surface_3 = "high_detonation_timing_state/tbl"
+ignition_lookup = "ignition_lookup/fn"
+mil_byte_address = "mil_551_status_byte/ram"
+pcdr_address = "pcdr/reg"
+pldr_address = "port_l_data_register/reg"
+port_state_address = "start_signal_and_debounced_pldr_flags/ram"
+rpm_coarse_address = "rpm/ram"
+rpm_fine_address = "rpm_div_3p125_live_word/ram"
+rx_raw_speed_address = "stationary_rx_raw_speed_hi/ram"
+rx_state_address = "stationary_rx_record_state/ram"
+sci2_base_address = "sci2_smr/reg"
+selector_function = "selector_function/fn"
+startup_initializer = "startup_initializer/fn"
+stock_busy_address = "eeprom_stock_queue_busy/ram"
+stock_sci2_acquire = "eeprom_sci2_acquire/fn"
+stock_sci2_release = "eeprom_sci2_release/fn"
+tach_180_payload_address = "can_180_tx_record_payload_base/ram"
+tach_1f9_payload_address = "tach_1f9_payload_rpm_hi/ram"
+vbat_address = "battery_voltage/ram"
+
+[[target.unsupported]]
+note = """
+VQ37 removes exhaust camshaft timing control together with its P0014 and \
+P0024 descriptor records"""
+symbol = "exhaust_cvtc_target/tbl"
+
+[[target.unsupported]]
+note = """
+Target surface 0x979a lies in the coordinator half gated off by stock \
+ROM8[0x895C] bit 5 and is byte-identical to 0x959a and 0x969a"""
+symbol = "high_detonation_timing_state/tbl"
+
+[[target.unsupported]]
+note = """
+Target surface 0x969a lies in the coordinator half gated off by stock \
+ROM8[0x895C] bit 5 and is byte-identical to 0x959a and 0x979a"""
+symbol = "high_octane_timing_state/tbl"
+
+[[target.unsupported]]
+note = """
+Target uses interpolated curves and scalar caps instead of the source 2x2 \
+table"""
+symbol = "rev_limit_fuel_cut/tbl"
+
+[[target.variants]]
+symbol = "fuel_compensation_alternate/tbl"
+variant = "alternate"
+
+[[target.variants]]
+symbol = "fuel_compensation_main/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "timing_state_addend_alternate/tbl"
+variant = "alternate"
+
+[[target.variants]]
+symbol = "idle_ignition_timing/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "rev_limit_fuel_cut_caps/tbl"
+variant = "activation_release"
+
+[[target.variants]]
+symbol = "rev_limit_fuel_cut_curves/tbl"
+variant = "activation_release"
+
+[[target.variants]]
+symbol = "rev_limit_fuel_cut_delay_calibration/tbl"
+variant = "zero_delay"
+
+[[target]]
+layout = "jk75c"
+status = "supported"
+note = """
+Requires four DFCO families two fuel compensation surfaces two warm-idle \
+timing tables four ignition hooks native fuel-cut caps and curves and a \
+throttle-scalar commit"""
+requires = [
+    "over_run_channel_multiplier/tbl",
+    "rev_fuel_cut_delay/ram",
+    "rev_fuel_cut_selector/ram",
+    "rev_fuel_cut_state/ram",
+    "rev_fuel_cut_state_machine/fn",
+    "rev_limit_fuel_cut_delay_calibration/tbl",
+]
+
+[target.basis]
+maps = """
+Verified JK78C-to-JK75C interpolation contracts, call topology, bank-local \
+storage, and the native fuel-cut state machine bind fourteen supported VQ37 \
+families. The two ignition families are the 16x16 surfaces of the \
+coordinator half that stock ROM8[0x895D] bit 5 executes; the three \
+equal-byte surfaces (0x95a6, 0x96a6, 0x97a6) of the gated half pass through \
+unchanged."""
+
+[target.cruise_free]
+brake_mask = 64
+hcan1_init_mask = 2
+mil_mask = 32
+port_ready_mask = 128
+ram_end = "ffff6820"
+ram_start = "ffff6800"
+rom_end = "000ff500"
+rom_start = "000fed00"
+rx_new_frame_mask = 8
+startup_wrapper_end = "000ff3c0"
+startup_wrapper_start = "000ff2c0"
+
+[target.eeprom_persistence]
+acquire_entry_word = 32764
+ig_on_mask = 128
+page_a_address = 1664
+page_b_address = 1792
+pcdr_cs_mask = 16
+pldr_ig_mask = 16
+ram_end = "ffff6860"
+ram_start = "ffff6820"
+release_entry_word = 38163
+rom_end = "000ffd00"
+rom_start = "000ff500"
+shutdown_req_mask = 4
+start_mask = 64
+startup_cold_return_pc = "0002a576"
+startup_shared_pointer = true
+startup_warm_return_pc = "0002a2ec"
+vbat_min_raw = 138
+
+[target.families]
+cold_idle_ignition_timing = "cold_idle_ignition_timing/tbl"
+fuel_compensation_main_alternate = "fuel_compensation_alternate/tbl"
+fuel_compensation_main_default = "fuel_compensation_main/tbl"
+idle_ignition_timing_alternate = "timing_state_addend_alternate/tbl"
+idle_ignition_timing_default = "idle_ignition_timing/tbl"
+ignition_surface_cold = "ignition_surface_cold/tbl"
+ignition_surface_hot = "ignition_surface_hot/tbl"
+over_run_fuel_cut = "over_run_fuel_cut/tbl"
+over_run_fuel_hold = "over_run_fuel_hold/tbl"
+over_run_fuel_intermediate_restore = "over_run_fuel_intermediate_restore/tbl"
+over_run_fuel_restore = "over_run_fuel_restore/tbl"
+rev_limit_fuel_cut_caps = "rev_limit_fuel_cut_caps/tbl"
+rev_limit_fuel_cut_curves = "rev_limit_fuel_cut_curves/tbl"
+rev_limit_throttle_cut = "rev_limit_throttle_cut/tbl"
+
+[target.hooks.cruise_feedback_serializer]
+hook = "cruise_feedback_serializer/hook"
+replacement = "0001e2e0"
+
+[target.hooks.eeprom_periodic_task]
+hook = "eeprom_periodic_task/hook"
+replacement = "000ff6a0"
+
+[target.hooks.fuel_compensation_lookup_runtime]
+hook = "fuel_compensation_lookup_3be3c/hook"
+replacement = "0001d080"
+
+[target.hooks.fuel_compensation_lookup_startup]
+hook = "fuel_compensation_lookup_2c648/hook"
+replacement = "0001d080"
+
+[target.hooks.idle_ignition_lookup_pool_1]
+hook = "idle_ignition_lookup/hook"
+replacement = "0001ed00"
+
+[target.hooks.idle_ignition_lookup_pool_2]
+hook = "idle_ignition_lookup_pool_2/hook"
+replacement = "0001d0c0"
+
+[target.hooks.ignition_lookup_1]
+hook = "ignition_lookup_493e8/hook"
+replacement = "0001d040"
+
+[target.hooks.ignition_lookup_2]
+hook = "ignition_lookup_4e1c0_a/hook"
+replacement = "0001d040"
+
+[target.hooks.ignition_lookup_3]
+hook = "ignition_lookup_4e1c0_b/hook"
+replacement = "0001d040"
+
+[target.hooks.ignition_lookup_4]
+hook = "ignition_lookup_4/hook"
+replacement = "0001d040"
+
+[target.hooks.overrun_cut_lookup]
+hook = "overrun_cut_lookup/hook"
+replacement = "0001d180"
+
+[target.hooks.overrun_restore_lookup]
+hook = "overrun_restore_lookup/hook"
+replacement = "0001d180"
+
+[target.hooks.rev_fuel_cut_caps_base]
+hook = "rev_fuel_cut_caps_base/hook"
+replacement = "ffff6510"
+
+[target.hooks.rev_fuel_cut_curves_base]
+hook = "rev_fuel_cut_curves_base/hook"
+replacement = "ffff6514"
+
+[target.hooks.rev_fuel_cut_release_cap_base]
+hook = "rev_fuel_cut_release_cap_base/hook"
+replacement = "ffff6512"
+
+[target.hooks.rev_throttle_scalar_base]
+hook = "rev_throttle_scalar_base/hook"
+replacement = "ffff6538"
+
+[target.hooks.selector_host_call]
+hook = "selector_host_call/hook"
+replacement = "0001ce08"
+
+[target.hooks.startup_initializer]
+hook = "startup_initializer/hook"
+replacement = "000ff2c0"
+
+[target.hooks.stationary_rx_dispatch]
+hook = "stationary_rx_dispatch/hook"
+replacement = "000fed40"
+
+[target.hooks.tach_180_serializer]
+hook = "tach_180_serializer/hook"
+replacement = "000ff1a0"
+
+[target.hooks.tach_1f9_serializer]
+hook = "tach_1f9_serializer/hook"
+replacement = "000ff1c0"
+
+[target.roles.ignition_coordinator_config_byte]
+note = """
+Stock value 0xba at ROM8[0x895D] sets bit 5 so the ignition coordinator \
+executes its mode-selected half"""
+symbol = "knock_selector_config/tbl"
+
+[target.symbols]
+app1_address = "app1/ram"
+app2_address = "app2/ram"
+ascd_state = "ascd_state/ram"
+brake_address = "brake_pn_and_mode_input_flags/ram"
+button_state = "button_state/ram"
+dfco_lookup = "dfco_lookup/fn"
+diagnostic_state = "diagnostic_state/ram"
+eeprom_reinit_mode_address = "foreground_reinit_mode/ram"
+eeprom_shutdown_req_address = "eeprom_shutdown_request/ram"
+eeprom_shutdown_state_address = "eeprom_orderly_shutdown_state/ram"
+feedback_serializer = "feedback_serializer/fn"
+feedback_status_byte = "feedback_status_byte/ram"
+fuel_compensation_lookup = "fuel_compensation_lookup/fn"
+hcan1_state_address = "hcan1_state/ram"
+idle_ignition_lookup = "idle_ignition_lookup/fn"
+ignition_gated_surface_1 = "ignition_gated_surface_1/tbl"
+ignition_gated_surface_2 = "high_octane_timing_state/tbl"
+ignition_gated_surface_3 = "high_detonation_timing_state/tbl"
+ignition_lookup = "ignition_lookup/fn"
+mil_byte_address = "mil_551_status_byte/ram"
+pcdr_address = "pcdr/reg"
+pldr_address = "port_l_data_register/reg"
+port_state_address = "start_signal_and_debounced_pldr_flags/ram"
+rpm_coarse_address = "rpm/ram"
+rpm_fine_address = "rpm_div_3p125_live_word/ram"
+rx_raw_speed_address = "stationary_rx_raw_speed_hi/ram"
+rx_state_address = "stationary_rx_record_state/ram"
+sci2_base_address = "sci2_smr/reg"
+selector_function = "selector_function/fn"
+startup_initializer = "startup_initializer/fn"
+stock_busy_address = "eeprom_stock_queue_busy/ram"
+stock_sci2_acquire = "eeprom_sci2_acquire/fn"
+stock_sci2_release = "eeprom_sci2_release/fn"
+tach_180_payload_address = "can_180_tx_record_payload_base/ram"
+tach_1f9_payload_address = "tach_1f9_payload_rpm_hi/ram"
+vbat_address = "battery_voltage/ram"
+
+[[target.unsupported]]
+note = """
+VQ37 removes exhaust camshaft timing control together with its P0014 and \
+P0024 descriptor records"""
+symbol = "exhaust_cvtc_target/tbl"
+
+[[target.unsupported]]
+note = """
+Target surface 0x97a6 lies in the coordinator half gated off by stock \
+ROM8[0x895D] bit 5 and is byte-identical to 0x95a6 and 0x96a6"""
+symbol = "high_detonation_timing_state/tbl"
+
+[[target.unsupported]]
+note = """
+Target surface 0x96a6 lies in the coordinator half gated off by stock \
+ROM8[0x895D] bit 5 and is byte-identical to 0x95a6 and 0x97a6"""
+symbol = "high_octane_timing_state/tbl"
+
+[[target.unsupported]]
+note = """
+Target uses interpolated curves and scalar caps instead of the source 2x2 \
+table"""
+symbol = "rev_limit_fuel_cut/tbl"
+
+[[target.variants]]
+symbol = "fuel_compensation_alternate/tbl"
+variant = "alternate"
+
+[[target.variants]]
+symbol = "fuel_compensation_main/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "timing_state_addend_alternate/tbl"
+variant = "alternate"
+
+[[target.variants]]
+symbol = "idle_ignition_timing/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "rev_limit_fuel_cut_caps/tbl"
+variant = "activation_release"
+
+[[target.variants]]
+symbol = "rev_limit_fuel_cut_curves/tbl"
+variant = "activation_release"
+
+[[target.variants]]
+symbol = "rev_limit_fuel_cut_delay_calibration/tbl"
+variant = "zero_delay"
+
+[[target]]
 layout = "jk78c"
 status = "supported"
 note = """

@@ -171,6 +171,7 @@ class AddressProfile:
     cruise_free: CruiseFreeProfile | None = None
     eeprom_persistence: EepromPersistenceProfile | None = None
     live_tuning_pool_size: int | None = None
+    injected_can_rom: AddressRange | None = None
 
     @property
     def is_canonical_7mfk(self) -> bool:

@@ -355,6 +355,42 @@ at = "jk00d:0004b99c"
 to = "7mfk:0004a9c0"
 
 [[symbol]]
+layout = "jk71b"
+address = "00063f4c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00063f4c"
+value = "00063778"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified knock_margin_latch hook on jk71b at 0x00063f4c (stock 0x00063778)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000640b8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:000640b8"
+value = "000638e4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified knock_margin_latch hook on jk75c at 0x000640b8 (stock 0x000638e4)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0006429c"
 
@@ -572,3 +608,15 @@ kind = "rom-bytes"
 supports = "identity"
 at = "6ge0c:0007ac3c"
 value = "0007a4da"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:000640b8"
+value = "000638e4"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00063f4c"
+value = "00063778"

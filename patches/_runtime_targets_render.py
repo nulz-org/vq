@@ -54,11 +54,18 @@ def _envelope_offsets(profile: rom_address_profiles.AddressProfile) -> tuple[int
     )
 
 
+def _can_rom_offset(profile: rom_address_profiles.AddressProfile) -> int:
+    if profile.injected_can_rom is not None:
+        return profile.injected_can_rom.start - can_telemetry.load_layout().owned_rom.start
+    return _envelope_offsets(profile)[0]
+
+
 def _telemetry_table_slots(
     profile: rom_address_profiles.AddressProfile,
 ) -> tuple[can_telemetry.Manifest, dict[tuple[int, int], int]]:
     manifest = can_telemetry.load_manifest()
-    rom_offset, ram_offset = _envelope_offsets(profile)
+    _rom_offset, ram_offset = _envelope_offsets(profile)
+    can_rom_offset = _can_rom_offset(profile)
     can_state_zero = can_telemetry.load_layout().ram.state.start + ram_offset + 0x1E
     target_sources = profile.telemetry_source_by_name
     slot_addrs: dict[tuple[int, int], int] = {}
@@ -70,7 +77,7 @@ def _telemetry_table_slots(
                     f"{profile.rom}: telemetry field {field_item.name} has no source"
                 )
         elif field_item.kind == "rom_configuration":
-            base_addr = field_item.source + rom_offset
+            base_addr = field_item.source + can_rom_offset
         elif not profile.capabilities.rolling_launch and field_item.name in (
             "rolling_launch_phase",
             "rolling_launch_abort_reason",
@@ -118,10 +125,10 @@ def encode_relocated_telemetry_tables(
 def _render_relocated_telemetry_tables(profile: rom_address_profiles.AddressProfile) -> str:
     """Generate the relocated 9x8 CAN telemetry pointer and bit-move descriptor tables."""
     manifest, slot_addrs = _telemetry_table_slots(profile)
-    rom_offset, _ram_offset = _envelope_offsets(profile)
+    can_rom_offset = _can_rom_offset(profile)
     lines = [
         f"// Relocated CAN Telemetry v3 source-pointer table for {profile.rom}.",
-        f".org 0x{manifest.table_address + rom_offset:08X}",
+        f".org 0x{manifest.table_address + can_rom_offset:08X}",
         "telemetry_frame_source_table:",
     ]
     for frame in manifest.frames:
@@ -136,7 +143,7 @@ def _render_relocated_telemetry_tables(profile: rom_address_profiles.AddressProf
         (
             "",
             "// Per-layout 1-bit field normalization table: [frame, offset, src_mask, wire_mask].",
-            f".org 0x{manifest.table_address + rom_offset + BIT_MOVE_TABLE_OFFSET:08X}",
+            f".org 0x{manifest.table_address + can_rom_offset + BIT_MOVE_TABLE_OFFSET:08X}",
             "telemetry_bit_move_table:",
         )
     )

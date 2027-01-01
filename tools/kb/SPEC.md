@@ -1850,12 +1850,14 @@ so the parent reviews one diff.
   such a feature targets: the symbol that fills its role in a target, the
   symbol of its source meaning, the status of that meaning, or for another
   origin than `ecu_ram` the allocation that the owning feature states there
-  or its `7mfk` address moved by the `injected_ram_start` or
+  or its `7mfk` address moved by the `injected_ram_start`,
+  `injected_can_rom_start` (for `can_telemetry` ROM allocations within the
+  canonical `can_telemetry` ROM span on split-window layouts), or
   `injected_rom_start` offset of the `runtime` target relative to `7mfk`,
   marked `[derived]`. A feature reaches the features that
   require it; its insertion points are its target on every layout, with the
-  status, the injected ROM and RAM of a runtime, and each hook site with its
-  replacement.
+  status, the injected ROM, CAN ROM (when split), and RAM of a runtime, and
+  each hook site with its replacement.
 - `kb path` searches the dependencies between data and those through the
   functions that read, write, and call: from the first reference to the
   second, then from the second to the first, then in any direction. Of paths

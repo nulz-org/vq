@@ -469,6 +469,32 @@ Function 0003fb10 (closed_loop_paired_input_conversion) stores the bank-2 \
 corrected conversion output word at ffff42c0 (sibling +2 of ffff42be)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "ffff439c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified runtime binding for jk71b \
+(closed_loop_corrected_conversion_output_b2/ram)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "ffff43c4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified runtime binding for jk75c \
+(closed_loop_corrected_conversion_output_b2/ram)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "ffff446c"
 

@@ -14,6 +14,42 @@ Literal of the gated coordinator half calls the common lookup and every call \
 passes through the adapter"""
 
 [[symbol]]
+layout = "jk71b"
+address = "00068c78"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00068c78"
+value = "00027d2c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified ignition_lookup_4 hook on jk71b at 0x00068c78 (stock 0x00027d2c)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00069184"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:00069184"
+value = "00027d2c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified ignition_lookup_4 hook on jk75c at 0x00069184 (stock 0x00027d2c)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0006a1ac"
 
@@ -38,3 +74,15 @@ kind = "rom-bytes"
 supports = "identity"
 at = "jk78c:0006a1ac"
 value = "00028018"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:00069184"
+value = "00027d2c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00068c78"
+value = "00027d2c"
