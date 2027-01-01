@@ -29,7 +29,6 @@ RESTORED_ENDPOINT_WORDS = (
 )
 
 
-@cache
 def target(rom):
     return runtime_targets.load_runtime_target(rom)
 

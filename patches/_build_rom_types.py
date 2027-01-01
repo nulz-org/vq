@@ -167,7 +167,12 @@ class SeriesContext:
     key: str
     canonical_rom: str
     members: tuple[str, ...]
-    images: dict[str, rom_homology.Image]
+
+
+@dataclass(frozen=True)
+class _ValidatedRegistryState:
+    contexts_by_rom: Mapping[str, SeriesContext]
+    probe_signatures: Mapping[str, tuple[int, bytes]]
 
 
 def _uses_standalone_live_tuning(rom_or_family: str) -> bool:
@@ -302,8 +307,8 @@ def _family_members(row: dict[str, object]) -> tuple[str, ...]:
 
 
 @cache
-def _series_context(rom: str = CANONICAL_ROM) -> SeriesContext:
-    """Load and validate the registered runtime family for one exact ROM."""
+def _validated_registry_state() -> _ValidatedRegistryState:
+    """Validate the ROM family registry once and retain only metadata and probe slices."""
     try:
         images = rom_homology.load_images()
         _settings, families, relationships = rom_homology.load_homology()
@@ -313,42 +318,71 @@ def _series_context(rom: str = CANONICAL_ROM) -> SeriesContext:
     except (rom_homology.HomologyError, layout_model.LayoutModelError) as error:
         raise BuildError(f"ROM family registry is invalid: {error}") from error
 
-    rom = str(rom).upper()
-    try:
-        profile = rom_address_profiles.profile_for_rom(rom)
-        binding = identity_model.binding_for_rom(rom)
-    except (rom_address_profiles.AddressProfileError, layout_model.LayoutModelError) as error:
-        raise BuildError(f"ROM family registry has no runtime family for {rom}") from error
-
-    family_key = profile.family
-    family = families.get(family_key)
-    if not isinstance(family, dict):
-        raise BuildError(f"ROM family registry has no runtime family for {rom}")
-    members = _family_members(family)
     layouts = rom_address_profiles.load_layout_registry()
-    profile_family_members = tuple(
-        sorted(
-            member for item in layouts.values() if item.family == family_key for member in item.roms
-        )
+    members_by_family: dict[str, tuple[str, ...]] = {}
+    for item in layouts.values():
+        existing = members_by_family.get(item.family, ())
+        members_by_family[item.family] = (*existing, *item.roms)
+    sorted_profile_members = {
+        family_key: tuple(sorted(roms)) for family_key, roms in members_by_family.items()
+    }
+
+    contexts_by_family: dict[str, SeriesContext] = {}
+    contexts_by_rom: dict[str, SeriesContext] = {}
+    for rom in SUPPORTED_ROMS:
+        try:
+            profile = rom_address_profiles.profile_for_rom(rom)
+            binding = identity_model.binding_for_rom(rom)
+        except (rom_address_profiles.AddressProfileError, layout_model.LayoutModelError) as error:
+            raise BuildError(f"ROM family registry has no runtime family for {rom}") from error
+
+        family_key = profile.family
+        family = families.get(family_key)
+        if not isinstance(family, dict):
+            raise BuildError(f"ROM family registry has no runtime family for {rom}")
+        members = _family_members(family)
+        canonical = family.get("canonical")
+        if not isinstance(canonical, str) or any(
+            (
+                binding.family != family_key,
+                binding.code_layout_id != profile.layout_id,
+                family.get("mcu") != profile.mcu,
+                family.get("flash_size") != profile.rom_size,
+                tuple(sorted(members)) != sorted_profile_members[family_key],
+                canonical not in members,
+            )
+        ):
+            raise BuildError("ROM family registry differs from the locked builder contract")
+
+        context = contexts_by_family.get(family_key)
+        if context is None:
+            context = SeriesContext(
+                key=family_key,
+                canonical_rom=canonical,
+                members=members,
+            )
+            contexts_by_family[family_key] = context
+        contexts_by_rom[rom] = context
+
+    start = map_switching.COMPATIBLE_IDENTITY_START
+    end = map_switching.COMPATIBLE_IDENTITY_END
+    probe_signatures = {
+        rom: (len(images[rom].data), images[rom].data[start:end]) for rom in SUPPORTED_ROMS
+    }
+    return _ValidatedRegistryState(
+        contexts_by_rom=contexts_by_rom,
+        probe_signatures=probe_signatures,
     )
-    canonical = family.get("canonical")
-    if not isinstance(canonical, str) or any(
-        (
-            binding.family != family_key,
-            binding.code_layout_id != profile.layout_id,
-            family.get("mcu") != profile.mcu,
-            family.get("flash_size") != profile.rom_size,
-            tuple(sorted(members)) != profile_family_members,
-            canonical not in members,
-        )
-    ):
-        raise BuildError("ROM family registry differs from the locked builder contract")
-    return SeriesContext(
-        key=family_key,
-        canonical_rom=canonical,
-        members=members,
-        images={member: images[member] for member in members},
-    )
+
+
+def _series_context(rom: str = CANONICAL_ROM) -> SeriesContext:
+    """Return the validated runtime family metadata for one exact ROM."""
+    state = _validated_registry_state()
+    upper = str(rom).upper()
+    context = state.contexts_by_rom.get(upper)
+    if context is None:
+        raise BuildError(f"ROM family registry has no runtime family for {upper}")
+    return context
 
 
 def _require_exact_keys(
@@ -630,22 +664,24 @@ def _require_stock(
         raise BuildError(str(error)) from error
 
 
-def _probe_rom(source: bytes, rom: str, images: dict[str, rom_homology.Image]) -> bool:
-    stock = images[rom].data
-    if len(source) != len(stock):
+def _probe_rom(source: bytes, expected_len: int, expected_identity: bytes) -> bool:
+    if len(source) != expected_len:
         return False
     start = map_switching.COMPATIBLE_IDENTITY_START
     end = map_switching.COMPATIBLE_IDENTITY_END
-    return source[start:end] == stock[start:end]
+    return source[start:end] == expected_identity
 
 
 def _rom_probes() -> dict[str, Callable[[bytes], bool]]:
     """Return the immutable-byte probe registry."""
-    for profile in rom_address_profiles.load_layout_registry().values():
-        _series_context(profile.canonical_rom)
-    images = rom_homology.load_images()
+    signatures = _validated_registry_state().probe_signatures
     return {
-        rom: (lambda source, rom=rom: _probe_rom(source, rom, images)) for rom in SUPPORTED_ROMS
+        rom: (
+            lambda source, expected_len=expected_len, expected_identity=expected_identity: (
+                _probe_rom(source, expected_len, expected_identity)
+            )
+        )
+        for rom, (expected_len, expected_identity) in signatures.items()
     }
 
 

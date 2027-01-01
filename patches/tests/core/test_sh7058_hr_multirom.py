@@ -87,7 +87,7 @@ DEBUG_RAM_MONITOR = AddressInterval(0xFFFF013C, 0xFFFF0800, "sh7058_debug_monito
 
 @pytest.fixture(scope="module")
 def all_images():
-    return rom_homology.load_images()
+    return {rom: rom_homology.load_image(rom) for rom in ALL_18_ROMS}
 
 
 @pytest.mark.parametrize("layout_id", ALL_SH7058_HR_LAYOUTS)

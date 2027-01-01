@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
-from functools import cache
+from functools import cache, lru_cache
 from itertools import pairwise
 from pathlib import Path
 from typing import TYPE_CHECKING, TypedDict
@@ -207,7 +207,7 @@ def registry(path: str | Path = REGISTRY) -> list[dict[str, str]]:
     ]
 
 
-@cache
+@lru_cache(maxsize=16)
 def _read_verified_image(resolved: str, _mtime_ns: int, _size: int, expected_sha256: str) -> bytes:
     data = Path(resolved).read_bytes()
     got = hashlib.sha256(data).hexdigest()

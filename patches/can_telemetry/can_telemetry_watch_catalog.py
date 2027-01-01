@@ -16,10 +16,12 @@ bytes (28 bytes) on the fly via ``WATCH_SLOT`` / ``WATCH_COMMIT``.
 from __future__ import annotations
 
 import json
+import os
 import re
 import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -280,15 +282,28 @@ def _group_for_kb_ram(slug: str, doc: Mapping[str, object]) -> str:
     return "ECU RAM"
 
 
-def _kb_ram_entries(
-    existing_names: set[str],
-    existing_addresses: set[tuple[int, int]],
-) -> list[dict[str, object]]:
-    entries: list[dict[str, object]] = []
-    for path in sorted(KB_RAM_DIR.glob("*.toml")):
-        slug = path.stem
-        if GENERATED_SLUG.fullmatch(slug):
-            continue
+def _kb_ram_dir_signature(kb_ram_dir: Path) -> tuple[tuple[str, int, int, int], ...]:
+    entries: list[tuple[str, int, int, int]] = []
+    with os.scandir(kb_ram_dir) as it:
+        for entry in it:
+            name = entry.name
+            if not name.endswith(".toml") or GENERATED_SLUG.fullmatch(name[:-5]):
+                continue
+            st = entry.stat()
+            entries.append((name, st.st_mtime_ns, st.st_ctime_ns, st.st_size))
+    entries.sort()
+    return tuple(entries)
+
+
+@lru_cache(maxsize=2)
+def _load_kb_ram_specs(
+    kb_ram_dir: Path,
+    signature: tuple[tuple[str, int, int, int], ...],
+) -> tuple[WatchEntrySpec, ...]:
+    specs: list[WatchEntrySpec] = []
+    for name, _mtime_ns, _ctime_ns, _size in signature:
+        path = kb_ram_dir / name
+        slug = name[:-5]
         with path.open("rb") as handle:
             doc = tomllib.load(handle)
         if doc.get("retired"):
@@ -308,29 +323,39 @@ def _kb_ram_entries(
             continue
         if not (RAM_WINDOW[0] <= address and address + width <= RAM_WINDOW[1]):
             continue
-        if slug in existing_names or (address, width) in existing_addresses:
-            continue
         signed = bool(sym.get("signed", doc.get("signed", False)))
         scale = _scale_from_kb(doc)
         label = doc.get("title") or slug.replace("_", " ").capitalize()
         desc = doc.get("summary") or ""
-        entries.append(
-            make_entry(
-                WatchEntrySpec(
-                    name=slug,
-                    label=label,
-                    address=address,
-                    width=width,
-                    signed=signed,
-                    scale=scale,
-                    group=_group_for_kb_ram(slug, doc),
-                    origin="ecu_ram",
-                    description=desc,
-                )
+        specs.append(
+            WatchEntrySpec(
+                name=slug,
+                label=label,
+                address=address,
+                width=width,
+                signed=signed,
+                scale=scale,
+                group=_group_for_kb_ram(slug, doc),
+                origin="ecu_ram",
+                description=desc,
             )
         )
-        existing_names.add(slug)
-        existing_addresses.add((address, width))
+    return tuple(specs)
+
+
+def _kb_ram_entries(
+    existing_names: set[str],
+    existing_addresses: set[tuple[int, int]],
+) -> list[dict[str, object]]:
+    resolved = KB_RAM_DIR.resolve()
+    specs = _load_kb_ram_specs(resolved, _kb_ram_dir_signature(resolved))
+    entries: list[dict[str, object]] = []
+    for spec in specs:
+        if spec.name in existing_names or (spec.address, spec.width) in existing_addresses:
+            continue
+        entries.append(make_entry(spec))
+        existing_names.add(spec.name)
+        existing_addresses.add((spec.address, spec.width))
     return entries
 
 

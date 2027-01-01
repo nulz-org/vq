@@ -6,7 +6,7 @@ partial state.
 """
 
 from dataclasses import replace
-from functools import cache
+from functools import lru_cache
 from unittest import mock
 
 import pytest
@@ -28,12 +28,11 @@ pytestmark = pytest.mark.slow
 EDITED_ROMS = ("JK08A", "JK00A")
 
 
-@cache
 def target(rom):
     return runtime_targets.load_runtime_target(rom)
 
 
-@cache
+@lru_cache(maxsize=4)
 def built(rom):
     return build_rom.build_image(target(rom).stock_image.data, source_name=f"{rom} stock").data
 

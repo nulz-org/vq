@@ -781,6 +781,7 @@ def test_unsupported_runtime_target_rejects_without_loading_images(monkeypatch):
         raise AssertionError("unsupported runtime target must not scan stock ROM images")
 
     monkeypatch.setattr(runtime_targets.rom_homology, "load_images", _forbid_load_images)
+    monkeypatch.setattr(runtime_targets.rom_homology, "load_image", _forbid_load_images)
     with pytest.raises(runtime_targets.RuntimeTargetError, match="unsupported runtime target"):
         runtime_targets.load_runtime_target("ZZ99Z")
 
@@ -823,6 +824,31 @@ def test_rom_homology_image_cache_invalidates_on_file_mutation(tmp_path, monkeyp
     reloaded = rom_homology.load_images(registry)
     assert reloaded["ZZ99Z"].data == payload_b
     assert set(isolated_cache.values()) == {sha_a, sha_b}
+
+    single = rom_homology.load_image("zz99z", registry)
+    assert single == reloaded["ZZ99Z"]
+    with pytest.raises(rom_homology.HomologyError, match="not found"):
+        rom_homology.load_image("MISSING", registry)
+
+    parked_file = rom_dir / "1PK01A-stock.bin"
+    parked_payload = b"P" * 32
+    parked_sha = hashlib.sha256(parked_payload).hexdigest()
+    parked_file.write_bytes(parked_payload)
+    registry.write_text(
+        f"path,rom,sha256,stage\n"
+        f"rom/1ZZ99Z-stock.bin,ZZ99Z,{sha_b},active\n"
+        f"rom/1PK01A-stock.bin,PK01A,{parked_sha},parked\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(rom_homology.HomologyError, match="not found"):
+        rom_homology.load_image("PK01A", registry)
+    parked = rom_homology.load_image("PK01A", registry, include_parked=True)
+    assert parked.data == parked_payload
+    assert parked.stage == rom_homology.STAGE_PARKED
+
+    parked_file.write_bytes(b"X" * 40)
+    with pytest.raises(rom_homology.HomologyError, match="SHA-256"):
+        rom_homology.load_image("PK01A", registry, include_parked=True)
 
 
 def test_jk78c_erased_stock_references_remain_outside_runtime_writes():

@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 import sys
 from dataclasses import replace
-from functools import cache
+from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -249,8 +249,7 @@ def project_layout_target(
         if target_rom == layout_profile.rom
         else replace(layout_profile, rom=target_rom)
     )
-    images = rom_homology.load_images()
-    stock = images[target_rom]
+    stock = rom_homology.load_image(target_rom)
     rom_address_profiles.validate_stock_profile(profile, stock.data)
 
     if profile.is_canonical_7mfk:
@@ -352,7 +351,15 @@ def project_relocated_target(
     )
 
 
-@cache
+@lru_cache(maxsize=16)
+def _load_layout_target_cached(
+    layout_id: str,
+    rom: str,
+    template_path: Path,
+) -> RuntimeTarget:
+    return project_layout_target(layout_id, rom=rom, template_path=template_path)
+
+
 def load_layout_target(
     layout_id: str,
     *,
@@ -360,7 +367,14 @@ def load_layout_target(
     template_path: Path | str = DEFAULT_TEMPLATES,
 ) -> RuntimeTarget:
     """Load and cache one layout-first ``RuntimeTarget``."""
-    return project_layout_target(layout_id, rom=rom, template_path=Path(template_path))
+    try:
+        layout_profile = rom_address_profiles.profile_for_layout(layout_id)
+    except rom_address_profiles.AddressProfileError as error:
+        raise RuntimeTargetError(str(error)) from error
+    target_rom = layout_profile.canonical_rom if rom is None else str(rom).upper()
+    return _load_layout_target_cached(
+        layout_profile.layout_id, target_rom, Path(template_path).resolve()
+    )
 
 
 def load_runtime_target(

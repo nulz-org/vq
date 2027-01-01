@@ -6,7 +6,7 @@ import hashlib
 import json
 import subprocess
 from dataclasses import replace
-from functools import cache
+from functools import lru_cache
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, cast
 
@@ -29,12 +29,11 @@ VERIFIED_COMMIT = "2222222222222222222222222222222222222222"
 RUN_URL = "https://github.com/nulz-org/vq/actions/runs/7"
 
 
-@cache
 def target(rom):
     return runtime_targets.load_runtime_target(rom)
 
 
-@cache
+@lru_cache(maxsize=4)
 def built(rom):
     return build_rom.build_image(target(rom).stock_image.data, source_name=f"{rom} stock").data
 

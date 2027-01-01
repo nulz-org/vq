@@ -28,7 +28,7 @@ def test_1me3b_profile_binds_every_declared_lookup_literal():
     ignition_literal_consumers.require_state_hooks(
         profile, profile.ignition_state_storage.adapter.start
     )
-    data = rom_homology.load_images()["1ME3B"].data
+    data = rom_homology.load_image("1ME3B").data
     rom_address_profiles.validate_stock_profile(profile, data)
 
 

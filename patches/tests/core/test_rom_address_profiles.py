@@ -212,7 +212,6 @@ def test_1nd_profiles_share_exact_code_and_relocated_runtime_capabilities(profil
 
 
 def test_1nd_uses_physical_mailbox_26_and_dynamic_allocation_for_ju66b(profiles):
-    images = rom_homology.load_images()
     for rom in ("1ND0A", "1ND3B"):
         profile = profiles[rom]
         symbols = profile.can_symbol_by_key
@@ -224,7 +223,7 @@ def test_1nd_uses_physical_mailbox_26_and_dynamic_allocation_for_ju66b(profiles)
         assert symbols["feedback_payload_offset"] == 0x142
         assert profile.telemetry_completion_variant == "mailbox26-tail-chain"
         alloc = mailbox.allocate_mailboxes(
-            images[rom].data,
+            rom_homology.load_image(rom).data,
             profile.hcan1_mailbox_table,
             require_table_tx=True,
         )
@@ -234,10 +233,11 @@ def test_1nd_uses_physical_mailbox_26_and_dynamic_allocation_for_ju66b(profiles)
     # JU66B shares the 1nd code layout; its stock MB26 record at 0x974C holds RX 0x1A5,
     # so dynamic HCAN1 mailbox allocation selects Bank 0 TX=MB15 (0x9720) + Bank 1 RX=MB31.
     ju66b = profiles["JU66B"]
+    ju66b_data = rom_homology.load_image("JU66B").data
     assert ju66b == replace(profiles["1ND0A"], rom="JU66B")
-    assert int.from_bytes(images["JU66B"].data[0x974C:0x9750], "big") == 0x010534A0
+    assert int.from_bytes(ju66b_data[0x974C:0x9750], "big") == 0x010534A0
     ju_alloc = mailbox.allocate_mailboxes(
-        images["JU66B"].data,
+        ju66b_data,
         ju66b.hcan1_mailbox_table,
         require_table_tx=True,
     )
@@ -303,10 +303,9 @@ def test_vq37_profiles_match_native_fuel_cut_registry(profiles):
 
 
 def test_stock_hook_mutation_is_rejected(profiles):
-    images = rom_homology.load_images()
     profile = profiles["JK00D"]
     hook = profile.map_hook_by_key["selector_host_call"]
-    changed = bytearray(images["JK00D"].data)
+    changed = bytearray(rom_homology.load_image("JK00D").data)
     changed[hook.address] ^= 0x01
     with pytest.raises(
         rom_address_profiles.AddressProfileError,
@@ -316,9 +315,8 @@ def test_stock_hook_mutation_is_rejected(profiles):
 
 
 def test_free_rom_mutation_is_rejected(profiles):
-    images = rom_homology.load_images()
     profile = profiles["JK00C"]
-    changed = bytearray(images["JK00C"].data)
+    changed = bytearray(rom_homology.load_image("JK00C").data)
     changed[profile.free_rom.start] = 0x00
     with pytest.raises(
         rom_address_profiles.AddressProfileError,
@@ -401,14 +399,14 @@ def test_1nd_ignition_state_storage_mutation_is_rejected(tmp_path, old, new, mes
 
 
 def test_1me3b_unreferenced_ignition_routine_is_bound_to_the_image(profiles):
-    images = rom_homology.load_images()
     profile = profiles["1ME3B"]
     routine = profile.ignition_unreferenced_routine
 
     assert (routine.start, routine.end) == (0x000791A4, 0x000797CC)
     assert profiles["1ND0A"].ignition_unreferenced_routine is None
 
-    pointed = bytearray(images["1ME3B"].data)
+    image_1me3b = rom_homology.load_image("1ME3B").data
+    pointed = bytearray(image_1me3b)
     pointed[0x00100000:0x00100004] = (routine.start + 0x40).to_bytes(4, "big")
     with pytest.raises(
         rom_address_profiles.AddressProfileError,
@@ -417,7 +415,7 @@ def test_1me3b_unreferenced_ignition_routine_is_bound_to_the_image(profiles):
         rom_address_profiles.validate_stock_profile(profile, pointed)
 
     # bra with displacement 0x10 at 0x00079180 targets the routine entry.
-    branched = bytearray(images["1ME3B"].data)
+    branched = bytearray(image_1me3b)
     branched[0x00079180:0x00079182] = bytes.fromhex("a010")
     with pytest.raises(
         rom_address_profiles.AddressProfileError,
@@ -468,9 +466,9 @@ def test_schema4_parser_rejects_invalid_top_level_and_duplicate_roms():
 
 
 def test_stock_validation_rejects_occupied_tail_window_and_vqbh_anchor(profiles):
-    images = rom_homology.load_images()
     jk78c = profiles["JK78C"]
-    dirty_tail = bytearray(images["JK78C"].data)
+    jk78c_data = rom_homology.load_image("JK78C").data
+    dirty_tail = bytearray(jk78c_data)
     dirty_tail[0x000FEC00] = 0x00
     with pytest.raises(
         rom_address_profiles.AddressProfileError,
@@ -478,7 +476,7 @@ def test_stock_validation_rejects_occupied_tail_window_and_vqbh_anchor(profiles)
     ):
         rom_address_profiles.validate_stock_profile(jk78c, dirty_tail)
 
-    dirty_anchor = bytearray(images["JK78C"].data)
+    dirty_anchor = bytearray(jk78c_data)
     dirty_anchor[jk78c.header_anchor_addr + vqbh.VQBH_SLOT_SIZE - 1] = 0xAA
     with pytest.raises(
         rom_address_profiles.AddressProfileError,
