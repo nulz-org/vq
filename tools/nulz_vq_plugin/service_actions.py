@@ -28,6 +28,11 @@ from .protocols_ncs_services import (
     NISSAN_ROUTINE_STATUS_IN_PROGRESS,
 )
 from .protocols_tcm import NissanTcmKlineSession
+from .service_actions_bcm_ipdm import (
+    BCM_IPDM_SERVICE_ACTION_DEFS,
+    BCM_IPDM_WIRE_KINDS,
+    execute_bcm_ipdm_service_action,
+)
 from .service_actions_body import (
     BODY_SERVICE_ACTION_DEFS,
     BODY_WIRE_KINDS,
@@ -52,6 +57,7 @@ VQ_SERVICE_ACTION_DEFS: tuple[VqActionDef, ...] = (
     *_CORE_VQ_SERVICE_ACTION_DEFS,
     *CHASSIS_SERVICE_ACTION_DEFS,
     *BODY_SERVICE_ACTION_DEFS,
+    *BCM_IPDM_SERVICE_ACTION_DEFS,
 )
 VQ_ACTIONS_BY_ID: dict[str, VqActionDef] = {item.action_id: item for item in VQ_SERVICE_ACTION_DEFS}
 
@@ -100,11 +106,20 @@ def _encode_work_support(action: VqActionDef, params: Mapping[str, Any]) -> tupl
     raise ProtocolError(f"unsupported Work Support LID 0x{action.lid:02X}")
 
 
-def _require_ncs_session(session: object) -> NissanNcsSession:
+_ECM_CAN_IDS: tuple[int, int] = (0x7E0, 0x7E8)
+
+
+def _require_ncs_session(session: object, action: VqActionDef) -> NissanNcsSession:
     if not isinstance(session, NissanNcsSession):
         raise ProtocolError(
             "Nissan VQ service actions require an active NissanNcsSession "
             f"(got {type(session).__name__})"
+        )
+    if action.target_id == VQ_ECM_TARGET_ID and (session.tx_id, session.rx_id) != _ECM_CAN_IDS:
+        raise ProtocolError(
+            f"session CAN ID mismatch: {action.action_id!r} targets {action.target_id!r} "
+            f"(0x{_ECM_CAN_IDS[0]:03X}/0x{_ECM_CAN_IDS[1]:03X}), but session is bound to "
+            f"0x{session.tx_id:03X}/0x{session.rx_id:03X}"
         )
     return session
 
@@ -460,11 +475,13 @@ def execute_vq_service_action(  # noqa: PLR0913
         return execute_chassis_service_action(session, action, op, params, timeout_s=timeout_s)
     if action.wire_kind in BODY_WIRE_KINDS:
         return execute_body_service_action(session, action, op, params, timeout_s=timeout_s)
+    if action.wire_kind in BCM_IPDM_WIRE_KINDS:
+        return execute_bcm_ipdm_service_action(session, action, op, params, timeout_s=timeout_s)
     if action.wire_kind == "tcm_sid14_reset":
         tcm = _require_tcm_kline_session(session)
         return _exec_tcm_sid14_reset(tcm, action, op, confirmed=confirmed, timeout_s=timeout_s)
     return _execute_ncs_service_action(
-        _require_ncs_session(session), action, op, params or {}, timeout_s
+        _require_ncs_session(session, action), action, op, params or {}, timeout_s
     )
 
 

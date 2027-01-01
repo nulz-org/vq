@@ -158,7 +158,7 @@ class _NissanNcsPollingMixin:
         _clock: Callable[[], float]
 
         def _is_listen_only(self) -> bool: ...
-        def _invalidate_session_cache(self) -> None: ...
+        def _reset_extended_session_state(self) -> None: ...
         def _enter_after_sales_session_best_effort(self, *, timeout_s: float = ...) -> None: ...
         def start_diagnostic_session(
             self, session_type: int | None = ..., *, timeout_s: float = ...
@@ -264,7 +264,7 @@ class _NissanNcsPollingMixin:
     def _recover_extended_session(self, *, timeout_s: float) -> bool:
         if self._is_listen_only():
             return False
-        self._invalidate_session_cache()
+        self._reset_extended_session_state()
         try:
             self.start_diagnostic_session(NISSAN_NCS_SESSION_EXTENDED, timeout_s=timeout_s)
         except (NegativeResponseError, ProtocolError, IsoTpTimeoutError):
@@ -427,7 +427,7 @@ class _NissanNcsPollingMixin:
             self.maybe_send_tester_present(timeout_s=min(0.5, timeout_s))
         except NegativeResponseError as exc:
             if exc.nrc == 0x80:
-                self._invalidate_session_cache()
+                self._reset_extended_session_state()
             else:
                 raise
         self._enter_after_sales_session_best_effort(timeout_s=min(1.0, timeout_s))
@@ -573,7 +573,7 @@ class _NissanNcsPollingMixin:
             can_retry = retry_session and not self._is_listen_only()
             if not (can_retry and self._active_session == NISSAN_NCS_SESSION_EXTENDED):
                 return b"", exc
-            self._invalidate_session_cache()
+            self._reset_extended_session_state()
             try:
                 self.start_diagnostic_session(NISSAN_NCS_SESSION_EXTENDED, timeout_s=timeout_s)
             except NegativeResponseError as sess_exc:

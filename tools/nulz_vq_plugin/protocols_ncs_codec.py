@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import contextlib
 import re
 import struct
-from typing import TYPE_CHECKING
+import threading
+from typing import TYPE_CHECKING, Protocol, Self
 
 from nulz_studio_sdk import DtcEntry, ProtocolError, decode_j2012_dtc
 
@@ -16,7 +18,7 @@ from .protocols_ncs_dids import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Collection, Generator, Mapping, Sequence
 
 NISSAN_NCS_PROTOCOL_ID = "nissan_ncs"
 
@@ -334,6 +336,136 @@ def decode_kwp_dtc_records(body: bytes) -> list[DtcEntry]:
     return out
 
 
+# Silicon-verified Group 1 concurrent allowlist from the identical 32-byte SID 0x30 conflict
+# matrix across all 34 layouts (JK08A:0x022DE8 / 1EK7A:0x02331C). Every other IOLID is Group 0
+# (strict single-slot: conflict returns NRC 0x22 AND resets all active tests via 0x0002E76E).
+NISSAN_IO_CONCURRENT_GROUP1_LIDS: frozenset[int] = frozenset(
+    {0x05, 0x06, 0x0C, 0x0D, 0x0E, 0x0F, 0x2B, 0x33, 0x34, 0x41, 0x42, 0x61, 0x62}
+)
+
+
+class _KeepaliveTarget(Protocol):
+    def tester_present(self, *, suppress_response: bool = ..., timeout_s: float = ...) -> None: ...
+
+
+class _GuardTarget(Protocol):
+    def release_active_procedures(
+        self, *, return_default_session: bool = ..., timeout_s: float = ...
+    ) -> None: ...
+
+
+def check_io_control_conflict(
+    active_lids: Collection[int],
+    candidate_lid: int,
+) -> frozenset[int]:
+    """Return active IOLIDs conflicting with ``candidate_lid`` under the 32-byte ECU mask.
+
+    Starting any conflicting IOLID causes Hitachi CAN firmware to return NRC ``0x22``
+    and immediately reset all active ``0x30`` outputs; callers must release conflicting
+    LIDs with ``30 <LID> 11`` first.
+    """
+    cand = int(candidate_lid) & 0xFF
+    others = {int(lid) & 0xFF for lid in active_lids} - {cand}
+    if not others:
+        return frozenset()
+    if cand in NISSAN_IO_CONCURRENT_GROUP1_LIDS:
+        return frozenset(lid for lid in others if lid not in NISSAN_IO_CONCURRENT_GROUP1_LIDS)
+    return frozenset(others)
+
+
+def decode_support_bitmap_bank(base_id: int, bitmap4: bytes) -> tuple[frozenset[int], bool]:
+    """Decode one 4-byte MSB-first Nissan support bitmap bank into ``(ids, has_next_bank)``."""
+    if len(bitmap4) < 4:
+        raise ProtocolError(
+            f"support bitmap bank 0x{base_id:X} requires 4 bytes, got {len(bitmap4)}"
+        )
+    supported: set[int] = set()
+    for offset in range(1, 32):
+        byte_idx = (offset - 1) // 8
+        bit_mask = 0x80 >> ((offset - 1) % 8)
+        if bitmap4[byte_idx] & bit_mask:
+            supported.add(base_id + offset)
+    has_next = bool(bitmap4[3] & 0x01)
+    return frozenset(supported), has_next
+
+
+class NissanKeepaliveLoop:
+    """Background ``3E 01`` TesterPresent loop protecting extended session against S3=5.0 s."""
+
+    def __init__(
+        self,
+        session: _KeepaliveTarget,
+        *,
+        interval_s: float = 1.5,
+        timeout_s: float = 0.5,
+    ) -> None:
+        if interval_s <= 0.0 or interval_s >= 4.5:
+            raise ValueError(f"keepalive interval must be in (0, 4.5) s, got {interval_s}")
+        self._session = session
+        self._interval_s = float(interval_s)
+        self._timeout_s = float(timeout_s)
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+        self.sent_count = 0
+        self.last_error: str = ""
+
+    def _run(self) -> None:
+        while not self._stop.wait(self._interval_s):
+            if not getattr(self._session, "is_open", True):
+                break
+            try:
+                self._session.tester_present(suppress_response=False, timeout_s=self._timeout_s)
+                self.sent_count += 1
+            except Exception as exc:  # noqa: BLE001
+                if not getattr(self._session, "is_open", True):
+                    break
+                self.last_error = str(exc)
+
+    def start(self) -> None:
+        if self._thread is not None and self._thread.is_alive():
+            return
+        reg = getattr(self._session, "_register_keepalive", None)
+        if callable(reg):
+            reg(self)
+        self._stop.clear()
+        self._thread = threading.Thread(target=self._run, name="nissan-ncs-keepalive", daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self._thread is not None:
+            if self._thread is not threading.current_thread():
+                self._thread.join(timeout=max(0.5, self._interval_s + 0.5))
+            self._thread = None
+        unreg = getattr(self._session, "_unregister_keepalive", None)
+        if callable(unreg):
+            unreg(self)
+
+    def __enter__(self) -> Self:
+        self.start()
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        self.stop()
+
+
+@contextlib.contextmanager
+def nissan_active_procedure_guard(
+    session: _GuardTarget,
+    *,
+    return_default_session: bool = False,
+    timeout_s: float = 0.5,
+) -> Generator[None]:
+    """Guarantee release of tracked ``0x30`` IOLIDs and ``0x31`` routines on exit."""
+    try:
+        yield
+    finally:
+        session.release_active_procedures(
+            return_default_session=return_default_session,
+            timeout_s=timeout_s,
+        )
+
+
 __all__ = [
     "NISSAN_DYNAMIC_ALLOWED_DID_HIGH",
     "NISSAN_DYNAMIC_LID",
@@ -346,6 +478,7 @@ __all__ = [
     "NISSAN_DYNAMIC_MODE_MEMORY_ADDR",
     "NISSAN_DYNAMIC_TXM_CONTINUOUS",
     "NISSAN_DYNAMIC_TXM_SINGLE",
+    "NISSAN_IO_CONCURRENT_GROUP1_LIDS",
     "NISSAN_NCS_DIDS_BY_ID",
     "NISSAN_NCS_EXCLUDED_DIDS",
     "NISSAN_NCS_PROTOCOL_ID",
@@ -360,13 +493,17 @@ __all__ = [
     "NISSAN_WORK_SUPPORT_APPLY",
     "NISSAN_WORK_SUPPORT_FINISH",
     "NISSAN_WORK_SUPPORT_STORE",
+    "NissanKeepaliveLoop",
     "build_0x2c_clear_request",
     "build_0x2c_did_requests",
     "build_0x2c_memory_requests",
+    "check_io_control_conflict",
     "clean_ascii",
     "coalesce_ram_spans",
     "decode_kwp_dtc_records",
     "decode_kwp_dtc_status_label",
+    "decode_support_bitmap_bank",
+    "nissan_active_procedure_guard",
     "opt_float",
     "opt_int",
     "parse_nissan_2183_ecu_id",

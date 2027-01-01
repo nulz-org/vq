@@ -5,17 +5,21 @@ from __future__ import annotations
 import contextlib
 import importlib
 import struct
-import threading
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Protocol, Self, cast
+from typing import TYPE_CHECKING, Protocol, cast
 
 from nulz_studio_sdk import NegativeResponseError, ProtocolError
 
 from .protocols_ncs_codec import (
+    NISSAN_IO_CONCURRENT_GROUP1_LIDS,
     NISSAN_NCS_SESSION_EXTENDED,
     NISSAN_WORK_SUPPORT_APPLY,
     NISSAN_WORK_SUPPORT_FINISH,
     NISSAN_WORK_SUPPORT_STORE,
+    NissanKeepaliveLoop,
+    check_io_control_conflict,
+    decode_support_bitmap_bank,
+    nissan_active_procedure_guard,
 )
 from .protocols_ncs_dids import (
     NISSAN_NCS_EXCLUDED_DIDS,
@@ -23,22 +27,13 @@ from .protocols_ncs_dids import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Collection, Generator
+    import threading
+    from collections.abc import Callable, Generator, Sequence
 
 
 class _Crc16Module(Protocol):
     def vin_write_payload(self, vin: str | bytes) -> bytes: ...
     def verify_vin_readback(self, payload: bytes | bytearray | memoryview) -> tuple[str, bool]: ...
-
-
-class _KeepaliveTarget(Protocol):
-    def tester_present(self, *, suppress_response: bool = ..., timeout_s: float = ...) -> None: ...
-
-
-class _GuardTarget(Protocol):
-    def release_active_procedures(
-        self, *, return_default_session: bool = ..., timeout_s: float = ...
-    ) -> None: ...
 
 
 NISSAN_IO_CONTROL_STATUS = 0x01
@@ -52,13 +47,6 @@ NISSAN_ROUTINE_STATUS_COMPLETE = 0x02
 NISSAN_ROUTINE_STATUS_ABORTED = 0x04
 
 NISSAN_WORK_SUPPORT_VIN_LID = 0x81
-
-# Silicon-verified Group 1 concurrent allowlist from the identical 32-byte SID 0x30 conflict
-# matrix across all 34 layouts (JK08A:0x022DE8 / 1EK7A:0x02331C). Every other IOLID is Group 0
-# (strict single-slot: conflict returns NRC 0x22 AND resets all active tests via 0x0002E76E).
-NISSAN_IO_CONCURRENT_GROUP1_LIDS: frozenset[int] = frozenset(
-    {0x05, 0x06, 0x0C, 0x0D, 0x0E, 0x0F, 0x2B, 0x33, 0x34, 0x41, 0x42, 0x61, 0x62}
-)
 
 
 def _import_crc16() -> _Crc16Module:
@@ -78,41 +66,6 @@ def _import_crc16() -> _Crc16Module:
     raise RuntimeError("crc16 protocol helper is not bundled or installed")
 
 
-def check_io_control_conflict(
-    active_lids: Collection[int],
-    candidate_lid: int,
-) -> frozenset[int]:
-    """Return active IOLIDs conflicting with ``candidate_lid`` under the 32-byte ECU mask.
-
-    Starting any conflicting IOLID causes Hitachi CAN firmware to return NRC ``0x22``
-    and immediately reset all active ``0x30`` outputs; callers must release conflicting
-    LIDs with ``30 <LID> 11`` first.
-    """
-    cand = int(candidate_lid) & 0xFF
-    others = {int(lid) & 0xFF for lid in active_lids} - {cand}
-    if not others:
-        return frozenset()
-    if cand in NISSAN_IO_CONCURRENT_GROUP1_LIDS:
-        return frozenset(lid for lid in others if lid not in NISSAN_IO_CONCURRENT_GROUP1_LIDS)
-    return frozenset(others)
-
-
-def decode_support_bitmap_bank(base_id: int, bitmap4: bytes) -> tuple[frozenset[int], bool]:
-    """Decode one 4-byte MSB-first Nissan support bitmap bank into ``(ids, has_next_bank)``."""
-    if len(bitmap4) < 4:
-        raise ProtocolError(
-            f"support bitmap bank 0x{base_id:X} requires 4 bytes, got {len(bitmap4)}"
-        )
-    supported: set[int] = set()
-    for offset in range(1, 32):
-        byte_idx = (offset - 1) // 8
-        bit_mask = 0x80 >> ((offset - 1) % 8)
-        if bitmap4[byte_idx] & bit_mask:
-            supported.add(base_id + offset)
-    has_next = bool(bitmap4[3] & 0x01)
-    return frozenset(supported), has_next
-
-
 @dataclass(frozen=True)
 class NissanDiagnosticCapabilities:
     """Live capability snapshot queried via CAN ``0x30``/``0x31``/``0x32``/``0x3B``/``0x22``."""
@@ -127,83 +80,6 @@ class NissanDiagnosticCapabilities:
     nats_locked: bool
 
 
-class NissanKeepaliveLoop:
-    """Background ``3E 01`` TesterPresent loop protecting extended session against S3=5.0 s."""
-
-    def __init__(
-        self,
-        session: _KeepaliveTarget,
-        *,
-        interval_s: float = 1.5,
-        timeout_s: float = 0.5,
-    ) -> None:
-        if interval_s <= 0.0 or interval_s >= 4.5:
-            raise ValueError(f"keepalive interval must be in (0, 4.5) s, got {interval_s}")
-        self._session = session
-        self._interval_s = float(interval_s)
-        self._timeout_s = float(timeout_s)
-        self._stop = threading.Event()
-        self._thread: threading.Thread | None = None
-        self.sent_count = 0
-        self.last_error: str = ""
-
-    def _run(self) -> None:
-        while not self._stop.wait(self._interval_s):
-            if not getattr(self._session, "is_open", True):
-                break
-            try:
-                self._session.tester_present(suppress_response=False, timeout_s=self._timeout_s)
-                self.sent_count += 1
-            except Exception as exc:  # noqa: BLE001
-                if not getattr(self._session, "is_open", True):
-                    break
-                self.last_error = str(exc)
-
-    def start(self) -> None:
-        if self._thread is not None and self._thread.is_alive():
-            return
-        reg = getattr(self._session, "_register_keepalive", None)
-        if callable(reg):
-            reg(self)
-        self._stop.clear()
-        self._thread = threading.Thread(target=self._run, name="nissan-ncs-keepalive", daemon=True)
-        self._thread.start()
-
-    def stop(self) -> None:
-        self._stop.set()
-        if self._thread is not None:
-            if self._thread is not threading.current_thread():
-                self._thread.join(timeout=max(0.5, self._interval_s + 0.5))
-            self._thread = None
-        unreg = getattr(self._session, "_unregister_keepalive", None)
-        if callable(unreg):
-            unreg(self)
-
-    def __enter__(self) -> Self:
-        self.start()
-        return self
-
-    def __exit__(self, *_exc: object) -> None:
-        self.stop()
-
-
-@contextlib.contextmanager
-def nissan_active_procedure_guard(
-    session: _GuardTarget,
-    *,
-    return_default_session: bool = False,
-    timeout_s: float = 0.5,
-) -> Generator[None]:
-    """Guarantee release of tracked ``0x30`` IOLIDs and ``0x31`` routines on exit."""
-    try:
-        yield
-    finally:
-        session.release_active_procedures(
-            return_default_session=return_default_session,
-            timeout_s=timeout_s,
-        )
-
-
 class _NissanNcsServicesMixin:
     """Service methods (0x30/0x31/0x32/0x3B/VIN/discovery/keepalive) for ``NissanNcsSession``."""
 
@@ -211,6 +87,7 @@ class _NissanNcsServicesMixin:
         _lock: threading.RLock
         _active_session: int
         _active_io_lids: set[int]
+        _io_stop_candidates: dict[int, tuple[tuple[int, bytes], ...]]
         _active_rids: set[int]
         _active_ws_lids: set[int]
         _tx_attempted_actions: dict[str, tuple[str, int]]
@@ -219,6 +96,7 @@ class _NissanNcsServicesMixin:
         _sleep: Callable[[float], None]
 
         def _is_listen_only(self) -> bool: ...
+        def _reset_extended_session_state(self) -> None: ...
         def _invalidate_session_cache(self) -> None: ...
         def _enter_after_sales_session_best_effort(self, *, timeout_s: float = ...) -> None: ...
         def start_diagnostic_session(
@@ -259,6 +137,100 @@ class _NissanNcsServicesMixin:
         """Return currently tracked or TX-attempted ``0x30`` IOLIDs conflicting with ``lid``."""
         with self._lock:
             return check_io_control_conflict(self._effective_active_io_lids(), int(lid) & 0xFF)
+
+    def nissan_active_io_lids(self) -> frozenset[int]:
+        """Return all confirmed or TX-attempted ``0x30`` IOLIDs active on this session."""
+        with self._lock:
+            return self._effective_active_io_lids()
+
+    def nissan_set_io_stop_candidates(
+        self, lid: int, candidates: Sequence[tuple[int, bytes]]
+    ) -> None:
+        """Register ordered ``(control_option, state)`` stop fallbacks for ``lid``."""
+        with self._lock:
+            lid_b = int(lid) & 0xFF
+            seq = tuple((int(opt) & 0xFF, bytes(data)) for opt, data in candidates)
+            if seq:
+                self._io_stop_candidates[lid_b] = seq
+            else:
+                self._io_stop_candidates.pop(lid_b, None)
+
+    def nissan_query_io_bitmap(
+        self,
+        *,
+        banks: tuple[int, ...] = (0x00, 0x20, 0x40, 0x60),
+        timeout_s: float = 1.5,
+    ) -> frozenset[int]:
+        """Query live SID ``0x30`` support bitmap banks fail-closed with S3 recovery."""
+        with self._lock:
+            self._require_writable("Active Test bitmap (0x30)")
+            self._enter_after_sales_session_best_effort(timeout_s=min(timeout_s, 1.5))
+            try:
+                supported, banks_read, nats_locked = self._query_local_bitmap_banks(
+                    0x30, banks, strict=True, timeout_s=min(timeout_s, 1.5)
+                )
+            except NegativeResponseError as exc:
+                if exc.nrc != 0x80 or self._active_session != NISSAN_NCS_SESSION_EXTENDED:
+                    raise
+                self._reset_extended_session_state()
+                self.start_diagnostic_session(
+                    NISSAN_NCS_SESSION_EXTENDED, timeout_s=min(timeout_s, 1.0)
+                )
+                supported, banks_read, nats_locked = self._query_local_bitmap_banks(
+                    0x30, banks, strict=True, timeout_s=min(timeout_s, 1.5)
+                )
+            if nats_locked:
+                raise ProtocolError(
+                    "ECU denied 0x30 capability bitmap query (NATS-locked or NRC 0x22)"
+                )
+            if banks_read == 0:
+                raise ProtocolError("ECU rejected live 0x30 0x00 support bitmap query")
+            return supported
+
+    def _try_release_io_candidates(
+        self,
+        lid_b: int,
+        candidates: tuple[tuple[int, bytes], ...],
+        *,
+        timeout_s: float,
+    ) -> bytes:
+        last_exc: NegativeResponseError | None = None
+        for idx, (opt_b, state) in enumerate(candidates):
+            try:
+                resp = bytes(
+                    self.uds_request(0x30, bytes((lid_b, opt_b)) + state, timeout_s=timeout_s)
+                )
+            except NegativeResponseError as exc:
+                if exc.nrc not in (0x12, 0x13, 0x31) or idx + 1 >= len(candidates):
+                    raise
+                last_exc = exc
+            else:
+                self._active_io_lids.discard(lid_b)
+                self._io_stop_candidates.pop(lid_b, None)
+                self._clear_stopped_tx_attempts("io_control", lid_b)
+                return resp
+        assert last_exc is not None  # noqa: S101
+        raise last_exc
+
+    def nissan_release_io_control(self, lid: int, *, timeout_s: float = 1.0) -> bytes:
+        """Release ``lid`` via registered stop fallbacks without re-marking it active."""
+        with self._lock:
+            lid_b = int(lid) & 0xFF
+            self._require_writable(f"Active Test stop (0x30 0x{lid_b:02X})")
+            self._enter_after_sales_session_best_effort(timeout_s=timeout_s)
+            candidates = self._io_stop_candidates.get(
+                lid_b, ((NISSAN_IO_CONTROL_RETURN_TO_ECU, b""),)
+            )
+            try:
+                return self._try_release_io_candidates(lid_b, candidates, timeout_s=timeout_s)
+            except NegativeResponseError as exc:
+                if exc.nrc != 0x80 or self._active_session != NISSAN_NCS_SESSION_EXTENDED:
+                    raise
+                self._reset_extended_session_state()
+                self.start_diagnostic_session(
+                    NISSAN_NCS_SESSION_EXTENDED, timeout_s=min(timeout_s, 1.0)
+                )
+                return self._try_release_io_candidates(lid_b, candidates, timeout_s=timeout_s)
 
     def nissan_mark_action_tx_attempted(self, action_id: str, wire_kind: str, item_id: int) -> None:
         """Record that ``action_id`` passed pre-TX guards and is about to transmit."""
@@ -498,6 +470,7 @@ class _NissanNcsServicesMixin:
         bases: tuple[int, ...],
         *,
         probe_all_banks: bool = False,
+        strict: bool = False,
         timeout_s: float = 1.0,
     ) -> tuple[frozenset[int], int, bool]:
         found: set[int] = set()
@@ -511,14 +484,28 @@ class _NissanNcsServicesMixin:
                     raise
                 if exc.nrc == 0x22 and idx == 0:
                     nats_locked = True
+                elif strict and idx > 0:
+                    raise ProtocolError(
+                        f"ECU rejected continuation 0x{sid:02X} 0x{base:02X} support bitmap "
+                        f"(NRC 0x{exc.nrc:02X})"
+                    ) from exc
                 break
             if len(body) < 5 or body[0] != base:
+                if strict:
+                    raise ProtocolError(
+                        f"malformed 0x{sid:02X} 0x{base:02X} support bitmap response: "
+                        f"{body.hex(' ')}"
+                    )
                 break
             ids, has_next = decode_support_bitmap_bank(base, body[1:5])
             found.update(ids)
             banks_read += 1
             if not has_next and not probe_all_banks:
                 break
+            if strict and has_next and idx + 1 >= len(bases):
+                raise ProtocolError(
+                    f"ECU advertised unqueried 0x{sid:02X} bitmap banks beyond 0x{base:02X}"
+                )
         return frozenset(found), banks_read, nats_locked
 
     def _query_sid22_bitmap_family(
@@ -632,7 +619,7 @@ class _NissanNcsServicesMixin:
             except NegativeResponseError as exc:
                 if exc.nrc != 0x80 or self._active_session != NISSAN_NCS_SESSION_EXTENDED:
                     raise
-                self._invalidate_session_cache()
+                self._reset_extended_session_state()
                 self.start_diagnostic_session(
                     NISSAN_NCS_SESSION_EXTENDED, timeout_s=min(timeout_s, 1.0)
                 )
@@ -694,14 +681,7 @@ class _NissanNcsServicesMixin:
             )
             for lid in io_lids:
                 with contextlib.suppress(Exception):
-                    self.nissan_io_control(
-                        lid,
-                        NISSAN_IO_CONTROL_RETURN_TO_ECU,
-                        b"",
-                        check_conflict=False,
-                        timeout_s=timeout_s,
-                    )
-                    self._clear_stopped_tx_attempts("io_control", lid)
+                    self.nissan_release_io_control(lid, timeout_s=timeout_s)
             for rid in rids:
                 if self._stop_routine_with_retry(
                     rid,

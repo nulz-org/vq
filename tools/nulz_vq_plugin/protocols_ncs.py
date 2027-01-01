@@ -127,6 +127,7 @@ class NissanNcsSession(_NissanNcsPollingMixin, UdsSession, _NissanNcsServicesMix
         self._active_session = NISSAN_NCS_SESSION_DEFAULT
         self._nissan_active_lid: int | None = None
         self._active_io_lids: set[int] = set()
+        self._io_stop_candidates: dict[int, tuple[tuple[int, bytes], ...]] = {}
         self._active_rids: set[int] = set()
         self._active_ws_lids: set[int] = set()
         self._tx_attempted_actions: dict[str, tuple[str, int]] = {}
@@ -153,29 +154,40 @@ class NissanNcsSession(_NissanNcsPollingMixin, UdsSession, _NissanNcsServicesMix
 
     def _clear_active_procedure_tracking(self) -> None:
         self._active_io_lids = set()
+        self._io_stop_candidates = {}
         self._active_rids = set()
         self._active_ws_lids = set()
         self._tx_attempted_actions = {}
 
-    def _invalidate_session_cache(self) -> None:
+    def _reset_extended_session_state(self) -> None:
+        """Reset cached session/DDDI state on S3 timeout without erasing active procedure state."""
         super()._invalidate_session_cache()
         self._active_session = NISSAN_NCS_SESSION_DEFAULT
         self._nissan_active_lid = None
         self._unsupported_dids = set()
         self._dddi_failed_sigs = set()
+
+    def _invalidate_session_cache(self) -> None:
+        self._reset_extended_session_state()
         self._clear_active_procedure_tracking()
 
     def close(self) -> None:
         self._stop_attached_keepalives()
         with self._lock:
-            was_extended = (
+            can_release = (
                 self.is_open
-                and self._active_session not in (0x01, NISSAN_NCS_SESSION_DEFAULT)
                 and getattr(self.connection, "is_open", False)
                 and not getattr(self.connection.config, "listen_only", True)
             )
-            if was_extended:
-                self.release_active_procedures(return_default_session=True, timeout_s=0.25)
+            was_extended = self._active_session not in (0x01, NISSAN_NCS_SESSION_DEFAULT)
+            has_active_procs = bool(
+                self._active_io_lids
+                or self._active_rids
+                or self._active_ws_lids
+                or self._tx_attempted_actions
+            )
+            if can_release and (was_extended or has_active_procs):
+                self.release_active_procedures(return_default_session=was_extended, timeout_s=0.25)
             super().close()
             self._invalidate_session_cache()
             with self._state_lock:

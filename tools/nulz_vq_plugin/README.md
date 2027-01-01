@@ -136,19 +136,23 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
     adjacent targets, sharing the Combination Meter DTC map across both
     `0x743/0x763` and early-V36 `0x75B/0x77B`).
   - Declarative `ServiceActionProvider` (`service_actions.py`,
-    `service_actions_chassis.py`, `service_actions_body.py`, activated
-    automatically on Plugin API v1.1+ hosts) exposing 18 silicon-verified ECM
-    Active Tests (`0x30`), Work Support Routines (`0x31`/`0x32`), and Write
-    Work Support (`0x3B`, including `3B 81` VIN with CRC-16/X-25 LE), 2
-    KOEO/state-gated RE5R05A TCM K-Line `0x14` NVM reset actions (Level 11/12),
-    14 capability-bitmap-gated CAN & K-Line chassis/drivetrain actions, and 32
-    fail-closed comfort/body/lighting actions (HVAC actuator/door tests, Door
-    Motor Starting Position Reset & settings; TPMS lamp/flasher tests &
-    bitmap-routed ID Registration; Auto Drive Pos seat/column motor tests, Easy
-    Exit settings & UDS end-stop learning; Intelligent Key safe antenna/buzzer/
-    indicator tests with key/NATS/ESCL/VIN excluded; AFS swivel/levelizer tests
-    & SpecA/SpecB calibration adjustments; and K-Line Head Lamp Levelizer lamp
-    test & height-sensor initialization).
+    `service_actions_chassis.py`, `service_actions_body.py`,
+    `service_actions_bcm_ipdm.py`, activated automatically on Plugin API v1.1+
+    hosts) exposing 18 silicon-verified ECM Active Tests (`0x30`), Work Support
+    Routines (`0x31`/`0x32`), and Write Work Support (`0x3B`, including `3B 81`
+    VIN with CRC-16/X-25 LE), 2 KOEO/state-gated RE5R05A TCM K-Line `0x14` NVM
+    reset actions (Level 11/12), 14 capability-bitmap-gated CAN & K-Line
+    chassis/drivetrain actions, 32 fail-closed comfort/body/lighting actions
+    (HVAC actuator/door tests, Door Motor Starting Position Reset & settings;
+    TPMS lamp/flasher tests & bitmap-routed ID Registration; Auto Drive Pos
+    seat/column motor tests, Easy Exit settings & UDS end-stop learning;
+    Intelligent Key safe antenna/buzzer/indicator tests with key/NATS/ESCL/VIN
+    excluded; AFS swivel/levelizer tests & SpecA/SpecB calibration adjustments;
+    and K-Line Head Lamp Levelizer lamp test & height-sensor initialization),
+    and 23 fail-closed FM-platform BCM (`0x745/0x765`, 19 lighting/indicator/
+    chime/defogger tests) and IPDM E/R (`0x74D/0x76D`, 4 relay tests) SID
+    `0x30` Active Tests with live multi-bank bitmap + variant-signature gating
+    and multi-dialect stop fallbacks.
 - **Bundled Data Pack, Stock ROM Definitions, Image Resolver & Patch Overlays (`rom_definition_source`, `rom_image_resolver`, `rom_overlay_provider`)**:
   - `data/pack.toml` declares the bundled data-pack metadata (`id`, `name`,
     `rom_defs_name`, `version`) and `[pack.assets]` paths alongside the strictly
