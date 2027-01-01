@@ -1,7 +1,7 @@
 """Generate and check committed ``defs/patch-pack.json`` completely offline (no Docker/Memgraph).
 
-Produces a compact (~350-500 KiB) ``patch-pack-v1`` artifact consumable by both
-the CLI builder and ``nulz-plugin-vq``:
+Produces a deterministic, pretty-printed (``indent=2``) ``patch-pack-v1``
+artifact consumable by both the CLI builder and ``nulz-plugin-vq``:
 - ``archetype_templates`` + relocations (from ``patches/archetype-templates.json``),
 - ``checksum_schemas`` (all 36 schemas from ``patches/checksum-layouts.toml``),
 - ``feature_graph`` metadata,
@@ -284,11 +284,9 @@ def build_patch_pack_doc(root: Path = ROOT) -> dict[str, Any]:
 
 
 def render_patch_pack_bytes(root: Path = ROOT) -> bytes:
-    """Render deterministic compact UTF-8 JSON bytes and validate via Layer-0 codec."""
+    """Render deterministic formatted UTF-8 JSON bytes and validate via Layer-0 codec."""
     doc = build_patch_pack_doc(root)
-    rendered = (
-        json.dumps(doc, separators=(",", ":"), sort_keys=True, ensure_ascii=True) + "\n"
-    ).encode("utf-8")
+    rendered = (json.dumps(doc, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode("utf-8")
     loads_patch_pack(rendered, source_label="rendered patch-pack.json")
     return rendered
 

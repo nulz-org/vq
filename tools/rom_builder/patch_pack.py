@@ -4,7 +4,7 @@ Bundled into ``nulz-plugin-vq`` as ``vq_rom_builder/patch_pack.py``. Contains
 zero runtime imports from ``tools.*``, ``romcore``, ``patches``, ``kb``, or
 third-party packages.
 
-A committed ``defs/patch-pack.json`` (~350-500 KiB) bundles:
+A committed ``defs/patch-pack.json`` (pretty-printed JSON) bundles:
 - ``archetype_templates``: relocatable SH-2E ELF templates + relocations,
 - ``checksum_schemas``: all 36 ROM checksum schemas,
 - ``feature_graph``: declarative Feature Graph + VQBH section/anchor metadata,
@@ -45,7 +45,7 @@ __all__ = [
 
 PATCH_PACK_SCHEMA_VERSION = 1
 PATCH_PACK_FORMAT = "patch-pack-v1"
-MAX_PATCH_PACK_BYTES = 640 * 1024
+MAX_PATCH_PACK_BYTES = 4 * 1024 * 1024
 EXPECTED_CHECKSUM_SCHEMA_COUNT = 36
 VALID_FUSED_ABI_CLASSES: frozenset[str] = frozenset({"exp2d", "exp1d", "r4"})
 

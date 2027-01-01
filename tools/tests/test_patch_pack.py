@@ -12,6 +12,7 @@ import pytest
 from tools.mapkit import build_patch_pack
 from tools.rom_builder import (
     EXPECTED_CHECKSUM_SCHEMA_COUNT,
+    MAX_PATCH_PACK_BYTES,
     PATCH_PACK_FORMAT,
     PATCH_PACK_SCHEMA_VERSION,
     RomBuilderError,
@@ -44,10 +45,16 @@ def test_patch_pack_module_is_layer0_stdlib_only() -> None:
 def test_committed_patch_pack_validates_and_meets_size_and_coverage_contract() -> None:
     assert PATCH_PACK_PATH.is_file()
     raw = PATCH_PACK_PATH.read_bytes()
-    assert 200 * 1024 <= len(raw) <= 550 * 1024, f"unexpected patch-pack size: {len(raw)} B"
+    assert 500 * 1024 <= len(raw) <= MAX_PATCH_PACK_BYTES, (
+        f"unexpected patch-pack size: {len(raw)} B"
+    )
     assert build_patch_pack.check_bundle_limits(raw, ROOT) == []
 
     pack = load_patch_pack(PATCH_PACK_PATH)
+    expected_formatted = (
+        json.dumps(pack, indent=2, sort_keys=True, ensure_ascii=True) + "\n"
+    ).encode("utf-8")
+    assert raw == expected_formatted, "defs/patch-pack.json must be pretty-printed (indent=2)"
     assert pack["schema_version"] == PATCH_PACK_SCHEMA_VERSION
     assert pack["pack_format"] == PATCH_PACK_FORMAT
     assert pack["pack_version"].startswith("v1-")
