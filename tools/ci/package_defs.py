@@ -13,29 +13,60 @@ import zipfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from tools.ci.release_version import parse_semver
+
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
 ROOT = Path(__file__).resolve().parents[2]
+_GIT_REPO_ENV_VARS = frozenset(
+    {
+        "GIT_DIR",
+        "GIT_WORK_TREE",
+        "GIT_COMMON_DIR",
+        "GIT_INDEX_FILE",
+        "GIT_OBJECT_DIRECTORY",
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    }
+)
+
+
+def _clean_git_env() -> dict[str, str]:
+    return {k: v for k, v in os.environ.items() if k not in _GIT_REPO_ENV_VARS}
 
 
 def _git_bin() -> str:
     return shutil.which("git") or "git"
 
 
-def build_package(output: Path | str, *, force: bool = False, root: Path = ROOT) -> Path:
+def _normalize_package_version(raw: str) -> str:
+    parsed = parse_semver(raw)
+    if parsed.build:
+        raise ValueError(f"package version must not include build metadata: {raw!r}")
+    return parsed.canonical
+
+
+def build_package(
+    output: Path | str,
+    *,
+    force: bool = False,
+    version: str | None = None,
+    root: Path = ROOT,
+) -> Path:
     output = Path(output)
     if output.exists() and not force:
         raise FileExistsError(f"output already exists: {output}")
 
+    normalized_version = _normalize_package_version(version) if version is not None else None
     git_bin = _git_bin()
+    clean_env = _clean_git_env()
     commit = subprocess.check_output(  # noqa: S603
-        [git_bin, "rev-parse", "--verify", "HEAD"], cwd=root, text=True
+        [git_bin, "rev-parse", "--verify", "HEAD"], cwd=root, env=clean_env, text=True
     ).strip()
 
     def read_blob(path: str) -> bytes:
         return subprocess.check_output(  # noqa: S603
-            [git_bin, "cat-file", "blob", f"{commit}:{path}"], cwd=root
+            [git_bin, "cat-file", "blob", f"{commit}:{path}"], cwd=root, env=clean_env
         )
 
     rom_def_paths = [
@@ -43,6 +74,7 @@ def build_package(output: Path | str, *, force: bool = False, root: Path = ROOT)
         for line in subprocess.check_output(  # noqa: S603
             [git_bin, "ls-tree", "-r", "--name-only", commit, "--", "defs/rom-defs"],
             cwd=root,
+            env=clean_env,
             text=True,
         ).splitlines()
         if line
@@ -57,6 +89,7 @@ def build_package(output: Path | str, *, force: bool = False, root: Path = ROOT)
         for line in subprocess.check_output(  # noqa: S603
             [git_bin, "ls-tree", "-r", "--name-only", commit, "--", "defs/patch-overlays"],
             cwd=root,
+            env=clean_env,
             text=True,
         ).splitlines()
         if line
@@ -67,6 +100,7 @@ def build_package(output: Path | str, *, force: bool = False, root: Path = ROOT)
         for line in subprocess.check_output(  # noqa: S603
             [git_bin, "ls-tree", "-r", "--name-only", commit, "--", "defs/patch-pack"],
             cwd=root,
+            env=clean_env,
             text=True,
         ).splitlines()
         if line
@@ -80,10 +114,12 @@ def build_package(output: Path | str, *, force: bool = False, root: Path = ROOT)
     }
 
     members["VERSION.txt"] = f"{commit}\n".encode("ascii")
-    manifest = {
+    manifest: dict[str, object] = {
         "commit": commit,
         "sha256": {path: hashlib.sha256(data).hexdigest() for path, data in members.items()},
     }
+    if normalized_version is not None:
+        manifest["version"] = normalized_version
     members["MANIFEST.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode(
         "utf-8"
     )
@@ -107,9 +143,14 @@ def build_package(output: Path | str, *, force: bool = False, root: Path = ROOT)
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--version",
+        default=None,
+        help="Optional release SemVer version to record in MANIFEST.json",
+    )
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args(argv)
-    output = build_package(args.output, force=args.force)
+    output = build_package(args.output, force=args.force, version=args.version)
     print(f"status=PASS output={output} bytes={output.stat().st_size}")
     return 0
 

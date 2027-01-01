@@ -105,3 +105,33 @@ def test_kb_architecture_specs_checks_entity_and_step_specs(tmp_path):
         "kb/block/demo.toml: specs names no repository file: 'defs/analysis/missing-block.md'",
         expected_step,
     ]
+
+
+def test_plugin_dev_version_hygiene_rejects_manual_bumps_and_literals(tmp_path):
+    plugin_dir = tmp_path / "tools" / "nulz_vq_plugin"
+    plugin_dir.mkdir(parents=True)
+    toml_path = plugin_dir / "plugin.toml"
+    py_path = plugin_dir / "plugin.py"
+
+    toml_path.write_text('[plugin]\nid = "nulz.vq"\nversion = "0.0.0"\n', encoding="utf-8")
+    py_path.write_text("VQ_PLUGIN_VERSION: str = _load_plugin_version()\n", encoding="utf-8")
+    assert check_doc_contracts.check_plugin_dev_version(tmp_path) == []
+
+    # Manual SemVer bump in plugin.toml fails source-check.
+    toml_path.write_text('[plugin]\nid = "nulz.vq"\nversion = "1.24.0"\n', encoding="utf-8")
+    hits = check_doc_contracts.check_plugin_dev_version(tmp_path)
+    assert len(hits) == 1
+    assert "0.0.0" in hits[0] and "1.24.0" in hits[0]
+
+    # Hardcoded literal in plugin.py fails source-check even when plugin.toml is 0.0.0.
+    toml_path.write_text('[plugin]\nid = "nulz.vq"\nversion = "0.0.0"\n', encoding="utf-8")
+    py_path.write_text('VQ_PLUGIN_VERSION = "0.0.0"\n', encoding="utf-8")
+    hits = check_doc_contracts.check_plugin_dev_version(tmp_path)
+    assert len(hits) == 1
+    assert "not hardcoded as a literal" in hits[0]
+
+    # Missing assignment fails closed.
+    py_path.write_text("VQ_PLUGIN_ID = 'nulz.vq'\n", encoding="utf-8")
+    hits = check_doc_contracts.check_plugin_dev_version(tmp_path)
+    assert len(hits) == 1
+    assert "missing top-level VQ_PLUGIN_VERSION" in hits[0]

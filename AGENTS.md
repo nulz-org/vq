@@ -94,11 +94,17 @@ VQ35HR, VQ37VHR on Renesas SH7058/SH7059 SH-2E). Active target: owned
 - Reviews adding functions, maps, or calculations place them in the native `kb`
   architecture (`kb/block/`, `kb/stage/`, `kb/endpoint/`, `kb/chain/`; use
   `uv run kb suggest --blocks --layout 7mfk` and `uv run kb check --only blocks --only chains`).
-- Any change to `tools/nulz_vq_plugin/` or its bundled data-pack assets
-  (`defs/telemetry/`, `defs/rom-defs/`) must bump the
-  plugin SemVer in both `tools/nulz_vq_plugin/plugin.toml` (`version`) and
-  `tools/nulz_vq_plugin/plugin.py` (`VQ_PLUGIN_VERSION`) in the same
-  commit/PR so `nulz studio` Plugin Manager offers the update cleanly.
+- Plugin versioning is tag-driven: keep `version = "0.0.0"` in tracked
+  `tools/nulz_vq_plugin/plugin.toml` (enforced by `make source-check`) and load
+  `VQ_PLUGIN_VERSION` from sibling `plugin.toml` in `tools/nulz_vq_plugin/plugin.py`.
+  Do not bump plugin SemVer manually in PRs. Cut `nulz.vq` plugin and `vq-defs`
+  releases via `.github/workflows/release.yml` (`workflow_dispatch` with
+  `bump` = `rc`/`patch`/`minor`/`major` or explicit `tag`, or by pushing a
+  `v*.*.*` tag on a commit with a green `Verify` run on `master`; prerelease
+  tags publish with `prerelease=true`). When stepping `api_version` in
+  `tools/nulz_vq_plugin/plugin.toml` and `plugin.py`, add the matching
+  `release_api_versions` entry in `nulz-org/studio`'s `plugin-catalog.json`
+  before tagging the release.
 - Commit coherent single-subsystem changes locally on a feature branch for a
   pull request into `master` (never commit directly to `master`; explain
   cross-subsystem exceptions in the body; leave unrelated/other-session

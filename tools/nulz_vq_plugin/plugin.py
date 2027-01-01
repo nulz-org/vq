@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import contextlib
+import tomllib
+import zipfile
 from pathlib import Path
 
 if __package__ is None or not __package__:
@@ -53,7 +55,39 @@ from .watch import NissanNcsDynamicWatchProvider, VqDynamicWatchProvider
 
 VQ_PLUGIN_ID = "nulz.vq"
 VQ_PLUGIN_NAME = "Nissan VQ HR / Hitachi Platform"
-VQ_PLUGIN_VERSION = "1.23.0"
+
+
+def _read_sibling_manifest_bytes() -> bytes:
+    toml_path = Path(__file__).resolve().with_name("plugin.toml")
+    if toml_path.is_file():
+        return toml_path.read_bytes()
+    loader = globals().get("__loader__")
+    archive = getattr(loader, "archive", None)
+    if isinstance(archive, str) and archive:
+        archive_path = Path(archive)
+        if archive_path.is_file():
+            prefix = str(getattr(loader, "prefix", "") or "").replace("\\", "/")
+            candidates = (f"{prefix}plugin.toml", "plugin.toml") if prefix else ("plugin.toml",)
+            with zipfile.ZipFile(archive_path, "r") as zf:
+                names = set(zf.namelist())
+                for member in candidates:
+                    if member in names:
+                        return zf.read(member)
+    raise FileNotFoundError(f"sibling plugin.toml not found next to {__file__}")
+
+
+def _load_plugin_version() -> str:
+    doc = tomllib.loads(_read_sibling_manifest_bytes().decode("utf-8"))
+    plugin_tbl = doc.get("plugin")
+    if not isinstance(plugin_tbl, dict):
+        raise TypeError("plugin.toml is missing [plugin] table")
+    version = str(plugin_tbl.get("version") or "").strip()
+    if not version:
+        raise ValueError("plugin.toml is missing [plugin].version")
+    return version
+
+
+VQ_PLUGIN_VERSION: str = _load_plugin_version()
 
 VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
     "protocol",

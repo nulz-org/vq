@@ -1,0 +1,267 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Auto-increment from latest v* SemVer tag (ignored when tag is provided)"
+        required: false
+        type: choice
+        default: "rc"
+        options:
+          - rc
+          - patch
+          - minor
+          - major
+      tag:
+        description: "Optional explicit SemVer tag (e.g. v1.24.0-rc.1 or 1.24.0); overrides bump"
+        required: false
+        default: ""
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Release preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      sha: ${{ steps.meta.outputs.sha }}
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.12.19"
+          python-version: "3.11"
+          enable-cache: false
+      - name: Resolve and validate release metadata
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_BUMP: ${{ inputs.bump }}
+        run: |
+          source_sha=$(git rev-parse --verify "${GITHUB_SHA}^{commit}")
+          uv run --no-project python -m tools.ci.release_version resolve \
+            --ref-type "${GITHUB_REF_TYPE}" \
+            --ref-name "${GITHUB_REF_NAME}" \
+            --input-tag "${INPUT_TAG}" \
+            --bump "${INPUT_BUMP}" \
+            --head-sha "${source_sha}" \
+            --github-output "${GITHUB_OUTPUT}"
+          echo "sha=${source_sha}" >> "${GITHUB_OUTPUT}"
+      - name: Enforce green Verify run on master
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ steps.meta.outputs.sha }}
+        run: |
+          run_id=$(gh run list --repo "${GITHUB_REPOSITORY}" --workflow verify.yml \
+            --branch master --commit "${SOURCE_SHA}" --status success \
+            --limit 10 --json databaseId,event \
+            --jq '[.[] | select(.event != "pull_request")][0].databaseId // empty')
+          if [[ -z "${run_id}" ]]; then
+            echo "::error::No successful Verify run for ${SOURCE_SHA} on master"
+            exit 1
+          fi
+          echo "Verified green Verify run ${run_id} for ${SOURCE_SHA} on master."
+
+  package-defs:
+    name: Package editor definitions
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.preflight.outputs.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.12.19"
+          python-version: "3.11"
+          enable-cache: false
+      - name: Archive the registered definitions
+        env:
+          VERSION: ${{ needs.preflight.outputs.version }}
+        run: |
+          package="tmp/vq-defs-v${VERSION}.zip"
+          uv run --no-project python -m tools.ci.package_defs \
+            --output "${package}" \
+            --version "${VERSION}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: defs-package
+          path: tmp/vq-defs-v${{ needs.preflight.outputs.version }}.zip
+          if-no-files-found: error
+          overwrite: true
+
+  package-nulz-plugin:
+    name: Package nulz VQ HR plugin
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.preflight.outputs.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.12.19"
+          python-version: "3.11"
+          enable-cache: false
+      - name: Build and verify the nulz.vq plugin archive
+        env:
+          VERSION: ${{ needs.preflight.outputs.version }}
+        run: |
+          PYTHONPATH=tools/romcore/src uv run --no-project python -m tools.nulz_vq_plugin.build_plugin_zip \
+            --output tmp/nulz-plugin \
+            --version "${VERSION}"
+          uv run --no-project python - "${VERSION}" "tmp/nulz-plugin/nulz-plugin-vq-v${VERSION}.zip" <<'PY'
+          import sys
+          import tomllib
+          import zipfile
+
+          expected, archive = sys.argv[1], sys.argv[2]
+          with zipfile.ZipFile(archive, "r") as zf:
+              plugin_ver = tomllib.loads(zf.read("plugin.toml").decode("utf-8"))["plugin"]["version"]
+              pack_ver = tomllib.loads(zf.read("data/pack.toml").decode("utf-8"))["pack"]["version"]
+          if plugin_ver != expected or pack_ver != expected:
+              raise SystemExit(
+                  f"version mismatch in {archive}: plugin.toml={plugin_ver!r}, "
+                  f"data/pack.toml={pack_ver!r}, expected={expected!r}"
+              )
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nulz-vq-plugin
+          path: tmp/nulz-plugin/nulz-plugin-vq-v${{ needs.preflight.outputs.version }}.zip
+          if-no-files-found: error
+          overwrite: true
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [preflight, package-defs, package-nulz-plugin]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      SOURCE_SHA: ${{ needs.preflight.outputs.sha }}
+      VERSION: ${{ needs.preflight.outputs.version }}
+      TAG: ${{ needs.preflight.outputs.tag }}
+      PRERELEASE: ${{ needs.preflight.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.12.19"
+          python-version: "3.11"
+          enable-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: defs-package
+          path: tmp/release
+      - uses: actions/download-artifact@v8
+        with:
+          name: nulz-vq-plugin
+          path: tmp/release
+      - name: Write release notes and checksums
+        run: |
+          uv run --no-project python -m tools.ci.release_notes \
+            --commit "${SOURCE_SHA}" \
+            --version "${VERSION}" \
+            --assets tmp/release \
+            --output tmp/release-notes.md
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git rev-parse --verify --quiet "refs/tags/${TAG}" >/dev/null; then
+            tagged_commit=$(git rev-parse --verify --quiet "refs/tags/${TAG}^{commit}" || true)
+            if [[ "${tagged_commit}" != "${SOURCE_SHA}" ]]; then
+              echo "::error::Tag ${TAG} points to ${tagged_commit:-<non-commit>} instead of ${SOURCE_SHA}"
+              exit 1
+            fi
+          fi
+
+          plugin_asset="tmp/release/nulz-plugin-vq-v${VERSION}.zip"
+          defs_asset="tmp/release/vq-defs-v${VERSION}.zip"
+          checksums="tmp/release/SHA256SUMS.txt"
+          if [[ ! -f "${plugin_asset}" || ! -f "${defs_asset}" || ! -f "${checksums}" ]]; then
+            echo "::error::Missing expected release assets in tmp/release/"
+            exit 1
+          fi
+
+          mkdir -p tmp
+          view_err_file="tmp/gh-release-view.err"
+          release_json=""
+          set +e
+          release_json=$(gh release view "${TAG}" --json isDraft 2>"${view_err_file}")
+          view_rc=$?
+          set -e
+
+          if [[ "${view_rc}" -eq 0 ]]; then
+            draft=$(jq -r '.isDraft' <<< "${release_json}")
+            if [[ "${draft}" != "true" && "${draft}" != "false" ]]; then
+              echo "::error::Unexpected isDraft value for release ${TAG}: ${draft}"
+              exit 1
+            fi
+          else
+            view_err=$(<"${view_err_file}")
+            if [[ "${view_err}" == *"release not found"* ]]; then
+              draft=""
+            else
+              echo "::error::Failed to query GitHub Release ${TAG} (exit ${view_rc}): ${view_err}"
+              exit "${view_rc}"
+            fi
+          fi
+
+          if [[ "${draft}" == "false" ]]; then
+            echo "Release ${TAG} is already published."
+            exit 0
+          fi
+
+          prerelease_flag=()
+          if [[ "${PRERELEASE}" == "true" ]]; then
+            prerelease_flag=(--prerelease)
+          fi
+
+          assets=("${plugin_asset}" "${defs_asset}" "${checksums}")
+          if [[ "${draft}" != "true" ]]; then
+            gh release create "${TAG}" --draft --target "${SOURCE_SHA}" \
+              --title "nulz vq ${TAG}" "${prerelease_flag[@]}" \
+              --notes-file tmp/release-notes.md
+          fi
+          gh release upload "${TAG}" "${assets[@]}" --clobber
+          gh release edit "${TAG}" --target "${SOURCE_SHA}" \
+            --title "nulz vq ${TAG}" \
+            --prerelease="${PRERELEASE}" \
+            --notes-file tmp/release-notes.md --draft=false

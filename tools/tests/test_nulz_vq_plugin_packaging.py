@@ -634,3 +634,96 @@ def test_vq_can_frame_decoder_total_fuel_trim_zero_centered() -> None:
     assert out2 is not None
     assert out2["total_fuel_trim_b1_pct"] == pytest.approx(3.0 + (0x66CC / 256.0 - 100.0), abs=1e-4)
     assert out2["total_fuel_trim_b2_pct"] == pytest.approx(1.0 + (0x65B3 / 256.0 - 100.0), abs=1e-4)
+
+
+def test_plugin_zip_default_dev_version_and_release_version_injection(tmp_path: Path) -> None:
+    """Default build uses 0.0.0; --version stamps plugin.toml, pack.toml, and runtime version."""
+    import subprocess
+
+    dev_summary = build_plugin_zip.build_plugin_archive(
+        output_dir=tmp_path / "dev",
+        repo_root=ROOT,
+    )
+    assert dev_summary.version == "0.0.0"
+    assert dev_summary.zip_path.name == "nulz-plugin-vq-v0.0.0.zip"
+    dev_report = verify_plugin_contract(dev_summary.zip_path, api_version="1.5")
+    assert dev_report.passed is True, dev_report.issues
+    assert dev_report.manifest is not None
+    assert dev_report.manifest.version == "0.0.0"
+    assert dev_report.errors == ()
+    assert dev_report.warnings == ()
+
+    for raw_ver, expected_ver in (("1.24.0", "1.24.0"), ("v1.24.0-rc.1", "1.24.0-rc.1")):
+        out_dir = tmp_path / f"rel-{expected_ver}"
+        summary = build_plugin_zip.build_plugin_archive(
+            output_dir=out_dir,
+            repo_root=ROOT,
+            version=raw_ver,
+        )
+        assert summary.version == expected_ver
+        assert summary.zip_path.name == f"nulz-plugin-vq-v{expected_ver}.zip"
+        with zipfile.ZipFile(summary.zip_path, "r") as zf:
+            plugin_meta = tomllib.loads(zf.read("plugin.toml").decode("utf-8"))["plugin"]
+            pack_meta = tomllib.loads(zf.read("data/pack.toml").decode("utf-8"))["pack"]
+            assert plugin_meta["version"] == expected_ver
+            assert pack_meta["version"] == expected_ver
+
+        report = verify_plugin_contract(summary.zip_path, api_version="1.5")
+        assert report.passed is True, report.issues
+        assert report.manifest is not None
+        assert report.manifest.version == expected_ver
+        assert report.errors == ()
+        assert report.warnings == ()
+
+        # Verify runtime VQ_PLUGIN_VERSION when imported from BOTH the .zip and an extracted dir.
+        extract_dir = tmp_path / f"ext-{expected_ver}"
+        with zipfile.ZipFile(summary.zip_path, "r") as zf:
+            zf.extractall(extract_dir)
+        for import_root in (summary.zip_path, extract_dir):
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    "-c",
+                    (
+                        "import sys; sys.path.insert(0, sys.argv[1]); "
+                        "import plugin; p = plugin.create_plugin(); "
+                        "rows, _ = p._protocol_info_rows(); "
+                        "assert plugin.VQ_PLUGIN_VERSION == sys.argv[2], plugin.VQ_PLUGIN_VERSION; "
+                        "assert p.manifest.version == sys.argv[2], p.manifest.version; "
+                        "assert f'v{sys.argv[2]}' in dict(rows)['VQ Platform Plugin']"
+                    ),
+                    str(import_root),
+                    expected_ver,
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            assert proc.returncode == 0, f"{import_root}: {proc.stderr}"
+
+    # CLI --version works identically.
+    cli_out = tmp_path / "cli-out"
+    assert build_plugin_zip.main(["--output", str(cli_out), "--version", "1.24.0"]) == 0
+    assert (cli_out / "nulz-plugin-vq-v1.24.0.zip").is_file()
+
+    # Invalid SemVer overrides fail closed.
+    for bad in ("", "  ", "1.24", "not-semver", "1.24.0+build.1", "1.24.0-rc.01", "vv1.24.0"):
+        with pytest.raises(ValueError, match="invalid SemVer"):
+            build_plugin_zip.build_plugin_archive(
+                output_dir=tmp_path / "bad",
+                repo_root=ROOT,
+                version=bad,
+            )
+
+    # Section-aware TOML stamping only rewrites [plugin].version and fails closed if missing.
+    multi_section = (
+        '[other]\nversion = "9.9.9"\n\n[plugin]\nid = "nulz.vq"\nversion = "0.0.0" # dev\n'
+    )
+    stamped = build_plugin_zip._stamp_plugin_toml_version(multi_section, "1.24.0")
+    parsed_multi = tomllib.loads(stamped)
+    assert parsed_multi["other"]["version"] == "9.9.9"
+    assert parsed_multi["plugin"]["version"] == "1.24.0"
+    assert "# dev" in stamped
+
+    with pytest.raises(ValueError, match=r"missing \[plugin\]\.version"):
+        build_plugin_zip._stamp_plugin_toml_version('[other]\nversion = "0.0.0"\n', "1.24.0")

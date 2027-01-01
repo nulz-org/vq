@@ -17,8 +17,10 @@ Covers:
 from __future__ import annotations
 
 import struct
+import tomllib
 import types
 import zipfile
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
@@ -33,6 +35,7 @@ from nulz_studio_sdk import (
     verify_plugin_contract,
 )
 
+from tools.ci import release_version
 from tools.nulz_vq_plugin import (
     build_plugin_zip,
     diagnostics,
@@ -48,7 +51,6 @@ from tools.nulz_vq_plugin.kwp2000_kline import KwpKlineTimeoutError, _encode_kwp
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from pathlib import Path
 
 
 # ---------------------------------------------------------------------------
@@ -965,8 +967,16 @@ def test_security_sensitive_and_optional_readonly_exclusions_and_packaging(
             assert act.lid not in (0x81, 0x82)
 
     # 4. Self-contained plugin ZIP bundles all new modules and passes Studio SDK v1.5 contract.
+    plugin_toml = tomllib.loads(
+        (Path(plugin_mod.__file__).resolve().with_name("plugin.toml")).read_text(encoding="utf-8")
+    )["plugin"]
     summary = build_plugin_zip.build_plugin_archive(output_dir=tmp_path)
-    assert summary.version == plugin_mod.VQ_PLUGIN_VERSION == "1.23.0"
+    assert (
+        release_version.parse_semver(summary.version).canonical
+        == summary.version
+        == plugin_mod.VQ_PLUGIN_VERSION
+        == plugin_toml["version"]
+    )
     with zipfile.ZipFile(summary.zip_path, "r") as zf:
         names = set(zf.namelist())
         for mod in (

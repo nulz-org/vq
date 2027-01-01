@@ -218,6 +218,11 @@ PATCHES_TESTS_PREFIXES = (
 )
 PATCHES_TESTS_TOPLEVEL_RE = re.compile(r"^tools/(_rom_|rom_)[^/]*\.py$")
 
+TOOLS_TESTS_EXACT = frozenset(
+    {
+        ".github/workflows/release.yml",
+    }
+)
 TOOLS_TESTS_PREFIXES = (
     "kb/",
     "l0/",
@@ -421,6 +426,7 @@ def _matches_tools_tests(path: str) -> bool:
         path in WORKFLOW_FILES
         or path in PYTHON_ENV_FILES
         or path in HOOK_FILES
+        or path in TOOLS_TESTS_EXACT
         or path.startswith(TOOLS_TESTS_PREFIXES)
     )
 
