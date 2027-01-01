@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import tomllib
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -89,6 +90,14 @@ def _git_show_text(root: Path, rev: str, rel_path: str) -> str | None:
     return result.stdout
 
 
+@lru_cache(maxsize=16)
+def _parse_toml_bytes(raw: bytes) -> Mapping[str, object] | None:
+    try:
+        return tomllib.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, tomllib.TOMLDecodeError):
+        return None
+
+
 def _load_toml_at_rev(
     root: Path,
     rel_path: str,
@@ -100,18 +109,15 @@ def _load_toml_at_rev(
         text = _git_show_text(root, rev, rel_path)
         if text is None:
             return None if required else {}
-        try:
-            return dict(tomllib.loads(text))
-        except tomllib.TOMLDecodeError:
-            return None
+        return _parse_toml_bytes(text.encode("utf-8"))
     path = root / rel_path
     if not path.is_file():
         return None if required else {}
     try:
-        with path.open("rb") as handle:
-            return dict(tomllib.load(handle))
-    except (OSError, tomllib.TOMLDecodeError):
+        raw = path.read_bytes()
+    except OSError:
         return None
+    return _parse_toml_bytes(raw)
 
 
 def _roms_from_homology_doc(doc: Mapping[str, object]) -> dict[str, str]:
@@ -512,6 +518,16 @@ def _layouts_for_single_path(
     return None
 
 
+def _can_scope_path(path: str, *, has_diff: bool) -> bool:
+    return (
+        path in _LAYOUT_EXACT_PATHS
+        or path in _INTERP_MODEL_PATHS
+        or (path.startswith("patches/launch_control/") and path.endswith(".s"))
+        or path.startswith("rom-images/")
+        or (has_diff and path in _DIFF_HANDLERS)
+    )
+
+
 def resolve_firmware_layouts(
     firmware_paths: Iterable[str],
     *,
@@ -527,8 +543,12 @@ def resolve_firmware_layouts(
     paths = list(firmware_paths)
     if not paths:
         return False, ()
-
-    index = _load_layout_index(root, rev=head)
+    has_diff = bool(base and head)
+    index = (
+        None
+        if any(not _can_scope_path(path, has_diff=has_diff) for path in paths)
+        else _load_layout_index(root, rev=head)
+    )
     if index is None or not index.registered:
         return True, ()
 
