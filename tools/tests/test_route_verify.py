@@ -382,7 +382,8 @@ def test_pure_patch_and_patch_pack_edits_skip_kb_core_safely():
         assert "patches" in shards
 
     patch_pack_and_tests = (
-        "defs/patch-pack.json",
+        "defs/patch-pack/index.json",
+        "defs/patch-pack/7mfk.json",
         "tools/mapkit/build_patch_pack.py",
         "tools/mapkit/_patch_pack_sections.py",
         "patches/tests/core/test_sibling_roms_fleet.py",

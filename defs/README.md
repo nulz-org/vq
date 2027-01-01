@@ -29,6 +29,7 @@ Editor outputs and top-level configuration files live directly in `defs/`.
 | `vq37-native-tables.toml` | Target-native VQ37 calibration tables, axes, accessor bindings, and absent roles | no, `kb` projection |
 | `rom-defs/` | Project-native strictly stock sharded multi-ROM definition pack (`index.json`, `<layout>.romdef.json`, `supersessions.romdef.json`) for `nulz` (`nulz.vq`) | no, regenerate |
 | `patch-overlays/` | Sharded patch definition overlays (`index.json`, `<layout>.overlay.json`) with binary feature probes, section-relative Map Switching, Launch Control, Rotational Idle, and Live Tuning definitions | no, regenerate |
+| `patch-pack/` | Sharded pretty-printed Layer-0 patch pack (`index.json`, `<layout_id>.json`) bundling archetype templates, 36 checksum schemas, feature graph, per-layout runtime specs/windows/mailboxes, fused live-tuning call-sites, and address-independent overlay descriptors | no, regenerate |
 
 The exact stock ROM supplies every map and axis value during ingestion;
 handwritten files must not duplicate image values. `tools/kb/projections.toml`

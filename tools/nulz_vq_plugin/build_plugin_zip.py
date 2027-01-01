@@ -27,7 +27,11 @@ from tools.nulz_vq_plugin.data_pack import (
     VQ_DATA_PACK_NAME,
     VQ_ROM_DEFS_NAME,
 )
-from tools.rom_builder.patch_pack import loads_patch_pack
+from tools.rom_builder.patch_pack import (
+    PATCH_PACK_INDEX_FILENAME,
+    load_patch_pack,
+    loads_patch_pack_index,
+)
 
 MAX_ZIP_MEMBERS = 4096
 MAX_ZIP_UNCOMPRESSED_BYTES = 32 * 1024 * 1024
@@ -126,6 +130,7 @@ ROM_BUILDER_MODULES: tuple[str, ...] = (
     "__init__.py",
     "_builder_types.py",
     "_identify_parse.py",
+    "_patch_pack_validate.py",
     "allocator.py",
     "builder.py",
     "errors.py",
@@ -139,7 +144,6 @@ ROM_BUILDER_MODULES: tuple[str, ...] = (
 
 DATA_PACK_ASSETS: tuple[tuple[str, str], ...] = (
     ("defs/diagnostics/vq-dtc-catalog.json", "data/vq-dtc-catalog.json"),
-    ("defs/patch-pack.json", "data/patch-pack.json"),
     ("defs/telemetry/can-telemetry-schema.json", "data/can-telemetry-schema.json"),
     ("defs/telemetry/vq-telemetry-def.json", "data/vq-telemetry-def.json"),
     (
@@ -150,7 +154,8 @@ DATA_PACK_ASSETS: tuple[tuple[str, str], ...] = (
 ROM_DEFS_REPO_REL = "defs/rom-defs"
 ROM_DEFS_ZIP_DIR = "data/rom-defs"
 ROM_DEFS_INDEX_NAME = "index.json"
-PATCH_PACK_REPO_REL = "defs/patch-pack.json"
+PATCH_PACK_REPO_REL = "defs/patch-pack"
+PATCH_PACK_ZIP_DIR = "data/patch-pack"
 
 
 @dataclass(frozen=True)
@@ -239,14 +244,14 @@ def _build_pack_toml(version: str, *, pack_id: str = VQ_DATA_PACK_ID) -> bytes:
         'watch_catalog = "can-telemetry-watch-catalog.json"',
         'dtc_catalog = "vq-dtc-catalog.json"',
         'rom_defs = "rom-defs"',
-        'patch_pack = "patch-pack.json"',
+        'patch_pack = "patch-pack"',
         "",
         "[pack.assets]",
         'telemetry_schema = "can-telemetry-schema.json"',
         'telemetry_def = "vq-telemetry-def.json"',
         'watch_catalog = "can-telemetry-watch-catalog.json"',
         'dtc_catalog = "vq-dtc-catalog.json"',
-        'patch_pack = "patch-pack.json"',
+        'patch_pack = "patch-pack"',
     ]
     return ("\n".join(lines) + "\n").encode("utf-8")
 
@@ -443,6 +448,29 @@ def _collect_rom_builder_entries(repo_root: Path) -> list[tuple[str, bytes]]:
     return entries
 
 
+def _collect_patch_pack(patch_pack_dir: Path) -> list[tuple[str, bytes]]:
+    """Validate and collect ``defs/patch-pack/`` shards into ``data/patch-pack/``."""
+    if patch_pack_dir.is_symlink() or not patch_pack_dir.is_dir():
+        raise FileNotFoundError(f"required sharded patch-pack directory missing: {patch_pack_dir}")
+    # Full fail-closed validation across index, shards, hashes, and cross-references.
+    load_patch_pack(patch_pack_dir)
+    index_path = patch_pack_dir / PATCH_PACK_INDEX_FILENAME
+    index_bytes = index_path.read_bytes()
+    index_doc = loads_patch_pack_index(index_bytes, source_label=str(index_path))
+    out: list[tuple[str, bytes]] = [
+        (f"{PATCH_PACK_ZIP_DIR}/{PATCH_PACK_INDEX_FILENAME}", index_bytes)
+    ]
+    for lid in sorted(index_doc["layouts"]):
+        fname = str(index_doc["layouts"][lid]["file"])
+        src = patch_pack_dir / fname
+        if src.is_symlink() or not src.is_file():
+            raise FileNotFoundError(
+                f"patch-pack shard {fname!r} referenced by {index_path} is missing"
+            )
+        out.append((f"{PATCH_PACK_ZIP_DIR}/{fname}", src.read_bytes()))
+    return out
+
+
 def _collect_data_pack_entries(
     repo_root: Path,
     *,
@@ -459,10 +487,9 @@ def _collect_data_pack_entries(
         src = repo_root / repo_rel
         if src.is_symlink() or not src.is_file():
             raise FileNotFoundError(f"required data-pack asset missing: {src}")
-        raw = src.read_bytes()
-        if repo_rel == PATCH_PACK_REPO_REL:
-            loads_patch_pack(raw, source_label=str(src))
-        entries.append((zip_rel, raw))
+        entries.append((zip_rel, src.read_bytes()))
+    patch_pack_src = repo_root / PATCH_PACK_REPO_REL
+    entries.extend(_collect_patch_pack(patch_pack_src))
     rom_defs_src = repo_root / ROM_DEFS_REPO_REL
     if rom_defs_src.is_symlink() or not rom_defs_src.exists():
         raise FileNotFoundError(f"required data-pack asset missing: {rom_defs_src}")

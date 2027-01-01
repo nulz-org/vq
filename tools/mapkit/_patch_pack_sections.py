@@ -1,4 +1,4 @@
-"""Section builders for committed ``defs/patch-pack.json`` (offline, zero Docker/Memgraph).
+"""Section builders for committed sharded ``defs/patch-pack/`` (offline, zero Docker/Memgraph).
 
 Compiles:
 - All 36 ROM checksum schemas from ``patches/checksum-layouts.toml``,
@@ -7,7 +7,7 @@ Compiles:
   ``MS_PE``, ``CAN_CFG``, ``LC_CFG``, ``RI_CFG``),
 - Compact per-layout overlay descriptors (``sections``, ``table_renames``,
   ``map_slots`` referencing stock ``compare_base_table_id``, ``live_tuning``
-  two-level metadata, and historical 7-donor ``legacy_probes``).
+  two-level metadata, and ``legacy_probes``).
 """
 
 from __future__ import annotations
@@ -254,7 +254,7 @@ def _compact_live_tuning_doc(raw_lt: dict[str, Any]) -> dict[str, Any]:
 def build_overlay_descriptors(root: Path = ROOT) -> dict[str, Any]:
     """Build address-independent shared config tables + compact per-layout overlay descriptors.
 
-    Reads the canonical 7-donor shards from ``defs/patch-overlays/`` without requiring
+    Reads the canonical layout shards from ``defs/patch-overlays/`` without requiring
     Memgraph, deduplicating shared ``MS_CFG``/``MS_PE``/``LC_CFG``/``RI_CFG`` tables once,
     adding ``CAN_CFG`` (``can_telemetry``) descriptors, and compressing Map 2..5 slots to
     compact ``compare_base_table_id`` + ``(section_id, offset)`` tuples.

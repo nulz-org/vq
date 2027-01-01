@@ -1,0 +1,1784 @@
+{
+  "free_ram_windows": [
+    {
+      "end": 4294930432,
+      "name": "primary",
+      "start": 4294909184,
+      "verified": true
+    }
+  ],
+  "free_rom_windows": [
+    {
+      "end": 1429504,
+      "is_tail": false,
+      "name": "primary",
+      "start": 1413120,
+      "verified": true
+    },
+    {
+      "end": 1572736,
+      "is_tail": true,
+      "name": "verified_tail",
+      "start": 1429504,
+      "verified": true
+    }
+  ],
+  "fused_live_tuning_callsites": [
+    {
+      "abi": "exp2d",
+      "interp": 169536,
+      "sites_wdelta": [
+        530436,
+        3129,
+        22173,
+        30077,
+        4707,
+        225,
+        5656,
+        148
+      ]
+    },
+    {
+      "abi": "exp2d",
+      "interp": 169904,
+      "sites_wdelta": [
+        325196,
+        110141
+      ]
+    },
+    {
+      "abi": "exp2d",
+      "interp": 169996,
+      "sites_wdelta": [
+        302156,
+        148
+      ]
+    },
+    {
+      "abi": "exp2d",
+      "interp": 170384,
+      "sites_wdelta": [
+        481312,
+        980,
+        152,
+        1000,
+        9673,
+        3776,
+        20568,
+        36354,
+        95,
+        7653,
+        164,
+        350,
+        71052,
+        352,
+        46474
+      ]
+    },
+    {
+      "abi": "exp2d",
+      "interp": 170864,
+      "sites_wdelta": [
+        479896,
+        12003,
+        47135,
+        168,
+        485
+      ]
+    },
+    {
+      "abi": "exp2d",
+      "interp": 171356,
+      "sites_wdelta": [
+        302216,
+        45472,
+        122,
+        838,
+        167,
+        3083,
+        11167
+      ]
+    },
+    {
+      "abi": "exp2d",
+      "interp": 171864,
+      "sites_wdelta": [
+        506152
+      ]
+    },
+    {
+      "abi": "exp2d",
+      "interp": 172404,
+      "sites_wdelta": [
+        473432
+      ]
+    },
+    {
+      "abi": "exp2d",
+      "interp": 173108,
+      "sites_wdelta": [
+        483464,
+        146,
+        803,
+        178,
+        165
+      ]
+    },
+    {
+      "abi": "exp2d",
+      "interp": 173864,
+      "sites_wdelta": []
+    },
+    {
+      "abi": "exp2d",
+      "interp": 174656,
+      "sites_wdelta": [
+        320528,
+        3821,
+        2766,
+        1045,
+        552,
+        4138,
+        203,
+        2701,
+        7902,
+        880,
+        1077,
+        7228,
+        9200,
+        834,
+        56642,
+        168,
+        486,
+        2529,
+        11153,
+        457,
+        85,
+        107635,
+        11830,
+        7046,
+        527,
+        187
+      ]
+    },
+    {
+      "abi": "exp2d",
+      "interp": 175156,
+      "sites_wdelta": [
+        335796,
+        685,
+        604,
+        726,
+        187,
+        383,
+        1777,
+        4139,
+        197,
+        772,
+        803,
+        366,
+        359,
+        200,
+        207,
+        4215,
+        136,
+        349,
+        3444,
+        646,
+        891,
+        191,
+        16249,
+        37818,
+        421,
+        16419,
+        3376,
+        6013,
+        9015,
+        104896,
+        2450,
+        46894
+      ]
+    },
+    {
+      "abi": "exp2d",
+      "interp": 175880,
+      "sites_wdelta": [
+        698108,
+        6030,
+        1742,
+        161,
+        473,
+        939,
+        906,
+        171,
+        375,
+        8573,
+        91
+      ]
+    },
+    {
+      "abi": "exp2d",
+      "interp": 176692,
+      "sites_wdelta": [
+        855188,
+        101
+      ]
+    },
+    {
+      "abi": "exp2d",
+      "interp": 180016,
+      "sites_wdelta": [
+        337620,
+        5203,
+        1142,
+        364,
+        5136,
+        97464
+      ]
+    },
+    {
+      "abi": "exp2d",
+      "interp": 180516,
+      "sites_wdelta": [
+        337604,
+        966,
+        3690,
+        175,
+        355,
+        1531,
+        5128,
+        752,
+        805,
+        374,
+        204,
+        187,
+        79503,
+        2834,
+        13706
+      ]
+    },
+    {
+      "abi": "exp2d",
+      "interp": 181240,
+      "sites_wdelta": [
+        722480,
+        720,
+        154,
+        12607
+      ]
+    },
+    {
+      "abi": "exp1d",
+      "interp": 178204,
+      "sites_wdelta": [
+        277520,
+        4430,
+        1944,
+        3994,
+        23742,
+        3485,
+        458,
+        896,
+        900,
+        1416,
+        325,
+        1479,
+        909,
+        1558,
+        626,
+        173,
+        243,
+        412,
+        3610,
+        2475,
+        4821,
+        921,
+        4587,
+        169,
+        2775,
+        678,
+        932,
+        275,
+        400,
+        9528,
+        275,
+        4007,
+        5751,
+        1729,
+        8393,
+        2512,
+        634,
+        2322,
+        3445,
+        1883,
+        6126,
+        8072,
+        161,
+        7904,
+        12692,
+        53128,
+        15886,
+        6376,
+        186,
+        3528,
+        7049,
+        2455,
+        14923,
+        626,
+        1374,
+        175,
+        945,
+        1977,
+        712,
+        198
+      ]
+    },
+    {
+      "abi": "exp1d",
+      "interp": 178412,
+      "sites_wdelta": [
+        216072,
+        20949,
+        593,
+        119,
+        4443,
+        29097,
+        4146,
+        5146,
+        2347,
+        3013,
+        432,
+        624,
+        22212,
+        673,
+        9471,
+        145,
+        308,
+        1278,
+        296,
+        144,
+        11855,
+        42922,
+        6842,
+        159,
+        58741,
+        28263
+      ]
+    },
+    {
+      "abi": "exp1d",
+      "interp": 178732,
+      "sites_wdelta": [
+        407740,
+        584,
+        728,
+        376,
+        337,
+        533,
+        742,
+        966,
+        661,
+        1481,
+        11642,
+        5105,
+        2809,
+        1004,
+        7171,
+        1720,
+        151,
+        5824,
+        2990,
+        214,
+        314,
+        377,
+        2244,
+        632,
+        778,
+        340,
+        348,
+        2466,
+        161,
+        4645,
+        189,
+        177,
+        7140,
+        2945,
+        162,
+        6730,
+        152,
+        154,
+        157,
+        2046,
+        192,
+        182,
+        279,
+        2833,
+        147,
+        607,
+        170,
+        166,
+        915,
+        1051,
+        252,
+        182,
+        158,
+        1839,
+        1213,
+        5226,
+        2134,
+        27498,
+        174,
+        337,
+        242,
+        145,
+        673,
+        203,
+        9762,
+        13468,
+        290,
+        881,
+        1189,
+        183,
+        3819,
+        4878,
+        2192,
+        967,
+        5196,
+        20059,
+        3714,
+        2867,
+        6645,
+        135,
+        10631,
+        10595,
+        25505
+      ]
+    },
+    {
+      "abi": "exp1d",
+      "interp": 178952,
+      "sites_wdelta": [
+        287544,
+        6072,
+        98,
+        2090,
+        3797,
+        677,
+        298,
+        179,
+        144,
+        1100,
+        901,
+        173,
+        171,
+        359,
+        180,
+        4319,
+        206,
+        194,
+        184,
+        1568,
+        543,
+        209,
+        3695,
+        510,
+        509,
+        1937,
+        290,
+        764,
+        440,
+        135,
+        319,
+        751,
+        556,
+        159,
+        188,
+        198,
+        196,
+        194,
+        188,
+        455,
+        9266,
+        2265,
+        644,
+        2484,
+        160,
+        29999,
+        990,
+        159,
+        495,
+        2345,
+        12874,
+        377,
+        342,
+        2080,
+        4828,
+        3855,
+        243,
+        2074,
+        1403,
+        1229,
+        1536,
+        53,
+        6530,
+        170,
+        88,
+        141,
+        444,
+        84,
+        251,
+        79,
+        62592,
+        337,
+        2284,
+        256,
+        3165,
+        170,
+        25903,
+        841,
+        12488,
+        11250,
+        4549,
+        30439
+      ]
+    },
+    {
+      "abi": "exp1d",
+      "interp": 179284,
+      "sites_wdelta": [
+        297372,
+        77,
+        4189,
+        59,
+        7288,
+        374,
+        399,
+        497,
+        373,
+        169,
+        342,
+        290,
+        4454,
+        377,
+        396,
+        399,
+        185,
+        195,
+        166,
+        187,
+        200,
+        164,
+        4062,
+        181,
+        358,
+        173,
+        176,
+        117,
+        4298,
+        1318,
+        192,
+        184,
+        190,
+        18119,
+        48436,
+        168,
+        3088,
+        2943,
+        168,
+        203,
+        282,
+        398,
+        369,
+        1749,
+        646,
+        10952
+      ]
+    },
+    {
+      "abi": "exp1d",
+      "interp": 179568,
+      "sites_wdelta": [
+        431556,
+        293,
+        625,
+        6429,
+        998,
+        123881,
+        382
+      ]
+    },
+    {
+      "abi": "exp1d",
+      "interp": 182136,
+      "sites_wdelta": [
+        778464
+      ]
+    },
+    {
+      "abi": "exp1d",
+      "interp": 182356,
+      "sites_wdelta": [
+        337580,
+        965,
+        4031,
+        808,
+        186,
+        539,
+        181,
+        5137,
+        182,
+        199,
+        1562,
+        378,
+        79669,
+        2171,
+        13297,
+        766
+      ]
+    },
+    {
+      "abi": "exp1d",
+      "interp": 182688,
+      "sites_wdelta": [
+        356192,
+        192,
+        161,
+        303,
+        481,
+        215,
+        167,
+        188,
+        177,
+        5503,
+        373,
+        408,
+        388,
+        188,
+        215,
+        194,
+        345,
+        79804,
+        132,
+        1137,
+        207,
+        588,
+        74,
+        122,
+        726,
+        12756
+      ]
+    },
+    {
+      "abi": "r4",
+      "interp": 169012,
+      "sites_wdelta": [
+        500908,
+        3666,
+        3076
+      ]
+    },
+    {
+      "abi": "r4",
+      "interp": 169256,
+      "sites_wdelta": [
+        751280
+      ]
+    },
+    {
+      "abi": "r4",
+      "interp": 169292,
+      "sites_wdelta": [
+        704008,
+        11820
+      ]
+    },
+    {
+      "abi": "r4",
+      "interp": 177444,
+      "sites_wdelta": [
+        313684,
+        34363,
+        11097,
+        18943,
+        54526
+      ]
+    },
+    {
+      "abi": "r4",
+      "interp": 177524,
+      "sites_wdelta": [
+        213296,
+        220,
+        260,
+        228,
+        15501,
+        2600,
+        478,
+        2768,
+        554,
+        33291,
+        1429,
+        134,
+        890,
+        936,
+        585,
+        199,
+        312,
+        158,
+        956,
+        87,
+        943,
+        111,
+        4702,
+        1973,
+        181,
+        806,
+        251,
+        278,
+        927,
+        2339,
+        789,
+        685,
+        742,
+        1217,
+        341,
+        438,
+        359,
+        135,
+        335,
+        141,
+        3120,
+        332,
+        931,
+        646,
+        165,
+        174,
+        16931,
+        497,
+        1729,
+        429,
+        348,
+        1733,
+        12007,
+        3996,
+        295,
+        979,
+        307,
+        8463,
+        4083,
+        563,
+        9040,
+        432,
+        14415,
+        54566,
+        827,
+        400,
+        2151,
+        166,
+        401,
+        2006,
+        442,
+        36101,
+        7871
+      ]
+    },
+    {
+      "abi": "r4",
+      "interp": 177608,
+      "sites_wdelta": [
+        214156,
+        257,
+        16598,
+        4564,
+        405,
+        32703,
+        988,
+        636,
+        479,
+        2448,
+        750,
+        1710,
+        322,
+        306,
+        152,
+        110,
+        4701,
+        175,
+        3315,
+        509,
+        3242,
+        5335,
+        2646,
+        339,
+        165,
+        748,
+        318,
+        18541,
+        23115,
+        168,
+        484,
+        11503,
+        284,
+        8257,
+        14264,
+        32737,
+        462,
+        108,
+        26001,
+        487,
+        15141
+      ]
+    },
+    {
+      "abi": "r4",
+      "interp": 177688,
+      "sites_wdelta": [
+        214132,
+        255,
+        16170,
+        274,
+        167,
+        186,
+        364,
+        6247,
+        324,
+        2056,
+        28488,
+        103134
+      ]
+    },
+    {
+      "abi": "r4",
+      "interp": 177772,
+      "sites_wdelta": [
+        726728,
+        32402
+      ]
+    },
+    {
+      "abi": "r4",
+      "interp": 177856,
+      "sites_wdelta": [
+        216024,
+        21351,
+        47446,
+        9169,
+        3927,
+        2904,
+        21252,
+        3712,
+        9734,
+        3102,
+        772,
+        2632,
+        1823,
+        6161,
+        738,
+        449
+      ]
+    },
+    {
+      "abi": "r4",
+      "interp": 177944,
+      "sites_wdelta": [
+        284256,
+        3270,
+        41759,
+        6712,
+        32427,
+        174,
+        2510,
+        22086,
+        2021,
+        29165,
+        61549,
+        293
+      ]
+    },
+    {
+      "abi": "r4",
+      "interp": 178028,
+      "sites_wdelta": [
+        280948,
+        3069
+      ]
+    },
+    {
+      "abi": "r4",
+      "interp": 178108,
+      "sites_wdelta": [
+        531096
+      ]
+    },
+    {
+      "abi": "r4",
+      "interp": 182052,
+      "sites_wdelta": [
+        712904,
+        2865
+      ]
+    }
+  ],
+  "generated_by": "tools/mapkit/build_patch_pack.py",
+  "hcan1_mailbox_table": {
+    "driver_generation": "sh7059_36",
+    "mailbox_record_count": 36,
+    "mailbox_table_start": 39172,
+    "off_table_mb31_available": false,
+    "valid_tx_types": [
+      3,
+      4,
+      15,
+      35,
+      83,
+      163,
+      179,
+      195
+    ]
+  },
+  "layout_id": "ey00e",
+  "overlay_descriptor": {
+    "legacy_probes": {
+      "map_switching": {
+        "all_of": [
+          {
+            "address": 1387072,
+            "any_of": [
+              "00159108"
+            ]
+          },
+          {
+            "hex": "4D53434602",
+            "offset": 0,
+            "section_id": "MS_CFG"
+          },
+          {
+            "hex": "A55A5AA5",
+            "offset": 28,
+            "section_id": "MS_CFG"
+          }
+        ],
+        "sub_probes": {
+          "mspe": {
+            "all_of": [
+              {
+                "hex": "4D53504501",
+                "offset": 0,
+                "section_id": "MS_PE"
+              },
+              {
+                "hex": "5AA5A55A",
+                "offset": 12,
+                "section_id": "MS_PE"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "map_slots": [
+      [
+        "patch:map_switching:slot2:0x13FF8:DFCO Hold RPM Threshold",
+        "Map 2 - DFCO Hold RPM Threshold",
+        "0x13FF8:DFCO Hold RPM Threshold",
+        "MS_SLOTS_ALT",
+        0
+      ],
+      [
+        "patch:map_switching:slot2:0x14048:DFCO Entry RPM Threshold",
+        "Map 2 - DFCO Entry RPM Threshold",
+        "0x14048:DFCO Entry RPM Threshold",
+        "MS_SLOTS",
+        0
+      ],
+      [
+        "patch:map_switching:slot2:0x14118:DFCO Full Restore RPM Threshold",
+        "Map 2 - DFCO Full Restore RPM Threshold",
+        "0x14118:DFCO Full Restore RPM Threshold",
+        "MS_SLOTS",
+        64
+      ],
+      [
+        "patch:map_switching:slot2:0x1426C:DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "Map 2 - DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "0x1426C:DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "MS_SLOTS_ALT",
+        64
+      ],
+      [
+        "patch:map_switching:slot2:0x0A3BC:Ignition Timing Surface - VVEL State Codes 2 and 8",
+        "Map 2 - Ignition Timing Surface - VVEL State Codes 2 and 8",
+        "0x0A3BC:Ignition Timing Surface - VVEL State Codes 2 and 8",
+        "MS_SLOTS",
+        256
+      ],
+      [
+        "patch:map_switching:slot2:0x0A4BC:Ignition Timing Surface - VVEL State Code 1",
+        "Map 2 - Ignition Timing Surface - VVEL State Code 1",
+        "0x0A4BC:Ignition Timing Surface - VVEL State Code 1",
+        "MS_SLOTS",
+        1280
+      ],
+      [
+        "patch:map_switching:slot2:0x13B6E:Timing-State Addend - Default/Post-Transition",
+        "Map 2 - Timing-State Addend - Default/Post-Transition",
+        "0x13B6E:Timing-State Addend - Default/Post-Transition",
+        "MS_SLOTS_ALT",
+        256
+      ],
+      [
+        "patch:map_switching:slot2:0x13B76:Timing-State Addend - Warm DFCO Transition - Default",
+        "Map 2 - Timing-State Addend - Warm DFCO Transition - Default",
+        "0x13B76:Timing-State Addend - Warm DFCO Transition - Default",
+        "MS_SLOTS_ALT",
+        288
+      ],
+      [
+        "patch:map_switching:slot2:0x13B7E:Timing-State Addend - Warm DFCO Transition - Alternate",
+        "Map 2 - Timing-State Addend - Warm DFCO Transition - Alternate",
+        "0x13B7E:Timing-State Addend - Warm DFCO Transition - Alternate",
+        "MS_SLOTS",
+        4352
+      ],
+      [
+        "patch:map_switching:slot2:0x0A16C:Fuel Compensation - Main - Default",
+        "Map 2 - Fuel Compensation - Main - Default",
+        "0x0A16C:Fuel Compensation - Main - Default",
+        "MS_SLOTS",
+        3328
+      ],
+      [
+        "patch:map_switching:slot2:0x0A26C:Fuel Compensation - Main - Alternate",
+        "Map 2 - Fuel Compensation - Main - Alternate",
+        "0x0A26C:Fuel Compensation - Main - Alternate",
+        "MS_SLOTS",
+        2304
+      ],
+      [
+        "patch:map_switching:slot2:0x0A5BC:Ignition Timing Surface - VVEL State Code 3",
+        "Map 2 - Ignition Timing Surface - VVEL State Code 3",
+        "0x0A5BC:Ignition Timing Surface - VVEL State Code 3",
+        "MS_SLOTS_IGN_STATE",
+        0
+      ],
+      [
+        "patch:map_switching:slot2:0x0A6BC:Ignition Timing Surface - VVEL State Code 4",
+        "Map 2 - Ignition Timing Surface - VVEL State Code 4",
+        "0x0A6BC:Ignition Timing Surface - VVEL State Code 4",
+        "MS_SLOTS_IGN_STATE",
+        256
+      ],
+      [
+        "patch:map_switching:slot2:0x0A63C:Ignition Timing Surface - VVEL State Code 5",
+        "Map 2 - Ignition Timing Surface - VVEL State Code 5",
+        "0x0A63C:Ignition Timing Surface - VVEL State Code 5",
+        "MS_SLOTS_IGN_STATE",
+        512
+      ],
+      [
+        "patch:map_switching:slot2:0x0A67C:Ignition Timing Surface - VVEL State Codes 6 and 7",
+        "Map 2 - Ignition Timing Surface - VVEL State Codes 6 and 7",
+        "0x0A67C:Ignition Timing Surface - VVEL State Codes 6 and 7",
+        "MS_SLOTS_IGN_STATE",
+        768
+      ],
+      [
+        "patch:map_switching:slot2:0x0937C:Engine Speed Limit - Fuel Cut Caps",
+        "Map 2 - Engine Speed Limit - Fuel Cut Caps",
+        "0x0937C:Engine Speed Limit - Fuel Cut Caps",
+        "MS_SLOTS",
+        244
+      ],
+      [
+        "patch:map_switching:slot2:0x17856:Engine Speed Limit - Fuel Cut Curves",
+        "Map 2 - Engine Speed Limit - Fuel Cut Curves",
+        "0x17856:Engine Speed Limit - Fuel Cut Curves",
+        "MS_SLOTS",
+        4832
+      ],
+      [
+        "patch:map_switching:slot2:0x09482:Engine Speed Limit - Throttle Request",
+        "Map 2 - Engine Speed Limit - Throttle Request",
+        "0x09482:Engine Speed Limit - Throttle Request",
+        "MS_SLOTS",
+        4384
+      ],
+      [
+        "patch:map_switching:slot3:0x13FF8:DFCO Hold RPM Threshold",
+        "Map 3 - DFCO Hold RPM Threshold",
+        "0x13FF8:DFCO Hold RPM Threshold",
+        "MS_SLOTS_ALT",
+        16
+      ],
+      [
+        "patch:map_switching:slot3:0x14048:DFCO Entry RPM Threshold",
+        "Map 3 - DFCO Entry RPM Threshold",
+        "0x14048:DFCO Entry RPM Threshold",
+        "MS_SLOTS",
+        16
+      ],
+      [
+        "patch:map_switching:slot3:0x14118:DFCO Full Restore RPM Threshold",
+        "Map 3 - DFCO Full Restore RPM Threshold",
+        "0x14118:DFCO Full Restore RPM Threshold",
+        "MS_SLOTS",
+        80
+      ],
+      [
+        "patch:map_switching:slot3:0x1426C:DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "Map 3 - DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "0x1426C:DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "MS_SLOTS_ALT",
+        80
+      ],
+      [
+        "patch:map_switching:slot3:0x0A3BC:Ignition Timing Surface - VVEL State Codes 2 and 8",
+        "Map 3 - Ignition Timing Surface - VVEL State Codes 2 and 8",
+        "0x0A3BC:Ignition Timing Surface - VVEL State Codes 2 and 8",
+        "MS_SLOTS",
+        512
+      ],
+      [
+        "patch:map_switching:slot3:0x0A4BC:Ignition Timing Surface - VVEL State Code 1",
+        "Map 3 - Ignition Timing Surface - VVEL State Code 1",
+        "0x0A4BC:Ignition Timing Surface - VVEL State Code 1",
+        "MS_SLOTS",
+        1536
+      ],
+      [
+        "patch:map_switching:slot3:0x13B6E:Timing-State Addend - Default/Post-Transition",
+        "Map 3 - Timing-State Addend - Default/Post-Transition",
+        "0x13B6E:Timing-State Addend - Default/Post-Transition",
+        "MS_SLOTS_ALT",
+        264
+      ],
+      [
+        "patch:map_switching:slot3:0x13B76:Timing-State Addend - Warm DFCO Transition - Default",
+        "Map 3 - Timing-State Addend - Warm DFCO Transition - Default",
+        "0x13B76:Timing-State Addend - Warm DFCO Transition - Default",
+        "MS_SLOTS_ALT",
+        296
+      ],
+      [
+        "patch:map_switching:slot3:0x13B7E:Timing-State Addend - Warm DFCO Transition - Alternate",
+        "Map 3 - Timing-State Addend - Warm DFCO Transition - Alternate",
+        "0x13B7E:Timing-State Addend - Warm DFCO Transition - Alternate",
+        "MS_SLOTS",
+        4360
+      ],
+      [
+        "patch:map_switching:slot3:0x0A16C:Fuel Compensation - Main - Default",
+        "Map 3 - Fuel Compensation - Main - Default",
+        "0x0A16C:Fuel Compensation - Main - Default",
+        "MS_SLOTS",
+        3584
+      ],
+      [
+        "patch:map_switching:slot3:0x0A26C:Fuel Compensation - Main - Alternate",
+        "Map 3 - Fuel Compensation - Main - Alternate",
+        "0x0A26C:Fuel Compensation - Main - Alternate",
+        "MS_SLOTS",
+        2560
+      ],
+      [
+        "patch:map_switching:slot3:0x0A5BC:Ignition Timing Surface - VVEL State Code 3",
+        "Map 3 - Ignition Timing Surface - VVEL State Code 3",
+        "0x0A5BC:Ignition Timing Surface - VVEL State Code 3",
+        "MS_SLOTS_IGN_STATE",
+        64
+      ],
+      [
+        "patch:map_switching:slot3:0x0A6BC:Ignition Timing Surface - VVEL State Code 4",
+        "Map 3 - Ignition Timing Surface - VVEL State Code 4",
+        "0x0A6BC:Ignition Timing Surface - VVEL State Code 4",
+        "MS_SLOTS_IGN_STATE",
+        320
+      ],
+      [
+        "patch:map_switching:slot3:0x0A63C:Ignition Timing Surface - VVEL State Code 5",
+        "Map 3 - Ignition Timing Surface - VVEL State Code 5",
+        "0x0A63C:Ignition Timing Surface - VVEL State Code 5",
+        "MS_SLOTS_IGN_STATE",
+        576
+      ],
+      [
+        "patch:map_switching:slot3:0x0A67C:Ignition Timing Surface - VVEL State Codes 6 and 7",
+        "Map 3 - Ignition Timing Surface - VVEL State Codes 6 and 7",
+        "0x0A67C:Ignition Timing Surface - VVEL State Codes 6 and 7",
+        "MS_SLOTS_IGN_STATE",
+        832
+      ],
+      [
+        "patch:map_switching:slot3:0x0937C:Engine Speed Limit - Fuel Cut Caps",
+        "Map 3 - Engine Speed Limit - Fuel Cut Caps",
+        "0x0937C:Engine Speed Limit - Fuel Cut Caps",
+        "MS_SLOTS",
+        248
+      ],
+      [
+        "patch:map_switching:slot3:0x17856:Engine Speed Limit - Fuel Cut Curves",
+        "Map 3 - Engine Speed Limit - Fuel Cut Curves",
+        "0x17856:Engine Speed Limit - Fuel Cut Curves",
+        "MS_SLOTS",
+        4864
+      ],
+      [
+        "patch:map_switching:slot3:0x09482:Engine Speed Limit - Throttle Request",
+        "Map 3 - Engine Speed Limit - Throttle Request",
+        "0x09482:Engine Speed Limit - Throttle Request",
+        "MS_SLOTS",
+        4386
+      ],
+      [
+        "patch:map_switching:slot4:0x13FF8:DFCO Hold RPM Threshold",
+        "Map 4 - DFCO Hold RPM Threshold",
+        "0x13FF8:DFCO Hold RPM Threshold",
+        "MS_SLOTS_ALT",
+        32
+      ],
+      [
+        "patch:map_switching:slot4:0x14048:DFCO Entry RPM Threshold",
+        "Map 4 - DFCO Entry RPM Threshold",
+        "0x14048:DFCO Entry RPM Threshold",
+        "MS_SLOTS",
+        32
+      ],
+      [
+        "patch:map_switching:slot4:0x14118:DFCO Full Restore RPM Threshold",
+        "Map 4 - DFCO Full Restore RPM Threshold",
+        "0x14118:DFCO Full Restore RPM Threshold",
+        "MS_SLOTS",
+        96
+      ],
+      [
+        "patch:map_switching:slot4:0x1426C:DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "Map 4 - DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "0x1426C:DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "MS_SLOTS_ALT",
+        96
+      ],
+      [
+        "patch:map_switching:slot4:0x0A3BC:Ignition Timing Surface - VVEL State Codes 2 and 8",
+        "Map 4 - Ignition Timing Surface - VVEL State Codes 2 and 8",
+        "0x0A3BC:Ignition Timing Surface - VVEL State Codes 2 and 8",
+        "MS_SLOTS",
+        768
+      ],
+      [
+        "patch:map_switching:slot4:0x0A4BC:Ignition Timing Surface - VVEL State Code 1",
+        "Map 4 - Ignition Timing Surface - VVEL State Code 1",
+        "0x0A4BC:Ignition Timing Surface - VVEL State Code 1",
+        "MS_SLOTS",
+        1792
+      ],
+      [
+        "patch:map_switching:slot4:0x13B6E:Timing-State Addend - Default/Post-Transition",
+        "Map 4 - Timing-State Addend - Default/Post-Transition",
+        "0x13B6E:Timing-State Addend - Default/Post-Transition",
+        "MS_SLOTS_ALT",
+        272
+      ],
+      [
+        "patch:map_switching:slot4:0x13B76:Timing-State Addend - Warm DFCO Transition - Default",
+        "Map 4 - Timing-State Addend - Warm DFCO Transition - Default",
+        "0x13B76:Timing-State Addend - Warm DFCO Transition - Default",
+        "MS_SLOTS_ALT",
+        304
+      ],
+      [
+        "patch:map_switching:slot4:0x13B7E:Timing-State Addend - Warm DFCO Transition - Alternate",
+        "Map 4 - Timing-State Addend - Warm DFCO Transition - Alternate",
+        "0x13B7E:Timing-State Addend - Warm DFCO Transition - Alternate",
+        "MS_SLOTS",
+        4368
+      ],
+      [
+        "patch:map_switching:slot4:0x0A16C:Fuel Compensation - Main - Default",
+        "Map 4 - Fuel Compensation - Main - Default",
+        "0x0A16C:Fuel Compensation - Main - Default",
+        "MS_SLOTS",
+        3840
+      ],
+      [
+        "patch:map_switching:slot4:0x0A26C:Fuel Compensation - Main - Alternate",
+        "Map 4 - Fuel Compensation - Main - Alternate",
+        "0x0A26C:Fuel Compensation - Main - Alternate",
+        "MS_SLOTS",
+        2816
+      ],
+      [
+        "patch:map_switching:slot4:0x0A5BC:Ignition Timing Surface - VVEL State Code 3",
+        "Map 4 - Ignition Timing Surface - VVEL State Code 3",
+        "0x0A5BC:Ignition Timing Surface - VVEL State Code 3",
+        "MS_SLOTS_IGN_STATE",
+        128
+      ],
+      [
+        "patch:map_switching:slot4:0x0A6BC:Ignition Timing Surface - VVEL State Code 4",
+        "Map 4 - Ignition Timing Surface - VVEL State Code 4",
+        "0x0A6BC:Ignition Timing Surface - VVEL State Code 4",
+        "MS_SLOTS_IGN_STATE",
+        384
+      ],
+      [
+        "patch:map_switching:slot4:0x0A63C:Ignition Timing Surface - VVEL State Code 5",
+        "Map 4 - Ignition Timing Surface - VVEL State Code 5",
+        "0x0A63C:Ignition Timing Surface - VVEL State Code 5",
+        "MS_SLOTS_IGN_STATE",
+        640
+      ],
+      [
+        "patch:map_switching:slot4:0x0A67C:Ignition Timing Surface - VVEL State Codes 6 and 7",
+        "Map 4 - Ignition Timing Surface - VVEL State Codes 6 and 7",
+        "0x0A67C:Ignition Timing Surface - VVEL State Codes 6 and 7",
+        "MS_SLOTS_IGN_STATE",
+        896
+      ],
+      [
+        "patch:map_switching:slot4:0x0937C:Engine Speed Limit - Fuel Cut Caps",
+        "Map 4 - Engine Speed Limit - Fuel Cut Caps",
+        "0x0937C:Engine Speed Limit - Fuel Cut Caps",
+        "MS_SLOTS",
+        252
+      ],
+      [
+        "patch:map_switching:slot4:0x17856:Engine Speed Limit - Fuel Cut Curves",
+        "Map 4 - Engine Speed Limit - Fuel Cut Curves",
+        "0x17856:Engine Speed Limit - Fuel Cut Curves",
+        "MS_SLOTS",
+        4896
+      ],
+      [
+        "patch:map_switching:slot4:0x09482:Engine Speed Limit - Throttle Request",
+        "Map 4 - Engine Speed Limit - Throttle Request",
+        "0x09482:Engine Speed Limit - Throttle Request",
+        "MS_SLOTS",
+        4388
+      ],
+      [
+        "patch:map_switching:slot5:0x13FF8:DFCO Hold RPM Threshold",
+        "Map 5 - DFCO Hold RPM Threshold",
+        "0x13FF8:DFCO Hold RPM Threshold",
+        "MS_SLOTS_ALT",
+        48
+      ],
+      [
+        "patch:map_switching:slot5:0x14048:DFCO Entry RPM Threshold",
+        "Map 5 - DFCO Entry RPM Threshold",
+        "0x14048:DFCO Entry RPM Threshold",
+        "MS_SLOTS",
+        48
+      ],
+      [
+        "patch:map_switching:slot5:0x14118:DFCO Full Restore RPM Threshold",
+        "Map 5 - DFCO Full Restore RPM Threshold",
+        "0x14118:DFCO Full Restore RPM Threshold",
+        "MS_SLOTS",
+        112
+      ],
+      [
+        "patch:map_switching:slot5:0x1426C:DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "Map 5 - DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "0x1426C:DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "MS_SLOTS_ALT",
+        112
+      ],
+      [
+        "patch:map_switching:slot5:0x0A3BC:Ignition Timing Surface - VVEL State Codes 2 and 8",
+        "Map 5 - Ignition Timing Surface - VVEL State Codes 2 and 8",
+        "0x0A3BC:Ignition Timing Surface - VVEL State Codes 2 and 8",
+        "MS_SLOTS",
+        1024
+      ],
+      [
+        "patch:map_switching:slot5:0x0A4BC:Ignition Timing Surface - VVEL State Code 1",
+        "Map 5 - Ignition Timing Surface - VVEL State Code 1",
+        "0x0A4BC:Ignition Timing Surface - VVEL State Code 1",
+        "MS_SLOTS",
+        2048
+      ],
+      [
+        "patch:map_switching:slot5:0x13B6E:Timing-State Addend - Default/Post-Transition",
+        "Map 5 - Timing-State Addend - Default/Post-Transition",
+        "0x13B6E:Timing-State Addend - Default/Post-Transition",
+        "MS_SLOTS_ALT",
+        280
+      ],
+      [
+        "patch:map_switching:slot5:0x13B76:Timing-State Addend - Warm DFCO Transition - Default",
+        "Map 5 - Timing-State Addend - Warm DFCO Transition - Default",
+        "0x13B76:Timing-State Addend - Warm DFCO Transition - Default",
+        "MS_SLOTS_ALT",
+        312
+      ],
+      [
+        "patch:map_switching:slot5:0x13B7E:Timing-State Addend - Warm DFCO Transition - Alternate",
+        "Map 5 - Timing-State Addend - Warm DFCO Transition - Alternate",
+        "0x13B7E:Timing-State Addend - Warm DFCO Transition - Alternate",
+        "MS_SLOTS",
+        4376
+      ],
+      [
+        "patch:map_switching:slot5:0x0A16C:Fuel Compensation - Main - Default",
+        "Map 5 - Fuel Compensation - Main - Default",
+        "0x0A16C:Fuel Compensation - Main - Default",
+        "MS_SLOTS",
+        4096
+      ],
+      [
+        "patch:map_switching:slot5:0x0A26C:Fuel Compensation - Main - Alternate",
+        "Map 5 - Fuel Compensation - Main - Alternate",
+        "0x0A26C:Fuel Compensation - Main - Alternate",
+        "MS_SLOTS",
+        3072
+      ],
+      [
+        "patch:map_switching:slot5:0x0A5BC:Ignition Timing Surface - VVEL State Code 3",
+        "Map 5 - Ignition Timing Surface - VVEL State Code 3",
+        "0x0A5BC:Ignition Timing Surface - VVEL State Code 3",
+        "MS_SLOTS_IGN_STATE",
+        192
+      ],
+      [
+        "patch:map_switching:slot5:0x0A6BC:Ignition Timing Surface - VVEL State Code 4",
+        "Map 5 - Ignition Timing Surface - VVEL State Code 4",
+        "0x0A6BC:Ignition Timing Surface - VVEL State Code 4",
+        "MS_SLOTS_IGN_STATE",
+        448
+      ],
+      [
+        "patch:map_switching:slot5:0x0A63C:Ignition Timing Surface - VVEL State Code 5",
+        "Map 5 - Ignition Timing Surface - VVEL State Code 5",
+        "0x0A63C:Ignition Timing Surface - VVEL State Code 5",
+        "MS_SLOTS_IGN_STATE",
+        704
+      ],
+      [
+        "patch:map_switching:slot5:0x0A67C:Ignition Timing Surface - VVEL State Codes 6 and 7",
+        "Map 5 - Ignition Timing Surface - VVEL State Codes 6 and 7",
+        "0x0A67C:Ignition Timing Surface - VVEL State Codes 6 and 7",
+        "MS_SLOTS_IGN_STATE",
+        960
+      ],
+      [
+        "patch:map_switching:slot5:0x0937C:Engine Speed Limit - Fuel Cut Caps",
+        "Map 5 - Engine Speed Limit - Fuel Cut Caps",
+        "0x0937C:Engine Speed Limit - Fuel Cut Caps",
+        "MS_SLOTS",
+        4412
+      ],
+      [
+        "patch:map_switching:slot5:0x17856:Engine Speed Limit - Fuel Cut Curves",
+        "Map 5 - Engine Speed Limit - Fuel Cut Curves",
+        "0x17856:Engine Speed Limit - Fuel Cut Curves",
+        "MS_SLOTS",
+        4928
+      ],
+      [
+        "patch:map_switching:slot5:0x09482:Engine Speed Limit - Throttle Request",
+        "Map 5 - Engine Speed Limit - Throttle Request",
+        "0x09482:Engine Speed Limit - Throttle Request",
+        "MS_SLOTS",
+        4390
+      ]
+    ],
+    "sections": {
+      "CAN_CFG": {
+        "base": 1424896,
+        "size": 16
+      },
+      "MS_CFG": {
+        "base": 1429504,
+        "size": 32
+      },
+      "MS_PE": {
+        "base": 1431552,
+        "size": 16
+      },
+      "MS_SLOTS": {
+        "base": 1414144,
+        "size": 4960
+      },
+      "MS_SLOTS_ALT": {
+        "base": 1421184,
+        "size": 320
+      },
+      "MS_SLOTS_IGN_STATE": {
+        "base": 1426688,
+        "size": 1024
+      }
+    },
+    "table_renames": {
+      "map_switching": {
+        "0x0937C:Engine Speed Limit - Fuel Cut Caps": "Map 1 - Engine Speed Limit - Fuel Cut Caps",
+        "0x09482:Engine Speed Limit - Throttle Request": "Map 1 - Engine Speed Limit - Throttle Request",
+        "0x0A16C:Fuel Compensation - Main - Default": "Map 1 - Fuel Compensation - Main - Default",
+        "0x0A26C:Fuel Compensation - Main - Alternate": "Map 1 - Fuel Compensation - Main - Alternate",
+        "0x0A3BC:Ignition Timing Surface - VVEL State Codes 2 and 8": "Map 1 - Ignition Timing Surface - VVEL State Codes 2 and 8",
+        "0x0A4BC:Ignition Timing Surface - VVEL State Code 1": "Map 1 - Ignition Timing Surface - VVEL State Code 1",
+        "0x0A5BC:Ignition Timing Surface - VVEL State Code 3": "Map 1 - Ignition Timing Surface - VVEL State Code 3",
+        "0x0A63C:Ignition Timing Surface - VVEL State Code 5": "Map 1 - Ignition Timing Surface - VVEL State Code 5",
+        "0x0A67C:Ignition Timing Surface - VVEL State Codes 6 and 7": "Map 1 - Ignition Timing Surface - VVEL State Codes 6 and 7",
+        "0x0A6BC:Ignition Timing Surface - VVEL State Code 4": "Map 1 - Ignition Timing Surface - VVEL State Code 4",
+        "0x13B6E:Timing-State Addend - Default/Post-Transition": "Map 1 - Timing-State Addend - Default/Post-Transition",
+        "0x13B76:Timing-State Addend - Warm DFCO Transition - Default": "Map 1 - Timing-State Addend - Warm DFCO Transition - Default",
+        "0x13B7E:Timing-State Addend - Warm DFCO Transition - Alternate": "Map 1 - Timing-State Addend - Warm DFCO Transition - Alternate",
+        "0x13FF8:DFCO Hold RPM Threshold": "Map 1 - DFCO Hold RPM Threshold",
+        "0x14048:DFCO Entry RPM Threshold": "Map 1 - DFCO Entry RPM Threshold",
+        "0x14118:DFCO Full Restore RPM Threshold": "Map 1 - DFCO Full Restore RPM Threshold",
+        "0x1426C:DFCO Low-Speed Intermediate Restore RPM Threshold": "Map 1 - DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "0x17856:Engine Speed Limit - Fuel Cut Curves": "Map 1 - Engine Speed Limit - Fuel Cut Curves"
+      }
+    }
+  },
+  "pack_format": "patch-pack-shard-v1",
+  "runtime_spec": {
+    "can_hooks": {
+      "coherent_snapshot_call": {
+        "address": 211016,
+        "stock": 134432
+      },
+      "hcan1_primary_init": {
+        "address": 219164,
+        "stock": 1297612
+      },
+      "hcan1_recovery_init": {
+        "address": 1302936,
+        "stock": 1297612
+      },
+      "hcan1_sle1_vector": {
+        "address": 132000,
+        "stock": 1332472
+      },
+      "knock_interval_latch": {
+        "address": 139912,
+        "stock": 472884
+      },
+      "knock_margin_latch": {
+        "address": 477792,
+        "stock": 475892
+      },
+      "startup_state_clear": {
+        "address": 192104,
+        "stock": 213656
+      }
+    },
+    "can_symbols": {
+      "coherent_snapshot": 134432,
+      "feedback_config_record_address": 39300,
+      "feedback_config_record_value": 2735254048,
+      "feedback_dispatch_literal": 1307048,
+      "feedback_payload_base": 4294882257,
+      "feedback_payload_base_literal": 1314664,
+      "feedback_payload_offset": 322,
+      "feedback_status_byte": 4294882584,
+      "hcan1_init": 1297612,
+      "knock_channel_alternate": 4294873355,
+      "knock_channel_primary": 4294869464,
+      "knock_count": 4294873354,
+      "knock_function": 472884,
+      "knock_mask": 4294873368,
+      "knock_metric_base": 4294873504,
+      "knock_selector_config": 35551,
+      "knock_threshold_base": 4294873356,
+      "mailbox_data": 4294958152,
+      "mailbox_index": 26,
+      "mailbox_mask": 1024,
+      "mailbox_record_address": 39272,
+      "mailbox_record_stock": 83886080,
+      "occupied_mailbox_record_address": 39280,
+      "occupied_mailbox_record_stock": 67108864,
+      "stock_sle1_isr": 1332472
+    },
+    "capabilities": {
+      "can_telemetry": true,
+      "map_switching": true,
+      "rolling_launch": false
+    },
+    "cf_rpm_coarse_16bit": true,
+    "cruise_free": {
+      "brake_mask": 64,
+      "hcan1_init_mask": 32,
+      "mil_mask": 32,
+      "port_ready_mask": 64,
+      "rx_new_frame_mask": 8
+    },
+    "cvtc_model": "vvel_intake",
+    "eeprom_persistence": {
+      "ig_on_mask": 64,
+      "page_a_address": 1664,
+      "page_b_address": 1792,
+      "pcdr_cs_mask": 16,
+      "pldr_ig_mask": 16,
+      "shutdown_req_mask": 2,
+      "start_mask": 16,
+      "startup_cold_return_pc": 192750,
+      "startup_shared_pointer": false,
+      "startup_warm_return_pc": 191578,
+      "vbat_min_raw": 138
+    },
+    "ignition_coordinator": "vq37_fused_state",
+    "interp_model": "fused",
+    "live_tuning_standalone_can": false,
+    "map_families": {
+      "cold_idle_ignition_timing": 80750,
+      "fuel_compensation_main_alternate": 41580,
+      "fuel_compensation_main_default": 41324,
+      "idle_ignition_timing_alternate": 80766,
+      "idle_ignition_timing_default": 80758,
+      "ignition_surface_cold": 42172,
+      "ignition_surface_hot": 41916,
+      "ignition_surface_state_3": 42428,
+      "ignition_surface_state_4": 42684,
+      "ignition_surface_state_5": 42556,
+      "ignition_surface_state_6_7": 42620,
+      "over_run_fuel_cut": 81992,
+      "over_run_fuel_hold": 81912,
+      "over_run_fuel_intermediate_restore": 82540,
+      "over_run_fuel_restore": 82200,
+      "rev_limit_fuel_cut_caps": 37756,
+      "rev_limit_fuel_cut_curves": 96342,
+      "rev_limit_throttle_cut": 38018
+    },
+    "map_hooks": {
+      "cruise_feedback_serializer": {
+        "address": 1307048,
+        "stock": 1314112
+      },
+      "eeprom_periodic_task": {
+        "address": 140188,
+        "stock": 650736
+      },
+      "fuel_compensation_lookup_runtime": {
+        "address": 302700,
+        "stock": 173108
+      },
+      "fuel_compensation_lookup_startup": {
+        "address": 216052,
+        "stock": 173108
+      },
+      "idle_ignition_lookup_pool_1": {
+        "address": 478632,
+        "stock": 177524
+      },
+      "idle_ignition_lookup_pool_2": {
+        "address": 479196,
+        "stock": 177524
+      },
+      "ignition_lookup_1": {
+        "address": 505748,
+        "stock": 173864
+      },
+      "ignition_lookup_2": {
+        "address": 506124,
+        "stock": 173864
+      },
+      "ignition_lookup_3": {
+        "address": 503560,
+        "stock": 173864
+      },
+      "ignition_lookup_4": {
+        "address": 504284,
+        "stock": 173864
+      },
+      "ignition_lookup_5": {
+        "address": 504972,
+        "stock": 173864
+      },
+      "ignition_state_lookup": {
+        "address": 504956,
+        "stock": 171864
+      },
+      "ignition_state_lookup_earlier": {
+        "address": 503532,
+        "stock": 171864
+      },
+      "overrun_cut_lookup": {
+        "address": 514900,
+        "stock": 177608
+      },
+      "overrun_restore_lookup": {
+        "address": 516196,
+        "stock": 177608
+      },
+      "rev_fuel_cut_activation_curve_base": {
+        "address": 511592,
+        "stock": 96342
+      },
+      "rev_fuel_cut_caps_base": {
+        "address": 511580,
+        "stock": 37756
+      },
+      "rev_fuel_cut_release_curve_base": {
+        "address": 511600,
+        "stock": 96358
+      },
+      "rev_throttle_scalar_base": {
+        "address": 751900,
+        "stock": 38018
+      },
+      "selector_host_call": {
+        "address": 1387072,
+        "stock": 1400384
+      },
+      "startup_initializer": {
+        "address": 192104,
+        "stock": 213656
+      },
+      "stationary_rx_dispatch": {
+        "address": 139328,
+        "stock": 1303056
+      },
+      "tach_180_serializer": {
+        "address": 1307060,
+        "stock": 1315972
+      },
+      "tach_1f9_serializer": {
+        "address": 1307044,
+        "stock": 1313714
+      }
+    },
+    "map_symbols": {
+      "app1_address": 4294874878,
+      "app2_address": 4294874882,
+      "ascd_state": 4294884544,
+      "brake_address": 4294874199,
+      "button_state": 4294876169,
+      "dfco_lookup": 177608,
+      "diagnostic_state": 4294876168,
+      "eeprom_reinit_mode_address": 4294934536,
+      "eeprom_shutdown_req_address": 4294884702,
+      "eeprom_shutdown_state_address": 4294881996,
+      "feedback_serializer": 1314112,
+      "feedback_status_byte": 4294882584,
+      "fuel_compensation_lookup": 173108,
+      "hcan1_state_address": 4294884512,
+      "idle_ignition_lookup": 177524,
+      "ignition_coordinator_config_byte": 35552,
+      "ignition_lookup": 173864,
+      "mil_byte_address": 4294882582,
+      "pcdr_address": 4294965054,
+      "pldr_address": 4294965086,
+      "port_state_address": 4294884492,
+      "rpm_coarse_address": 4294869436,
+      "rpm_fine_address": 4294869486,
+      "rx_raw_speed_address": 4294882453,
+      "rx_state_address": 4294882447,
+      "sci2_base_address": 4294963216,
+      "selector_function": 1400384,
+      "startup_initializer": 213656,
+      "stock_busy_address": 4294877696,
+      "stock_sci2_acquire": 646592,
+      "stock_sci2_release": 646754,
+      "tach_180_payload_address": 4294882329,
+      "tach_1f9_payload_address": 4294882281,
+      "vbat_address": 4294869378
+    },
+    "mcu": "SH7059",
+    "ms_feedback_preserve_stock_mil": true,
+    "sh7059_ram_test_audited": true,
+    "telemetry_completion": "tail_chain",
+    "throttle_container_unaligned": false
+  },
+  "schema_version": 1
+}

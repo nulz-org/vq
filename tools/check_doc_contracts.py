@@ -65,6 +65,7 @@ RETIRED_DOC_PATHS: tuple[str, ...] = (
     "tools/romviz/architecture_loaders.py",
     "tools/romviz/architecture_queries.py",
     "tools/romviz/architecture_schema.py",
+    "defs/patch-pack.json",
     "vq-rom-defs.json",
     "tools/sh-elf-run",
     "patches/rolling-launch.md",
