@@ -5779,12 +5779,12 @@
           "bits": null
         },
         {
-          "id": "0x0A610:Ignition Timing Surface - VVEL State Code 4",
+          "id": "0x0A690:Ignition Timing Surface - VVEL State Code 4",
           "type": "3D",
           "name": "Ignition Timing Surface - VVEL State Code 4",
           "category": "Ignition Timing / State Surfaces",
           "description": "Ignition timing surface selected in VVEL operating state 4 (throttled VVEL mode). Increasing values advances ignition timing in this mode; decreasing values retards it. Stored in raw counts.",
-          "address": 42512,
+          "address": 42640,
           "storage_type": "uint8",
           "endian": "big",
           "size_x": 8,
@@ -5905,12 +5905,12 @@
           "bits": null
         },
         {
-          "id": "0x0A690:Ignition Timing Surface - VVEL State Code 5",
+          "id": "0x0A610:Ignition Timing Surface - VVEL State Code 5",
           "type": "3D",
           "name": "Ignition Timing Surface - VVEL State Code 5",
           "category": "Ignition Timing / State Surfaces",
           "description": "Ignition timing surface selected in VVEL operating state 5. Increasing values advances ignition timing in this VVEL mode; decreasing values retards it. Stored in raw counts.",
-          "address": 42640,
+          "address": 42512,
           "storage_type": "uint8",
           "endian": "big",
           "size_x": 8,
@@ -15177,7 +15177,7 @@
               87.5
             ],
             "logparam": null,
-            "channel_key": null
+            "channel_key": "normalized_load"
           },
           "y_axis": null,
           "states": null,

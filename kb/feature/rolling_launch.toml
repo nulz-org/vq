@@ -23,6 +23,10 @@ Rolling Launch v2 is ported to this layout after its vehicle acceptance on \
 7mfk; the layout carries no Rolling Launch runtime until then."""
 
 [[target]]
+layout = "1bu4a"
+status = "planned"
+
+[[target]]
 layout = "1ca4a"
 status = "planned"
 note = """
@@ -62,6 +66,14 @@ Rolling Launch v2 is ported to this layout after its vehicle acceptance on \
 7mfk; the layout carries no Rolling Launch runtime until then."""
 
 [[target]]
+layout = "1mh2a"
+status = "planned"
+
+[[target]]
+layout = "1my2a"
+status = "planned"
+
+[[target]]
 layout = "1nb0a"
 status = "planned"
 note = """
@@ -97,11 +109,31 @@ Rolling Launch v2 is ported to this layout after its vehicle acceptance on \
 7mfk; the layout carries no Rolling Launch runtime until then."""
 
 [[target]]
+layout = "1nk6a"
+status = "planned"
+
+[[target]]
 layout = "1pn5a"
 status = "planned"
 
 [[target]]
+layout = "1ww3b"
+status = "planned"
+
+[[target]]
 layout = "3wj0c"
+status = "planned"
+
+[[target]]
+layout = "6ga0b"
+status = "planned"
+
+[[target]]
+layout = "6gc0b"
+status = "planned"
+
+[[target]]
+layout = "6ge0c"
 status = "planned"
 
 [[target]]

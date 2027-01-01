@@ -396,6 +396,15 @@ def test_exact_code_sibling_cross_bank_can_telemetry_build() -> None:
         "3WJ5C": (15, 31, 0xFFFFD822),  # Gen D 37-rec cross-bank TX=MB15 / RX=MB31
         "6WA0B": (26, 31, 0xFFFFD820),  # Gen D 37-rec Bank 1
         "6WA5B": (15, 31, 0xFFFFD822),  # Gen D 37-rec cross-bank TX=MB15 / RX=MB31
+        "1BU4A": (22, 31, 0xFFFFD820),  # SH7059 1me3b branch TX=MB22 / RX=MB31
+        "1WW2A": (22, 15, 0xFFFFD820),  # SH7059 1bu4a cross-bank TX=MB22 / RX=MB15
+        "1WW3B": (22, 15, 0xFFFFD820),  # SH7059 1ww3b cross-bank TX=MB22 / RX=MB15
+        "1MH2A": (22, 19, 0xFFFFD820),  # SH7059 1mh2a TX=MB22 / RX=MB19
+        "1NK6A": (26, 31, 0xFFFFD820),  # SH7059 1nk6a TX=MB26 / RX=MB31
+        "1MY2A": (22, 19, 0xFFFFD820),  # SH7059 jl26b cascade TX=MB22 / RX=MB19
+        "6GA0B": (26, 31, 0xFFFFD820),  # Gen D 37-rec Bank 1
+        "6GC0B": (26, 31, 0xFFFFD820),  # Gen D 37-rec Bank 1
+        "6GE0C": (26, 31, 0xFFFFD820),  # Gen D 37-rec Deep Gate #2 Bank 1
     }
     for rom_name, (exp_tx, exp_rx, exp_txpr) in expected_mb.items():
         target = runtime_targets.load_runtime_target(rom_name)
@@ -442,9 +451,27 @@ def test_conflicting_base_xmlid_and_embedded_id_fails_closed() -> None:
             )
 
 
-@pytest.mark.parametrize("rom", ("1PN5A", "JL20A", "EY00E", "JL26B", "3WJ0C", "6WA0B"))
+@pytest.mark.parametrize(
+    "rom",
+    (
+        "1PN5A",
+        "JL20A",
+        "EY00E",
+        "JL26B",
+        "3WJ0C",
+        "6WA0B",
+        "1BU4A",
+        "1WW3B",
+        "1MH2A",
+        "1NK6A",
+        "1MY2A",
+        "6GA0B",
+        "6GC0B",
+        "6GE0C",
+    ),
+)
 def test_wave12_canonical_roms_build_without_tail_windows(rom: str) -> None:
-    """Every Wave 1.2 layout has a non-tail primary flash window."""
+    """Every Wave 1.2 and Wave 1.3 layout has a non-tail primary flash window."""
     target = runtime_targets.load_runtime_target(rom)
     built = build_rom.build_image(
         target.stock_image.data,

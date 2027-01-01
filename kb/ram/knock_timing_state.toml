@@ -349,6 +349,21 @@ key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for jl20a (knock_timing_state/ram)."
 
 [[status]]
+layout = "1bu4a"
+state = "absent"
+note = """
+VQ37VHR fused ignition architecture removes the separate knock timing state \
+byte."""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = """
+VQ37VHR fused ignition architecture removes the separate knock timing state \
+byte."""
+
+[[status]]
 layout = "1ek7a"
 state = "absent"
 note = """
@@ -405,6 +420,51 @@ value = "0x1c"
 note = "Bit 3 set enables the state-code selection of 000797cc"
 
 [[status]]
+layout = "1mh2a"
+state = "absent"
+note = """
+VQ37VHR fused ignition architecture removes the separate knock timing state \
+byte."""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = """
+VQ37VHR fused ignition architecture removes the separate knock timing state \
+byte."""
+
+[[status]]
+layout = "1my2a"
+state = "absent"
+note = """
+VQ37VHR fused ignition architecture removes the separate knock timing state \
+byte."""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = """
+VQ37VHR fused ignition architecture removes the separate knock timing state \
+byte."""
+
+[[status]]
+layout = "1nk6a"
+state = "absent"
+note = """
+VQ37VHR fused ignition architecture removes the separate knock timing state \
+byte."""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = """
+VQ37VHR fused ignition architecture removes the separate knock timing state \
+byte."""
+
+[[status]]
 layout = "1pn5a"
 state = "absent"
 note = """
@@ -420,6 +480,21 @@ Fused SH7059 knock coordinator lacks a separate signed Q8 knock timing state \
 word."""
 
 [[status]]
+layout = "1ww3b"
+state = "absent"
+note = """
+VQ37VHR fused ignition architecture removes the separate knock timing state \
+byte."""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = """
+VQ37VHR fused ignition architecture removes the separate knock timing state \
+byte."""
+
+[[status]]
 layout = "3wj0c"
 state = "absent"
 note = """
@@ -433,6 +508,51 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = """
 Fused SH7059 knock coordinator lacks a separate signed Q8 knock timing state \
 word."""
+
+[[status]]
+layout = "6ga0b"
+state = "absent"
+note = """
+VQ37VHR fused ignition architecture removes the separate knock timing state \
+byte."""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = """
+VQ37VHR fused ignition architecture removes the separate knock timing state \
+byte."""
+
+[[status]]
+layout = "6gc0b"
+state = "absent"
+note = """
+VQ37VHR fused ignition architecture removes the separate knock timing state \
+byte."""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = """
+VQ37VHR fused ignition architecture removes the separate knock timing state \
+byte."""
+
+[[status]]
+layout = "6ge0c"
+state = "absent"
+note = """
+VQ37VHR fused ignition architecture removes the separate knock timing state \
+byte."""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = """
+VQ37VHR fused ignition architecture removes the separate knock timing state \
+byte."""
 
 [[status]]
 layout = "6wa0b"

@@ -87,6 +87,17 @@ Verified CAN telemetry v3 source intake_cvtc_actual_b2_raw on 1bf0a at \
 0xffff252b"""
 
 [[symbol]]
+layout = "1bu4a"
+address = "fffe942e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1bu4a (intake_cvtc_actual_b2/ram)."
+
+[[symbol]]
 layout = "1ca4a"
 address = "ffff25ab"
 
@@ -172,6 +183,28 @@ store, binding fffe942e. Physical angle conversion, diagnostic identity and \
 cadence retain separate qualification."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "fffe9436"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1mh2a (intake_cvtc_actual_b2/ram)."
+
+[[symbol]]
+layout = "1my2a"
+address = "fffe943e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1my2a (intake_cvtc_actual_b2/ram)."
+
+[[symbol]]
 layout = "1nb0a"
 address = "ffff24c7"
 
@@ -237,6 +270,17 @@ Verified CAN telemetry v3 source intake_cvtc_actual_b2_raw on 1nh0d at \
 0xffff2450"""
 
 [[symbol]]
+layout = "1nk6a"
+address = "fffe942a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1nk6a (intake_cvtc_actual_b2/ram)."
+
+[[symbol]]
 layout = "1pn5a"
 address = "fffe943a"
 
@@ -248,6 +292,17 @@ key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 1pn5a (intake_cvtc_actual_b2/ram)."
 
 [[symbol]]
+layout = "1ww3b"
+address = "fffe942e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1ww3b (intake_cvtc_actual_b2/ram)."
+
+[[symbol]]
 layout = "3wj0c"
 address = "fffe9444"
 
@@ -257,6 +312,39 @@ supports = "identity"
 path = "patches/rom-builder.md"
 key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 3wj0c (intake_cvtc_actual_b2/ram)."
+
+[[symbol]]
+layout = "6ga0b"
+address = "fffe9444"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ga0b (intake_cvtc_actual_b2/ram)."
+
+[[symbol]]
+layout = "6gc0b"
+address = "fffe9444"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6gc0b (intake_cvtc_actual_b2/ram)."
+
+[[symbol]]
+layout = "6ge0c"
+address = "fffe9454"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ge0c (intake_cvtc_actual_b2/ram)."
 
 [[symbol]]
 layout = "6wa0b"

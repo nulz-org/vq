@@ -26,6 +26,17 @@ at = "1bf0a:00039700"
 note = "Verified rpm_fine_address on 1bf0a at 0xffff1200"
 
 [[symbol]]
+layout = "1bu4a"
+address = "fffe81d0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1bu4a (rpm_div_3p125_live_word/ram)."
+
+[[symbol]]
 layout = "1ca4a"
 address = "ffff1200"
 
@@ -110,6 +121,28 @@ Fine engine speed word (3.125 RPM/count) for cruise-free stationary guard \
 and tach override on 1me3b"""
 
 [[symbol]]
+layout = "1mh2a"
+address = "fffe81e8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1mh2a (rpm_div_3p125_live_word/ram)."
+
+[[symbol]]
+layout = "1my2a"
+address = "fffe81ec"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1my2a (rpm_div_3p125_live_word/ram)."
+
+[[symbol]]
 layout = "1nb0a"
 address = "ffff1200"
 
@@ -172,6 +205,17 @@ at = "1nh0d:000dca0a"
 note = "Verified rpm_fine_address on 1nh0d at 0xffff11da"
 
 [[symbol]]
+layout = "1nk6a"
+address = "fffe81d0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1nk6a (rpm_div_3p125_live_word/ram)."
+
+[[symbol]]
 layout = "1pn5a"
 address = "fffe81f6"
 
@@ -183,6 +227,17 @@ key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 1pn5a (rpm_div_3p125_live_word/ram)."
 
 [[symbol]]
+layout = "1ww3b"
+address = "fffe81d0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1ww3b (rpm_div_3p125_live_word/ram)."
+
+[[symbol]]
 layout = "3wj0c"
 address = "fffe81f6"
 
@@ -192,6 +247,39 @@ supports = "identity"
 path = "patches/rom-builder.md"
 key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 3wj0c (rpm_div_3p125_live_word/ram)."
+
+[[symbol]]
+layout = "6ga0b"
+address = "fffe81f6"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ga0b (rpm_div_3p125_live_word/ram)."
+
+[[symbol]]
+layout = "6gc0b"
+address = "fffe81f6"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6gc0b (rpm_div_3p125_live_word/ram)."
+
+[[symbol]]
+layout = "6ge0c"
+address = "fffe8206"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ge0c (rpm_div_3p125_live_word/ram)."
 
 [[symbol]]
 layout = "6wa0b"

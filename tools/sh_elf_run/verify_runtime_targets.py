@@ -124,6 +124,7 @@ DEEP_GATE_LAYOUTS: frozenset[str] = frozenset(
         "jk78c",
         "1nd",
         "1me3b",
+        "6ge0c",
     }
 )
 

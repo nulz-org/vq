@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from patches import rom_address_profiles
+from patches._ignition_literal_consumers_6ge0c import build_6ge0c_binding
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Iterable, Iterator
@@ -41,6 +42,9 @@ class Consumer:
     second_axis_pool: int
     first_axis_load: int | None = None
     stack_store: int | None = None
+    delay_slot: int = 0x677D
+    r7_base_reg: int = 12
+    r7_load_word: int | None = None
 
     @property
     def end(self) -> int:
@@ -219,6 +223,20 @@ class IgnitionBinding:
     reference_axes: tuple[int, int] = (0, 0)
 
 
+_BINDING_1ME3B = IgnitionBinding(
+    "sh7059-fused",
+    LOOKUP,
+    LITERALS,
+    CONSUMERS,
+    (FIRST_AXIS, SECOND_AXIS),
+    STATE_LOOKUP,
+    STATE_BASES,
+    STATE_LITERALS,
+    STATE_REGION_CONSUMERS,
+    (0x13DC6, 0x13DCE),
+    0x22,
+)
+
 _BINDING_1EK7A = IgnitionBinding(
     "sh7059-fused",
     0x2A73C,
@@ -254,8 +272,36 @@ def _shift_consumers(
             second_axis_pool=c.second_axis_pool + code_delta,
             first_axis_load=(None if c.first_axis_load is None else c.first_axis_load + code_delta),
             stack_store=None if c.stack_store is None else c.stack_store + code_delta,
+            delay_slot=c.delay_slot,
+            r7_base_reg=c.r7_base_reg,
+            r7_load_word=c.r7_load_word,
         )
         for c in consumers
+    )
+
+
+def _relocate_1me3b_binding(  # noqa: PLR0913
+    *,
+    code_delta: int,
+    table_delta: int,
+    lookup: int,
+    state_lookup: int,
+    axes: tuple[int, int],
+    state_axes: tuple[int, int],
+) -> IgnitionBinding:
+    base = _BINDING_1ME3B
+    return IgnitionBinding(
+        base.variant,
+        lookup,
+        tuple(addr + code_delta for addr in base.literals),
+        _shift_consumers(base.consumers, code_delta=code_delta, table_delta=table_delta),
+        axes,
+        state_lookup,
+        tuple(addr + table_delta for addr in base.state_bases),
+        tuple(addr + code_delta for addr in base.state_literals),
+        _shift_consumers(base.state_consumers, code_delta=code_delta, table_delta=table_delta),
+        state_axes,
+        base.stack_r7_displacement,
     )
 
 
@@ -268,6 +314,7 @@ def _relocate_1ek7a_binding(  # noqa: PLR0913
     axes: tuple[int, int],
     state_axes: tuple[int, int],
     reference_axes: tuple[int, int],
+    stack_r7_displacement: int = _BINDING_1EK7A.stack_r7_displacement,
 ) -> IgnitionBinding:
     base = _BINDING_1EK7A
     return IgnitionBinding(
@@ -281,25 +328,45 @@ def _relocate_1ek7a_binding(  # noqa: PLR0913
         tuple(addr + code_delta for addr in base.state_literals),
         _shift_consumers(base.state_consumers, code_delta=code_delta, table_delta=table_delta),
         state_axes,
-        base.stack_r7_displacement,
+        stack_r7_displacement,
         _shift_consumers(base.reference_consumers, code_delta=code_delta, table_delta=table_delta),
         reference_axes,
     )
 
 
 BINDINGS = {
-    "1me3b": IgnitionBinding(
-        "sh7059-fused",
-        LOOKUP,
-        LITERALS,
-        CONSUMERS,
-        (FIRST_AXIS, SECOND_AXIS),
-        STATE_LOOKUP,
-        STATE_BASES,
-        STATE_LITERALS,
-        STATE_REGION_CONSUMERS,
-        (0x13DC6, 0x13DCE),
-        0x22,
+    "1me3b": _BINDING_1ME3B,
+    "1bu4a": _relocate_1me3b_binding(
+        code_delta=-0x01CC,
+        table_delta=-0x0034,
+        lookup=0x29B84,
+        state_lookup=0x293B4,
+        axes=(0x13A62, 0x13A72),
+        state_axes=(0x14102, 0x1410A),
+    ),
+    "1ww3b": _relocate_1me3b_binding(
+        code_delta=0x0368,
+        table_delta=0x000C,
+        lookup=0x29EC4,
+        state_lookup=0x296F4,
+        axes=(0x13722, 0x13732),
+        state_axes=(0x13DD2, 0x13DDA),
+    ),
+    "1mh2a": _relocate_1me3b_binding(
+        code_delta=0x0594,
+        table_delta=0x004C,
+        lookup=0x29DF0,
+        state_lookup=0x29620,
+        axes=(0x13762, 0x13772),
+        state_axes=(0x13E22, 0x13E2A),
+    ),
+    "1nk6a": _relocate_1me3b_binding(
+        code_delta=0x0384,
+        table_delta=0x0020,
+        lookup=0x29EC4,
+        state_lookup=0x296F4,
+        axes=(0x13736, 0x13746),
+        state_axes=(0x13DE6, 0x13DEE),
     ),
     "1ek7a": _BINDING_1EK7A,
     "1pn5a": _relocate_1ek7a_binding(
@@ -329,6 +396,16 @@ BINDINGS = {
         state_axes=(0x144DA, 0x144E2),
         reference_axes=(0x13E02, 0x13E0A),
     ),
+    "1my2a": _relocate_1ek7a_binding(
+        code_delta=-0x0244,
+        table_delta=0x00CC,
+        lookup=0x2A59C,
+        state_lookup=0x29DCC,
+        axes=(0x13D62, 0x13D72),
+        state_axes=(0x14422, 0x1442A),
+        reference_axes=(0x13D4A, 0x13D52),
+        stack_r7_displacement=0x22,
+    ),
     "3wj0c": _relocate_1ek7a_binding(
         code_delta=0x5B7C,
         table_delta=0x0074,
@@ -337,6 +414,24 @@ BINDINGS = {
         axes=(0x13BE9, 0x13BF9),
         state_axes=(0x14291, 0x14299),
         reference_axes=(0x13BD1, 0x13BD9),
+    ),
+    "6ga0b": _relocate_1ek7a_binding(
+        code_delta=0x5874,
+        table_delta=0x0094,
+        lookup=0x2DAA8,
+        state_lookup=0x2D2D8,
+        axes=(0x13D09, 0x13D19),
+        state_axes=(0x143B1, 0x143B9),
+        reference_axes=(0x13CF1, 0x13CF9),
+    ),
+    "6gc0b": _relocate_1ek7a_binding(
+        code_delta=0x59E8,
+        table_delta=0x00D8,
+        lookup=0x2DAD0,
+        state_lookup=0x2D300,
+        axes=(0x13D6D, 0x13D7D),
+        state_axes=(0x1441D, 0x14425),
+        reference_axes=(0x13D55, 0x13D5D),
     ),
     "6wa0b": _relocate_1ek7a_binding(
         code_delta=0x5B74,
@@ -347,6 +442,7 @@ BINDINGS = {
         state_axes=(0x143C5, 0x143CD),
         reference_axes=(0x13D05, 0x13D0D),
     ),
+    "6ge0c": build_6ge0c_binding(Consumer, IgnitionBinding),
 }
 
 
@@ -391,6 +487,52 @@ def _require_long_load(data: bytes, address: int, register: int, literal: int) -
         )
 
 
+def _require_stack_prep(
+    data: bytes,
+    consumer: Consumer,
+    axis_load: int,
+    stack_r7_displacement: int,
+) -> None:
+    if consumer.first_axis_load is None:
+        return
+    if consumer.r7_load_word is not None:
+        if axis_load != consumer.load - 8 or _word(data, axis_load + 2) != 0x6D0C:
+            raise LiteralConsumerError(
+                "ignition lookup consumer changes its intervening argument preparation"
+            )
+        return
+    if axis_load != consumer.load - 12 or tuple(
+        _word(data, axis_load + offset) for offset in (2, 4, 6)
+    ) != (0x6D0C, 0xE000 | stack_r7_displacement, 0x07CD):
+        raise LiteralConsumerError(
+            "ignition lookup consumer changes its intervening argument preparation"
+        )
+
+
+def _require_stack_store(data: bytes, consumer: Consumer) -> None:
+    if consumer.stack_store is None:
+        if consumer.call != consumer.load + 2:
+            raise LiteralConsumerError(
+                "ignition lookup consumer omits its intervening instructions"
+            )
+        return
+    if consumer.r7_load_word is not None:
+        ok = (
+            consumer.call == consumer.load + 4
+            and consumer.stack_store == consumer.call + 2
+            and _word(data, consumer.load + 2) == consumer.r7_load_word
+            and _word(data, consumer.stack_store) == 0x2FD2
+        )
+    else:
+        ok = (
+            consumer.stack_store == consumer.load + 2
+            and consumer.call == consumer.load + 4
+            and _word(data, consumer.stack_store) == 0x2FD2
+        )
+    if not ok:
+        raise LiteralConsumerError("ignition lookup consumer changes its fifth-argument store")
+
+
 def _require_call(
     data: bytes,
     consumer: Consumer,
@@ -402,14 +544,7 @@ def _require_call(
     _require_long_load(data, consumer.load - 4, 5, consumer.second_axis_pool)
     axis_load = consumer.load - 6 if consumer.first_axis_load is None else consumer.first_axis_load
     _require_long_load(data, axis_load, 6, consumer.first_axis_pool)
-    if consumer.first_axis_load is not None and (
-        axis_load != consumer.load - 12
-        or tuple(_word(data, axis_load + offset) for offset in (2, 4, 6))
-        != (0x6D0C, 0xE000 | stack_r7_displacement, 0x07CD)
-    ):
-        raise LiteralConsumerError(
-            "ignition lookup consumer changes its intervening argument preparation"
-        )
+    _require_stack_prep(data, consumer, axis_load, stack_r7_displacement)
     for site, value in (
         (consumer.table_pool, consumer.table),
         (consumer.first_axis_pool, axes[0]),
@@ -419,20 +554,10 @@ def _require_call(
             raise LiteralConsumerError(
                 f"ignition lookup argument pool at {site:#x} changes its value"
             )
-    if consumer.stack_store is None:
-        if consumer.call != consumer.load + 2:
-            raise LiteralConsumerError(
-                "ignition lookup consumer omits its intervening instructions"
-            )
-    elif (
-        consumer.stack_store != consumer.load + 2
-        or consumer.call != consumer.load + 4
-        or _word(data, consumer.stack_store) != 0x2FD2
-    ):
-        raise LiteralConsumerError("ignition lookup consumer changes its fifth-argument store")
+    _require_stack_store(data, consumer)
     if (
         _word(data, consumer.call) != 0x400B | consumer.register << 8
-        or _word(data, consumer.call + 2) != 0x677D
+        or _word(data, consumer.call + 2) != consumer.delay_slot
     ):
         raise LiteralConsumerError(
             "ignition lookup consumer changes its indirect call or delay slot"
@@ -509,7 +634,10 @@ def require_hooks(profile: AddressProfile, adapter_entry: int) -> None:
 
 
 def _collect_state_base_loads(
-    data: bytes, base: int, hook_sites: Collection[int]
+    data: bytes,
+    base: int,
+    hook_sites: Collection[int],
+    allowed_delay_slots: Collection[int] = (0x677D,),
 ) -> list[tuple[int, int, int, int, int]]:
     sites = tuple(_aligned_literal_sites(data, base))
     if not sites:
@@ -519,7 +647,9 @@ def _collect_state_base_loads(
         loaders = [
             pc
             for pc in range(max(0, site - 1024), site, 2)
-            if (word := _word(data, pc)) >> 12 == 0xD and (pc & ~3) + 4 + (word & 255) * 4 == site
+            if not any(hook <= pc < hook + 4 for hook in hook_sites)
+            and (word := _word(data, pc)) >> 12 == 0xD
+            and (pc & ~3) + 4 + (word & 255) * 4 == site
         ]
         if not loaders:
             raise LiteralConsumerError(
@@ -537,7 +667,7 @@ def _collect_state_base_loads(
                 word >> 12 != 0xD
                 or lookup_site not in hook_sites
                 or _word(data, pc + 4) != 0x400B | register << 8
-                or _word(data, pc + 6) != 0x677D
+                or _word(data, pc + 6) not in allowed_delay_slots
             ):
                 raise LiteralConsumerError(
                     "ignition state-family consumer bypasses its declared lookup hook"
@@ -580,9 +710,10 @@ def paired_state_loads(
         _require_literal_loads(
             raw, literals, (*binding.state_consumers, *binding.reference_consumers)
         )
+    allowed_delay_slots = frozenset(row.delay_slot for row in binding.state_consumers)
     found: list[tuple[int, int, int, int, int]] = []
     for base in bases:
-        found.extend(_collect_state_base_loads(raw, base, hook_sites))
+        found.extend(_collect_state_base_loads(raw, base, hook_sites, allowed_delay_slots))
     return tuple(found)
 
 

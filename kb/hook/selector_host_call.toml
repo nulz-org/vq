@@ -33,6 +33,16 @@ path = "patches/map_switching/map-switching-selector.md"
 note = "selector_host_call hook on 1bf0a"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00132d64"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:00132d64"
+value = "00135984"
+
+[[symbol]]
 layout = "1ca4a"
 address = "000e80d4"
 
@@ -137,6 +147,26 @@ to = "7mfk:000ce8dc"
 note = "Literal call target identifies the exact selector host"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00135990"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:00135990"
+value = "00138c10"
+
+[[symbol]]
+layout = "1my2a"
+address = "0014c050"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:0014c050"
+value = "0014f400"
+
+[[symbol]]
 layout = "1nb0a"
 address = "000d94a0"
 
@@ -212,6 +242,16 @@ path = "patches/map_switching/map-switching-selector.md"
 note = "selector_host_call hook on 1nh0d"
 
 [[symbol]]
+layout = "1nk6a"
+address = "00135bec"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:00135bec"
+value = "00138828"
+
+[[symbol]]
 layout = "1pn5a"
 address = "001556ac"
 
@@ -222,6 +262,16 @@ at = "1pn5a:001556ac"
 value = "00158a18"
 
 [[symbol]]
+layout = "1ww3b"
+address = "001356e4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:001356e4"
+value = "00138330"
+
+[[symbol]]
 layout = "3wj0c"
 address = "0015d7fc"
 
@@ -230,6 +280,36 @@ kind = "rom-bytes"
 supports = "identity"
 at = "3wj0c:0015d7fc"
 value = "00160c1c"
+
+[[symbol]]
+layout = "6ga0b"
+address = "0015e5d0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:0015e5d0"
+value = "00161a84"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00162354"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:00162354"
+value = "001657d4"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00166e64"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:00166e64"
+value = "0016a180"
 
 [[symbol]]
 layout = "6wa0b"
@@ -447,3 +527,51 @@ kind = "rom-bytes"
 supports = "identity"
 at = "6wa0b:0015e91c"
 value = "00161d9c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:00132d64"
+value = "00135984"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:001356e4"
+value = "00138330"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:00135990"
+value = "00138c10"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:00135bec"
+value = "00138828"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:0014c050"
+value = "0014f400"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:0015e5d0"
+value = "00161a84"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:00162354"
+value = "001657d4"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:00166e64"
+value = "0016a180"

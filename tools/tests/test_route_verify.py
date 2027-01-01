@@ -450,16 +450,24 @@ def test_firmware_layouts_path_level_targeting_and_non_registered_filtering():
     lt_fused = route_verify.route_paths(["patches/live_tuning/live-tuning-fused-hooks.s"])
     assert lt_fused.firmware
     assert lt_fused.firmware_layouts == (
+        "1bu4a",
         "1ek7a",
         "1me3b",
+        "1mh2a",
+        "1my2a",
+        "1nk6a",
         "1pn5a",
+        "1ww3b",
         "3wj0c",
+        "6ga0b",
+        "6gc0b",
+        "6ge0c",
         "6wa0b",
         "ey00e",
         "jl26b",
     )
     assert lt_fused.github_outputs()["firmware_layouts"] == (
-        "1ek7a,1me3b,1pn5a,3wj0c,6wa0b,ey00e,jl26b"
+        "1bu4a,1ek7a,1me3b,1mh2a,1my2a,1nk6a,1pn5a,1ww3b,3wj0c,6ga0b,6gc0b,6ge0c,6wa0b,ey00e,jl26b"
     )
     assert not lt_fused.kb_tests
 
@@ -522,7 +530,7 @@ def test_firmware_layouts_path_level_targeting_and_non_registered_filtering():
 
     for non_target_rom in (
         "rom-images/31000-JK04C/JK04C.bin",
-        "rom-images/23710-6GA0B/6GA0B.bin",
+        "rom-images/23710-JK75C/JK75C.bin",
     ):
         decision = route_verify.route_paths([non_target_rom])
         assert not decision.firmware, non_target_rom
@@ -532,6 +540,10 @@ def test_firmware_layouts_path_level_targeting_and_non_registered_filtering():
     registered_1pn5a = route_verify.route_paths(["rom-images/23710-1PN5A/1PN5A.bin"])
     assert registered_1pn5a.firmware
     assert registered_1pn5a.firmware_layouts == ("1pn5a",)
+
+    registered_6ge0c = route_verify.route_paths(["rom-images/23710-6GE0C/6GE0C.bin"])
+    assert registered_6ge0c.firmware
+    assert registered_6ge0c.firmware_layouts == ("6ge0c",)
 
 
 def _git_commit_repo(repo: Path, files: dict[str, str], msg: str) -> str:

@@ -684,6 +684,33 @@ dynamically in GNU `sh-elf-run` (including deep-tier ignition consumer
 execution, SH7059 Service `0xA0/01` sweeps, and Gen D cross-bank `3WJ5C`/`6WA5B`
 verification) and remains `UNTESTED` on bench and vehicle hardware.
 
+## MultiROM Wave 1.3 correspondence
+
+`patches/rom-address-profiles.toml` (projected from `kb/feature/`) completes
+qualified SH7059 VQ37VHR coverage across the remaining eight layouts covering
+29 sibling ROMs with five-slot Map Switching and CAN Telemetry v3:
+
+| Layout | Canonical ROM (siblings) | MCU / archetype | Verified Flash windows | Verified free RAM window | HCAN1 mailbox table / completion | Service `0xA0/01` audit |
+| --- | --- | --- | --- | --- | --- | --- |
+| `1bu4a` | `1BU4A` (4: `1BU4A`/`1BU5A`/`1WW2A`/`1WW3A`) | SH7059 / `vvel_intake`, `vq37_fused_state`, `fused` | `primary` `0x141000..0x145000`, `verified_tail` `0x145000..0x17FF80` | `0xFFFF0C00..0xFFFF7000` (25,600 B; bootloader copy `0x0028E2..0x002900` reaches `0xFFFF0B07`) | 36-rec at `0x9798`; MB22 (`0x97EC`, `0xFFFFDBC8`) free across all 4 siblings (cross-bank TX=MB22/RX=MB15 on `1WW2A`/`1WW3A`); `tail_chain` SLE1 `0x126174` | `1me3b_baseline`, 106 B zero-RAM NMI (`0x02E170`), entry `0x131C28` |
+| `1ww3b` | `1WW3B` (3; 3 checksum schemas: `1WW3B`/`3EV2A`/`3EV3A`) | SH7059 / `vvel_intake`, `vq37_fused_state`, `fused` | `primary` `0x141000..0x145000`, `verified_tail` `0x145000..0x17FF80` | `0xFFFF0C00..0xFFFF7000` (25,600 B; bootloader copy `0x002740..0x002752` reaches `0xFFFF0B1B`) | 36-rec at `0x97D8`; MB22 (`0x982C`, `0xFFFFDBC8`) free across all 3 siblings (cross-bank TX=MB22/RX=MB15 on all 3); `tail_chain` SLE1 `0x1286B4` | `1me3b_baseline`, 106 B zero-RAM NMI (`0x02E4B0`), entry `0x134574` |
+| `1mh2a` | `1MH2A` (1) | SH7059 / `vvel_intake`, `vq37_fused_state`, `fused` | `primary` `0x141000..0x145000`, `verified_tail` `0x145000..0x17FF80` | `0xFFFF0C00..0xFFFF7000` (25,600 B; boot zero-fill `0x02E07C` clears through `0xFFFF0B43`) | 36-rec at `0x9818`; MB22 (`0x986C`, `0xFFFFDBC8`) free (TX=MB22/RX=MB19); `tail_chain` SLE1 `0x128918` | `1me3b_baseline`, 106 B zero-RAM NMI (`0x02E3DC`), entry `0x134864` |
+| `1nk6a` | `1NK6A` (1) | SH7059 / `vvel_intake`, `vq37_fused_state`, `fused` | `primary` `0x141000..0x145000`, `verified_tail` `0x145000..0x17FF80` | `0xFFFF0C00..0xFFFF7000` (25,600 B; bootloader copy `0x002740..0x002752` reaches `0xFFFF0B1B`) | 36-rec at `0x97EC`; MB26 (`0x9850`, `0xFFFFDC48`) inactive (TX=MB26/RX=MB31); `tail_chain` SLE1 `0x128BBC` | `1me3b_baseline`, 106 B zero-RAM NMI (`0x02E4B0`), entry `0x134A7C` |
+| `1my2a` | `1MY2A` (2; 2 checksum schemas: `1MY2A`/`1MY3A`, 192 B split-byte native fuel-cut) | SH7059 / `vvel_intake`, `vq37_fused_state`, `fused` | `primary` `0x154000..0x158000`, `verified_tail` `0x158000..0x17FF80` | `0xFFFF1D00..0xFFFF7000` (21,248 B; boot zero-fill `0x02E844` clears through `0xFFFF1C9B`) | 36-rec at `0x9950`; MB22 (`0x99A4`, `0xFFFFDBC8`) free on both siblings (TX=MB22/RX=MB19); `tail_chain` SLE1 `0x13ECD4` | `1me3b_baseline`, 106 B zero-RAM NMI (`0x02EBA4`), entry `0x14AEAC` |
+| `6ga0b` | `6GA0B` (6) | SH7059 / `vvel_intake`, `vq37_fused_state`, `fused` | `primary` `0x165000..0x169000`, `extension` `0x169000..0x17DFF0`, `verified_tail` `0x17F200..0x17FF80` (bypasses ROM-resident kernel `[0x17E000..0x17F194)`) | `0xFFFF3900..0xFFFF7000` (14,080 B; boot zero-fill `0x031EA8` clears through `0xFFFF381B`) | Gen D 37-rec at `0x99B4`; MB26 (`0x9A18`, `0xFFFFDC48`) inactive across all 6 siblings (TX=MB26/RX=MB31); `tail_chain` SLE1 `0x151034` | `gen_d_r2`, 106 B zero-RAM NMI (`0x032240`), entry `0x15D44C` |
+| `6gc0b` | `6GC0B` (6) | SH7059 / `vvel_intake`, `vq37_fused_state`, `fused` | `primary` `0x169000..0x16D000`, `extension` `0x16D000..0x17DFF0`, `verified_tail` `0x17F200..0x17FF80` (bypasses ROM-resident kernel `[0x17E000..0x17F194)`) | `0xFFFF4000..0xFFFF7000` (12,288 B; boot zero-fill `0x031F90` clears through `0xFFFF3F33`) | Gen D 37-rec at `0x99F8`; MB26 (`0x9A5C`, `0xFFFFDC48`) inactive across all 6 siblings (TX=MB26/RX=MB31); `tail_chain` SLE1 `0x154D1C` | `gen_d_r2`, 106 B zero-RAM NMI (`0x032328`), entry `0x1611D0` |
+| `6ge0c` | `6GE0C` (6, Deep Gate #2; 180 B native fuel-cut `0x082EDA`) | SH7059 / `vvel_intake`, `vq37_fused_state`, `fused` | `primary` `0x16D000..0x171000`, `extension` `0x171000..0x17DFF0`, `verified_tail` `0x17F200..0x17FF80` (bypasses ROM-resident kernel `[0x17E000..0x17F194)`) | `0xFFFF4800..0xFFFF7000` (10,240 B; boot zero-fill `0x033F44` clears through `0xFFFF4797`) | Gen D 37-rec at `0x9B08`; MB26 (`0x9B6C`, `0xFFFFDC48`) inactive across all 6 siblings (TX=MB26/RX=MB31); `tail_chain` SLE1 `0x1597EA` | `gen_d_r7`, 110 B zero-RAM NMI (`0x0342D4`), entry `0x165D50` |
+
+On all eight SH7059 fused layouts, the four unavailable telemetry fields
+(`exhaust_cvtc_actual_b1`, `exhaust_cvtc_actual_b2`, `exhaust_cvtc_target`, and
+`knock_timing_state`) read the cleared layout `can_state + 0x1E` zero byte
+(`0xFFFF0D1E` on `1bu4a`/`1ww3b`/`1mh2a`/`1nk6a`, `0xFFFF1E1E` on `1my2a`,
+`0xFFFF3A1E` on `6ga0b`, `0xFFFF411E` on `6gc0b`, and `0xFFFF491E` on `6ge0c`).
+`6ge0c` is promoted to the Deep Gate exemplar set (`DEEP_GATE_LAYOUTS`) with
+recompiled ignition consumers, `gen_d_r7` Service `0xA0/01` sweep execution,
+110 B zero-ECU-RAM NMI verification, and 180 B native fuel-cut execution.
+Each layout remains `UNTESTED` on bench and vehicle hardware.
+
 ## Build profile (schema 5)
 
 Without `--profile`, every target uses the built-in disabled `LCCF` v1 record

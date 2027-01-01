@@ -68,7 +68,7 @@ def test_every_patch_overlay_table_and_axis_has_clean_calibrator_description():
     index_doc = json.loads((overlays_dir / "index.json").read_text(encoding="utf-8"))
     expected_layouts = sorted(rom_address_profiles.load_layout_registry())
     assert sorted(entry["layout_id"] for entry in index_doc["layouts"]) == expected_layouts
-    assert len(expected_layouts) >= 23
+    assert len(expected_layouts) >= 31
     for entry in index_doc["layouts"]:
         shard = json.loads((overlays_dir / entry["file"]).read_text(encoding="utf-8"))
         lid = shard["layout_id"]

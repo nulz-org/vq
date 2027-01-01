@@ -31,6 +31,17 @@ at = "1bf0a:000e1e80"
 note = "Verified selector_function function on 1bf0a at 0x000e1e80"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00135984"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1bu4a (selector_function/fn)."
+
+[[symbol]]
 layout = "1ca4a"
 address = "000ea480"
 
@@ -92,6 +103,28 @@ to = "7mfk:000d09d8"
 note = "Exact selector entry recovered from its caller"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00138c10"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1mh2a (selector_function/fn)."
+
+[[symbol]]
+layout = "1my2a"
+address = "0014f400"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1my2a (selector_function/fn)."
+
+[[symbol]]
 layout = "1nb0a"
 address = "000db7bc"
 
@@ -143,6 +176,17 @@ at = "1nh0d:000ec238"
 note = "Verified selector_function function on 1nh0d at 0x000ec238"
 
 [[symbol]]
+layout = "1nk6a"
+address = "00138828"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1nk6a (selector_function/fn)."
+
+[[symbol]]
 layout = "1pn5a"
 address = "00158a18"
 
@@ -154,6 +198,17 @@ key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 1pn5a (selector_function/fn)."
 
 [[symbol]]
+layout = "1ww3b"
+address = "00138330"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1ww3b (selector_function/fn)."
+
+[[symbol]]
 layout = "3wj0c"
 address = "00160c1c"
 
@@ -163,6 +218,39 @@ supports = "identity"
 path = "patches/rom-builder.md"
 key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 3wj0c (selector_function/fn)."
+
+[[symbol]]
+layout = "6ga0b"
+address = "00161a84"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ga0b (selector_function/fn)."
+
+[[symbol]]
+layout = "6gc0b"
+address = "001657d4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6gc0b (selector_function/fn)."
+
+[[symbol]]
+layout = "6ge0c"
+address = "0016a180"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ge0c (selector_function/fn)."
 
 [[symbol]]
 layout = "6wa0b"

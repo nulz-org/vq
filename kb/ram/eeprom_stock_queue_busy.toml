@@ -22,6 +22,17 @@ at = "1bf0a:0006bbc2"
 note = "Verified stock_busy_address on 1bf0a at 0xffff2df4"
 
 [[symbol]]
+layout = "1bu4a"
+address = "fffea05a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1bu4a (eeprom_stock_queue_busy/ram)."
+
+[[symbol]]
 layout = "1ca4a"
 address = "ffff2ec6"
 
@@ -106,6 +117,28 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM queue busy flag byte (idle at 0) on 1me3b"
 
 [[symbol]]
+layout = "1mh2a"
+address = "fffea0d6"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1mh2a (eeprom_stock_queue_busy/ram)."
+
+[[symbol]]
+layout = "1my2a"
+address = "fffea1fc"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1my2a (eeprom_stock_queue_busy/ram)."
+
+[[symbol]]
 layout = "1nb0a"
 address = "ffff2d6e"
 
@@ -168,6 +201,17 @@ at = "1nh0d:00069392"
 note = "Verified stock_busy_address on 1nh0d at 0xffff2e8e"
 
 [[symbol]]
+layout = "1nk6a"
+address = "fffea0be"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1nk6a (eeprom_stock_queue_busy/ram)."
+
+[[symbol]]
 layout = "1pn5a"
 address = "fffea21e"
 
@@ -179,6 +223,17 @@ key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 1pn5a (eeprom_stock_queue_busy/ram)."
 
 [[symbol]]
+layout = "1ww3b"
+address = "fffea0b2"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1ww3b (eeprom_stock_queue_busy/ram)."
+
+[[symbol]]
 layout = "3wj0c"
 address = "fffea27c"
 
@@ -188,6 +243,39 @@ supports = "identity"
 path = "patches/rom-builder.md"
 key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 3wj0c (eeprom_stock_queue_busy/ram)."
+
+[[symbol]]
+layout = "6ga0b"
+address = "fffea290"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ga0b (eeprom_stock_queue_busy/ram)."
+
+[[symbol]]
+layout = "6gc0b"
+address = "fffea2ac"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6gc0b (eeprom_stock_queue_busy/ram)."
+
+[[symbol]]
+layout = "6ge0c"
+address = "fffea388"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ge0c (eeprom_stock_queue_busy/ram)."
 
 [[symbol]]
 layout = "6wa0b"

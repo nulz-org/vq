@@ -374,6 +374,250 @@ throttle_runtime = "throttle_runtime/ram"
 vbat_address = "battery_voltage/ram"
 
 [[target]]
+layout = "1bu4a"
+status = "supported"
+
+[target.basis]
+maps = """
+Reviewed exact 1BU4A call pools, calibration storage, native fuel-cut \
+bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot \
+runtime."""
+
+[target.cruise_free]
+brake_mask = 64
+hcan1_init_mask = 64
+mil_mask = 32
+port_ready_mask = 64
+ram_end = "ffff0f20"
+ram_start = "ffff0f00"
+rom_end = "00145800"
+rom_start = "00145000"
+rx_new_frame_mask = 8
+startup_wrapper_end = "001456c0"
+startup_wrapper_start = "001455c0"
+
+[target.eeprom_persistence]
+acquire_entry_word = 12262
+ig_on_mask = 64
+page_a_address = 1664
+page_b_address = 1792
+pcdr_cs_mask = 16
+pldr_ig_mask = 16
+ram_end = "ffff0f60"
+ram_start = "ffff0f20"
+release_entry_word = 58864
+rom_end = "00146100"
+rom_start = "00145800"
+shutdown_req_mask = 16
+start_mask = 16
+startup_cold_return_pc = "0002e3ee"
+startup_shared_pointer = false
+startup_warm_return_pc = "0002df5a"
+vbat_min_raw = 138
+
+[target.families]
+cold_idle_ignition_timing = "cold_idle_ignition_timing/tbl"
+fuel_compensation_main_alternate = "fuel_compensation_alternate/tbl"
+fuel_compensation_main_default = "fuel_compensation_main/tbl"
+idle_ignition_timing_alternate = "timing_state_addend_alternate/tbl"
+idle_ignition_timing_default = "idle_ignition_timing/tbl"
+ignition_surface_cold = "ignition_surface_cold/tbl"
+ignition_surface_hot = "ignition_surface_hot/tbl"
+ignition_surface_state_3 = "ignition_surface_state_3/tbl"
+ignition_surface_state_4 = "ignition_surface_state_4/tbl"
+ignition_surface_state_5 = "ignition_surface_state_5/tbl"
+ignition_surface_state_6_7 = "ignition_surface_state_6_7/tbl"
+over_run_fuel_cut = "over_run_fuel_cut/tbl"
+over_run_fuel_hold = "over_run_fuel_hold/tbl"
+over_run_fuel_intermediate_restore = "over_run_fuel_intermediate_restore/tbl"
+over_run_fuel_restore = "over_run_fuel_restore/tbl"
+rev_limit_fuel_cut_caps = "rev_limit_fuel_cut_caps/tbl"
+rev_limit_fuel_cut_curves = "rev_limit_fuel_cut_curves/tbl"
+rev_limit_throttle_cut = "rev_limit_throttle_cut/tbl"
+
+[target.hooks.cruise_feedback_serializer]
+hook = "cruise_feedback_serializer/hook"
+replacement = "001425e0"
+
+[target.hooks.eeprom_periodic_task]
+hook = "eeprom_periodic_task/hook"
+replacement = "001459a0"
+
+[target.hooks.fuel_compensation_lookup_runtime]
+hook = "fuel_compensation_lookup_3be3c/hook"
+replacement = "00141380"
+
+[target.hooks.fuel_compensation_lookup_startup]
+hook = "fuel_compensation_lookup_2c648/hook"
+replacement = "00141380"
+
+[target.hooks.idle_ignition_lookup_pool_1]
+hook = "idle_ignition_lookup/hook"
+replacement = "00143000"
+
+[target.hooks.idle_ignition_lookup_pool_2]
+hook = "idle_ignition_lookup_pool_2/hook"
+replacement = "001413c0"
+
+[target.hooks.ignition_lookup_1]
+hook = "ignition_lookup_493e8/hook"
+replacement = "00141340"
+
+[target.hooks.ignition_lookup_2]
+hook = "ignition_lookup_4e1c0_a/hook"
+replacement = "00141340"
+
+[target.hooks.ignition_lookup_3]
+hook = "map_1ek7a_ignition_lookup_3/hook"
+replacement = "00141340"
+
+[target.hooks.ignition_lookup_4]
+hook = "map_1ek7a_ignition_lookup_4/hook"
+replacement = "00141340"
+
+[target.hooks.ignition_lookup_5]
+hook = "map_1ek7a_ignition_lookup_5/hook"
+replacement = "00141340"
+
+[target.hooks.ignition_state_lookup]
+hook = "ignition_state_lookup/hook"
+replacement = "00144400"
+
+[target.hooks.ignition_state_lookup_earlier]
+hook = "map_1ek7a_ignition_state_lookup_earlier/hook"
+replacement = "00144400"
+
+[target.hooks.overrun_cut_lookup]
+hook = "overrun_cut_lookup/hook"
+replacement = "00141480"
+
+[target.hooks.overrun_restore_lookup]
+hook = "overrun_restore_lookup/hook"
+replacement = "00141480"
+
+[target.hooks.rev_fuel_cut_activation_curve_base]
+hook = "rev_fuel_cut_activation_curve_base/hook"
+replacement = "ffff0c14"
+
+[target.hooks.rev_fuel_cut_caps_base]
+hook = "rev_fuel_cut_caps_base/hook"
+replacement = "ffff0c10"
+
+[target.hooks.rev_fuel_cut_release_curve_base]
+hook = "rev_fuel_cut_release_curve_base/hook"
+replacement = "ffff0c24"
+
+[target.hooks.rev_throttle_scalar_base]
+hook = "rev_throttle_scalar_base/hook"
+replacement = "ffff0c38"
+
+[target.hooks.selector_host_call]
+hook = "selector_host_call/hook"
+replacement = "00141108"
+
+[target.hooks.startup_initializer]
+hook = "startup_initializer/hook"
+replacement = "001455c0"
+
+[target.hooks.stationary_rx_dispatch]
+hook = "stationary_rx_dispatch/hook"
+replacement = "00145040"
+
+[target.hooks.tach_180_serializer]
+hook = "tach_180_serializer/hook"
+replacement = "001454a0"
+
+[target.hooks.tach_1f9_serializer]
+hook = "tach_1f9_serializer/hook"
+replacement = "001454c0"
+
+[target.ignition_state_storage]
+adapter_end = "00144480"
+adapter_start = "00144400"
+
+[target.ignition_state_storage.ignition_surface_state_3]
+copies = ["00144500", "00144540", "00144580", "001445c0"]
+pointer_table = "00144480"
+
+[target.ignition_state_storage.ignition_surface_state_4]
+copies = ["00144600", "00144640", "00144680", "001446c0"]
+pointer_table = "00144494"
+
+[target.ignition_state_storage.ignition_surface_state_5]
+copies = ["00144700", "00144740", "00144780", "001447c0"]
+pointer_table = "001444a8"
+
+[target.ignition_state_storage.ignition_surface_state_6_7]
+copies = ["00144800", "00144840", "00144880", "001448c0"]
+pointer_table = "001444bc"
+
+[target.roles.eeprom_reinit_mode_address]
+note = "Layout-specific eeprom_reinit_mode_address binding on 1bu4a"
+symbol = "foreground_reinit_mode_sh7059/ram"
+
+[target.roles.port_state_address]
+note = "Layout-specific port_state_address binding on 1bu4a"
+symbol = "intake_cvtc_oil_phase_operating_live_sh7059/ram"
+
+[target.symbols]
+app1_address = "app1/ram"
+app2_address = "app2/ram"
+ascd_state = "ascd_state/ram"
+brake_address = "brake_pn_and_mode_input_flags/ram"
+button_state = "button_state/ram"
+dfco_lookup = "dfco_lookup/fn"
+diagnostic_state = "diagnostic_state/ram"
+eeprom_shutdown_req_address = "eeprom_shutdown_request/ram"
+eeprom_shutdown_state_address = "eeprom_orderly_shutdown_state/ram"
+feedback_serializer = "feedback_serializer/fn"
+feedback_status_byte = "feedback_status_byte/ram"
+fuel_compensation_lookup = "fuel_compensation_lookup/fn"
+hcan1_state_address = "hcan1_state/ram"
+idle_ignition_lookup = "idle_ignition_lookup/fn"
+ignition_coordinator_config_byte = "ignition_coordinator_config_byte/tbl"
+ignition_lookup = "ignition_lookup/fn"
+mil_byte_address = "mil_551_status_byte/ram"
+pcdr_address = "pcdr/reg"
+pldr_address = "port_l_data_register/reg"
+rpm_coarse_address = "rpm/ram"
+rpm_fine_address = "rpm_div_3p125_live_word/ram"
+rx_raw_speed_address = "stationary_rx_raw_speed_hi/ram"
+rx_state_address = "stationary_rx_record_state/ram"
+sci2_base_address = "sci2_smr/reg"
+selector_function = "selector_function/fn"
+startup_initializer = "startup_initializer/fn"
+stock_busy_address = "eeprom_stock_queue_busy/ram"
+stock_sci2_acquire = "eeprom_sci2_acquire/fn"
+stock_sci2_release = "eeprom_sci2_release/fn"
+tach_180_payload_address = "can_180_tx_record_payload_base/ram"
+tach_1f9_payload_address = "tach_1f9_payload_rpm_hi/ram"
+vbat_address = "battery_voltage/ram"
+
+[[target.variants]]
+symbol = "fuel_compensation_alternate/tbl"
+variant = "alternate"
+
+[[target.variants]]
+symbol = "fuel_compensation_main/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "timing_state_addend_alternate/tbl"
+variant = "alternate"
+
+[[target.variants]]
+symbol = "idle_ignition_timing/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "rev_limit_fuel_cut_caps/tbl"
+variant = "activation_release"
+
+[[target.variants]]
+symbol = "rev_limit_fuel_cut_curves/tbl"
+variant = "activation_release"
+
+[[target]]
 layout = "1ca4a"
 status = "supported"
 
@@ -1626,6 +1870,494 @@ symbol = "rev_limit_fuel_cut_delay_calibration/tbl"
 variant = "zero_delay"
 
 [[target]]
+layout = "1mh2a"
+status = "supported"
+
+[target.basis]
+maps = """
+Reviewed exact 1MH2A call pools, calibration storage, native fuel-cut \
+bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot \
+runtime."""
+
+[target.cruise_free]
+brake_mask = 64
+hcan1_init_mask = 64
+mil_mask = 32
+port_ready_mask = 64
+ram_end = "ffff0f20"
+ram_start = "ffff0f00"
+rom_end = "00145800"
+rom_start = "00145000"
+rx_new_frame_mask = 8
+startup_wrapper_end = "001456c0"
+startup_wrapper_start = "001455c0"
+
+[target.eeprom_persistence]
+acquire_entry_word = 12262
+ig_on_mask = 64
+page_a_address = 1664
+page_b_address = 1792
+pcdr_cs_mask = 16
+pldr_ig_mask = 16
+ram_end = "ffff0f60"
+ram_start = "ffff0f20"
+release_entry_word = 58864
+rom_end = "00146100"
+rom_start = "00145800"
+shutdown_req_mask = 64
+start_mask = 16
+startup_cold_return_pc = "0002e65a"
+startup_shared_pointer = false
+startup_warm_return_pc = "0002e1c6"
+vbat_min_raw = 138
+
+[target.families]
+cold_idle_ignition_timing = "cold_idle_ignition_timing/tbl"
+fuel_compensation_main_alternate = "fuel_compensation_alternate/tbl"
+fuel_compensation_main_default = "fuel_compensation_main/tbl"
+idle_ignition_timing_alternate = "timing_state_addend_alternate/tbl"
+idle_ignition_timing_default = "idle_ignition_timing/tbl"
+ignition_surface_cold = "ignition_surface_cold/tbl"
+ignition_surface_hot = "ignition_surface_hot/tbl"
+ignition_surface_state_3 = "ignition_surface_state_3/tbl"
+ignition_surface_state_4 = "ignition_surface_state_4/tbl"
+ignition_surface_state_5 = "ignition_surface_state_5/tbl"
+ignition_surface_state_6_7 = "ignition_surface_state_6_7/tbl"
+over_run_fuel_cut = "over_run_fuel_cut/tbl"
+over_run_fuel_hold = "over_run_fuel_hold/tbl"
+over_run_fuel_intermediate_restore = "over_run_fuel_intermediate_restore/tbl"
+over_run_fuel_restore = "over_run_fuel_restore/tbl"
+rev_limit_fuel_cut_caps = "rev_limit_fuel_cut_caps/tbl"
+rev_limit_fuel_cut_curves = "rev_limit_fuel_cut_curves/tbl"
+rev_limit_throttle_cut = "rev_limit_throttle_cut/tbl"
+
+[target.hooks.cruise_feedback_serializer]
+hook = "cruise_feedback_serializer/hook"
+replacement = "001425e0"
+
+[target.hooks.eeprom_periodic_task]
+hook = "eeprom_periodic_task/hook"
+replacement = "001459a0"
+
+[target.hooks.fuel_compensation_lookup_runtime]
+hook = "fuel_compensation_lookup_3be3c/hook"
+replacement = "00141380"
+
+[target.hooks.fuel_compensation_lookup_startup]
+hook = "fuel_compensation_lookup_2c648/hook"
+replacement = "00141380"
+
+[target.hooks.idle_ignition_lookup_pool_1]
+hook = "idle_ignition_lookup/hook"
+replacement = "00143000"
+
+[target.hooks.idle_ignition_lookup_pool_2]
+hook = "idle_ignition_lookup_pool_2/hook"
+replacement = "001413c0"
+
+[target.hooks.ignition_lookup_1]
+hook = "ignition_lookup_493e8/hook"
+replacement = "00141340"
+
+[target.hooks.ignition_lookup_2]
+hook = "ignition_lookup_4e1c0_a/hook"
+replacement = "00141340"
+
+[target.hooks.ignition_lookup_3]
+hook = "map_1ek7a_ignition_lookup_3/hook"
+replacement = "00141340"
+
+[target.hooks.ignition_lookup_4]
+hook = "map_1ek7a_ignition_lookup_4/hook"
+replacement = "00141340"
+
+[target.hooks.ignition_lookup_5]
+hook = "map_1ek7a_ignition_lookup_5/hook"
+replacement = "00141340"
+
+[target.hooks.ignition_state_lookup]
+hook = "ignition_state_lookup/hook"
+replacement = "00144400"
+
+[target.hooks.ignition_state_lookup_earlier]
+hook = "map_1ek7a_ignition_state_lookup_earlier/hook"
+replacement = "00144400"
+
+[target.hooks.overrun_cut_lookup]
+hook = "overrun_cut_lookup/hook"
+replacement = "00141480"
+
+[target.hooks.overrun_restore_lookup]
+hook = "overrun_restore_lookup/hook"
+replacement = "00141480"
+
+[target.hooks.rev_fuel_cut_activation_curve_base]
+hook = "rev_fuel_cut_activation_curve_base/hook"
+replacement = "ffff0c14"
+
+[target.hooks.rev_fuel_cut_caps_base]
+hook = "rev_fuel_cut_caps_base/hook"
+replacement = "ffff0c10"
+
+[target.hooks.rev_fuel_cut_release_curve_base]
+hook = "rev_fuel_cut_release_curve_base/hook"
+replacement = "ffff0c24"
+
+[target.hooks.rev_throttle_scalar_base]
+hook = "rev_throttle_scalar_base/hook"
+replacement = "ffff0c38"
+
+[target.hooks.selector_host_call]
+hook = "selector_host_call/hook"
+replacement = "00141108"
+
+[target.hooks.startup_initializer]
+hook = "startup_initializer/hook"
+replacement = "001455c0"
+
+[target.hooks.stationary_rx_dispatch]
+hook = "stationary_rx_dispatch/hook"
+replacement = "00145040"
+
+[target.hooks.tach_180_serializer]
+hook = "tach_180_serializer/hook"
+replacement = "001454a0"
+
+[target.hooks.tach_1f9_serializer]
+hook = "tach_1f9_serializer/hook"
+replacement = "001454c0"
+
+[target.ignition_state_storage]
+adapter_end = "00144480"
+adapter_start = "00144400"
+
+[target.ignition_state_storage.ignition_surface_state_3]
+copies = ["00144500", "00144540", "00144580", "001445c0"]
+pointer_table = "00144480"
+
+[target.ignition_state_storage.ignition_surface_state_4]
+copies = ["00144600", "00144640", "00144680", "001446c0"]
+pointer_table = "00144494"
+
+[target.ignition_state_storage.ignition_surface_state_5]
+copies = ["00144700", "00144740", "00144780", "001447c0"]
+pointer_table = "001444a8"
+
+[target.ignition_state_storage.ignition_surface_state_6_7]
+copies = ["00144800", "00144840", "00144880", "001448c0"]
+pointer_table = "001444bc"
+
+[target.roles.eeprom_reinit_mode_address]
+note = "Layout-specific eeprom_reinit_mode_address binding on 1mh2a"
+symbol = "foreground_reinit_mode_sh7059/ram"
+
+[target.roles.port_state_address]
+note = "Layout-specific port_state_address binding on 1mh2a"
+symbol = "intake_cvtc_oil_phase_operating_live_sh7059/ram"
+
+[target.symbols]
+app1_address = "app1/ram"
+app2_address = "app2/ram"
+ascd_state = "ascd_state/ram"
+brake_address = "brake_pn_and_mode_input_flags/ram"
+button_state = "button_state/ram"
+dfco_lookup = "dfco_lookup/fn"
+diagnostic_state = "diagnostic_state/ram"
+eeprom_shutdown_req_address = "eeprom_shutdown_request/ram"
+eeprom_shutdown_state_address = "eeprom_orderly_shutdown_state/ram"
+feedback_serializer = "feedback_serializer/fn"
+feedback_status_byte = "feedback_status_byte/ram"
+fuel_compensation_lookup = "fuel_compensation_lookup/fn"
+hcan1_state_address = "hcan1_state/ram"
+idle_ignition_lookup = "idle_ignition_lookup/fn"
+ignition_coordinator_config_byte = "ignition_coordinator_config_byte/tbl"
+ignition_lookup = "ignition_lookup/fn"
+mil_byte_address = "mil_551_status_byte/ram"
+pcdr_address = "pcdr/reg"
+pldr_address = "port_l_data_register/reg"
+rpm_coarse_address = "rpm/ram"
+rpm_fine_address = "rpm_div_3p125_live_word/ram"
+rx_raw_speed_address = "stationary_rx_raw_speed_hi/ram"
+rx_state_address = "stationary_rx_record_state/ram"
+sci2_base_address = "sci2_smr/reg"
+selector_function = "selector_function/fn"
+startup_initializer = "startup_initializer/fn"
+stock_busy_address = "eeprom_stock_queue_busy/ram"
+stock_sci2_acquire = "eeprom_sci2_acquire/fn"
+stock_sci2_release = "eeprom_sci2_release/fn"
+tach_180_payload_address = "can_180_tx_record_payload_base/ram"
+tach_1f9_payload_address = "tach_1f9_payload_rpm_hi/ram"
+vbat_address = "battery_voltage/ram"
+
+[[target.variants]]
+symbol = "fuel_compensation_alternate/tbl"
+variant = "alternate"
+
+[[target.variants]]
+symbol = "fuel_compensation_main/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "timing_state_addend_alternate/tbl"
+variant = "alternate"
+
+[[target.variants]]
+symbol = "idle_ignition_timing/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "rev_limit_fuel_cut_caps/tbl"
+variant = "activation_release"
+
+[[target.variants]]
+symbol = "rev_limit_fuel_cut_curves/tbl"
+variant = "activation_release"
+
+[[target]]
+layout = "1my2a"
+status = "supported"
+
+[target.basis]
+maps = """
+Reviewed exact 1MY2A call pools, calibration storage, native fuel-cut \
+bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot \
+runtime."""
+
+[target.cruise_free]
+brake_mask = 64
+hcan1_init_mask = 64
+mil_mask = 32
+port_ready_mask = 64
+ram_end = "ffff2020"
+ram_start = "ffff2000"
+rom_end = "00158800"
+rom_start = "00158000"
+rx_new_frame_mask = 8
+startup_wrapper_end = "001586c0"
+startup_wrapper_start = "001585c0"
+
+[target.eeprom_persistence]
+acquire_entry_word = 12262
+ig_on_mask = 64
+page_a_address = 1664
+page_b_address = 1792
+pcdr_cs_mask = 16
+pldr_ig_mask = 16
+ram_end = "ffff2060"
+ram_start = "ffff2020"
+release_entry_word = 58864
+rom_end = "00159100"
+rom_start = "00158800"
+shutdown_req_mask = 4
+start_mask = 16
+startup_cold_return_pc = "0002ee22"
+startup_shared_pointer = false
+startup_warm_return_pc = "0002e98e"
+vbat_min_raw = 138
+
+[target.families]
+cold_idle_ignition_timing = "cold_idle_ignition_timing/tbl"
+fuel_compensation_main_alternate = "fuel_compensation_alternate/tbl"
+fuel_compensation_main_default = "fuel_compensation_main/tbl"
+idle_ignition_timing_alternate = "timing_state_addend_alternate/tbl"
+idle_ignition_timing_default = "idle_ignition_timing/tbl"
+ignition_surface_cold = "ignition_surface_cold/tbl"
+ignition_surface_hot = "ignition_surface_hot/tbl"
+ignition_surface_state_3 = "ignition_surface_state_3/tbl"
+ignition_surface_state_4 = "ignition_surface_state_4/tbl"
+ignition_surface_state_5 = "ignition_surface_state_5/tbl"
+ignition_surface_state_6_7 = "ignition_surface_state_6_7/tbl"
+over_run_fuel_cut = "over_run_fuel_cut/tbl"
+over_run_fuel_hold = "over_run_fuel_hold/tbl"
+over_run_fuel_intermediate_restore = "over_run_fuel_intermediate_restore/tbl"
+over_run_fuel_restore = "over_run_fuel_restore/tbl"
+rev_limit_fuel_cut_caps = "rev_limit_fuel_cut_caps/tbl"
+rev_limit_fuel_cut_curves = "rev_limit_fuel_cut_curves/tbl"
+rev_limit_throttle_cut = "rev_limit_throttle_cut/tbl"
+
+[target.hooks.cruise_feedback_serializer]
+hook = "cruise_feedback_serializer/hook"
+replacement = "001555e0"
+
+[target.hooks.eeprom_periodic_task]
+hook = "eeprom_periodic_task/hook"
+replacement = "001589a0"
+
+[target.hooks.fuel_compensation_lookup_runtime]
+hook = "fuel_compensation_lookup_3be3c/hook"
+replacement = "00154380"
+
+[target.hooks.fuel_compensation_lookup_startup]
+hook = "fuel_compensation_lookup_2c648/hook"
+replacement = "00154380"
+
+[target.hooks.idle_ignition_lookup_pool_1]
+hook = "idle_ignition_lookup/hook"
+replacement = "00156000"
+
+[target.hooks.idle_ignition_lookup_pool_2]
+hook = "idle_ignition_lookup_pool_2/hook"
+replacement = "001543c0"
+
+[target.hooks.ignition_lookup_1]
+hook = "ignition_lookup_493e8/hook"
+replacement = "00154340"
+
+[target.hooks.ignition_lookup_2]
+hook = "ignition_lookup_4e1c0_a/hook"
+replacement = "00154340"
+
+[target.hooks.ignition_lookup_3]
+hook = "map_1ek7a_ignition_lookup_3/hook"
+replacement = "00154340"
+
+[target.hooks.ignition_lookup_4]
+hook = "map_1ek7a_ignition_lookup_4/hook"
+replacement = "00154340"
+
+[target.hooks.ignition_lookup_5]
+hook = "map_1ek7a_ignition_lookup_5/hook"
+replacement = "00154340"
+
+[target.hooks.ignition_state_lookup]
+hook = "ignition_state_lookup/hook"
+replacement = "00157400"
+
+[target.hooks.ignition_state_lookup_earlier]
+hook = "map_1ek7a_ignition_state_lookup_earlier/hook"
+replacement = "00157400"
+
+[target.hooks.overrun_cut_lookup]
+hook = "overrun_cut_lookup/hook"
+replacement = "00154480"
+
+[target.hooks.overrun_restore_lookup]
+hook = "overrun_restore_lookup/hook"
+replacement = "00154480"
+
+[target.hooks.rev_fuel_cut_activation_curve_base]
+hook = "rev_fuel_cut_activation_curve_base/hook"
+replacement = "ffff1d14"
+
+[target.hooks.rev_fuel_cut_caps_base]
+hook = "rev_fuel_cut_caps_base/hook"
+replacement = "ffff1d10"
+
+[target.hooks.rev_fuel_cut_release_curve_base]
+hook = "rev_fuel_cut_release_curve_base/hook"
+replacement = "ffff1d24"
+
+[target.hooks.rev_throttle_scalar_base]
+hook = "rev_throttle_scalar_base/hook"
+replacement = "ffff1d38"
+
+[target.hooks.selector_host_call]
+hook = "selector_host_call/hook"
+replacement = "00154108"
+
+[target.hooks.startup_initializer]
+hook = "startup_initializer/hook"
+replacement = "001585c0"
+
+[target.hooks.stationary_rx_dispatch]
+hook = "stationary_rx_dispatch/hook"
+replacement = "00158040"
+
+[target.hooks.tach_180_serializer]
+hook = "tach_180_serializer/hook"
+replacement = "001584a0"
+
+[target.hooks.tach_1f9_serializer]
+hook = "tach_1f9_serializer/hook"
+replacement = "001584c0"
+
+[target.ignition_state_storage]
+adapter_end = "00157480"
+adapter_start = "00157400"
+
+[target.ignition_state_storage.ignition_surface_state_3]
+copies = ["00157500", "00157540", "00157580", "001575c0"]
+pointer_table = "00157480"
+
+[target.ignition_state_storage.ignition_surface_state_4]
+copies = ["00157600", "00157640", "00157680", "001576c0"]
+pointer_table = "00157494"
+
+[target.ignition_state_storage.ignition_surface_state_5]
+copies = ["00157700", "00157740", "00157780", "001577c0"]
+pointer_table = "001574a8"
+
+[target.ignition_state_storage.ignition_surface_state_6_7]
+copies = ["00157800", "00157840", "00157880", "001578c0"]
+pointer_table = "001574bc"
+
+[target.roles.eeprom_reinit_mode_address]
+note = "Layout-specific eeprom_reinit_mode_address binding on 1my2a"
+symbol = "foreground_reinit_mode_sh7059/ram"
+
+[target.roles.port_state_address]
+note = "Layout-specific port_state_address binding on 1my2a"
+symbol = "intake_cvtc_oil_phase_operating_live_sh7059/ram"
+
+[target.symbols]
+app1_address = "app1/ram"
+app2_address = "app2/ram"
+ascd_state = "ascd_state/ram"
+brake_address = "brake_pn_and_mode_input_flags/ram"
+button_state = "button_state/ram"
+dfco_lookup = "dfco_lookup/fn"
+diagnostic_state = "diagnostic_state/ram"
+eeprom_shutdown_req_address = "eeprom_shutdown_request/ram"
+eeprom_shutdown_state_address = "eeprom_orderly_shutdown_state/ram"
+feedback_serializer = "feedback_serializer/fn"
+feedback_status_byte = "feedback_status_byte/ram"
+fuel_compensation_lookup = "fuel_compensation_lookup/fn"
+hcan1_state_address = "hcan1_state/ram"
+idle_ignition_lookup = "idle_ignition_lookup/fn"
+ignition_coordinator_config_byte = "ignition_coordinator_config_byte/tbl"
+ignition_lookup = "ignition_lookup/fn"
+mil_byte_address = "mil_551_status_byte/ram"
+pcdr_address = "pcdr/reg"
+pldr_address = "port_l_data_register/reg"
+rpm_coarse_address = "rpm/ram"
+rpm_fine_address = "rpm_div_3p125_live_word/ram"
+rx_raw_speed_address = "stationary_rx_raw_speed_hi/ram"
+rx_state_address = "stationary_rx_record_state/ram"
+sci2_base_address = "sci2_smr/reg"
+selector_function = "selector_function/fn"
+startup_initializer = "startup_initializer/fn"
+stock_busy_address = "eeprom_stock_queue_busy/ram"
+stock_sci2_acquire = "eeprom_sci2_acquire/fn"
+stock_sci2_release = "eeprom_sci2_release/fn"
+tach_180_payload_address = "can_180_tx_record_payload_base/ram"
+tach_1f9_payload_address = "tach_1f9_payload_rpm_hi/ram"
+vbat_address = "battery_voltage/ram"
+
+[[target.variants]]
+symbol = "fuel_compensation_alternate/tbl"
+variant = "alternate"
+
+[[target.variants]]
+symbol = "fuel_compensation_main/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "timing_state_addend_alternate/tbl"
+variant = "alternate"
+
+[[target.variants]]
+symbol = "idle_ignition_timing/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "rev_limit_fuel_cut_caps/tbl"
+variant = "activation_release"
+
+[[target.variants]]
+symbol = "rev_limit_fuel_cut_curves/tbl"
+variant = "activation_release"
+
+[[target]]
 layout = "1nb0a"
 status = "supported"
 
@@ -2602,6 +3334,250 @@ throttle_runtime = "throttle_runtime/ram"
 vbat_address = "battery_voltage/ram"
 
 [[target]]
+layout = "1nk6a"
+status = "supported"
+
+[target.basis]
+maps = """
+Reviewed exact 1NK6A call pools, calibration storage, native fuel-cut \
+bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot \
+runtime."""
+
+[target.cruise_free]
+brake_mask = 64
+hcan1_init_mask = 32
+mil_mask = 32
+port_ready_mask = 64
+ram_end = "ffff0f20"
+ram_start = "ffff0f00"
+rom_end = "00145800"
+rom_start = "00145000"
+rx_new_frame_mask = 8
+startup_wrapper_end = "001456c0"
+startup_wrapper_start = "001455c0"
+
+[target.eeprom_persistence]
+acquire_entry_word = 12262
+ig_on_mask = 64
+page_a_address = 1664
+page_b_address = 1792
+pcdr_cs_mask = 16
+pldr_ig_mask = 16
+ram_end = "ffff0f60"
+ram_start = "ffff0f20"
+release_entry_word = 58864
+rom_end = "00146100"
+rom_start = "00145800"
+shutdown_req_mask = 64
+start_mask = 16
+startup_cold_return_pc = "0002e72e"
+startup_shared_pointer = false
+startup_warm_return_pc = "0002e29a"
+vbat_min_raw = 138
+
+[target.families]
+cold_idle_ignition_timing = "cold_idle_ignition_timing/tbl"
+fuel_compensation_main_alternate = "fuel_compensation_alternate/tbl"
+fuel_compensation_main_default = "fuel_compensation_main/tbl"
+idle_ignition_timing_alternate = "timing_state_addend_alternate/tbl"
+idle_ignition_timing_default = "idle_ignition_timing/tbl"
+ignition_surface_cold = "ignition_surface_cold/tbl"
+ignition_surface_hot = "ignition_surface_hot/tbl"
+ignition_surface_state_3 = "ignition_surface_state_3/tbl"
+ignition_surface_state_4 = "ignition_surface_state_4/tbl"
+ignition_surface_state_5 = "ignition_surface_state_5/tbl"
+ignition_surface_state_6_7 = "ignition_surface_state_6_7/tbl"
+over_run_fuel_cut = "over_run_fuel_cut/tbl"
+over_run_fuel_hold = "over_run_fuel_hold/tbl"
+over_run_fuel_intermediate_restore = "over_run_fuel_intermediate_restore/tbl"
+over_run_fuel_restore = "over_run_fuel_restore/tbl"
+rev_limit_fuel_cut_caps = "rev_limit_fuel_cut_caps/tbl"
+rev_limit_fuel_cut_curves = "rev_limit_fuel_cut_curves/tbl"
+rev_limit_throttle_cut = "rev_limit_throttle_cut/tbl"
+
+[target.hooks.cruise_feedback_serializer]
+hook = "cruise_feedback_serializer/hook"
+replacement = "001425e0"
+
+[target.hooks.eeprom_periodic_task]
+hook = "eeprom_periodic_task/hook"
+replacement = "001459a0"
+
+[target.hooks.fuel_compensation_lookup_runtime]
+hook = "fuel_compensation_lookup_3be3c/hook"
+replacement = "00141380"
+
+[target.hooks.fuel_compensation_lookup_startup]
+hook = "fuel_compensation_lookup_2c648/hook"
+replacement = "00141380"
+
+[target.hooks.idle_ignition_lookup_pool_1]
+hook = "idle_ignition_lookup/hook"
+replacement = "00143000"
+
+[target.hooks.idle_ignition_lookup_pool_2]
+hook = "idle_ignition_lookup_pool_2/hook"
+replacement = "001413c0"
+
+[target.hooks.ignition_lookup_1]
+hook = "ignition_lookup_493e8/hook"
+replacement = "00141340"
+
+[target.hooks.ignition_lookup_2]
+hook = "ignition_lookup_4e1c0_a/hook"
+replacement = "00141340"
+
+[target.hooks.ignition_lookup_3]
+hook = "map_1ek7a_ignition_lookup_3/hook"
+replacement = "00141340"
+
+[target.hooks.ignition_lookup_4]
+hook = "map_1ek7a_ignition_lookup_4/hook"
+replacement = "00141340"
+
+[target.hooks.ignition_lookup_5]
+hook = "map_1ek7a_ignition_lookup_5/hook"
+replacement = "00141340"
+
+[target.hooks.ignition_state_lookup]
+hook = "ignition_state_lookup/hook"
+replacement = "00144400"
+
+[target.hooks.ignition_state_lookup_earlier]
+hook = "map_1ek7a_ignition_state_lookup_earlier/hook"
+replacement = "00144400"
+
+[target.hooks.overrun_cut_lookup]
+hook = "overrun_cut_lookup/hook"
+replacement = "00141480"
+
+[target.hooks.overrun_restore_lookup]
+hook = "overrun_restore_lookup/hook"
+replacement = "00141480"
+
+[target.hooks.rev_fuel_cut_activation_curve_base]
+hook = "rev_fuel_cut_activation_curve_base/hook"
+replacement = "ffff0c14"
+
+[target.hooks.rev_fuel_cut_caps_base]
+hook = "rev_fuel_cut_caps_base/hook"
+replacement = "ffff0c10"
+
+[target.hooks.rev_fuel_cut_release_curve_base]
+hook = "rev_fuel_cut_release_curve_base/hook"
+replacement = "ffff0c24"
+
+[target.hooks.rev_throttle_scalar_base]
+hook = "rev_throttle_scalar_base/hook"
+replacement = "ffff0c38"
+
+[target.hooks.selector_host_call]
+hook = "selector_host_call/hook"
+replacement = "00141108"
+
+[target.hooks.startup_initializer]
+hook = "startup_initializer/hook"
+replacement = "001455c0"
+
+[target.hooks.stationary_rx_dispatch]
+hook = "stationary_rx_dispatch/hook"
+replacement = "00145040"
+
+[target.hooks.tach_180_serializer]
+hook = "tach_180_serializer/hook"
+replacement = "001454a0"
+
+[target.hooks.tach_1f9_serializer]
+hook = "tach_1f9_serializer/hook"
+replacement = "001454c0"
+
+[target.ignition_state_storage]
+adapter_end = "00144480"
+adapter_start = "00144400"
+
+[target.ignition_state_storage.ignition_surface_state_3]
+copies = ["00144500", "00144540", "00144580", "001445c0"]
+pointer_table = "00144480"
+
+[target.ignition_state_storage.ignition_surface_state_4]
+copies = ["00144600", "00144640", "00144680", "001446c0"]
+pointer_table = "00144494"
+
+[target.ignition_state_storage.ignition_surface_state_5]
+copies = ["00144700", "00144740", "00144780", "001447c0"]
+pointer_table = "001444a8"
+
+[target.ignition_state_storage.ignition_surface_state_6_7]
+copies = ["00144800", "00144840", "00144880", "001448c0"]
+pointer_table = "001444bc"
+
+[target.roles.eeprom_reinit_mode_address]
+note = "Layout-specific eeprom_reinit_mode_address binding on 1nk6a"
+symbol = "foreground_reinit_mode_sh7059/ram"
+
+[target.roles.port_state_address]
+note = "Layout-specific port_state_address binding on 1nk6a"
+symbol = "intake_cvtc_oil_phase_operating_live_sh7059/ram"
+
+[target.symbols]
+app1_address = "app1/ram"
+app2_address = "app2/ram"
+ascd_state = "ascd_state/ram"
+brake_address = "brake_pn_and_mode_input_flags/ram"
+button_state = "button_state/ram"
+dfco_lookup = "dfco_lookup/fn"
+diagnostic_state = "diagnostic_state/ram"
+eeprom_shutdown_req_address = "eeprom_shutdown_request/ram"
+eeprom_shutdown_state_address = "eeprom_orderly_shutdown_state/ram"
+feedback_serializer = "feedback_serializer/fn"
+feedback_status_byte = "feedback_status_byte/ram"
+fuel_compensation_lookup = "fuel_compensation_lookup/fn"
+hcan1_state_address = "hcan1_state/ram"
+idle_ignition_lookup = "idle_ignition_lookup/fn"
+ignition_coordinator_config_byte = "ignition_coordinator_config_byte/tbl"
+ignition_lookup = "ignition_lookup/fn"
+mil_byte_address = "mil_551_status_byte/ram"
+pcdr_address = "pcdr/reg"
+pldr_address = "port_l_data_register/reg"
+rpm_coarse_address = "rpm/ram"
+rpm_fine_address = "rpm_div_3p125_live_word/ram"
+rx_raw_speed_address = "stationary_rx_raw_speed_hi/ram"
+rx_state_address = "stationary_rx_record_state/ram"
+sci2_base_address = "sci2_smr/reg"
+selector_function = "selector_function/fn"
+startup_initializer = "startup_initializer/fn"
+stock_busy_address = "eeprom_stock_queue_busy/ram"
+stock_sci2_acquire = "eeprom_sci2_acquire/fn"
+stock_sci2_release = "eeprom_sci2_release/fn"
+tach_180_payload_address = "can_180_tx_record_payload_base/ram"
+tach_1f9_payload_address = "tach_1f9_payload_rpm_hi/ram"
+vbat_address = "battery_voltage/ram"
+
+[[target.variants]]
+symbol = "fuel_compensation_alternate/tbl"
+variant = "alternate"
+
+[[target.variants]]
+symbol = "fuel_compensation_main/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "timing_state_addend_alternate/tbl"
+variant = "alternate"
+
+[[target.variants]]
+symbol = "idle_ignition_timing/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "rev_limit_fuel_cut_caps/tbl"
+variant = "activation_release"
+
+[[target.variants]]
+symbol = "rev_limit_fuel_cut_curves/tbl"
+variant = "activation_release"
+
+[[target]]
 layout = "1pn5a"
 status = "supported"
 
@@ -2846,6 +3822,250 @@ symbol = "rev_limit_fuel_cut_curves/tbl"
 variant = "activation_release"
 
 [[target]]
+layout = "1ww3b"
+status = "supported"
+
+[target.basis]
+maps = """
+Reviewed exact 1WW3B call pools, calibration storage, native fuel-cut \
+bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot \
+runtime."""
+
+[target.cruise_free]
+brake_mask = 64
+hcan1_init_mask = 64
+mil_mask = 32
+port_ready_mask = 64
+ram_end = "ffff0f20"
+ram_start = "ffff0f00"
+rom_end = "00145800"
+rom_start = "00145000"
+rx_new_frame_mask = 8
+startup_wrapper_end = "001456c0"
+startup_wrapper_start = "001455c0"
+
+[target.eeprom_persistence]
+acquire_entry_word = 12262
+ig_on_mask = 64
+page_a_address = 1664
+page_b_address = 1792
+pcdr_cs_mask = 16
+pldr_ig_mask = 16
+ram_end = "ffff0f60"
+ram_start = "ffff0f20"
+release_entry_word = 58864
+rom_end = "00146100"
+rom_start = "00145800"
+shutdown_req_mask = 64
+start_mask = 16
+startup_cold_return_pc = "0002e72e"
+startup_shared_pointer = false
+startup_warm_return_pc = "0002e29a"
+vbat_min_raw = 138
+
+[target.families]
+cold_idle_ignition_timing = "cold_idle_ignition_timing/tbl"
+fuel_compensation_main_alternate = "fuel_compensation_alternate/tbl"
+fuel_compensation_main_default = "fuel_compensation_main/tbl"
+idle_ignition_timing_alternate = "timing_state_addend_alternate/tbl"
+idle_ignition_timing_default = "idle_ignition_timing/tbl"
+ignition_surface_cold = "ignition_surface_cold/tbl"
+ignition_surface_hot = "ignition_surface_hot/tbl"
+ignition_surface_state_3 = "ignition_surface_state_3/tbl"
+ignition_surface_state_4 = "ignition_surface_state_4/tbl"
+ignition_surface_state_5 = "ignition_surface_state_5/tbl"
+ignition_surface_state_6_7 = "ignition_surface_state_6_7/tbl"
+over_run_fuel_cut = "over_run_fuel_cut/tbl"
+over_run_fuel_hold = "over_run_fuel_hold/tbl"
+over_run_fuel_intermediate_restore = "over_run_fuel_intermediate_restore/tbl"
+over_run_fuel_restore = "over_run_fuel_restore/tbl"
+rev_limit_fuel_cut_caps = "rev_limit_fuel_cut_caps/tbl"
+rev_limit_fuel_cut_curves = "rev_limit_fuel_cut_curves/tbl"
+rev_limit_throttle_cut = "rev_limit_throttle_cut/tbl"
+
+[target.hooks.cruise_feedback_serializer]
+hook = "cruise_feedback_serializer/hook"
+replacement = "001425e0"
+
+[target.hooks.eeprom_periodic_task]
+hook = "eeprom_periodic_task/hook"
+replacement = "001459a0"
+
+[target.hooks.fuel_compensation_lookup_runtime]
+hook = "fuel_compensation_lookup_3be3c/hook"
+replacement = "00141380"
+
+[target.hooks.fuel_compensation_lookup_startup]
+hook = "fuel_compensation_lookup_2c648/hook"
+replacement = "00141380"
+
+[target.hooks.idle_ignition_lookup_pool_1]
+hook = "idle_ignition_lookup/hook"
+replacement = "00143000"
+
+[target.hooks.idle_ignition_lookup_pool_2]
+hook = "idle_ignition_lookup_pool_2/hook"
+replacement = "001413c0"
+
+[target.hooks.ignition_lookup_1]
+hook = "ignition_lookup_493e8/hook"
+replacement = "00141340"
+
+[target.hooks.ignition_lookup_2]
+hook = "ignition_lookup_4e1c0_a/hook"
+replacement = "00141340"
+
+[target.hooks.ignition_lookup_3]
+hook = "map_1ek7a_ignition_lookup_3/hook"
+replacement = "00141340"
+
+[target.hooks.ignition_lookup_4]
+hook = "map_1ek7a_ignition_lookup_4/hook"
+replacement = "00141340"
+
+[target.hooks.ignition_lookup_5]
+hook = "map_1ek7a_ignition_lookup_5/hook"
+replacement = "00141340"
+
+[target.hooks.ignition_state_lookup]
+hook = "ignition_state_lookup/hook"
+replacement = "00144400"
+
+[target.hooks.ignition_state_lookup_earlier]
+hook = "map_1ek7a_ignition_state_lookup_earlier/hook"
+replacement = "00144400"
+
+[target.hooks.overrun_cut_lookup]
+hook = "overrun_cut_lookup/hook"
+replacement = "00141480"
+
+[target.hooks.overrun_restore_lookup]
+hook = "overrun_restore_lookup/hook"
+replacement = "00141480"
+
+[target.hooks.rev_fuel_cut_activation_curve_base]
+hook = "rev_fuel_cut_activation_curve_base/hook"
+replacement = "ffff0c14"
+
+[target.hooks.rev_fuel_cut_caps_base]
+hook = "rev_fuel_cut_caps_base/hook"
+replacement = "ffff0c10"
+
+[target.hooks.rev_fuel_cut_release_curve_base]
+hook = "rev_fuel_cut_release_curve_base/hook"
+replacement = "ffff0c24"
+
+[target.hooks.rev_throttle_scalar_base]
+hook = "rev_throttle_scalar_base/hook"
+replacement = "ffff0c38"
+
+[target.hooks.selector_host_call]
+hook = "selector_host_call/hook"
+replacement = "00141108"
+
+[target.hooks.startup_initializer]
+hook = "startup_initializer/hook"
+replacement = "001455c0"
+
+[target.hooks.stationary_rx_dispatch]
+hook = "stationary_rx_dispatch/hook"
+replacement = "00145040"
+
+[target.hooks.tach_180_serializer]
+hook = "tach_180_serializer/hook"
+replacement = "001454a0"
+
+[target.hooks.tach_1f9_serializer]
+hook = "tach_1f9_serializer/hook"
+replacement = "001454c0"
+
+[target.ignition_state_storage]
+adapter_end = "00144480"
+adapter_start = "00144400"
+
+[target.ignition_state_storage.ignition_surface_state_3]
+copies = ["00144500", "00144540", "00144580", "001445c0"]
+pointer_table = "00144480"
+
+[target.ignition_state_storage.ignition_surface_state_4]
+copies = ["00144600", "00144640", "00144680", "001446c0"]
+pointer_table = "00144494"
+
+[target.ignition_state_storage.ignition_surface_state_5]
+copies = ["00144700", "00144740", "00144780", "001447c0"]
+pointer_table = "001444a8"
+
+[target.ignition_state_storage.ignition_surface_state_6_7]
+copies = ["00144800", "00144840", "00144880", "001448c0"]
+pointer_table = "001444bc"
+
+[target.roles.eeprom_reinit_mode_address]
+note = "Layout-specific eeprom_reinit_mode_address binding on 1ww3b"
+symbol = "foreground_reinit_mode_sh7059/ram"
+
+[target.roles.port_state_address]
+note = "Layout-specific port_state_address binding on 1ww3b"
+symbol = "intake_cvtc_oil_phase_operating_live_sh7059/ram"
+
+[target.symbols]
+app1_address = "app1/ram"
+app2_address = "app2/ram"
+ascd_state = "ascd_state/ram"
+brake_address = "brake_pn_and_mode_input_flags/ram"
+button_state = "button_state/ram"
+dfco_lookup = "dfco_lookup/fn"
+diagnostic_state = "diagnostic_state/ram"
+eeprom_shutdown_req_address = "eeprom_shutdown_request/ram"
+eeprom_shutdown_state_address = "eeprom_orderly_shutdown_state/ram"
+feedback_serializer = "feedback_serializer/fn"
+feedback_status_byte = "feedback_status_byte/ram"
+fuel_compensation_lookup = "fuel_compensation_lookup/fn"
+hcan1_state_address = "hcan1_state/ram"
+idle_ignition_lookup = "idle_ignition_lookup/fn"
+ignition_coordinator_config_byte = "ignition_coordinator_config_byte/tbl"
+ignition_lookup = "ignition_lookup/fn"
+mil_byte_address = "mil_551_status_byte/ram"
+pcdr_address = "pcdr/reg"
+pldr_address = "port_l_data_register/reg"
+rpm_coarse_address = "rpm/ram"
+rpm_fine_address = "rpm_div_3p125_live_word/ram"
+rx_raw_speed_address = "stationary_rx_raw_speed_hi/ram"
+rx_state_address = "stationary_rx_record_state/ram"
+sci2_base_address = "sci2_smr/reg"
+selector_function = "selector_function/fn"
+startup_initializer = "startup_initializer/fn"
+stock_busy_address = "eeprom_stock_queue_busy/ram"
+stock_sci2_acquire = "eeprom_sci2_acquire/fn"
+stock_sci2_release = "eeprom_sci2_release/fn"
+tach_180_payload_address = "can_180_tx_record_payload_base/ram"
+tach_1f9_payload_address = "tach_1f9_payload_rpm_hi/ram"
+vbat_address = "battery_voltage/ram"
+
+[[target.variants]]
+symbol = "fuel_compensation_alternate/tbl"
+variant = "alternate"
+
+[[target.variants]]
+symbol = "fuel_compensation_main/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "timing_state_addend_alternate/tbl"
+variant = "alternate"
+
+[[target.variants]]
+symbol = "idle_ignition_timing/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "rev_limit_fuel_cut_caps/tbl"
+variant = "activation_release"
+
+[[target.variants]]
+symbol = "rev_limit_fuel_cut_curves/tbl"
+variant = "activation_release"
+
+[[target]]
 layout = "3wj0c"
 status = "supported"
 
@@ -3029,6 +4249,738 @@ symbol = "foreground_reinit_mode_sh7059/ram"
 
 [target.roles.port_state_address]
 note = "Layout-specific port_state_address binding on 3wj0c"
+symbol = "intake_cvtc_oil_phase_operating_live_sh7059/ram"
+
+[target.symbols]
+app1_address = "app1/ram"
+app2_address = "app2/ram"
+ascd_state = "ascd_state/ram"
+brake_address = "brake_pn_and_mode_input_flags/ram"
+button_state = "button_state/ram"
+dfco_lookup = "dfco_lookup/fn"
+diagnostic_state = "diagnostic_state/ram"
+eeprom_shutdown_req_address = "eeprom_shutdown_request/ram"
+eeprom_shutdown_state_address = "eeprom_orderly_shutdown_state/ram"
+feedback_serializer = "feedback_serializer/fn"
+feedback_status_byte = "feedback_status_byte/ram"
+fuel_compensation_lookup = "fuel_compensation_lookup/fn"
+hcan1_state_address = "hcan1_state/ram"
+idle_ignition_lookup = "idle_ignition_lookup/fn"
+ignition_coordinator_config_byte = "ignition_coordinator_config_byte/tbl"
+ignition_lookup = "ignition_lookup/fn"
+mil_byte_address = "mil_551_status_byte/ram"
+pcdr_address = "pcdr/reg"
+pldr_address = "port_l_data_register/reg"
+rpm_coarse_address = "rpm/ram"
+rpm_fine_address = "rpm_div_3p125_live_word/ram"
+rx_raw_speed_address = "stationary_rx_raw_speed_hi/ram"
+rx_state_address = "stationary_rx_record_state/ram"
+sci2_base_address = "sci2_smr/reg"
+selector_function = "selector_function/fn"
+startup_initializer = "startup_initializer/fn"
+stock_busy_address = "eeprom_stock_queue_busy/ram"
+stock_sci2_acquire = "eeprom_sci2_acquire/fn"
+stock_sci2_release = "eeprom_sci2_release/fn"
+tach_180_payload_address = "can_180_tx_record_payload_base/ram"
+tach_1f9_payload_address = "tach_1f9_payload_rpm_hi/ram"
+vbat_address = "battery_voltage/ram"
+
+[[target.variants]]
+symbol = "fuel_compensation_alternate/tbl"
+variant = "alternate"
+
+[[target.variants]]
+symbol = "fuel_compensation_main/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "timing_state_addend_alternate/tbl"
+variant = "alternate"
+
+[[target.variants]]
+symbol = "idle_ignition_timing/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "rev_limit_fuel_cut_caps/tbl"
+variant = "activation_release"
+
+[[target.variants]]
+symbol = "rev_limit_fuel_cut_curves/tbl"
+variant = "activation_release"
+
+[[target]]
+layout = "6ga0b"
+status = "supported"
+
+[target.basis]
+maps = """
+Reviewed exact 6GA0B call pools, calibration storage, native fuel-cut \
+bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot \
+runtime."""
+
+[target.cruise_free]
+brake_mask = 64
+hcan1_init_mask = 2
+mil_mask = 32
+port_ready_mask = 64
+ram_end = "ffff3c20"
+ram_start = "ffff3c00"
+rom_end = "00169800"
+rom_start = "00169000"
+rx_new_frame_mask = 8
+startup_wrapper_end = "001696c0"
+startup_wrapper_start = "001695c0"
+
+[target.eeprom_persistence]
+acquire_entry_word = 12262
+ig_on_mask = 64
+page_a_address = 1664
+page_b_address = 1792
+pcdr_cs_mask = 16
+pldr_ig_mask = 16
+ram_end = "ffff3c60"
+ram_start = "ffff3c20"
+release_entry_word = 58864
+rom_end = "0016a100"
+rom_start = "00169800"
+shutdown_req_mask = 2
+start_mask = 16
+startup_cold_return_pc = "000324be"
+startup_shared_pointer = false
+startup_warm_return_pc = "00032018"
+vbat_min_raw = 138
+
+[target.families]
+cold_idle_ignition_timing = "cold_idle_ignition_timing/tbl"
+fuel_compensation_main_alternate = "fuel_compensation_alternate/tbl"
+fuel_compensation_main_default = "fuel_compensation_main/tbl"
+idle_ignition_timing_alternate = "timing_state_addend_alternate/tbl"
+idle_ignition_timing_default = "idle_ignition_timing/tbl"
+ignition_surface_cold = "ignition_surface_cold/tbl"
+ignition_surface_hot = "ignition_surface_hot/tbl"
+ignition_surface_state_3 = "ignition_surface_state_3/tbl"
+ignition_surface_state_4 = "ignition_surface_state_4/tbl"
+ignition_surface_state_5 = "ignition_surface_state_5/tbl"
+ignition_surface_state_6_7 = "ignition_surface_state_6_7/tbl"
+over_run_fuel_cut = "over_run_fuel_cut/tbl"
+over_run_fuel_hold = "over_run_fuel_hold/tbl"
+over_run_fuel_intermediate_restore = "over_run_fuel_intermediate_restore/tbl"
+over_run_fuel_restore = "over_run_fuel_restore/tbl"
+rev_limit_fuel_cut_caps = "rev_limit_fuel_cut_caps/tbl"
+rev_limit_fuel_cut_curves = "rev_limit_fuel_cut_curves/tbl"
+rev_limit_throttle_cut = "rev_limit_throttle_cut/tbl"
+
+[target.hooks.cruise_feedback_serializer]
+hook = "cruise_feedback_serializer/hook"
+replacement = "001665e0"
+
+[target.hooks.eeprom_periodic_task]
+hook = "eeprom_periodic_task/hook"
+replacement = "001699a0"
+
+[target.hooks.fuel_compensation_lookup_runtime]
+hook = "fuel_compensation_lookup_3be3c/hook"
+replacement = "00165380"
+
+[target.hooks.fuel_compensation_lookup_startup]
+hook = "fuel_compensation_lookup_2c648/hook"
+replacement = "00165380"
+
+[target.hooks.idle_ignition_lookup_pool_1]
+hook = "idle_ignition_lookup/hook"
+replacement = "00167000"
+
+[target.hooks.idle_ignition_lookup_pool_2]
+hook = "idle_ignition_lookup_pool_2/hook"
+replacement = "001653c0"
+
+[target.hooks.ignition_lookup_1]
+hook = "ignition_lookup_493e8/hook"
+replacement = "00165340"
+
+[target.hooks.ignition_lookup_2]
+hook = "ignition_lookup_4e1c0_a/hook"
+replacement = "00165340"
+
+[target.hooks.ignition_lookup_3]
+hook = "map_1ek7a_ignition_lookup_3/hook"
+replacement = "00165340"
+
+[target.hooks.ignition_lookup_4]
+hook = "map_1ek7a_ignition_lookup_4/hook"
+replacement = "00165340"
+
+[target.hooks.ignition_lookup_5]
+hook = "map_1ek7a_ignition_lookup_5/hook"
+replacement = "00165340"
+
+[target.hooks.ignition_state_lookup]
+hook = "ignition_state_lookup/hook"
+replacement = "00168400"
+
+[target.hooks.ignition_state_lookup_earlier]
+hook = "map_1ek7a_ignition_state_lookup_earlier/hook"
+replacement = "00168400"
+
+[target.hooks.overrun_cut_lookup]
+hook = "overrun_cut_lookup/hook"
+replacement = "00165480"
+
+[target.hooks.overrun_restore_lookup]
+hook = "overrun_restore_lookup/hook"
+replacement = "00165480"
+
+[target.hooks.rev_fuel_cut_activation_curve_base]
+hook = "rev_fuel_cut_activation_curve_base/hook"
+replacement = "ffff3914"
+
+[target.hooks.rev_fuel_cut_caps_base]
+hook = "rev_fuel_cut_caps_base/hook"
+replacement = "ffff3910"
+
+[target.hooks.rev_fuel_cut_release_curve_base]
+hook = "rev_fuel_cut_release_curve_base/hook"
+replacement = "ffff3924"
+
+[target.hooks.rev_throttle_scalar_base]
+hook = "rev_throttle_scalar_base/hook"
+replacement = "ffff3938"
+
+[target.hooks.selector_host_call]
+hook = "selector_host_call/hook"
+replacement = "00165108"
+
+[target.hooks.startup_initializer]
+hook = "startup_initializer/hook"
+replacement = "001695c0"
+
+[target.hooks.stationary_rx_dispatch]
+hook = "stationary_rx_dispatch/hook"
+replacement = "00169040"
+
+[target.hooks.tach_180_serializer]
+hook = "tach_180_serializer/hook"
+replacement = "001694a0"
+
+[target.hooks.tach_1f9_serializer]
+hook = "tach_1f9_serializer/hook"
+replacement = "001694c0"
+
+[target.ignition_state_storage]
+adapter_end = "00168480"
+adapter_start = "00168400"
+
+[target.ignition_state_storage.ignition_surface_state_3]
+copies = ["00168500", "00168540", "00168580", "001685c0"]
+pointer_table = "00168480"
+
+[target.ignition_state_storage.ignition_surface_state_4]
+copies = ["00168600", "00168640", "00168680", "001686c0"]
+pointer_table = "00168494"
+
+[target.ignition_state_storage.ignition_surface_state_5]
+copies = ["00168700", "00168740", "00168780", "001687c0"]
+pointer_table = "001684a8"
+
+[target.ignition_state_storage.ignition_surface_state_6_7]
+copies = ["00168800", "00168840", "00168880", "001688c0"]
+pointer_table = "001684bc"
+
+[target.roles.eeprom_reinit_mode_address]
+note = "Layout-specific eeprom_reinit_mode_address binding on 6ga0b"
+symbol = "foreground_reinit_mode_sh7059/ram"
+
+[target.roles.port_state_address]
+note = "Layout-specific port_state_address binding on 6ga0b"
+symbol = "intake_cvtc_oil_phase_operating_live_sh7059/ram"
+
+[target.symbols]
+app1_address = "app1/ram"
+app2_address = "app2/ram"
+ascd_state = "ascd_state/ram"
+brake_address = "brake_pn_and_mode_input_flags/ram"
+button_state = "button_state/ram"
+dfco_lookup = "dfco_lookup/fn"
+diagnostic_state = "diagnostic_state/ram"
+eeprom_shutdown_req_address = "eeprom_shutdown_request/ram"
+eeprom_shutdown_state_address = "eeprom_orderly_shutdown_state/ram"
+feedback_serializer = "feedback_serializer/fn"
+feedback_status_byte = "feedback_status_byte/ram"
+fuel_compensation_lookup = "fuel_compensation_lookup/fn"
+hcan1_state_address = "hcan1_state/ram"
+idle_ignition_lookup = "idle_ignition_lookup/fn"
+ignition_coordinator_config_byte = "ignition_coordinator_config_byte/tbl"
+ignition_lookup = "ignition_lookup/fn"
+mil_byte_address = "mil_551_status_byte/ram"
+pcdr_address = "pcdr/reg"
+pldr_address = "port_l_data_register/reg"
+rpm_coarse_address = "rpm/ram"
+rpm_fine_address = "rpm_div_3p125_live_word/ram"
+rx_raw_speed_address = "stationary_rx_raw_speed_hi/ram"
+rx_state_address = "stationary_rx_record_state/ram"
+sci2_base_address = "sci2_smr/reg"
+selector_function = "selector_function/fn"
+startup_initializer = "startup_initializer/fn"
+stock_busy_address = "eeprom_stock_queue_busy/ram"
+stock_sci2_acquire = "eeprom_sci2_acquire/fn"
+stock_sci2_release = "eeprom_sci2_release/fn"
+tach_180_payload_address = "can_180_tx_record_payload_base/ram"
+tach_1f9_payload_address = "tach_1f9_payload_rpm_hi/ram"
+vbat_address = "battery_voltage/ram"
+
+[[target.variants]]
+symbol = "fuel_compensation_alternate/tbl"
+variant = "alternate"
+
+[[target.variants]]
+symbol = "fuel_compensation_main/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "timing_state_addend_alternate/tbl"
+variant = "alternate"
+
+[[target.variants]]
+symbol = "idle_ignition_timing/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "rev_limit_fuel_cut_caps/tbl"
+variant = "activation_release"
+
+[[target.variants]]
+symbol = "rev_limit_fuel_cut_curves/tbl"
+variant = "activation_release"
+
+[[target]]
+layout = "6gc0b"
+status = "supported"
+
+[target.basis]
+maps = """
+Reviewed exact 6GC0B call pools, calibration storage, native fuel-cut \
+bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot \
+runtime."""
+
+[target.cruise_free]
+brake_mask = 64
+hcan1_init_mask = 2
+mil_mask = 32
+port_ready_mask = 64
+ram_end = "ffff4320"
+ram_start = "ffff4300"
+rom_end = "0016d800"
+rom_start = "0016d000"
+rx_new_frame_mask = 8
+startup_wrapper_end = "0016d6c0"
+startup_wrapper_start = "0016d5c0"
+
+[target.eeprom_persistence]
+acquire_entry_word = 12262
+ig_on_mask = 64
+page_a_address = 1664
+page_b_address = 1792
+pcdr_cs_mask = 16
+pldr_ig_mask = 16
+ram_end = "ffff4360"
+ram_start = "ffff4320"
+release_entry_word = 58864
+rom_end = "0016e100"
+rom_start = "0016d800"
+shutdown_req_mask = 2
+start_mask = 16
+startup_cold_return_pc = "000325a6"
+startup_shared_pointer = false
+startup_warm_return_pc = "00032100"
+vbat_min_raw = 138
+
+[target.families]
+cold_idle_ignition_timing = "cold_idle_ignition_timing/tbl"
+fuel_compensation_main_alternate = "fuel_compensation_alternate/tbl"
+fuel_compensation_main_default = "fuel_compensation_main/tbl"
+idle_ignition_timing_alternate = "timing_state_addend_alternate/tbl"
+idle_ignition_timing_default = "idle_ignition_timing/tbl"
+ignition_surface_cold = "ignition_surface_cold/tbl"
+ignition_surface_hot = "ignition_surface_hot/tbl"
+ignition_surface_state_3 = "ignition_surface_state_3/tbl"
+ignition_surface_state_4 = "ignition_surface_state_4/tbl"
+ignition_surface_state_5 = "ignition_surface_state_5/tbl"
+ignition_surface_state_6_7 = "ignition_surface_state_6_7/tbl"
+over_run_fuel_cut = "over_run_fuel_cut/tbl"
+over_run_fuel_hold = "over_run_fuel_hold/tbl"
+over_run_fuel_intermediate_restore = "over_run_fuel_intermediate_restore/tbl"
+over_run_fuel_restore = "over_run_fuel_restore/tbl"
+rev_limit_fuel_cut_caps = "rev_limit_fuel_cut_caps/tbl"
+rev_limit_fuel_cut_curves = "rev_limit_fuel_cut_curves/tbl"
+rev_limit_throttle_cut = "rev_limit_throttle_cut/tbl"
+
+[target.hooks.cruise_feedback_serializer]
+hook = "cruise_feedback_serializer/hook"
+replacement = "0016a5e0"
+
+[target.hooks.eeprom_periodic_task]
+hook = "eeprom_periodic_task/hook"
+replacement = "0016d9a0"
+
+[target.hooks.fuel_compensation_lookup_runtime]
+hook = "fuel_compensation_lookup_3be3c/hook"
+replacement = "00169380"
+
+[target.hooks.fuel_compensation_lookup_startup]
+hook = "fuel_compensation_lookup_2c648/hook"
+replacement = "00169380"
+
+[target.hooks.idle_ignition_lookup_pool_1]
+hook = "idle_ignition_lookup/hook"
+replacement = "0016b000"
+
+[target.hooks.idle_ignition_lookup_pool_2]
+hook = "idle_ignition_lookup_pool_2/hook"
+replacement = "001693c0"
+
+[target.hooks.ignition_lookup_1]
+hook = "ignition_lookup_493e8/hook"
+replacement = "00169340"
+
+[target.hooks.ignition_lookup_2]
+hook = "ignition_lookup_4e1c0_a/hook"
+replacement = "00169340"
+
+[target.hooks.ignition_lookup_3]
+hook = "map_1ek7a_ignition_lookup_3/hook"
+replacement = "00169340"
+
+[target.hooks.ignition_lookup_4]
+hook = "map_1ek7a_ignition_lookup_4/hook"
+replacement = "00169340"
+
+[target.hooks.ignition_lookup_5]
+hook = "map_1ek7a_ignition_lookup_5/hook"
+replacement = "00169340"
+
+[target.hooks.ignition_state_lookup]
+hook = "ignition_state_lookup/hook"
+replacement = "0016c400"
+
+[target.hooks.ignition_state_lookup_earlier]
+hook = "map_1ek7a_ignition_state_lookup_earlier/hook"
+replacement = "0016c400"
+
+[target.hooks.overrun_cut_lookup]
+hook = "overrun_cut_lookup/hook"
+replacement = "00169480"
+
+[target.hooks.overrun_restore_lookup]
+hook = "overrun_restore_lookup/hook"
+replacement = "00169480"
+
+[target.hooks.rev_fuel_cut_activation_curve_base]
+hook = "rev_fuel_cut_activation_curve_base/hook"
+replacement = "ffff4014"
+
+[target.hooks.rev_fuel_cut_caps_base]
+hook = "rev_fuel_cut_caps_base/hook"
+replacement = "ffff4010"
+
+[target.hooks.rev_fuel_cut_release_curve_base]
+hook = "rev_fuel_cut_release_curve_base/hook"
+replacement = "ffff4024"
+
+[target.hooks.rev_throttle_scalar_base]
+hook = "rev_throttle_scalar_base/hook"
+replacement = "ffff4038"
+
+[target.hooks.selector_host_call]
+hook = "selector_host_call/hook"
+replacement = "00169108"
+
+[target.hooks.startup_initializer]
+hook = "startup_initializer/hook"
+replacement = "0016d5c0"
+
+[target.hooks.stationary_rx_dispatch]
+hook = "stationary_rx_dispatch/hook"
+replacement = "0016d040"
+
+[target.hooks.tach_180_serializer]
+hook = "tach_180_serializer/hook"
+replacement = "0016d4a0"
+
+[target.hooks.tach_1f9_serializer]
+hook = "tach_1f9_serializer/hook"
+replacement = "0016d4c0"
+
+[target.ignition_state_storage]
+adapter_end = "0016c480"
+adapter_start = "0016c400"
+
+[target.ignition_state_storage.ignition_surface_state_3]
+copies = ["0016c500", "0016c540", "0016c580", "0016c5c0"]
+pointer_table = "0016c480"
+
+[target.ignition_state_storage.ignition_surface_state_4]
+copies = ["0016c600", "0016c640", "0016c680", "0016c6c0"]
+pointer_table = "0016c494"
+
+[target.ignition_state_storage.ignition_surface_state_5]
+copies = ["0016c700", "0016c740", "0016c780", "0016c7c0"]
+pointer_table = "0016c4a8"
+
+[target.ignition_state_storage.ignition_surface_state_6_7]
+copies = ["0016c800", "0016c840", "0016c880", "0016c8c0"]
+pointer_table = "0016c4bc"
+
+[target.roles.eeprom_reinit_mode_address]
+note = "Layout-specific eeprom_reinit_mode_address binding on 6gc0b"
+symbol = "foreground_reinit_mode_sh7059/ram"
+
+[target.roles.port_state_address]
+note = "Layout-specific port_state_address binding on 6gc0b"
+symbol = "intake_cvtc_oil_phase_operating_live_sh7059/ram"
+
+[target.symbols]
+app1_address = "app1/ram"
+app2_address = "app2/ram"
+ascd_state = "ascd_state/ram"
+brake_address = "brake_pn_and_mode_input_flags/ram"
+button_state = "button_state/ram"
+dfco_lookup = "dfco_lookup/fn"
+diagnostic_state = "diagnostic_state/ram"
+eeprom_shutdown_req_address = "eeprom_shutdown_request/ram"
+eeprom_shutdown_state_address = "eeprom_orderly_shutdown_state/ram"
+feedback_serializer = "feedback_serializer/fn"
+feedback_status_byte = "feedback_status_byte/ram"
+fuel_compensation_lookup = "fuel_compensation_lookup/fn"
+hcan1_state_address = "hcan1_state/ram"
+idle_ignition_lookup = "idle_ignition_lookup/fn"
+ignition_coordinator_config_byte = "ignition_coordinator_config_byte/tbl"
+ignition_lookup = "ignition_lookup/fn"
+mil_byte_address = "mil_551_status_byte/ram"
+pcdr_address = "pcdr/reg"
+pldr_address = "port_l_data_register/reg"
+rpm_coarse_address = "rpm/ram"
+rpm_fine_address = "rpm_div_3p125_live_word/ram"
+rx_raw_speed_address = "stationary_rx_raw_speed_hi/ram"
+rx_state_address = "stationary_rx_record_state/ram"
+sci2_base_address = "sci2_smr/reg"
+selector_function = "selector_function/fn"
+startup_initializer = "startup_initializer/fn"
+stock_busy_address = "eeprom_stock_queue_busy/ram"
+stock_sci2_acquire = "eeprom_sci2_acquire/fn"
+stock_sci2_release = "eeprom_sci2_release/fn"
+tach_180_payload_address = "can_180_tx_record_payload_base/ram"
+tach_1f9_payload_address = "tach_1f9_payload_rpm_hi/ram"
+vbat_address = "battery_voltage/ram"
+
+[[target.variants]]
+symbol = "fuel_compensation_alternate/tbl"
+variant = "alternate"
+
+[[target.variants]]
+symbol = "fuel_compensation_main/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "timing_state_addend_alternate/tbl"
+variant = "alternate"
+
+[[target.variants]]
+symbol = "idle_ignition_timing/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "rev_limit_fuel_cut_caps/tbl"
+variant = "activation_release"
+
+[[target.variants]]
+symbol = "rev_limit_fuel_cut_curves/tbl"
+variant = "activation_release"
+
+[[target]]
+layout = "6ge0c"
+status = "supported"
+
+[target.basis]
+maps = """
+Reviewed exact 6GE0C call pools, calibration storage, native fuel-cut \
+bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot \
+runtime."""
+
+[target.cruise_free]
+brake_mask = 64
+hcan1_init_mask = 2
+mil_mask = 32
+port_ready_mask = 64
+ram_end = "ffff4b20"
+ram_start = "ffff4b00"
+rom_end = "00171800"
+rom_start = "00171000"
+rx_new_frame_mask = 8
+startup_wrapper_end = "001716c0"
+startup_wrapper_start = "001715c0"
+
+[target.eeprom_persistence]
+acquire_entry_word = 32764
+ig_on_mask = 64
+page_a_address = 1664
+page_b_address = 1792
+pcdr_cs_mask = 16
+pldr_ig_mask = 16
+ram_end = "ffff4b60"
+ram_start = "ffff4b20"
+release_entry_word = 58864
+rom_end = "00172100"
+rom_start = "00171800"
+shutdown_req_mask = 8
+start_mask = 16
+startup_cold_return_pc = "0003453c"
+startup_shared_pointer = false
+startup_warm_return_pc = "000340bc"
+vbat_min_raw = 138
+
+[target.families]
+cold_idle_ignition_timing = "cold_idle_ignition_timing/tbl"
+fuel_compensation_main_alternate = "fuel_compensation_alternate/tbl"
+fuel_compensation_main_default = "fuel_compensation_main/tbl"
+idle_ignition_timing_alternate = "timing_state_addend_alternate/tbl"
+idle_ignition_timing_default = "idle_ignition_timing/tbl"
+ignition_surface_cold = "ignition_surface_cold/tbl"
+ignition_surface_hot = "ignition_surface_hot/tbl"
+ignition_surface_state_3 = "ignition_surface_state_3/tbl"
+ignition_surface_state_4 = "ignition_surface_state_4/tbl"
+ignition_surface_state_5 = "ignition_surface_state_5/tbl"
+ignition_surface_state_6_7 = "ignition_surface_state_6_7/tbl"
+over_run_fuel_cut = "over_run_fuel_cut/tbl"
+over_run_fuel_hold = "over_run_fuel_hold/tbl"
+over_run_fuel_intermediate_restore = "over_run_fuel_intermediate_restore/tbl"
+over_run_fuel_restore = "over_run_fuel_restore/tbl"
+rev_limit_fuel_cut_caps = "rev_limit_fuel_cut_caps/tbl"
+rev_limit_fuel_cut_curves = "rev_limit_fuel_cut_curves/tbl"
+rev_limit_throttle_cut = "rev_limit_throttle_cut/tbl"
+
+[target.hooks.cruise_feedback_serializer]
+hook = "cruise_feedback_serializer/hook"
+replacement = "0016e5e0"
+
+[target.hooks.eeprom_periodic_task]
+hook = "eeprom_periodic_task/hook"
+replacement = "001719a0"
+
+[target.hooks.fuel_compensation_lookup_runtime]
+hook = "fuel_compensation_lookup_3be3c/hook"
+replacement = "0016d380"
+
+[target.hooks.fuel_compensation_lookup_startup]
+hook = "fuel_compensation_lookup_2c648/hook"
+replacement = "0016d380"
+
+[target.hooks.idle_ignition_lookup_pool_1]
+hook = "idle_ignition_lookup/hook"
+replacement = "0016f000"
+
+[target.hooks.idle_ignition_lookup_pool_2]
+hook = "idle_ignition_lookup_pool_2/hook"
+replacement = "0016d3c0"
+
+[target.hooks.ignition_lookup_1]
+hook = "ignition_lookup_493e8/hook"
+replacement = "0016d340"
+
+[target.hooks.ignition_lookup_2]
+hook = "ignition_lookup_4e1c0_a/hook"
+replacement = "0016d340"
+
+[target.hooks.ignition_lookup_3]
+hook = "map_1ek7a_ignition_lookup_3/hook"
+replacement = "0016d340"
+
+[target.hooks.ignition_lookup_4]
+hook = "map_1ek7a_ignition_lookup_4/hook"
+replacement = "0016d340"
+
+[target.hooks.ignition_lookup_5]
+hook = "map_1ek7a_ignition_lookup_5/hook"
+replacement = "0016d340"
+
+[target.hooks.ignition_state_lookup]
+hook = "ignition_state_lookup/hook"
+replacement = "00170400"
+
+[target.hooks.ignition_state_lookup_earlier]
+hook = "map_1ek7a_ignition_state_lookup_earlier/hook"
+replacement = "00170400"
+
+[target.hooks.overrun_cut_lookup]
+hook = "overrun_cut_lookup/hook"
+replacement = "0016d480"
+
+[target.hooks.overrun_restore_lookup]
+hook = "overrun_restore_lookup/hook"
+replacement = "0016d480"
+
+[target.hooks.rev_fuel_cut_activation_curve_base]
+hook = "rev_fuel_cut_activation_curve_base/hook"
+replacement = "ffff4814"
+
+[target.hooks.rev_fuel_cut_caps_base]
+hook = "rev_fuel_cut_caps_base/hook"
+replacement = "ffff4810"
+
+[target.hooks.rev_fuel_cut_release_curve_base]
+hook = "rev_fuel_cut_release_curve_base/hook"
+replacement = "ffff4824"
+
+[target.hooks.rev_throttle_scalar_base]
+hook = "rev_throttle_scalar_base/hook"
+replacement = "ffff4838"
+
+[target.hooks.selector_host_call]
+hook = "selector_host_call/hook"
+replacement = "0016d108"
+
+[target.hooks.startup_initializer]
+hook = "startup_initializer/hook"
+replacement = "001715c0"
+
+[target.hooks.stationary_rx_dispatch]
+hook = "stationary_rx_dispatch/hook"
+replacement = "00171040"
+
+[target.hooks.tach_180_serializer]
+hook = "tach_180_serializer/hook"
+replacement = "001714a0"
+
+[target.hooks.tach_1f9_serializer]
+hook = "tach_1f9_serializer/hook"
+replacement = "001714c0"
+
+[target.ignition_state_storage]
+adapter_end = "00170480"
+adapter_start = "00170400"
+
+[target.ignition_state_storage.ignition_surface_state_3]
+copies = ["00170500", "00170540", "00170580", "001705c0"]
+pointer_table = "00170480"
+
+[target.ignition_state_storage.ignition_surface_state_4]
+copies = ["00170600", "00170640", "00170680", "001706c0"]
+pointer_table = "00170494"
+
+[target.ignition_state_storage.ignition_surface_state_5]
+copies = ["00170700", "00170740", "00170780", "001707c0"]
+pointer_table = "001704a8"
+
+[target.ignition_state_storage.ignition_surface_state_6_7]
+copies = ["00170800", "00170840", "00170880", "001708c0"]
+pointer_table = "001704bc"
+
+[target.roles.eeprom_reinit_mode_address]
+note = "Layout-specific eeprom_reinit_mode_address binding on 6ge0c"
+symbol = "foreground_reinit_mode_sh7059/ram"
+
+[target.roles.port_state_address]
+note = "Layout-specific port_state_address binding on 6ge0c"
 symbol = "intake_cvtc_oil_phase_operating_live_sh7059/ram"
 
 [target.symbols]

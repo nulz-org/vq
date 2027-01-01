@@ -7,6 +7,17 @@ role = "dispatch"
 block = "can_network/block"
 
 [[symbol]]
+layout = "1bu4a"
+address = "0011f1d0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1bu4a (sh7059_hcan1_rx_dispatch/fn)."
+
+[[symbol]]
 layout = "1ek7a"
 address = "00140e94"
 
@@ -39,6 +50,28 @@ value = "2f862f962fa62fb62fc62fd62fe64f224f124f024f13e000"
 note = "Native HCAN1 receive dispatcher prologue."
 
 [[symbol]]
+layout = "1mh2a"
+address = "00121840"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1mh2a (sh7059_hcan1_rx_dispatch/fn)."
+
+[[symbol]]
+layout = "1my2a"
+address = "00137ba8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1my2a (sh7059_hcan1_rx_dispatch/fn)."
+
+[[symbol]]
 layout = "1nd"
 address = "00114ae0"
 level = "code"
@@ -52,6 +85,17 @@ count = 1
 value = 96
 
 [[symbol]]
+layout = "1nk6a"
+address = "001219cc"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1nk6a (sh7059_hcan1_rx_dispatch/fn)."
+
+[[symbol]]
 layout = "1pn5a"
 address = "00140f60"
 
@@ -63,6 +107,17 @@ key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 1pn5a (sh7059_hcan1_rx_dispatch/fn)."
 
 [[symbol]]
+layout = "1ww3b"
+address = "001215a8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1ww3b (sh7059_hcan1_rx_dispatch/fn)."
+
+[[symbol]]
 layout = "3wj0c"
 address = "00148c98"
 
@@ -72,6 +127,39 @@ supports = "identity"
 path = "patches/rom-builder.md"
 key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 3wj0c (sh7059_hcan1_rx_dispatch/fn)."
+
+[[symbol]]
+layout = "6ga0b"
+address = "00149a94"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ga0b (sh7059_hcan1_rx_dispatch/fn)."
+
+[[symbol]]
+layout = "6gc0b"
+address = "0014d738"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6gc0b (sh7059_hcan1_rx_dispatch/fn)."
+
+[[symbol]]
+layout = "6ge0c"
+address = "0015243c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ge0c (sh7059_hcan1_rx_dispatch/fn)."
 
 [[symbol]]
 layout = "6wa0b"

@@ -26,6 +26,17 @@ at = "1bf0a:000ce6de"
 note = "Verified CAN telemetry function hcan1_init on 1bf0a at 0x000ce6de"
 
 [[symbol]]
+layout = "1bu4a"
+address = "0011dd2c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1bu4a (hcan1_init/fn)."
+
+[[symbol]]
 layout = "1ca4a"
 address = "000d6a22"
 
@@ -98,6 +109,28 @@ to = "7mfk:000c338a"
 note = "Primary and recovery callers share this initializer"
 
 [[symbol]]
+layout = "1mh2a"
+address = "001202f4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1mh2a (hcan1_init/fn)."
+
+[[symbol]]
+layout = "1my2a"
+address = "0013665c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1my2a (hcan1_init/fn)."
+
+[[symbol]]
 layout = "1nb0a"
 address = "000c812e"
 
@@ -159,6 +192,17 @@ at = "1nh0d:000da350"
 note = "Verified CAN telemetry function hcan1_init on 1nh0d at 0x000da350"
 
 [[symbol]]
+layout = "1nk6a"
+address = "00120480"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1nk6a (hcan1_init/fn)."
+
+[[symbol]]
 layout = "1pn5a"
 address = "0013fa14"
 
@@ -170,6 +214,17 @@ key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 1pn5a (hcan1_init/fn)."
 
 [[symbol]]
+layout = "1ww3b"
+address = "0012005c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1ww3b (hcan1_init/fn)."
+
+[[symbol]]
 layout = "3wj0c"
 address = "001472e0"
 
@@ -179,6 +234,39 @@ supports = "identity"
 path = "patches/rom-builder.md"
 key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 3wj0c (hcan1_init/fn)."
+
+[[symbol]]
+layout = "6ga0b"
+address = "001480dc"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ga0b (hcan1_init/fn)."
+
+[[symbol]]
+layout = "6gc0b"
+address = "0014bd80"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6gc0b (hcan1_init/fn)."
+
+[[symbol]]
+layout = "6ge0c"
+address = "00150bec"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ge0c (hcan1_init/fn)."
 
 [[symbol]]
 layout = "6wa0b"

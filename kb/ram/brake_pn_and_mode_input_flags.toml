@@ -268,6 +268,17 @@ at = "1bf0a:000d2e80"
 note = "Verified brake_address on 1bf0a at 0xffff2539"
 
 [[symbol]]
+layout = "1bu4a"
+address = "fffe9443"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1bu4a (brake_pn_and_mode_input_flags/ram)."
+
+[[symbol]]
 layout = "1ca4a"
 address = "ffff25b9"
 
@@ -354,6 +365,28 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Active-high brake switch status byte for cruise-free selector on 1me3b"
 
 [[symbol]]
+layout = "1mh2a"
+address = "fffe944b"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1mh2a (brake_pn_and_mode_input_flags/ram)."
+
+[[symbol]]
+layout = "1my2a"
+address = "fffe9453"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1my2a (brake_pn_and_mode_input_flags/ram)."
+
+[[symbol]]
 layout = "1nb0a"
 address = "ffff24d5"
 
@@ -417,6 +450,17 @@ at = "1nh0d:0003950e"
 note = "Verified brake_address on 1nh0d at 0xffff245f"
 
 [[symbol]]
+layout = "1nk6a"
+address = "fffe943f"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1nk6a (brake_pn_and_mode_input_flags/ram)."
+
+[[symbol]]
 layout = "1pn5a"
 address = "fffe944f"
 
@@ -428,6 +472,17 @@ key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 1pn5a (brake_pn_and_mode_input_flags/ram)."
 
 [[symbol]]
+layout = "1ww3b"
+address = "fffe9443"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1ww3b (brake_pn_and_mode_input_flags/ram)."
+
+[[symbol]]
 layout = "3wj0c"
 address = "fffe9459"
 
@@ -437,6 +492,39 @@ supports = "identity"
 path = "patches/rom-builder.md"
 key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 3wj0c (brake_pn_and_mode_input_flags/ram)."
+
+[[symbol]]
+layout = "6ga0b"
+address = "fffe9459"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ga0b (brake_pn_and_mode_input_flags/ram)."
+
+[[symbol]]
+layout = "6gc0b"
+address = "fffe9459"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6gc0b (brake_pn_and_mode_input_flags/ram)."
+
+[[symbol]]
+layout = "6ge0c"
+address = "fffe9469"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ge0c (brake_pn_and_mode_input_flags/ram)."
 
 [[symbol]]
 layout = "6wa0b"

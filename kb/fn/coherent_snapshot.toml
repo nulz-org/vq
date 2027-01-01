@@ -765,6 +765,17 @@ at = "1bf0a:00020e68"
 note = "Verified CAN telemetry function coherent_snapshot on 1bf0a at 0x00020e68"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00020d04"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1bu4a (coherent_snapshot/fn)."
+
+[[symbol]]
 layout = "1ca4a"
 address = "00020f3a"
 
@@ -835,6 +846,28 @@ to = "7mfk:00020dfe"
 note = "Exact target snapshot function is bound by its caller"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00020d24"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1mh2a (coherent_snapshot/fn)."
+
+[[symbol]]
+layout = "1my2a"
+address = "00020d20"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1my2a (coherent_snapshot/fn)."
+
+[[symbol]]
 layout = "1nb0a"
 address = "00020e28"
 
@@ -886,6 +919,17 @@ at = "1nh0d:00020dba"
 note = "Verified CAN telemetry function coherent_snapshot on 1nh0d at 0x00020dba"
 
 [[symbol]]
+layout = "1nk6a"
+address = "00020d0c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1nk6a (coherent_snapshot/fn)."
+
+[[symbol]]
 layout = "1pn5a"
 address = "00020d20"
 
@@ -897,6 +941,17 @@ key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 1pn5a (coherent_snapshot/fn)."
 
 [[symbol]]
+layout = "1ww3b"
+address = "00020d0c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1ww3b (coherent_snapshot/fn)."
+
+[[symbol]]
 layout = "3wj0c"
 address = "00020d1c"
 
@@ -906,6 +961,39 @@ supports = "identity"
 path = "patches/rom-builder.md"
 key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 3wj0c (coherent_snapshot/fn)."
+
+[[symbol]]
+layout = "6ga0b"
+address = "00020d1c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ga0b (coherent_snapshot/fn)."
+
+[[symbol]]
+layout = "6gc0b"
+address = "00020d1c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6gc0b (coherent_snapshot/fn)."
+
+[[symbol]]
+layout = "6ge0c"
+address = "00020d6c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ge0c (coherent_snapshot/fn)."
 
 [[symbol]]
 layout = "6wa0b"

@@ -37,6 +37,16 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "Stock HCAN1 record for feedback_config_record_address on 1bf0a"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00009818"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:00009818"
+value = "a308aa20"
+
+[[symbol]]
 layout = "1ca4a"
 address = "000099f4"
 
@@ -138,6 +148,26 @@ at = "1me3b:0000984c"
 value = "a308aa20"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00009898"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:00009898"
+value = "a308aa20"
+
+[[symbol]]
+layout = "1my2a"
+address = "000099d0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:000099d0"
+value = "a308aa20"
+
+[[symbol]]
 layout = "1nb0a"
 address = "0000980e"
 
@@ -220,6 +250,16 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "Stock HCAN1 record for feedback_config_record_address on 1nh0d"
 
 [[symbol]]
+layout = "1nk6a"
+address = "0000986c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:0000986c"
+value = "a308aa20"
+
+[[symbol]]
 layout = "1pn5a"
 address = "000099c4"
 
@@ -230,6 +270,16 @@ at = "1pn5a:000099c4"
 value = "a308aa20"
 
 [[symbol]]
+layout = "1ww3b"
+address = "00009858"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:00009858"
+value = "a308aa20"
+
+[[symbol]]
 layout = "3wj0c"
 address = "00009a34"
 
@@ -237,6 +287,36 @@ address = "00009a34"
 kind = "rom-bytes"
 supports = "identity"
 at = "3wj0c:00009a34"
+value = "a308aa20"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00009a34"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:00009a34"
+value = "a308aa20"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00009a78"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:00009a78"
+value = "a308aa20"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00009b88"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:00009b88"
 value = "a308aa20"
 
 [[symbol]]

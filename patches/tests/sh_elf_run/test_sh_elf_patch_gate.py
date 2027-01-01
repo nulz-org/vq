@@ -845,10 +845,11 @@ def test_two_tier_policy_deduplicates_siblings_and_selects_exemplar_tiers():
         "jk78c",
         "1nd",
         "1me3b",
+        "6ge0c",
     }
-    for lid in ("7mfk", "jk00d", "jk78c", "1nd", "1me3b"):
+    for lid in ("7mfk", "jk00d", "1nh0c", "jk78c", "1nd", "1me3b", "6ge0c"):
         assert verify_runtime_targets.tier_for_layout(lid) == "deep"
-    for lid in ("jk00c", "1ek7a", "1pn5a"):
+    for lid in ("jk00c", "1ek7a", "1pn5a", "6ga0b"):
         assert verify_runtime_targets.tier_for_layout(lid) == "smoke"
 
     # Default full scope runs 1 canonical ROM per non-canonical code_layout_id (no sibling dupes).
@@ -1098,3 +1099,58 @@ def test_sh7059_ram_test_parameterized_codegen_groups_and_nmi_handlers():
     bad_6ge0c[nmi_addr + 4] ^= 0xFF
     with pytest.raises(verify_runtime_targets.VerificationError, match="unrecognized SH7059 NMI"):
         verify_sh7059_ram_test.verify_nmi_handler(bytes(bad_6ge0c), rom="6GE0C")
+
+
+def test_ignition_consumers_bra_bridge_resolution_and_fail_closed():
+    """Verify 6GE0C bra+nop return-boundary bridge detection and fail-closed guards."""
+    target = runtime_targets.load_layout_target("6ge0c")
+    image = bytes(target.stock_image.data)
+    declared = verify_ignition_consumers.declaration(target)
+
+    ref_win = next(w for w in declared["windows"] if w["load"] == 0x811D4)
+    assert ref_win["end"] == 0x811DA
+    assert ref_win["return_boundary_at"] == 0x811EC
+    assert (0x811DA, 0x811DE) in declared["code"]
+
+    window_ends = {w["end"] for w in declared["windows"]}
+    assert verify_ignition_consumers._bra_bridge_target(image, 0x811DA, window_ends) == 0x811EC
+
+    # 1. Non-nop delay slot in the bra bridge must fail closed (no bridge -> overlap error).
+    non_nop = bytearray(image)
+    non_nop[0x811DC:0x811DE] = (0x677D).to_bytes(2, "big")
+    assert (
+        verify_ignition_consumers._bra_bridge_target(bytes(non_nop), 0x811DA, window_ends) is None
+    )
+    bad_windows = [dict(w) for w in declared["windows"]]
+    bad_code = verify_ignition_consumers._resolve_return_boundaries(
+        bad_windows, set(declared["pools"]), set(declared["stock_spans"]), bytes(non_nop)
+    )
+    bad_ref = next(w for w in bad_windows if w["load"] == 0x811D4)
+    assert bad_ref["return_boundary_at"] == 0x811DA
+    assert (0x811DA, 0x811DE) not in bad_code
+    with pytest.raises(ValueError, match="overlaps"):
+        verify_ignition_consumers.prepare_fixture(
+            {**declared, "windows": bad_windows, "code": bad_code},
+            bytes(non_nop),
+            bytes(non_nop),
+            {},
+        )
+
+    # 2. Branch targeting an address outside window_ends (0xA006 -> 0x811EA) must fail closed.
+    bad_target = bytearray(image)
+    bad_target[0x811DA:0x811DC] = (0xA006).to_bytes(2, "big")
+    assert (
+        verify_ignition_consumers._bra_bridge_target(bytes(bad_target), 0x811DA, window_ends)
+        is None
+    )
+    bad_windows2 = [dict(w) for w in declared["windows"]]
+    bad_code2 = verify_ignition_consumers._resolve_return_boundaries(
+        bad_windows2, set(declared["pools"]), set(declared["stock_spans"]), bytes(bad_target)
+    )
+    with pytest.raises(ValueError, match="overlaps"):
+        verify_ignition_consumers.prepare_fixture(
+            {**declared, "windows": bad_windows2, "code": bad_code2},
+            bytes(bad_target),
+            bytes(bad_target),
+            {},
+        )

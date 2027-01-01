@@ -313,6 +313,10 @@ def write_map_bindings_header(
                 f"#define NATIVE_SELECTOR {_fmt_u32(native.selector_address)}",
                 f"#define NATIVE_RPM {_fmt_u32(native.rpm_address)}",
                 f"#define NATIVE_STATE {_fmt_u32(native.state_address)}",
+                (
+                    "#define NATIVE_ARMED_STATE "
+                    f"{_fmt_u32(native.state_armed_address or native.state_address)}"
+                ),
                 f"#define NATIVE_DELAY {_fmt_u32(native.delay_address)}",
                 "#define ARCH_FUEL_CAP_SLOTS_INIT "
                 + ", ".join(_fmt_u32(a) for a in (caps.canonical_address, *caps.copies)),

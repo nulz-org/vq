@@ -1528,23 +1528,30 @@ static int run_throttle_cluster_cases(void)
 #endif
 
 #ifdef ARCH_CVTC_VVEL_INTAKE
+#ifndef NATIVE_ARMED_STATE
+#define NATIVE_ARMED_STATE NATIVE_STATE
+#endif
 static int verify_native_fuel_cut(
     const char *field, uint16_t rpm, uint32_t expected_return,
-    uint8_t expected_state)
+    uint8_t expected_active, uint8_t expected_armed)
 {
     uint32_t returned;
-    uint8_t state;
+    uint8_t active;
+    uint8_t armed;
 
     write_be16(ram_pointer(NATIVE_RPM), rpm);
     returned = invoke_r0(NATIVE_FUEL_CUT);
     if (returned != expected_return)
         return fail_value(
             "native_fuel_cut", field, returned, expected_return);
-    state = ram_pointer(NATIVE_STATE)[0]
-        & (NATIVE_ACTIVE_MASK | NATIVE_ARMED_MASK);
-    if (state != expected_state)
+    active = ram_pointer(NATIVE_STATE)[0] & NATIVE_ACTIVE_MASK;
+    if (active != expected_active)
         return fail_value(
-            "native_fuel_cut", field, state, expected_state);
+            "native_fuel_cut", field, active, expected_active);
+    armed = ram_pointer(NATIVE_ARMED_STATE)[0] & NATIVE_ARMED_MASK;
+    if (armed != expected_armed)
+        return fail_value(
+            "native_fuel_cut", field, armed, expected_armed);
     return 1;
 }
 
@@ -1561,7 +1568,6 @@ static int run_native_fuel_cut_cases(void)
         uint16_t release_curve;
         uint16_t release;
         uint32_t committed;
-        uint8_t active_state = NATIVE_ACTIVE_MASK | NATIVE_ARMED_MASK;
 
         seed_ram(empty_state);
         committed = invoke_r4(LIMITER_COMMIT, (uint32_t)slot);
@@ -1582,19 +1588,23 @@ static int run_native_fuel_cut_cases(void)
 
         ram_pointer(NATIVE_SELECTOR)[0] = 15U;
         ram_pointer(NATIVE_STATE)[0] = 0U;
+        ram_pointer(NATIVE_ARMED_STATE)[0] = 0U;
         ram_pointer(NATIVE_DELAY)[0] = 0U;
         if (!verify_native_fuel_cut(
                 "activation_below", (uint16_t)(activation - 1U),
-                0, 0))
+                0, 0, 0))
             return 0;
         if (!verify_native_fuel_cut(
-                "activation_equal", activation, 1, active_state))
+                "activation_equal", activation, 1,
+                NATIVE_ACTIVE_MASK, NATIVE_ARMED_MASK))
             return 0;
         if (!verify_native_fuel_cut(
-                "release_equal", release, 1, active_state))
+                "release_equal", release, 1,
+                NATIVE_ACTIVE_MASK, NATIVE_ARMED_MASK))
             return 0;
         if (!verify_native_fuel_cut(
-                "release_below", (uint16_t)(release - 1U), 0, 0))
+                "release_below", (uint16_t)(release - 1U),
+                0, 0, 0))
             return 0;
     }
     return 1;

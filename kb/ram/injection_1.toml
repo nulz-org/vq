@@ -142,6 +142,17 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "Verified CAN telemetry v3 source injection_1_raw on 1bf0a at 0xffff24a6"
 
 [[symbol]]
+layout = "1bu4a"
+address = "fffe93a8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1bu4a (injection_1/ram)."
+
+[[symbol]]
 layout = "1ca4a"
 address = "ffff2526"
 
@@ -226,6 +237,28 @@ and bank assignment, diagnostic identity, helper arithmetic and cadence \
 retain separate target qualification."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "fffe93ac"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1mh2a (injection_1/ram)."
+
+[[symbol]]
+layout = "1my2a"
+address = "fffe93b4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1my2a (injection_1/ram)."
+
+[[symbol]]
 layout = "1nb0a"
 address = "ffff2446"
 
@@ -291,6 +324,17 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "Verified CAN telemetry v3 source injection_1_raw on 1nh0d at 0xffff23d2"
 
 [[symbol]]
+layout = "1nk6a"
+address = "fffe93a4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1nk6a (injection_1/ram)."
+
+[[symbol]]
 layout = "1pn5a"
 address = "fffe93ac"
 
@@ -302,6 +346,17 @@ key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 1pn5a (injection_1/ram)."
 
 [[symbol]]
+layout = "1ww3b"
+address = "fffe93a8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1ww3b (injection_1/ram)."
+
+[[symbol]]
 layout = "3wj0c"
 address = "fffe93ba"
 
@@ -311,6 +366,39 @@ supports = "identity"
 path = "patches/rom-builder.md"
 key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 3wj0c (injection_1/ram)."
+
+[[symbol]]
+layout = "6ga0b"
+address = "fffe93bc"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ga0b (injection_1/ram)."
+
+[[symbol]]
+layout = "6gc0b"
+address = "fffe93bc"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6gc0b (injection_1/ram)."
+
+[[symbol]]
+layout = "6ge0c"
+address = "fffe93cc"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ge0c (injection_1/ram)."
 
 [[symbol]]
 layout = "6wa0b"

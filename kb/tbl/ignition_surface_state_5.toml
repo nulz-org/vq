@@ -135,14 +135,14 @@ lookup literal and has no source counterpart"""
 
 [[symbol]]
 layout = "1mh2a"
-address = "0000a690"
+address = "0000a610"
 level = "code"
 storage = "uint8"
 cols = 8
 rows = 8
 note = """
 Direct stock-binary bin-reader match against 1me3b:0007989c (reader \
-0007978e, pool 000799a0, 25 masked words)."""
+00079d60, pool 00079f64, 25 masked words)."""
 
 [symbol.editor]
 name = "Ignition Timing Surface - VVEL State Code 5"
@@ -156,12 +156,12 @@ mask = "7F"
 [[symbol.evidence]]
 kind = "bin-reader"
 supports = "homology"
-at = "1mh2a:0007985e"
+at = "1mh2a:00079e30"
 to = "1me3b:0007989c"
-value = {pool = "000799a0", reader = "0007978e", words = 25}
+value = {pool = "00079f64", reader = "00079d60", words = 25}
 note = """
 Direct stock-binary bin-reader match against 1me3b:0007989c (reader \
-0007978e, pool 000799a0, 25 masked words)."""
+00079d60, pool 00079f64, 25 masked words)."""
 
 [[symbol]]
 layout = "1my2a"

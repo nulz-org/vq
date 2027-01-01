@@ -127,6 +127,17 @@ at = "1bf0a:0007857e"
 note = "Verified CAN telemetry v3 source request_flow_raw on 1bf0a at 0xffff1a24"
 
 [[symbol]]
+layout = "1bu4a"
+address = "fffe898e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1bu4a (request_flow/ram)."
+
+[[symbol]]
 layout = "1ca4a"
 address = "ffff1a90"
 
@@ -216,6 +227,28 @@ supports = "identity"
 at = "1me3b:000ac2aa"
 
 [[symbol]]
+layout = "1mh2a"
+address = "fffe89a6"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1mh2a (request_flow/ram)."
+
+[[symbol]]
+layout = "1my2a"
+address = "fffe89aa"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1my2a (request_flow/ram)."
+
+[[symbol]]
 layout = "1nb0a"
 address = "ffff19e6"
 
@@ -288,6 +321,17 @@ at = "1nh0d:000767d0"
 note = "Verified CAN telemetry v3 source request_flow_raw on 1nh0d at 0xffff1994"
 
 [[symbol]]
+layout = "1nk6a"
+address = "fffe898e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1nk6a (request_flow/ram)."
+
+[[symbol]]
 layout = "1pn5a"
 address = "fffe899e"
 
@@ -299,6 +343,17 @@ key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 1pn5a (request_flow/ram)."
 
 [[symbol]]
+layout = "1ww3b"
+address = "fffe898e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1ww3b (request_flow/ram)."
+
+[[symbol]]
 layout = "3wj0c"
 address = "fffe89a6"
 
@@ -308,6 +363,39 @@ supports = "identity"
 path = "patches/rom-builder.md"
 key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 3wj0c (request_flow/ram)."
+
+[[symbol]]
+layout = "6ga0b"
+address = "fffe89a6"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ga0b (request_flow/ram)."
+
+[[symbol]]
+layout = "6gc0b"
+address = "fffe89a6"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6gc0b (request_flow/ram)."
+
+[[symbol]]
+layout = "6ge0c"
+address = "fffe89b6"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ge0c (request_flow/ram)."
 
 [[symbol]]
 layout = "6wa0b"

@@ -33,6 +33,16 @@ path = "patches/map_switching/map-switching-selector.md"
 note = "overrun_restore_lookup hook on 1bf0a"
 
 [[symbol]]
+layout = "1bu4a"
+address = "0007bfa8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:0007bfa8"
+value = "0002aa24"
+
+[[symbol]]
 layout = "1ca4a"
 address = "000533c4"
 
@@ -125,6 +135,26 @@ to = "7mfk:00050258"
 note = "Target literal calls the DFCO lookup"
 
 [[symbol]]
+layout = "1mh2a"
+address = "0007c99c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:0007c99c"
+value = "0002ac90"
+
+[[symbol]]
+layout = "1my2a"
+address = "0007d8b8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:0007d8b8"
+value = "0002b43c"
+
+[[symbol]]
 layout = "1nb0a"
 address = "00051314"
 
@@ -200,6 +230,16 @@ path = "patches/map_switching/map-switching-selector.md"
 note = "overrun_restore_lookup hook on 1nh0d"
 
 [[symbol]]
+layout = "1nk6a"
+address = "0007c73c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:0007c73c"
+value = "0002ad64"
+
+[[symbol]]
 layout = "1pn5a"
 address = "0007dc1c"
 
@@ -210,6 +250,16 @@ at = "1pn5a:0007dc1c"
 value = "0002b5e0"
 
 [[symbol]]
+layout = "1ww3b"
+address = "0007c720"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:0007c720"
+value = "0002ad64"
+
+[[symbol]]
 layout = "3wj0c"
 address = "00083730"
 
@@ -218,6 +268,36 @@ kind = "rom-bytes"
 supports = "identity"
 at = "3wj0c:00083730"
 value = "0002e91c"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00083430"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:00083430"
+value = "0002e948"
+
+[[symbol]]
+layout = "6gc0b"
+address = "0008391c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:0008391c"
+value = "0002e970"
+
+[[symbol]]
+layout = "6ge0c"
+address = "000841c0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:000841c0"
+value = "00030a3c"
 
 [[symbol]]
 layout = "6wa0b"
@@ -435,3 +515,51 @@ kind = "rom-bytes"
 supports = "identity"
 at = "6wa0b:00083720"
 value = "0002e948"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:0007bfa8"
+value = "0002aa24"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:0007c720"
+value = "0002ad64"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:0007c99c"
+value = "0002ac90"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:0007c73c"
+value = "0002ad64"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:0007d8b8"
+value = "0002b43c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:00083430"
+value = "0002e948"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:0008391c"
+value = "0002e970"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:000841c0"
+value = "00030a3c"

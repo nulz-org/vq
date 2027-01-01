@@ -35,12 +35,12 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def test_minimal_runtime_kb_contract_and_fleet_growth_budget():
     est = runtime_contract.estimate_fleet_growth(root=ROOT)
-    assert len(est.donor_layouts) == 23
-    assert len(est.remaining_qualified_layouts) == 10
+    assert len(est.donor_layouts) == 31
+    assert len(est.remaining_qualified_layouts) == 2
     assert est.deferred_layouts == {"6gg0c": "unqualified_1ux0e_image"}
     assert "6gg0c" not in est.remaining_qualified_layouts
-    # Total KB growth stays bounded (~0.5-7%) instead of +20k full-census functions.
-    assert 0.5 < est.growth_percent <= 7.0
+    # Total KB growth stays bounded (~0.1-7%) instead of +20k full-census functions.
+    assert 0.1 < est.growth_percent <= 7.0
     assert est.full_census_functions_avoided >= len(est.remaining_qualified_layouts) * 2_000
 
     # 7mfk minimal single_exhaust contract includes all 12 map families, 19 map hooks,
@@ -55,7 +55,7 @@ def test_minimal_runtime_kb_contract_and_fleet_growth_budget():
     assert (
         sum(1 for r in c7.requirements if r.feature == "can_telemetry" and r.section == "hook") == 7
     )
-    for remaining_lid in ("1bu4a", "6ga0b", "jk75c"):
+    for remaining_lid in ("jk71b", "jk75c"):
         assert est.per_layout_missing[remaining_lid] >= 70
 
     for donor in (
@@ -80,6 +80,14 @@ def test_minimal_runtime_kb_contract_and_fleet_growth_budget():
         "jl26b",
         "3wj0c",
         "6wa0b",
+        "1bu4a",
+        "1ww3b",
+        "1mh2a",
+        "1nk6a",
+        "1my2a",
+        "6ga0b",
+        "6gc0b",
+        "6ge0c",
     ):
         audit = runtime_contract.audit_layout_runtime_contract(donor, root=ROOT)
         assert audit.complete is True
@@ -182,7 +190,7 @@ def test_verified_cascade_donor_chains():
 
     # Direct transfer from an unbound intermediate layout must fail closed.
     with pytest.raises(ValueError, match="empty runtime contract"):
-        transfer_runtime_bindings("6ga0b", "6gc0b", root=ROOT)
+        transfer_runtime_bindings("jk75c", "jk71b", root=ROOT)
 
     # Multi-hop cascade transfer from root kb/ donor 1ek7a -> 1pn5a -> 3wj0c succeeds.
     cas = transfer_runtime_bindings_cascade(cascade_path_to("3wj0c"), root=ROOT)
