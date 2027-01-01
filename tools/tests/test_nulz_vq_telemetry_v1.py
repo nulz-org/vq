@@ -12,6 +12,7 @@ from nulz_studio_sdk import Workspace
 from nulz_studio_sdk.workspace import GRID_COLS
 from nulz_telemetry import compute_wire_crc16, load_telemetry_def
 
+from tools.ci import release_version
 from tools.logs import build_telemetry_def
 from tools.nulz_vq_plugin import (
     build_plugin_zip,
@@ -24,6 +25,7 @@ from tools.nulz_vq_plugin import (
     stream_state,
     watch,
 )
+from tools.nulz_vq_plugin import plugin as plugin_mod
 
 ROOT = Path(__file__).resolve().parents[2]
 WIRE_SCHEMA_PATH = ROOT / "defs" / "telemetry" / "can-telemetry-schema.json"
@@ -943,11 +945,11 @@ def test_watch_spacing_clear_validation_presets_ecu_matching_and_ram_bounds() ->
         == 0x6A0
     )
 
-    # 11. plugin.toml capabilities and version stay in sync with plugin.py.
+    # 11. plugin.toml capabilities and version stay in sync with plugin.py (loaded dynamically).
     toml_doc = tomllib.loads((ROOT / "tools" / "nulz_vq_plugin" / "plugin.toml").read_text())
     plugin_ast = ast.parse((ROOT / "tools" / "nulz_vq_plugin" / "plugin.py").read_text())
     py_caps: set[str] | None = None
-    py_ver: str | None = None
+    py_ver_expr: ast.expr | None = None
     for node in plugin_ast.body:
         if (
             isinstance(node, ast.AnnAssign)
@@ -956,10 +958,23 @@ def test_watch_spacing_clear_validation_presets_ecu_matching_and_ram_bounds() ->
             and node.value is not None
         ):
             py_caps = set(ast.literal_eval(node.value))
+        elif (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == "VQ_PLUGIN_VERSION"
+            and node.value is not None
+        ):
+            py_ver_expr = node.value
         elif isinstance(node, ast.Assign):
             for tgt in node.targets:
                 if isinstance(tgt, ast.Name) and tgt.id == "VQ_PLUGIN_VERSION":
-                    py_ver = str(ast.literal_eval(node.value))
+                    py_ver_expr = node.value
     assert py_caps is not None
     assert set(toml_doc["plugin"]["capabilities"]) == py_caps
-    assert py_ver is not None and toml_doc["plugin"]["version"] == py_ver
+    assert py_ver_expr is not None
+    assert not isinstance(py_ver_expr, (ast.Constant, ast.JoinedStr))
+    assert (
+        release_version.parse_semver(plugin_mod.VQ_PLUGIN_VERSION).canonical
+        == plugin_mod.VQ_PLUGIN_VERSION
+        == toml_doc["plugin"]["version"]
+    )

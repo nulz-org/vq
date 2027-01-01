@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import subprocess
 import sys
+import tomllib
 import zipfile
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -26,6 +28,7 @@ from nulz_studio_sdk import (
     verify_plugin_contract,
 )
 
+from tools.ci import release_version
 from tools.nulz_vq_plugin import (
     build_plugin_zip,
     diagnostics,
@@ -39,7 +42,6 @@ from tools.nulz_vq_plugin import plugin as plugin_mod
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from pathlib import Path
 
 # Live captured JDM 11/2007 V36 Skyline (23710-JK08A) SID 0x30 bitmaps (2026-12-27 / 2026-12-30).
 _V36_BCM_BITMAPS: dict[int, bytes] = {
@@ -870,8 +872,16 @@ def test_bcm_and_ipdm_clear_dtcs_nrc12_fallback_and_ecu_info(
 
 
 def test_bcm_ipdm_plugin_archive_packaging_and_contract(tmp_path: Path) -> None:
+    plugin_toml = tomllib.loads(
+        (Path(plugin_mod.__file__).resolve().with_name("plugin.toml")).read_text(encoding="utf-8")
+    )["plugin"]
     summary = build_plugin_zip.build_plugin_archive(output_dir=tmp_path)
-    assert summary.version == plugin_mod.VQ_PLUGIN_VERSION == "1.23.0"
+    assert (
+        release_version.parse_semver(summary.version).canonical
+        == summary.version
+        == plugin_mod.VQ_PLUGIN_VERSION
+        == plugin_toml["version"]
+    )
     with zipfile.ZipFile(summary.zip_path, "r") as zf:
         names = set(zf.namelist())
         assert "service_actions_bcm_ipdm_catalog.py" in names

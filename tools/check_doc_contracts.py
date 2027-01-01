@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import sys
 import tomllib
 from pathlib import Path
@@ -69,7 +70,12 @@ RETIRED_DOC_PATHS: tuple[str, ...] = (
     "vq-rom-defs.json",
     "tools/sh-elf-run",
     "patches/rolling-launch.md",
+    ".github/workflows/release-artifacts.yml",
 )
+
+PLUGIN_MANIFEST_REL = "tools/nulz_vq_plugin/plugin.toml"
+PLUGIN_MODULE_REL = "tools/nulz_vq_plugin/plugin.py"
+PLUGIN_DEV_VERSION = "0.0.0"
 
 
 def _is_repo_file(root: Path, rel: str) -> bool:
@@ -204,6 +210,83 @@ def check_kb_architecture_specs(root: Path = ROOT) -> list[str]:
     return failures
 
 
+def _is_hardcoded_version_expr(expr: ast.expr) -> bool:
+    if isinstance(expr, ast.JoinedStr):
+        return True
+    try:
+        ast.literal_eval(expr)
+    except (SyntaxError, ValueError):
+        return False
+    return True
+
+
+def _check_plugin_manifest_version(root: Path) -> list[str]:
+    manifest_path = root / PLUGIN_MANIFEST_REL
+    if manifest_path.is_symlink() or not manifest_path.is_file():
+        return [f"{PLUGIN_MANIFEST_REL}: file does not exist"]
+    try:
+        doc = tomllib.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
+        return [f"{PLUGIN_MANIFEST_REL}: {error}"]
+    plugin_tbl = doc.get("plugin")
+    version = plugin_tbl.get("version") if isinstance(plugin_tbl, dict) else None
+    if version != PLUGIN_DEV_VERSION:
+        msg = (
+            f"{PLUGIN_MANIFEST_REL}: [plugin].version must stay at dev placeholder "
+            f"{PLUGIN_DEV_VERSION!r} in Git (got {version!r}); release versions are "
+            "stamped from v*.*.* tags"
+        )
+        return [msg]
+    return []
+
+
+def _plugin_version_assignments(tree: ast.Module) -> list[ast.expr]:
+    assignments: list[ast.expr] = []
+    for node in tree.body:
+        if (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == "VQ_PLUGIN_VERSION"
+            and node.value is not None
+        ):
+            assignments.append(node.value)
+        elif isinstance(node, ast.Assign):
+            assignments.extend(
+                node.value
+                for target in node.targets
+                if isinstance(target, ast.Name) and target.id == "VQ_PLUGIN_VERSION"
+            )
+    return assignments
+
+
+def _check_plugin_module_version(root: Path) -> list[str]:
+    module_path = root / PLUGIN_MODULE_REL
+    if module_path.is_symlink() or not module_path.is_file():
+        return [f"{PLUGIN_MODULE_REL}: file does not exist"]
+    try:
+        tree = ast.parse(module_path.read_text(encoding="utf-8"), filename=PLUGIN_MODULE_REL)
+    except (OSError, UnicodeDecodeError, SyntaxError) as error:
+        return [f"{PLUGIN_MODULE_REL}: {error}"]
+    assignments = _plugin_version_assignments(tree)
+    if not assignments:
+        return [f"{PLUGIN_MODULE_REL}: missing top-level VQ_PLUGIN_VERSION assignment"]
+    if any(_is_hardcoded_version_expr(expr) for expr in assignments):
+        msg = (
+            f"{PLUGIN_MODULE_REL}: VQ_PLUGIN_VERSION must be loaded from sibling "
+            "plugin.toml, not hardcoded as a literal"
+        )
+        return [msg]
+    return []
+
+
+def check_plugin_dev_version(root: Path = ROOT) -> list[str]:
+    """Enforce static ``0.0.0`` dev version in tracked ``plugin.toml`` and dynamic plugin read."""
+    return [
+        *_check_plugin_manifest_version(root),
+        *_check_plugin_module_version(root),
+    ]
+
+
 def check_all(
     root: Path = ROOT,
     tracked_files: Sequence[str] | None = None,
@@ -215,6 +298,7 @@ def check_all(
         *check_unregistered_generated(root, files),
         *check_patch_feature_specs(root),
         *check_kb_architecture_specs(root),
+        *check_plugin_dev_version(root),
     ]
 
 

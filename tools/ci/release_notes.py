@@ -1,31 +1,47 @@
-"""Write release notes and SHA-256 checksums for the packaged build."""
+"""Write GitHub Release notes and SHA256SUMS.txt for versioned nulz vq releases."""
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import re
 import shutil
 import subprocess
-import tomllib
 from html import escape
 from pathlib import Path
 from typing import TYPE_CHECKING
+
+from tools.ci.release_version import validate_release_version
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
 ROOT = Path(__file__).resolve().parents[2]
 
-
 HEADINGS = ("Features", "Fixes", "Refactoring and KB", "Docs, CI, and other changes")
 COMMIT_TYPES = {
     "feat": HEADINGS[0],
     "fix": HEADINGS[1],
+    "perf": HEADINGS[1],
     "refactor": HEADINGS[2],
     "kb": HEADINGS[2],
 }
 CONVENTIONAL_SUBJECT = re.compile(r"^([a-z]+)(?:\(([^()]+)\))?!?: (.+)$")
+_GIT_REPO_ENV_VARS = frozenset(
+    {
+        "GIT_DIR",
+        "GIT_WORK_TREE",
+        "GIT_COMMON_DIR",
+        "GIT_INDEX_FILE",
+        "GIT_OBJECT_DIRECTORY",
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    }
+)
+
+
+def _clean_git_env() -> dict[str, str]:
+    return {k: v for k, v in os.environ.items() if k not in _GIT_REPO_ENV_VARS}
 
 
 def _git_bin() -> str:
@@ -34,14 +50,23 @@ def _git_bin() -> str:
 
 def git(root: Path | str, *arguments: str) -> str:
     return subprocess.check_output(  # noqa: S603
-        [_git_bin(), *arguments], cwd=root, encoding="utf-8"
+        [_git_bin(), *arguments], cwd=root, env=_clean_git_env(), encoding="utf-8"
     ).strip()
 
 
-def previous_build(root: Path | str, commit: str) -> str | None:
-    # Exclude tags of this build so a rerun has the same history boundary.
-    current_tags = git(root, "tag", "--list", "build-*", "--points-at", commit).splitlines()
-    exclusions = [f"--exclude={tag}" for tag in current_tags]
+def _previous_matching_tag(
+    root: Path | str,
+    commit: str,
+    pattern: str,
+    *,
+    extra_exclusions: Sequence[str] = (),
+) -> str | None:
+    current_tags = [
+        tag
+        for tag in git(root, "tag", "--list", pattern, "--points-at", commit).splitlines()
+        if tag
+    ]
+    exclusions = [f"--exclude={tag}" for tag in dict.fromkeys((*current_tags, *extra_exclusions))]
     result = subprocess.run(  # noqa: S603
         [
             _git_bin(),
@@ -49,50 +74,95 @@ def previous_build(root: Path | str, commit: str) -> str | None:
             "--tags",
             "--first-parent",
             "--abbrev=0",
-            "--match=build-*",
+            f"--match={pattern}",
             *exclusions,
             commit,
         ],
         cwd=root,
+        env=_clean_git_env(),
         capture_output=True,
         encoding="utf-8",
         check=False,
     )
-    return result.stdout.strip() if result.returncode == 0 else None
+    tag = result.stdout.strip()
+    return tag if result.returncode == 0 and tag else None
+
+
+def previous_release_tag(
+    root: Path | str,
+    commit: str,
+    *,
+    include_prereleases: bool = True,
+) -> str | None:
+    """Return the nearest ancestor canonical ``v*.*.*`` tag, falling back to ``build-*``.
+
+    When ``include_prereleases`` is False (stable releases), prerelease ``v*`` tags are
+    excluded so stable release notes cover every change since the previous stable release
+    (or legacy ``build-*`` tag for the first ``v*`` release).
+    """
+    all_v_tags = [tag for tag in git(root, "tag", "--list", "v*.*.*").splitlines() if tag]
+    excluded_v_tags: list[str] = []
+    for tag in all_v_tags:
+        try:
+            ver = validate_release_version(tag)
+        except ValueError:
+            excluded_v_tags.append(tag)
+        else:
+            if tag != f"v{ver.canonical}" or (not include_prereleases and ver.is_prerelease):
+                excluded_v_tags.append(tag)
+    prev_semver = _previous_matching_tag(root, commit, "v*.*.*", extra_exclusions=excluded_v_tags)
+    if prev_semver is not None:
+        return prev_semver
+    return _previous_matching_tag(root, commit, "build-*")
 
 
 def markdown(text: str) -> str:
     return re.sub(r"([\\`*_\[\]~])", r"\\\1", escape(text, quote=False))
 
 
-def nulz_plugin_version(root: Path | str = ROOT) -> str:
-    manifest = Path(root) / "tools/nulz_vq_plugin/plugin.toml"
-    if not manifest.is_file():
-        manifest = ROOT / "tools/nulz_vq_plugin/plugin.toml"
-    raw = tomllib.loads(manifest.read_text(encoding="utf-8"))
-    return str(raw["plugin"]["version"]).strip()
+def expected_artifacts(version: str) -> dict[str, str]:
+    """Return the versioned release artifact labels and filenames for ``version``."""
+    ver = validate_release_version(version).canonical
+    return {
+        f"nulz VQ HR / Hitachi Plugin (v{ver})": f"nulz-plugin-vq-v{ver}.zip",
+        f"Editor definitions (v{ver})": f"vq-defs-v{ver}.zip",
+    }
 
 
 def write_release_notes(
-    assets: Path, output: Path, *, revision: str = "HEAD", root: Path | str = ROOT
-) -> None:
+    assets: Path,
+    output: Path,
+    *,
+    version: str,
+    revision: str = "HEAD",
+    root: Path | str = ROOT,
+) -> Path:
+    """Write Markdown release notes to ``output`` and ``SHA256SUMS.txt`` inside ``assets``."""
+    assets = Path(assets)
+    output = Path(output)
+    parsed_ver = validate_release_version(version)
+    ver = parsed_ver.canonical
     commit = git(root, "rev-parse", "--verify", f"{revision}^{{commit}}")
-    previous = previous_build(root, commit)
-    plugin_ver = f"v{nulz_plugin_version(root)}"
-    filenames = {
-        "Editor definitions": f"vq-defs-{commit[:8]}.zip",
-        f"nulz VQ HR / Hitachi Plugin {plugin_ver}": f"nulz-plugin-vq-{plugin_ver}.zip",
-    }
+    previous = previous_release_tag(root, commit, include_prereleases=parsed_ver.is_prerelease)
+
     artifact_rows: list[str] = []
     checksums: list[str] = []
-    for label, filename in filenames.items():
-        with (assets / filename).open("rb") as source:
+    for label, filename in expected_artifacts(ver).items():
+        artifact_path = assets / filename
+        if not artifact_path.is_file():
+            raise FileNotFoundError(f"missing expected release artifact: {artifact_path}")
+        with artifact_path.open("rb") as source:
             digest = hashlib.file_digest(source, "sha256").hexdigest()
         artifact_rows.append(f"| {label} | `{filename}` | `{digest}` |")
         checksums.append(f"{digest}  {filename}")
 
-    lines = [f"Build from commit `{commit}`.", ""]
-    if bool(previous):
+    lines: list[str] = [
+        f"# nulz vq v{ver}",
+        "",
+        f"Build from commit `{commit}`.",
+        "",
+    ]
+    if previous is not None:
         lines.extend([f"Changes since `{previous}`.", ""])
         history = [f"{previous}..{commit}"]
     else:
@@ -101,6 +171,8 @@ def write_release_notes(
 
     groups: dict[str, list[str]] = {heading: [] for heading in HEADINGS}
     for entry in git(root, "log", "--format=%h%x09%s", *history).splitlines():
+        if not entry.strip():
+            continue
         short, _, subject = entry.partition("\t")
         heading = HEADINGS[-1]
         if match := CONVENTIONAL_SUBJECT.fullmatch(subject):
@@ -126,17 +198,21 @@ def write_release_notes(
             "The checksums are also available in `SHA256SUMS.txt`.",
         ]
     )
+    output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    (assets / "SHA256SUMS.txt").write_text("\n".join(checksums) + "\n", encoding="ascii")
+    checksum_path = assets / "SHA256SUMS.txt"
+    checksum_path.write_text("\n".join(checksums) + "\n", encoding="ascii")
+    return checksum_path
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--commit", default="HEAD")
+    parser.add_argument("--version", required=True, help="Release SemVer version (e.g. 1.24.0)")
     parser.add_argument("--assets", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
-    write_release_notes(args.assets, args.output, revision=args.commit)
+    write_release_notes(args.assets, args.output, version=args.version, revision=args.commit)
     return 0
 
 

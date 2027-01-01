@@ -285,6 +285,13 @@ def test_markdown_only_edits_under_patches_and_tools_skip_heavy_gates():
     pin_tracer_code = route_verify.route_paths(["tools/pin-tracer/index.js"])
     assert pin_tracer_code.pin_tracer
 
+    release_workflow = route_verify.route_paths([".github/workflows/release.yml"])
+    assert release_workflow.tools_tests
+    assert not release_workflow.firmware
+    assert not release_workflow.graph
+    assert not release_workflow.kb_tests
+    assert not release_workflow.patches_tests
+
 
 def test_projected_markdown_files_in_projections_toml_trigger_graph():
     with (ROOT / "tools" / "kb" / "projections.toml").open("rb") as handle:

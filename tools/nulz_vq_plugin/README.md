@@ -196,14 +196,18 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
 Run from the `vq` repository root:
 
 ```bash
+# Local dev / studio-e2e build (uses the static 0.0.0 placeholder from plugin.toml)
 uv run python -m tools.nulz_vq_plugin.build_plugin_zip --output dist/nulz-plugin-vq
+
+# Stamped release build (injects SemVer into packaged plugin.toml and data/pack.toml)
+uv run python -m tools.nulz_vq_plugin.build_plugin_zip --output dist/nulz-plugin-vq --version 1.24.0
 ```
 
 For stdlib-only release environments without syncing the uv project, pass
 `PYTHONPATH=tools/romcore/src`:
 
 ```bash
-PYTHONPATH=tools/romcore/src uv run --no-project python -m tools.nulz_vq_plugin.build_plugin_zip --output dist/nulz-plugin-vq
+PYTHONPATH=tools/romcore/src uv run --no-project python -m tools.nulz_vq_plugin.build_plugin_zip --output dist/nulz-plugin-vq --version 1.24.0
 ```
 
 This creates two deterministic release artifacts:
@@ -223,19 +227,28 @@ This creates two deterministic release artifacts:
 
 ## Versioning and Publishing to GitHub Releases
 
-Every change to `tools/nulz_vq_plugin/` or its bundled `data/` assets
-(`defs/telemetry/`, `defs/rom-defs/`, `defs/patch-pack/`) must bump the
-plugin SemVer in both `tools/nulz_vq_plugin/plugin.toml` (`version`) and
-`tools/nulz_vq_plugin/plugin.py` (`VQ_PLUGIN_VERSION`) before merging to
-`master`:
+Release versions are owned by SemVer git tags (`v*.*.*`), not tracked source
+files:
 
-1. Bump `version` in `tools/nulz_vq_plugin/plugin.toml` and `VQ_PLUGIN_VERSION`
-   in `tools/nulz_vq_plugin/plugin.py` (patch for fixes, minor for features/data
-   additions, major for breaking host compatibility).
-2. Build the archive and checksums with `build_plugin_zip.py` (also automated
-   by the `Release artifacts` GitHub Actions workflow on `master`).
-3. Upload both `nulz-plugin-vq-v<version>.zip` and `SHA256SUMS.txt` as release
-   assets.
+- Tracked `tools/nulz_vq_plugin/plugin.toml` stays at `version = "0.0.0"`
+  (enforced by `make source-check`), and `tools/nulz_vq_plugin/plugin.py` reads
+  `VQ_PLUGIN_VERSION` from sibling `plugin.toml` at runtime. Do not edit
+  `version` manually in feature PRs.
+- To publish a release, run the `Release` GitHub Actions workflow
+  (`.github/workflows/release.yml`) via `workflow_dispatch` (selecting `bump`:
+  `rc` (default), `patch`, `minor`, or `major`, or an explicit `tag`) or push a
+  canonical `v*.*.*` tag pointing to a `master` commit with a green `Verify`
+  run.
+- The workflow resolves the SemVer tag via `tools/ci/release_version.py`,
+  stamps `<version>` into `nulz-plugin-vq-v<version>.zip` and
+  `vq-defs-v<version>.zip`, generates `SHA256SUMS.txt` and release notes from
+  the previous `v*.*.*` tag (falling back to the latest `build-*` tag for the
+  first `v*` release), and publishes a GitHub Release (`prerelease=true` for
+  `-rc.*` and other prerelease SemVer tags).
+- When incrementing `api_version` in `tools/nulz_vq_plugin/plugin.toml` and
+  `tools/nulz_vq_plugin/plugin.py`, update `release_api_versions` in
+  `nulz-org/studio`'s `nulz/plugins/plugin-catalog.json` before tagging the
+  new release so older `nulz studio` hosts keep resolving compatible versions.
 
 ## Installing in `nulz`
 

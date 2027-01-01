@@ -8,7 +8,9 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from tools.ci import release_version
 from tools.nulz_vq_plugin import build_plugin_zip, demo, events, protocols
+from tools.nulz_vq_plugin import plugin as plugin_mod
 
 ROOT = Path(__file__).resolve().parents[2]
 PLUGIN_DIR = ROOT / "tools" / "nulz_vq_plugin"
@@ -228,13 +230,18 @@ def test_vq_plugin_manifest_version_and_zip_include_demo_source(tmp_path: Path) 
     assert "demo_source" in plugin_meta["capabilities"]
 
     plugin_py = (PLUGIN_DIR / "plugin.py").read_text(encoding="utf-8")
-    assert f'VQ_PLUGIN_VERSION = "{plugin_meta["version"]}"' in plugin_py
     assert '"demo_source"' in plugin_py
+    assert f'VQ_PLUGIN_VERSION = "{plugin_meta["version"]}"' not in plugin_py
+    assert release_version.parse_semver(plugin_mod.VQ_PLUGIN_VERSION).canonical == (
+        plugin_mod.VQ_PLUGIN_VERSION
+    )
+    assert plugin_meta["version"] == plugin_mod.VQ_PLUGIN_VERSION
 
     summary = build_plugin_zip.build_plugin_archive(
         output_dir=tmp_path / "dist",
         repo_root=ROOT,
     )
+    assert summary.version == plugin_mod.VQ_PLUGIN_VERSION == plugin_meta["version"]
     with zipfile.ZipFile(summary.zip_path, "r") as zf:
         members = set(zf.namelist())
         assert "demo.py" in members

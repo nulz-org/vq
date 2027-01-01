@@ -172,6 +172,61 @@ class BuildSummary:
 
 
 _FORBIDDEN_BUNDLE_ROOTS = frozenset({"tools", "romcore", "patches", "kb"})
+_SEMVER_RE = re.compile(
+    r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)"
+    r"(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$"
+)
+_TOML_SECTION_RE = re.compile(r"^\s*\[([^\]]+)\]\s*(?:#.*)?$")
+_TOML_VERSION_RE = re.compile(r"""^(\s*version\s*=\s*)(?:"[^"]*"|'[^']*')(\s*(?:#.*)?)$""")
+
+
+def _normalize_semver(raw: str) -> str:
+    """Validate and canonicalize a SemVer 2.0.0 version (no build metadata)."""
+    cleaned = raw.strip().removeprefix("v")
+    match = _SEMVER_RE.fullmatch(cleaned)
+    if match is None:
+        raise ValueError(f"invalid SemVer version: {raw!r}")
+    pre_raw = match.group(4) or ""
+    if pre_raw:
+        for ident in pre_raw.split("."):
+            if ident.isdigit() and len(ident) > 1 and ident.startswith("0"):
+                raise ValueError(
+                    f"invalid SemVer prerelease numeric identifier with leading zero: {raw!r}"
+                )
+    return cleaned
+
+
+def _stamp_plugin_toml_version(toml_text: str, version: str) -> str:
+    """Rewrite ``version = "..."`` strictly inside ``[plugin]`` and verify round-trip TOML."""
+    lines = toml_text.splitlines(keepends=True)
+    in_plugin_table = False
+    replaced = False
+    out: list[str] = []
+    for line in lines:
+        section = _TOML_SECTION_RE.match(line)
+        if section is not None:
+            in_plugin_table = section.group(1).strip() == "plugin"
+            out.append(line)
+            continue
+        if in_plugin_table and not replaced:
+            stripped_nl = line.rstrip("\r\n")
+            newline = line[len(stripped_nl) :]
+            ver_match = _TOML_VERSION_RE.match(stripped_nl)
+            if ver_match is not None:
+                out.append(f'{ver_match.group(1)}"{version}"{ver_match.group(2)}{newline}')
+                replaced = True
+                continue
+        out.append(line)
+    if not replaced:
+        raise ValueError("plugin.toml is missing [plugin].version assignment")
+    updated = "".join(out)
+    parsed = tomllib.loads(updated)
+    actual = str((parsed.get("plugin") or {}).get("version") or "").strip()
+    if actual != version:
+        raise ValueError(
+            f"stamped plugin.toml version mismatch: expected {version!r}, got {actual!r}"
+        )
+    return updated
 
 
 def _is_type_checking_guard(test: ast.expr) -> bool:
@@ -387,13 +442,7 @@ def _collect_plugin_root_entries(
                 raw_bytes.decode("utf-8"),
             )
         if rel_name == "plugin.toml" and override_version:
-            raw_text = raw_bytes.decode("utf-8")
-            raw_text = re.sub(
-                r'(?m)^version\s*=\s*"[^"]*"',
-                f'version = "{ver}"',
-                raw_text,
-                count=1,
-            )
+            raw_text = _stamp_plugin_toml_version(raw_bytes.decode("utf-8"), ver)
             raw_bytes = raw_text.encode("utf-8")
         entries.append((rel_name, raw_bytes))
     return entries
@@ -532,9 +581,8 @@ def build_plugin_archive(
     pdir = Path(plugin_dir).resolve() if plugin_dir is not None else Path(__file__).resolve().parent
     rroot = Path(repo_root).resolve() if repo_root is not None else pdir.parents[1]
     plugin_id, toml_ver = _read_plugin_meta(pdir)
-    ver = (version or toml_ver).strip().lstrip("v")
-    if not ver:
-        raise ValueError("version cannot be empty")
+    raw_ver = toml_ver if version is None else version
+    ver = _normalize_semver(raw_ver)
 
     out_dir = Path(output_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
