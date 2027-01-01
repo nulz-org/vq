@@ -21,7 +21,7 @@ Calibrate factory maps, switch maps in-vehicle, tune live in RAM, log high-rate 
 > the engine, or make the car unsafe to drive. Have all calibration work performed
 > by a qualified tuner. Validate the exact image and ECU on a bench before road use.
 
-**Contents:** [Features](#features) · [ECU and vehicle support](#ecu-and-vehicle-support) · [Engineering platform](#engineering-platform) · [Getting started](#getting-started) · [Repository map](#repository-map) · [Contributing](#contributing) · [Support](#support) · [License](#license)
+**Contents:** [Features](#features) · [ECU and vehicle support](#ecu-and-vehicle-support) · [Engineering platform](#engineering-platform) · [Getting started](#getting-started) · [Repository map](#repository-map) · [Contributing](#contributing) · [Donate](#donate) · [License](#license)
 
 ## Features
 
@@ -217,9 +217,9 @@ useful. For a ROM-specific report, include the ECU part number, ROM ID, and
 the steps or conditions that reproduce the result. Open an
 [issue](https://github.com/nulz-org/vq/issues) for feedback or a bug report.
 
-## Support
+## Donate
 
-`nulz vq` is developed and maintained independently. If this platform or its ROM definitions help your work, you can support ongoing development at [nulz.org/support](https://nulz.org/support/?from=vq).
+`nulz vq` is developed and maintained independently. If this platform or its ROM definitions help with your tuning or research, you can support ongoing development at [nulz.org/donate](https://nulz.org/donate/?from=vq).
 
 ## License
 
