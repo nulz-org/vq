@@ -121,21 +121,31 @@ def test_stock_roms_return_known_stock_with_zero_shard_reads(
 ) -> None:
     pack = data_pack.discover_default_data_pack()
     shard_reads: list[str] = []
+    patch_pack_shard_reads: list[str] = []
     rom_def_reads: list[str] = []
     orig_load = data_pack.VqDataPack.load_patch_overlay_shard
+    orig_pp_shard = data_pack.VqDataPack.load_patch_pack_shard
     orig_rom_entry = data_pack.VqDataPack.load_rom_def_entry
 
     def _spy_load(self: data_pack.VqDataPack, filename: str) -> dict[str, Any] | None:
         shard_reads.append(filename)
         return orig_load(self, filename)
 
+    def _spy_pp_shard(
+        self: data_pack.VqDataPack, layout_id: str, *, index_doc: Any = None
+    ) -> dict[str, Any] | None:
+        patch_pack_shard_reads.append(layout_id)
+        return orig_pp_shard(self, layout_id, index_doc=index_doc)
+
     def _spy_rom_entry(self: data_pack.VqDataPack, xmlid: str) -> dict[str, Any] | None:
         rom_def_reads.append(xmlid)
         return orig_rom_entry(self, xmlid)
 
     monkeypatch.setattr(data_pack.VqDataPack, "load_patch_overlay_shard", _spy_load)
+    monkeypatch.setattr(data_pack.VqDataPack, "load_patch_pack_shard", _spy_pp_shard)
     monkeypatch.setattr(data_pack.VqDataPack, "load_rom_def_entry", _spy_rom_entry)
     provider = rom_overlays.VqRomDefinitionOverlayProvider(data_pack=pack)
+    resolver = rom_resolver.VqRomImageResolver(data_pack=pack, overlay_provider=provider)
 
     for rom in _ALL_PATCHED_ROMS:
         target = runtime_targets.load_runtime_target(rom)
@@ -148,6 +158,13 @@ def test_stock_roms_return_known_stock_with_zero_shard_reads(
         assert res.checksum_layout_id == target.checksum_layout.key
         assert res.warnings == ()
 
+    # Resolver catalog + stock classification also performs zero patch-pack shard reads.
+    jk_stock = runtime_targets.load_runtime_target("JK08A").stock_image.data
+    img_res = resolver.resolve_image(jk_stock)
+    assert img_res is not None
+    assert img_res.match_kind == "known_stock"
+    assert img_res.overlay is None
+
     # Non-donor qualified layouts (all 33 in patch-pack) also return known_stock with 0 shard reads.
     res_1nh0c = provider.resolve_overlay(bytes(0x100000), _fake_base_def("1NH0C"))
     assert res_1nh0c is not None
@@ -156,6 +173,9 @@ def test_stock_roms_return_known_stock_with_zero_shard_reads(
     assert res_1nh0c.overlay is None
 
     assert shard_reads == [], f"stock ROMs must never load overlay shards: {shard_reads}"
+    assert patch_pack_shard_reads == [], (
+        f"stock ROMs must never load patch-pack shards: {patch_pack_shard_reads}"
+    )
     assert rom_def_reads == [], f"stock ROMs must never load rom-def shards: {rom_def_reads}"
 
 
@@ -426,8 +446,10 @@ def test_overlay_provider_zip_archive_matches_directory_pack(
 
     # Zero shard reads from ZIP on stock ROM.
     zip_shard_reads: list[str] = []
+    zip_pp_shard_reads: list[str] = []
     zip_rom_def_reads: list[str] = []
     orig_zip_load = data_pack.VqDataPack.load_patch_overlay_shard
+    orig_pp_shard = data_pack.VqDataPack.load_patch_pack_shard
     orig_rom_entry = data_pack.VqDataPack.load_rom_def_entry
 
     def _spy_zip_load(self: data_pack.VqDataPack, filename: str) -> dict[str, Any] | None:
@@ -435,26 +457,39 @@ def test_overlay_provider_zip_archive_matches_directory_pack(
             zip_shard_reads.append(filename)
         return orig_zip_load(self, filename)
 
+    def _spy_pp_shard(
+        self: data_pack.VqDataPack, layout_id: str, *, index_doc: Any = None
+    ) -> dict[str, Any] | None:
+        if self is zip_pack:
+            zip_pp_shard_reads.append(layout_id)
+        return orig_pp_shard(self, layout_id, index_doc=index_doc)
+
     def _spy_rom_entry(self: data_pack.VqDataPack, xmlid: str) -> dict[str, Any] | None:
         if self is zip_pack:
             zip_rom_def_reads.append(xmlid)
         return orig_rom_entry(self, xmlid)
 
     monkeypatch.setattr(data_pack.VqDataPack, "load_patch_overlay_shard", _spy_zip_load)
+    monkeypatch.setattr(data_pack.VqDataPack, "load_patch_pack_shard", _spy_pp_shard)
     monkeypatch.setattr(data_pack.VqDataPack, "load_rom_def_entry", _spy_rom_entry)
     stock_res = zip_provider.resolve_overlay(stock, _fake_base_def("JK08A"))
     assert stock_res is not None
     assert stock_res.match_kind == "known_stock"
     assert stock_res.overlay is None
     assert zip_shard_reads == []
+    assert zip_pp_shard_reads == []
     assert zip_rom_def_reads == []
 
-    # Patched ROM resolution from ZIP matches repo directory pack identically via patch-pack.
+    # Patched ROM resolution from ZIP matches repo directory pack identically via lazy shard load.
     dir_res = dir_provider.resolve_overlay(patched, _fake_base_def("JK08A"))
     zip_res = zip_provider.resolve_overlay(patched, _fake_base_def("JK08A"))
     assert dir_res == zip_res
     assert zip_shard_reads == []
+    assert zip_pp_shard_reads == ["7mfk"]
     assert zip_rom_def_reads == ["JK08A"]
+    # Second resolution hits the per-layout shard cache without re-reading the ZIP.
+    assert zip_provider.resolve_overlay(patched, _fake_base_def("JK08A")) == zip_res
+    assert zip_pp_shard_reads == ["7mfk"]
 
 
 def test_live_tuning_only_gating_on_1me3b_excludes_mscf_adapter_stock_tables_and_axes() -> None:
@@ -522,17 +557,26 @@ def test_patch_overlays_index_does_not_hijack_sharded_rom_defs_zip_scan(tmp_path
     )
     defs_zip = package_defs.build_package(tmp_path / "defs.zip", root=ROOT)
 
-    # Plugin zip bundles data/patch-pack.json (no patch-overlays/index.json), so rom-defs is unique.
+    # Plugin zip bundles data/patch-pack/index.json (pack_format="patch-pack-sharded-v1")
+    # alongside data/rom-defs/index.json (pack_format="sharded-v1").
     with zipfile.ZipFile(plugin_summary.zip_path, "r") as zf:
         plugin_indexes = [
             name
             for name in sorted(zf.namelist())
             if name == "index.json" or name.endswith("/index.json")
         ]
-        assert plugin_indexes == ["data/rom-defs/index.json"]
-        assert "data/patch-pack.json" in zf.namelist()
+        assert plugin_indexes == ["data/patch-pack/index.json", "data/rom-defs/index.json"]
+        pp_doc = json.loads(zf.read("data/patch-pack/index.json").decode("utf-8"))
+        assert pp_doc["pack_format"] == "patch-pack-sharded-v1"
+        assert pp_doc["pack_format"] != "sharded-v1"
+        plugin_sharded_matches = [
+            member
+            for member in plugin_indexes
+            if json.loads(zf.read(member).decode("utf-8")).get("pack_format") == "sharded-v1"
+        ]
+        assert plugin_sharded_matches == ["data/rom-defs/index.json"]
 
-    # Defs archive still carries defs/patch-overlays/index.json alongside defs/rom-defs/index.json.
+    # Defs archive carries patch-overlays, patch-pack, and rom-defs index.json files.
     with zipfile.ZipFile(defs_zip, "r") as zf:
         index_members = [
             name
@@ -542,6 +586,7 @@ def test_patch_overlays_index_does_not_hijack_sharded_rom_defs_zip_scan(tmp_path
         assert index_members.index("defs/patch-overlays/index.json") < index_members.index(
             "defs/rom-defs/index.json"
         )
+        assert "defs/patch-pack/index.json" in index_members
         ov_doc = json.loads(zf.read("defs/patch-overlays/index.json").decode("utf-8"))
         assert ov_doc["pack_format"] == "patch-overlays-v1"
         assert ov_doc["pack_format"] != "sharded-v1"

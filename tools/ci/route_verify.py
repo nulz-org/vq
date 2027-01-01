@@ -136,12 +136,12 @@ GRAPH_EXACT = frozenset(
 )
 GRAPH_EXCLUDED_EXACT = frozenset(
     {
-        "defs/patch-pack.json",
         "tools/mapkit/build_patch_pack.py",
         "tools/mapkit/_patch_pack_sections.py",
     }
 )
 GRAPH_EXCLUDED_PREFIXES = (
+    "defs/patch-pack/",
     "patches/tests/",
     "tools/mapkit/tests/",
     "tools/logs/tests/",

@@ -1,15 +1,17 @@
-"""Generate and check committed ``defs/patch-pack.json`` completely offline (no Docker/Memgraph).
+"""Generate and check sharded ``defs/patch-pack/`` completely offline (no Docker/Memgraph).
 
-Produces a compact (~350-500 KiB) ``patch-pack-v1`` artifact consumable by both
+Produces a per-layout sharded, pretty-printed ``defs/patch-pack/`` directory
+(``indent=2``, ``sort_keys=True``, ``ensure_ascii=True``) consumable by both
 the CLI builder and ``nulz-plugin-vq``:
-- ``archetype_templates`` + relocations (from ``patches/archetype-templates.json``),
-- ``checksum_schemas`` (all 36 schemas from ``patches/checksum-layouts.toml``),
-- ``feature_graph`` metadata,
-- ``layouts`` (all 33 qualified ECM layouts, with ``6gg0c`` deferred),
-- ``fused_live_tuning_callsites`` (grouped by interpolator + ABI class across all
-  qualified fused SH7059 layouts),
-- ``overlay_descriptors`` (address-independent logical patch tables across all 5
-  features including ``can_telemetry`` / ``CAN_CFG``).
+- ``index.json`` (``patch-pack-sharded-v1``): unified canonical ``pack_version``
+  content hash, shared sections (``archetype_templates``, ``checksum_schemas``,
+  ``feature_graph``, ``deferred_layouts``, ``overlay_descriptors`` shared
+  catalog/tables), and lightweight per-layout identification entries with shard
+  filenames and SHA-256 digests across all 33 qualified ECM layouts (with
+  ``6gg0c`` deferred).
+- ``<layout_id>.json`` (``patch-pack-shard-v1``): per-layout ``runtime_spec``,
+  Flash/RAM windows, ``hcan1_mailbox_table``, ``fused_live_tuning_callsites``,
+  and ``overlay_descriptor``.
 
 ``--check`` runs in ``Source checks`` without Docker or Memgraph, validating
 consistency against templates, metadata, and ``nulz-plugin-vq.zip`` bundle limits.
@@ -18,7 +20,6 @@ consistency against templates, metadata, and ``nulz-plugin-vq.zip`` bundle limit
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
 from pathlib import Path
@@ -40,26 +41,42 @@ from tools.mapkit._patch_pack_sections import (
     build_feature_graph_metadata,
     build_overlay_descriptors,
 )
+from tools.mapkit.build_rom_defs_sharding import check_sharded_pack, write_sharded_pack
 from tools.rom_builder import (
     MAX_PATCH_PACK_BYTES,
+    MAX_PATCH_PACK_INDEX_BYTES,
+    MAX_PATCH_PACK_SHARD_BYTES,
     PATCH_PACK_FORMAT,
+    PATCH_PACK_INDEX_FILENAME,
+    PATCH_PACK_INDEX_FORMAT,
     PATCH_PACK_SCHEMA_VERSION,
+    PATCH_PACK_SHARD_FORMAT,
+    assemble_patch_pack_doc,
+    canonical_json_sha256,
+    compute_patch_pack_version,
     default_header_anchor_addr,
     load_bundle,
-    loads_patch_pack,
+    load_patch_pack,
+    loads_patch_pack_index,
+    loads_patch_pack_shard,
 )
 from tools.rom_builder.relocator import bundle_to_dict
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Mapping, Sequence
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_OUTPUT = ROOT / "defs" / "patch-pack.json"
+DEFAULT_OUTPUT = ROOT / "defs" / "patch-pack"
+LEGACY_MONOLITHIC_PATH = ROOT / "defs" / "patch-pack.json"
 GENERATOR_ID = "tools/mapkit/build_patch_pack.py"
 
 # Conservative plugin bundle safety bounds (matching tools/nulz_vq_plugin/build_plugin_zip.py).
 _PLUGIN_MAX_ZIP_MEMBERS = 4096
 _PLUGIN_MAX_UNCOMPRESSED_BYTES = 32 * 1024 * 1024
+
+
+def _dump_canonical_pretty_json(payload: Mapping[str, Any]) -> str:
+    return json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + "\n"
 
 
 def _serialize_donor_windows(
@@ -249,7 +266,7 @@ def _build_layout_entries(
 
 
 def build_patch_pack_doc(root: Path = ROOT) -> dict[str, Any]:
-    """Assemble the complete deterministic ``patch-pack-v1`` document offline."""
+    """Assemble the complete deterministic canonical ``patch-pack-v1`` document offline."""
     templates_path = root / "patches" / "archetype-templates.json"
     bundle = load_bundle(templates_path)
     templates_dict = bundle_to_dict(bundle)
@@ -260,8 +277,7 @@ def build_patch_pack_doc(root: Path = ROOT) -> dict[str, Any]:
     overlay_descriptors = build_overlay_descriptors(root)
     layouts, deferred, fused_callsites = _build_layout_entries(root, rom_defs_index)
 
-    # Compute deterministic content version digest over structural sections.
-    body_for_hash = {
+    body = {
         "archetype_templates": templates_dict,
         "checksum_schemas": checksum_schemas,
         "feature_graph": feature_graph,
@@ -270,37 +286,148 @@ def build_patch_pack_doc(root: Path = ROOT) -> dict[str, Any]:
         "fused_live_tuning_callsites": fused_callsites,
         "overlay_descriptors": overlay_descriptors,
     }
-    digest = hashlib.sha256(
-        json.dumps(body_for_hash, separators=(",", ":"), sort_keys=True).encode("utf-8")
-    ).hexdigest()[:12]
-
     return {
         "schema_version": PATCH_PACK_SCHEMA_VERSION,
         "pack_format": PATCH_PACK_FORMAT,
         "generated_by": GENERATOR_ID,
-        "pack_version": f"v1-{digest}",
-        **body_for_hash,
+        "pack_version": compute_patch_pack_version(body),
+        **body,
     }
 
 
-def render_patch_pack_bytes(root: Path = ROOT) -> bytes:
-    """Render deterministic compact UTF-8 JSON bytes and validate via Layer-0 codec."""
-    doc = build_patch_pack_doc(root)
-    rendered = (
-        json.dumps(doc, separators=(",", ":"), sort_keys=True, ensure_ascii=True) + "\n"
-    ).encode("utf-8")
-    loads_patch_pack(rendered, source_label="rendered patch-pack.json")
-    return rendered
+def _build_layout_shard_and_index_entry(
+    doc: Mapping[str, Any],
+    lid: str,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    lay = doc["layouts"][lid]
+    ov_entry = (doc["overlay_descriptors"].get("layouts") or {}).get(lid)
+    callsites = (doc.get("fused_live_tuning_callsites") or {}).get(lid)
+    shard_doc: dict[str, Any] = {
+        "schema_version": doc["schema_version"],
+        "pack_format": PATCH_PACK_SHARD_FORMAT,
+        "generated_by": doc["generated_by"],
+        "layout_id": lid,
+        "hcan1_mailbox_table": lay["hcan1_mailbox_table"],
+        "free_rom_windows": lay["free_rom_windows"],
+        "free_ram_windows": lay["free_ram_windows"],
+    }
+    for opt_key in ("mandatory_ram_exclusions", "can_telemetry_only_roms", "runtime_spec"):
+        if opt_key in lay:
+            shard_doc[opt_key] = lay[opt_key]
+    if callsites is not None:
+        shard_doc["fused_live_tuning_callsites"] = callsites
+    if ov_entry is not None:
+        shard_doc["overlay_descriptor"] = ov_entry
+
+    idx_entry: dict[str, Any] = {
+        "layout_id": lid,
+        "file": f"{lid}.json",
+        "shard_sha256": canonical_json_sha256(shard_doc),
+        "canonical_rom": lay["canonical_rom"],
+        "roms": lay["roms"],
+        "mcu": lay["mcu"],
+        "flash_size": lay["flash_size"],
+        "status": lay["status"],
+        "checksum_layout_id": lay["checksum_layout_id"],
+        "checksum_layout_by_rom": lay["checksum_layout_by_rom"],
+        "header_anchor_addr": lay["header_anchor_addr"],
+        "supported_features": lay["supported_features"],
+    }
+    if "fingerprint" in lay:
+        idx_entry["fingerprint"] = lay["fingerprint"]
+    if ov_entry is not None:
+        if ov_entry.get("sections"):
+            idx_entry["sections"] = ov_entry["sections"]
+        if ov_entry.get("legacy_probes"):
+            idx_entry["legacy_probes"] = ov_entry["legacy_probes"]
+    return shard_doc, idx_entry
 
 
-def check_bundle_limits(rendered_bytes: bytes, root: Path = ROOT) -> list[str]:
-    """Verify patch-pack size and projected ``nulz-plugin-vq.zip`` limits offline."""
-    failures: list[str] = []
-    if len(rendered_bytes) > MAX_PATCH_PACK_BYTES:
-        failures.append(
-            f"patch-pack size {len(rendered_bytes)} exceeds MAX_PATCH_PACK_BYTES "
-            f"({MAX_PATCH_PACK_BYTES})"
+def shard_patch_pack_doc(doc: Mapping[str, Any]) -> dict[str, str]:
+    """Split a canonical ``patch-pack-v1`` doc into pretty-printed ``index.json`` + shards."""
+    ov_doc = doc["overlay_descriptors"]
+    files: dict[str, str] = {}
+    index_layouts: dict[str, dict[str, Any]] = {}
+    for lid in sorted(doc["layouts"]):
+        shard_doc, idx_entry = _build_layout_shard_and_index_entry(doc, lid)
+        files[idx_entry["file"]] = _dump_canonical_pretty_json(shard_doc)
+        index_layouts[lid] = idx_entry
+
+    index_doc: dict[str, Any] = {
+        "schema_version": doc["schema_version"],
+        "pack_format": PATCH_PACK_INDEX_FORMAT,
+        "generated_by": doc["generated_by"],
+        "pack_version": doc["pack_version"],
+        "archetype_templates": doc["archetype_templates"],
+        "checksum_schemas": doc["checksum_schemas"],
+        "feature_graph": doc["feature_graph"],
+        "deferred_layouts": doc["deferred_layouts"],
+        "overlay_descriptors": {
+            "features": ov_doc["features"],
+            "shared_tables": ov_doc["shared_tables"],
+        },
+        "layouts": index_layouts,
+    }
+    files[PATCH_PACK_INDEX_FILENAME] = _dump_canonical_pretty_json(index_doc)
+
+    # Round-trip validate via Layer-0 codec before returning.
+    validated_index = loads_patch_pack_index(
+        files[PATCH_PACK_INDEX_FILENAME], source_label="rendered patch-pack/index.json"
+    )
+    validated_shards = {
+        lid: loads_patch_pack_shard(
+            files[f"{lid}.json"],
+            expected_layout_id=lid,
+            index_doc=validated_index,
+            verify_hash=True,
+            source_label=f"rendered patch-pack/{lid}.json",
         )
+        for lid in sorted(validated_index["layouts"])
+    }
+    assembled = assemble_patch_pack_doc(
+        validated_index,
+        validated_shards,
+        verify_hashes=True,
+        source_label="rendered patch-pack",
+    )
+    if assembled != dict(doc):
+        raise RuntimeError("sharded patch-pack round-trip assembly diverged from canonical doc")
+    return files
+
+
+def render_patch_pack_files(root: Path = ROOT) -> dict[str, bytes]:
+    """Render deterministic pretty-printed UTF-8 JSON bytes for ``defs/patch-pack/``."""
+    doc = build_patch_pack_doc(root)
+    return {name: text.encode("utf-8") for name, text in shard_patch_pack_doc(doc).items()}
+
+
+def check_bundle_limits(rendered_files: Mapping[str, bytes], root: Path = ROOT) -> list[str]:
+    """Verify per-shard/aggregate patch-pack sizes and projected ``nulz-plugin-vq.zip`` limits."""
+    failures: list[str] = []
+    if PATCH_PACK_INDEX_FILENAME not in rendered_files:
+        failures.append(f"rendered patch-pack missing {PATCH_PACK_INDEX_FILENAME}")
+        return failures
+    index_bytes = len(rendered_files[PATCH_PACK_INDEX_FILENAME])
+    if index_bytes > MAX_PATCH_PACK_INDEX_BYTES:
+        failures.append(
+            f"patch-pack/{PATCH_PACK_INDEX_FILENAME} size {index_bytes} exceeds "
+            f"MAX_PATCH_PACK_INDEX_BYTES ({MAX_PATCH_PACK_INDEX_BYTES})"
+        )
+    for name, payload in sorted(rendered_files.items()):
+        if name == PATCH_PACK_INDEX_FILENAME:
+            continue
+        if len(payload) > MAX_PATCH_PACK_SHARD_BYTES:
+            failures.append(
+                f"patch-pack/{name} size {len(payload)} exceeds "
+                f"MAX_PATCH_PACK_SHARD_BYTES ({MAX_PATCH_PACK_SHARD_BYTES})"
+            )
+    total_patch_pack_bytes = sum(len(payload) for payload in rendered_files.values())
+    if total_patch_pack_bytes > MAX_PATCH_PACK_BYTES:
+        failures.append(
+            f"aggregate patch-pack size {total_patch_pack_bytes} exceeds "
+            f"MAX_PATCH_PACK_BYTES ({MAX_PATCH_PACK_BYTES})"
+        )
+
     # Estimate total uncompressed assets packaged into nulz-plugin-vq.zip without building zip.
     rom_defs_dir = root / "defs" / "rom-defs"
     rom_defs_files = [p for p in rom_defs_dir.glob("*.json") if p.is_file()]
@@ -327,8 +454,8 @@ def check_bundle_limits(rendered_bytes: bytes, root: Path = ROOT) -> list[str]:
         if p.is_file()
     ]
     code_bytes = sum(p.stat().st_size for p in plugin_py_files)
-    projected_files = len(rom_defs_files) + len(plugin_py_files) + 8
-    projected_bytes = rom_defs_bytes + other_assets + code_bytes + len(rendered_bytes)
+    projected_files = len(rom_defs_files) + len(plugin_py_files) + len(rendered_files) + 7
+    projected_bytes = rom_defs_bytes + other_assets + code_bytes + total_patch_pack_bytes
     if projected_files > _PLUGIN_MAX_ZIP_MEMBERS:
         failures.append(
             f"projected nulz-plugin-vq.zip member count {projected_files} > "
@@ -348,56 +475,58 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--output",
         type=Path,
         default=DEFAULT_OUTPUT,
-        help="Destination path for committed patch-pack.json.",
+        help="Destination directory for committed sharded defs/patch-pack/.",
     )
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Verify committed patch-pack.json matches sources and bundle limits.",
+        help="Verify committed defs/patch-pack/ matches sources and bundle limits.",
     )
     args = parser.parse_args(argv)
-    rendered = render_patch_pack_bytes(ROOT)
-    limit_failures = check_bundle_limits(rendered, ROOT)
+    doc = build_patch_pack_doc(ROOT)
+    expected_texts = shard_patch_pack_doc(doc)
+    rendered_bytes = {name: text.encode("utf-8") for name, text in expected_texts.items()}
+    limit_failures = check_bundle_limits(rendered_bytes, ROOT)
     if limit_failures:
         for msg in limit_failures:
             print(f"patch-pack: {msg}", file=sys.stderr)
         return 1
 
     if args.check:
-        if not args.output.is_file():
+        if args.output.resolve() == DEFAULT_OUTPUT.resolve() and LEGACY_MONOLITHIC_PATH.exists():
             print(
-                f"patch-pack: {args.output} is missing; "
-                "run uv run python -m tools.mapkit.build_patch_pack",
+                f"patch-pack: stale monolithic {LEGACY_MONOLITHIC_PATH} must be removed",
                 file=sys.stderr,
             )
             return 1
-        actual = args.output.read_bytes()
-        loads_patch_pack(actual, source_label=str(args.output))
-        if actual != rendered:
-            print(
-                f"patch-pack: {args.output} is out of date ({len(actual)} B vs {len(rendered)} B); "
-                "run uv run python -m tools.mapkit.build_patch_pack",
-                file=sys.stderr,
-            )
+        drift = check_sharded_pack(args.output, expected_texts)
+        if drift:
+            for item in drift:
+                print(
+                    f"patch-pack: {item}; run uv run python -m tools.mapkit.build_patch_pack",
+                    file=sys.stderr,
+                )
             return 1
-        doc = json.loads(actual.decode("utf-8"))
+        loaded = load_patch_pack(args.output)
+        total_bytes = sum(len(payload) for payload in rendered_bytes.values())
         print(
-            f"status=PASS output={args.output} bytes={len(actual)} "
-            f"layouts={len(doc['layouts'])} deferred={len(doc['deferred_layouts'])} "
-            f"checksum_schemas={len(doc['checksum_schemas'])} "
-            f"fused_callsite_layouts={len(doc['fused_live_tuning_callsites'])} "
-            f"version={doc['pack_version']}"
+            f"status=PASS output={args.output} files={len(expected_texts)} "
+            f"bytes={total_bytes} layouts={len(loaded['layouts'])} "
+            f"deferred={len(loaded['deferred_layouts'])} "
+            f"checksum_schemas={len(loaded['checksum_schemas'])} "
+            f"fused_callsite_layouts={len(loaded['fused_live_tuning_callsites'])} "
+            f"version={loaded['pack_version']}"
         )
         return 0
 
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_bytes(rendered)
-    doc = json.loads(rendered.decode("utf-8"))
+    written, total_bytes = write_sharded_pack(args.output, expected_texts)
+    loaded = load_patch_pack(args.output)
     print(
-        f"wrote {args.output} ({len(rendered)} bytes, {len(doc['layouts'])} qualified layouts, "
-        f"{len(doc['checksum_schemas'])} checksum schemas, "
-        f"{len(doc['fused_live_tuning_callsites'])} fused call-site layouts, "
-        f"version={doc['pack_version']})"
+        f"wrote {args.output} ({written}/{len(expected_texts)} files updated, "
+        f"{total_bytes} bytes total, {len(loaded['layouts'])} qualified layouts, "
+        f"{len(loaded['checksum_schemas'])} checksum schemas, "
+        f"{len(loaded['fused_live_tuning_callsites'])} fused call-site layouts, "
+        f"version={loaded['pack_version']})"
     )
     return 0
 
@@ -405,10 +534,12 @@ def main(argv: Sequence[str] | None = None) -> int:
 __all__ = [
     "DEFAULT_OUTPUT",
     "GENERATOR_ID",
+    "LEGACY_MONOLITHIC_PATH",
     "build_patch_pack_doc",
     "check_bundle_limits",
     "main",
-    "render_patch_pack_bytes",
+    "render_patch_pack_files",
+    "shard_patch_pack_doc",
 ]
 
 

@@ -10,6 +10,50 @@ from typing import Any
 _DEFAULT_ROM_DEFS_INDEX = "index.json"
 _SHARDED_PACK_FORMAT = "sharded-v1"
 _PATCH_OVERLAYS_PACK_FORMAT = "patch-overlays-v1"
+_ROMDEF_SUFFIX = ".romdef.json"
+
+
+def resolve_zip_sharded_index_member(
+    archive: zipfile.ZipFile,
+    prefix: str,
+    raw: object,
+    names: set[str],
+    *,
+    default_dir_name: str = "rom-defs",
+) -> str:
+    """Resolve ``rom-defs/index.json`` with ``pack_format == sharded-v1`` inside a ZIP."""
+    for dir_prefix in resolve_zip_dir_prefix(prefix, raw, default_dir_name):
+        cand = f"{dir_prefix}{_DEFAULT_ROM_DEFS_INDEX}"
+        if cand in names and not is_ignored_zip_member(cand):
+            try:
+                doc = json.loads(archive.read(cand).decode("utf-8"))
+            except (OSError, KeyError, UnicodeError, json.JSONDecodeError):
+                continue
+            if isinstance(doc, dict) and doc.get("pack_format") == _SHARDED_PACK_FORMAT:
+                return cand
+    return ""
+
+
+def resolve_zip_romdef_members(
+    prefix: str,
+    raw: object,
+    names: set[str],
+    *,
+    default_dir_name: str = "rom-defs",
+) -> tuple[str, ...]:
+    """Resolve split ``*.romdef.json`` members under a directory prefix inside a ZIP archive."""
+    for dir_prefix in resolve_zip_dir_prefix(prefix, raw, default_dir_name):
+        matched = sorted(
+            name
+            for name in names
+            if not is_ignored_zip_member(name)
+            and name.startswith(dir_prefix)
+            and name.endswith(_ROMDEF_SUFFIX)
+            and "/" not in name[len(dir_prefix) :]
+        )
+        if matched:
+            return tuple(matched)
+    return ()
 
 
 def normalize_zip_rel_path(raw: str) -> str:
@@ -634,5 +678,7 @@ __all__ = [
     "patch_overlays_index_path",
     "resolve_zip_dir_prefix",
     "resolve_zip_patch_overlays_index_member",
+    "resolve_zip_romdef_members",
+    "resolve_zip_sharded_index_member",
     "validate_shard_filename",
 ]

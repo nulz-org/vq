@@ -32,7 +32,7 @@ from tools.rom_builder import build_rom as layer0_build_rom
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"
-PATCH_PACK_PATH = DEFS / "patch-pack.json"
+PATCH_PACK_PATH = DEFS / "patch-pack"
 ZERO_TABLE_FREE_ICC_ROMS = frozenset({"1BF2A", "1CA5A", "1CJ1A", "1CJ1B"})
 ALL_CODE_LAYOUT_IDS = tuple(sorted(layout_model.load_layout_model().code_layout_ids))
 

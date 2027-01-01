@@ -1,0 +1,48 @@
+{
+  "free_ram_windows": [],
+  "free_rom_windows": [
+    {
+      "end": 131056,
+      "exclusions": [
+        [
+          123660,
+          123664
+        ]
+      ],
+      "in_cal_region": true,
+      "is_tail": false,
+      "name": "cal_envelope",
+      "start": 118052,
+      "verified": false
+    },
+    {
+      "end": 1048448,
+      "in_cal_region": false,
+      "is_tail": true,
+      "name": "verified_tail",
+      "start": 1038736,
+      "verified": false
+    }
+  ],
+  "generated_by": "tools/mapkit/build_patch_pack.py",
+  "hcan1_mailbox_table": {
+    "driver_generation": "sh7058_30",
+    "mailbox_record_count": 30,
+    "mailbox_table_start": 37926,
+    "off_table_mb31_available": true,
+    "valid_tx_types": [
+      3,
+      4
+    ]
+  },
+  "layout_id": "jk75c",
+  "mandatory_ram_exclusions": [
+    {
+      "end": 4294903808,
+      "reason": "sh7058_debug_ram_monitor",
+      "start": 4294902076
+    }
+  ],
+  "pack_format": "patch-pack-shard-v1",
+  "schema_version": 1
+}

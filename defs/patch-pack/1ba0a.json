@@ -1,0 +1,803 @@
+{
+  "free_ram_windows": [
+    {
+      "end": 4294930432,
+      "name": "primary",
+      "start": 4294926336,
+      "verified": true
+    },
+    {
+      "end": 4294905856,
+      "name": "secondary",
+      "start": 4294904832,
+      "verified": true
+    }
+  ],
+  "free_rom_windows": [
+    {
+      "end": 945920,
+      "is_tail": false,
+      "name": "primary",
+      "start": 929792,
+      "verified": true
+    },
+    {
+      "end": 950528,
+      "is_tail": false,
+      "name": "extension",
+      "start": 946176,
+      "verified": true
+    },
+    {
+      "end": 1048448,
+      "exclusions": [
+        [
+          1029660,
+          1029664
+        ]
+      ],
+      "is_tail": true,
+      "name": "verified_tail",
+      "start": 950528,
+      "verified": true
+    }
+  ],
+  "generated_by": "tools/mapkit/build_patch_pack.py",
+  "hcan1_mailbox_table": {
+    "driver_generation": "sh7058_30",
+    "mailbox_record_count": 30,
+    "mailbox_table_start": 39034,
+    "off_table_mb31_available": true,
+    "valid_tx_types": [
+      3,
+      4
+    ]
+  },
+  "layout_id": "1ba0a",
+  "mandatory_ram_exclusions": [
+    {
+      "end": 4294903808,
+      "reason": "sh7058_debug_ram_monitor",
+      "start": 4294902076
+    }
+  ],
+  "overlay_descriptor": {
+    "legacy_probes": {
+      "map_switching": {
+        "all_of": [
+          {
+            "address": 913672,
+            "any_of": [
+              "000E3008"
+            ]
+          },
+          {
+            "hex": "4D53434602",
+            "offset": 0,
+            "section_id": "MS_CFG"
+          },
+          {
+            "hex": "A55A5AA5",
+            "offset": 28,
+            "section_id": "MS_CFG"
+          }
+        ],
+        "sub_probes": {
+          "mspe": {
+            "all_of": [
+              {
+                "hex": "4D53504501",
+                "offset": 0,
+                "section_id": "MS_PE"
+              },
+              {
+                "hex": "5AA5A55A",
+                "offset": 12,
+                "section_id": "MS_PE"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "map_slots": [
+      [
+        "patch:map_switching:slot2:0x14F9D:DFCO Hold RPM Threshold",
+        "Map 2 - DFCO Hold RPM Threshold",
+        "0x14F9D:DFCO Hold RPM Threshold",
+        "MS_SLOTS_ALT",
+        0
+      ],
+      [
+        "patch:map_switching:slot2:0x14FD1:DFCO Entry RPM Threshold",
+        "Map 2 - DFCO Entry RPM Threshold",
+        "0x14FD1:DFCO Entry RPM Threshold",
+        "MS_SLOTS",
+        0
+      ],
+      [
+        "patch:map_switching:slot2:0x150D1:DFCO Full Restore RPM Threshold",
+        "Map 2 - DFCO Full Restore RPM Threshold",
+        "0x150D1:DFCO Full Restore RPM Threshold",
+        "MS_SLOTS",
+        64
+      ],
+      [
+        "patch:map_switching:slot2:0x1525D:DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "Map 2 - DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "0x1525D:DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "MS_SLOTS_ALT",
+        64
+      ],
+      [
+        "patch:map_switching:slot2:0x09B3A:Ignition Timing Surface - High-Octane State",
+        "Map 2 - Ignition Timing Surface - High-Octane State",
+        "0x09B3A:Ignition Timing Surface - High-Octane State",
+        "MS_SLOTS",
+        256
+      ],
+      [
+        "patch:map_switching:slot2:0x09B3A:Knock-State Path Enable - High-Octane State",
+        "Map 2 - Knock-State Path Enable - High-Octane State",
+        "0x09B3A:Knock-State Path Enable - High-Octane State",
+        "MS_SLOTS",
+        256
+      ],
+      [
+        "patch:map_switching:slot2:0x09C3A:Ignition Timing Surface - High-Detonation State",
+        "Map 2 - Ignition Timing Surface - High-Detonation State",
+        "0x09C3A:Ignition Timing Surface - High-Detonation State",
+        "MS_SLOTS",
+        1280
+      ],
+      [
+        "patch:map_switching:slot2:0x09C3A:Knock-State Path Enable - High-Detonation State",
+        "Map 2 - Knock-State Path Enable - High-Detonation State",
+        "0x09C3A:Knock-State Path Enable - High-Detonation State",
+        "MS_SLOTS",
+        1280
+      ],
+      [
+        "patch:map_switching:slot2:0x149BF:Timing-State Addend - Default/Post-Transition",
+        "Map 2 - Timing-State Addend - Default/Post-Transition",
+        "0x149BF:Timing-State Addend - Default/Post-Transition",
+        "MS_SLOTS_ALT",
+        256
+      ],
+      [
+        "patch:map_switching:slot2:0x149C7:Timing-State Addend - Warm DFCO Transition - Default",
+        "Map 2 - Timing-State Addend - Warm DFCO Transition - Default",
+        "0x149C7:Timing-State Addend - Warm DFCO Transition - Default",
+        "MS_SLOTS_ALT",
+        288
+      ],
+      [
+        "patch:map_switching:slot2:0x0B81A:Intake CVTC Target - Main",
+        "Map 2 - Intake CVTC Target - Main",
+        "0x0B81A:Intake CVTC Target - Main",
+        "MS_SLOTS",
+        2304
+      ],
+      [
+        "patch:map_switching:slot2:0x0A43A:Fuel Compensation - Main - Default",
+        "Map 2 - Fuel Compensation - Main - Default",
+        "0x0A43A:Fuel Compensation - Main - Default",
+        "MS_SLOTS",
+        3328
+      ],
+      [
+        "patch:map_switching:slot2:0x09404:Engine Speed Limit - Fuel Cut",
+        "Map 2 - Engine Speed Limit - Fuel Cut",
+        "0x09404:Engine Speed Limit - Fuel Cut",
+        "MS_SLOTS",
+        4352
+      ],
+      [
+        "patch:map_switching:slot2:0x094FE:Engine Speed Limit - Throttle Request",
+        "Map 2 - Engine Speed Limit - Throttle Request",
+        "0x094FE:Engine Speed Limit - Throttle Request",
+        "MS_SLOTS",
+        4384
+      ],
+      [
+        "patch:map_switching:slot2:0x0B71A:Exhaust CVTC Target - Main",
+        "Map 2 - Exhaust CVTC Target - Main",
+        "0x0B71A:Exhaust CVTC Target - Main",
+        "MS_SLOTS_CVTC",
+        0
+      ],
+      [
+        "patch:map_switching:slot3:0x14F9D:DFCO Hold RPM Threshold",
+        "Map 3 - DFCO Hold RPM Threshold",
+        "0x14F9D:DFCO Hold RPM Threshold",
+        "MS_SLOTS_ALT",
+        16
+      ],
+      [
+        "patch:map_switching:slot3:0x14FD1:DFCO Entry RPM Threshold",
+        "Map 3 - DFCO Entry RPM Threshold",
+        "0x14FD1:DFCO Entry RPM Threshold",
+        "MS_SLOTS",
+        16
+      ],
+      [
+        "patch:map_switching:slot3:0x150D1:DFCO Full Restore RPM Threshold",
+        "Map 3 - DFCO Full Restore RPM Threshold",
+        "0x150D1:DFCO Full Restore RPM Threshold",
+        "MS_SLOTS",
+        80
+      ],
+      [
+        "patch:map_switching:slot3:0x1525D:DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "Map 3 - DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "0x1525D:DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "MS_SLOTS_ALT",
+        80
+      ],
+      [
+        "patch:map_switching:slot3:0x09B3A:Ignition Timing Surface - High-Octane State",
+        "Map 3 - Ignition Timing Surface - High-Octane State",
+        "0x09B3A:Ignition Timing Surface - High-Octane State",
+        "MS_SLOTS",
+        512
+      ],
+      [
+        "patch:map_switching:slot3:0x09B3A:Knock-State Path Enable - High-Octane State",
+        "Map 3 - Knock-State Path Enable - High-Octane State",
+        "0x09B3A:Knock-State Path Enable - High-Octane State",
+        "MS_SLOTS",
+        512
+      ],
+      [
+        "patch:map_switching:slot3:0x09C3A:Ignition Timing Surface - High-Detonation State",
+        "Map 3 - Ignition Timing Surface - High-Detonation State",
+        "0x09C3A:Ignition Timing Surface - High-Detonation State",
+        "MS_SLOTS",
+        1536
+      ],
+      [
+        "patch:map_switching:slot3:0x09C3A:Knock-State Path Enable - High-Detonation State",
+        "Map 3 - Knock-State Path Enable - High-Detonation State",
+        "0x09C3A:Knock-State Path Enable - High-Detonation State",
+        "MS_SLOTS",
+        1536
+      ],
+      [
+        "patch:map_switching:slot3:0x149BF:Timing-State Addend - Default/Post-Transition",
+        "Map 3 - Timing-State Addend - Default/Post-Transition",
+        "0x149BF:Timing-State Addend - Default/Post-Transition",
+        "MS_SLOTS_ALT",
+        264
+      ],
+      [
+        "patch:map_switching:slot3:0x149C7:Timing-State Addend - Warm DFCO Transition - Default",
+        "Map 3 - Timing-State Addend - Warm DFCO Transition - Default",
+        "0x149C7:Timing-State Addend - Warm DFCO Transition - Default",
+        "MS_SLOTS_ALT",
+        296
+      ],
+      [
+        "patch:map_switching:slot3:0x0B81A:Intake CVTC Target - Main",
+        "Map 3 - Intake CVTC Target - Main",
+        "0x0B81A:Intake CVTC Target - Main",
+        "MS_SLOTS",
+        2560
+      ],
+      [
+        "patch:map_switching:slot3:0x0A43A:Fuel Compensation - Main - Default",
+        "Map 3 - Fuel Compensation - Main - Default",
+        "0x0A43A:Fuel Compensation - Main - Default",
+        "MS_SLOTS",
+        3584
+      ],
+      [
+        "patch:map_switching:slot3:0x09404:Engine Speed Limit - Fuel Cut",
+        "Map 3 - Engine Speed Limit - Fuel Cut",
+        "0x09404:Engine Speed Limit - Fuel Cut",
+        "MS_SLOTS",
+        4360
+      ],
+      [
+        "patch:map_switching:slot3:0x094FE:Engine Speed Limit - Throttle Request",
+        "Map 3 - Engine Speed Limit - Throttle Request",
+        "0x094FE:Engine Speed Limit - Throttle Request",
+        "MS_SLOTS",
+        4386
+      ],
+      [
+        "patch:map_switching:slot3:0x0B71A:Exhaust CVTC Target - Main",
+        "Map 3 - Exhaust CVTC Target - Main",
+        "0x0B71A:Exhaust CVTC Target - Main",
+        "MS_SLOTS_CVTC",
+        256
+      ],
+      [
+        "patch:map_switching:slot4:0x14F9D:DFCO Hold RPM Threshold",
+        "Map 4 - DFCO Hold RPM Threshold",
+        "0x14F9D:DFCO Hold RPM Threshold",
+        "MS_SLOTS_ALT",
+        32
+      ],
+      [
+        "patch:map_switching:slot4:0x14FD1:DFCO Entry RPM Threshold",
+        "Map 4 - DFCO Entry RPM Threshold",
+        "0x14FD1:DFCO Entry RPM Threshold",
+        "MS_SLOTS",
+        32
+      ],
+      [
+        "patch:map_switching:slot4:0x150D1:DFCO Full Restore RPM Threshold",
+        "Map 4 - DFCO Full Restore RPM Threshold",
+        "0x150D1:DFCO Full Restore RPM Threshold",
+        "MS_SLOTS",
+        96
+      ],
+      [
+        "patch:map_switching:slot4:0x1525D:DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "Map 4 - DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "0x1525D:DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "MS_SLOTS_ALT",
+        96
+      ],
+      [
+        "patch:map_switching:slot4:0x09B3A:Ignition Timing Surface - High-Octane State",
+        "Map 4 - Ignition Timing Surface - High-Octane State",
+        "0x09B3A:Ignition Timing Surface - High-Octane State",
+        "MS_SLOTS",
+        768
+      ],
+      [
+        "patch:map_switching:slot4:0x09B3A:Knock-State Path Enable - High-Octane State",
+        "Map 4 - Knock-State Path Enable - High-Octane State",
+        "0x09B3A:Knock-State Path Enable - High-Octane State",
+        "MS_SLOTS",
+        768
+      ],
+      [
+        "patch:map_switching:slot4:0x09C3A:Ignition Timing Surface - High-Detonation State",
+        "Map 4 - Ignition Timing Surface - High-Detonation State",
+        "0x09C3A:Ignition Timing Surface - High-Detonation State",
+        "MS_SLOTS",
+        1792
+      ],
+      [
+        "patch:map_switching:slot4:0x09C3A:Knock-State Path Enable - High-Detonation State",
+        "Map 4 - Knock-State Path Enable - High-Detonation State",
+        "0x09C3A:Knock-State Path Enable - High-Detonation State",
+        "MS_SLOTS",
+        1792
+      ],
+      [
+        "patch:map_switching:slot4:0x149BF:Timing-State Addend - Default/Post-Transition",
+        "Map 4 - Timing-State Addend - Default/Post-Transition",
+        "0x149BF:Timing-State Addend - Default/Post-Transition",
+        "MS_SLOTS_ALT",
+        272
+      ],
+      [
+        "patch:map_switching:slot4:0x149C7:Timing-State Addend - Warm DFCO Transition - Default",
+        "Map 4 - Timing-State Addend - Warm DFCO Transition - Default",
+        "0x149C7:Timing-State Addend - Warm DFCO Transition - Default",
+        "MS_SLOTS_ALT",
+        304
+      ],
+      [
+        "patch:map_switching:slot4:0x0B81A:Intake CVTC Target - Main",
+        "Map 4 - Intake CVTC Target - Main",
+        "0x0B81A:Intake CVTC Target - Main",
+        "MS_SLOTS",
+        2816
+      ],
+      [
+        "patch:map_switching:slot4:0x0A43A:Fuel Compensation - Main - Default",
+        "Map 4 - Fuel Compensation - Main - Default",
+        "0x0A43A:Fuel Compensation - Main - Default",
+        "MS_SLOTS",
+        3840
+      ],
+      [
+        "patch:map_switching:slot4:0x09404:Engine Speed Limit - Fuel Cut",
+        "Map 4 - Engine Speed Limit - Fuel Cut",
+        "0x09404:Engine Speed Limit - Fuel Cut",
+        "MS_SLOTS",
+        4368
+      ],
+      [
+        "patch:map_switching:slot4:0x094FE:Engine Speed Limit - Throttle Request",
+        "Map 4 - Engine Speed Limit - Throttle Request",
+        "0x094FE:Engine Speed Limit - Throttle Request",
+        "MS_SLOTS",
+        4388
+      ],
+      [
+        "patch:map_switching:slot4:0x0B71A:Exhaust CVTC Target - Main",
+        "Map 4 - Exhaust CVTC Target - Main",
+        "0x0B71A:Exhaust CVTC Target - Main",
+        "MS_SLOTS_CVTC",
+        512
+      ],
+      [
+        "patch:map_switching:slot5:0x14F9D:DFCO Hold RPM Threshold",
+        "Map 5 - DFCO Hold RPM Threshold",
+        "0x14F9D:DFCO Hold RPM Threshold",
+        "MS_SLOTS_ALT",
+        48
+      ],
+      [
+        "patch:map_switching:slot5:0x14FD1:DFCO Entry RPM Threshold",
+        "Map 5 - DFCO Entry RPM Threshold",
+        "0x14FD1:DFCO Entry RPM Threshold",
+        "MS_SLOTS",
+        48
+      ],
+      [
+        "patch:map_switching:slot5:0x150D1:DFCO Full Restore RPM Threshold",
+        "Map 5 - DFCO Full Restore RPM Threshold",
+        "0x150D1:DFCO Full Restore RPM Threshold",
+        "MS_SLOTS",
+        112
+      ],
+      [
+        "patch:map_switching:slot5:0x1525D:DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "Map 5 - DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "0x1525D:DFCO Low-Speed Intermediate Restore RPM Threshold",
+        "MS_SLOTS_ALT",
+        112
+      ],
+      [
+        "patch:map_switching:slot5:0x09B3A:Ignition Timing Surface - High-Octane State",
+        "Map 5 - Ignition Timing Surface - High-Octane State",
+        "0x09B3A:Ignition Timing Surface - High-Octane State",
+        "MS_SLOTS",
+        1024
+      ],
+      [
+        "patch:map_switching:slot5:0x09B3A:Knock-State Path Enable - High-Octane State",
+        "Map 5 - Knock-State Path Enable - High-Octane State",
+        "0x09B3A:Knock-State Path Enable - High-Octane State",
+        "MS_SLOTS",
+        1024
+      ],
+      [
+        "patch:map_switching:slot5:0x09C3A:Ignition Timing Surface - High-Detonation State",
+        "Map 5 - Ignition Timing Surface - High-Detonation State",
+        "0x09C3A:Ignition Timing Surface - High-Detonation State",
+        "MS_SLOTS",
+        2048
+      ],
+      [
+        "patch:map_switching:slot5:0x09C3A:Knock-State Path Enable - High-Detonation State",
+        "Map 5 - Knock-State Path Enable - High-Detonation State",
+        "0x09C3A:Knock-State Path Enable - High-Detonation State",
+        "MS_SLOTS",
+        2048
+      ],
+      [
+        "patch:map_switching:slot5:0x149BF:Timing-State Addend - Default/Post-Transition",
+        "Map 5 - Timing-State Addend - Default/Post-Transition",
+        "0x149BF:Timing-State Addend - Default/Post-Transition",
+        "MS_SLOTS_ALT",
+        280
+      ],
+      [
+        "patch:map_switching:slot5:0x149C7:Timing-State Addend - Warm DFCO Transition - Default",
+        "Map 5 - Timing-State Addend - Warm DFCO Transition - Default",
+        "0x149C7:Timing-State Addend - Warm DFCO Transition - Default",
+        "MS_SLOTS_ALT",
+        312
+      ],
+      [
+        "patch:map_switching:slot5:0x0B81A:Intake CVTC Target - Main",
+        "Map 5 - Intake CVTC Target - Main",
+        "0x0B81A:Intake CVTC Target - Main",
+        "MS_SLOTS",
+        3072
+      ],
+      [
+        "patch:map_switching:slot5:0x0A43A:Fuel Compensation - Main - Default",
+        "Map 5 - Fuel Compensation - Main - Default",
+        "0x0A43A:Fuel Compensation - Main - Default",
+        "MS_SLOTS",
+        4096
+      ],
+      [
+        "patch:map_switching:slot5:0x09404:Engine Speed Limit - Fuel Cut",
+        "Map 5 - Engine Speed Limit - Fuel Cut",
+        "0x09404:Engine Speed Limit - Fuel Cut",
+        "MS_SLOTS",
+        4376
+      ],
+      [
+        "patch:map_switching:slot5:0x094FE:Engine Speed Limit - Throttle Request",
+        "Map 5 - Engine Speed Limit - Throttle Request",
+        "0x094FE:Engine Speed Limit - Throttle Request",
+        "MS_SLOTS",
+        4390
+      ],
+      [
+        "patch:map_switching:slot5:0x0B71A:Exhaust CVTC Target - Main",
+        "Map 5 - Exhaust CVTC Target - Main",
+        "0x0B71A:Exhaust CVTC Target - Main",
+        "MS_SLOTS_CVTC",
+        768
+      ]
+    ],
+    "sections": {
+      "CAN_CFG": {
+        "base": 941312,
+        "size": 16
+      },
+      "MS_CFG": {
+        "base": 946176,
+        "size": 32
+      },
+      "MS_PE": {
+        "base": 948224,
+        "size": 16
+      },
+      "MS_SLOTS": {
+        "base": 930560,
+        "size": 4392
+      },
+      "MS_SLOTS_ALT": {
+        "base": 937600,
+        "size": 320
+      },
+      "MS_SLOTS_CVTC": {
+        "base": 943104,
+        "size": 1024
+      }
+    },
+    "table_renames": {
+      "map_switching": {
+        "0x09404:Engine Speed Limit - Fuel Cut": "Map 1 - Engine Speed Limit - Fuel Cut",
+        "0x094FE:Engine Speed Limit - Throttle Request": "Map 1 - Engine Speed Limit - Throttle Request",
+        "0x09B3A:Ignition Timing Surface - High-Octane State": "Map 1 - Ignition Timing Surface - High-Octane State",
+        "0x09B3A:Knock-State Path Enable - High-Octane State": "Map 1 - Knock-State Path Enable - High-Octane State",
+        "0x09C3A:Ignition Timing Surface - High-Detonation State": "Map 1 - Ignition Timing Surface - High-Detonation State",
+        "0x09C3A:Knock-State Path Enable - High-Detonation State": "Map 1 - Knock-State Path Enable - High-Detonation State",
+        "0x0A43A:Fuel Compensation - Main - Default": "Map 1 - Fuel Compensation - Main - Default",
+        "0x0B71A:Exhaust CVTC Target - Main": "Map 1 - Exhaust CVTC Target - Main",
+        "0x0B81A:Intake CVTC Target - Main": "Map 1 - Intake CVTC Target - Main",
+        "0x149BF:Timing-State Addend - Default/Post-Transition": "Map 1 - Timing-State Addend - Default/Post-Transition",
+        "0x149C7:Timing-State Addend - Warm DFCO Transition - Default": "Map 1 - Timing-State Addend - Warm DFCO Transition - Default",
+        "0x14F9D:DFCO Hold RPM Threshold": "Map 1 - DFCO Hold RPM Threshold",
+        "0x14FD1:DFCO Entry RPM Threshold": "Map 1 - DFCO Entry RPM Threshold",
+        "0x150D1:DFCO Full Restore RPM Threshold": "Map 1 - DFCO Full Restore RPM Threshold",
+        "0x1525D:DFCO Low-Speed Intermediate Restore RPM Threshold": "Map 1 - DFCO Low-Speed Intermediate Restore RPM Threshold"
+      }
+    }
+  },
+  "pack_format": "patch-pack-shard-v1",
+  "runtime_spec": {
+    "can_hooks": {
+      "coherent_snapshot_call": {
+        "address": 166996,
+        "stock": 134760
+      },
+      "hcan1_primary_init": {
+        "address": 189916,
+        "stock": 842594
+      },
+      "hcan1_recovery_init": {
+        "address": 844528,
+        "stock": 842594
+      },
+      "hcan1_sle1_vector": {
+        "address": 132000,
+        "stock": 868016
+      },
+      "knock_interval_latch": {
+        "address": 137992,
+        "stock": 305056
+      },
+      "knock_margin_latch": {
+        "address": 310752,
+        "stock": 308748
+      },
+      "startup_state_clear": {
+        "address": 166116,
+        "stock": 186064
+      }
+    },
+    "can_symbols": {
+      "coherent_snapshot": 134760,
+      "feedback_config_record_address": 39050,
+      "feedback_config_record_value": 50899488,
+      "feedback_dispatch_literal": 846492,
+      "feedback_payload_base": 4294917159,
+      "feedback_payload_base_literal": 857676,
+      "feedback_payload_offset": 42,
+      "feedback_status_byte": 4294917206,
+      "hcan1_init": 842594,
+      "knock_channel_alternate": 4294910439,
+      "knock_channel_primary": 4294906350,
+      "knock_count": 4294910438,
+      "knock_function": 305056,
+      "knock_mask": 4294910452,
+      "knock_metric_base": 4294910588,
+      "knock_selector_config": 35697,
+      "knock_threshold_base": 4294910440,
+      "mailbox_data": 4294958152,
+      "mailbox_index": 26,
+      "mailbox_mask": 1024,
+      "mailbox_record_address": 39134,
+      "mailbox_record_stock": 83886080,
+      "occupied_mailbox_record_address": 39142,
+      "occupied_mailbox_record_stock": 67108864,
+      "stock_isr_helper": 864526,
+      "stock_sle1_isr": 868016
+    },
+    "capabilities": {
+      "can_telemetry": true,
+      "map_switching": true,
+      "rolling_launch": false
+    },
+    "cf_rpm_coarse_16bit": true,
+    "cruise_free": {
+      "brake_mask": 128,
+      "hcan1_init_mask": 1,
+      "mil_mask": 32,
+      "port_ready_mask": 128,
+      "rx_new_frame_mask": 8
+    },
+    "cvtc_model": "dual_cvtc",
+    "eeprom_persistence": {
+      "ig_on_mask": 128,
+      "page_a_address": 1664,
+      "page_b_address": 1792,
+      "pcdr_cs_mask": 16,
+      "pldr_ig_mask": 16,
+      "shutdown_req_mask": 4,
+      "start_mask": 64,
+      "startup_cold_return_pc": 166538,
+      "startup_shared_pointer": true,
+      "startup_warm_return_pc": 165896,
+      "vbat_min_raw": 138
+    },
+    "ignition_coordinator": "dual_octane",
+    "interp_model": "split",
+    "live_tuning_standalone_can": false,
+    "map_families": {
+      "cold_idle_ignition_timing": 84415,
+      "exhaust_cvtc_target": 46874,
+      "fuel_compensation_main": 42042,
+      "high_detonation_timing_state": 39994,
+      "high_octane_timing_state": 39738,
+      "idle_ignition_timing": 84423,
+      "intake_cvtc_target": 47130,
+      "over_run_fuel_cut": 85969,
+      "over_run_fuel_hold": 85917,
+      "over_run_fuel_intermediate_restore": 86621,
+      "over_run_fuel_restore": 86225,
+      "rev_limit_fuel_cut": 37892,
+      "rev_limit_throttle_cut": 38142
+    },
+    "map_hooks": {
+      "cruise_feedback_serializer": {
+        "address": 846492,
+        "stock": 857590
+      },
+      "eeprom_periodic_task": {
+        "address": 138196,
+        "stock": 439908
+      },
+      "exhaust_cvtc_target_lookup": {
+        "address": 821716,
+        "stock": 158848
+      },
+      "fuel_compensation_lookup_runtime": {
+        "address": 251636,
+        "stock": 158904
+      },
+      "fuel_compensation_lookup_startup": {
+        "address": 188308,
+        "stock": 158904
+      },
+      "idle_ignition_lookup": {
+        "address": 312892,
+        "stock": 159352
+      },
+      "ignition_lookup_knock": {
+        "address": 305788,
+        "stock": 158968
+      },
+      "ignition_lookup_primary_a": {
+        "address": 326972,
+        "stock": 158968
+      },
+      "ignition_lookup_primary_b": {
+        "address": 327252,
+        "stock": 158968
+      },
+      "intake_cvtc_target_lookup": {
+        "address": 811228,
+        "stock": 158848
+      },
+      "overrun_cut_lookup": {
+        "address": 334064,
+        "stock": 159376
+      },
+      "overrun_restore_lookup": {
+        "address": 335280,
+        "stock": 159376
+      },
+      "rev_fuel_cut_base": {
+        "address": 331016,
+        "stock": 37892
+      },
+      "rev_throttle_cluster_base": {
+        "address": 498864,
+        "stock": 38134
+      },
+      "rev_throttle_scalar_base": {
+        "address": 508568,
+        "stock": 38142
+      },
+      "selector_host_call": {
+        "address": 913672,
+        "stock": 922680
+      },
+      "startup_initializer": {
+        "address": 166116,
+        "stock": 186064
+      },
+      "stationary_rx_dispatch": {
+        "address": 137448,
+        "stock": 844532
+      },
+      "tach_180_serializer": {
+        "address": 846480,
+        "stock": 858832
+      },
+      "tach_1f9_serializer": {
+        "address": 846496,
+        "stock": 857272
+      }
+    },
+    "map_symbols": {
+      "app1_address": 4294911870,
+      "app2_address": 4294911874,
+      "ascd_state": 4294919055,
+      "brake_address": 4294911249,
+      "button_state": 4294912859,
+      "dfco_lookup": 159376,
+      "diagnostic_state": 4294912858,
+      "eeprom_reinit_mode_address": 4294935720,
+      "eeprom_shutdown_req_address": 4294919164,
+      "eeprom_shutdown_state_address": 4294916920,
+      "exhaust_lookup": 158848,
+      "feedback_serializer": 857590,
+      "feedback_status_byte": 4294917206,
+      "fuel_compensation_lookup": 158904,
+      "hcan1_state_address": 4294919028,
+      "idle_ignition_lookup": 159352,
+      "ignition_lookup": 158968,
+      "mil_byte_address": 4294917204,
+      "pcdr_address": 4294965054,
+      "pldr_address": 4294965086,
+      "port_state_address": 4294919012,
+      "rpm_coarse_address": 4294906314,
+      "rpm_fine_address": 4294906368,
+      "rx_raw_speed_address": 4294917295,
+      "rx_state_address": 4294917289,
+      "sci2_base_address": 4294963216,
+      "selector_function": 922680,
+      "startup_initializer": 186064,
+      "stock_busy_address": 4294913458,
+      "stock_sci2_acquire": 435390,
+      "stock_sci2_release": 435528,
+      "tach_180_payload_address": 4294917231,
+      "tach_1f9_payload_address": 4294917183,
+      "throttle_container": 38134,
+      "throttle_runtime": 4294907918,
+      "vbat_address": 4294906256
+    },
+    "mcu": "SH7058",
+    "ms_feedback_preserve_stock_mil": true,
+    "sh7059_ram_test_audited": false,
+    "telemetry_completion": "tail_chain",
+    "throttle_container_unaligned": true
+  },
+  "schema_version": 1
+}

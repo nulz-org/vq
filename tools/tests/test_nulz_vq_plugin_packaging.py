@@ -17,6 +17,7 @@ from romcore import rom_defs_pack
 from tools.mapkit import build_rom_defs
 from tools.nulz_vq_plugin import build_plugin_zip, data_pack
 from tools.nulz_vq_plugin.protocols import VqCanFrameDecoder
+from tools.rom_builder import load_patch_pack, load_patch_pack_index, load_patch_pack_shard
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFS = ROOT / "defs"
@@ -55,7 +56,10 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
         assert "hitachi_flasher/__main__.py" not in names
         assert "data/vq-rom-defs.json" not in names
         assert "data/vq-dtc-catalog.json" in names
-        assert "data/patch-pack.json" in names
+        assert "data/patch-pack.json" not in names
+        assert "data/patch-pack/index.json" in names
+        assert "data/patch-pack/7mfk.json" in names
+        assert "data/patch-pack/1me3b.json" in names
         assert "data/patch-overlays/index.json" not in names
         assert "dtc_catalog.py" in names
         assert "data_pack_patch.py" in names
@@ -111,14 +115,14 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
         assert pack_toml["pack"]["version"] == summary.version
         assert pack_toml["pack"]["dtc_catalog"] == "vq-dtc-catalog.json"
         assert pack_toml["pack"]["rom_defs"] == "rom-defs"
-        assert pack_toml["pack"]["patch_pack"] == "patch-pack.json"
+        assert pack_toml["pack"]["patch_pack"] == "patch-pack"
         assert "patch_overlays" not in pack_toml["pack"]
         assert pack_toml["pack"]["assets"] == {
             "telemetry_schema": "can-telemetry-schema.json",
             "telemetry_def": "vq-telemetry-def.json",
             "watch_catalog": "can-telemetry-watch-catalog.json",
             "dtc_catalog": "vq-dtc-catalog.json",
-            "patch_pack": "patch-pack.json",
+            "patch_pack": "patch-pack",
         }
 
     # 1. Load directly from the sharded .zip archive via VqDataPack.
@@ -126,9 +130,19 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
     assert zip_pack.has_rom_defs is True
     assert zip_pack.has_patch_pack is True
     assert zip_pack.has_patch_overlays is False
-    assert zip_pack.zip_patch_pack_member == "data/patch-pack.json"
-    tracked_patch_pack = json.loads((DEFS / "patch-pack.json").read_text("utf-8"))
+    assert zip_pack.zip_patch_pack_index_member == "data/patch-pack/index.json"
+    assert zip_pack.zip_patch_pack_member == ""
+    tracked_patch_index = load_patch_pack_index(DEFS / "patch-pack")
+    tracked_patch_7mfk = load_patch_pack_shard(
+        DEFS / "patch-pack" / "7mfk.json",
+        expected_layout_id="7mfk",
+        index_doc=tracked_patch_index,
+    )
+    tracked_patch_pack = load_patch_pack(DEFS / "patch-pack")
+    assert tracked_patch_index["pack_format"] == "patch-pack-sharded-v1"
     assert tracked_patch_pack["pack_format"] == "patch-pack-v1"
+    assert zip_pack.load_patch_pack_index() == tracked_patch_index
+    assert zip_pack.load_patch_pack_shard("7mfk") == tracked_patch_7mfk
     assert zip_pack.load_patch_pack() == tracked_patch_pack
     assert zip_pack.has_dtc_catalog is True
     assert zip_pack.load_dtc_catalog() is not None
@@ -160,7 +174,8 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
                 "vq_protocols.crc16, vq_protocols.live_tuning_protocol, "
                 "vq_rom_builder, vq_rom_builder._builder_types, vq_rom_builder.allocator, "
                 "vq_rom_builder.builder, vq_rom_builder.errors, vq_rom_builder.feature_graph, "
-                "vq_rom_builder.identify, vq_rom_builder.mailbox, vq_rom_builder.patch_pack, "
+                "vq_rom_builder.identify, vq_rom_builder.mailbox, "
+                "vq_rom_builder._patch_pack_validate, vq_rom_builder.patch_pack, "
                 "vq_rom_builder.relocator, vq_rom_builder.vqbh"
             ),
             str(extract_dir),
@@ -191,6 +206,8 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
     assert dir_pack.has_rom_defs is True
     assert dir_pack.has_patch_pack is True
     assert dir_pack.has_patch_overlays is False
+    assert dir_pack.load_patch_pack_index() == tracked_patch_index
+    assert dir_pack.load_patch_pack_shard("7mfk") == tracked_patch_7mfk
     assert dir_pack.load_patch_pack() == tracked_patch_pack
     assert dir_pack.has_dtc_catalog is True
     assert data_pack.load_data_pack(extract_dir).has_dtc_catalog is True
@@ -238,6 +255,9 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
     assert repo_pack.has_rom_defs is True
     assert repo_pack.has_patch_pack is True
     assert repo_pack.has_patch_overlays is True
+    assert repo_pack.load_patch_pack_index() == tracked_patch_index
+    assert repo_pack.load_patch_pack_shard("7mfk") == tracked_patch_7mfk
+    assert repo_pack.load_patch_pack() == tracked_patch_pack
     assert repo_pack.load_rom_defs() == tracked_doc
 
     legacy_zip = tmp_path / "legacy.zip"
@@ -466,6 +486,129 @@ def test_plugin_zip_passes_sdk_verify_plugin_contract(tmp_path: Path) -> None:
     assert report.owned_capabilities["rom_overlay_provider"] == ("nulz.vq.patch_overlays",)
     assert report.owned_capabilities["rom_image_resolver"] == ("nulz.vq.rom_resolver",)
     assert not any(k == "PySide6" or k.startswith("PySide6.") for k in sys.modules)
+
+
+def test_sharded_patch_pack_lazy_loading_tamper_detection_and_legacy_fallback(
+    tmp_path: Path,
+) -> None:
+    """Sharded patch-pack loads lazily, fails closed on tampering/traversal, and keeps legacy."""
+    from tools.rom_builder import RomBuilderError
+
+    summary = build_plugin_zip.build_plugin_archive(output_dir=tmp_path / "dist", repo_root=ROOT)
+    extract_dir = tmp_path / "extracted"
+    with zipfile.ZipFile(summary.zip_path, "r") as zf:
+        zf.extractall(extract_dir)
+
+    # 1. Lazy shard loading on disk: removing an unrelated shard does not block 7mfk.
+    pp_dir = extract_dir / "data" / "patch-pack"
+    removed_bytes = (pp_dir / "1me3b.json").read_bytes()
+    (pp_dir / "1me3b.json").unlink()
+    dir_pack = data_pack.load_data_pack(extract_dir / "data")
+    idx = dir_pack.load_patch_pack_index()
+    assert idx is not None and idx["pack_format"] == "patch-pack-sharded-v1"
+    shard_7 = dir_pack.load_patch_pack_shard("7mfk", index_doc=idx)
+    assert shard_7 is not None and shard_7["layout_id"] == "7mfk"
+    with pytest.raises(FileNotFoundError, match="1me3b.json"):
+        dir_pack.load_patch_pack_shard("1me3b", index_doc=idx)
+    with pytest.raises(RomBuilderError, match="1me3b.json"):
+        dir_pack.load_patch_pack()
+
+    # 2. Tampering a shard fails closed via shard_sha256 even on lazy single-shard load.
+    (pp_dir / "1me3b.json").write_bytes(removed_bytes)
+    tampered_7 = json.loads((pp_dir / "7mfk.json").read_text(encoding="utf-8"))
+    tampered_7["hcan1_mailbox_table"]["mailbox_record_count"] += 1
+    (pp_dir / "7mfk.json").write_text(json.dumps(tampered_7, indent=2), encoding="utf-8")
+    with pytest.raises(RomBuilderError, match="shard_sha256 mismatch"):
+        dir_pack.load_patch_pack_shard("7mfk")
+
+    # 3. Corrupted data/patch-pack/index.json and path traversal fail closed in ZIP mode.
+    bad_idx_zip = tmp_path / "bad-pp-idx.zip"
+    with zipfile.ZipFile(bad_idx_zip, "w") as zf:
+        zf.writestr("data/pack.toml", '[pack]\nid = "nulz.vq"\npatch_pack = "patch-pack"\n')
+        zf.writestr("data/patch-pack/index.json", "{broken json")
+    bad_zip_pack = data_pack.load_data_pack_from_zip(bad_idx_zip)
+    assert bad_zip_pack.has_patch_pack is True
+    with pytest.raises(RomBuilderError, match="invalid JSON"):
+        bad_zip_pack.load_patch_pack_index()
+
+    trav_zip = tmp_path / "trav-pp.zip"
+    with zipfile.ZipFile(trav_zip, "w") as zf:
+        zf.writestr("data/pack.toml", '[pack]\nid = "nulz.vq"\npatch_pack = "../escape"\n')
+    with pytest.raises(ValueError, match="invalid relative data-pack path"):
+        data_pack.load_data_pack_from_zip(trav_zip)
+
+    # 4. Legacy monolithic patch-pack.json still loads cleanly from disk and ZIP.
+    full_pack = load_patch_pack(DEFS / "patch-pack")
+    legacy_raw = json.dumps(full_pack, separators=(",", ":"), sort_keys=True) + "\n"
+    legacy_dir = tmp_path / "legacy-dir"
+    legacy_dir.mkdir()
+    (legacy_dir / "patch-pack.json").write_text(legacy_raw, encoding="utf-8")
+    legacy_dp = data_pack.load_data_pack(legacy_dir)
+    assert legacy_dp.has_patch_pack is True
+    assert legacy_dp.load_patch_pack() == full_pack
+    legacy_7 = legacy_dp.load_patch_pack_shard("7mfk")
+    assert legacy_7 is not None and legacy_7["layout_id"] == "7mfk"
+
+    legacy_zip = tmp_path / "legacy-pp.zip"
+    with zipfile.ZipFile(legacy_zip, "w") as zf:
+        zf.writestr("data/pack.toml", '[pack]\nid = "nulz.vq"\npatch_pack = "patch-pack.json"\n')
+        zf.writestr("data/patch-pack.json", legacy_raw)
+    legacy_zp = data_pack.load_data_pack_from_zip(legacy_zip)
+    assert legacy_zp.has_patch_pack is True
+    assert legacy_zp.zip_patch_pack_member == "data/patch-pack.json"
+    assert legacy_zp.zip_patch_pack_index_member == ""
+    assert legacy_zp.load_patch_pack() == full_pack
+    assert legacy_zp.load_patch_pack_shard("7mfk") == legacy_7
+
+    # 5. Manifest symlink & traversal on disk fail closed; explicit ZIP patch_pack is not hijacked.
+    outside_pp = tmp_path / "outside-pp"
+    outside_pp.mkdir()
+    (outside_pp / "index.json").write_bytes((DEFS / "patch-pack" / "index.json").read_bytes())
+
+    symlink_pkg = tmp_path / "symlink-pkg"
+    symlink_pkg.mkdir()
+    (symlink_pkg / "pack.toml").write_text(
+        '[pack]\nid = "nulz.vq"\npatch_pack = "patch-pack"\n', encoding="utf-8"
+    )
+    (symlink_pkg / "patch-pack").symlink_to(outside_pp)
+    sym_dp = data_pack.load_data_pack(symlink_pkg)
+    assert sym_dp.has_patch_pack is True
+    with pytest.raises(ValueError, match="must not be a symlink"):
+        sym_dp.load_patch_pack_index()
+
+    trav_pkg = tmp_path / "trav-pkg"
+    trav_pkg.mkdir()
+    (trav_pkg / "pack.toml").write_text(
+        '[pack]\nid = "nulz.vq"\npatch_pack = "../outside-pp"\n', encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="invalid relative data-pack path"):
+        data_pack.load_data_pack(trav_pkg)
+
+    explicit_zip = tmp_path / "explicit-over-default.zip"
+    with zipfile.ZipFile(explicit_zip, "w") as zf:
+        zf.writestr("data/pack.toml", '[pack]\nid = "nulz.vq"\npatch_pack = "patch-pack.json"\n')
+        zf.writestr("data/patch-pack/index.json", "{should not be picked}")
+        zf.writestr("data/patch-pack.json", legacy_raw)
+    explicit_zp = data_pack.load_data_pack_from_zip(explicit_zip)
+    assert explicit_zp.zip_patch_pack_index_member == ""
+    assert explicit_zp.zip_patch_pack_member == "data/patch-pack.json"
+    assert explicit_zp.load_patch_pack() == full_pack
+
+    missing_explicit_zip = tmp_path / "missing-explicit.zip"
+    with zipfile.ZipFile(missing_explicit_zip, "w") as zf:
+        zf.writestr("data/pack.toml", '[pack]\nid = "nulz.vq"\npatch_pack = "nonexistent.json"\n')
+        zf.writestr("data/patch-pack/index.json", "{should not be picked}")
+    missing_explicit_zp = data_pack.load_data_pack_from_zip(missing_explicit_zip)
+    assert missing_explicit_zp.has_patch_pack is False
+
+    # Missing shard in ZIP load_patch_pack raises RomBuilderError (parity with disk).
+    missing_shard_zip = tmp_path / "missing-shard.zip"
+    with zipfile.ZipFile(missing_shard_zip, "w") as zf:
+        zf.writestr("data/pack.toml", '[pack]\nid = "nulz.vq"\npatch_pack = "patch-pack"\n')
+        zf.writestr("data/patch-pack/index.json", (DEFS / "patch-pack" / "index.json").read_bytes())
+    missing_shard_zp = data_pack.load_data_pack_from_zip(missing_shard_zip)
+    with pytest.raises(RomBuilderError, match="missing shard member"):
+        missing_shard_zp.load_patch_pack()
 
 
 def test_vq_can_frame_decoder_total_fuel_trim_zero_centered() -> None:

@@ -65,7 +65,7 @@ def build_package(output: Path | str, *, force: bool = False, root: Path = ROOT)
     patch_pack_paths = [
         line
         for line in subprocess.check_output(  # noqa: S603
-            [git_bin, "ls-tree", "--name-only", commit, "--", "defs/patch-pack.json"],
+            [git_bin, "ls-tree", "-r", "--name-only", commit, "--", "defs/patch-pack"],
             cwd=root,
             text=True,
         ).splitlines()

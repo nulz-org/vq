@@ -900,7 +900,7 @@ consumers = [
 read = "open"
 
 [[projection]]
-path = "defs/patch-pack.json"
+path = "defs/patch-pack/*.json"
 generator = "uv run python -m tools.mapkit.build_patch_pack"
 check = ["uv", "run", "python", "-m", "tools.mapkit.build_patch_pack", "--check"]
 inputs = [

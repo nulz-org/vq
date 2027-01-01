@@ -155,8 +155,9 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
     `1D`/`2D`/`3D`/`Switch` `31000-JK04C`/`31000-JK04D` TCM definitions tagged
     by `COBB0202` vs `DAC14933` partition; packed Q4/Q16 curves and 4D pointer
     cubes use `romcore.bosch_gs19_codecs` pending a packed-curve codec extension
-    in `nulz_studio_sdk`) and the committed `data/patch-pack.json` bundle
-    covering all 33 qualified ECM layouts (`6gg0c` deferred).
+    in `nulz_studio_sdk`) and the committed sharded `data/patch-pack/` bundle
+    (`index.json` + `<layout_id>.json`) covering all 33 qualified ECM layouts
+    (`6gg0c` deferred).
   - `nulz.vq.rom_resolver` (`VqRomImageResolver`) classifies raw ECU ROM images
     fail-closed via `vq_rom_builder.identify`: rejecting synthetic donor-prefix
     and unqualified `1UX0E` images before classification, matching exact
@@ -166,8 +167,9 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
     + `allowed_bootloader_sha256` -> target layout with mandatory full write
     `34 82`).
   - `nulz.vq.patch_overlays` (`VqRomDefinitionOverlayProvider`) resolves
-    `VQ build-header` (`VQBH`) and `data/patch-pack.json` across all 33
-    qualified ECM layouts (with legacy 7-layout probe support), lazily
+    `VQ build-header` (`VQBH`) and `data/patch-pack/` (`index.json` + lazy
+    `<layout_id>.json` shards) across all 33
+    qualified ECM layouts (with legacy probe support), lazily
     materializing additive overlays (Map 1 renames, Map 2..5 slot tables with
     `compare_base_table_id`, `MSCF`/`MSPE` controls, `CAN_CFG` (`can_telemetry`)
     controls, Launch Control, Rotational Idle, and two-level `live_tuning`
@@ -206,7 +208,8 @@ This creates two deterministic release artifacts:
   relocatable `vq_rom_builder/` (Layer-0 SH-2E runtime builder primitives:
   `allocator.py`, `builder.py`, `errors.py`, `feature_graph.py`, `identify.py`,
   `mailbox.py`, `patch_pack.py`, `relocator.py`, `vqbh.py`), and
-  `data/` (`pack.toml`, `patch-pack.json`, `can-telemetry-schema.json`,
+  `data/` (`pack.toml`, `patch-pack/index.json`, `patch-pack/<layout_id>.json`,
+  `can-telemetry-schema.json`,
   `vq-telemetry-def.json`, `can-telemetry-watch-catalog.json`,
   `vq-dtc-catalog.json`, `rom-defs/*.romdef.json`).
 - `dist/nulz-plugin-vq/SHA256SUMS.txt` - Fail-closed SHA-256 manifest required
@@ -215,7 +218,7 @@ This creates two deterministic release artifacts:
 ## Versioning and Publishing to GitHub Releases
 
 Every change to `tools/nulz_vq_plugin/` or its bundled `data/` assets
-(`defs/telemetry/`, `defs/rom-defs/`, `defs/patch-pack.json`) must bump the
+(`defs/telemetry/`, `defs/rom-defs/`, `defs/patch-pack/`) must bump the
 plugin SemVer in both `tools/nulz_vq_plugin/plugin.toml` (`version`) and
 `tools/nulz_vq_plugin/plugin.py` (`VQ_PLUGIN_VERSION`) before merging to
 `master`:

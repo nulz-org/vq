@@ -1,10 +1,12 @@
-"""Unit and contract tests for Layer-0 ``patch-pack`` codec and offline generator."""
+"""Unit and contract tests for Layer-0 sharded ``patch-pack`` codec and offline generator."""
 
 from __future__ import annotations
 
 import ast
 import copy
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -13,47 +15,118 @@ from tools.mapkit import build_patch_pack
 from tools.rom_builder import (
     EXPECTED_CHECKSUM_SCHEMA_COUNT,
     MAX_PATCH_PACK_BYTES,
+    MAX_PATCH_PACK_INDEX_BYTES,
+    MAX_PATCH_PACK_SHARD_BYTES,
     PATCH_PACK_FORMAT,
+    PATCH_PACK_INDEX_FILENAME,
+    PATCH_PACK_INDEX_FORMAT,
     PATCH_PACK_SCHEMA_VERSION,
+    PATCH_PACK_SHARD_FORMAT,
     RomBuilderError,
+    assemble_patch_pack_doc,
+    canonical_json_sha256,
+    compute_patch_pack_version,
     decode_fused_callsite_sites,
     decode_overlay_map_slot,
     expand_live_tuning_doc,
     extract_overlay_index_for_identify,
     extract_template_bundle,
     load_patch_pack,
+    load_patch_pack_index,
+    load_patch_pack_shard,
     loads_patch_pack,
+    loads_patch_pack_index,
+    loads_patch_pack_shard,
     validate_patch_pack_doc,
+    validate_patch_pack_index_doc,
+    validate_patch_pack_shard_doc,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-PATCH_PACK_PATH = ROOT / "defs" / "patch-pack.json"
+PATCH_PACK_DIR = ROOT / "defs" / "patch-pack"
+LEGACY_MONOLITHIC_PATH = ROOT / "defs" / "patch-pack.json"
 FORBIDDEN_LAYER0_IMPORTS = frozenset({"tools", "romcore", "patches", "kb", "nulz_studio_sdk"})
 
 
-def test_patch_pack_module_is_layer0_stdlib_only() -> None:
-    src_path = ROOT / "tools" / "rom_builder" / "patch_pack.py"
-    tree = ast.parse(src_path.read_text(encoding="utf-8"), filename=str(src_path))
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                assert alias.name.split(".", 1)[0] not in FORBIDDEN_LAYER0_IMPORTS
-        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module is not None:
-            assert node.module.split(".", 1)[0] not in FORBIDDEN_LAYER0_IMPORTS
+def test_patch_pack_module_is_layer0_stdlib_only_and_isolated_python_compatible() -> None:
+    for fname in ("patch_pack.py", "_patch_pack_validate.py"):
+        src_path = ROOT / "tools" / "rom_builder" / fname
+        tree = ast.parse(src_path.read_text(encoding="utf-8"), filename=str(src_path))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    assert alias.name.split(".", 1)[0] not in FORBIDDEN_LAYER0_IMPORTS
+            elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module is not None:
+                assert node.module.split(".", 1)[0] not in FORBIDDEN_LAYER0_IMPORTS
+
+    # Verify stdlib-only compatibility under ``python -I -S`` (no site-packages, no user site).
+    probe = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-S",
+            "-c",
+            (
+                "import sys; sys.path.insert(0, sys.argv[1]); "
+                "from rom_builder import patch_pack; "
+                "idx = patch_pack.load_patch_pack_index(sys.argv[2]); "
+                "shard = patch_pack.load_patch_pack_shard("
+                "f'{sys.argv[2]}/7mfk.json', expected_layout_id='7mfk', index_doc=idx); "
+                "full = patch_pack.load_patch_pack(sys.argv[2]); "
+                "assert idx['pack_version'] == full['pack_version']; "
+                "assert shard['layout_id'] == '7mfk'; "
+                "assert len(full['layouts']) == 33"
+            ),
+            str(ROOT / "tools"),
+            str(PATCH_PACK_DIR),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert probe.returncode == 0, probe.stderr
 
 
 def test_committed_patch_pack_validates_and_meets_size_and_coverage_contract() -> None:
-    assert PATCH_PACK_PATH.is_file()
-    raw = PATCH_PACK_PATH.read_bytes()
-    assert 200 * 1024 <= len(raw) <= MAX_PATCH_PACK_BYTES, (
-        f"unexpected patch-pack size: {len(raw)} B"
-    )
-    assert build_patch_pack.check_bundle_limits(raw, ROOT) == []
+    assert not LEGACY_MONOLITHIC_PATH.exists()
+    assert PATCH_PACK_DIR.is_dir()
+    index_path = PATCH_PACK_DIR / PATCH_PACK_INDEX_FILENAME
+    assert index_path.is_file()
 
-    pack = load_patch_pack(PATCH_PACK_PATH)
+    all_files = sorted(PATCH_PACK_DIR.glob("*.json"))
+    assert len(all_files) == 34  # index.json + 33 qualified layouts
+    rendered_bytes: dict[str, bytes] = {}
+    for path in all_files:
+        raw_text = path.read_text(encoding="utf-8")
+        assert raw_text.count("\n") > 1, f"{path} must be multi-line pretty-printed JSON"
+        parsed = json.loads(raw_text)
+        expected_text = json.dumps(parsed, indent=2, sort_keys=True, ensure_ascii=True) + "\n"
+        assert raw_text == expected_text, f"{path} must be indent=2 sort_keys=True ASCII JSON"
+        raw = raw_text.encode("utf-8")
+        rendered_bytes[path.name] = raw
+        if path.name == PATCH_PACK_INDEX_FILENAME:
+            assert len(raw) <= MAX_PATCH_PACK_INDEX_BYTES
+        else:
+            assert len(raw) <= MAX_PATCH_PACK_SHARD_BYTES
+
+    total_bytes = sum(len(b) for b in rendered_bytes.values())
+    assert 500 * 1024 <= total_bytes <= MAX_PATCH_PACK_BYTES, (
+        f"unexpected aggregate patch-pack size: {total_bytes} B"
+    )
+    assert build_patch_pack.check_bundle_limits(rendered_bytes, ROOT) == []
+
+    index_doc = load_patch_pack_index(PATCH_PACK_DIR)
+    assert index_doc["schema_version"] == PATCH_PACK_SCHEMA_VERSION
+    assert index_doc["pack_format"] == PATCH_PACK_INDEX_FORMAT
+    assert index_doc["pack_version"].startswith("v1-")
+    assert len(index_doc["layouts"]) == 33
+
+    pack = load_patch_pack(PATCH_PACK_DIR)
+    assert pack == load_patch_pack(index_path)
     assert pack["schema_version"] == PATCH_PACK_SCHEMA_VERSION
     assert pack["pack_format"] == PATCH_PACK_FORMAT
-    assert pack["pack_version"].startswith("v1-")
+    assert pack["pack_version"] == index_doc["pack_version"]
+    assert pack["pack_version"] == compute_patch_pack_version(pack)
 
     # 33 qualified ECM layouts, 6gg0c explicitly deferred.
     assert len(pack["layouts"]) == 33
@@ -66,6 +139,7 @@ def test_committed_patch_pack_validates_and_meets_size_and_coverage_contract() -
     # Embedded archetype template bundle decodes cleanly via Layer-0 relocator.
     bundle = extract_template_bundle(pack)
     assert len(bundle.templates) >= 65
+    assert extract_template_bundle(index_doc) == bundle
 
     # Fused call-site tables cover all 15 fused SH7059 layouts with 39 groups each
     # (37 *.interp.csv kernels + 2 floor functions) and match 1me3b exact 619 sites.
@@ -104,13 +178,15 @@ def test_committed_patch_pack_validates_and_meets_size_and_coverage_contract() -
     assert expanded_lt["table_live_tuning"]
     assert expanded_lt["axis_live_tuning"]
 
-    # Identify adapter exposes all 33 qualified layouts.
-    ident_ov = extract_overlay_index_for_identify(pack)
-    assert len(ident_ov["layouts"]) == 33
+    # Identify adapter exposes all 33 qualified layouts identically from index or full pack.
+    ident_ov_full = extract_overlay_index_for_identify(pack)
+    ident_ov_idx = extract_overlay_index_for_identify(index_doc)
+    assert len(ident_ov_full["layouts"]) == 33
+    assert ident_ov_idx == ident_ov_full
 
 
 def test_patch_pack_validator_fails_closed_on_mutations() -> None:
-    pack = load_patch_pack(PATCH_PACK_PATH)
+    pack = load_patch_pack(PATCH_PACK_DIR)
 
     bad_schema = copy.deepcopy(pack)
     bad_schema["schema_version"] = 99
@@ -167,8 +243,22 @@ def test_patch_pack_validator_fails_closed_on_mutations() -> None:
     with pytest.raises(RomBuilderError, match="missing from roms"):
         validate_patch_pack_doc(missing_canon)
 
+    missing_mb = copy.deepcopy(pack)
+    missing_mb["layouts"]["7mfk"].pop("hcan1_mailbox_table")
+    with pytest.raises(RomBuilderError, match="hcan1_mailbox_table"):
+        validate_patch_pack_doc(missing_mb)
+
+    missing_wins = copy.deepcopy(pack)
+    missing_wins["layouts"]["7mfk"].pop("free_rom_windows")
+    with pytest.raises(RomBuilderError, match="free_rom_windows"):
+        validate_patch_pack_doc(missing_wins)
+
     with pytest.raises(RomBuilderError, match="invalid JSON"):
         loads_patch_pack(b"{broken json")
+    with pytest.raises(RomBuilderError, match="invalid JSON"):
+        loads_patch_pack_index(b"{broken json")
+    with pytest.raises(RomBuilderError, match="invalid JSON"):
+        loads_patch_pack_shard(b"{broken json")
 
     # Non-positive delta in fused callsites fails closed.
     with pytest.raises(RomBuilderError, match="non-positive word delta"):
@@ -177,10 +267,91 @@ def test_patch_pack_validator_fails_closed_on_mutations() -> None:
         )
 
 
+def test_sharded_patch_pack_cross_references_hashes_and_layout_isolation() -> None:
+    index_doc = load_patch_pack_index(PATCH_PACK_DIR)
+    shard_7mfk = load_patch_pack_shard(
+        PATCH_PACK_DIR / "7mfk.json", expected_layout_id="7mfk", index_doc=index_doc
+    )
+    assert shard_7mfk["pack_format"] == PATCH_PACK_SHARD_FORMAT
+    assert canonical_json_sha256(shard_7mfk) == index_doc["layouts"]["7mfk"]["shard_sha256"]
+
+    # Index rejects path traversal or mismatched shard filename.
+    bad_file_idx = copy.deepcopy(index_doc)
+    bad_file_idx["layouts"]["7mfk"]["file"] = "../7mfk.json"
+    with pytest.raises(RomBuilderError, match="invalid shard filename"):
+        validate_patch_pack_index_doc(bad_file_idx)
+
+    wrong_file_idx = copy.deepcopy(index_doc)
+    wrong_file_idx["layouts"]["7mfk"]["file"] = "other.json"
+    with pytest.raises(RomBuilderError, match="must match '7mfk.json'"):
+        validate_patch_pack_index_doc(wrong_file_idx)
+
+    # Index rejects embedded shard-only runtime_spec or overlay layouts.
+    bloated_idx = copy.deepcopy(index_doc)
+    bloated_idx["layouts"]["7mfk"]["runtime_spec"] = {}
+    with pytest.raises(RomBuilderError, match="sharded index must not embed"):
+        validate_patch_pack_index_doc(bloated_idx)
+
+    bloated_ov_idx = copy.deepcopy(index_doc)
+    bloated_ov_idx["overlay_descriptors"]["layouts"] = {}
+    with pytest.raises(RomBuilderError, match="must not embed layouts"):
+        validate_patch_pack_index_doc(bloated_ov_idx)
+
+    # Shard rejects layout_id mismatch, tampered hash, and index cross-ref drift.
+    with pytest.raises(RomBuilderError, match="does not match expected"):
+        validate_patch_pack_shard_doc(shard_7mfk, expected_layout_id="1me3b", index_doc=index_doc)
+
+    tampered_shard = copy.deepcopy(shard_7mfk)
+    tampered_shard["hcan1_mailbox_table"]["mailbox_record_count"] += 1
+    with pytest.raises(RomBuilderError, match="shard_sha256 mismatch"):
+        validate_patch_pack_shard_doc(
+            tampered_shard, expected_layout_id="7mfk", index_doc=index_doc, verify_hash=True
+        )
+
+    drifted_secs = copy.deepcopy(shard_7mfk)
+    drifted_secs["overlay_descriptor"]["sections"]["MS_CFG"]["base"] += 4
+    with pytest.raises(RomBuilderError, match="overlay_descriptor.sections differs"):
+        validate_patch_pack_shard_doc(
+            drifted_secs, expected_layout_id="7mfk", index_doc=index_doc, verify_hash=False
+        )
+
+    missing_rspec = copy.deepcopy(shard_7mfk)
+    missing_rspec.pop("runtime_spec")
+    with pytest.raises(RomBuilderError, match="ready layout '7mfk' requires runtime_spec"):
+        validate_patch_pack_shard_doc(
+            missing_rspec, expected_layout_id="7mfk", index_doc=index_doc, verify_hash=False
+        )
+
+    # Assembly rejects missing shard and mismatched pack_version.
+    all_shards = {
+        lid: load_patch_pack_shard(
+            PATCH_PACK_DIR / f"{lid}.json", expected_layout_id=lid, index_doc=index_doc
+        )
+        for lid in index_doc["layouts"]
+    }
+    incomplete = {k: v for k, v in all_shards.items() if k != "7mfk"}
+    with pytest.raises(RomBuilderError, match="shard layout set mismatch"):
+        assemble_patch_pack_doc(index_doc, incomplete)
+
+    bad_ver_idx = copy.deepcopy(index_doc)
+    bad_ver_idx["pack_version"] = "v1-000000000000"
+    with pytest.raises(RomBuilderError, match="pack_version mismatch"):
+        assemble_patch_pack_doc(bad_ver_idx, all_shards, verify_hashes=True)
+
+    # Single-layout edit isolation: modifying 7mfk touches ONLY index.json and 7mfk.json.
+    doc = load_patch_pack(PATCH_PACK_DIR)
+    files_v1 = build_patch_pack.shard_patch_pack_doc(doc)
+    doc_v2 = copy.deepcopy(doc)
+    doc_v2["layouts"]["7mfk"]["free_ram_windows"][0]["name"] = "edited_window"
+    doc_v2["pack_version"] = compute_patch_pack_version(doc_v2)
+    files_v2 = build_patch_pack.shard_patch_pack_doc(doc_v2)
+    changed = sorted(name for name in files_v2 if files_v2[name] != files_v1.get(name))
+    assert changed == ["7mfk.json", "index.json"]
+
+
 def test_build_patch_pack_cli_check_passes_offline() -> None:
     assert build_patch_pack.main(["--check"]) == 0
-    raw = PATCH_PACK_PATH.read_bytes()
-    doc = json.loads(raw.decode("utf-8"))
+    doc = load_patch_pack(PATCH_PACK_DIR)
     # All 4 zero-table-free ICC ROMs are recorded under their layouts.
     icc_roms = {
         rom for lay in doc["layouts"].values() for rom in lay.get("can_telemetry_only_roms", ())
