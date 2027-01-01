@@ -711,6 +711,35 @@ recompiled ignition consumers, `gen_d_r7` Service `0xA0/01` sweep execution,
 110 B zero-ECU-RAM NMI verification, and 180 B native fuel-cut execution.
 Each layout remains `UNTESTED` on bench and vehicle hardware.
 
+## SH7058 VQ37 tight MultiROM
+
+`patches/rom-address-profiles.toml` (projected from `kb/feature/`) binds the two
+tight SH7058 VQ37VHR layouts (`jk71b` and `jk75c`) with five-slot Map Switching
+(`MSCF v2` + `MSPE`), Rolling Launch disabled, and CAN Telemetry v3:
+
+| Layout | Canonical ROM | MCU / archetype | Verified Flash windows and split allocation | Verified free RAM windows | HCAN1 mailbox table / completion | Shutdown mask and telemetry zero |
+| --- | --- | --- | --- | --- | --- | --- |
+| `jk71b` | `JK71B` (5AT) | SH7058 / `vvel_intake`, `vq37_gated_no_state`, `split` | `cal_envelope` `0x01CCB0..0x020000` (13,136 B; `injected_rom` `0x01CD08..0x01EE80`, `rom_offset = -0xB5400`), `verified_tail` `0x0FCDDC..0x0FFF80` (12,708 B; split `injected_can_rom` `0x0FDA80..0x0FED00`, `can_rom_offset = +0x29800`, `cruise_free` `0x0FED00..0x0FF500`, `eeprom_persistence` `0x0FF500..0x0FFD00`, VQBH anchor `0x0FFE00`) | `primary` `0xFFFF6400..0xFFFF7000` (3,072 B; `injected_ram` `0xFFFF6400..0xFFFF6700`, `cruise_free` `0xFFFF6700..0xFFFF6720`, `eeprom` `0xFFFF6720..0xFFFF6760`), `secondary` `0xFFFF0C00..0xFFFF1000` (1,024 B; debug RAM monitor `0xFFFF013C..0xFFFF0800` excluded) | 30-rec at `0x941A`; TX=MB26 (`0x947E`, stock `0x05000000`), RX=MB31 off-table; `tail_chain` SLE1 `0x0EE5F0` | `shutdown_req_mask = 0x04` (bit 2 of `0xFFFF44AC`), `ascd_state` `0xFFFF443B` bit 4 (`0x10`), `telemetry_zero_source = 0xFFFF651E` (`can_state + 0x1E`) |
+| `jk75c` | `JK75C` (6MT) | SH7058 / `vvel_intake`, `vq37_gated_no_state`, `split` | `cal_envelope` `0x01CD14..0x020000` (13,036 B; `injected_rom` `0x01CE08..0x01EF80`, `rom_offset = -0xB5300`), `verified_tail` `0x0FD980..0x0FFF80` (9,728 B; split `injected_can_rom` `0x0FDA80..0x0FED00`, `can_rom_offset = +0x29800`, `cruise_free` `0x0FED00..0x0FF500`, `eeprom_persistence` `0x0FF500..0x0FFD00`, VQBH anchor `0x0FFE00`) | `primary` `0xFFFF6500..0xFFFF7000` (2,816 B; `injected_ram` `0xFFFF6500..0xFFFF6800`, `cruise_free` `0xFFFF6800..0xFFFF6820`, `eeprom` `0xFFFF6820..0xFFFF6860`), `secondary` `0xFFFF0C00..0xFFFF1000` (1,024 B; debug RAM monitor `0xFFFF013C..0xFFFF0800` excluded) | 30-rec at `0x9426`; TX=MB26 (`0x948A`, stock `0x05000000`), RX=MB31 off-table; `tail_chain` SLE1 `0x0EF194` | `shutdown_req_mask = 0x04` (bit 2 of `0xFFFF44D5`), `ascd_state` `0xFFFF4463` bit 4 (`0x10`), `telemetry_zero_source = 0xFFFF661E` (`can_state + 0x1E`) |
+
+Neither layout has enough contiguous erased Flash inside `cal_envelope` alone
+for both Map Switching (`0x2178` B) and CAN Telemetry v3 (`0x1280` B), so both
+profiles use the optional split `injected_can_rom` Flash window
+(`0x0FDA80..0x0FED00`, `can_rom_offset = +0x29800`) inside `verified_tail`
+while keeping Map Switching code inside `cal_envelope`. Because `injected_rom`
+resides inside `[0x008200..0x020000)`, calibration-only writes (`cal_only`,
+service `34 81`) overlapping the patch window are rejected fail-closed by the
+Flash safety validator and require full-mode flashing (`34 82`). Both layouts
+share `startup_warm_return_pc = 0x0002A2EC`, `startup_cold_return_pc = 0x0002A576`,
+and `startup_shared_pointer = true`. The three absent exhaust-CVTC telemetry
+fields (`exhaust_cvtc_actual_b1_raw`, `exhaust_cvtc_actual_b2_raw`,
+`exhaust_cvtc_target_raw`) read the cleared `telemetry_zero_source` byte
+(`0xFFFF651E` on `jk71b`, `0xFFFF661E` on `jk75c`); `intake_cvtc_target/ram` is
+16-bit (`0xFFFF21D6` on `jk71b`, `0xFFFF21E6` on `jk75c`, matching the 16-bit
+`coherent_snapshot` copy at `0x0002135E`). Both layouts are validated statically
+and dynamically in GNU `sh-elf-run` (`make verify-firmware FIRMWARE_LAYOUTS=jk78c,jk75c,jk71b`)
+and remain `UNTESTED` on bench and vehicle hardware.
+
 ## Build profile (schema 5)
 
 Without `--profile`, every target uses the built-in disabled `LCCF` v1 record

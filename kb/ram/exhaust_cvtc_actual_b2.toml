@@ -605,6 +605,52 @@ VQ37VHR removes exhaust camshaft timing control and P0014/P0024 \
 descriptors."""
 
 [[status]]
+layout = "jk71b"
+state = "absent"
+note = """
+VQ37 removes exhaust camshaft timing control together with its P0014 and \
+P0024 descriptor records; the inherited DID 0x1164 to 0x1166 slots have no \
+active exhaust CVTC publisher in the image"""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:0001c2d4"
+value = "370200000000002100000000380306000000045200000000"
+note = """
+the group 0x37 descriptor records end with P0021 and group 0x38 follows, so \
+P0014 and P0024 have no record"""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/can/JK78C.can.md"
+key = "Exhaust camshaft control removal"
+
+[[status]]
+layout = "jk75c"
+state = "absent"
+note = """
+VQ37 removes exhaust camshaft timing control together with its P0014 and \
+P0024 descriptor records; the inherited DID 0x1164 to 0x1166 slots have no \
+active exhaust CVTC publisher in the image"""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:0001c328"
+value = "370200000000002100000000380306000000045200000000"
+note = """
+the group 0x37 descriptor records end with P0021 and group 0x38 follows, so \
+P0014 and P0024 have no record"""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/can/JK78C.can.md"
+key = "Exhaust camshaft control removal"
+
+[[status]]
 layout = "jk78c"
 state = "absent"
 note = """

@@ -332,6 +332,26 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "SH7058/SH7059 Port L data register (PLDR, IG sense bit 4) on jk00d"
 
 [[symbol]]
+layout = "jk71b"
+address = "fffff75e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-cruise-free.md"
+note = "SH7058 peripheral register port_l_data_register on jk71b at 0xfffff75e."
+
+[[symbol]]
+layout = "jk75c"
+address = "fffff75e"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map_switching/map-switching-cruise-free.md"
+note = "SH7058 peripheral register port_l_data_register on jk75c at 0xfffff75e."
+
+[[symbol]]
 layout = "jk78c"
 address = "fffff75e"
 level = "code"

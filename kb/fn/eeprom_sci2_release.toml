@@ -334,6 +334,28 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock SCI2 bus release helper for M95320 EEPROM transfers on jk00d"
 
 [[symbol]]
+layout = "jk71b"
+address = "00083f30"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk71b (eeprom_sci2_release/fn)."
+
+[[symbol]]
+layout = "jk75c"
+address = "00084470"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk75c (eeprom_sci2_release/fn)."
+
+[[symbol]]
 layout = "jk78c"
 address = "0008571c"
 level = "code"

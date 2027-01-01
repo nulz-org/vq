@@ -326,6 +326,28 @@ TX 0x551 payload byte 5 on jk00d (payload_base + 0x2A + 5; stock serializer \
 store 8045, descriptor 0308aa20)"""
 
 [[symbol]]
+layout = "jk71b"
+address = "ffff3c9a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk71b (feedback_status_byte/ram)."
+
+[[symbol]]
+layout = "jk75c"
+address = "ffff3cc2"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk75c (feedback_status_byte/ram)."
+
+[[symbol]]
 layout = "jk78c"
 address = "ffff3d62"
 

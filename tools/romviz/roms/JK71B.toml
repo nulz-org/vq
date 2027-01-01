@@ -10,3 +10,10 @@ checksum_registry = "patches/checksum-layouts.toml"
 
 [architecture]
 layout = "jk71b"
+
+[[patch]]
+id = "runtime-address-profile"
+label = "Unified production runtime profile"
+kind = "address-profile"
+status = "composed"
+path = "patches/rom-address-profiles.toml"

@@ -10164,13 +10164,76 @@
       "flash_size": 1048576,
       "header_anchor_addr": 1048064,
       "layout_id": "jk71b",
+      "legacy_probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 1020996,
+              "any_of": [
+                "0001CD08"
+              ]
+            },
+            {
+              "hex": "4D53434602",
+              "offset": 0,
+              "section_id": "MS_CFG"
+            },
+            {
+              "hex": "A55A5AA5",
+              "offset": 28,
+              "section_id": "MS_CFG"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "hex": "4D53504501",
+                  "offset": 0,
+                  "section_id": "MS_PE"
+                },
+                {
+                  "hex": "5AA5A55A",
+                  "offset": 12,
+                  "section_id": "MS_PE"
+                }
+              ]
+            }
+          }
+        }
+      },
       "mcu": "SH7058",
       "roms": [
         "JK71B"
       ],
-      "shard_sha256": "7530e8bd4028b1b71fdc6018874ee3ca8b7b078be95bfccd4cb82d71c2e69886",
-      "status": "planned",
-      "supported_features": []
+      "sections": {
+        "CAN_CFG": {
+          "base": 1041920,
+          "size": 16
+        },
+        "MS_CFG": {
+          "base": 1043712,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 1045760,
+          "size": 16
+        },
+        "MS_SLOTS": {
+          "base": 118784,
+          "size": 4960
+        },
+        "MS_SLOTS_ALT": {
+          "base": 125824,
+          "size": 320
+        }
+      },
+      "shard_sha256": "38b9be1631cd334c29039b43c8c05928936d28ab580d1f14576b7c36eb941b41",
+      "status": "ready",
+      "supported_features": [
+        "map_switching",
+        "can_telemetry"
+      ]
     },
     "jk75c": {
       "canonical_rom": "JK75C",
@@ -10200,13 +10263,76 @@
       "flash_size": 1048576,
       "header_anchor_addr": 1048064,
       "layout_id": "jk75c",
+      "legacy_probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 1023972,
+              "any_of": [
+                "0001CE08"
+              ]
+            },
+            {
+              "hex": "4D53434602",
+              "offset": 0,
+              "section_id": "MS_CFG"
+            },
+            {
+              "hex": "A55A5AA5",
+              "offset": 28,
+              "section_id": "MS_CFG"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "hex": "4D53504501",
+                  "offset": 0,
+                  "section_id": "MS_PE"
+                },
+                {
+                  "hex": "5AA5A55A",
+                  "offset": 12,
+                  "section_id": "MS_PE"
+                }
+              ]
+            }
+          }
+        }
+      },
       "mcu": "SH7058",
       "roms": [
         "JK75C"
       ],
-      "shard_sha256": "bfab00b5b55a6a39f8d6d2b385951f035b8d41389398d10164669bd50e87a5b9",
-      "status": "planned",
-      "supported_features": []
+      "sections": {
+        "CAN_CFG": {
+          "base": 1041920,
+          "size": 16
+        },
+        "MS_CFG": {
+          "base": 1043712,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 1045760,
+          "size": 16
+        },
+        "MS_SLOTS": {
+          "base": 119040,
+          "size": 4960
+        },
+        "MS_SLOTS_ALT": {
+          "base": 126080,
+          "size": 320
+        }
+      },
+      "shard_sha256": "0805e48f1c5361ac3d92816ed7138189bf05630a94e32ce1ca54f33c362a24fd",
+      "status": "ready",
+      "supported_features": [
+        "map_switching",
+        "can_telemetry"
+      ]
     },
     "jk78c": {
       "canonical_rom": "JK78C",
@@ -12662,6 +12788,6 @@
     ]
   },
   "pack_format": "patch-pack-sharded-v1",
-  "pack_version": "v1-6a9d314e123c",
+  "pack_version": "v1-849e73de12a4",
   "schema_version": 1
 }

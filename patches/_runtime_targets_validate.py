@@ -24,7 +24,7 @@ from patches._runtime_targets_types import (
     RuntimeTargetError,
 )
 from patches.core import layout as core_layout
-from tools.rom_builder import mailbox
+from tools.rom_builder import allocator, mailbox
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -106,7 +106,32 @@ def _project_can(  # noqa: PLR0913
         _resolve_can_mailbox(profile, base, mailbox_allocation)
     )
     base_map = map_switching.load_layout()
-    rom_offset = profile.injected_rom.start - base_map.free_rom.start
+    if profile.injected_can_rom is not None:
+        rom_offset = profile.injected_can_rom.start - base.owned_rom.start
+        owned_rom_end = profile.injected_can_rom.end
+        carved_rom = allocator.carve_intervals(
+            profile.free_rom_windows,
+            space="flash",
+            flash_size=profile.rom_size,
+        )
+        can_iv = allocator.AddressInterval(
+            profile.injected_can_rom.start, profile.injected_can_rom.end, "injected_can_rom"
+        )
+        containing = next(
+            (interval for _name, interval in carved_rom if interval.contains(can_iv)),
+            None,
+        )
+        if containing is None:
+            raise RuntimeTargetError(
+                f"{profile.rom}: injected_can_rom lies outside carved verified free_rom_windows"
+            )
+        can_free_rom = core_layout.AddressRange(containing.start, containing.end, "free_rom")
+    else:
+        rom_offset = profile.injected_rom.start - base_map.free_rom.start
+        owned_rom_end = profile.injected_rom.end
+        can_free_rom = core_layout.AddressRange(
+            profile.free_rom.start, profile.free_rom.end, "free_rom"
+        )
     ram_offset = profile.injected_ram.start - base_map.ram.reservation.start
     equ_header = target_symbols.render_equ_header(
         profile.rom,
@@ -175,13 +200,13 @@ def _project_can(  # noqa: PLR0913
         source_sha256=source_sha256,
         base_composition_sha256=rolling_stage_sha256,
         expected_composition_sha256=telemetry_stage_sha256,
-        free_rom=core_layout.AddressRange(profile.free_rom.start, profile.free_rom.end, "free_rom"),
+        free_rom=can_free_rom,
         owned_rom=core_layout.AddressRange(
             base.owned_rom.start + rom_offset,
-            profile.injected_rom.end,
+            owned_rom_end,
             "owned_rom",
         ),
-        reserved_rom=core_layout.AddressRange(extra_end, profile.injected_rom.end, "reserved_rom"),
+        reserved_rom=core_layout.AddressRange(extra_end, owned_rom_end, "reserved_rom"),
         configuration=_shift_range(base.configuration, rom_offset),
         mailbox_record_address=mailbox_record_address,
         mailbox_record_stock=mailbox_record_stock,
@@ -293,6 +318,12 @@ def _validate_projected_allocations(
             not _mailbox_record_matches(target, profile),
         )
     )
+    if profile.injected_can_rom is not None and target.telemetry_layout is not None:
+        allocation_differs = (
+            allocation_differs
+            or target.telemetry_layout.owned_rom.start != profile.injected_can_rom.start
+            or target.telemetry_layout.owned_rom.end != profile.injected_can_rom.end
+        )
     if profile.has_dual_cvtc:
         extra = profile.extra_cvtc_storage
         exhaust = target.map_layout.family_by_key["exhaust_cvtc_target"]

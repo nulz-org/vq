@@ -32,6 +32,16 @@ def _envelope_rom_offset(profile: AddressProfile, map_layout: map_switching_layo
     return profile.injected_rom.start - map_layout.free_rom.start
 
 
+def _can_rom_offset(
+    profile: AddressProfile,
+    map_layout: map_switching_layout.Layout,
+    telemetry_layout: can_telemetry_layout.Layout,
+) -> int:
+    if profile.injected_can_rom is not None:
+        return profile.injected_can_rom.start - telemetry_layout.owned_rom.start
+    return _envelope_rom_offset(profile, map_layout)
+
+
 def _envelope_ram_offset(profile: AddressProfile, map_layout: map_switching_layout.Layout) -> int:
     return profile.injected_ram.start - map_layout.ram.reservation.start
 
@@ -277,7 +287,7 @@ def _validate_can_hooks(
     map_layout: map_switching_layout.Layout,
     telemetry_layout: can_telemetry_layout.Layout,
 ) -> None:
-    rom_offset = _envelope_rom_offset(profile, map_layout)
+    rom_offset = _can_rom_offset(profile, map_layout, telemetry_layout)
     telemetry_code = telemetry_layout.code_region_by_key
     expected = {
         "coherent_snapshot_call": _rebased(telemetry_code["main_wrapper"].entry, rom_offset),
@@ -448,6 +458,63 @@ def _validate_memory_windows(profile: AddressProfile) -> None:
         )
 
 
+def _validate_split_can_rom_bounds(profile: AddressProfile, can_rom: AddressRange) -> None:
+    if can_rom.start < allocator.MIN_PATCH_FLASH_ADDR or can_rom.end > profile.rom_size:
+        raise AddressProfileError(f"{profile.rom}: injected_can_rom is out of flash bounds")
+    anchor = AddressRange(
+        profile.header_anchor_addr, profile.header_anchor_addr + vqbh.VQBH_SLOT_SIZE
+    )
+    if can_rom.overlaps(profile.injected_rom) or can_rom.overlaps(anchor):
+        raise AddressProfileError(
+            f"{profile.rom}: injected_can_rom overlaps injected_rom or VQBH header_anchor_addr slot"
+        )
+    carved_rom = allocator.carve_intervals(
+        profile.free_rom_windows,
+        space="flash",
+        flash_size=profile.rom_size,
+    )
+    can_iv = allocator.AddressInterval(can_rom.start, can_rom.end, "injected_can_rom")
+    if not any(interval.contains(can_iv) for _name, interval in carved_rom):
+        raise AddressProfileError(
+            f"{profile.rom}: injected_can_rom [{can_rom.start:#08x}..{can_rom.end:#08x}) "
+            "does not fit inside any carved verified free_rom_window"
+        )
+
+
+def _validate_split_can_rom(
+    profile: AddressProfile,
+    telemetry_layout: can_telemetry_layout.Layout,
+) -> None:
+    can_rom = profile.injected_can_rom
+    if can_rom is None:
+        return
+    if profile.is_canonical_7mfk or not profile.capabilities.can_telemetry:
+        raise AddressProfileError(
+            f"{profile.rom}: split injected_can_rom requires a non-canonical layout "
+            "with can_telemetry enabled"
+        )
+    if profile.has_dual_cvtc or profile.has_ignition_state_surfaces:
+        raise AddressProfileError(
+            f"{profile.rom}: split injected_can_rom is not supported with "
+            "extra_cvtc_storage or ignition_state_storage"
+        )
+    can_offset = can_rom.start - telemetry_layout.owned_rom.start
+    if can_offset % 0x100:
+        raise AddressProfileError(
+            f"{profile.rom}: injected_can_rom offset must preserve 256-byte alignment"
+        )
+    min_reserved_start = (
+        telemetry_layout.reserved_rom.start + can_offset + (0x80 if profile.is_vq37 else 0)
+    )
+    max_can_end = telemetry_layout.owned_rom.end + can_offset
+    if not min_reserved_start < can_rom.end <= max_can_end:
+        raise AddressProfileError(
+            f"{profile.rom}: injected_can_rom does not contain the active rebased CAN "
+            "telemetry layout with non-empty reserve or exceeds its canonical budget"
+        )
+    _validate_split_can_rom_bounds(profile, can_rom)
+
+
 def _validate_rebased_ranges(
     profile: AddressProfile,
     map_layout: map_switching_layout.Layout,
@@ -460,12 +527,16 @@ def _validate_rebased_ranges(
             f"{profile.rom}: injected ROM and RAM offsets must preserve 256-byte alignment"
         )
     expected_rom_start = map_layout.free_rom.start + rom_offset
-    active_rom_end = (
-        telemetry_layout.reserved_rom.start + rom_offset
-        if profile.capabilities.can_telemetry
-        else telemetry_layout.owned_rom.start + rom_offset
-    )
-    maximum_rom_end = telemetry_layout.owned_rom.end + rom_offset
+    if profile.injected_can_rom is not None:
+        active_rom_end = telemetry_layout.owned_rom.start + rom_offset
+        maximum_rom_end = active_rom_end
+    else:
+        active_rom_end = (
+            telemetry_layout.reserved_rom.start + rom_offset
+            if profile.capabilities.can_telemetry
+            else telemetry_layout.owned_rom.start + rom_offset
+        )
+        maximum_rom_end = telemetry_layout.owned_rom.end + rom_offset
     expected_ram = AddressRange(
         map_layout.ram.reservation.start + ram_offset,
         telemetry_layout.ram.reservation.end + ram_offset,
@@ -484,6 +555,7 @@ def _validate_rebased_ranges(
         raise AddressProfileError(f"{profile.rom}: injected ROM is not audited free")
     if not profile.free_ram.contains(profile.injected_ram):
         raise AddressProfileError(f"{profile.rom}: injected RAM is not audited free")
+    _validate_split_can_rom(profile, telemetry_layout)
 
 
 def _validate_extension_rom_claims(profile: AddressProfile) -> None:
@@ -499,6 +571,10 @@ def _validate_extension_rom_claims(profile: AddressProfile) -> None:
         )
     if cf.rom.overlaps(profile.injected_rom) or ee.rom.overlaps(profile.injected_rom):
         raise AddressProfileError(f"{profile.rom}: extension ROM overlaps base injected ROM")
+    if profile.injected_can_rom is not None and (
+        cf.rom.overlaps(profile.injected_can_rom) or ee.rom.overlaps(profile.injected_can_rom)
+    ):
+        raise AddressProfileError(f"{profile.rom}: extension ROM overlaps injected_can_rom")
     if profile.is_canonical_7mfk:
         if not profile.injected_rom.contains(cf.startup_wrapper):
             raise AddressProfileError(

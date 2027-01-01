@@ -205,6 +205,32 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock periodic EEPROM scheduler task entry on jk00d"
 
 [[symbol]]
+layout = "jk71b"
+address = "00085040"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified runtime binding for jk71b \
+(eeprom_request_service_scheduler_entry/fn)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00085580"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified runtime binding for jk75c \
+(eeprom_request_service_scheduler_entry/fn)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0008682c"
 level = "code"

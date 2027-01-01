@@ -370,6 +370,38 @@ at = "jk00d:0000983e"
 value = "0308aa20"
 
 [[symbol]]
+layout = "jk71b"
+address = "0000942a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:0000942a"
+value = "0308aa20"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for feedback_config_record_address on jk71b"
+
+[[symbol]]
+layout = "jk75c"
+address = "00009436"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:00009436"
+value = "0308aa20"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = "Stock HCAN1 record for feedback_config_record_address on jk75c"
+
+[[symbol]]
 layout = "jk78c"
 address = "0000945a"
 

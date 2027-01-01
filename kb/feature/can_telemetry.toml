@@ -2085,6 +2085,162 @@ JK00D."""
 symbol = "ltft_publication_neutral_control/ram"
 
 [[target]]
+layout = "jk71b"
+status = "supported"
+feedback_payload_offset = 42
+mailbox_index = 26
+mailbox_mask = 1024
+
+[target.basis]
+can = """
+HCAN1 D800 initialization, the SLE1 vector, exact serializer, mailbox \
+records, payload binding, and knock-event path bind the transport runtime in \
+the split verified_tail CAN window."""
+telemetry = """
+ECU-RAM fields use per-layout source symbols (31 active VQ37VHR sources). \
+Exhaust CVTC fields are absent on VQ37VHR and read cleared reserved RAM at \
+telemetry_zero_source."""
+
+[target.hooks.coherent_snapshot_call]
+hook = "coherent_snapshot_call/hook"
+replacement = "000fda80"
+
+[target.hooks.hcan1_primary_init]
+hook = "hcan1_primary_init/hook"
+replacement = "000fe610"
+
+[target.hooks.hcan1_recovery_init]
+hook = "hcan1_recovery_init/hook"
+replacement = "000fe610"
+
+[target.hooks.hcan1_sle1_vector]
+hook = "hcan1_sle1_vector/hook"
+replacement = "000fe000"
+
+[target.hooks.knock_interval_latch]
+hook = "knock_interval_latch/hook"
+replacement = "000fdab0"
+
+[target.hooks.knock_margin_latch]
+hook = "knock_margin_latch/hook"
+replacement = "000fde00"
+
+[target.hooks.startup_state_clear]
+hook = "startup_initializer/hook"
+note = "Telemetry clear chains from the map startup literal"
+replacement = "000fdaf0"
+
+[target.notes]
+feedback_payload_offset = "Target serializer writes the eight payload bytes at base plus 0x2a"
+mailbox_index = "Target uses physical mailbox 26"
+mailbox_mask = "HCAN1 mailbox 26 pending mask is unchanged"
+
+[target.roles.alpha_n_flow_raw]
+note = """
+The high byte of this word is the column of the target Fuel Compensation \
+surfaces, matching jk78c."""
+symbol = "fuel_compensation_column_coordinate_snapshot/ram"
+
+[target.symbols]
+coherent_snapshot = "coherent_snapshot/fn"
+feedback_config_record_address = "feedback_config_record_address/tbl"
+feedback_dispatch_literal = "cruise_feedback_serializer/hook"
+feedback_payload_base = "feedback_payload_base/ram"
+feedback_payload_base_literal = "feedback_payload_base_literal/const"
+feedback_status_byte = "feedback_status_byte/ram"
+hcan1_init = "hcan1_init/fn"
+knock_channel_alternate = "knock_channel_alternate/ram"
+knock_channel_primary = "knock_channel_primary/ram"
+knock_count = "knock_count/ram"
+knock_function = "knock_function/fn"
+knock_mask = "knock_mask/ram"
+knock_metric_base = "knock_metric_base/ram"
+knock_selector_config = "knock_selector_config/tbl"
+knock_threshold_base = "knock_threshold_base/ram"
+mailbox_data = "mailbox_data/reg"
+mailbox_record_address = "mailbox_record_address/tbl"
+occupied_mailbox_record_address = "occupied_mailbox_record_address/tbl"
+stock_sle1_isr = "stock_sle1_isr/fn"
+
+[[target]]
+layout = "jk75c"
+status = "supported"
+feedback_payload_offset = 42
+mailbox_index = 26
+mailbox_mask = 1024
+
+[target.basis]
+can = """
+HCAN1 D800 initialization, the SLE1 vector, exact serializer, mailbox \
+records, payload binding, and knock-event path bind the transport runtime in \
+the split verified_tail CAN window."""
+telemetry = """
+ECU-RAM fields use per-layout source symbols (31 active VQ37VHR sources). \
+Exhaust CVTC fields are absent on VQ37VHR and read cleared reserved RAM at \
+telemetry_zero_source."""
+
+[target.hooks.coherent_snapshot_call]
+hook = "coherent_snapshot_call/hook"
+replacement = "000fda80"
+
+[target.hooks.hcan1_primary_init]
+hook = "hcan1_primary_init/hook"
+replacement = "000fe610"
+
+[target.hooks.hcan1_recovery_init]
+hook = "hcan1_recovery_init/hook"
+replacement = "000fe610"
+
+[target.hooks.hcan1_sle1_vector]
+hook = "hcan1_sle1_vector/hook"
+replacement = "000fe000"
+
+[target.hooks.knock_interval_latch]
+hook = "knock_interval_latch/hook"
+replacement = "000fdab0"
+
+[target.hooks.knock_margin_latch]
+hook = "knock_margin_latch/hook"
+replacement = "000fde00"
+
+[target.hooks.startup_state_clear]
+hook = "startup_initializer/hook"
+note = "Telemetry clear chains from the map startup literal"
+replacement = "000fdaf0"
+
+[target.notes]
+feedback_payload_offset = "Target serializer writes the eight payload bytes at base plus 0x2a"
+mailbox_index = "Target uses physical mailbox 26"
+mailbox_mask = "HCAN1 mailbox 26 pending mask is unchanged"
+
+[target.roles.alpha_n_flow_raw]
+note = """
+The high byte of this word is the column of the target Fuel Compensation \
+surfaces, matching jk78c."""
+symbol = "fuel_compensation_column_coordinate_snapshot/ram"
+
+[target.symbols]
+coherent_snapshot = "coherent_snapshot/fn"
+feedback_config_record_address = "feedback_config_record_address/tbl"
+feedback_dispatch_literal = "cruise_feedback_serializer/hook"
+feedback_payload_base = "feedback_payload_base/ram"
+feedback_payload_base_literal = "feedback_payload_base_literal/const"
+feedback_status_byte = "feedback_status_byte/ram"
+hcan1_init = "hcan1_init/fn"
+knock_channel_alternate = "knock_channel_alternate/ram"
+knock_channel_primary = "knock_channel_primary/ram"
+knock_count = "knock_count/ram"
+knock_function = "knock_function/fn"
+knock_mask = "knock_mask/ram"
+knock_metric_base = "knock_metric_base/ram"
+knock_selector_config = "knock_selector_config/tbl"
+knock_threshold_base = "knock_threshold_base/ram"
+mailbox_data = "mailbox_data/reg"
+mailbox_record_address = "mailbox_record_address/tbl"
+occupied_mailbox_record_address = "occupied_mailbox_record_address/tbl"
+stock_sle1_isr = "stock_sle1_isr/fn"
+
+[[target]]
 layout = "jk78c"
 status = "supported"
 feedback_payload_offset = 42

@@ -24,6 +24,7 @@ from patches._rom_address_profiles_schema import (
     MCU_VALUES,
     PROFILE_BASE_FIELDS,
     PROFILE_OPTIONAL_FIELDS,
+    PROFILE_SCALAR_INT_KEYS,
     TELEMETRY_COMPLETIONS,
     UNREFERENCED_ROUTINE_KEYS,
     AddressProfile,
@@ -546,6 +547,21 @@ def _nonempty_text(value: object, context: str) -> str:
     return value
 
 
+def _parse_injected_can_rom(table: Mapping[str, object], context: str) -> AddressRange | None:
+    lo, hi = table.get("injected_can_rom_start"), table.get("injected_can_rom_end")
+    if (lo is None) != (hi is None):
+        raise AddressProfileError(
+            f"{context}: injected_can_rom_start and injected_can_rom_end must both be set "
+            "or both omitted"
+        )
+    if lo is None:
+        return None
+    return AddressRange(
+        _uint(lo, f"{context}.injected_can_rom_start"),
+        _uint(hi, f"{context}.injected_can_rom_end"),
+    )
+
+
 def _parse_profile(layout_id: str, row: object, context: str) -> AddressProfile:
     if not isinstance(row, dict):
         raise AddressProfileError(f"{context}: expected a TOML table")
@@ -579,21 +595,7 @@ def _parse_profile(layout_id: str, row: object, context: str) -> AddressProfile:
     hcan1_mailbox_table = _hcan1_mailbox_table(
         table["hcan1_mailbox_table"], f"{context}.hcan1_mailbox_table"
     )
-    scalar_ints = {
-        key: _uint(table[key], f"{context}.{key}")
-        for key in (
-            "rom_size",
-            "header_anchor_addr",
-            "free_rom_start",
-            "free_rom_end",
-            "injected_rom_start",
-            "injected_rom_end",
-            "free_ram_start",
-            "free_ram_end",
-            "injected_ram_start",
-            "injected_ram_end",
-        )
-    }
+    scalar_ints = {key: _uint(table[key], f"{context}.{key}") for key in PROFILE_SCALAR_INT_KEYS}
     free_rom_windows = _memory_windows(
         table["free_rom_windows"], f"{context}.free_rom_windows", is_flash=True
     )
@@ -602,7 +604,6 @@ def _parse_profile(layout_id: str, row: object, context: str) -> AddressProfile:
     )
     family = _nonempty_text(table["family"], f"{context}.family")
     layout_source = _nonempty_text(table["layout_source"], f"{context}.layout_source")
-
     evidence_keys = EVIDENCE_KEYS if capabilities.rolling_launch else EVIDENCE_KEYS - {"rolling"}
     evidence_table = _require_table(table["evidence"], evidence_keys, f"{context}.evidence")
     evidence = tuple(
@@ -610,7 +611,6 @@ def _parse_profile(layout_id: str, row: object, context: str) -> AddressProfile:
         for key in sorted(evidence_table)
     )
     is_canonical_7mfk = layout_id == "7mfk"
-
     live_tuning_pool_size: int | None = None
     if "live_tuning_pool_size" in table:
         pool_size = _uint(
@@ -625,6 +625,7 @@ def _parse_profile(layout_id: str, row: object, context: str) -> AddressProfile:
             )
         live_tuning_pool_size = pool_size
 
+    injected_can_rom = _parse_injected_can_rom(table, context)
     raw_map_hooks = table.get("map_hooks")
     has_second_4e1c0 = is_canonical_7mfk or (
         isinstance(raw_map_hooks, dict) and "ignition_lookup_4e1c0_b" in raw_map_hooks
@@ -790,6 +791,7 @@ def _parse_profile(layout_id: str, row: object, context: str) -> AddressProfile:
             else None
         ),
         live_tuning_pool_size=live_tuning_pool_size,
+        injected_can_rom=injected_can_rom,
     )
     _validate_structure(profile)
     return profile

@@ -378,6 +378,44 @@ value = 268
 mode = "base"
 
 [[symbol]]
+layout = "jk71b"
+address = "00021b1c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00021b1c"
+value = "000623e4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified knock_interval_latch hook on jk71b at 0x00021b1c (stock \
+0x000623e4)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00021b1c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:00021b1c"
+value = "00062550"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified knock_interval_latch hook on jk75c at 0x00021b1c (stock \
+0x00062550)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00021b70"
 
@@ -600,3 +638,15 @@ kind = "rom-bytes"
 supports = "identity"
 at = "6ge0c:00022368"
 value = "0007993c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:00021b1c"
+value = "00062550"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00021b1c"
+value = "000623e4"

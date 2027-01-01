@@ -308,6 +308,16 @@ def _address_profile_objects(spec: Mapping[str, Any], rom_size: int) -> list[dic
             ),
         ),
     )
+    if profile.injected_can_rom is not None:
+        scope.add(
+            "patch-claim",
+            "injected-can-rom",
+            (profile.injected_can_rom.start, profile.injected_can_rom.end),
+            f"{patch_label} split CAN telemetry allocation",
+            _PatchDetails(
+                description="Split-window CAN Telemetry v3 Flash allocation in verified tail.",
+            ),
+        )
     _add_profile_hooks_and_dids(scope, profile, rom_size)
 
     if (

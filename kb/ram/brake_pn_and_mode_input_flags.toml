@@ -719,6 +719,28 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Active-high brake switch status byte for cruise-free selector on jk00d"
 
 [[symbol]]
+layout = "jk71b"
+address = "ffff2311"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk71b (brake_pn_and_mode_input_flags/ram)."
+
+[[symbol]]
+layout = "jk75c"
+address = "ffff2321"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk75c (brake_pn_and_mode_input_flags/ram)."
+
+[[symbol]]
 layout = "jk78c"
 address = "ffff23b1"
 level = "code"

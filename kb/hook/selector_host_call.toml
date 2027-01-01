@@ -361,6 +361,42 @@ at = "jk00d:000dac1c"
 to = "7mfk:000ce8dc"
 
 [[symbol]]
+layout = "jk71b"
+address = "000f9444"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:000f9444"
+value = "000fb5d0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified selector_host_call hook on jk71b at 0x000f9444 (stock 0x000fb5d0)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000f9fe4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:000f9fe4"
+value = "000fc18c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified selector_host_call hook on jk75c at 0x000f9fe4 (stock 0x000fc18c)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000fb260"
 
@@ -575,3 +611,15 @@ kind = "rom-bytes"
 supports = "identity"
 at = "6ge0c:00166e64"
 value = "0016a180"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:000f9fe4"
+value = "000fc18c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:000f9444"
+value = "000fb5d0"

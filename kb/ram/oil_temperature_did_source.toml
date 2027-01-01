@@ -613,6 +613,28 @@ count = 1
 value = 19
 
 [[symbol]]
+layout = "jk71b"
+address = "ffff1171"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk71b (oil_temperature_did_source/ram)."
+
+[[symbol]]
+layout = "jk75c"
+address = "ffff1171"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk75c (oil_temperature_did_source/ram)."
+
+[[symbol]]
 layout = "jk78c"
 address = "ffff1171"
 

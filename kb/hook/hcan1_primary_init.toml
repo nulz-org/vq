@@ -351,6 +351,42 @@ at = "jk00d:0002e0e6"
 to = "7mfk:0002d7fc"
 
 [[symbol]]
+layout = "jk71b"
+address = "000302f4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:000302f4"
+value = "000e88a6"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified hcan1_primary_init hook on jk71b at 0x000302f4 (stock 0x000e88a6)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000302f0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:000302f0"
+value = "000e9446"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified hcan1_primary_init hook on jk75c at 0x000302f0 (stock 0x000e9446)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000306a0"
 
@@ -566,3 +602,15 @@ kind = "rom-bytes"
 supports = "identity"
 at = "6ge0c:0003a8f8"
 value = "00150bec"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:000302f0"
+value = "000e9446"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:000302f4"
+value = "000e88a6"

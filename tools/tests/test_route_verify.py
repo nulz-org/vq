@@ -530,7 +530,7 @@ def test_firmware_layouts_path_level_targeting_and_non_registered_filtering():
 
     for non_target_rom in (
         "rom-images/31000-JK04C/JK04C.bin",
-        "rom-images/23710-JK75C/JK75C.bin",
+        "rom-images/23710-6GG0C/6GG0C.bin",
     ):
         decision = route_verify.route_paths([non_target_rom])
         assert not decision.firmware, non_target_rom
@@ -544,6 +544,14 @@ def test_firmware_layouts_path_level_targeting_and_non_registered_filtering():
     registered_6ge0c = route_verify.route_paths(["rom-images/23710-6GE0C/6GE0C.bin"])
     assert registered_6ge0c.firmware
     assert registered_6ge0c.firmware_layouts == ("6ge0c",)
+
+    registered_jk75c = route_verify.route_paths(["rom-images/23710-JK75C/JK75C.bin"])
+    assert registered_jk75c.firmware
+    assert registered_jk75c.firmware_layouts == ("jk75c",)
+
+    registered_jk71b = route_verify.route_paths(["rom-images/23710-JK71B/JK71B.bin"])
+    assert registered_jk71b.firmware
+    assert registered_jk71b.firmware_layouts == ("jk71b",)
 
 
 def _git_commit_repo(repo: Path, files: dict[str, str], msg: str) -> str:

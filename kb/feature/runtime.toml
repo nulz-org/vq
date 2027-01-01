@@ -1851,6 +1851,168 @@ off_table_mb31_available = true
 valid_tx_types = [3, 4]
 
 [[target]]
+layout = "jk71b"
+status = "supported"
+cvtc_model = "vvel_intake"
+free_ram_end = "ffff7000"
+free_ram_start = "ffff6400"
+free_rom_end = "00020000"
+free_rom_start = "0001ccb0"
+header_anchor_addr = "000ffe00"
+ignition_coordinator = "vq37_gated_no_state"
+injected_can_rom_end = "000fed00"
+injected_can_rom_start = "000fda80"
+injected_ram_end = "ffff6700"
+injected_ram_start = "ffff6400"
+injected_rom_end = "0001ee80"
+injected_rom_start = "0001cd08"
+interp_model = "split"
+mcu = "SH7058"
+rom_size = 1048576
+sh7059_ram_test_audited = false
+telemetry_completion = "tail_chain"
+telemetry_zero_source = "ffff651e"
+
+[target.basis]
+free_ram = """
+Stock binary RAM audit verifies 0xFFFF6400..0xFFFF6FFF (3,072 bytes above \
+the 0xFFFF63DE Standby-RAM trailer and below the 0xFFFF7000 stack watermark) \
+plus 0xFFFF0C00..0xFFFF0FFF (1,024 bytes above the 0xFFFF0AF4 boot-kernel \
+ceiling, excluding the 0xFFFF013C..0xFFFF0800 SH7058 debug monitor)."""
+free_rom = """
+Two-window Flash allocation across erased cal_envelope \
+0x0001ccb0..0x0001ffff (map_switching core) and verified_tail \
+0x000fcddc..0x000fff7f (split CAN telemetry, cruise-free, EEPROM \
+persistence, and VQBH anchor); zero real stock references enter either \
+window."""
+
+[[target.free_ram_windows]]
+end = "ffff7000"
+name = "primary"
+start = "ffff6400"
+verified = true
+
+[[target.free_ram_windows]]
+end = "ffff1000"
+name = "secondary"
+start = "ffff0c00"
+verified = true
+
+[[target.free_rom_windows]]
+end = "00020000"
+is_tail = false
+name = "cal_envelope"
+start = "0001ccb0"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000fff80"
+is_tail = true
+name = "verified_tail"
+start = "000fcddc"
+verified = true
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 30
+mailbox_table_start = "0000941a"
+off_table_mb31_available = true
+valid_tx_types = [3, 4]
+
+[target.notes]
+free_ram_end = "Audited free RAM ends at this exclusive address"
+free_ram_start = "Audited free RAM starts above the Standby-RAM trailer"
+free_rom_end = "The cal_envelope erased span ends at 0x00020000"
+free_rom_start = "The cal_envelope erased span begins before map_switching"
+injected_can_rom_end = """
+Split CAN Telemetry v3 allocation ends with erased reserve in verified_tail"""
+injected_can_rom_start = "Base of relocated CAN Telemetry v3 inside verified_tail"
+injected_ram_end = "Runtime uses 0x300 bytes inside the primary RAM window"
+injected_ram_start = "Base of relocated runtime RAM inside the primary window"
+injected_rom_end = "Relocated Map Switching core ends inside cal_envelope before 0x00020000"
+injected_rom_start = "Entry of relocated Map Switching inside cal_envelope"
+
+[[target]]
+layout = "jk75c"
+status = "supported"
+cvtc_model = "vvel_intake"
+free_ram_end = "ffff7000"
+free_ram_start = "ffff6500"
+free_rom_end = "00020000"
+free_rom_start = "0001cd14"
+header_anchor_addr = "000ffe00"
+ignition_coordinator = "vq37_gated_no_state"
+injected_can_rom_end = "000fed00"
+injected_can_rom_start = "000fda80"
+injected_ram_end = "ffff6800"
+injected_ram_start = "ffff6500"
+injected_rom_end = "0001ef80"
+injected_rom_start = "0001ce08"
+interp_model = "split"
+mcu = "SH7058"
+rom_size = 1048576
+sh7059_ram_test_audited = false
+telemetry_completion = "tail_chain"
+telemetry_zero_source = "ffff661e"
+
+[target.basis]
+free_ram = """
+Stock binary RAM audit verifies 0xFFFF6500..0xFFFF6FFF (2,816 bytes above \
+the 0xFFFF641E Standby-RAM trailer and below the 0xFFFF7000 stack watermark) \
+plus 0xFFFF0C00..0xFFFF0FFF (1,024 bytes above the 0xFFFF0AF4 boot-kernel \
+ceiling, excluding the 0xFFFF013C..0xFFFF0800 SH7058 debug monitor)."""
+free_rom = """
+Two-window Flash allocation across erased cal_envelope \
+0x0001cd14..0x0001ffff (map_switching core) and verified_tail \
+0x000fd980..0x000fff7f (split CAN telemetry, cruise-free, EEPROM \
+persistence, and VQBH anchor); zero real stock references enter either \
+window."""
+
+[[target.free_ram_windows]]
+end = "ffff7000"
+name = "primary"
+start = "ffff6500"
+verified = true
+
+[[target.free_ram_windows]]
+end = "ffff1000"
+name = "secondary"
+start = "ffff0c00"
+verified = true
+
+[[target.free_rom_windows]]
+end = "00020000"
+is_tail = false
+name = "cal_envelope"
+start = "0001cd14"
+verified = true
+
+[[target.free_rom_windows]]
+end = "000fff80"
+is_tail = true
+name = "verified_tail"
+start = "000fd980"
+verified = true
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 30
+mailbox_table_start = "00009426"
+off_table_mb31_available = true
+valid_tx_types = [3, 4]
+
+[target.notes]
+free_ram_end = "Audited free RAM ends at this exclusive address"
+free_ram_start = "Audited free RAM starts above the Standby-RAM trailer"
+free_rom_end = "The cal_envelope erased span ends at 0x00020000"
+free_rom_start = "The cal_envelope erased span begins before map_switching"
+injected_can_rom_end = """
+Split CAN Telemetry v3 allocation ends with erased reserve in verified_tail"""
+injected_can_rom_start = "Base of relocated CAN Telemetry v3 inside verified_tail"
+injected_ram_end = "Runtime uses 0x300 bytes inside the primary RAM window"
+injected_ram_start = "Base of relocated runtime RAM inside the primary window"
+injected_rom_end = "Relocated Map Switching core ends inside cal_envelope before 0x00020000"
+injected_rom_start = "Entry of relocated Map Switching inside cal_envelope"
+
+[[target]]
 layout = "jk78c"
 status = "supported"
 cvtc_model = "vvel_intake"

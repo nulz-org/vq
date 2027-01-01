@@ -316,7 +316,7 @@ def _feature_points(
             continue
         spans = [
             f"{label} {target[f'injected_{space}_start']}..{target[f'injected_{space}_end']}"
-            for space, label in (("rom", "ROM"), ("ram", "RAM"))
+            for space, label in (("rom", "ROM"), ("can_rom", "CAN ROM"), ("ram", "RAM"))
             if target.get(f"injected_{space}_start") and target.get(f"injected_{space}_end")
         ]
         entries = sorted((target.get("hooks") or {}).items())

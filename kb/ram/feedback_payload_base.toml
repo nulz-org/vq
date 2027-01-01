@@ -387,6 +387,28 @@ to = "7mfk:000933c0"
 value = "ffff3bfb"
 
 [[symbol]]
+layout = "jk71b"
+address = "ffff3c6b"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk71b (feedback_payload_base/ram)."
+
+[[symbol]]
+layout = "jk75c"
+address = "ffff3c93"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk75c (feedback_payload_base/ram)."
+
+[[symbol]]
 layout = "jk78c"
 address = "ffff3d33"
 

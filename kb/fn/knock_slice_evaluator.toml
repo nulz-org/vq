@@ -516,6 +516,28 @@ count = 1
 value = "mnemonic"
 
 [[symbol]]
+layout = "jk71b"
+address = "00063778"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk71b (knock_slice_evaluator/fn)."
+
+[[symbol]]
+layout = "jk75c"
+address = "000638e4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk75c (knock_slice_evaluator/fn)."
+
+[[symbol]]
 layout = "jk78c"
 address = "00063ac8"
 former = ["flying-llama/fn/jk78c-00063ac8"]

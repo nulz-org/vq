@@ -130,6 +130,8 @@ SCALAR_ORDER = (
     "free_rom_end",
     "injected_rom_start",
     "injected_rom_end",
+    "injected_can_rom_start",
+    "injected_can_rom_end",
     "free_ram_start",
     "free_ram_end",
     "injected_ram_start",

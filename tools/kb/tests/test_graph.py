@@ -463,7 +463,8 @@ class ClaimRowsTest(unittest.TestCase):
             if "layouts" in row["props"]
         }
         self.assertEqual(
-            requires[("map_switching/feature", "rev_fuel_cut_state/ram")], ["1me3b", "1nd", "jk78c"]
+            requires[("map_switching/feature", "rev_fuel_cut_state/ram")],
+            ["1me3b", "1nd", "jk71b", "jk75c", "jk78c"],
         )
         self.assertIn("7mfk", requires[("map_switching/feature", "over_run_fuel_cut/tbl")])
         self.assertIn("7mfk", requires[("rolling_launch/feature", "fuel_inhibit/ram")])

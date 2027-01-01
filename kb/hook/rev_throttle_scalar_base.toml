@@ -347,6 +347,44 @@ at = "jk00d:0007a51a"
 to = "7mfk:00077bac"
 
 [[symbol]]
+layout = "jk71b"
+address = "00095708"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00095708"
+value = "00009102"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified rev_throttle_scalar_base hook on jk71b at 0x00095708 (stock \
+0x00009102)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00095d3c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:00095d3c"
+value = "0000910a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified rev_throttle_scalar_base hook on jk75c at 0x00095d3c (stock \
+0x0000910a)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00097170"
 
@@ -560,3 +598,15 @@ kind = "rom-bytes"
 supports = "identity"
 at = "6ge0c:000bff58"
 value = "00009600"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:00095d3c"
+value = "0000910a"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00095708"
+value = "00009102"

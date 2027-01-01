@@ -374,6 +374,44 @@ at = "jk00d:000ca566"
 to = "7mfk:000c3fa4"
 
 [[symbol]]
+layout = "jk71b"
+address = "000e9d64"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:000e9d64"
+value = "000eb224"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified cruise_feedback_serializer hook on jk71b at 0x000e9d64 (stock \
+0x000eb224)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000ea900"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:000ea900"
+value = "000ebdc8"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = """
+Verified cruise_feedback_serializer hook on jk75c at 0x000ea900 (stock \
+0x000ebdc8)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000eba3c"
 
@@ -594,3 +632,15 @@ kind = "rom-bytes"
 supports = "identity"
 at = "6ge0c:00153378"
 value = "00155062"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:000ea900"
+value = "000ebdc8"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:000e9d64"
+value = "000eb224"

@@ -344,6 +344,28 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM queue busy flag byte (idle at 0) on jk00d"
 
 [[symbol]]
+layout = "jk71b"
+address = "ffff2de4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk71b (eeprom_stock_queue_busy/ram)."
+
+[[symbol]]
+layout = "jk75c"
+address = "ffff2dfc"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk75c (eeprom_stock_queue_busy/ram)."
+
+[[symbol]]
 layout = "jk78c"
 address = "ffff2e94"
 level = "code"

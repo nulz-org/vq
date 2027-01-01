@@ -360,6 +360,28 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x180 tachometer RPM high payload byte on jk00d"
 
 [[symbol]]
+layout = "jk71b"
+address = "ffff3cb3"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk71b (can_180_tx_record_payload_base/ram)."
+
+[[symbol]]
+layout = "jk75c"
+address = "ffff3cdb"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "SH7058 VQ37 tight MultiROM"
+note = "Verified runtime binding for jk75c (can_180_tx_record_payload_base/ram)."
+
+[[symbol]]
 layout = "jk78c"
 address = "ffff3d7b"
 level = "code"

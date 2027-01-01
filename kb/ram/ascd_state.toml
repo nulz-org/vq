@@ -661,6 +661,76 @@ count = 1
 value = 52
 
 [[symbol]]
+layout = "jk71b"
+address = "ffff443b"
+
+[[symbol.bit]]
+bit = 4
+name = "main"
+level = "code"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "jk71b:000fad9e"
+value = "cb10"
+note = "or #0x10,r0 sets bit 4 while MAIN is pressed"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "jk71b:000fada2"
+value = "c9ef"
+note = "and #0xef,r0 clears bit 4 otherwise"
+
+[[symbol.bit.evidence]]
+kind = "l0"
+supports = "role"
+at = "jk71b:000fada4"
+note = "stores ascd_state byte on jk71b"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk71b:000fada4"
+note = "Verified ascd_state on jk71b at 0xffff443b (MAIN bit 4)"
+
+[[symbol]]
+layout = "jk75c"
+address = "ffff4463"
+
+[[symbol.bit]]
+bit = 4
+name = "main"
+level = "code"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "jk75c:000fb966"
+value = "cb10"
+note = "or #0x10,r0 sets bit 4 while MAIN is pressed"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "jk75c:000fb96a"
+value = "c9ef"
+note = "and #0xef,r0 clears bit 4 otherwise"
+
+[[symbol.bit.evidence]]
+kind = "l0"
+supports = "role"
+at = "jk75c:000fb96c"
+note = "stores ascd_state byte on jk75c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk75c:000fb96c"
+note = "Verified ascd_state on jk75c at 0xffff4463 (MAIN bit 4)"
+
+[[symbol]]
 layout = "jk78c"
 address = "ffff450b"
 former = ["ascd_state/ram/jk78c-ffff450c"]
