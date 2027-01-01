@@ -25,7 +25,7 @@ from = "maf_range_measured_air_live_1me3b/ram"
 to = "maf_range_measured_air_snapshot_1me3b/ram"
 effect = "copies"
 sign = "none"
-via = ["canram_enable_commit/fn"]
+via = ["coherent_snapshot/fn"]
 
 [[step]]
 from = "maf_range_measured_air_snapshot_1me3b/ram"
@@ -81,14 +81,14 @@ from = "maf_b1/ram"
 to = "maf_range_bank1_voltage_snapshot_1me3b/ram"
 effect = "copies"
 sign = "none"
-via = ["canram_enable_commit/fn"]
+via = ["coherent_snapshot/fn"]
 
 [[step]]
 from = "maf_b2/ram"
 to = "maf_range_bank2_voltage_snapshot_1me3b/ram"
 effect = "copies"
 sign = "none"
-via = ["canram_enable_commit/fn"]
+via = ["coherent_snapshot/fn"]
 
 [[step]]
 from = "maf_range_bank1_voltage_snapshot_1me3b/ram"

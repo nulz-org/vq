@@ -12,7 +12,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from patches import can_telemetry, launch_control, map_switching
+from romcore import rom_homology
+
+from patches import can_telemetry, launch_control, map_switching, rom_address_profiles
 from patches.core import assembly as core_assembly
 from tools.sh_elf_run import verify_launch_control as launch_verifier
 from tools.sh_elf_run import verify_map_switching as base_verifier
@@ -72,6 +74,7 @@ __all__ = [
     "main",
     "marker_cases",
     "relocate_telemetry_ram_literals",
+    "require_coherent_snapshot_hook",
     "require_composition",
     "require_harness_configuration",
     "require_no_hcan_mailbox_movl",
@@ -150,6 +153,35 @@ def dynamic_marker_pattern(
         f"entries={len(layout.code_regions)} frames={len(manifest.frames)} "
         f"fields={len(manifest.fields)} isr_rte={HARNESS_ISR_RETURNS}$"
     )
+
+
+def require_coherent_snapshot_hook(
+    base_layout: map_switching.Layout,
+    telemetry_layout: can_telemetry.Layout,
+    composition: can_telemetry.Composition,
+) -> None:
+    """Fail-closed verification of JK08A coherent_snapshot_call target/caller invariants."""
+    can_hook = telemetry_layout.hook_by_key["coherent_snapshot_call"]
+    startup_hook = next(h for h in base_layout.hooks if h.key == "startup_initializer")
+    main_entry = telemetry_layout.code_region_by_key["main_wrapper"].entry
+    stock_data = rom_homology.load_image("JK08A").data
+    try:
+        rom_address_profiles.validate_coherent_snapshot_callsite(
+            stock_data,
+            can_hook.address,
+            can_hook.stock,
+            startup_hook.address,
+            is_sh7059=False,
+            context="JK08A.coherent_snapshot_call",
+        )
+    except rom_address_profiles.AddressProfileError as error:
+        raise VerificationError(str(error)) from error
+    wired = int.from_bytes(composition.data[can_hook.address : can_hook.address + 4], "big")
+    if wired != main_entry:
+        raise VerificationError(
+            f"JK08A.coherent_snapshot_call: composed pool {can_hook.address:#010x} holds "
+            f"{wired:#010x}, expected main_wrapper {main_entry:#010x}"
+        )
 
 
 def require_composition(
@@ -610,6 +642,7 @@ def verify(*, verbose: bool = False, check_toolchain: bool = True) -> dict[str, 
         blobs = assemble_all_units(telemetry_layout, parsed, build_dir, verbose=verbose)
         audit = can_telemetry.validate_instruction_semantics(telemetry_layout, parsed, blobs)
         composition = require_composition(telemetry_layout, blobs)
+        require_coherent_snapshot_hook(base_layout, telemetry_layout, composition)
         (
             fixture,
             base_relocated,

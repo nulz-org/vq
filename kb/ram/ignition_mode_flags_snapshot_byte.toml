@@ -319,21 +319,14 @@ at = "1nd:0006dd38"
 
 [[link]]
 type = "writer"
-to = "canram_enable_commit/fn"
-layouts = ["1nd"]
+to = "coherent_snapshot/fn"
+layouts = ["1nd", "jk78c"]
 relies = "structure"
 supports = "identity"
 
 [[link.evidence]]
 kind = "l0"
 at = "1nd:00021524"
-
-[[link]]
-type = "writer"
-to = "coherent_snapshot/fn"
-layouts = ["jk78c"]
-relies = "structure"
-supports = "identity"
 
 [[link.evidence]]
 kind = "l0"

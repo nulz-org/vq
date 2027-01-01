@@ -64,11 +64,20 @@ outside all tested instructions. Source bytes, newest BFS, neighbors, MACL, \
 GBR, and saved registers remain unchanged. These cases establish no other \
 copy length, complete scheduler execution, live cadence, or hardware \
 atomicity.""",
+    """
+On 1ND the unconditional byte transfer fffeb7f4 -> fffeb7f3 carries \
+injection-enable state; this is not an immobilizer stage. The \
+layout-specific symbol notes identify additional reviewed snapshot \
+transfers.""",
 ]
 level = "code"
 role = "dispatch"
 block = "scheduler/block"
-former = ["periodic_snapshot_dispatch"]
+former = [
+    "periodic_snapshot_dispatch",
+    "canram_enable_commit",
+    "sh7059_periodic_snapshot_1ek7a",
+]
 
 [[ledger]]
 registry = "curated"
@@ -766,14 +775,15 @@ note = "Verified CAN telemetry function coherent_snapshot on 1bf0a at 0x00020e68
 
 [[symbol]]
 layout = "1bu4a"
-address = "00020d04"
+address = "00021240"
 
 [[symbol.evidence]]
-kind = "spec"
+kind = "l0"
 supports = "identity"
-path = "patches/rom-builder.md"
-key = "MultiROM Wave 1.3 correspondence"
-note = "Verified runtime binding for 1bu4a (coherent_snapshot/fn)."
+at = "1bu4a:00021240"
+note = """
+Verified 10.24 ms periodic coherent_snapshot function on 1bu4a at \
+0x00021240."""
 
 [[symbol]]
 layout = "1ca4a"
@@ -807,22 +817,27 @@ note = "Verified CAN telemetry function coherent_snapshot on 1cj1b at 0x00020f3a
 
 [[symbol]]
 layout = "1ek7a"
-address = "00020d20"
+address = "00021274"
+level = "code"
+former = ["sh7059_periodic_snapshot_1ek7a/fn/1ek7a-00021274"]
 
 [[symbol.evidence]]
-kind = "spec"
-path = "patches/can_telemetry/can-telemetry.md"
-note = """
-The application main-loop loads the periodic snapshot target at 0x337C6 and \
-calls it at 0x337C8."""
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00021274"
+note = "10.24 ms periodic coherent snapshot copier on 1ek7a at 0x00021274."
 
 [[symbol.evidence]]
-kind = "rom-bytes"
-at = "1ek7a:00033874"
-value = "00020d20"
-note = """
-The application main-loop loads the periodic snapshot target at 0x337C6 and \
-calls it at 0x337C8."""
+kind = "l0-context"
+at = "1ek7a:000213b2"
+value = {named = ["00021274", "fffe81fc"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+at = "1ek7a:000213cc"
+value = {named = ["00021274", "fffe81c4"], span = 1}
+key = "reference"
 
 [[symbol]]
 layout = "1mb6a"
@@ -836,36 +851,57 @@ note = "Verified CAN telemetry function coherent_snapshot on 1mb6a at 0x00020dba
 
 [[symbol]]
 layout = "1me3b"
-address = "00020d04"
+address = "00021240"
+level = "code"
+former = ["canram_enable_commit/fn/1me3b-00021240"]
+note = """
+The 1ME3B periodic state copier and task dispatcher transfers the \
+normalized-load longword from fffe8048 at 00021298 to fffe8034 at 000212da. \
+It also unconditionally copies the byte fffeb954 to fffeb953 at \
+00021624..00021626. Call 000217ac invokes 000228ec with R2=fffe939c, \
+R1=fffe9300 and R0=0x9c; offset 0x7a copies the live word fffe9416 to \
+snapshot fffe937a. This binding does not identify the producer or physical \
+units of that live word."""
 
 [[symbol.evidence]]
 kind = "l0"
-supports = "homology"
-at = "1me3b:00020d04"
-to = "7mfk:00020dfe"
-note = "Exact target snapshot function is bound by its caller"
+supports = "identity"
+at = "1me3b:00021240"
+note = "10.24 ms periodic coherent snapshot copier on 1me3b at 0x00021240."
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00021626"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000217ac"
 
 [[symbol]]
 layout = "1mh2a"
-address = "00020d24"
+address = "0002127c"
 
 [[symbol.evidence]]
-kind = "spec"
+kind = "l0"
 supports = "identity"
-path = "patches/rom-builder.md"
-key = "MultiROM Wave 1.3 correspondence"
-note = "Verified runtime binding for 1mh2a (coherent_snapshot/fn)."
+at = "1mh2a:0002127c"
+note = """
+Verified 10.24 ms periodic coherent_snapshot function on 1mh2a at \
+0x0002127c."""
 
 [[symbol]]
 layout = "1my2a"
-address = "00020d20"
+address = "00021278"
 
 [[symbol.evidence]]
-kind = "spec"
+kind = "l0"
 supports = "identity"
-path = "patches/rom-builder.md"
-key = "MultiROM Wave 1.3 correspondence"
-note = "Verified runtime binding for 1my2a (coherent_snapshot/fn)."
+at = "1my2a:00021278"
+note = """
+Verified 10.24 ms periodic coherent_snapshot function on 1my2a at \
+0x00021278."""
 
 [[symbol]]
 layout = "1nb0a"
@@ -879,14 +915,31 @@ note = "Verified CAN telemetry function coherent_snapshot on 1nb0a at 0x00020e28
 
 [[symbol]]
 layout = "1nd"
-address = "00020cf4"
+address = "00021218"
+level = "code"
+former = ["canram_enable_commit/fn/1nd-00021218"]
+note = """
+The 1ND periodic state copier and task dispatcher transfers normalized-load \
+fffe8048 (load 00021276) to fffe8034 (store 00021294), copies 0x80 bytes \
+from fffe810c to fffe808c via 00022518 at 00021314 (carrying hulking-caribou \
+fffe8184 -> vehicle_speed fffe8104 at offset 0x78), copies 0x114 bytes from \
+fffe97e4 to fffe96d0 via 00022870 at 00021422 (carrying app1 fffe980a -> \
+fffe96f6, app2 fffe980e -> fffe96fa, ascd_history fffe986f -> fffe975b, \
+tps_b1 fffe98ca -> fffe97b6, tps_b2 fffe98cc -> fffe97b8, secondary_tps_b1 \
+fffe98d2 -> fffe97be, and secondary_tps_b2 fffe98d4 -> fffe97c0), and \
+unconditionally copies fffeb7f4 (0002154c) to fffeb7f3 (0002154e). All 823 \
+instructions agree in stock 1ND0A and 1ND3B."""
+
+[symbol.curated]
+order = 16
+name = "canram_enable_commit"
+notes = [3]
 
 [[symbol.evidence]]
 kind = "l0"
-supports = "homology"
-at = "1nd:00020cf4"
-to = "7mfk:00020dfe"
-note = "Exact target snapshot function is bound by its caller"
+supports = "identity"
+at = "1nd:00021218"
+note = "10.24 ms periodic coherent snapshot copier on 1nd at 0x00021218."
 
 [[symbol]]
 layout = "1nf2d"
@@ -920,91 +973,99 @@ note = "Verified CAN telemetry function coherent_snapshot on 1nh0d at 0x00020dba
 
 [[symbol]]
 layout = "1nk6a"
-address = "00020d0c"
+address = "0002124c"
 
 [[symbol.evidence]]
-kind = "spec"
+kind = "l0"
 supports = "identity"
-path = "patches/rom-builder.md"
-key = "MultiROM Wave 1.3 correspondence"
-note = "Verified runtime binding for 1nk6a (coherent_snapshot/fn)."
+at = "1nk6a:0002124c"
+note = """
+Verified 10.24 ms periodic coherent_snapshot function on 1nk6a at \
+0x0002124c."""
 
 [[symbol]]
 layout = "1pn5a"
-address = "00020d20"
+address = "00021274"
 
 [[symbol.evidence]]
-kind = "spec"
+kind = "l0"
 supports = "identity"
-path = "patches/rom-builder.md"
-key = "MultiROM Wave 1.2 correspondence"
-note = "Verified runtime binding for 1pn5a (coherent_snapshot/fn)."
+at = "1pn5a:00021274"
+note = """
+Verified 10.24 ms periodic coherent_snapshot function on 1pn5a at \
+0x00021274."""
 
 [[symbol]]
 layout = "1ww3b"
-address = "00020d0c"
+address = "0002124c"
 
 [[symbol.evidence]]
-kind = "spec"
+kind = "l0"
 supports = "identity"
-path = "patches/rom-builder.md"
-key = "MultiROM Wave 1.3 correspondence"
-note = "Verified runtime binding for 1ww3b (coherent_snapshot/fn)."
+at = "1ww3b:0002124c"
+note = """
+Verified 10.24 ms periodic coherent_snapshot function on 1ww3b at \
+0x0002124c."""
 
 [[symbol]]
 layout = "3wj0c"
-address = "00020d1c"
+address = "0002126c"
 
 [[symbol.evidence]]
-kind = "spec"
+kind = "l0"
 supports = "identity"
-path = "patches/rom-builder.md"
-key = "MultiROM Wave 1.2 correspondence"
-note = "Verified runtime binding for 3wj0c (coherent_snapshot/fn)."
+at = "3wj0c:0002126c"
+note = """
+Verified 10.24 ms periodic coherent_snapshot function on 3wj0c at \
+0x0002126c."""
 
 [[symbol]]
 layout = "6ga0b"
-address = "00020d1c"
+address = "0002126c"
 
 [[symbol.evidence]]
-kind = "spec"
+kind = "l0"
 supports = "identity"
-path = "patches/rom-builder.md"
-key = "MultiROM Wave 1.3 correspondence"
-note = "Verified runtime binding for 6ga0b (coherent_snapshot/fn)."
+at = "6ga0b:0002126c"
+note = """
+Verified 10.24 ms periodic coherent_snapshot function on 6ga0b at \
+0x0002126c."""
 
 [[symbol]]
 layout = "6gc0b"
-address = "00020d1c"
+address = "0002126c"
 
 [[symbol.evidence]]
-kind = "spec"
+kind = "l0"
 supports = "identity"
-path = "patches/rom-builder.md"
-key = "MultiROM Wave 1.3 correspondence"
-note = "Verified runtime binding for 6gc0b (coherent_snapshot/fn)."
+at = "6gc0b:0002126c"
+note = """
+Verified 10.24 ms periodic coherent_snapshot function on 6gc0b at \
+0x0002126c."""
 
 [[symbol]]
 layout = "6ge0c"
-address = "00020d6c"
+address = "0002137c"
 
 [[symbol.evidence]]
-kind = "spec"
+kind = "l0"
 supports = "identity"
-path = "patches/rom-builder.md"
-key = "MultiROM Wave 1.3 correspondence"
-note = "Verified runtime binding for 6ge0c (coherent_snapshot/fn)."
+at = "6ge0c:0002137c"
+note = """
+Verified 10.24 ms periodic coherent_snapshot function on 6ge0c at \
+0x0002137c."""
 
 [[symbol]]
 layout = "6wa0b"
-address = "00020d1c"
+address = "0002126c"
 
 [[symbol.evidence]]
-kind = "spec"
+kind = "l0"
 supports = "identity"
-path = "patches/rom-builder.md"
-key = "MultiROM Wave 1.2 correspondence"
-note = "Verified runtime binding for 6wa0b (coherent_snapshot/fn)."
+at = "6wa0b:0002126c"
+note = """
+Verified 10.24 ms periodic coherent_snapshot function on 6wa0b at \
+0x0002126c."""
 
 [[symbol]]
 layout = "7mfk"
@@ -1368,14 +1429,15 @@ key = "Bounded injection result snapshot"
 
 [[symbol]]
 layout = "ey00e"
-address = "00020d20"
+address = "00021278"
 
 [[symbol.evidence]]
-kind = "spec"
+kind = "l0"
 supports = "identity"
-path = "patches/rom-builder.md"
-key = "MultiROM Wave 1.2 correspondence"
-note = "Verified runtime binding for ey00e (coherent_snapshot/fn)."
+at = "ey00e:00021278"
+note = """
+Verified 10.24 ms periodic coherent_snapshot function on ey00e at \
+0x00021278."""
 
 [[symbol]]
 layout = "jk00c"
@@ -1448,69 +1510,12 @@ note = "Verified runtime binding for jl20a (coherent_snapshot/fn)."
 
 [[symbol]]
 layout = "jl26b"
-address = "00020d24"
+address = "0002127c"
 
 [[symbol.evidence]]
-kind = "spec"
+kind = "l0"
 supports = "identity"
-path = "patches/rom-builder.md"
-key = "MultiROM Wave 1.2 correspondence"
-note = "Verified runtime binding for jl26b (coherent_snapshot/fn)."
-
-[[link]]
-type = "depends"
-to = "ignition_event_command_pointer_sh7059/const"
-layouts = ["1me3b", "1ek7a", "1nd"]
-role = "dispatch-table-slot"
-note = "The postincrement loop reads this longword on iteration five."
-
-[[link.evidence]]
-kind = "rom-bytes"
-at = "1me3b:00020ec8"
-value = "00022324"
-note = "ROM table base."
-
-[[link.evidence]]
-kind = "rom-bytes"
-at = "1me3b:00020db4"
-value = "ed09de4462e6420b00094d108bfa"
-note = "Nine iterations of the postincrement load and indirect call."
-
-[[link.evidence]]
-kind = "rom-bytes"
-at = "1me3b:00022334"
-value = "00078f14"
-note = "Exact fifth slot and callback address."
-
-[[link.evidence]]
-kind = "rom-bytes"
-at = "1ek7a:00020ee4"
-value = "000223b8"
-note = "ROM table base."
-
-[[link.evidence]]
-kind = "rom-bytes"
-at = "1ek7a:00020dd0"
-value = "ed09de4462e6420b00094d108bfa"
-note = "Nine iterations of the postincrement load and indirect call."
-
-[[link.evidence]]
-kind = "rom-bytes"
-at = "1ek7a:000223c8"
-value = "0007a520"
-note = "Exact fifth slot and callback address."
-
-[[link.evidence]]
-kind = "rom-bytes"
-at = "1nd:000222b8"
-value = "00074afa"
-
-[[link.evidence]]
-kind = "rom-bytes"
-at = "1nd:00020f4c"
-value = "000222a8"
-
-[[link.evidence]]
-kind = "rom-bytes"
-at = "1nd:00020da4"
-value = "ed09de6962e6420b00094d108bfa"
+at = "jl26b:0002127c"
+note = """
+Verified 10.24 ms periodic coherent_snapshot function on jl26b at \
+0x0002127c."""

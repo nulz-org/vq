@@ -37,7 +37,7 @@ at = "1me3b:000f96e2"
 [[link]]
 type = "copy"
 to = "ect_thermistor_lookup_input/ram"
-via = ["canram_enable_commit/fn", "sh7059_periodic_snapshot_1ek7a/fn"]
+via = ["coherent_snapshot/fn"]
 layouts = ["1me3b", "1ek7a"]
 note = """
 The scheduler copies 0x74 bytes, including the reduced coolant ADC input \

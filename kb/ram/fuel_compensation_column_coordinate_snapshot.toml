@@ -312,7 +312,7 @@ Verified runtime binding for jl26b \
 [[link]]
 type = "copy"
 to = "fuel_compensation_coordinate_newest/ram"
-via = ["canram_enable_commit/fn"]
+via = ["coherent_snapshot/fn"]
 layouts = ["1nd"]
 relies = "structure"
 supports = "identity"

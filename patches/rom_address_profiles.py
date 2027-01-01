@@ -96,7 +96,15 @@ from patches._rom_address_profiles_schema import (
     expected_rolling_hook_keys,
     expected_rolling_symbol_keys,
 )
-from patches._rom_address_profiles_stock import validate_stock_profile
+from patches._rom_address_profiles_stock import (
+    COHERENT_SNAPSHOT_CALL_OFFSET_MAX,
+    COHERENT_SNAPSHOT_CALL_OFFSET_MIN,
+    COHERENT_SNAPSHOT_PROLOGUE_BYTES,
+    COHERENT_SNAPSHOT_SHC_SEQUENCE,
+    validate_coherent_snapshot_callsite,
+    validate_coherent_snapshot_target,
+    validate_stock_profile,
+)
 from patches.can_telemetry import can_telemetry_layout, can_telemetry_profile
 from patches.map_switching import map_switching_layout
 
@@ -113,6 +121,10 @@ __all__ = [
     "CAN_SYMBOL_KEYS_DUAL_CVTC",
     "CAN_SYMBOL_KEYS_INLINE_MB28",
     "CAPABILITY_KEYS",
+    "COHERENT_SNAPSHOT_CALL_OFFSET_MAX",
+    "COHERENT_SNAPSHOT_CALL_OFFSET_MIN",
+    "COHERENT_SNAPSHOT_PROLOGUE_BYTES",
+    "COHERENT_SNAPSHOT_SHC_SEQUENCE",
     "CRUISE_FREE_PROFILE_KEYS",
     "CVTC_MODELS",
     "DEFAULT_REGISTRY",
@@ -196,6 +208,8 @@ __all__ = [
     "profile_for_rom",
     "rom_homology",
     "validate_all_stock_profiles",
+    "validate_coherent_snapshot_callsite",
+    "validate_coherent_snapshot_target",
     "validate_stock_profile",
 ]
 

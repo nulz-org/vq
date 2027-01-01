@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import struct
 from typing import TYPE_CHECKING
 
 from patches._rom_address_profiles_schema import AddressProfileError
@@ -10,7 +11,184 @@ from patches.map_switching import map_switching_layout
 from tools.rom_builder import allocator, mailbox, vqbh
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from patches._rom_address_profiles_schema import AddressProfile, EepromPersistenceProfile
+
+COHERENT_SNAPSHOT_PROLOGUE_BYTES = 40
+COHERENT_SNAPSHOT_SHC_SEQUENCE: tuple[int, ...] = (
+    0x4F22,
+    0x4F13,
+    0x401E,
+    0x0002,
+    0xCBF0,
+    0x400E,
+)
+COHERENT_SNAPSHOT_CALL_OFFSET_MIN = 770
+COHERENT_SNAPSHOT_CALL_OFFSET_MAX = 900
+_CALLER_TST_BIT2 = 0xC804
+_CALLER_AND_CLEAR_BIT5 = 0xC9DF
+_CALLER_PRE_BYTES = 20
+_CALLER_POST_BYTES = 12
+
+
+def _has_subsequence(words: Sequence[int], pattern: Sequence[int]) -> bool:
+    it = iter(words)
+    return all(target in it for target in pattern)
+
+
+def _has_sh7058_legacy_snapshot_prologue(words: Sequence[int]) -> bool:
+    """Match the pre-facelift SH7058 interrupt-mask prologue (sts.l pr -> ldc r2,sr)."""
+    for reg_x in range(16):
+        pattern = (
+            0x4F22,
+            0x0202,
+            0xE0F0 | (reg_x << 8),
+            0x600C | (reg_x << 8) | (reg_x << 4),
+            0x220B | (reg_x << 4),
+            0x420E,
+        )
+        if _has_subsequence(words, pattern):
+            return True
+    return False
+
+
+def _sh2_clobbers_register(word: int, reg: int) -> bool:
+    """Return True if SH-2E instruction ``word`` writes or invalidates ``reg``."""
+    hi = (word >> 12) & 0xF
+    rn = (word >> 8) & 0xF
+    rm = (word >> 4) & 0xF
+    lo = word & 0xF
+    if reg < 8 and (hi == 0xB or (word & 0xF0FF) == 0x400B or (word & 0xF0FF) == 0x0003):
+        return True
+    if reg == 0 and (
+        (word & 0xFE00) == 0x8400
+        or (word & 0xFC00) == 0xC400
+        or (word & 0xFF00) in (0xC900, 0xCA00, 0xCB00)
+    ):
+        return True
+    if rm == reg and (
+        (hi == 0x6 and lo in (0x4, 0x5, 0x6))
+        or (hi == 0xF and lo == 0x9)
+        or (hi in (0x0, 0x4) and lo == 0xF)
+    ):
+        return True
+    if rn != reg:
+        return False
+    return (
+        hi in (0x5, 0x6, 0x7, 0x9, 0xD, 0xE)
+        or (hi == 0x0 and (lo in (0x2, 0xA, 0xC, 0xD, 0xE, 0xF) or (word & 0xFF) == 0x29))
+        or (hi == 0x2 and lo in (0x4, 0x5, 0x6, 0x9, 0xA, 0xB, 0xD))
+        or (hi == 0x3 and lo not in (0x0, 0x2, 0x3, 0x5, 0x6, 0x7, 0xD))
+        or (
+            hi == 0x4
+            and (
+                lo in (0x0, 0x2, 0x3, 0x4, 0x6, 0x7, 0x8, 0x9, 0xF)
+                or (lo in (0x1, 0x5) and rm != 0x1)
+            )
+        )
+        or (hi == 0xF and lo == 0xB)
+    )
+
+
+def validate_coherent_snapshot_target(
+    image: bytes | bytearray | memoryview,
+    target_addr: int,
+    *,
+    is_sh7059: bool,
+    context: str = "coherent_snapshot",
+) -> None:
+    """Require the 10.24 ms interrupt-masking snapshot prologue in the first 40 bytes."""
+    if (
+        target_addr < 0
+        or target_addr % 2
+        or target_addr + COHERENT_SNAPSHOT_PROLOGUE_BYTES > len(image)
+    ):
+        raise AddressProfileError(
+            f"{context}: coherent_snapshot target {target_addr:#010x} is misaligned or "
+            "out of bounds"
+        )
+    words = struct.unpack_from(">20H", image, target_addr)
+    if _has_subsequence(words, COHERENT_SNAPSHOT_SHC_SEQUENCE):
+        return
+    if not is_sh7059 and _has_sh7058_legacy_snapshot_prologue(words):
+        return
+    expected_hex = " -> ".join(f"{w:04x}" for w in COHERENT_SNAPSHOT_SHC_SEQUENCE)
+    raise AddressProfileError(
+        f"{context}: target {target_addr:#010x} fails coherent_snapshot prologue invariant "
+        f"(first {COHERENT_SNAPSHOT_PROLOGUE_BYTES} B must contain {expected_hex})"
+    )
+
+
+def _has_main_loop_caller_pattern(
+    image: bytes | bytearray | memoryview,
+    call_addr: int,
+) -> bool:
+    """Return True if a mov.l loader of ``call_addr`` feeds ``c804 ... jsr @rN ... c9df``."""
+    lo = max(0, call_addr - 1024)
+    for ins in range(lo, call_addr, 2):
+        word = struct.unpack_from(">H", image, ins)[0]
+        if (word & 0xF000) != 0xD000:
+            continue
+        if ((ins & ~3) + 4 + (word & 0xFF) * 4) != call_addr:
+            continue
+        reg = (word >> 8) & 0xF
+        jsr_opcode = 0x400B | (reg << 8)
+        for jsr_addr in range(ins + 2, call_addr, 2):
+            cur = struct.unpack_from(">H", image, jsr_addr)[0]
+            if cur == jsr_opcode:
+                pre_lo = max(0, jsr_addr - _CALLER_PRE_BYTES)
+                pre = struct.unpack_from(f">{(jsr_addr - pre_lo) // 2}H", image, pre_lo)
+                post_hi = min(len(image), jsr_addr + _CALLER_POST_BYTES)
+                post_cnt = (post_hi - (jsr_addr + 2)) // 2
+                post = struct.unpack_from(f">{post_cnt}H", image, jsr_addr + 2)
+                if _CALLER_TST_BIT2 in pre and _CALLER_AND_CLEAR_BIT5 in post:
+                    return True
+            if cur in (0x000B, 0x002B) or (cur & 0xF0FF) == 0x402B:
+                break
+            if _sh2_clobbers_register(cur, reg):
+                break
+    return False
+
+
+def validate_coherent_snapshot_callsite(  # noqa: PLR0913
+    image: bytes | bytearray | memoryview,
+    call_addr: int,
+    target_addr: int,
+    startup_initializer_addr: int,
+    *,
+    is_sh7059: bool,
+    context: str = "coherent_snapshot_call",
+) -> None:
+    """Fail-closed validation of the 10.24 ms main-loop coherent_snapshot call-site."""
+    if call_addr < 0 or call_addr % 4 or call_addr + 4 > len(image):
+        raise AddressProfileError(
+            f"{context}: literal pool {call_addr:#010x} is misaligned or out of bounds"
+        )
+    actual_target = struct.unpack_from(">I", image, call_addr)[0]
+    if actual_target != target_addr:
+        raise AddressProfileError(
+            f"{context}: literal pool {call_addr:#010x} holds {actual_target:#010x}, "
+            f"expected {target_addr:#010x}"
+        )
+    validate_coherent_snapshot_target(
+        image,
+        target_addr,
+        is_sh7059=is_sh7059,
+        context=context,
+    )
+    delta = call_addr - startup_initializer_addr
+    if not (COHERENT_SNAPSHOT_CALL_OFFSET_MIN <= delta <= COHERENT_SNAPSHOT_CALL_OFFSET_MAX):
+        raise AddressProfileError(
+            f"{context}: call-site {call_addr:#010x} is {delta:+d} B from startup_initializer "
+            f"{startup_initializer_addr:#010x}, outside expected "
+            f"+{COHERENT_SNAPSHOT_CALL_OFFSET_MIN}..+{COHERENT_SNAPSHOT_CALL_OFFSET_MAX} B"
+        )
+    if not _has_main_loop_caller_pattern(image, call_addr):
+        raise AddressProfileError(
+            f"{context}: call-site {call_addr:#010x} lacks main-loop caller pattern "
+            "c804 ... jsr @rN ... c9df"
+        )
 
 
 def _read_u32(image: bytes, address: int, context: str) -> int:
@@ -181,6 +359,34 @@ def _validate_stock_can_anchors(profile: AddressProfile, data: bytes) -> None:
             f"{actual_payload_base:#010x}, expected "
             f"{can['feedback_payload_base']:#010x}"
         )
+
+    _validate_stock_coherent_snapshot(profile, data)
+
+
+def _validate_stock_coherent_snapshot(profile: AddressProfile, data: bytes) -> None:
+    snapshot_hook = profile.can_hook_by_key.get("coherent_snapshot_call")
+    if snapshot_hook is None:
+        return
+    snapshot_sym = profile.can_symbol_by_key.get("coherent_snapshot")
+    if snapshot_sym != snapshot_hook.stock:
+        sym_desc = f"{snapshot_sym:#010x}" if snapshot_sym is not None else "None"
+        raise AddressProfileError(
+            f"{profile.rom}.coherent_snapshot: symbol {sym_desc} disagrees with "
+            f"coherent_snapshot_call stock {snapshot_hook.stock:#010x}"
+        )
+    startup_hook = profile.map_hook_by_key.get("startup_initializer")
+    if startup_hook is None:
+        raise AddressProfileError(
+            f"{profile.rom}: missing startup_initializer hook for coherent_snapshot check"
+        )
+    validate_coherent_snapshot_callsite(
+        data,
+        snapshot_hook.address,
+        snapshot_hook.stock,
+        startup_hook.address,
+        is_sh7059=profile.is_sh7059,
+        context=f"{profile.rom}.coherent_snapshot_call",
+    )
 
 
 def _validate_stock_cruise_free(profile: AddressProfile, data: bytes) -> None:

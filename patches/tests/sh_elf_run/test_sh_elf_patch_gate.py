@@ -964,14 +964,19 @@ def test_smoke_tier_skips_negative_sweeps_and_runs_static_sh7059_and_ignition_ch
         "validate_instruction_semantics",
         lambda *args, **kwargs: SimpleNamespace(instructions=2230),
     )
-    monkeypatch.setattr(
-        verify_runtime_targets,
-        "_compose_and_lock",
-        lambda t, _map_b, _can_b: (
+
+    def _fake_compose_and_lock(t, _map_b, _can_b):
+        can_data = bytearray(t.stock_image.data)
+        if t.telemetry_layout is not None:
+            can_hook = t.telemetry_layout.hook_by_key["coherent_snapshot_call"]
+            main_entry = t.telemetry_layout.code_region_by_key["main_wrapper"].entry
+            can_data[can_hook.address : can_hook.address + 4] = main_entry.to_bytes(4, "big")
+        return (
             SimpleNamespace(data=bytes(t.stock_image.data), sha256="deadbeef"),
-            SimpleNamespace(data=bytes(t.stock_image.data), sha256="deadbeef"),
-        ),
-    )
+            SimpleNamespace(data=bytes(can_data), sha256="deadbeef"),
+        )
+
+    monkeypatch.setattr(verify_runtime_targets, "_compose_and_lock", _fake_compose_and_lock)
     monkeypatch.setattr(
         verify_runtime_targets,
         "_build_dynamic_fixture",

@@ -499,11 +499,6 @@ def build_live_tuning_parts(
         )
 
     can_hooks = profile.can_hook_by_key
-    standalone_main_addr = (
-        _target_symbols_features.LT_1ME3B_STANDALONE_MAIN_HOOK
-        if profile.layout_id == "1me3b"
-        else can_hooks["coherent_snapshot_call"].address
-    )
     mode_hooks: tuple[tuple[str, int, int, str | None, str | None], ...] = (
         (
             "lt_layered_main",
@@ -535,7 +530,7 @@ def build_live_tuning_parts(
         ),
         (
             "lt_standalone_main",
-            standalone_main_addr,
+            can_hooks["coherent_snapshot_call"].address,
             0x180,
             None,
             "can_telemetry",

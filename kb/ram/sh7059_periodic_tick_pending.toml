@@ -226,39 +226,29 @@ value = 45
 
 [[link]]
 type = "reader"
-to = "canram_enable_commit/fn"
-layouts = ["1me3b"]
+to = "coherent_snapshot/fn"
+layouts = ["1me3b", "1ek7a"]
+
+[[link.evidence]]
+kind = "l0"
+at = "1ek7a:000212b2"
 
 [[link.evidence]]
 kind = "l0"
 at = "1me3b:00021278"
 
 [[link]]
-type = "reader"
-to = "sh7059_periodic_snapshot_1ek7a/fn"
-layouts = ["1ek7a"]
-
-[[link.evidence]]
-kind = "l0"
-at = "1ek7a:000212b2"
-
-[[link]]
 type = "writer"
-to = "canram_enable_commit/fn"
-layouts = ["1me3b"]
-
-[[link.evidence]]
-kind = "l0"
-at = "1me3b:00021282"
-
-[[link]]
-type = "writer"
-to = "sh7059_periodic_snapshot_1ek7a/fn"
-layouts = ["1ek7a"]
+to = "coherent_snapshot/fn"
+layouts = ["1me3b", "1ek7a"]
 
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:000212bc"
+
+[[link.evidence]]
+kind = "l0"
+at = "1me3b:00021282"
 
 [[link]]
 type = "writer"

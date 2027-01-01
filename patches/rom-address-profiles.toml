@@ -672,7 +672,7 @@ tach_1f9_payload_address = 0xFFFEB097
 vbat_address = 0xFFFE8164
 
 [layout.1bu4a.can_hooks]
-coherent_snapshot_call = [0x00032B30, 0x00020D04, 0x00020D04, 0x00143280]
+coherent_snapshot_call = [0x0002E4B0, 0x00021240, 0x00021240, 0x00143280]
 hcan1_primary_init = [0x00034A5C, 0x0011DD2C, 0x0011DD2C, 0x00143E10]
 hcan1_recovery_init = [0x0011F1C8, 0x0011DD2C, 0x0011DD2C, 0x00143E10]
 hcan1_sle1_vector = [0x000203A0, 0x00126174, 0x00126174, 0x00143800]
@@ -681,7 +681,7 @@ knock_margin_latch = [0x00072EC4, 0x00072758, 0x00072758, 0x00143600]
 startup_state_clear = [0x0002E168, 0x0003355C, 0x001455C0, 0x001432F0]
 
 [layout.1bu4a.can_symbols]
-coherent_snapshot = 0x00020D04
+coherent_snapshot = 0x00021240
 feedback_config_record_address = 0x00009818
 feedback_config_record_value = 0xA308AA20
 feedback_dispatch_literal = 0x0012007C
@@ -1722,7 +1722,7 @@ tach_1f9_payload_address = 0xFFFEB43D
 vbat_address = 0xFFFE818A
 
 [layout.1ek7a.can_hooks]
-coherent_snapshot_call = [0x00033874, 0x00020D20, 0x00020D20, 0x00164280]
+coherent_snapshot_call = [0x0002F1DC, 0x00021274, 0x00021274, 0x00164280]
 hcan1_primary_init = [0x00035834, 0x0013F948, 0x0013F948, 0x00164E10]
 hcan1_recovery_init = [0x00140E1C, 0x0013F948, 0x0013F948, 0x00164E10]
 hcan1_sle1_vector = [0x000203A0, 0x00148084, 0x00148084, 0x00164800]
@@ -1731,7 +1731,7 @@ knock_margin_latch = [0x00074674, 0x00073F08, 0x00073F08, 0x00164600]
 startup_state_clear = [0x0002EE94, 0x000342C0, 0x001665C0, 0x001642F0]
 
 [layout.1ek7a.can_symbols]
-coherent_snapshot = 0x00020D20
+coherent_snapshot = 0x00021274
 feedback_config_record_address = 0x000099C4
 feedback_config_record_value = 0xA308AA20
 feedback_dispatch_literal = 0x00141D28
@@ -2248,7 +2248,7 @@ tach_1f9_payload_address = 0xFFFEB107
 vbat_address = 0xFFFE8164
 
 [layout.1me3b.can_hooks]
-coherent_snapshot_call = [0x00032B50, 0x00020D04, 0x00020D04, 0x0013D280]
+coherent_snapshot_call = [0x0002E4D4, 0x00021240, 0x00021240, 0x0013D280]
 hcan1_primary_init = [0x00034A7C, 0x0011F2EC, 0x0011F2EC, 0x0013DE10]
 hcan1_recovery_init = [0x001207B8, 0x0011F2EC, 0x0011F2EC, 0x0013DE10]
 hcan1_sle1_vector = [0x000203A0, 0x00127910, 0x00127910, 0x0013D800]
@@ -2257,7 +2257,7 @@ knock_margin_latch = [0x0007308C, 0x00072920, 0x00072920, 0x0013D600]
 startup_state_clear = [0x0002E18C, 0x0003357C, 0x0013F5C0, 0x0013D2F0]
 
 [layout.1me3b.can_symbols]
-coherent_snapshot = 0x00020D04
+coherent_snapshot = 0x00021240
 feedback_config_record_address = 0x0000984C
 feedback_config_record_value = 0xA308AA20
 feedback_dispatch_literal = 0x001216E4
@@ -2521,7 +2521,7 @@ tach_1f9_payload_address = 0xFFFEB127
 vbat_address = 0xFFFE817C
 
 [layout.1mh2a.can_hooks]
-coherent_snapshot_call = [0x00032D98, 0x00020D24, 0x00020D24, 0x00143280]
+coherent_snapshot_call = [0x0002E71C, 0x0002127C, 0x0002127C, 0x00143280]
 hcan1_primary_init = [0x00034CB0, 0x001202F4, 0x001202F4, 0x00143E10]
 hcan1_recovery_init = [0x001217C8, 0x001202F4, 0x001202F4, 0x00143E10]
 hcan1_sle1_vector = [0x000203A0, 0x00128918, 0x00128918, 0x00143800]
@@ -2530,7 +2530,7 @@ knock_margin_latch = [0x00073610, 0x00072EA4, 0x00072EA4, 0x00143600]
 startup_state_clear = [0x0002E3D4, 0x000337C4, 0x001455C0, 0x001432F0]
 
 [layout.1mh2a.can_symbols]
-coherent_snapshot = 0x00020D24
+coherent_snapshot = 0x0002127C
 feedback_config_record_address = 0x00009898
 feedback_config_record_value = 0xA308AA20
 feedback_dispatch_literal = 0x00122700
@@ -2790,7 +2790,7 @@ tach_1f9_payload_address = 0xFFFEB353
 vbat_address = 0xFFFE8182
 
 [layout.1my2a.can_hooks]
-coherent_snapshot_call = [0x0003357C, 0x00020D20, 0x00020D20, 0x00156280]
+coherent_snapshot_call = [0x0002EEE4, 0x00021278, 0x00021278, 0x00156280]
 hcan1_primary_init = [0x00035544, 0x0013665C, 0x0013665C, 0x00156E10]
 hcan1_recovery_init = [0x00137B30, 0x0013665C, 0x0013665C, 0x00156E10]
 hcan1_sle1_vector = [0x000203A0, 0x0013ECD4, 0x0013ECD4, 0x00156800]
@@ -2799,7 +2799,7 @@ knock_margin_latch = [0x000744C4, 0x00073D58, 0x00073D58, 0x00156600]
 startup_state_clear = [0x0002EB9C, 0x00033FC8, 0x001585C0, 0x001562F0]
 
 [layout.1my2a.can_symbols]
-coherent_snapshot = 0x00020D20
+coherent_snapshot = 0x00021278
 feedback_config_record_address = 0x000099D0
 feedback_config_record_value = 0xA308AA20
 feedback_dispatch_literal = 0x00138A64
@@ -3313,7 +3313,7 @@ tach_1f9_payload_address = 0xFFFEAFC3
 vbat_address = 0xFFFE817C
 
 [layout.1nd.can_hooks]
-coherent_snapshot_call = [0x0002FE08, 0x00020CF4, 0x00020CF4, 0x00134280]
+coherent_snapshot_call = [0x0002B6E0, 0x00021218, 0x00021218, 0x00134280]
 hcan1_primary_init = [0x00031CE4, 0x0011363C, 0x0011363C, 0x00134E10]
 hcan1_recovery_init = [0x00114AD8, 0x0011363C, 0x0011363C, 0x00134E10]
 hcan1_sle1_vector = [0x000203A0, 0x0011B334, 0x0011B334, 0x00134800]
@@ -3322,7 +3322,7 @@ knock_margin_latch = [0x0006F17C, 0x0006EA18, 0x0006EA18, 0x00134600]
 startup_state_clear = [0x0002B398, 0x00030810, 0x001365C0, 0x001342F0]
 
 [layout.1nd.can_symbols]
-coherent_snapshot = 0x00020CF4
+coherent_snapshot = 0x00021218
 feedback_config_record_address = 0x00009768
 feedback_config_record_value = 0xA308AA20
 feedback_dispatch_literal = 0x00115490
@@ -4338,7 +4338,7 @@ tach_1f9_payload_address = 0xFFFEB0F5
 vbat_address = 0xFFFE8164
 
 [layout.1nk6a.can_hooks]
-coherent_snapshot_call = [0x00032E6C, 0x00020D0C, 0x00020D0C, 0x00143280]
+coherent_snapshot_call = [0x0002E7F0, 0x0002124C, 0x0002124C, 0x00143280]
 hcan1_primary_init = [0x00034DA0, 0x00120480, 0x00120480, 0x00143E10]
 hcan1_recovery_init = [0x00121954, 0x00120480, 0x00120480, 0x00143E10]
 hcan1_sle1_vector = [0x000203A0, 0x00128BBC, 0x00128BBC, 0x00143800]
@@ -4347,7 +4347,7 @@ knock_margin_latch = [0x00073404, 0x00072C98, 0x00072C98, 0x00143600]
 startup_state_clear = [0x0002E4A8, 0x000338A0, 0x001455C0, 0x001432F0]
 
 [layout.1nk6a.can_symbols]
-coherent_snapshot = 0x00020D0C
+coherent_snapshot = 0x0002124C
 feedback_config_record_address = 0x0000986C
 feedback_config_record_value = 0xA308AA20
 feedback_dispatch_literal = 0x0012294C
@@ -4638,7 +4638,7 @@ tach_1f9_payload_address = 0xFFFEB43D
 vbat_address = 0xFFFE818A
 
 [layout.1pn5a.can_hooks]
-coherent_snapshot_call = [0x00033878, 0x00020D20, 0x00020D20, 0x00164280]
+coherent_snapshot_call = [0x0002F1E0, 0x00021274, 0x00021274, 0x00164280]
 hcan1_primary_init = [0x00035838, 0x0013FA14, 0x0013FA14, 0x00164E10]
 hcan1_recovery_init = [0x00140EE8, 0x0013FA14, 0x0013FA14, 0x00164E10]
 hcan1_sle1_vector = [0x000203A0, 0x00148150, 0x00148150, 0x00164800]
@@ -4647,7 +4647,7 @@ knock_margin_latch = [0x00074678, 0x00073F0C, 0x00073F0C, 0x00164600]
 startup_state_clear = [0x0002EE98, 0x000342C4, 0x001665C0, 0x001642F0]
 
 [layout.1pn5a.can_symbols]
-coherent_snapshot = 0x00020D20
+coherent_snapshot = 0x00021274
 feedback_config_record_address = 0x000099C4
 feedback_config_record_value = 0xA308AA20
 feedback_dispatch_literal = 0x00141DF4
@@ -4907,7 +4907,7 @@ tach_1f9_payload_address = 0xFFFEB0EF
 vbat_address = 0xFFFE8164
 
 [layout.1ww3b.can_hooks]
-coherent_snapshot_call = [0x00032E6C, 0x00020D0C, 0x00020D0C, 0x00143280]
+coherent_snapshot_call = [0x0002E7F0, 0x0002124C, 0x0002124C, 0x00143280]
 hcan1_primary_init = [0x00034DA0, 0x0012005C, 0x0012005C, 0x00143E10]
 hcan1_recovery_init = [0x00121530, 0x0012005C, 0x0012005C, 0x00143E10]
 hcan1_sle1_vector = [0x000203A0, 0x001286B4, 0x001286B4, 0x00143800]
@@ -4916,7 +4916,7 @@ knock_margin_latch = [0x000733E8, 0x00072C7C, 0x00072C7C, 0x00143600]
 startup_state_clear = [0x0002E4A8, 0x000338A0, 0x001455C0, 0x001432F0]
 
 [layout.1ww3b.can_symbols]
-coherent_snapshot = 0x00020D0C
+coherent_snapshot = 0x0002124C
 feedback_config_record_address = 0x00009858
 feedback_config_record_value = 0xA308AA20
 feedback_dispatch_literal = 0x0012245C
@@ -5204,7 +5204,7 @@ tach_1f9_payload_address = 0xFFFEB4D4
 vbat_address = 0xFFFE818A
 
 [layout.3wj0c.can_hooks]
-coherent_snapshot_call = [0x00036C04, 0x00020D1C, 0x00020D1C, 0x00166280]
+coherent_snapshot_call = [0x00032554, 0x0002126C, 0x0002126C, 0x00166280]
 hcan1_primary_init = [0x00038BA0, 0x001472E0, 0x001472E0, 0x00166E10]
 hcan1_recovery_init = [0x00148A40, 0x001472E0, 0x001472E0, 0x00166E10]
 hcan1_sle1_vector = [0x000203A0, 0x00150230, 0x00150230, 0x00166800]
@@ -5213,7 +5213,7 @@ knock_margin_latch = [0x0007A200, 0x00079A94, 0x00079A94, 0x00166600]
 startup_state_clear = [0x00032210, 0x0003764C, 0x001685C0, 0x001662F0]
 
 [layout.3wj0c.can_symbols]
-coherent_snapshot = 0x00020D1C
+coherent_snapshot = 0x0002126C
 feedback_config_record_address = 0x00009A34
 feedback_config_record_value = 0xA308AA20
 feedback_dispatch_literal = 0x00149BB4
@@ -5480,7 +5480,7 @@ tach_1f9_payload_address = 0xFFFEB4FC
 vbat_address = 0xFFFE818A
 
 [layout.6ga0b.can_hooks]
-coherent_snapshot_call = [0x00036C30, 0x00020D1C, 0x00020D1C, 0x00167280]
+coherent_snapshot_call = [0x0003257C, 0x0002126C, 0x0002126C, 0x00167280]
 hcan1_primary_init = [0x00038BD0, 0x001480DC, 0x001480DC, 0x00167E10]
 hcan1_recovery_init = [0x0014983C, 0x001480DC, 0x001480DC, 0x00167E10]
 hcan1_sle1_vector = [0x000203A0, 0x00151034, 0x00151034, 0x00167800]
@@ -5489,7 +5489,7 @@ knock_margin_latch = [0x00079F18, 0x000797AC, 0x000797AC, 0x00167600]
 startup_state_clear = [0x00032238, 0x0003767C, 0x001695C0, 0x001672F0]
 
 [layout.6ga0b.can_symbols]
-coherent_snapshot = 0x00020D1C
+coherent_snapshot = 0x0002126C
 feedback_config_record_address = 0x00009A34
 feedback_config_record_value = 0xA308AA20
 feedback_dispatch_literal = 0x0014A9B4
@@ -5756,7 +5756,7 @@ tach_1f9_payload_address = 0xFFFEB544
 vbat_address = 0xFFFE818A
 
 [layout.6gc0b.can_hooks]
-coherent_snapshot_call = [0x00036D18, 0x00020D1C, 0x00020D1C, 0x0016B280]
+coherent_snapshot_call = [0x00032664, 0x0002126C, 0x0002126C, 0x0016B280]
 hcan1_primary_init = [0x00038CBC, 0x0014BD80, 0x0014BD80, 0x0016BE10]
 hcan1_recovery_init = [0x0014D4E0, 0x0014BD80, 0x0014BD80, 0x0016BE10]
 hcan1_sle1_vector = [0x000203A0, 0x00154D1C, 0x00154D1C, 0x0016B800]
@@ -5765,7 +5765,7 @@ knock_margin_latch = [0x0007A08C, 0x00079920, 0x00079920, 0x0016B600]
 startup_state_clear = [0x00032320, 0x00037764, 0x0016D5C0, 0x0016B2F0]
 
 [layout.6gc0b.can_symbols]
-coherent_snapshot = 0x00020D1C
+coherent_snapshot = 0x0002126C
 feedback_config_record_address = 0x00009A78
 feedback_config_record_value = 0xA308AA20
 feedback_dispatch_literal = 0x0014E66C
@@ -6032,7 +6032,7 @@ tach_1f9_payload_address = 0xFFFEB684
 vbat_address = 0xFFFE819A
 
 [layout.6ge0c.can_hooks]
-coherent_snapshot_call = [0x000389EC, 0x00020D6C, 0x00020D6C, 0x0016F280]
+coherent_snapshot_call = [0x00034600, 0x0002137C, 0x0002137C, 0x0016F280]
 hcan1_primary_init = [0x0003A8F8, 0x00150BEC, 0x00150BEC, 0x0016FE10]
 hcan1_recovery_init = [0x001520A0, 0x00150BEC, 0x00150BEC, 0x0016FE10]
 hcan1_sle1_vector = [0x000203A0, 0x001597EA, 0x001597EA, 0x0016F800]
@@ -6041,7 +6041,7 @@ knock_margin_latch = [0x0007AC3C, 0x0007A4DA, 0x0007A4DA, 0x0016F600]
 startup_state_clear = [0x000342CC, 0x00039398, 0x001715C0, 0x0016F2F0]
 
 [layout.6ge0c.can_symbols]
-coherent_snapshot = 0x00020D6C
+coherent_snapshot = 0x0002137C
 feedback_config_record_address = 0x00009B88
 feedback_config_record_value = 0xA308AA20
 feedback_dispatch_literal = 0x00153378
@@ -6324,7 +6324,7 @@ tach_1f9_payload_address = 0xFFFEB500
 vbat_address = 0xFFFE818A
 
 [layout.6wa0b.can_hooks]
-coherent_snapshot_call = [0x00036C30, 0x00020D1C, 0x00020D1C, 0x00167280]
+coherent_snapshot_call = [0x0003257C, 0x0002126C, 0x0002126C, 0x00167280]
 hcan1_primary_init = [0x00038BD0, 0x00148424, 0x00148424, 0x00167E10]
 hcan1_recovery_init = [0x00149B84, 0x00148424, 0x00148424, 0x00167E10]
 hcan1_sle1_vector = [0x000203A0, 0x0015137C, 0x0015137C, 0x00167800]
@@ -6333,7 +6333,7 @@ knock_margin_latch = [0x0007A210, 0x00079AA4, 0x00079AA4, 0x00167600]
 startup_state_clear = [0x00032238, 0x0003767C, 0x001695C0, 0x001672F0]
 
 [layout.6wa0b.can_symbols]
-coherent_snapshot = 0x00020D1C
+coherent_snapshot = 0x0002126C
 feedback_config_record_address = 0x00009A48
 feedback_config_record_value = 0xA308AA20
 feedback_dispatch_literal = 0x0014ACFC
@@ -6894,7 +6894,7 @@ tach_1f9_payload_address = 0xFFFEB3E9
 vbat_address = 0xFFFE8182
 
 [layout.ey00e.can_hooks]
-coherent_snapshot_call = [0x00033848, 0x00020D20, 0x00020D20, 0x0015B280]
+coherent_snapshot_call = [0x0002F1B0, 0x00021278, 0x00021278, 0x0015B280]
 hcan1_primary_init = [0x0003581C, 0x0013CCCC, 0x0013CCCC, 0x0015BE10]
 hcan1_recovery_init = [0x0013E198, 0x0013CCCC, 0x0013CCCC, 0x0015BE10]
 hcan1_sle1_vector = [0x000203A0, 0x001454F8, 0x001454F8, 0x0015B800]
@@ -6903,7 +6903,7 @@ knock_margin_latch = [0x00074A60, 0x000742F4, 0x000742F4, 0x0015B600]
 startup_state_clear = [0x0002EE68, 0x00034298, 0x0015D5C0, 0x0015B2F0]
 
 [layout.ey00e.can_symbols]
-coherent_snapshot = 0x00020D20
+coherent_snapshot = 0x00021278
 feedback_config_record_address = 0x00009984
 feedback_config_record_value = 0xA308AA20
 feedback_dispatch_literal = 0x0013F1A8
@@ -8715,7 +8715,7 @@ tach_1f9_payload_address = 0xFFFEB34F
 vbat_address = 0xFFFE8182
 
 [layout.jl26b.can_hooks]
-coherent_snapshot_call = [0x00033574, 0x00020D24, 0x00020D24, 0x00156280]
+coherent_snapshot_call = [0x0002EEE0, 0x0002127C, 0x0002127C, 0x00156280]
 hcan1_primary_init = [0x00035554, 0x0013779C, 0x0013779C, 0x00156E10]
 hcan1_recovery_init = [0x00138C70, 0x0013779C, 0x0013779C, 0x00156E10]
 hcan1_sle1_vector = [0x000203A0, 0x0013FE1C, 0x0013FE1C, 0x00156800]
@@ -8724,7 +8724,7 @@ knock_margin_latch = [0x00074564, 0x00073DF8, 0x00073DF8, 0x00156600]
 startup_state_clear = [0x0002EB98, 0x00033FC0, 0x001585C0, 0x001562F0]
 
 [layout.jl26b.can_symbols]
-coherent_snapshot = 0x00020D24
+coherent_snapshot = 0x0002127C
 feedback_config_record_address = 0x000099F8
 feedback_config_record_value = 0xA308AA20
 feedback_dispatch_literal = 0x00139BA4

@@ -75,6 +75,93 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00020d20"
+level = "code"
+former = ["coherent_snapshot/fn/1ek7a-00020d20"]
+summary = """
+Runs the SH7059 engine-event feeder and dispatches nine ordered tasks \
+through the ROM table at 000223b8. Index four selects the ignition event \
+command task."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00020d20"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:00020ee4"
+value = "000223b8"
+note = "PC-relative literal supplies the nine-entry engine-event table base."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:00020dd0"
+value = "ed09de4462e6420b00094d108bfa"
+note = "Nine iterations of postincrement load and indirect call."
+
+[[symbol]]
+layout = "1me3b"
+address = "00020d04"
+level = "code"
+former = ["coherent_snapshot/fn/1me3b-00020d04"]
+summary = """
+Runs the SH7059 engine-event feeder and dispatches nine ordered tasks \
+through the ROM table at 00022324. Index four selects the ignition event \
+command task."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00020d04"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:00020ec8"
+value = "00022324"
+note = "PC-relative literal supplies the nine-entry engine-event table base."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:00020db4"
+value = "ed09de4462e6420b00094d108bfa"
+note = "Nine iterations of postincrement load and indirect call."
+
+[[symbol]]
+layout = "1nd"
+address = "00020cf4"
+level = "code"
+former = ["coherent_snapshot/fn/1nd-00020cf4"]
+summary = """
+Runs the SH7059 engine-event feeder and dispatches nine ordered tasks \
+through the ROM table at 000222a8. Index four selects the ignition event \
+command task."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00020cf4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:00020f4c"
+value = "000222a8"
+note = "PC-relative literal supplies the nine-entry engine-event table base."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:00020da4"
+value = "ed09de6962e6420b00094d108bfa"
+note = "Nine iterations of postincrement load and indirect call."
+
+[[symbol]]
 layout = "7mfk"
 address = "000208f8"
 former = ["gentle-bat/fn/7mfk-000208f8"]
@@ -309,6 +396,64 @@ layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "consumer"
+
+[[link]]
+type = "depends"
+to = "ignition_event_command_pointer_sh7059/const"
+layouts = ["1me3b", "1ek7a", "1nd"]
+role = "dispatch-table-slot"
+note = "The postincrement loop reads this longword on iteration five."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00020ec8"
+value = "00022324"
+note = "ROM table base."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00020db4"
+value = "ed09de4462e6420b00094d108bfa"
+note = "Nine iterations of the postincrement load and indirect call."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022334"
+value = "00078f14"
+note = "Exact fifth slot and callback address."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00020ee4"
+value = "000223b8"
+note = "ROM table base."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00020dd0"
+value = "ed09de4462e6420b00094d108bfa"
+note = "Nine iterations of the postincrement load and indirect call."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000223c8"
+value = "0007a520"
+note = "Exact fifth slot and callback address."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:000222b8"
+value = "00074afa"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:00020f4c"
+value = "000222a8"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:00020da4"
+value = "ed09de6962e6420b00094d108bfa"
 
 [[link]]
 type = "depends"

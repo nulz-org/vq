@@ -18,8 +18,6 @@ if TYPE_CHECKING:
 __all__ = [
     "LT_1ME3B_EARLY_COLD_HOOK",
     "LT_1ME3B_EARLY_WARM_HOOK",
-    "LT_1ME3B_STANDALONE_MAIN_HOOK",
-    "LT_1ME3B_STANDALONE_MAIN_STOCK",
     "LT_1ME3B_WARM_STARTUP_HOOK",
     "launch_control_stock_symbols",
     "live_tuning_stock_symbols",
@@ -31,8 +29,6 @@ LT_1ME3B_EARLY_COLD_STOCK = 0x0002BF9E
 LT_1ME3B_EARLY_WARM_HOOK = 0x0002E184
 LT_1ME3B_EARLY_WARM_STOCK = 0x0002C0CE
 LT_1ME3B_WARM_STARTUP_HOOK = 0x0002E098
-LT_1ME3B_STANDALONE_MAIN_HOOK = 0x0002E4D4
-LT_1ME3B_STANDALONE_MAIN_STOCK = 0x00021240
 
 # 7MFK/JK08A actuator RAM & bitmask bindings not yet generalized in
 # rom-address-profiles.toml (shared between target_symbols and LayoutBuildSpec).
@@ -240,11 +236,7 @@ def live_tuning_stock_symbols(
         "LT_VQ37_LIMITERS": 1 if profile.is_vq37 else 0,
         "LT_STANDALONE_CAN": 1 if standalone_can else 0,
         "LT_HAS_EARLY_RAM_INIT": 1 if has_early else 0,
-        "LT_MAIN_STOCK": (
-            LT_1ME3B_STANDALONE_MAIN_STOCK
-            if (standalone_can and has_early)
-            else can_hooks["coherent_snapshot_call"].stock
-        ),
+        "LT_MAIN_STOCK": can_hooks["coherent_snapshot_call"].stock,
         "LT_STOCK_SLE1_ISR": can_hooks["hcan1_sle1_vector"].stock,
     }
     if standalone_can:

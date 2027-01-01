@@ -13,7 +13,7 @@ from = "vvel_bounded_shaft_word_1nd/ram"
 to = "vvel_latched_shaft_command_1nd/ram"
 effect = "copies"
 sign = "none"
-via = ["canram_enable_commit/fn"]
+via = ["coherent_snapshot/fn"]
 
 [[step]]
 from = "vvel_latched_shaft_command_1nd/ram"

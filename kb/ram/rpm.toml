@@ -770,7 +770,7 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "sh7059_live_engine_speed/ram"
-via = ["canram_enable_commit/fn", "sh7059_periodic_snapshot_1ek7a/fn"]
+via = ["coherent_snapshot/fn"]
 layouts = ["1me3b", "1ek7a"]
 
 [[link.evidence]]

@@ -1498,7 +1498,7 @@
         "CAN_KNOCK_MARGIN_STOCK": 470140,
         "CAN_KNOCK_MASK": 4294873356,
         "CAN_KNOCK_STOCK": 467136,
-        "CAN_MAIN_STOCK": 134412,
+        "CAN_MAIN_STOCK": 135756,
         "CAN_MARGIN_CH_ALT": 4294873343,
         "CAN_MARGIN_CH_PRI": 4294869436,
         "CAN_MARGIN_METRIC": 4294873492,
@@ -2159,7 +2159,7 @@
       },
       "static_hooks": {
         "can_telemetry": [
-          "coherent_snapshot_call|32e6c|00020d0c|can_wrappers|0|f||||live_tuning",
+          "coherent_snapshot_call|2e7f0|0002124c|can_wrappers|0|f||||live_tuning",
           "knock_interval_latch|22208|000720c0|can_wrappers|30|f||||",
           "knock_margin_latch|733e8|00072c7c|can_capture|2c0|f||||",
           "hcan1_sle1_vector|203a0|001286b4|can_completion|0|f||||live_tuning",
@@ -2321,8 +2321,8 @@
     },
     "can_hooks": {
       "coherent_snapshot_call": {
-        "address": 208492,
-        "stock": 134412
+        "address": 190448,
+        "stock": 135756
       },
       "hcan1_primary_init": {
         "address": 216480,
@@ -2350,7 +2350,7 @@
       }
     },
     "can_symbols": {
-      "coherent_snapshot": 134412,
+      "coherent_snapshot": 135756,
       "feedback_config_record_address": 39000,
       "feedback_config_record_value": 2735254048,
       "feedback_dispatch_literal": 1188956,

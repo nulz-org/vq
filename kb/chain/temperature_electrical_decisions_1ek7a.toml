@@ -13,7 +13,7 @@ from = "coolant/ram"
 to = "current_coolant_coordinate_sh7059/ram"
 effect = "copies"
 sign = "none"
-via = ["sh7059_periodic_snapshot_1ek7a/fn"]
+via = ["coherent_snapshot/fn"]
 specs = ["defs/analysis/diagnostics/SH7059.native-monitors.md"]
 
 [[step]]
@@ -21,7 +21,7 @@ from = "ect_thermistor_lookup_input/ram"
 to = "ect_reduced_adc_diagnostic_snapshot_sh7059/ram"
 effect = "copies"
 sign = "none"
-via = ["sh7059_periodic_snapshot_1ek7a/fn"]
+via = ["coherent_snapshot/fn"]
 specs = ["defs/analysis/diagnostics/SH7059.native-monitors.md"]
 
 [[step]]
@@ -29,7 +29,7 @@ from = "sh7059_iat_filtered_adc/ram"
 to = "iat_filtered_adc_diagnostic_snapshot_sh7059/ram"
 effect = "copies"
 sign = "none"
-via = ["sh7059_periodic_snapshot_1ek7a/fn"]
+via = ["coherent_snapshot/fn"]
 specs = ["defs/analysis/diagnostics/SH7059.native-monitors.md"]
 
 [[step]]

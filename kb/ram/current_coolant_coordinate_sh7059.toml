@@ -82,18 +82,13 @@ note = "Resolves the selected and current coolant sample locations."
 
 [[link]]
 type = "writer"
-to = "canram_enable_commit/fn"
-layouts = ["1nd"]
-
-[[link.evidence]]
-kind = "l0"
-at = "1nd:000212e6"
-
-[[link]]
-type = "writer"
-to = "sh7059_periodic_snapshot_1ek7a/fn"
-layouts = ["1ek7a"]
+to = "coherent_snapshot/fn"
+layouts = ["1nd", "1ek7a"]
 
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:0002135a"
+
+[[link.evidence]]
+kind = "l0"
+at = "1nd:000212e6"
