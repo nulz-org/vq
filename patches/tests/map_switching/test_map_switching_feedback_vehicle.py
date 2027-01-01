@@ -387,6 +387,7 @@ class MapFeedbackVehicle20260922Test(unittest.TestCase):
         self.assertEqual(sum(taps), result["gesture_tap_failed_frame_count"])
 
 
+@pytest.mark.xdist_group("patches-kb")
 class AscdMainVehicleTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

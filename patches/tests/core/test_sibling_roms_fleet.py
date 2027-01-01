@@ -52,18 +52,16 @@ def _recalc_for(checksum_layout: rom_checksums.ChecksumLayout):
 
 
 @dataclass(frozen=True)
-class FleetContext:
+class FleetCatalog:
     model: layout_model.LayoutIdentityModel
-    images: dict[str, rom_homology.Image]
     pack: dict[str, Any]
     catalog: identify.IdentifyCatalog
     physical_2fz_prefix: bytes
 
 
 @pytest.fixture(scope="module")
-def fleet_context() -> FleetContext:
+def fleet_catalog() -> FleetCatalog:
     model = layout_model.load_layout_model()
-    images = rom_homology.load_images()
     pack = load_patch_pack(PATCH_PACK_PATH)
     rom_defs_index = json.loads((DEFS / "rom-defs" / "index.json").read_text(encoding="utf-8"))
     supersessions = json.loads(
@@ -71,23 +69,29 @@ def fleet_context() -> FleetContext:
     )
     overlay_index = extract_overlay_index_for_identify(pack)
     catalog = identify.catalog_from_dicts(rom_defs_index, supersessions, overlay_index)
-    physical_2fz_prefix = bytes(images["1PN5B"].data[:0x8200])
-    return FleetContext(
+    physical_2fz_prefix = bytes(rom_homology.load_image("1PN5B").data[:0x8200])
+    return FleetCatalog(
         model=model,
-        images=images,
         pack=pack,
         catalog=catalog,
         physical_2fz_prefix=physical_2fz_prefix,
     )
 
 
+@pytest.fixture(scope="module")
+def fleet_images() -> dict[str, rom_homology.Image]:
+    return rom_homology.load_images()
+
+
+@pytest.mark.xdist_group("fleet-images")
 def test_all_fleet_roms_code_fingerprints_and_matching(
-    fleet_context: FleetContext,
+    fleet_catalog: FleetCatalog,
+    fleet_images: dict[str, rom_homology.Image],
 ) -> None:
-    model = fleet_context.model
-    images = fleet_context.images
-    catalog = fleet_context.catalog
-    physical_prefix = fleet_context.physical_2fz_prefix
+    model = fleet_catalog.model
+    images = fleet_images
+    catalog = fleet_catalog.catalog
+    physical_prefix = fleet_catalog.physical_2fz_prefix
 
     assert model.by_code_layout
     assert model.by_rom
@@ -144,12 +148,14 @@ def test_all_fleet_roms_code_fingerprints_and_matching(
     assert unqualified_count > 0
 
 
+@pytest.mark.xdist_group("fleet-images")
 def test_all_fleet_roms_hcan1_mailbox_allocation_from_patch_pack(
-    fleet_context: FleetContext,
+    fleet_catalog: FleetCatalog,
+    fleet_images: dict[str, rom_homology.Image],
 ) -> None:
-    model = fleet_context.model
-    images = fleet_context.images
-    pack = fleet_context.pack
+    model = fleet_catalog.model
+    images = fleet_images
+    pack = fleet_catalog.pack
 
     normal_count = 0
     icc_fallback_roms: set[str] = set()
@@ -208,16 +214,15 @@ def test_all_fleet_roms_hcan1_mailbox_allocation_from_patch_pack(
 
 @pytest.mark.parametrize("layout_id", ALL_CODE_LAYOUT_IDS)
 def test_all_fleet_roms_prefix_free_checksums_verify_and_recalculate(
-    fleet_context: FleetContext,
+    fleet_catalog: FleetCatalog,
     layout_id: str,
 ) -> None:
-    model = fleet_context.model
-    images = fleet_context.images
+    model = fleet_catalog.model
 
     info = model.code_layout(layout_id)
     default_cs = rom_checksums.layout_by_key(info.default_checksum_layout_id, for_build=True)
     for rom_name in info.roms:
-        raw = images[rom_name].data
+        raw = rom_homology.load_image(rom_name).data
         exact_cs_id = model.binding_for_rom(rom_name).checksum_layout_id
         assert rom_checksums.verify(raw, default_cs).valid, rom_name
         if exact_cs_id != default_cs.key:
@@ -233,14 +238,16 @@ def test_all_fleet_roms_prefix_free_checksums_verify_and_recalculate(
         assert rom_checksums.verify(fixed, default_cs).valid, rom_name
 
 
+@pytest.mark.xdist_group("fleet-images")
 def test_all_qualified_layouts_classify_calibration_variants(
-    fleet_context: FleetContext,
+    fleet_catalog: FleetCatalog,
+    fleet_images: dict[str, rom_homology.Image],
 ) -> None:
-    model = fleet_context.model
-    images = fleet_context.images
-    pack = fleet_context.pack
-    catalog = fleet_context.catalog
-    physical_prefix = fleet_context.physical_2fz_prefix
+    model = fleet_catalog.model
+    images = fleet_images
+    pack = fleet_catalog.pack
+    catalog = fleet_catalog.catalog
+    physical_prefix = fleet_catalog.physical_2fz_prefix
 
     qualified_layouts = sorted(pack["layouts"])
     assert qualified_layouts
@@ -266,11 +273,11 @@ def test_all_qualified_layouts_classify_calibration_variants(
 
 @pytest.mark.parametrize("rom", runtime_targets.SUPPORTED_ROMS)
 def test_supported_sibling_roms_calibration_variant_build_and_reversible_rebuild(
-    fleet_context: FleetContext,
+    fleet_catalog: FleetCatalog,
     rom: str,
 ) -> None:
-    catalog = fleet_context.catalog
-    physical_prefix = fleet_context.physical_2fz_prefix
+    catalog = fleet_catalog.catalog
+    physical_prefix = fleet_catalog.physical_2fz_prefix
     target = runtime_targets.load_runtime_target(rom)
     profile = rom_address_profiles.profile_for_rom(rom)
     canonical_target = runtime_targets.load_layout_target(profile.layout_id)

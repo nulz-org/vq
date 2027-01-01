@@ -1,5 +1,6 @@
 import ast
 import contextlib
+import gc
 import io
 import json
 import os
@@ -328,7 +329,6 @@ class BuildRomTest(unittest.TestCase):
         cls.stock = STOCK.read_bytes()
         cls.map_layout = map_switching_layout.load_layout()
         cls.base_result = build_rom.build_image(cls.stock, source_name="exact stock")
-        cls.family_images = rom_homology.load_images()
         cls.canonical_roms = rom_address_profiles.profile_for_layout(
             runtime_targets.CANONICAL_LAYOUT
         ).roms
@@ -342,7 +342,7 @@ class BuildRomTest(unittest.TestCase):
                 cls.base_result
                 if rom == "JK08A"
                 else build_rom.build_image(
-                    cls.family_images[rom].data,
+                    rom_homology.load_image(rom).data,
                     source_name=f"exact {rom} stock",
                 )
             )
@@ -350,11 +350,18 @@ class BuildRomTest(unittest.TestCase):
         }
         cls.relocated_results = {
             rom: build_rom.build_image(
-                cls.family_images[rom].data,
+                rom_homology.load_image(rom).data,
                 source_name=f"exact {rom} stock",
             )
             for rom in cls.non_canonical_roms
         }
+
+    @classmethod
+    def tearDownClass(cls):
+        for attr in ("relocated_results", "family_results", "base_result", "stock", "map_layout"):
+            if hasattr(cls, attr):
+                delattr(cls, attr)
+        gc.collect()
 
     def test_auto_and_explicit_selection_build_identical_jk08a(self):
         explicit = build_rom.build_image(self.stock, rom="jk08a", source_name="explicit stock")
@@ -389,7 +396,7 @@ class BuildRomTest(unittest.TestCase):
         )
         for rom in self.canonical_roms:
             with self.subTest(rom=rom):
-                source = self.family_images[rom].data
+                source = rom_homology.load_image(rom).data
                 result = self.family_results[rom]
                 self.assertEqual(result.rom, rom)
                 self.assertEqual(result.series, build_rom.ROM_SERIES)
@@ -426,11 +433,12 @@ class BuildRomTest(unittest.TestCase):
         output_hashes = set()
         lt_feature = registry.feature("live_tuning")
         for rom in self.non_canonical_roms:
+            result = self.relocated_results[rom]
+            output_hashes.add(result.output_sha256)
             with self.subTest(rom=rom):
-                source = self.family_images[rom].data
                 target = runtime_targets.load_runtime_target(rom)
+                source = target.stock_image.data
                 profile = rom_address_profiles.profile_for_rom(rom)
-                result = self.relocated_results[rom]
                 checksum_layout = target.checksum_layout
                 skip_can_for_standalone_lt = bool(
                     target.live_tuning_layout is not None
@@ -460,15 +468,18 @@ class BuildRomTest(unittest.TestCase):
                 self.assertEqual(explicit.detection, "explicit")
                 self.assertEqual(explicit.data, result.data)
                 self.assertTrue(rom_checksums.verify(result.data, checksum_layout).valid)
-                # The SH7059 layouts add the 30-instruction state-code
-                # ignition adapter to the VQ37 map stage.
+                # Relocated single-CVTC builds take 2198 instructions; dual-CVTC adds
+                # the 18-instruction secondary CVTC adapter (2216); VQ37 uses 2200
+                # instructions plus the 30-instruction SH7059 state-code adapter (2230).
                 self.assertEqual(
                     result.map_instruction_count,
                     2230
                     if profile.has_ignition_state_surfaces
                     else 2200
                     if profile.is_vq37
-                    else 2216,
+                    else 2216
+                    if profile.has_dual_cvtc
+                    else 2198,
                 )
                 self.assertIsNone(target.launch_control_layout)
                 self.assertEqual(result.rolling_instruction_count, 0)
@@ -509,7 +520,6 @@ class BuildRomTest(unittest.TestCase):
                             result.data[address : address + family.byte_length],
                             canonical,
                         )
-                output_hashes.add(result.output_sha256)
         self.assertEqual(len(output_hashes), len(self.non_canonical_roms))
 
     def test_1ek7a_manifest_reports_the_retained_checksum_reference(self):
@@ -535,7 +545,7 @@ class BuildRomTest(unittest.TestCase):
                     build_rom.builtin_profile(family),
                     calibration=parse(profile_text()).calibration,
                 )
-                source = self.family_images[rom].data
+                source = rom_homology.load_image(rom).data
                 with self.assertRaisesRegex(build_rom.BuildError, "Launch Control is unsupported"):
                     build_rom.build_image(source, profile=profile)
 
@@ -559,7 +569,7 @@ class BuildRomTest(unittest.TestCase):
                         live_tuning=cfg,
                         live_tuning_explicit=True,
                     )
-                    source = self.family_images[rom].data
+                    source = rom_homology.load_image(rom).data
                     with self.assertRaisesRegex(
                         build_rom.BuildError,
                         "Live Tuning settings are not supported on this ROM",
@@ -638,7 +648,7 @@ class BuildRomTest(unittest.TestCase):
         )
         with self.assertRaisesRegex(build_rom.BuildError, "1ME3B contract"):
             build_rom.build_image(
-                self.family_images["1ME3B"].data,
+                rom_homology.load_image("1ME3B").data,
                 rom="1ME3B",
                 profile=wrong_lt_profile,
             )
@@ -1050,11 +1060,18 @@ class SupersessionBuildTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.images = rom_homology.load_images()
-        cls.jk08a = cls.images["JK08A"].data
-        cls.ek7a = cls.images["1EK7A"].data
-        cls.jk00c = cls.images["JK00C"].data
-        cls.jk00d = cls.images["JK00D"].data
+        cls.jk08a = rom_homology.load_image("JK08A").data
+        cls.ek7a = rom_homology.load_image("1EK7A").data
+        cls.jk00c = rom_homology.load_image("JK00C").data
+        cls.jk00d = rom_homology.load_image("JK00D").data
+        cls.ww3a = rom_homology.load_image("1WW3A").data
+
+    @classmethod
+    def tearDownClass(cls):
+        for attr in ("jk08a", "ek7a", "jk00c", "jk00d", "ww3a"):
+            if hasattr(cls, attr):
+                delattr(cls, attr)
+        gc.collect()
 
     @staticmethod
     def _synthetic_unregistered_v2(
@@ -1314,7 +1331,7 @@ class SupersessionBuildTest(unittest.TestCase):
             )
 
         # Incompatible local registry entry targeting 1EK7A with 1WW3A key/bl fails closed.
-        ww3a = self.images["1WW3A"].data
+        ww3a = self.ww3a
         incompat_reg = {
             "1WW3A": rom_supersessions.Supersession(
                 source="1WW3A",

@@ -116,9 +116,8 @@ def test_nonstandard_buffers_and_native_widths_keep_the_scalar_reader(width):
 
 @pytest.mark.slow
 def test_registered_image_domains_match_scalar_words_and_stored_references():
-    images = rom_homology.load_images()
     for name in ("JK08A", "1ME3B"):
-        image = images[name]
+        image = rom_homology.load_image(name)
         layout = checksums.layout_for_rom(name)
         before = image.data
         actual = checksums.calculate_values(before, layout)

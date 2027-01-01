@@ -1,7 +1,7 @@
 """Extraction moves calibration and settings off an image of a stock build."""
 
 from dataclasses import replace
-from functools import cache
+from functools import lru_cache
 from itertools import pairwise
 
 import pytest
@@ -17,12 +17,11 @@ from patches import (
 )
 
 
-@cache
 def target(rom):
     return runtime_targets.load_runtime_target(rom)
 
 
-@cache
+@lru_cache(maxsize=4)
 def built(rom):
     return build_rom.build_image(target(rom).stock_image.data, source_name=f"{rom} stock").data
 

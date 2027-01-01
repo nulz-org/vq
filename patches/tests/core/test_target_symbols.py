@@ -123,7 +123,7 @@ def test_render_equ_header_cli_and_determinism(layout_id, tmp_path):
         assert ".equ MS_SELECTOR_STATE," in text
         assert ".equ EE_VBAT_MIN_IMM," in text
 
-        stock = rom_homology.load_images()[profile.canonical_rom]
+        stock = rom_homology.load_image(profile.canonical_rom)
         full_out = tmp_path / f"{layout_id}-full.inc"
         rc_full = target_symbols.main(
             ["--rom", layout_id, "--image", str(stock.path), "--output", str(full_out)]
@@ -253,7 +253,7 @@ def test_layout_first_symbols_and_dynamic_dual_bank_allocation():
     assert "LT_TXPR" not in target_symbols.symbols_for_layout("1nd", feature="map_switching")
 
     # JU66B uses Bank 0 TX=MB15 + Bank 1 RX=MB31 when allocated dynamically from its stock ROM.
-    stock = rom_homology.load_images()["JU66B"].data
+    stock = rom_homology.load_image("JU66B").data
     ju_profile = rom_address_profiles.profile_for_rom("JU66B")
     assert ju_profile.capabilities.can_telemetry is True
     alloc = mailbox.allocate_mailboxes(
@@ -303,7 +303,7 @@ def test_relocated_can_telemetry_profile_symbols_and_tail_chain_parsing():
     )
     with pytest.raises(ValueError, match="mailbox_allocation"):
         target_symbols.symbols_for_profile(synthetic)
-    jk00c_stock = rom_homology.load_images()["JK00C"].data
+    jk00c_stock = rom_homology.load_image("JK00C").data
     jk00c_alloc = mailbox.allocate_mailboxes(
         jk00c_stock,
         base_profile.hcan1_mailbox_table,

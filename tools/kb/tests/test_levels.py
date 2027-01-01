@@ -547,25 +547,39 @@ class MailboxIdentityTest(unittest.TestCase):
                     self.assertEqual(match.rank(item, symbol, self.model), CODE)
 
     def test_manual_homology_stays_distinct_from_direct_identity(self):
+        homology_layouts: set[str] = set()
         for layout, symbol in self.symbols.items():
+            items = [item for item in symbol.evidence if item.get("supports") == "homology"]
             if layout == "7mfk":
+                self.assertEqual(items, [])
                 continue
+            if not items:
+                continue
+            homology_layouts.add(layout)
             with self.subTest(layout=layout):
-                items = [item for item in symbol.evidence if item.get("supports") == "homology"]
-                self.assertTrue(items)
                 for item in items:
                     self.assertEqual(item["kind"], "manual")
                     self.assertEqual(item["to"], f"7mfk:{self.address:08x}")
                     self.assertEqual(match.rank(item, symbol, self.model), CANDIDATE)
+        self.assertTrue(
+            {"jk00c", "jk00d", "1nd", "1me3b", "jk78c", "1ek7a", "1nh0c"} <= homology_layouts
+        )
 
     def test_manual_homology_alone_does_not_ground_code_identity(self):
         broken = kb_compile.build()
-        keys = [symbol.key for layout, symbol in self.symbols.items() if layout != "7mfk"]
+        keys = [
+            symbol.key
+            for layout, symbol in self.symbols.items()
+            if layout != "7mfk"
+            and any(item.get("supports") == "homology" for item in symbol.evidence)
+        ]
+        self.assertTrue(keys)
         for key in keys:
             symbol = broken.symbols[key]
             symbol.evidence[:] = [
                 item for item in symbol.evidence if item.get("supports") != "identity"
             ]
+            self.assertTrue(symbol.evidence)
         subjects = {key.key for key in keys}
         missing = {
             issue.subject

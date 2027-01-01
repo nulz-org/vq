@@ -218,6 +218,7 @@ def _exit(data: bytes, pc: int) -> int:
 
 
 @pytest.mark.slow
+@pytest.mark.xdist_group("patches-kb")
 def test_dtc_group_byte_and_the_monitors_that_read_it() -> None:
     layouts = {site[1]: site for site in SITES}
     for image, layout, _, _, _ in SITES:
@@ -226,8 +227,11 @@ def test_dtc_group_byte_and_the_monitors_that_read_it() -> None:
     for layout, (entry, configuration, group) in MONITORS.items():
         image, _, byte, _, _ = layouts[layout]
         data = romkit.load(image).data
-        owner = match.code(layout).owner
-        assert owner[configuration] == owner[group] == entry, layout
+        try:
+            owner = match.code(layout).owner
+            assert owner[configuration] == owner[group] == entry, layout
+        finally:
+            match.reset_indexes()
         register, value = _literal(data, configuration)
         assert value == byte, layout
         assert u16(data, configuration + 2) == 0x6000 | register << 4, layout

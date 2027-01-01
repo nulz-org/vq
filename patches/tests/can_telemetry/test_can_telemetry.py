@@ -521,6 +521,49 @@ class DynamicWatchCatalogTest(unittest.TestCase):
                 groups = can_telemetry_schema.pack_watch_slots(slots)
                 self.assertEqual(len(groups), expected_groups)
 
+    def test_kb_ram_watch_catalog_cache_invalidates_on_file_mutation(self):
+        from patches.can_telemetry import can_telemetry_watch_catalog
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            kb_dir = Path(tmpdir)
+            entry_file = kb_dir / "probe_signal.toml"
+            entry_file.write_text(
+                'title = "Probe V1"\n'
+                "width = 16\n"
+                "[[symbol]]\n"
+                'layout = "7mfk"\n'
+                'address = "0xFFFFB000"\n',
+                encoding="utf-8",
+            )
+            with mock.patch.object(can_telemetry_watch_catalog, "KB_RAM_DIR", kb_dir):
+                first = {
+                    item["name"]: item
+                    for item in cast(
+                        "list[dict[str, Any]]",
+                        can_telemetry_watch_catalog.build_catalog()["parameters"],
+                    )
+                }
+                self.assertEqual(first["probe_signal"]["label"], "Probe V1")
+                self.assertEqual(first["probe_signal"]["address"], "0xFFFFB000")
+
+                entry_file.write_text(
+                    'title = "Probe V2 Updated"\n'
+                    "width = 16\n"
+                    "[[symbol]]\n"
+                    'layout = "7mfk"\n'
+                    'address = "0xFFFFB002"\n',
+                    encoding="utf-8",
+                )
+                second = {
+                    item["name"]: item
+                    for item in cast(
+                        "list[dict[str, Any]]",
+                        can_telemetry_watch_catalog.build_catalog()["parameters"],
+                    )
+                }
+                self.assertEqual(second["probe_signal"]["label"], "Probe V2 Updated")
+                self.assertEqual(second["probe_signal"]["address"], "0xFFFFB002")
+
 
 if __name__ == "__main__":
     unittest.main()

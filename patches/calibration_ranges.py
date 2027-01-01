@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from bisect import bisect_right
 from dataclasses import dataclass
-from functools import cache
+from functools import lru_cache
 from itertools import chain
 from typing import TYPE_CHECKING
 
@@ -191,7 +191,11 @@ def build_ranges(target: runtime_targets.RuntimeTarget) -> CalibrationRanges:
     )
 
 
-@cache
+@lru_cache(maxsize=16)
+def _load_cached(rom: str) -> CalibrationRanges:
+    return build_ranges(runtime_targets.load_runtime_target(rom))
+
+
 def load(rom: str) -> CalibrationRanges:
     """Return the calibration ranges of a registered ROM."""
-    return build_ranges(runtime_targets.load_runtime_target(rom))
+    return _load_cached(str(rom).upper())

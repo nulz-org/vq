@@ -98,6 +98,7 @@ __all__ = [
     "extract_app_software_id",
     "extract_software_ids",
     "load_homology",
+    "load_image",
     "load_images",
     "main",
     "measure_pairs",
@@ -164,37 +165,48 @@ def _read_image_and_sha256(image_path: Path) -> tuple[bytes, str]:
     return data, actual
 
 
-def _load_stock_image_row(
-    row: Mapping[str, str],
-    *,
-    has_stage: bool,
-    include_parked: bool,
-    path: Path,
-    seen_labels: set[str],
-) -> Image | None:
-    registry_path = row.get("path", "")
-    if not registry_path.endswith("-stock.bin"):
-        if has_stage and (row.get("stage") or "").strip():
-            raise HomologyError(f"{path}: {registry_path}: non-flash entry must leave stage empty")
-        return None
-    label = _rom_label(registry_path)
-    declared_rom = (row.get("rom") or "").strip()
-    if declared_rom and declared_rom != label:
-        raise HomologyError(
-            f"{path}: {registry_path}: rom={declared_rom!r} differs from filename label {label!r}"
-        )
-    if label in seen_labels:
-        raise HomologyError(f"{path}: duplicate stock ROM label {label}")
-    seen_labels.add(label)
-    stage = _row_stage(row, has_stage=has_stage, path=path)
-    if stage == STAGE_PARKED and not include_parked:
-        return None
+def _stock_entries(path: Path, *, include_parked: bool) -> list[tuple[str, str, str, str]]:
+    try:
+        with path.open(newline="", encoding="utf-8") as source:
+            reader = csv.DictReader(source)
+            has_stage = "stage" in (reader.fieldnames or ())
+            rows = [{str(k): str(v) for k, v in row.items()} for row in reader]
+    except OSError as error:
+        raise HomologyError(f"image registry not found: {path}") from error
+    entries: list[tuple[str, str, str, str]] = []
+    seen_labels: set[str] = set()
+    for row in rows:
+        registry_path = row.get("path", "")
+        if not registry_path.endswith("-stock.bin"):
+            if has_stage and (row.get("stage") or "").strip():
+                raise HomologyError(
+                    f"{path}: {registry_path}: non-flash entry must leave stage empty"
+                )
+            continue
+        label = _rom_label(registry_path)
+        declared_rom = (row.get("rom") or "").strip()
+        if declared_rom and declared_rom != label:
+            raise HomologyError(
+                f"{path}: {registry_path}: rom={declared_rom!r} "
+                f"differs from filename label {label!r}"
+            )
+        if label in seen_labels:
+            raise HomologyError(f"{path}: duplicate stock ROM label {label}")
+        seen_labels.add(label)
+        stage = _row_stage(row, has_stage=has_stage, path=path)
+        if stage == STAGE_PARKED and not include_parked:
+            continue
+        entries.append((label, registry_path, row.get("sha256", ""), stage))
+    return entries
+
+
+def _read_verified_stock(path: Path, entry: tuple[str, str, str, str]) -> Image:
+    label, registry_path, expected, stage = entry
     image_path = path.parent / registry_path
     try:
         data, actual = _read_image_and_sha256(image_path)
     except OSError as error:
         raise HomologyError(f"stock ROM not found: {image_path}") from error
-    expected = row.get("sha256", "")
     if actual != expected:
         raise HomologyError(f"{image_path}: SHA-256 is {actual}, expected {expected}")
     return Image(
@@ -207,33 +219,31 @@ def _load_stock_image_row(
     )
 
 
+def load_image(
+    rom: str,
+    path: Path | str = IMAGE_REGISTRY,
+    *,
+    include_parked: bool = False,
+) -> Image:
+    """Load and SHA-256-verify a single stock ROM without reading sibling dumps."""
+    path = Path(path)
+    target = str(rom).upper()
+    for entry in _stock_entries(path, include_parked=include_parked):
+        if entry[0] == target:
+            return _read_verified_stock(path, entry)
+    raise HomologyError(f"{path}: stock ROM {target!r} not found")
+
+
 def load_images(
     path: Path | str = IMAGE_REGISTRY,
     *,
     include_parked: bool = False,
 ) -> dict[str, Image]:
     path = Path(path)
-    try:
-        with path.open(newline="", encoding="utf-8") as source:
-            reader = csv.DictReader(source)
-            fieldnames = tuple(reader.fieldnames or ())
-            rows = [{str(k): str(v) for k, v in row.items()} for row in reader]
-    except OSError as error:
-        raise HomologyError(f"image registry not found: {path}") from error
-
-    has_stage = "stage" in fieldnames
-    images: dict[str, Image] = {}
-    seen_labels: set[str] = set()
-    for row in rows:
-        image = _load_stock_image_row(
-            row,
-            has_stage=has_stage,
-            include_parked=include_parked,
-            path=path,
-            seen_labels=seen_labels,
-        )
-        if image is not None:
-            images[image.label] = image
+    images = {
+        entry[0]: _read_verified_stock(path, entry)
+        for entry in _stock_entries(path, include_parked=include_parked)
+    }
     if not images:
         raise HomologyError(f"{path}: no stock flash images")
     return images

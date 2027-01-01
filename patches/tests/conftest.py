@@ -4,7 +4,39 @@
 supported ROM, its family, or its layout; cases that name no ROM still run.
 """
 
-from patches import rom_address_profiles, runtime_targets
+import gc
+import sys
+
+import pytest
+from romcore import rom as romkit
+
+from patches import calibration_ranges, rom_address_profiles, runtime_targets
+
+
+@pytest.fixture(scope="module", autouse=True)
+def release_module_caches():
+    """Keep xdist workers from retaining ROM targets, images, or L0/KB caches across modules."""
+    yield
+    runtime_targets._load_layout_target_cached.cache_clear()
+    calibration_ranges._load_cached.cache_clear()
+    romkit._read_verified_image.cache_clear()
+    kb_match = sys.modules.get("kb.match")
+    if kb_match is not None:
+        kb_match.reset_indexes()
+    kb_compile = sys.modules.get("kb.compile")
+    if kb_compile is not None:
+        kb_compile.cached.cache_clear()
+    kb_derive = sys.modules.get("kb.derive")
+    if kb_derive is not None:
+        kb_derive.literal_pairs.cache_clear()
+    kb_l0graph = sys.modules.get("kb.l0graph")
+    if kb_l0graph is not None:
+        kb_l0graph.access_sites.cache_clear()
+    kb_sites = sys.modules.get("kb.sites")
+    if kb_sites is not None:
+        kb_sites.calls.cache_clear()
+        kb_sites.runs_into.cache_clear()
+    gc.collect()
 
 
 def pytest_addoption(parser):

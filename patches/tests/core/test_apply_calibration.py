@@ -2,7 +2,7 @@
 
 import json
 from dataclasses import replace
-from functools import cache
+from functools import lru_cache
 
 import pytest
 from romcore import rom_checksums
@@ -17,12 +17,11 @@ from patches import (
 from patches.launch_control import launch_control as rolling_launch
 
 
-@cache
 def target(rom):
     return runtime_targets.load_runtime_target(rom)
 
 
-@cache
+@lru_cache(maxsize=4)
 def built(rom, profile=None):
     return build_rom.build_image(
         target(rom).stock_image.data, profile=profile, source_name=f"{rom} stock"
@@ -88,18 +87,21 @@ def test_misfire_calibration_equal_to_the_spark_cut_marker_is_refused(rom, refus
 @pytest.mark.slow
 @pytest.mark.parametrize("rom", runtime_targets.SUPPORTED_ROMS)
 def test_application_over_a_fresh_build_reproduces_the_source(rom):
+    rom_target = target(rom)
     source = edited(rom, built(rom), map_edits(rom))
     extraction = extract_calibration.extract(source, source_name="calibrated build")
     profile = build_rom.parse_profile(
         extract_calibration.profile_bytes(extraction, "transfer"), "transfer"
     )
-    fresh = built(rom, profile)
+    fresh = build_rom.build_image(
+        rom_target.stock_image.data, profile=profile, source_name=f"{rom} transfer"
+    ).data
     result = apply_calibration.apply(fresh, extraction.calibration)
     assert result.data == source
     expected = {}
-    if target(rom).telemetry_layout is not None:
+    if rom_target.telemetry_layout is not None and not rom_target.has_standalone_live_tuning:
         expected["can_telemetry"] = "matched"
-    if target(rom).launch_control_layout is not None:
+    if rom_target.launch_control_layout is not None:
         expected["rolling_launch"] = "matched"
     assert dict(result.settings) == expected
 

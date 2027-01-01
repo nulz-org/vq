@@ -1,7 +1,6 @@
 """Calibration ranges partition the builder window on every registered ROM."""
 
 import tomllib
-from functools import cache
 from itertools import chain, pairwise
 from pathlib import Path
 
@@ -15,7 +14,6 @@ from patches.map_switching import map_switching_layout
 ROOT = Path(__file__).resolve().parents[3]
 
 
-@cache
 def target(rom):
     return runtime_targets.load_runtime_target(rom)
 
