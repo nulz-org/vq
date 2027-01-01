@@ -33,6 +33,16 @@ path = "patches/map_switching/map-switching-selector.md"
 note = "startup_initializer hook on 1bf0a"
 
 [[symbol]]
+layout = "1bu4a"
+address = "0002e168"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:0002e168"
+value = "0003355c"
+
+[[symbol]]
 layout = "1ca4a"
 address = "00029694"
 
@@ -125,6 +135,26 @@ to = "7mfk:00027d28"
 note = "Literal call target identifies the exact startup initializer"
 
 [[symbol]]
+layout = "1mh2a"
+address = "0002e3d4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:0002e3d4"
+value = "000337c4"
+
+[[symbol]]
+layout = "1my2a"
+address = "0002eb9c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:0002eb9c"
+value = "00033fc8"
+
+[[symbol]]
 layout = "1nb0a"
 address = "00028948"
 
@@ -200,6 +230,16 @@ path = "patches/map_switching/map-switching-selector.md"
 note = "startup_initializer hook on 1nh0d"
 
 [[symbol]]
+layout = "1nk6a"
+address = "0002e4a8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:0002e4a8"
+value = "000338a0"
+
+[[symbol]]
 layout = "1pn5a"
 address = "0002ee98"
 
@@ -210,6 +250,16 @@ at = "1pn5a:0002ee98"
 value = "000342c4"
 
 [[symbol]]
+layout = "1ww3b"
+address = "0002e4a8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:0002e4a8"
+value = "000338a0"
+
+[[symbol]]
 layout = "3wj0c"
 address = "00032210"
 
@@ -218,6 +268,36 @@ kind = "rom-bytes"
 supports = "identity"
 at = "3wj0c:00032210"
 value = "0003764c"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00032238"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:00032238"
+value = "0003767c"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00032320"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:00032320"
+value = "00037764"
+
+[[symbol]]
+layout = "6ge0c"
+address = "000342cc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:000342cc"
+value = "00039398"
 
 [[symbol]]
 layout = "6wa0b"
@@ -440,3 +520,51 @@ kind = "rom-bytes"
 supports = "identity"
 at = "6wa0b:00032238"
 value = "0003767c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:0002e168"
+value = "0003355c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:0002e4a8"
+value = "000338a0"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:0002e3d4"
+value = "000337c4"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:0002e4a8"
+value = "000338a0"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:0002eb9c"
+value = "00033fc8"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:00032238"
+value = "0003767c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:00032320"
+value = "00037764"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:000342cc"
+value = "00039398"

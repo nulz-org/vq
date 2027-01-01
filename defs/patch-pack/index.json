@@ -7066,6 +7066,44 @@
       "flash_size": 1572864,
       "header_anchor_addr": 1572352,
       "layout_id": "1bu4a",
+      "legacy_probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 1256804,
+              "any_of": [
+                "00141108"
+              ]
+            },
+            {
+              "hex": "4D53434602",
+              "offset": 0,
+              "section_id": "MS_CFG"
+            },
+            {
+              "hex": "A55A5AA5",
+              "offset": 28,
+              "section_id": "MS_CFG"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "hex": "4D53504501",
+                  "offset": 0,
+                  "section_id": "MS_PE"
+                },
+                {
+                  "hex": "5AA5A55A",
+                  "offset": 12,
+                  "section_id": "MS_PE"
+                }
+              ]
+            }
+          }
+        }
+      },
       "mcu": "SH7059",
       "roms": [
         "1BU4A",
@@ -7073,9 +7111,38 @@
         "1WW2A",
         "1WW3A"
       ],
-      "shard_sha256": "ffb7af0b23e53dc252f92b49e041ca5036d66769a0658c7a082c4638789c57d6",
-      "status": "planned",
-      "supported_features": []
+      "sections": {
+        "CAN_CFG": {
+          "base": 1326592,
+          "size": 16
+        },
+        "MS_CFG": {
+          "base": 1331200,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 1333248,
+          "size": 16
+        },
+        "MS_SLOTS": {
+          "base": 1315840,
+          "size": 4960
+        },
+        "MS_SLOTS_ALT": {
+          "base": 1322880,
+          "size": 320
+        },
+        "MS_SLOTS_IGN_STATE": {
+          "base": 1328384,
+          "size": 1024
+        }
+      },
+      "shard_sha256": "e6669f2b3e7f7878b6f4530567e135689c1492e8635fb6f72fdc8aca33ab1c7a",
+      "status": "ready",
+      "supported_features": [
+        "map_switching",
+        "can_telemetry"
+      ]
     },
     "1ca4a": {
       "canonical_rom": "1CA4A",
@@ -7774,13 +7841,80 @@
       "flash_size": 1572864,
       "header_anchor_addr": 1572352,
       "layout_id": "1mh2a",
+      "legacy_probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 1268112,
+              "any_of": [
+                "00141108"
+              ]
+            },
+            {
+              "hex": "4D53434602",
+              "offset": 0,
+              "section_id": "MS_CFG"
+            },
+            {
+              "hex": "A55A5AA5",
+              "offset": 28,
+              "section_id": "MS_CFG"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "hex": "4D53504501",
+                  "offset": 0,
+                  "section_id": "MS_PE"
+                },
+                {
+                  "hex": "5AA5A55A",
+                  "offset": 12,
+                  "section_id": "MS_PE"
+                }
+              ]
+            }
+          }
+        }
+      },
       "mcu": "SH7059",
       "roms": [
         "1MH2A"
       ],
-      "shard_sha256": "cc78738c78ab43e952492d38059a2932701590e515736c12460f0f3cb041fb1f",
-      "status": "planned",
-      "supported_features": []
+      "sections": {
+        "CAN_CFG": {
+          "base": 1326592,
+          "size": 16
+        },
+        "MS_CFG": {
+          "base": 1331200,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 1333248,
+          "size": 16
+        },
+        "MS_SLOTS": {
+          "base": 1315840,
+          "size": 4960
+        },
+        "MS_SLOTS_ALT": {
+          "base": 1322880,
+          "size": 320
+        },
+        "MS_SLOTS_IGN_STATE": {
+          "base": 1328384,
+          "size": 1024
+        }
+      },
+      "shard_sha256": "c8cb5aa4a791d6963e01e96aad8ddb0ccd659ae455b90a625ca07609a358a6ce",
+      "status": "ready",
+      "supported_features": [
+        "map_switching",
+        "can_telemetry"
+      ]
     },
     "1my2a": {
       "canonical_rom": "1MY2A",
@@ -7819,14 +7953,81 @@
       "flash_size": 1572864,
       "header_anchor_addr": 1572352,
       "layout_id": "1my2a",
+      "legacy_probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 1359952,
+              "any_of": [
+                "00154108"
+              ]
+            },
+            {
+              "hex": "4D53434602",
+              "offset": 0,
+              "section_id": "MS_CFG"
+            },
+            {
+              "hex": "A55A5AA5",
+              "offset": 28,
+              "section_id": "MS_CFG"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "hex": "4D53504501",
+                  "offset": 0,
+                  "section_id": "MS_PE"
+                },
+                {
+                  "hex": "5AA5A55A",
+                  "offset": 12,
+                  "section_id": "MS_PE"
+                }
+              ]
+            }
+          }
+        }
+      },
       "mcu": "SH7059",
       "roms": [
         "1MY2A",
         "1MY3A"
       ],
-      "shard_sha256": "1a8cf377055084290b77b3efeefd3912308eddf2f78bdbb6763ee5bca0bf0d4b",
-      "status": "planned",
-      "supported_features": []
+      "sections": {
+        "CAN_CFG": {
+          "base": 1404416,
+          "size": 16
+        },
+        "MS_CFG": {
+          "base": 1409024,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 1411072,
+          "size": 16
+        },
+        "MS_SLOTS": {
+          "base": 1393664,
+          "size": 4960
+        },
+        "MS_SLOTS_ALT": {
+          "base": 1400704,
+          "size": 320
+        },
+        "MS_SLOTS_IGN_STATE": {
+          "base": 1406208,
+          "size": 1024
+        }
+      },
+      "shard_sha256": "818e35980d379723a10907a03a1665aa05c75d59f728daf8846e6e41525faea6",
+      "status": "ready",
+      "supported_features": [
+        "map_switching",
+        "can_telemetry"
+      ]
     },
     "1nb0a": {
       "canonical_rom": "1NB0A",
@@ -8385,13 +8586,80 @@
       "flash_size": 1572864,
       "header_anchor_addr": 1572352,
       "layout_id": "1nk6a",
+      "legacy_probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 1268716,
+              "any_of": [
+                "00141108"
+              ]
+            },
+            {
+              "hex": "4D53434602",
+              "offset": 0,
+              "section_id": "MS_CFG"
+            },
+            {
+              "hex": "A55A5AA5",
+              "offset": 28,
+              "section_id": "MS_CFG"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "hex": "4D53504501",
+                  "offset": 0,
+                  "section_id": "MS_PE"
+                },
+                {
+                  "hex": "5AA5A55A",
+                  "offset": 12,
+                  "section_id": "MS_PE"
+                }
+              ]
+            }
+          }
+        }
+      },
       "mcu": "SH7059",
       "roms": [
         "1NK6A"
       ],
-      "shard_sha256": "a9863edfdbadaf44723e8d1184fc227a5c1a9b9ad76726822a8ab6215ddf2653",
-      "status": "planned",
-      "supported_features": []
+      "sections": {
+        "CAN_CFG": {
+          "base": 1326592,
+          "size": 16
+        },
+        "MS_CFG": {
+          "base": 1331200,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 1333248,
+          "size": 16
+        },
+        "MS_SLOTS": {
+          "base": 1315840,
+          "size": 4960
+        },
+        "MS_SLOTS_ALT": {
+          "base": 1322880,
+          "size": 320
+        },
+        "MS_SLOTS_IGN_STATE": {
+          "base": 1328384,
+          "size": 1024
+        }
+      },
+      "shard_sha256": "384ed91e9bed1568176f0e2827308b76fafc812a5daf506ca590a92e7b0eaca5",
+      "status": "ready",
+      "supported_features": [
+        "map_switching",
+        "can_telemetry"
+      ]
     },
     "1pn5a": {
       "canonical_rom": "1PN5A",
@@ -8600,15 +8868,82 @@
       "flash_size": 1572864,
       "header_anchor_addr": 1572352,
       "layout_id": "1ww3b",
+      "legacy_probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 1267428,
+              "any_of": [
+                "00141108"
+              ]
+            },
+            {
+              "hex": "4D53434602",
+              "offset": 0,
+              "section_id": "MS_CFG"
+            },
+            {
+              "hex": "A55A5AA5",
+              "offset": 28,
+              "section_id": "MS_CFG"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "hex": "4D53504501",
+                  "offset": 0,
+                  "section_id": "MS_PE"
+                },
+                {
+                  "hex": "5AA5A55A",
+                  "offset": 12,
+                  "section_id": "MS_PE"
+                }
+              ]
+            }
+          }
+        }
+      },
       "mcu": "SH7059",
       "roms": [
         "1WW3B",
         "3EV2A",
         "3EV3A"
       ],
-      "shard_sha256": "e3975b0a6eb6e6f7956c76928c33b5d4b7375eeb48dabcfcf3bbf88651397301",
-      "status": "planned",
-      "supported_features": []
+      "sections": {
+        "CAN_CFG": {
+          "base": 1326592,
+          "size": 16
+        },
+        "MS_CFG": {
+          "base": 1331200,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 1333248,
+          "size": 16
+        },
+        "MS_SLOTS": {
+          "base": 1315840,
+          "size": 4960
+        },
+        "MS_SLOTS_ALT": {
+          "base": 1322880,
+          "size": 320
+        },
+        "MS_SLOTS_IGN_STATE": {
+          "base": 1328384,
+          "size": 1024
+        }
+      },
+      "shard_sha256": "24a8a76863622c5398b72cb868cbb66b9a4c60e0751fa20e64081c4527234875",
+      "status": "ready",
+      "supported_features": [
+        "map_switching",
+        "can_telemetry"
+      ]
     },
     "3wj0c": {
       "canonical_rom": "3WJ0C",
@@ -8800,6 +9135,44 @@
       "flash_size": 1572864,
       "header_anchor_addr": 1572352,
       "layout_id": "6ga0b",
+      "legacy_probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 1435088,
+              "any_of": [
+                "00165108"
+              ]
+            },
+            {
+              "hex": "4D53434602",
+              "offset": 0,
+              "section_id": "MS_CFG"
+            },
+            {
+              "hex": "A55A5AA5",
+              "offset": 28,
+              "section_id": "MS_CFG"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "hex": "4D53504501",
+                  "offset": 0,
+                  "section_id": "MS_PE"
+                },
+                {
+                  "hex": "5AA5A55A",
+                  "offset": 12,
+                  "section_id": "MS_PE"
+                }
+              ]
+            }
+          }
+        }
+      },
       "mcu": "SH7059",
       "roms": [
         "6GA0B",
@@ -8809,9 +9182,38 @@
         "6GA4B",
         "6GA5B"
       ],
-      "shard_sha256": "7fe828a80096c7f745a8e20a8317635fd73f55a1f12a36ec0e1e653898b5a9c4",
-      "status": "planned",
-      "supported_features": []
+      "sections": {
+        "CAN_CFG": {
+          "base": 1474048,
+          "size": 16
+        },
+        "MS_CFG": {
+          "base": 1478656,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 1480704,
+          "size": 16
+        },
+        "MS_SLOTS": {
+          "base": 1463296,
+          "size": 4960
+        },
+        "MS_SLOTS_ALT": {
+          "base": 1470336,
+          "size": 320
+        },
+        "MS_SLOTS_IGN_STATE": {
+          "base": 1475840,
+          "size": 1024
+        }
+      },
+      "shard_sha256": "def4869446f16f069ec0a8768cc1a300dfd5e02b93cd13405ec4159f1ecaf1a4",
+      "status": "ready",
+      "supported_features": [
+        "map_switching",
+        "can_telemetry"
+      ]
     },
     "6gc0b": {
       "canonical_rom": "6GC0B",
@@ -8854,6 +9256,44 @@
       "flash_size": 1572864,
       "header_anchor_addr": 1572352,
       "layout_id": "6gc0b",
+      "legacy_probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 1450836,
+              "any_of": [
+                "00169108"
+              ]
+            },
+            {
+              "hex": "4D53434602",
+              "offset": 0,
+              "section_id": "MS_CFG"
+            },
+            {
+              "hex": "A55A5AA5",
+              "offset": 28,
+              "section_id": "MS_CFG"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "hex": "4D53504501",
+                  "offset": 0,
+                  "section_id": "MS_PE"
+                },
+                {
+                  "hex": "5AA5A55A",
+                  "offset": 12,
+                  "section_id": "MS_PE"
+                }
+              ]
+            }
+          }
+        }
+      },
       "mcu": "SH7059",
       "roms": [
         "6GC0B",
@@ -8863,9 +9303,38 @@
         "6GC4A",
         "6GC5B"
       ],
-      "shard_sha256": "7833627a292847ea0cd3f2f5a36aa1a73d498810aeeb7f61f7eb2cbc34b925aa",
-      "status": "planned",
-      "supported_features": []
+      "sections": {
+        "CAN_CFG": {
+          "base": 1490432,
+          "size": 16
+        },
+        "MS_CFG": {
+          "base": 1495040,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 1497088,
+          "size": 16
+        },
+        "MS_SLOTS": {
+          "base": 1479680,
+          "size": 4960
+        },
+        "MS_SLOTS_ALT": {
+          "base": 1486720,
+          "size": 320
+        },
+        "MS_SLOTS_IGN_STATE": {
+          "base": 1492224,
+          "size": 1024
+        }
+      },
+      "shard_sha256": "1cbc4c12a08e128cd405c8191ec6ba658c05829cc2d7ab68c2abca407a2c6575",
+      "status": "ready",
+      "supported_features": [
+        "map_switching",
+        "can_telemetry"
+      ]
     },
     "6ge0c": {
       "canonical_rom": "6GE0C",
@@ -8908,6 +9377,44 @@
       "flash_size": 1572864,
       "header_anchor_addr": 1572352,
       "layout_id": "6ge0c",
+      "legacy_probes": {
+        "map_switching": {
+          "all_of": [
+            {
+              "address": 1470052,
+              "any_of": [
+                "0016D108"
+              ]
+            },
+            {
+              "hex": "4D53434602",
+              "offset": 0,
+              "section_id": "MS_CFG"
+            },
+            {
+              "hex": "A55A5AA5",
+              "offset": 28,
+              "section_id": "MS_CFG"
+            }
+          ],
+          "sub_probes": {
+            "mspe": {
+              "all_of": [
+                {
+                  "hex": "4D53504501",
+                  "offset": 0,
+                  "section_id": "MS_PE"
+                },
+                {
+                  "hex": "5AA5A55A",
+                  "offset": 12,
+                  "section_id": "MS_PE"
+                }
+              ]
+            }
+          }
+        }
+      },
       "mcu": "SH7059",
       "roms": [
         "6GE0C",
@@ -8917,9 +9424,38 @@
         "6GE4C",
         "6GE5C"
       ],
-      "shard_sha256": "7238dac9c4aefae677c06621aec83f0d9a771a181ace85b3d33d1e11492800bf",
-      "status": "planned",
-      "supported_features": []
+      "sections": {
+        "CAN_CFG": {
+          "base": 1506816,
+          "size": 16
+        },
+        "MS_CFG": {
+          "base": 1511424,
+          "size": 32
+        },
+        "MS_PE": {
+          "base": 1513472,
+          "size": 16
+        },
+        "MS_SLOTS": {
+          "base": 1496064,
+          "size": 4960
+        },
+        "MS_SLOTS_ALT": {
+          "base": 1503104,
+          "size": 320
+        },
+        "MS_SLOTS_IGN_STATE": {
+          "base": 1508608,
+          "size": 1024
+        }
+      },
+      "shard_sha256": "a4889a4c3030eca2ceaac28196616a0d9caaa54c085f406b230e29f6b2fd199b",
+      "status": "ready",
+      "supported_features": [
+        "map_switching",
+        "can_telemetry"
+      ]
     },
     "6wa0b": {
       "canonical_rom": "6WA0B",
@@ -12126,6 +12662,6 @@
     ]
   },
   "pack_format": "patch-pack-sharded-v1",
-  "pack_version": "v1-652686ab2b8a",
+  "pack_version": "v1-6a9d314e123c",
   "schema_version": 1
 }

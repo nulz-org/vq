@@ -2,6 +2,16 @@ home = "jk78c"
 width = 32
 
 [[symbol]]
+layout = "1bu4a"
+address = "0007b144"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:0007b144"
+value = "0000923a"
+
+[[symbol]]
 layout = "1ek7a"
 address = "0007ca10"
 
@@ -31,6 +41,26 @@ Native state-machine literal selects the adjacent activation and release \
 scalar caps"""
 
 [[symbol]]
+layout = "1mh2a"
+address = "0007b8c0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:0007b8c0"
+value = "00009292"
+
+[[symbol]]
+layout = "1my2a"
+address = "0007c7e8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:0007c7e8"
+value = "0000939a"
+
+[[symbol]]
 layout = "1nd"
 address = "00076c98"
 
@@ -43,6 +73,16 @@ Native state-machine literal selects the adjacent activation and release \
 scalar caps"""
 
 [[symbol]]
+layout = "1nk6a"
+address = "0007b670"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:0007b670"
+value = "0000928a"
+
+[[symbol]]
 layout = "1pn5a"
 address = "0007ca14"
 
@@ -53,6 +93,16 @@ at = "1pn5a:0007ca14"
 value = "000093a6"
 
 [[symbol]]
+layout = "1ww3b"
+address = "0007b654"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:0007b654"
+value = "00009272"
+
+[[symbol]]
 layout = "3wj0c"
 address = "00082594"
 
@@ -61,6 +111,36 @@ kind = "rom-bytes"
 supports = "identity"
 at = "3wj0c:00082594"
 value = "000093fa"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00082294"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:00082294"
+value = "000093fa"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00082780"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:00082780"
+value = "00009436"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00083050"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:00083050"
+value = "000094e6"
 
 [[symbol]]
 layout = "6wa0b"
@@ -162,3 +242,51 @@ kind = "rom-bytes"
 supports = "identity"
 at = "6wa0b:0008258c"
 value = "00009406"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:0007b144"
+value = "0000923a"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:0007b654"
+value = "00009272"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:0007b8c0"
+value = "00009292"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:0007b670"
+value = "0000928a"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:0007c7e8"
+value = "0000939a"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:00082294"
+value = "000093fa"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:00082780"
+value = "00009436"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:00083050"
+value = "000094e6"

@@ -62,6 +62,17 @@ Verified CAN telemetry v3 source absolute_throttle_raw on 1bf0a at \
 0xffff1092"""
 
 [[symbol]]
+layout = "1bu4a"
+address = "fffe8085"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1bu4a (absolute_throttle/ram)."
+
+[[symbol]]
 layout = "1ca4a"
 address = "ffff1092"
 
@@ -146,6 +157,28 @@ and the software publication path; physical percentage, diagnostic identity \
 and live cadence require separate target qualification."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "fffe809d"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1mh2a (absolute_throttle/ram)."
+
+[[symbol]]
+layout = "1my2a"
+address = "fffe80a1"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1my2a (absolute_throttle/ram)."
+
+[[symbol]]
 layout = "1nb0a"
 address = "ffff1092"
 
@@ -211,6 +244,17 @@ Verified CAN telemetry v3 source absolute_throttle_raw on 1nh0d at \
 0xffff107e"""
 
 [[symbol]]
+layout = "1nk6a"
+address = "fffe8085"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1nk6a (absolute_throttle/ram)."
+
+[[symbol]]
 layout = "1pn5a"
 address = "fffe80a9"
 
@@ -222,6 +266,17 @@ key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 1pn5a (absolute_throttle/ram)."
 
 [[symbol]]
+layout = "1ww3b"
+address = "fffe8085"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1ww3b (absolute_throttle/ram)."
+
+[[symbol]]
 layout = "3wj0c"
 address = "fffe80a9"
 
@@ -231,6 +286,39 @@ supports = "identity"
 path = "patches/rom-builder.md"
 key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 3wj0c (absolute_throttle/ram)."
+
+[[symbol]]
+layout = "6ga0b"
+address = "fffe80a9"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ga0b (absolute_throttle/ram)."
+
+[[symbol]]
+layout = "6gc0b"
+address = "fffe80a9"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6gc0b (absolute_throttle/ram)."
+
+[[symbol]]
+layout = "6ge0c"
+address = "fffe80b9"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ge0c (absolute_throttle/ram)."
 
 [[symbol]]
 layout = "6wa0b"

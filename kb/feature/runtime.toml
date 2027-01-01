@@ -147,6 +147,65 @@ off_table_mb31_available = true
 valid_tx_types = [3, 4]
 
 [[target]]
+layout = "1bu4a"
+status = "supported"
+cvtc_model = "vvel_intake"
+free_ram_end = "ffff7000"
+free_ram_start = "ffff0c00"
+free_rom_end = "00145000"
+free_rom_start = "00141000"
+header_anchor_addr = "0017fe00"
+ignition_coordinator = "vq37_fused_state"
+injected_ram_end = "ffff0f00"
+injected_ram_start = "ffff0c00"
+injected_rom_end = "00145000"
+injected_rom_start = "00141108"
+interp_model = "fused"
+mcu = "SH7059"
+rom_size = 1572864
+sh7059_ram_test_audited = true
+telemetry_completion = "tail_chain"
+telemetry_zero_source = "ffff0d1e"
+
+[target.basis]
+free_ram = """
+Bootloader copy (ceiling 0xFFFF0B08), boot zero-fill, linker-table, GBR, \
+DMAC CH2, and Service 0xA0/01 (1me3b_baseline, 106B zero-RAM NMI, entry \
+0x00131C28) audits verify 0xFFFF0C00..0xFFFF6FFF (25,600 bytes) free below \
+the 0xFFFF7000 stack watermark."""
+free_rom = """
+Erased flash intersection across all 4 sibling ROM(s) verifies primary \
+0x00141000..0x00144FFF and verified_tail 0x00145000..0x0017FF7F above the \
+0x0013FFEC/0x00140104 stock constants with zero stock references; \
+application checksums cover the full span."""
+
+[[target.free_ram_windows]]
+end = "ffff7000"
+name = "primary"
+start = "ffff0c00"
+verified = true
+
+[[target.free_rom_windows]]
+end = "00145000"
+is_tail = false
+name = "primary"
+start = "00141000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "0017ff80"
+is_tail = true
+name = "verified_tail"
+start = "00145000"
+verified = true
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 36
+mailbox_table_start = "00009798"
+off_table_mb31_available = false
+valid_tx_types = [3, 4, 15, 35, 83, 163, 179, 195]
+
+[[target]]
 layout = "1ca4a"
 status = "supported"
 cvtc_model = "dual_cvtc"
@@ -580,6 +639,123 @@ injected_rom_end = "Canonical runtime envelope preserves its 0x3ef8-byte extent"
 injected_rom_start = "Entry of the relocated runtime envelope inside the primary Flash window"
 
 [[target]]
+layout = "1mh2a"
+status = "supported"
+cvtc_model = "vvel_intake"
+free_ram_end = "ffff7000"
+free_ram_start = "ffff0c00"
+free_rom_end = "00145000"
+free_rom_start = "00141000"
+header_anchor_addr = "0017fe00"
+ignition_coordinator = "vq37_fused_state"
+injected_ram_end = "ffff0f00"
+injected_ram_start = "ffff0c00"
+injected_rom_end = "00145000"
+injected_rom_start = "00141108"
+interp_model = "fused"
+mcu = "SH7059"
+rom_size = 1572864
+sh7059_ram_test_audited = true
+telemetry_completion = "tail_chain"
+telemetry_zero_source = "ffff0d1e"
+
+[target.basis]
+free_ram = """
+Bootloader copy (ceiling 0xFFFF0B08), boot zero-fill, linker-table, GBR, \
+DMAC CH2, and Service 0xA0/01 (1me3b_baseline, 106B zero-RAM NMI, entry \
+0x00134864) audits verify 0xFFFF0C00..0xFFFF6FFF (25,600 bytes) free below \
+the 0xFFFF7000 stack watermark."""
+free_rom = """
+Erased flash intersection across all 1 sibling ROM(s) verifies primary \
+0x00141000..0x00144FFF and verified_tail 0x00145000..0x0017FF7F above the \
+0x0013FFEC/0x00140104 stock constants with zero stock references; \
+application checksums cover the full span."""
+
+[[target.free_ram_windows]]
+end = "ffff7000"
+name = "primary"
+start = "ffff0c00"
+verified = true
+
+[[target.free_rom_windows]]
+end = "00145000"
+is_tail = false
+name = "primary"
+start = "00141000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "0017ff80"
+is_tail = true
+name = "verified_tail"
+start = "00145000"
+verified = true
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 36
+mailbox_table_start = "00009818"
+off_table_mb31_available = false
+valid_tx_types = [3, 4, 15, 35, 83, 163, 179, 195]
+
+[[target]]
+layout = "1my2a"
+status = "supported"
+cvtc_model = "vvel_intake"
+free_ram_end = "ffff7000"
+free_ram_start = "ffff1d00"
+free_rom_end = "00158000"
+free_rom_start = "00154000"
+header_anchor_addr = "0017fe00"
+ignition_coordinator = "vq37_fused_state"
+injected_ram_end = "ffff2000"
+injected_ram_start = "ffff1d00"
+injected_rom_end = "00158000"
+injected_rom_start = "00154108"
+interp_model = "fused"
+mcu = "SH7059"
+rom_size = 1572864
+sh7059_ram_test_audited = true
+telemetry_completion = "tail_chain"
+telemetry_zero_source = "ffff1e1e"
+
+[target.basis]
+free_ram = """
+Boot zero-fill (0x02E844 clearing through 0xFFFF1C9B), linker-table, GBR, \
+DMAC CH2, and Service 0xA0/01 (1me3b_baseline, 106B zero-RAM NMI, entry \
+0x0014aeac) audits verify 0xFFFF1D00..0xFFFF6FFF (21,248 bytes) free below \
+the 0xFFFF7000 stack watermark."""
+free_rom = """
+Erased flash intersection across both sibling ROMs (1MY2A, 1MY3A) verifies \
+primary 0x00154000..0x00157FFF and verified_tail 0x00158000..0x0017FF7F with \
+zero stock references; application checksums cover the full span."""
+
+[[target.free_ram_windows]]
+end = "ffff7000"
+name = "primary"
+start = "ffff1d00"
+verified = true
+
+[[target.free_rom_windows]]
+end = "00158000"
+is_tail = false
+name = "primary"
+start = "00154000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "0017ff80"
+is_tail = true
+name = "verified_tail"
+start = "00158000"
+verified = true
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 36
+mailbox_table_start = "00009950"
+off_table_mb31_available = false
+valid_tx_types = [3, 4, 15, 35, 83, 163, 179, 195]
+
+[[target]]
 layout = "1nb0a"
 status = "supported"
 cvtc_model = "dual_cvtc"
@@ -921,6 +1097,65 @@ off_table_mb31_available = false
 valid_tx_types = [3, 4, 35, 83, 163, 179, 195]
 
 [[target]]
+layout = "1nk6a"
+status = "supported"
+cvtc_model = "vvel_intake"
+free_ram_end = "ffff7000"
+free_ram_start = "ffff0c00"
+free_rom_end = "00145000"
+free_rom_start = "00141000"
+header_anchor_addr = "0017fe00"
+ignition_coordinator = "vq37_fused_state"
+injected_ram_end = "ffff0f00"
+injected_ram_start = "ffff0c00"
+injected_rom_end = "00145000"
+injected_rom_start = "00141108"
+interp_model = "fused"
+mcu = "SH7059"
+rom_size = 1572864
+sh7059_ram_test_audited = true
+telemetry_completion = "tail_chain"
+telemetry_zero_source = "ffff0d1e"
+
+[target.basis]
+free_ram = """
+Bootloader copy (ceiling 0xFFFF0B1C), boot zero-fill, linker-table, GBR, \
+DMAC CH2, and Service 0xA0/01 (1me3b_baseline, 106B zero-RAM NMI, entry \
+0x00134A7C) audits verify 0xFFFF0C00..0xFFFF6FFF (25,600 bytes) free below \
+the 0xFFFF7000 stack watermark."""
+free_rom = """
+Erased flash intersection across all 1 sibling ROM(s) verifies primary \
+0x00141000..0x00144FFF and verified_tail 0x00145000..0x0017FF7F above the \
+0x0013FFEC/0x00140104 stock constants with zero stock references; \
+application checksums cover the full span."""
+
+[[target.free_ram_windows]]
+end = "ffff7000"
+name = "primary"
+start = "ffff0c00"
+verified = true
+
+[[target.free_rom_windows]]
+end = "00145000"
+is_tail = false
+name = "primary"
+start = "00141000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "0017ff80"
+is_tail = true
+name = "verified_tail"
+start = "00145000"
+verified = true
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 36
+mailbox_table_start = "000097ec"
+off_table_mb31_available = false
+valid_tx_types = [3, 4, 15, 35, 83, 163, 179, 195]
+
+[[target]]
 layout = "1pn5a"
 status = "supported"
 cvtc_model = "vvel_intake"
@@ -975,6 +1210,65 @@ verified = true
 [target.hcan1_mailbox_table]
 mailbox_record_count = 36
 mailbox_table_start = "00009944"
+off_table_mb31_available = false
+valid_tx_types = [3, 4, 15, 35, 83, 163, 179, 195]
+
+[[target]]
+layout = "1ww3b"
+status = "supported"
+cvtc_model = "vvel_intake"
+free_ram_end = "ffff7000"
+free_ram_start = "ffff0c00"
+free_rom_end = "00145000"
+free_rom_start = "00141000"
+header_anchor_addr = "0017fe00"
+ignition_coordinator = "vq37_fused_state"
+injected_ram_end = "ffff0f00"
+injected_ram_start = "ffff0c00"
+injected_rom_end = "00145000"
+injected_rom_start = "00141108"
+interp_model = "fused"
+mcu = "SH7059"
+rom_size = 1572864
+sh7059_ram_test_audited = true
+telemetry_completion = "tail_chain"
+telemetry_zero_source = "ffff0d1e"
+
+[target.basis]
+free_ram = """
+Bootloader copy (ceiling 0xFFFF0B1C), boot zero-fill, linker-table, GBR, \
+DMAC CH2, and Service 0xA0/01 (1me3b_baseline, 106B zero-RAM NMI, entry \
+0x00134574) audits verify 0xFFFF0C00..0xFFFF6FFF (25,600 bytes) free below \
+the 0xFFFF7000 stack watermark."""
+free_rom = """
+Erased flash intersection across all 3 sibling ROM(s) verifies primary \
+0x00141000..0x00144FFF and verified_tail 0x00145000..0x0017FF7F above the \
+0x0013FFEC/0x00140104 stock constants with zero stock references; \
+application checksums cover the full span."""
+
+[[target.free_ram_windows]]
+end = "ffff7000"
+name = "primary"
+start = "ffff0c00"
+verified = true
+
+[[target.free_rom_windows]]
+end = "00145000"
+is_tail = false
+name = "primary"
+start = "00141000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "0017ff80"
+is_tail = true
+name = "verified_tail"
+start = "00145000"
+verified = true
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 36
+mailbox_table_start = "000097d8"
 off_table_mb31_available = false
 valid_tx_types = [3, 4, 15, 35, 83, 163, 179, 195]
 
@@ -1040,6 +1334,205 @@ verified = true
 [target.hcan1_mailbox_table]
 mailbox_record_count = 37
 mailbox_table_start = "000099b4"
+off_table_mb31_available = false
+valid_tx_types = [3, 4, 15, 35, 83, 163, 179, 195]
+
+[[target]]
+layout = "6ga0b"
+status = "supported"
+cvtc_model = "vvel_intake"
+free_ram_end = "ffff7000"
+free_ram_start = "ffff3900"
+free_rom_end = "00169000"
+free_rom_start = "00165000"
+header_anchor_addr = "0017fe00"
+ignition_coordinator = "vq37_fused_state"
+injected_ram_end = "ffff3c00"
+injected_ram_start = "ffff3900"
+injected_rom_end = "00169000"
+injected_rom_start = "00165108"
+interp_model = "fused"
+mcu = "SH7059"
+rom_size = 1572864
+sh7059_ram_test_audited = true
+telemetry_completion = "tail_chain"
+telemetry_zero_source = "ffff3a1e"
+
+[target.basis]
+free_ram = """
+Boot zero-fill (0x031EA8 clearing through 0xFFFF381B via cmp/hs against \
+0xFFFF3819), linker-table, GBR, DMAC CH2, hidden Gen D buffer exclusions, \
+and Service 0xA0/01 (gen_d_r2, 106B zero-RAM NMI, entry 0x0015d44c) audits \
+verify 0xFFFF3900..0xFFFF6FFF (14,080 bytes) free below the 0xFFFF7000 stack \
+watermark."""
+free_rom = """
+Erased flash intersection across all 6 sibling ROMs verifies three windows \
+(primary 0x00165000..0x00168FFF, extension 0x00169000..0x0017DFEF, \
+verified_tail 0x0017F200..0x0017FF7F) bypassing the ROM-resident kernel \
+[0x17E000..0x17F194); application checksums cover the full span."""
+
+[[target.free_ram_windows]]
+end = "ffff7000"
+name = "primary"
+start = "ffff3900"
+verified = true
+
+[[target.free_rom_windows]]
+end = "00169000"
+is_tail = false
+name = "primary"
+start = "00165000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "0017dff0"
+is_tail = false
+name = "extension"
+start = "00169000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "0017ff80"
+is_tail = true
+name = "verified_tail"
+start = "0017f200"
+verified = true
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 37
+mailbox_table_start = "000099b4"
+off_table_mb31_available = false
+valid_tx_types = [3, 4, 15, 35, 83, 163, 179, 195]
+
+[[target]]
+layout = "6gc0b"
+status = "supported"
+cvtc_model = "vvel_intake"
+free_ram_end = "ffff7000"
+free_ram_start = "ffff4000"
+free_rom_end = "0016d000"
+free_rom_start = "00169000"
+header_anchor_addr = "0017fe00"
+ignition_coordinator = "vq37_fused_state"
+injected_ram_end = "ffff4300"
+injected_ram_start = "ffff4000"
+injected_rom_end = "0016d000"
+injected_rom_start = "00169108"
+interp_model = "fused"
+mcu = "SH7059"
+rom_size = 1572864
+sh7059_ram_test_audited = true
+telemetry_completion = "tail_chain"
+telemetry_zero_source = "ffff411e"
+
+[target.basis]
+free_ram = """
+Boot zero-fill (0x031F90 clearing through 0xFFFF3F33), linker-table, GBR, \
+DMAC CH2, hidden Gen D buffer exclusions, and Service 0xA0/01 (gen_d_r2, \
+106B zero-RAM NMI, entry 0x001611d0) audits verify 0xFFFF4000..0xFFFF6FFF \
+(12,288 bytes) free below the 0xFFFF7000 stack watermark."""
+free_rom = """
+Erased flash intersection across all 6 sibling ROMs verifies three windows \
+(primary 0x00169000..0x0016CFFF, extension 0x0016D000..0x0017DFEF, \
+verified_tail 0x0017F200..0x0017FF7F) bypassing the ROM-resident kernel \
+[0x17E000..0x17F194); application checksums cover the full span."""
+
+[[target.free_ram_windows]]
+end = "ffff7000"
+name = "primary"
+start = "ffff4000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "0016d000"
+is_tail = false
+name = "primary"
+start = "00169000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "0017dff0"
+is_tail = false
+name = "extension"
+start = "0016d000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "0017ff80"
+is_tail = true
+name = "verified_tail"
+start = "0017f200"
+verified = true
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 37
+mailbox_table_start = "000099f8"
+off_table_mb31_available = false
+valid_tx_types = [3, 4, 15, 35, 83, 163, 179, 195]
+
+[[target]]
+layout = "6ge0c"
+status = "supported"
+cvtc_model = "vvel_intake"
+free_ram_end = "ffff7000"
+free_ram_start = "ffff4800"
+free_rom_end = "00171000"
+free_rom_start = "0016d000"
+header_anchor_addr = "0017fe00"
+ignition_coordinator = "vq37_fused_state"
+injected_ram_end = "ffff4b00"
+injected_ram_start = "ffff4800"
+injected_rom_end = "00171000"
+injected_rom_start = "0016d108"
+interp_model = "fused"
+mcu = "SH7059"
+rom_size = 1572864
+sh7059_ram_test_audited = true
+telemetry_completion = "tail_chain"
+telemetry_zero_source = "ffff491e"
+
+[target.basis]
+free_ram = """
+Boot zero-fill (0x033F44 clearing through 0xFFFF4797), linker-table, GBR, \
+DMAC CH2, hidden Gen D buffer exclusions, and Service 0xA0/01 (gen_d_r7, \
+110B zero-RAM NMI, entry 0x00165d50) audits verify 0xFFFF4800..0xFFFF6FFF \
+(10,240 bytes) free below the 0xFFFF7000 stack watermark."""
+free_rom = """
+Erased flash intersection across all 6 sibling ROMs verifies three windows \
+(primary 0x0016D000..0x00170FFF, extension 0x00171000..0x0017DFEF, \
+verified_tail 0x0017F200..0x0017FF7F) bypassing the ROM-resident kernel \
+[0x17E000..0x17F194); application checksums cover the full span."""
+
+[[target.free_ram_windows]]
+end = "ffff7000"
+name = "primary"
+start = "ffff4800"
+verified = true
+
+[[target.free_rom_windows]]
+end = "00171000"
+is_tail = false
+name = "primary"
+start = "0016d000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "0017dff0"
+is_tail = false
+name = "extension"
+start = "00171000"
+verified = true
+
+[[target.free_rom_windows]]
+end = "0017ff80"
+is_tail = true
+name = "verified_tail"
+start = "0017f200"
+verified = true
+
+[target.hcan1_mailbox_table]
+mailbox_record_count = 37
+mailbox_table_start = "00009b08"
 off_table_mb31_available = false
 valid_tx_types = [3, 4, 15, 35, 83, 163, 179, 195]
 

@@ -33,6 +33,16 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "Stock 0x551 serializer payload-base literal on 1bf0a"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00121b9c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:00121b9c"
+value = "fffeb07f"
+
+[[symbol]]
 layout = "1ca4a"
 address = "000da744"
 
@@ -128,6 +138,26 @@ at = "1me3b:00123478"
 value = "fffeb0ef"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00124498"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:00124498"
+value = "fffeb10f"
+
+[[symbol]]
+layout = "1my2a"
+address = "0013a804"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:0013a804"
+value = "fffeb33b"
+
+[[symbol]]
 layout = "1nb0a"
 address = "000cbc18"
 
@@ -208,6 +238,16 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "Stock 0x551 serializer payload-base literal on 1nh0d"
 
 [[symbol]]
+layout = "1nk6a"
+address = "001246f0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:001246f0"
+value = "fffeb0dd"
+
+[[symbol]]
 layout = "1pn5a"
 address = "00143bd4"
 
@@ -218,6 +258,16 @@ at = "1pn5a:00143bd4"
 value = "fffeb425"
 
 [[symbol]]
+layout = "1ww3b"
+address = "001241e8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:001241e8"
+value = "fffeb0d7"
+
+[[symbol]]
 layout = "3wj0c"
 address = "0014baa8"
 
@@ -226,6 +276,36 @@ kind = "rom-bytes"
 supports = "identity"
 at = "3wj0c:0014baa8"
 value = "fffeb4bc"
+
+[[symbol]]
+layout = "6ga0b"
+address = "0014c8ac"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:0014c8ac"
+value = "fffeb4e4"
+
+[[symbol]]
+layout = "6gc0b"
+address = "001504e0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:001504e0"
+value = "fffeb52c"
+
+[[symbol]]
+layout = "6ge0c"
+address = "0015513c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:0015513c"
+value = "fffeb66c"
 
 [[symbol]]
 layout = "6wa0b"

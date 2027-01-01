@@ -27,6 +27,7 @@ _TCM_ROM_DIR_RE = re.compile(r"^rom-images/31000-([A-Z0-9]+)/")
 _DEEP_TIER_PATHS: frozenset[str] = frozenset(
     {
         "patches/ignition_literal_consumers.py",
+        "patches/_ignition_literal_consumers_6ge0c.py",
         "tools/sh_elf_run/verify_ignition_consumers.py",
         "tools/sh_elf_run/harness-ignition-consumers.c",
         "tools/sh_elf_run/stock_ignition_consumer_invoke.s",
@@ -38,7 +39,16 @@ _DEEP_TIER_PATHS: frozenset[str] = frozenset(
         "tools/sh_elf_run/stock_jl26b_ignition_consumers.s",
         "tools/sh_elf_run/stock_3wj0c_ignition_consumers.s",
         "tools/sh_elf_run/stock_6wa0b_ignition_consumers.s",
+        "tools/sh_elf_run/stock_1bu4a_ignition_consumers.s",
+        "tools/sh_elf_run/stock_1ww3b_ignition_consumers.s",
+        "tools/sh_elf_run/stock_1mh2a_ignition_consumers.s",
+        "tools/sh_elf_run/stock_1nk6a_ignition_consumers.s",
+        "tools/sh_elf_run/stock_1my2a_ignition_consumers.s",
+        "tools/sh_elf_run/stock_6ga0b_ignition_consumers.s",
+        "tools/sh_elf_run/stock_6gc0b_ignition_consumers.s",
+        "tools/sh_elf_run/stock_6ge0c_ignition_consumers.s",
         "tools/sh_elf_run/verify_sh7059_ram_test.py",
+        "tools/sh_elf_run/_sh7059_ram_test_specs.py",
         "tools/sh_elf_run/_sh7059_ram_test_witnesses.py",
         "tools/sh_elf_run/harness-sh7059-ram-test.c",
         "tools/sh_elf_run/sh7059_ram_test_irq.s",
@@ -51,6 +61,7 @@ _LAYOUT_EXACT_PATHS: Mapping[str, frozenset[str]] = {
     "patches/live_tuning/live-tuning-payloads.toml": frozenset({"7mfk"}),
     "patches/live_tuning/live-tuning-1me3b-layout.toml": frozenset({"1me3b"}),
     "patches/live_tuning/live-tuning-1me3b-payloads.toml": frozenset({"1me3b"}),
+    "patches/_ignition_literal_consumers_6ge0c.py": frozenset({"6ge0c"}),
     "tools/sh_elf_run/verify_launch_control.py": frozenset({"7mfk"}),
     "tools/sh_elf_run/launch_control_harness.c": frozenset({"7mfk"}),
     "tools/sh_elf_run/verify_rotational_idle.py": frozenset({"7mfk"}),
@@ -72,6 +83,14 @@ _LAYOUT_EXACT_PATHS: Mapping[str, frozenset[str]] = {
     "tools/sh_elf_run/stock_jl26b_ignition_consumers.s": frozenset({"jl26b"}),
     "tools/sh_elf_run/stock_3wj0c_ignition_consumers.s": frozenset({"3wj0c"}),
     "tools/sh_elf_run/stock_6wa0b_ignition_consumers.s": frozenset({"6wa0b"}),
+    "tools/sh_elf_run/stock_1bu4a_ignition_consumers.s": frozenset({"1bu4a"}),
+    "tools/sh_elf_run/stock_1ww3b_ignition_consumers.s": frozenset({"1ww3b"}),
+    "tools/sh_elf_run/stock_1mh2a_ignition_consumers.s": frozenset({"1mh2a"}),
+    "tools/sh_elf_run/stock_1nk6a_ignition_consumers.s": frozenset({"1nk6a"}),
+    "tools/sh_elf_run/stock_1my2a_ignition_consumers.s": frozenset({"1my2a"}),
+    "tools/sh_elf_run/stock_6ga0b_ignition_consumers.s": frozenset({"6ga0b"}),
+    "tools/sh_elf_run/stock_6gc0b_ignition_consumers.s": frozenset({"6gc0b"}),
+    "tools/sh_elf_run/stock_6ge0c_ignition_consumers.s": frozenset({"6ge0c"}),
 }
 
 

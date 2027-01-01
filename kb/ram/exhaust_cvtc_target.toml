@@ -380,6 +380,21 @@ key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for jl20a (exhaust_cvtc_target/ram)."
 
 [[status]]
+layout = "1bu4a"
+state = "absent"
+note = """
+VQ37VHR removes exhaust camshaft timing control and P0014/P0024 \
+descriptors."""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = """
+VQ37VHR removes exhaust camshaft timing control and P0014/P0024 \
+descriptors."""
+
+[[status]]
 layout = "1ek7a"
 state = "absent"
 note = """
@@ -429,6 +444,36 @@ and no EXH/V TIM or VTC DTY EX item, which the VQ25HR section lists at \
 EC-735"""
 
 [[status]]
+layout = "1mh2a"
+state = "absent"
+note = """
+VQ37VHR removes exhaust camshaft timing control and P0014/P0024 \
+descriptors."""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = """
+VQ37VHR removes exhaust camshaft timing control and P0014/P0024 \
+descriptors."""
+
+[[status]]
+layout = "1my2a"
+state = "absent"
+note = """
+VQ37VHR removes exhaust camshaft timing control and P0014/P0024 \
+descriptors."""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = """
+VQ37VHR removes exhaust camshaft timing control and P0014/P0024 \
+descriptors."""
+
+[[status]]
 layout = "1nd"
 state = "absent"
 note = """
@@ -461,6 +506,21 @@ and no EXH/V TIM or VTC DTY EX item, which the VQ25HR section lists at \
 EC-735"""
 
 [[status]]
+layout = "1nk6a"
+state = "absent"
+note = """
+VQ37VHR removes exhaust camshaft timing control and P0014/P0024 \
+descriptors."""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = """
+VQ37VHR removes exhaust camshaft timing control and P0014/P0024 \
+descriptors."""
+
+[[status]]
 layout = "1pn5a"
 state = "absent"
 note = """
@@ -476,7 +536,67 @@ VQ37VHR removes exhaust camshaft timing control and P0014/P0024 \
 descriptors."""
 
 [[status]]
+layout = "1ww3b"
+state = "absent"
+note = """
+VQ37VHR removes exhaust camshaft timing control and P0014/P0024 \
+descriptors."""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = """
+VQ37VHR removes exhaust camshaft timing control and P0014/P0024 \
+descriptors."""
+
+[[status]]
 layout = "3wj0c"
+state = "absent"
+note = """
+VQ37VHR removes exhaust camshaft timing control and P0014/P0024 \
+descriptors."""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = """
+VQ37VHR removes exhaust camshaft timing control and P0014/P0024 \
+descriptors."""
+
+[[status]]
+layout = "6ga0b"
+state = "absent"
+note = """
+VQ37VHR removes exhaust camshaft timing control and P0014/P0024 \
+descriptors."""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = """
+VQ37VHR removes exhaust camshaft timing control and P0014/P0024 \
+descriptors."""
+
+[[status]]
+layout = "6gc0b"
+state = "absent"
+note = """
+VQ37VHR removes exhaust camshaft timing control and P0014/P0024 \
+descriptors."""
+
+[[status.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/can_telemetry/can-telemetry.md"
+note = """
+VQ37VHR removes exhaust camshaft timing control and P0014/P0024 \
+descriptors."""
+
+[[status]]
+layout = "6ge0c"
 state = "absent"
 note = """
 VQ37VHR removes exhaust camshaft timing control and P0014/P0024 \

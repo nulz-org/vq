@@ -190,3 +190,52 @@ def test_1ek7a_binds_both_coordinators_and_the_separate_reference_pool():
         contract.paired_state_loads(
             changed(data, 0x7B528, 0x2A73C, 4), binding.state_bases, binding.state_literals, "1EK7A"
         )
+
+
+def test_6gc0b_excludes_hook_pool_low_halfword_but_rejects_external_loader():
+    data = bytes(romkit.load("6GC0B").data)
+    binding = contract.binding_for_rom("6GC0B")
+    # 0x804D4 holds ignition_state_lookup = 0x0002D300; its low halfword 0xD300 at 0x804D6
+    # lies inside hook_sites and must not be misdecoded as mov.l @(0x804D8), r3.
+    assert int.from_bytes(data[0x804D4:0x804D8], "big") == 0x0002D300
+    assert int.from_bytes(data[0x804D8:0x804DC], "big") == 0x0000A754
+    rows = contract.paired_state_loads(data, binding.state_bases, binding.state_literals, "6GC0B")
+    assert len(rows) == 16
+
+    # A genuine MOV.L @(0x804D8), r3 outside hook_sites (at 0x80490:
+    # (0x80490 & ~3) + 4 + 0x11 * 4 == 0x804D8) must still fail as a non-R4 consumer.
+    with pytest.raises(contract.LiteralConsumerError, match="lookup R4 argument"):
+        contract.paired_state_loads(
+            changed(data, 0x80490, 0xD311), binding.state_bases, binding.state_literals, "6GC0B"
+        )
+
+
+@pytest.mark.parametrize(
+    ("address", "value", "match"),
+    (
+        (0x81082, 0x6D0D, "argument preparation"),
+        (0x8108A, 0x677D, "fifth-argument store"),
+        (0x8108E, 0x0009, "fifth-argument store"),
+        (0x80FF8, 0x67C1, "indirect call or delay slot"),
+    ),
+)
+def test_6ge0c_recompiled_consumers_and_stack_window_mutations_refused(address, value, match):
+    data = bytes(romkit.load("6GE0C").data)
+    binding = contract.binding_for_rom("6GE0C")
+    contract.require_consumers(data, "6GE0C")
+    rows = contract.paired_state_loads(data, binding.state_bases, binding.state_literals, "6GE0C")
+    assert len(rows) == 16
+
+    with pytest.raises(contract.LiteralConsumerError, match=match):
+        contract.require_consumers(changed(data, address, value), "6GE0C")
+
+
+def test_6ge0c_state_consumer_delay_slot_mutation_refused():
+    data = bytes(romkit.load("6GE0C").data)
+    binding = contract.binding_for_rom("6GE0C")
+    # 0x80D08 is the mov.w @r12,r7 (0x67C1) delay slot of state consumer 0x80D04;
+    # replacing it with 1EK7A's extu.w r7,r7 (0x677D) must fail closed on 6GE0C.
+    with pytest.raises(contract.LiteralConsumerError, match="indirect call or delay slot"):
+        contract.paired_state_loads(
+            changed(data, 0x80D08, 0x677D), binding.state_bases, binding.state_literals, "6GE0C"
+        )

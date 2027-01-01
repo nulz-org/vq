@@ -1,7 +1,35 @@
 summary = """
 HCAN1 physical mailbox 22 eight-byte message-data base at control base +8."""
 level = "code"
+home = "1pn5a"
 unit = "CAN payload bytes"
+
+[[symbol]]
+layout = "1bu4a"
+address = "ffffdbc8"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
+
+[[symbol]]
+layout = "1mh2a"
+address = "ffffdbc8"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
+
+[[symbol]]
+layout = "1my2a"
+address = "ffffdbc8"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
 
 [[symbol]]
 layout = "1pn5a"
@@ -15,3 +43,12 @@ note = """
 The joint SH7059/SH7058S hardware manual REJ09B0177-0500, sections 17.2.4 \
 and 17.3.1 to 17.3.3, places the eight data bytes of HCAN1 mailbox 22 at \
 0xffffd800 + 0x108 + 22*0x20 = 0xffffdbc8."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "ffffdbc8"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"

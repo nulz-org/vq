@@ -22,6 +22,17 @@ at = "1bf0a:0006ad36"
 note = "Verified stock_sci2_acquire function on 1bf0a at 0x0006ad36"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00099938"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1bu4a (eeprom_sci2_acquire/fn)."
+
+[[symbol]]
 layout = "1ca4a"
 address = "0006c432"
 
@@ -106,6 +117,28 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock SCI2 bus acquire helper for M95320 EEPROM transfers on 1me3b"
 
 [[symbol]]
+layout = "1mh2a"
+address = "0009a5b4"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1mh2a (eeprom_sci2_acquire/fn)."
+
+[[symbol]]
+layout = "1my2a"
+address = "0009cd2c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1my2a (eeprom_sci2_acquire/fn)."
+
+[[symbol]]
 layout = "1nb0a"
 address = "00068a86"
 
@@ -168,6 +201,17 @@ at = "1nh0d:0006856c"
 note = "Verified stock_sci2_acquire function on 1nh0d at 0x0006856c"
 
 [[symbol]]
+layout = "1nk6a"
+address = "0009a3c0"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1nk6a (eeprom_sci2_acquire/fn)."
+
+[[symbol]]
 layout = "1pn5a"
 address = "0009dc68"
 
@@ -179,6 +223,17 @@ key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 1pn5a (eeprom_sci2_acquire/fn)."
 
 [[symbol]]
+layout = "1ww3b"
+address = "0009a390"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1ww3b (eeprom_sci2_acquire/fn)."
+
+[[symbol]]
 layout = "3wj0c"
 address = "000a420c"
 
@@ -188,6 +243,39 @@ supports = "identity"
 path = "patches/rom-builder.md"
 key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 3wj0c (eeprom_sci2_acquire/fn)."
+
+[[symbol]]
+layout = "6ga0b"
+address = "000a3f5c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ga0b (eeprom_sci2_acquire/fn)."
+
+[[symbol]]
+layout = "6gc0b"
+address = "000a668c"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6gc0b (eeprom_sci2_acquire/fn)."
+
+[[symbol]]
+layout = "6ge0c"
+address = "000a62d2"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ge0c (eeprom_sci2_acquire/fn)."
 
 [[symbol]]
 layout = "6wa0b"

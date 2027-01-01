@@ -31,6 +31,16 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "eeprom_periodic_task hook on 1bf0a"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00022300"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:00022300"
+value = "0009a93e"
+
+[[symbol]]
 layout = "1ca4a"
 address = "00021c1c"
 
@@ -129,6 +139,26 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "eehook on 1me3b"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00022368"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:00022368"
+value = "0009b5be"
+
+[[symbol]]
+layout = "1my2a"
+address = "000223c8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:000223c8"
+value = "0009dd4a"
+
+[[symbol]]
 layout = "1nb0a"
 address = "00021b80"
 
@@ -210,6 +240,16 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "eeprom_periodic_task hook on 1nh0d"
 
 [[symbol]]
+layout = "1nk6a"
+address = "00022318"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:00022318"
+value = "0009b3ca"
+
+[[symbol]]
 layout = "1pn5a"
 address = "00022394"
 
@@ -220,6 +260,16 @@ at = "1pn5a:00022394"
 value = "0009ec82"
 
 [[symbol]]
+layout = "1ww3b"
+address = "00022318"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:00022318"
+value = "0009b39a"
+
+[[symbol]]
 layout = "3wj0c"
 address = "000223b8"
 
@@ -228,6 +278,36 @@ kind = "rom-bytes"
 supports = "identity"
 at = "3wj0c:000223b8"
 value = "000a5298"
+
+[[symbol]]
+layout = "6ga0b"
+address = "000223b4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:000223b4"
+value = "000a4fdc"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00022374"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:00022374"
+value = "000a7718"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00022480"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:00022480"
+value = "000a7614"
 
 [[symbol]]
 layout = "6wa0b"
@@ -361,7 +441,23 @@ value = "00067e00"
 [[link]]
 type = "target"
 to = "sh7059_eeprom_periodic_coordinator/fn"
-layouts = ["1me3b", "1nd", "1pn5a", "ey00e", "jl26b", "3wj0c", "6wa0b"]
+layouts = [
+    "1me3b",
+    "1nd",
+    "1pn5a",
+    "ey00e",
+    "jl26b",
+    "3wj0c",
+    "6wa0b",
+    "1bu4a",
+    "1ww3b",
+    "1mh2a",
+    "1nk6a",
+    "1my2a",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+]
 
 [[link.evidence]]
 kind = "spec"
@@ -398,6 +494,54 @@ kind = "rom-bytes"
 supports = "identity"
 at = "6wa0b:000223b4"
 value = "000a52e8"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:00022300"
+value = "0009a93e"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:00022318"
+value = "0009b39a"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:00022368"
+value = "0009b5be"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:00022318"
+value = "0009b3ca"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:000223c8"
+value = "0009dd4a"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:000223b4"
+value = "000a4fdc"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:00022374"
+value = "000a7718"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:00022480"
+value = "000a7614"
 
 [[link]]
 type = "target"

@@ -20,12 +20,20 @@ SOURCES = (
 )
 STOCK_SOURCES_BY_LAYOUT = {
     "1me3b": SOURCES[1],
+    "1bu4a": "stock_1bu4a_ignition_consumers.s",
+    "1ww3b": "stock_1ww3b_ignition_consumers.s",
+    "1mh2a": "stock_1mh2a_ignition_consumers.s",
+    "1nk6a": "stock_1nk6a_ignition_consumers.s",
     "1ek7a": "stock_1ek7a_ignition_consumers.s",
     "1pn5a": "stock_1pn5a_ignition_consumers.s",
     "ey00e": "stock_ey00e_ignition_consumers.s",
     "jl26b": "stock_jl26b_ignition_consumers.s",
+    "1my2a": "stock_1my2a_ignition_consumers.s",
     "3wj0c": "stock_3wj0c_ignition_consumers.s",
+    "6ga0b": "stock_6ga0b_ignition_consumers.s",
+    "6gc0b": "stock_6gc0b_ignition_consumers.s",
     "6wa0b": "stock_6wa0b_ignition_consumers.s",
+    "6ge0c": "stock_6ge0c_ignition_consumers.s",
 }
 SELECTORS = (0, 1, 2, 3, 4, 5, 255)
 INPUTS = (
@@ -45,6 +53,48 @@ FAMILIES = (
     "ignition_surface_state_6_7",
 )
 RETURN_BOUNDARY = bytes.fromhex("57f6472a000b0009")
+
+
+def _bra_bridge_target(image: bytes, end: int, window_ends: set[int]) -> int | None:
+    if end + 4 > len(image):
+        return None
+    bra_word = int.from_bytes(image[end : end + 2], "big")
+    nop_word = int.from_bytes(image[end + 2 : end + 4], "big")
+    if (bra_word & 0xF000) != 0xA000 or nop_word != 0x0009:
+        return None
+    disp = bra_word & 0x0FFF
+    if disp >= 0x800:
+        disp -= 0x1000
+    target_end = end + 4 + disp * 2
+    return target_end if target_end in window_ends and target_end != end else None
+
+
+def _resolve_return_boundaries(
+    windows: list[dict[str, Any]],
+    pools: set[int],
+    stock_spans: set[tuple[int, int]],
+    image: bytes,
+) -> tuple[tuple[int, int], ...]:
+    protected_base = [
+        *((window["entry"], window["end"]) for window in windows),
+        *((at, at + 4) for at in pools),
+        *stock_spans,
+    ]
+    window_ends = {window["end"] for window in windows}
+    bridge_spans: list[tuple[int, int]] = []
+    for window in windows:
+        end = window["end"]
+        boundary_end = end + len(RETURN_BOUNDARY)
+        collides = boundary_end > len(image) or any(
+            end < right and left < boundary_end for left, right in protected_base
+        )
+        target_end = _bra_bridge_target(image, end, window_ends) if collides else None
+        if target_end is not None:
+            window["return_boundary_at"] = target_end
+            bridge_spans.append((end, end + 4))
+        else:
+            window["return_boundary_at"] = end
+    return tuple(sorted([*((window["entry"], window["end"]) for window in windows), *bridge_spans]))
 
 
 def declaration(target: runtime_targets.RuntimeTarget) -> dict[str, Any]:
@@ -107,10 +157,15 @@ def declaration(target: runtime_targets.RuntimeTarget) -> dict[str, Any]:
                     "target_register": row.register,
                     "family": len(families) if reference else by_address[row.table],
                     "overwrites_fifth": int(row.stack_store is not None),
+                    "r7_base_reg": row.r7_base_reg,
+                    "r7_sign_extend": int(
+                        row.delay_slot in (0x67C1, 0x67E1) or row.r7_load_word is not None
+                    ),
                 }
             )
             pools.update(operands)
     windows.sort(key=lambda window: window["entry"])
+    code_spans = _resolve_return_boundaries(windows, pools, stock_spans, image)
     return {
         "windows": windows,
         "families": families,
@@ -118,7 +173,7 @@ def declaration(target: runtime_targets.RuntimeTarget) -> dict[str, Any]:
         "stack_r7_displacement": binding.stack_r7_displacement,
         "source": STOCK_SOURCES_BY_LAYOUT[layout_id],
         "stock_lookups": (binding.state_lookup, binding.lookup),
-        "code": tuple((window["entry"], window["end"]) for window in windows),
+        "code": code_spans,
         "pools": tuple(sorted(pools)),
         "stock_spans": tuple(sorted(stock_spans)),
     }
@@ -150,9 +205,12 @@ def render_header(declared: Mapping[str, Any]) -> str:
         "target_register",
         "family",
         "overwrites_fifth",
+        "r7_base_reg",
+        "r7_sign_extend",
     )
+    defaults = {"r7_base_reg": 12, "r7_sign_extend": 0}
     rows.extend(
-        "    {" + ",".join(f"0x{window[key]:x}U" for key in fields) + "},"
+        "    {" + ",".join(f"0x{window.get(key, defaults.get(key, 0)):x}U" for key in fields) + "},"
         for window in declared["windows"]
     )
     rows.extend(("};", ""))
@@ -275,7 +333,8 @@ def prepare_fixture(
     stock_spans = declared.get("stock_spans", ())
     protected = (*code, *pools, *stock_spans)
     for window in declared["windows"]:
-        start, end = window["end"], window["end"] + len(RETURN_BOUNDARY)
+        start = window.get("return_boundary_at", window["end"])
+        end = start + len(RETURN_BOUNDARY)
         if end > len(fixture) or any(start < right and left < end for left, right in protected):
             raise ValueError(
                 "an ignition return boundary overlaps instructions or operands under test"

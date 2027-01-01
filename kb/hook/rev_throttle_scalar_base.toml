@@ -33,6 +33,16 @@ path = "patches/map_switching/map-switching-selector.md"
 note = "rev_throttle_scalar_base hook on 1bf0a"
 
 [[symbol]]
+layout = "1bu4a"
+address = "000b26f8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:000b26f8"
+value = "00009332"
+
+[[symbol]]
 layout = "1ca4a"
 address = "0007e868"
 
@@ -124,6 +134,26 @@ at = "1me3b:000b3140"
 note = "Target consumer owns one scalar instead of the source container"
 
 [[symbol]]
+layout = "1mh2a"
+address = "000b3d24"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:000b3d24"
+value = "0000938a"
+
+[[symbol]]
+layout = "1my2a"
+address = "000b6438"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:000b6438"
+value = "000094a2"
+
+[[symbol]]
 layout = "1nb0a"
 address = "00079da0"
 
@@ -198,6 +228,16 @@ path = "patches/map_switching/map-switching-selector.md"
 note = "rev_throttle_scalar_base hook on 1nh0d"
 
 [[symbol]]
+layout = "1nk6a"
+address = "000b31b4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:000b31b4"
+value = "00009382"
+
+[[symbol]]
 layout = "1pn5a"
 address = "000b7840"
 
@@ -208,6 +248,16 @@ at = "1pn5a:000b7840"
 value = "000094ac"
 
 [[symbol]]
+layout = "1ww3b"
+address = "000b31e0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:000b31e0"
+value = "0000936a"
+
+[[symbol]]
 layout = "3wj0c"
 address = "000be5b0"
 
@@ -216,6 +266,36 @@ kind = "rom-bytes"
 supports = "identity"
 at = "3wj0c:000be5b0"
 value = "00009506"
+
+[[symbol]]
+layout = "6ga0b"
+address = "000be5ec"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:000be5ec"
+value = "00009502"
+
+[[symbol]]
+layout = "6gc0b"
+address = "000c0ddc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:000c0ddc"
+value = "00009540"
+
+[[symbol]]
+layout = "6ge0c"
+address = "000bff58"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:000bff58"
+value = "00009600"
 
 [[symbol]]
 layout = "6wa0b"
@@ -432,3 +512,51 @@ kind = "rom-bytes"
 supports = "identity"
 at = "6wa0b:000be958"
 value = "00009514"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:000b26f8"
+value = "00009332"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:000b31e0"
+value = "0000936a"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:000b3d24"
+value = "0000938a"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:000b31b4"
+value = "00009382"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:000b6438"
+value = "000094a2"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:000be5ec"
+value = "00009502"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:000c0ddc"
+value = "00009540"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:000bff58"
+value = "00009600"

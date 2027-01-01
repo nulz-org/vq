@@ -33,6 +33,16 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "hcan1_primary_init CAN telemetry hook on 1bf0a"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00034a5c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:00034a5c"
+value = "0011dd2c"
+
+[[symbol]]
 layout = "1ca4a"
 address = "0002f434"
 
@@ -127,6 +137,26 @@ to = "7mfk:0002d7fc"
 note = "Primary HCAN1 caller literal binds the initializer"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00034cb0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:00034cb0"
+value = "001202f4"
+
+[[symbol]]
+layout = "1my2a"
+address = "00035544"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:00035544"
+value = "0013665c"
+
+[[symbol]]
 layout = "1nb0a"
 address = "0002e160"
 
@@ -202,6 +232,16 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "hcan1_primary_init CAN telemetry hook on 1nh0d"
 
 [[symbol]]
+layout = "1nk6a"
+address = "00034da0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:00034da0"
+value = "00120480"
+
+[[symbol]]
 layout = "1pn5a"
 address = "00035838"
 
@@ -212,6 +252,16 @@ at = "1pn5a:00035838"
 value = "0013fa14"
 
 [[symbol]]
+layout = "1ww3b"
+address = "00034da0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:00034da0"
+value = "0012005c"
+
+[[symbol]]
 layout = "3wj0c"
 address = "00038ba0"
 
@@ -220,6 +270,36 @@ kind = "rom-bytes"
 supports = "identity"
 at = "3wj0c:00038ba0"
 value = "001472e0"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00038bd0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:00038bd0"
+value = "001480dc"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00038cbc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:00038cbc"
+value = "0014bd80"
+
+[[symbol]]
+layout = "6ge0c"
+address = "0003a8f8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:0003a8f8"
+value = "00150bec"
 
 [[symbol]]
 layout = "6wa0b"
@@ -438,3 +518,51 @@ kind = "rom-bytes"
 supports = "identity"
 at = "6wa0b:00038bd0"
 value = "00148424"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:00034a5c"
+value = "0011dd2c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:00034da0"
+value = "0012005c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:00034cb0"
+value = "001202f4"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:00034da0"
+value = "00120480"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:00035544"
+value = "0013665c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:00038bd0"
+value = "001480dc"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:00038cbc"
+value = "0014bd80"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:0003a8f8"
+value = "00150bec"

@@ -424,7 +424,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "4ed87693de71d2d140b98e1b30bb0849b87a8526f8b6e8663c2343b2bd7765fb"
 addresses = "registries/JK08A-1BU4A.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 Lightweight non-L0 definitions layout for Infiniti EX37 (J50) VQ37VHR 7AT 4WD
@@ -432,8 +432,8 @@ RUS/EUR (sh7059_1bu4a canonical), SWID 9FZ3TJDA3, 42.4% 64-byte code-window
 similarity against 1ME3B. Relocates the canonical JK08A stock presentation and
 target-native VQ37 tables, axes, and fuel-cut limits via direct stock-binary
 bindings against 1me3b and 1nd. RomRaider maintains the application and
-calibration checksums. Stock definitions only (no map switching, rolling
-launch, or CAN telemetry patches).
+calibration checksums. Supports five-slot map switching and CAN Telemetry v3
+runtime patches.
 """
 evidence = "Direct stock-binary bin-reader and masked-match homology bindings against 1me3b/1nd (l0 = false), verified SH7059 five-domain checksums (runtime_a 0x96c0/0x96c8), and projected DTC descriptors."
 
@@ -447,7 +447,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "3ac6d6022703ab66c36ba0ce967d084981b267f453bbbeaeeac0e4eb67e169fb"
 addresses = "registries/JK08A-1BU4A.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 Lightweight non-L0 definitions layout for Infiniti EX37 (J50) VQ37VHR 7AT 4WD
@@ -455,8 +455,8 @@ RUS/EUR (exact-code sibling of 1BU4A), SWID 9FZ3TJDA3, 42.4% 64-byte
 code-window similarity against 1ME3B. Relocates the canonical JK08A stock
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via
 direct stock-binary bindings against 1me3b and 1nd. RomRaider maintains the
-application and calibration checksums. Stock definitions only (no map
-switching, rolling launch, or CAN telemetry patches).
+application and calibration checksums. Supports five-slot map switching and CAN
+Telemetry v3 runtime patches.
 """
 evidence = "Direct stock-binary bin-reader and masked-match homology bindings against 1me3b/1nd (l0 = false), verified SH7059 five-domain checksums (runtime_a 0x96c0/0x96c8), and projected DTC descriptors."
 
@@ -938,7 +938,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "30a29ac21d43284aba26e28aa78ad81900e33a05f4c15973a48af320ce4888c5"
 addresses = "registries/JK08A-1MH2A.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 Lightweight non-L0 definitions layout for Infiniti M37 (Y51, 2010-2011) VQ37VHR
@@ -946,8 +946,8 @@ Lightweight non-L0 definitions layout for Infiniti M37 (Y51, 2010-2011) VQ37VHR
 1ME3B (64-byte code-window similarity). Relocates the canonical JK08A stock
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via
 direct stock-binary bindings against 1me3b and 1ek7a. RomRaider maintains the
-application and calibration checksums. Stock definitions only (no map
-switching, rolling launch, or CAN telemetry patches).
+application and calibration checksums. Supports five-slot map switching and CAN
+Telemetry v3 runtime patches.
 """
 evidence = "Direct stock-binary bin-reader and byte-identical homology bindings against 1me3b/1ek7a (l0 = false), verified SH7059 five-domain checksums (all five SH7059 checksum domains verified), and projected DTC descriptors."
 
@@ -961,7 +961,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "d50dbcbadbfc837b3e536330bdf16a0a9df12fcebf11592c0f17266783919d8a"
 addresses = "registries/JK08A-1MY2A.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 Lightweight non-L0 definitions layout for Infiniti M37 / M37x (Y51) VQ37VHR 7AT
@@ -969,8 +969,8 @@ Lightweight non-L0 definitions layout for Infiniti M37 / M37x (Y51) VQ37VHR 7AT
 code-window similarity against 1EK7A. Relocates the canonical JK08A stock
 presentation and target-native VQ37 tables, axes, and split-byte fuel-cut
 limits via direct stock-binary bindings against 1ek7a and 1me3b. RomRaider
-maintains the application and calibration checksums. Stock definitions only (no
-map switching, rolling launch, or CAN telemetry patches).
+maintains the application and calibration checksums. Supports five-slot map
+switching and CAN Telemetry v3 runtime patches.
 """
 evidence = "Direct stock-binary bin-reader and shape-masked homology bindings against 1ek7a/1me3b (l0 = false), verified SH7059 five-domain checksums (runtime_a 0x9874/0x987c, retained vector_sum16 0x7c56), and projected DTC descriptors."
 
@@ -984,7 +984,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "c4a7839d9f902582379c0d22aaab3167a73651472c77418ed4a21d312bfa8a6c"
 addresses = "registries/JK08A-1MY2A.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 Lightweight non-L0 definitions layout for Infiniti M37x (Y51) VQ37VHR 7AT 4WD
@@ -992,8 +992,8 @@ ACC RUS (exact-code sibling of 1MY2A), SWID 2FZ35YN21, 27.5% 64-byte
 code-window similarity against 1EK7A. Relocates the canonical JK08A stock
 presentation and target-native VQ37 tables, axes, and split-byte fuel-cut
 limits via direct stock-binary bindings against 1ek7a and 1me3b. RomRaider
-maintains the application and calibration checksums. Stock definitions only (no
-map switching, rolling launch, or CAN telemetry patches).
+maintains the application and calibration checksums. Supports five-slot map
+switching and CAN Telemetry v3 runtime patches.
 """
 evidence = "Direct stock-binary bin-reader and shape-masked homology bindings against 1ek7a/1me3b (l0 = false), verified SH7059 five-domain checksums (runtime_a 0x9874/0x987c, retained vector_sum16 0x7c56), and projected DTC descriptors."
 
@@ -1202,7 +1202,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "307e1c7313180721770dd9d1f82868d55d22b206b7cb426d52794fe9c584f613"
 addresses = "registries/JK08A-1NK6A.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 Lightweight non-L0 definitions layout for Infiniti G37 (V36) VQ37VHR 7AT
@@ -1210,8 +1210,8 @@ RUS/EUR/General (sh7059_1nk6a canonical), SWID 2FZ35YN21, 57.9% against 1WW3B
 (64-byte code-window similarity). Relocates the canonical JK08A stock
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via
 direct stock-binary bindings against 1me3b and 1ek7a. RomRaider maintains the
-application and calibration checksums. Stock definitions only (no map
-switching, rolling launch, or CAN telemetry patches).
+application and calibration checksums. Supports five-slot map switching and CAN
+Telemetry v3 runtime patches.
 """
 evidence = "Direct stock-binary bin-reader and byte-identical homology bindings against 1me3b/1ek7a (l0 = false), verified SH7059 five-domain checksums (runtime_a 0x9714/0x971c, retained vector_sum16 0x7c56), and projected DTC descriptors."
 
@@ -1552,7 +1552,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "c8ca546c9bbe89d2de47a8233b9bafd73f60bf709f633fbabde896e81629463f"
 addresses = "registries/JK08A-1BU4A.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 Lightweight non-L0 definitions layout for Infiniti FX37 (S51) VQ37VHR 7AT 4WD
@@ -1560,8 +1560,8 @@ RUS/EUR (exact-code sibling of 1BU4A), SWID 9FZ3TJDA3, 42.4% 64-byte
 code-window similarity against 1ME3B. Relocates the canonical JK08A stock
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via
 direct stock-binary bindings against 1me3b and 1nd. RomRaider maintains the
-application and calibration checksums. Stock definitions only (no map
-switching, rolling launch, or CAN telemetry patches).
+application and calibration checksums. Supports five-slot map switching and CAN
+Telemetry v3 runtime patches.
 """
 evidence = "Direct stock-binary bin-reader and masked-match homology bindings against 1me3b/1nd (l0 = false), verified SH7059 five-domain checksums (runtime_a 0x96c0/0x96c8), and projected DTC descriptors."
 
@@ -1575,7 +1575,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "ced3b691c4a5e9b619b0caf14c9580d1621b68d74f43f9c4bbefdd655791eed2"
 addresses = "registries/JK08A-1BU4A.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 Lightweight non-L0 definitions layout for Infiniti FX37 (S51) VQ37VHR 7AT 4WD
@@ -1583,8 +1583,8 @@ RUS/EUR (exact-code sibling of 1BU4A), SWID 9FZ3TJDA3, 42.4% 64-byte
 code-window similarity against 1ME3B. Relocates the canonical JK08A stock
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via
 direct stock-binary bindings against 1me3b and 1nd. RomRaider maintains the
-application and calibration checksums. Stock definitions only (no map
-switching, rolling launch, or CAN telemetry patches).
+application and calibration checksums. Supports five-slot map switching and CAN
+Telemetry v3 runtime patches.
 """
 evidence = "Direct stock-binary bin-reader and masked-match homology bindings against 1me3b/1nd (l0 = false), verified SH7059 five-domain checksums (runtime_a 0x96c0/0x96c8), and projected DTC descriptors."
 
@@ -1598,7 +1598,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "1e3cb3712541778e2bb55c91d016db060aa35bffb92cbd2c516d721eeaca1c63"
 addresses = "registries/JK08A-1WW3B.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 Lightweight non-L0 definitions layout for Infiniti FX37 (S51) VQ37VHR 7AT 4WD
@@ -1606,8 +1606,8 @@ RUS/EUR (sh7059_1ww3b canonical), SWID 2FZ35YN21, 44.1% 64-byte code-window
 similarity against 1ME3B. Relocates the canonical JK08A stock presentation and
 target-native VQ37 tables, axes, and fuel-cut limits via direct stock-binary
 bindings against 1me3b and 1ek7a. RomRaider maintains the application and
-calibration checksums. Stock definitions only (no map switching, rolling
-launch, or CAN telemetry patches).
+calibration checksums. Supports five-slot map switching and CAN Telemetry v3
+runtime patches.
 """
 evidence = "Direct stock-binary bin-reader and byte-identical homology bindings against 1me3b/1ek7a (l0 = false), verified SH7059 five-domain checksums (runtime_a 0x9700/0x9708, retained vector_sum16 0x7c56), and projected DTC descriptors."
 
@@ -1621,7 +1621,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "42306158867ff0bd3e9d12009ed06e0231bb73b078728c1ebba2527146cfc2c2"
 addresses = "registries/JK08A-1WW3B.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 Lightweight non-L0 definitions layout for Infiniti FX37 / QX70 (S51) VQ37VHR
@@ -1629,8 +1629,8 @@ Lightweight non-L0 definitions layout for Infiniti FX37 / QX70 (S51) VQ37VHR
 64-byte code-window similarity against 1ME3B. Relocates the canonical JK08A
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
 direct stock-binary bindings against 1me3b and 1ek7a. RomRaider maintains the
-application and calibration checksums. Stock definitions only (no map
-switching, rolling launch, or CAN telemetry patches).
+application and calibration checksums. Supports five-slot map switching and CAN
+Telemetry v3 runtime patches.
 """
 evidence = "Direct stock-binary bin-reader and byte-identical homology bindings against 1me3b/1ek7a (l0 = false), verified SH7059 five-domain checksums (runtime_a 0x9700/0x9708, retained vector_sum16 0x7c56), and projected DTC descriptors."
 
@@ -1644,7 +1644,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "12a0bd37295ffa67cdcbb9488431e290933c28b3250f1065fae8a35d219d9754"
 addresses = "registries/JK08A-1WW3B.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 Lightweight non-L0 definitions layout for Infiniti FX37 / QX70 (S51) VQ37VHR
@@ -1652,8 +1652,8 @@ Lightweight non-L0 definitions layout for Infiniti FX37 / QX70 (S51) VQ37VHR
 64-byte code-window similarity against 1ME3B. Relocates the canonical JK08A
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
 direct stock-binary bindings against 1me3b and 1ek7a. RomRaider maintains the
-application and calibration checksums. Stock definitions only (no map
-switching, rolling launch, or CAN telemetry patches).
+application and calibration checksums. Supports five-slot map switching and CAN
+Telemetry v3 runtime patches.
 """
 evidence = "Direct stock-binary bin-reader and byte-identical homology bindings against 1me3b/1ek7a (l0 = false), verified SH7059 five-domain checksums (runtime_a 0x9700/0x9708, retained vector_sum16 0x7c56), and projected DTC descriptors."
 
@@ -2460,7 +2460,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "4510667493affcc52767c4cb8d520a7498a6bfd6d9d0d6a7649e2440e5dd1e86"
 addresses = "registries/JK08A-6GA0B.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 L0 definitions projection for 6GA0B (Nissan 370Z CZ34 Coupe (2015) VQ37VHR 7AT
@@ -2469,8 +2469,7 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
 and stock-binary bin-reader bindings. Checksums maintain the application and
 calibration domains; the retained stock vector SUM16 lies below the editable
-window. Stock definitions only (no map switching, rolling launch, or CAN
-telemetry patches).
+window. Supports five-slot map switching and CAN Telemetry v3 runtime patches.
 """
 evidence = "Compact L0 6ga0b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 41-word masked-matching 190B VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
 
@@ -2484,7 +2483,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "7d799a0706dc8c442e06a529cd838b4cdb92058436ba0e83e3e5f158543a6aef"
 addresses = "registries/JK08A-6GA0B.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 L0 definitions projection for 6GA1B (Nissan 370Z HZ34 Roadster (2015) VQ37VHR
@@ -2493,8 +2492,7 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
 and stock-binary bin-reader bindings. Checksums maintain the application and
 calibration domains; the retained stock vector SUM16 lies below the editable
-window. Stock definitions only (no map switching, rolling launch, or CAN
-telemetry patches).
+window. Supports five-slot map switching and CAN Telemetry v3 runtime patches.
 """
 evidence = "Compact L0 6ga0b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 41-word masked-matching 190B VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
 
@@ -2508,7 +2506,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "40399a6594943a483c64d40f6d6d80232c89f105849a96c1df198beeec90652e"
 addresses = "registries/JK08A-6GA0B.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 L0 definitions projection for 6GA2B (Nissan 370Z Z34 (2015) VQ37VHR 6MT USDM,
@@ -2516,8 +2514,8 @@ CONSULT SWID 5VQVUYN4, exact-code sibling of 6GA0B, 28.7% 64-byte code-window
 similarity against 1EK7A). Relocates the canonical JK08A stock presentation and
 target-native VQ37 tables, axes, and fuel-cut limits via L0 and stock-binary
 bin-reader bindings. Checksums maintain the application and calibration
-domains; the retained stock vector SUM16 lies below the editable window. Stock
-definitions only (no map switching, rolling launch, or CAN telemetry patches).
+domains; the retained stock vector SUM16 lies below the editable window.
+Supports five-slot map switching and CAN Telemetry v3 runtime patches.
 """
 evidence = "Compact L0 6ga0b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 41-word masked-matching 190B VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
 
@@ -2531,7 +2529,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "b9716985fb4c617b91b809c8b3429fff016c1c7021ae6fa452903e57c28e5d0b"
 addresses = "registries/JK08A-6GA0B.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 L0 definitions projection for 6GA3B (Nissan 370Z Z34 SyncRev (2015) VQ37VHR 6MT
@@ -2540,8 +2538,7 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
 and stock-binary bin-reader bindings. Checksums maintain the application and
 calibration domains; the retained stock vector SUM16 lies below the editable
-window. Stock definitions only (no map switching, rolling launch, or CAN
-telemetry patches).
+window. Supports five-slot map switching and CAN Telemetry v3 runtime patches.
 """
 evidence = "Compact L0 6ga0b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 41-word masked-matching 190B VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
 
@@ -2555,7 +2552,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "c31ad5ef3c8cb178008331e78ff307ec1e78e7b95af5242dabf4c8c169e14a6e"
 addresses = "registries/JK08A-6GA0B.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 L0 definitions projection for 6GA4B (Nissan 370Z Z34 NISMO SyncRev (2015)
@@ -2564,8 +2561,7 @@ VQ37VHR 6MT USDM, CONSULT SWID 5VQVUYN4, exact-code sibling of 6GA0B, 28.7%
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
 L0 and stock-binary bin-reader bindings. Checksums maintain the application and
 calibration domains; the retained stock vector SUM16 lies below the editable
-window. Stock definitions only (no map switching, rolling launch, or CAN
-telemetry patches).
+window. Supports five-slot map switching and CAN Telemetry v3 runtime patches.
 """
 evidence = "Compact L0 6ga0b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 41-word masked-matching 190B VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
 
@@ -2579,7 +2575,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "de12e6fb299e6a408a7cad7bbd8dcb3ccbb8b47877226a14f2c2c9bebf8d03a5"
 addresses = "registries/JK08A-6GA0B.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 L0 definitions projection for 6GA5B (Nissan 370Z Z34 NISMO (2015) VQ37VHR 7AT
@@ -2588,8 +2584,7 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
 and stock-binary bin-reader bindings. Checksums maintain the application and
 calibration domains; the retained stock vector SUM16 lies below the editable
-window. Stock definitions only (no map switching, rolling launch, or CAN
-telemetry patches).
+window. Supports five-slot map switching and CAN Telemetry v3 runtime patches.
 """
 evidence = "Compact L0 6ga0b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 41-word masked-matching 190B VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
 
@@ -2603,7 +2598,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "52ee3b5847afb8f085992941608329dd8329a655052f8530771df91c1e7a9ba9"
 addresses = "registries/JK08A-6GC0B.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 L0 definitions projection for 6GC0B (Nissan 370Z CZ34 Coupe (2016) VQ37VHR 7AT
@@ -2612,8 +2607,7 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
 and stock-binary bin-reader bindings. Checksums maintain the application and
 calibration domains; the retained stock vector SUM16 lies below the editable
-window. Stock definitions only (no map switching, rolling launch, or CAN
-telemetry patches).
+window. Supports five-slot map switching and CAN Telemetry v3 runtime patches.
 """
 evidence = "Compact L0 6gc0b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 41-word masked-matching 190B VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
 
@@ -2627,7 +2621,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "ea8091995bb408f8da5bed382b04f953de85381c543c2cd073cc48cd33a30968"
 addresses = "registries/JK08A-6GC0B.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 L0 definitions projection for 6GC1B (Nissan 370Z HZ34 Roadster (2016) VQ37VHR
@@ -2636,8 +2630,7 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
 and stock-binary bin-reader bindings. Checksums maintain the application and
 calibration domains; the retained stock vector SUM16 lies below the editable
-window. Stock definitions only (no map switching, rolling launch, or CAN
-telemetry patches).
+window. Supports five-slot map switching and CAN Telemetry v3 runtime patches.
 """
 evidence = "Compact L0 6gc0b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 41-word masked-matching 190B VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
 
@@ -2651,7 +2644,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "1c9227f7695e6cea6552037f595680e99a441eeaf452202cd0690db01497e025"
 addresses = "registries/JK08A-6GC0B.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 L0 definitions projection for 6GC2A (Nissan 370Z Z34 (2016) VQ37VHR 6MT USDM,
@@ -2659,8 +2652,8 @@ CONSULT SWID 6VQVWFN1, exact-code sibling of 6GC0B, 26.5% 64-byte code-window
 similarity against 1EK7A). Relocates the canonical JK08A stock presentation and
 target-native VQ37 tables, axes, and fuel-cut limits via L0 and stock-binary
 bin-reader bindings. Checksums maintain the application and calibration
-domains; the retained stock vector SUM16 lies below the editable window. Stock
-definitions only (no map switching, rolling launch, or CAN telemetry patches).
+domains; the retained stock vector SUM16 lies below the editable window.
+Supports five-slot map switching and CAN Telemetry v3 runtime patches.
 """
 evidence = "Compact L0 6gc0b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 41-word masked-matching 190B VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
 
@@ -2674,7 +2667,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "24e3d24a3bcd04efa2d575e5e826e5d7ce9edf11c4d45cc53d29e8255709acd1"
 addresses = "registries/JK08A-6GC0B.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 L0 definitions projection for 6GC3A (Nissan 370Z Z34 SyncRev (2016) VQ37VHR 6MT
@@ -2683,8 +2676,7 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
 and stock-binary bin-reader bindings. Checksums maintain the application and
 calibration domains; the retained stock vector SUM16 lies below the editable
-window. Stock definitions only (no map switching, rolling launch, or CAN
-telemetry patches).
+window. Supports five-slot map switching and CAN Telemetry v3 runtime patches.
 """
 evidence = "Compact L0 6gc0b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 41-word masked-matching 190B VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
 
@@ -2698,7 +2690,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "07b207c66b10078c4e8860af7d2a581376ba4a60c0dc81152a8b928850f758b5"
 addresses = "registries/JK08A-6GC0B.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 L0 definitions projection for 6GC4A (Nissan 370Z Z34 NISMO SyncRev (2016)
@@ -2707,8 +2699,7 @@ VQ37VHR 6MT USDM, CONSULT SWID 6VQVWFN1, exact-code sibling of 6GC0B, 26.5%
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
 L0 and stock-binary bin-reader bindings. Checksums maintain the application and
 calibration domains; the retained stock vector SUM16 lies below the editable
-window. Stock definitions only (no map switching, rolling launch, or CAN
-telemetry patches).
+window. Supports five-slot map switching and CAN Telemetry v3 runtime patches.
 """
 evidence = "Compact L0 6gc0b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 41-word masked-matching 190B VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
 
@@ -2722,7 +2713,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "b88060a603a13e44dd3892d85c95cfaf4172ffcd029df851169173633edec3fb"
 addresses = "registries/JK08A-6GC0B.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 L0 definitions projection for 6GC5B (Nissan 370Z Z34 NISMO (2016) VQ37VHR 7AT
@@ -2731,8 +2722,7 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
 and stock-binary bin-reader bindings. Checksums maintain the application and
 calibration domains; the retained stock vector SUM16 lies below the editable
-window. Stock definitions only (no map switching, rolling launch, or CAN
-telemetry patches).
+window. Supports five-slot map switching and CAN Telemetry v3 runtime patches.
 """
 evidence = "Compact L0 6gc0b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 41-word masked-matching 190B VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
 
@@ -2746,7 +2736,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "3d7dfb32a9a118ee3774a2ecc0839cffd03a14d1906eebc099e7af7dca7c816c"
 addresses = "registries/JK08A-6GE0C.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 L0 definitions projection for 6GE0C (Nissan 370Z CZ34 Coupe (2017) VQ37VHR 7AT
@@ -2755,8 +2745,7 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
 and stock-binary bin-reader bindings. Checksums maintain the application and
 calibration domains; the retained stock vector SUM16 lies below the editable
-window. Stock definitions only (no map switching, rolling launch, or CAN
-telemetry patches).
+window. Supports five-slot map switching and CAN Telemetry v3 runtime patches.
 """
 evidence = "Compact L0 6ge0c bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 180B r11-register VQ37 native fuel-cut predicate at coordinator call ordinal 2), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
 
@@ -2770,7 +2759,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "500a856584902c26eaa56edf26491826e1a98966774b431618e6a10a3e171ca7"
 addresses = "registries/JK08A-6GE0C.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 L0 definitions projection for 6GE1C (Nissan 370Z HZ34 Roadster (2017) VQ37VHR
@@ -2779,8 +2768,7 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
 and stock-binary bin-reader bindings. Checksums maintain the application and
 calibration domains; the retained stock vector SUM16 lies below the editable
-window. Stock definitions only (no map switching, rolling launch, or CAN
-telemetry patches).
+window. Supports five-slot map switching and CAN Telemetry v3 runtime patches.
 """
 evidence = "Compact L0 6ge0c bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 180B r11-register VQ37 native fuel-cut predicate at coordinator call ordinal 2), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
 
@@ -2794,7 +2782,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "6d109bb112166071c3ad389e8a0d1041949a72d03b3f54316b873db2094c1f13"
 addresses = "registries/JK08A-6GE0C.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 L0 definitions projection for 6GE2C (Nissan 370Z Z34 (2017) VQ37VHR 6MT USDM,
@@ -2802,8 +2790,8 @@ CONSULT SWID 7VQVAWN4, exact-code sibling of 6GE0C, 7.6% 64-byte code-window
 similarity against 1EK7A). Relocates the canonical JK08A stock presentation and
 target-native VQ37 tables, axes, and fuel-cut limits via L0 and stock-binary
 bin-reader bindings. Checksums maintain the application and calibration
-domains; the retained stock vector SUM16 lies below the editable window. Stock
-definitions only (no map switching, rolling launch, or CAN telemetry patches).
+domains; the retained stock vector SUM16 lies below the editable window.
+Supports five-slot map switching and CAN Telemetry v3 runtime patches.
 """
 evidence = "Compact L0 6ge0c bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 180B r11-register VQ37 native fuel-cut predicate at coordinator call ordinal 2), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
 
@@ -2817,7 +2805,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "4e02dec0e355f312f3c99e6b8221ea3b949c81f37725b925903636b14f1ea036"
 addresses = "registries/JK08A-6GE0C.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 L0 definitions projection for 6GE3C (Nissan 370Z Z34 SyncRev (2017) VQ37VHR 6MT
@@ -2826,8 +2814,7 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
 and stock-binary bin-reader bindings. Checksums maintain the application and
 calibration domains; the retained stock vector SUM16 lies below the editable
-window. Stock definitions only (no map switching, rolling launch, or CAN
-telemetry patches).
+window. Supports five-slot map switching and CAN Telemetry v3 runtime patches.
 """
 evidence = "Compact L0 6ge0c bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 180B r11-register VQ37 native fuel-cut predicate at coordinator call ordinal 2), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
 
@@ -2841,7 +2828,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "0ed58af2c8df20a340aebe10ad8ff97a77dd008a2d57b42e4d2ea64ab7b68ee7"
 addresses = "registries/JK08A-6GE0C.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 L0 definitions projection for 6GE4C (Nissan 370Z Z34 NISMO SyncRev (2017)
@@ -2850,8 +2837,7 @@ VQ37VHR 6MT USDM, CONSULT SWID 7VQVAWN4, exact-code sibling of 6GE0C, 7.6%
 stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
 L0 and stock-binary bin-reader bindings. Checksums maintain the application and
 calibration domains; the retained stock vector SUM16 lies below the editable
-window. Stock definitions only (no map switching, rolling launch, or CAN
-telemetry patches).
+window. Supports five-slot map switching and CAN Telemetry v3 runtime patches.
 """
 evidence = "Compact L0 6ge0c bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 180B r11-register VQ37 native fuel-cut predicate at coordinator call ordinal 2), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
 
@@ -2865,7 +2851,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "d11b132a659a485ea6e672b8f7602995e8adc00ca78cf648adceeb83e707051d"
 addresses = "registries/JK08A-6GE0C.definition-addresses.csv"
 checksum = true
-map_switching = false
+map_switching = true
 rolling_launch = false
 comment = """
 L0 definitions projection for 6GE5C (Nissan 370Z Z34 NISMO (2017) VQ37VHR 7AT
@@ -2874,8 +2860,7 @@ code-window similarity against 1EK7A). Relocates the canonical JK08A stock
 presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
 and stock-binary bin-reader bindings. Checksums maintain the application and
 calibration domains; the retained stock vector SUM16 lies below the editable
-window. Stock definitions only (no map switching, rolling launch, or CAN
-telemetry patches).
+window. Supports five-slot map switching and CAN Telemetry v3 runtime patches.
 """
 evidence = "Compact L0 6ge0c bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 180B r11-register VQ37 native fuel-cut predicate at coordinator call ordinal 2), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
 

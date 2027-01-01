@@ -22,6 +22,17 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Verified rx_state_address on 1bf0a at 0xffff3cf1"
 
 [[symbol]]
+layout = "1bu4a"
+address = "fffeb13d"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1bu4a (stationary_rx_record_state/ram)."
+
+[[symbol]]
 layout = "1ca4a"
 address = "ffff3e3b"
 
@@ -122,6 +133,28 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stationary vehicle-speed CAN RX software record status byte on 1me3b"
 
 [[symbol]]
+layout = "1mh2a"
+address = "fffeb1cd"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1mh2a (stationary_rx_record_state/ram)."
+
+[[symbol]]
+layout = "1my2a"
+address = "fffeb3f9"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1my2a (stationary_rx_record_state/ram)."
+
+[[symbol]]
 layout = "1nb0a"
 address = "ffff3c45"
 
@@ -207,6 +240,17 @@ path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Verified rx_state_address on 1nh0d at 0xffff3e83"
 
 [[symbol]]
+layout = "1nk6a"
+address = "fffeb19b"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1nk6a (stationary_rx_record_state/ram)."
+
+[[symbol]]
 layout = "1pn5a"
 address = "fffeb4e3"
 
@@ -218,6 +262,17 @@ key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 1pn5a (stationary_rx_record_state/ram)."
 
 [[symbol]]
+layout = "1ww3b"
+address = "fffeb195"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1ww3b (stationary_rx_record_state/ram)."
+
+[[symbol]]
 layout = "3wj0c"
 address = "fffeb57a"
 
@@ -227,6 +282,39 @@ supports = "identity"
 path = "patches/rom-builder.md"
 key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 3wj0c (stationary_rx_record_state/ram)."
+
+[[symbol]]
+layout = "6ga0b"
+address = "fffeb5a2"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ga0b (stationary_rx_record_state/ram)."
+
+[[symbol]]
+layout = "6gc0b"
+address = "fffeb5ea"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6gc0b (stationary_rx_record_state/ram)."
+
+[[symbol]]
+layout = "6ge0c"
+address = "fffeb72a"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ge0c (stationary_rx_record_state/ram)."
 
 [[symbol]]
 layout = "6wa0b"

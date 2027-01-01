@@ -211,6 +211,19 @@ note = """
 Verified CAN telemetry v3 source normalized_load_raw on 1bf0a at 0xffff1034"""
 
 [[symbol]]
+layout = "1bu4a"
+address = "fffe8034"
+width = 32
+note = "The 32-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1bu4a (normalized_load/ram)."
+
+[[symbol]]
 layout = "1ca4a"
 address = "ffff1034"
 
@@ -310,6 +323,32 @@ supports = "identity"
 at = "1me3b:00079a44"
 
 [[symbol]]
+layout = "1mh2a"
+address = "fffe804c"
+width = 32
+note = "The 32-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1mh2a (normalized_load/ram)."
+
+[[symbol]]
+layout = "1my2a"
+address = "fffe8050"
+width = 32
+note = "The 32-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1my2a (normalized_load/ram)."
+
+[[symbol]]
 layout = "1nb0a"
 address = "ffff1034"
 
@@ -382,6 +421,19 @@ note = """
 Verified CAN telemetry v3 source normalized_load_raw on 1nh0d at 0xffff1048"""
 
 [[symbol]]
+layout = "1nk6a"
+address = "fffe8034"
+width = 32
+note = "The 32-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1nk6a (normalized_load/ram)."
+
+[[symbol]]
 layout = "1pn5a"
 address = "fffe8050"
 width = 32
@@ -395,6 +447,19 @@ key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 1pn5a (normalized_load/ram)."
 
 [[symbol]]
+layout = "1ww3b"
+address = "fffe8034"
+width = 32
+note = "The 32-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 1ww3b (normalized_load/ram)."
+
+[[symbol]]
 layout = "3wj0c"
 address = "fffe8050"
 width = 32
@@ -406,6 +471,45 @@ supports = "identity"
 path = "patches/rom-builder.md"
 key = "MultiROM Wave 1.2 correspondence"
 note = "Verified runtime binding for 3wj0c (normalized_load/ram)."
+
+[[symbol]]
+layout = "6ga0b"
+address = "fffe8050"
+width = 32
+note = "The 32-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ga0b (normalized_load/ram)."
+
+[[symbol]]
+layout = "6gc0b"
+address = "fffe8050"
+width = 32
+note = "The 32-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6gc0b (normalized_load/ram)."
+
+[[symbol]]
+layout = "6ge0c"
+address = "fffe8058"
+width = 32
+note = "The 32-bit stock access covers the first byte that telemetry reads."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/rom-builder.md"
+key = "MultiROM Wave 1.3 correspondence"
+note = "Verified runtime binding for 6ge0c (normalized_load/ram)."
 
 [[symbol]]
 layout = "6wa0b"

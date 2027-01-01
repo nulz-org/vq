@@ -20,7 +20,7 @@ struct observation {
 };
 struct c5_window {
     uint32_t entry, load, call, literal, table, axis6, axis5, stock, adapter;
-    unsigned target_register, family, overwrites_fifth;
+    unsigned target_register, family, overwrites_fifth, r7_base_reg, r7_sign_extend;
 };
 struct c5_family { uint32_t canonical, pointers, slots[5]; };
 struct input { uint32_t r0, r7, fifth, sr; };
@@ -109,9 +109,11 @@ static int run_case(size_t index, size_t window_index, size_t selector_index, si
     memcpy(ram_before, (const void *)(uintptr_t)RAM_BASE, sizeof(ram_before));
     for (i = 0; i < 15U; ++i)
         context.r[i] = 0x1728394aU + (uint32_t)i * 0x110203U + (uint32_t)variant * 0x1000101U;
+    if (window->r7_base_reg >= 15U)
+        return fail(index, "valid r7 base register", window->r7_base_reg, 12U);
     context.r[0] = input->r0;
     context.r[7] = input->r7;
-    context.r[12] = 0x0100817cU;
+    context.r[window->r7_base_reg] = 0x0100817cU;
     context.gbr = 0x01003579U;
     context.mach = 0x13579bdfU;
     context.macl = 0x2468ace0U;
@@ -148,7 +150,9 @@ static int run_case(size_t index, size_t window_index, size_t selector_index, si
     }
     expected[5] = window->axis5;
     expected[6] = window->axis6;
-    expected[7] = input->r7 & 65535U;
+    expected[7] = window->r7_sign_extend
+        ? (uint32_t)(int32_t)(int16_t)(input->r7 & 65535U)
+        : (input->r7 & 65535U);
     for (i = 0; i < 15U; ++i)
         if (call[19U - i] != expected[i])
             return fail(index, "complete real callee GPR", call[19U - i], expected[i]);

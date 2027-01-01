@@ -48132,19 +48132,19 @@ semantics = "Ignition surface for state code 3, VVEL mode 3, of the mode-selecte
 note = "Direct stock-binary bin-reader match against 1me3b:0007996a (reader 00079738, pool 000799a4, 16 masked words)."
 
 [[target.1MH2A.table]]
-id = "ignition_surface_state_4"
+id = "ignition_surface_state_5"
 address = 0x0000A610
 width = 8
 height = 8
 storagetype = "uint8"
 values_sha256 = "2ada2354a2ee575fc97b83e2233b989a0ac02c8bd6c2545ad39fcdec61a0cd31"
-pointer_bindings = [{ site = 0x0007999C, accessor = 0x000796E2 }]
+pointer_bindings = [{ site = 0x00079F64, accessor = 0x00079D60 }]
 axis_x = 0x00013E2A
 axis_y = 0x00013E22
 mask = "7F"
-name = "Ignition Timing Surface - VVEL State Code 4"
+name = "Ignition Timing Surface - VVEL State Code 5"
 category = "Ignition Timing / State Surfaces"
-order = 106
+order = 107
 format = "0"
 fine = 1
 coarse = 4
@@ -48153,8 +48153,8 @@ confidence = "code"
 scale_conf = "code"
 scale_expr = "x-64"
 to_byte = "x+64"
-semantics = "Ignition surface for state code 4, VVEL mode 10, of the mode-selected half of the ignition coordinator FUN_00074D98, the half that stock ROM8[0x8A2B] = 0xBA (bit 5 set) executes. Stock ROM8[0x8A2C] = 0x1C (bit 3 set) selects the surface by the state-code byte 0xFFFEB6DE, which the mapper FUN_0004C4B8 derives from the VVEL mode: mode 5 gives code 2, mode 3 code 3, mode 10 code 4, mode 12 code 5, mode 13 code 6, mode 14 code 7, mode 15 code 8, and every other mode code 1. The coordinator takes the low seven bits of the lookup and crossfades the previous and current state values by the progress word 0xFFFEB6DC, where 0x8000 is 1.0."
-note = "Direct stock-binary bin-reader match against 1me3b:000798f2 (reader 000796e2, pool 0007999c, 25 masked words)."
+semantics = "Ignition surface for state code 5, VVEL mode 12, of the mode-selected half of the ignition coordinator FUN_00074D98, the half that stock ROM8[0x8A2B] = 0xBA (bit 5 set) executes. Stock ROM8[0x8A2C] = 0x1C (bit 3 set) selects the surface by the state-code byte 0xFFFEB6DE, which the mapper FUN_0004C4B8 derives from the VVEL mode: mode 5 gives code 2, mode 3 code 3, mode 10 code 4, mode 12 code 5, mode 13 code 6, mode 14 code 7, mode 15 code 8, and every other mode code 1. The coordinator takes the low seven bits of the lookup and crossfades the previous and current state values by the progress word 0xFFFEB6DC, where 0x8000 is 1.0."
+note = "Direct stock-binary bin-reader match against 1me3b:0007989c (reader 00079d60, pool 00079f64, 25 masked words)."
 
 [[target.1MH2A.table]]
 id = "ignition_surface_state_6_7"
@@ -48182,19 +48182,19 @@ semantics = "Ignition surface for state codes 6 and 7, VVEL modes 13 and 14, of 
 note = "Direct stock-binary bin-reader match against 1me3b:00079846 (reader 00079738, pool 00079994, 52 masked words)."
 
 [[target.1MH2A.table]]
-id = "ignition_surface_state_5"
+id = "ignition_surface_state_4"
 address = 0x0000A690
 width = 8
 height = 8
 storagetype = "uint8"
 values_sha256 = "76b89e0e76619403086773d13888cf3b8c09890794cb3b745584511aff3f03df"
-pointer_bindings = [{ site = 0x000799A0, accessor = 0x0007978E }]
+pointer_bindings = [{ site = 0x00079F68, accessor = 0x00079D60 }]
 axis_x = 0x00013E2A
 axis_y = 0x00013E22
 mask = "7F"
-name = "Ignition Timing Surface - VVEL State Code 5"
+name = "Ignition Timing Surface - VVEL State Code 4"
 category = "Ignition Timing / State Surfaces"
-order = 107
+order = 106
 format = "0"
 fine = 1
 coarse = 4
@@ -48203,8 +48203,8 @@ confidence = "code"
 scale_conf = "code"
 scale_expr = "x-64"
 to_byte = "x+64"
-semantics = "Ignition surface for state code 5, VVEL mode 12, of the mode-selected half of the ignition coordinator FUN_00074D98, the half that stock ROM8[0x8A2B] = 0xBA (bit 5 set) executes. Stock ROM8[0x8A2C] = 0x1C (bit 3 set) selects the surface by the state-code byte 0xFFFEB6DE, which the mapper FUN_0004C4B8 derives from the VVEL mode: mode 5 gives code 2, mode 3 code 3, mode 10 code 4, mode 12 code 5, mode 13 code 6, mode 14 code 7, mode 15 code 8, and every other mode code 1. The coordinator takes the low seven bits of the lookup and crossfades the previous and current state values by the progress word 0xFFFEB6DC, where 0x8000 is 1.0."
-note = "Direct stock-binary bin-reader match against 1me3b:0007989c (reader 0007978e, pool 000799a0, 25 masked words)."
+semantics = "Ignition surface for state code 4, VVEL mode 10, of the mode-selected half of the ignition coordinator FUN_00074D98, the half that stock ROM8[0x8A2B] = 0xBA (bit 5 set) executes. Stock ROM8[0x8A2C] = 0x1C (bit 3 set) selects the surface by the state-code byte 0xFFFEB6DE, which the mapper FUN_0004C4B8 derives from the VVEL mode: mode 5 gives code 2, mode 3 code 3, mode 10 code 4, mode 12 code 5, mode 13 code 6, mode 14 code 7, mode 15 code 8, and every other mode code 1. The coordinator takes the low seven bits of the lookup and crossfades the previous and current state values by the progress word 0xFFFEB6DC, where 0x8000 is 1.0."
+note = "Direct stock-binary bin-reader match against 1me3b:000798f2 (reader 00079d60, pool 00079f68, 25 masked words)."
 
 [[target.1MH2A.table]]
 id = "fuel_composite_additional_surface"

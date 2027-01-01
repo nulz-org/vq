@@ -33,6 +33,16 @@ path = "patches/map_switching/map-switching-selector.md"
 note = "fuel_compensation_lookup_runtime hook on 1bf0a"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00048a8c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:00048a8c"
+value = "00029890"
+
+[[symbol]]
 layout = "1ca4a"
 address = "0003e8e4"
 
@@ -136,6 +146,26 @@ at = "1me3b:000489ea"
 note = "Runtime coordinator literal calls the common lookup"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00049058"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:00049058"
+value = "00029afc"
+
+[[symbol]]
+layout = "1my2a"
+address = "00049aec"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:00049aec"
+value = "0002a2a8"
+
+[[symbol]]
 layout = "1nb0a"
 address = "0003cf34"
 
@@ -210,6 +240,16 @@ path = "patches/map_switching/map-switching-selector.md"
 note = "fuel_compensation_lookup_3be3c hook on 1nh0d"
 
 [[symbol]]
+layout = "1nk6a"
+address = "00048eec"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:00048eec"
+value = "00029bd0"
+
+[[symbol]]
 layout = "1pn5a"
 address = "00049eac"
 
@@ -220,6 +260,16 @@ at = "1pn5a:00049eac"
 value = "0002a44c"
 
 [[symbol]]
+layout = "1ww3b"
+address = "00048eb8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:00048eb8"
+value = "00029bd0"
+
+[[symbol]]
 layout = "3wj0c"
 address = "0004d148"
 
@@ -228,6 +278,36 @@ kind = "rom-bytes"
 supports = "identity"
 at = "3wj0c:0004d148"
 value = "0002d788"
+
+[[symbol]]
+layout = "6ga0b"
+address = "0004d370"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:0004d370"
+value = "0002d7b4"
+
+[[symbol]]
+layout = "6gc0b"
+address = "0004d474"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:0004d474"
+value = "0002d7dc"
+
+[[symbol]]
+layout = "6ge0c"
+address = "0004eadc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:0004eadc"
+value = "0002f8a8"
 
 [[symbol]]
 layout = "6wa0b"
@@ -444,3 +524,51 @@ kind = "rom-bytes"
 supports = "identity"
 at = "6wa0b:0004d38c"
 value = "0002d7b4"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:00048a8c"
+value = "00029890"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:00048eb8"
+value = "00029bd0"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:00049058"
+value = "00029afc"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:00048eec"
+value = "00029bd0"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:00049aec"
+value = "0002a2a8"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:0004d370"
+value = "0002d7b4"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:0004d474"
+value = "0002d7dc"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:0004eadc"
+value = "0002f8a8"

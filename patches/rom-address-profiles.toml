@@ -529,6 +529,275 @@ maps = "Exact SH7058 HR call-pool hooks, calibration families, ASCD/cruise-free 
 can = "Verified HCAN1 initialization, SLE1 vector, serializer dispatch, mailbox table, and knock-event hooks bind CAN Telemetry v3 on 1bf0a with tail-chain completion."
 telemetry = "All 34 active CAN Telemetry v3 ECU-RAM fields bind directly to verified 1bf0a RAM addresses with zero unavailable channels and no bit moves."
 
+[layout.1bu4a]
+family = "sh7059_1bu4a"
+canonical_rom = "1BU4A"
+roms = ["1BU4A", "1BU5A", "1WW2A", "1WW3A"]
+layout_source = "JK08A"
+mcu = "SH7059"
+cvtc_model = "vvel_intake"
+ignition_coordinator = "vq37_fused_state"
+interp_model = "fused"
+telemetry_completion = "tail_chain"
+sh7059_ram_test_audited = true
+rom_size = 0x180000
+header_anchor_addr = 0x0017FE00
+free_rom_start = 0x00141000
+free_rom_end = 0x00145000
+injected_rom_start = 0x00141108
+injected_rom_end = 0x00145000
+free_ram_start = 0xFFFF0C00
+free_ram_end = 0xFFFF7000
+injected_ram_start = 0xFFFF0C00
+injected_ram_end = 0xFFFF0F00
+telemetry_unavailable = [
+    "exhaust_cvtc_actual_b1_raw",
+    "exhaust_cvtc_actual_b2_raw",
+    "exhaust_cvtc_target_raw",
+    "knock_timing_state_raw",
+]
+telemetry_zero_source = 0xFFFF0D1E
+
+[[layout.1bu4a.free_rom_windows]]
+name = "primary"
+start = 0x00141000
+end = 0x00145000
+verified = true
+is_tail = false
+
+[[layout.1bu4a.free_rom_windows]]
+name = "verified_tail"
+start = 0x00145000
+end = 0x0017FF80
+verified = true
+is_tail = true
+
+[[layout.1bu4a.free_ram_windows]]
+name = "primary"
+start = 0xFFFF0C00
+end = 0xFFFF7000
+verified = true
+
+[layout.1bu4a.hcan1_mailbox_table]
+mailbox_table_start = 0x00009798
+mailbox_record_count = 36
+valid_tx_types = [0x03, 0x04, 0x0F, 0x23, 0x53, 0xA3, 0xB3, 0xC3]
+off_table_mb31_available = false
+
+[layout.1bu4a.capabilities]
+map_switching = true
+rolling_launch = false
+can_telemetry = true
+
+[layout.1bu4a.map_families]
+cold_idle_ignition_timing = 0x00013D5A
+fuel_compensation_main_alternate = 0x0000A1C0
+fuel_compensation_main_default = 0x0000A0C0
+idle_ignition_timing_alternate = 0x00013D6A
+idle_ignition_timing_default = 0x00013D62
+ignition_surface_cold = 0x0000A410
+ignition_surface_hot = 0x0000A310
+ignition_surface_state_3 = 0x0000A510
+ignition_surface_state_4 = 0x0000A610
+ignition_surface_state_5 = 0x0000A590
+ignition_surface_state_6_7 = 0x0000A5D0
+over_run_fuel_cut = 0x0001425C
+over_run_fuel_hold = 0x000141FC
+over_run_fuel_intermediate_restore = 0x00014488
+over_run_fuel_restore = 0x0001432C
+rev_limit_fuel_cut_caps = 0x0000923A
+rev_limit_fuel_cut_curves = 0x0001762A
+rev_limit_throttle_cut = 0x00009332
+
+[layout.1bu4a.map_hooks]
+cruise_feedback_serializer = [0x0012007C, 0x00121B40, 0x001425E0]
+eeprom_periodic_task = [0x00022300, 0x0009A93E, 0x001459A0]
+fuel_compensation_lookup_runtime = [0x00048A8C, 0x00029890, 0x00141380]
+fuel_compensation_lookup_startup = [0x00033EB0, 0x00029890, 0x00141380]
+idle_ignition_lookup_pool_1 = [0x00073234, 0x0002A9D0, 0x00143000]
+idle_ignition_lookup_pool_2 = [0x0007345C, 0x0002A9D0, 0x001413C0]
+ignition_lookup_1 = [0x00079AE0, 0x00029B84, 0x00141340]
+ignition_lookup_2 = [0x00079C58, 0x00029B84, 0x00141340]
+ignition_lookup_3 = [0x00079254, 0x00029B84, 0x00141340]
+ignition_lookup_4 = [0x00079528, 0x00029B84, 0x00141340]
+ignition_lookup_5 = [0x000797D8, 0x00029B84, 0x00141340]
+ignition_state_lookup = [0x000797C8, 0x000293B4, 0x00144400]
+ignition_state_lookup_earlier = [0x00079238, 0x000293B4, 0x00144400]
+overrun_cut_lookup = [0x0007BAD8, 0x0002AA24, 0x00141480]
+overrun_restore_lookup = [0x0007BFA8, 0x0002AA24, 0x00141480]
+rev_fuel_cut_activation_curve_base = [0x0007B150, 0x0001762A, 0xFFFF0C14]
+rev_fuel_cut_caps_base = [0x0007B144, 0x0000923A, 0xFFFF0C10]
+rev_fuel_cut_release_curve_base = [0x0007B158, 0x0001763A, 0xFFFF0C24]
+rev_throttle_scalar_base = [0x000B26F8, 0x00009332, 0xFFFF0C38]
+selector_host_call = [0x00132D64, 0x00135984, 0x00141108]
+startup_initializer = [0x0002E168, 0x0003355C, 0x001455C0]
+stationary_rx_dispatch = [0x00021FAC, 0x0011F1D0, 0x00145040]
+tach_180_serializer = [0x00120088, 0x0012227C, 0x001454A0]
+tach_1f9_serializer = [0x00120078, 0x001219EC, 0x001454C0]
+
+[layout.1bu4a.map_symbols]
+app1_address = 0xFFFE96CE
+app2_address = 0xFFFE96D2
+ascd_state = 0xFFFEB911
+brake_address = 0xFFFE9443
+button_state = 0xFFFE9B01
+dfco_lookup = 0x0002AA24
+diagnostic_state = 0xFFFE9B00
+eeprom_reinit_mode_address = 0xFFFF8008
+eeprom_shutdown_req_address = 0xFFFEB99C
+eeprom_shutdown_state_address = 0xFFFEAF74
+feedback_serializer = 0x00121B40
+feedback_status_byte = 0xFFFEB1C6
+fuel_compensation_lookup = 0x00029890
+hcan1_state_address = 0xFFFEB8F3
+idle_ignition_lookup = 0x0002A9D0
+ignition_coordinator_config_byte = 0x00008A65
+ignition_lookup = 0x00029B84
+mil_byte_address = 0xFFFEB1C4
+pcdr_address = 0xFFFFF73E
+pldr_address = 0xFFFFF75E
+port_state_address = 0xFFFEB8E0
+rpm_coarse_address = 0xFFFE819E
+rpm_fine_address = 0xFFFE81D0
+rx_raw_speed_address = 0xFFFEB143
+rx_state_address = 0xFFFEB13D
+sci2_base_address = 0xFFFFF010
+selector_function = 0x00135984
+startup_initializer = 0x0003355C
+stock_busy_address = 0xFFFEA05A
+stock_sci2_acquire = 0x00099938
+stock_sci2_release = 0x000999DA
+tach_180_payload_address = 0xFFFEB0C7
+tach_1f9_payload_address = 0xFFFEB097
+vbat_address = 0xFFFE8164
+
+[layout.1bu4a.can_hooks]
+coherent_snapshot_call = [0x00032B30, 0x00020D04, 0x00020D04, 0x00143280]
+hcan1_primary_init = [0x00034A5C, 0x0011DD2C, 0x0011DD2C, 0x00143E10]
+hcan1_recovery_init = [0x0011F1C8, 0x0011DD2C, 0x0011DD2C, 0x00143E10]
+hcan1_sle1_vector = [0x000203A0, 0x00126174, 0x00126174, 0x00143800]
+knock_interval_latch = [0x000221F0, 0x00071B9C, 0x00071B9C, 0x001432B0]
+knock_margin_latch = [0x00072EC4, 0x00072758, 0x00072758, 0x00143600]
+startup_state_clear = [0x0002E168, 0x0003355C, 0x001455C0, 0x001432F0]
+
+[layout.1bu4a.can_symbols]
+coherent_snapshot = 0x00020D04
+feedback_config_record_address = 0x00009818
+feedback_config_record_value = 0xA308AA20
+feedback_dispatch_literal = 0x0012007C
+feedback_payload_base = 0xFFFEB07F
+feedback_payload_base_literal = 0x00121B9C
+feedback_payload_offset = 0x142
+feedback_status_byte = 0xFFFEB1C6
+hcan1_init = 0x0011DD2C
+knock_channel_alternate = 0xFFFE90FF
+knock_channel_primary = 0xFFFE81BC
+knock_count = 0xFFFE90FE
+knock_function = 0x00071B9C
+knock_mask = 0xFFFE910C
+knock_metric_base = 0xFFFE9194
+knock_selector_config = 0x00008A64
+knock_threshold_base = 0xFFFE9100
+mailbox_data = 0xFFFFDBC8
+mailbox_index = 22
+mailbox_mask = 0x0040
+mailbox_record_address = 0x000097EC
+mailbox_record_stock = 0x05000000
+occupied_mailbox_record_address = 0x00009804
+occupied_mailbox_record_stock = 0x04000000
+stock_sle1_isr = 0x00126174
+
+[layout.1bu4a.telemetry_sources]
+bfs_raw = 0xFFFE802E
+normalized_load_raw = 0xFFFE8034
+apc_command_raw = 0xFFFE81C3
+final_timing_raw = 0xFFFE81B4
+maf_total_raw = 0xFFFEADDE
+throttle_target_channel_0_raw = 0xFFFEB798
+absolute_throttle_raw = 0xFFFE8085
+fuel_inhibit_mask = 0xFFFE92B0
+injection_0_raw = 0xFFFE93A6
+injection_1_raw = 0xFFFE93A8
+request_flow_raw = 0xFFFE898E
+knock_surface_state = 0xFFFE945B
+measured_afr_b1_raw = 0xFFFEB84A
+measured_afr_b2_raw = 0xFFFEB84C
+af_state_factor_raw = 0xFFFE92E2
+alpha_n_flow_raw = 0xFFFE937A
+intake_cvtc_target_raw = 0xFFFE92F4
+intake_cvtc_actual_b1_raw = 0xFFFE942D
+intake_cvtc_actual_b2_raw = 0xFFFE942E
+intake_cvtc_duty_b1_raw = 0xFFFE942B
+intake_cvtc_duty_b2_raw = 0xFFFE942C
+maf_b1_raw = 0xFFFE8024
+maf_b2_raw = 0xFFFE8026
+stft_b1_raw = 0xFFFE92AC
+stft_b2_raw = 0xFFFE92AE
+iat_raw = 0xFFFE9898
+oil_temperature_did_source_raw = 0xFFFE8161
+battery_voltage_raw = 0xFFFE8164
+ltft_b1_raw = 0xFFFE92CC
+ltft_b2_raw = 0xFFFE92CE
+
+[layout.1bu4a.ignition_state_storage]
+adapter_start = 0x00144400
+adapter_end = 0x00144480
+
+[layout.1bu4a.ignition_state_storage.ignition_surface_state_3]
+pointer_table = 0x00144480
+copies = [0x00144500, 0x00144540, 0x00144580, 0x001445C0]
+
+[layout.1bu4a.ignition_state_storage.ignition_surface_state_4]
+pointer_table = 0x00144494
+copies = [0x00144600, 0x00144640, 0x00144680, 0x001446C0]
+
+[layout.1bu4a.ignition_state_storage.ignition_surface_state_5]
+pointer_table = 0x001444A8
+copies = [0x00144700, 0x00144740, 0x00144780, 0x001447C0]
+
+[layout.1bu4a.ignition_state_storage.ignition_surface_state_6_7]
+pointer_table = 0x001444BC
+copies = [0x00144800, 0x00144840, 0x00144880, 0x001448C0]
+
+[layout.1bu4a.cruise_free]
+rom_start = 0x00145000
+rom_end = 0x00145800
+ram_start = 0xFFFF0F00
+ram_end = 0xFFFF0F20
+startup_wrapper_start = 0x001455C0
+startup_wrapper_end = 0x001456C0
+brake_mask = 0x40
+port_ready_mask = 0x40
+hcan1_init_mask = 0x40
+rx_new_frame_mask = 0x08
+mil_mask = 0x20
+
+[layout.1bu4a.eeprom_persistence]
+rom_start = 0x00145800
+rom_end = 0x00146100
+ram_start = 0xFFFF0F20
+ram_end = 0xFFFF0F60
+page_a_address = 0x0680
+page_b_address = 0x0700
+pcdr_cs_mask = 0x0010
+pldr_ig_mask = 0x0010
+ig_on_mask = 0x40
+start_mask = 0x10
+shutdown_req_mask = 0x10
+vbat_min_raw = 0x8A
+startup_cold_return_pc = 0x0002E3EE
+startup_warm_return_pc = 0x0002DF5A
+startup_shared_pointer = false
+acquire_entry_word = 0x2FE6
+release_entry_word = 0xE5F0
+
+[layout.1bu4a.evidence]
+free_rom = "Erased flash intersection across all 4 sibling ROM(s) verifies primary 0x00141000..0x00144FFF and verified_tail 0x00145000..0x0017FF7F above the 0x0013FFEC/0x00140104 stock constants with zero stock references; application checksums cover the full span."
+free_ram = "Bootloader copy (ceiling 0xFFFF0B08), boot zero-fill, linker-table, GBR, DMAC CH2, and Service 0xA0/01 (1me3b_baseline, 106B zero-RAM NMI, entry 0x00131C28) audits verify 0xFFFF0C00..0xFFFF6FFF (25,600 bytes) free below the 0xFFFF7000 stack watermark."
+maps = "Reviewed exact 1BU4A call pools, calibration storage, native fuel-cut bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot runtime."
+can = "Stock 36-record HCAN1 initializer at 0x9798 has MB22 (0x97EC) free across all 4 sibling ROM(s); completion tail-chains stock SLE1 ISR 0x126174."
+telemetry = "Matched accessors and diagnostic tables bind all 30 active VQ37VHR ECU-RAM fields; knock_surface_state uses bit 7 and ltft_publication_neutral_control (0xFFFEB91B) uses bit 1. Exhaust CVTC and knock_timing_state route to cleared can_state+0x1E (0xFFFF0D1E)."
+
 [layout.1ca4a]
 family = "sh7058_1ca4a"
 canonical_rom = "1CA4A"
@@ -2109,6 +2378,544 @@ maps = "Reviewed 1ND correspondence of the interpolation leaves, target call top
 can = "Exact target HCAN1 initialization, SLE1 vector, serializer, mailbox records, payload binding, and knock-event path bind the transport runtime."
 telemetry = "ECU-RAM fields use per-layout source symbols, whose records own each address qualification. A source with an unresolved layout status or an explicitly unsupported wire role is encoded from cleared reserved RAM and remains unavailable in metadata. The exhaust CVTC candidates require independently reviewed target producer-consumer bindings before their fields can be exposed. The intake solenoid duty fields decode their x*25/64 percent source cells with the x*39/100 wire scale, within 0.16 percentage points. A one-bit source that the layout keeps in another bit than 7mfk moves into the wire bit that the contract decodes, and the other bits of its wire byte are cleared; a source of the dynamic page moves only while the page carries its default row."
 
+[layout.1mh2a]
+family = "sh7059_1mh2a"
+canonical_rom = "1MH2A"
+roms = ["1MH2A"]
+layout_source = "JK08A"
+mcu = "SH7059"
+cvtc_model = "vvel_intake"
+ignition_coordinator = "vq37_fused_state"
+interp_model = "fused"
+telemetry_completion = "tail_chain"
+sh7059_ram_test_audited = true
+rom_size = 0x180000
+header_anchor_addr = 0x0017FE00
+free_rom_start = 0x00141000
+free_rom_end = 0x00145000
+injected_rom_start = 0x00141108
+injected_rom_end = 0x00145000
+free_ram_start = 0xFFFF0C00
+free_ram_end = 0xFFFF7000
+injected_ram_start = 0xFFFF0C00
+injected_ram_end = 0xFFFF0F00
+telemetry_unavailable = [
+    "exhaust_cvtc_actual_b1_raw",
+    "exhaust_cvtc_actual_b2_raw",
+    "exhaust_cvtc_target_raw",
+    "knock_timing_state_raw",
+]
+telemetry_zero_source = 0xFFFF0D1E
+
+[[layout.1mh2a.free_rom_windows]]
+name = "primary"
+start = 0x00141000
+end = 0x00145000
+verified = true
+is_tail = false
+
+[[layout.1mh2a.free_rom_windows]]
+name = "verified_tail"
+start = 0x00145000
+end = 0x0017FF80
+verified = true
+is_tail = true
+
+[[layout.1mh2a.free_ram_windows]]
+name = "primary"
+start = 0xFFFF0C00
+end = 0xFFFF7000
+verified = true
+
+[layout.1mh2a.hcan1_mailbox_table]
+mailbox_table_start = 0x00009818
+mailbox_record_count = 36
+valid_tx_types = [0x03, 0x04, 0x0F, 0x23, 0x53, 0xA3, 0xB3, 0xC3]
+off_table_mb31_available = false
+
+[layout.1mh2a.capabilities]
+map_switching = true
+rolling_launch = false
+can_telemetry = true
+
+[layout.1mh2a.map_families]
+cold_idle_ignition_timing = 0x00013A7A
+fuel_compensation_main_alternate = 0x0000A240
+fuel_compensation_main_default = 0x0000A140
+idle_ignition_timing_alternate = 0x00013A8A
+idle_ignition_timing_default = 0x00013A82
+ignition_surface_cold = 0x0000A490
+ignition_surface_hot = 0x0000A390
+ignition_surface_state_3 = 0x0000A590
+ignition_surface_state_4 = 0x0000A690
+ignition_surface_state_5 = 0x0000A610
+ignition_surface_state_6_7 = 0x0000A650
+over_run_fuel_cut = 0x00013F94
+over_run_fuel_hold = 0x00013F34
+over_run_fuel_intermediate_restore = 0x000141C0
+over_run_fuel_restore = 0x00014064
+rev_limit_fuel_cut_caps = 0x00009292
+rev_limit_fuel_cut_curves = 0x00017362
+rev_limit_throttle_cut = 0x0000938A
+
+[layout.1mh2a.map_hooks]
+cruise_feedback_serializer = [0x00122700, 0x00124284, 0x001425E0]
+eeprom_periodic_task = [0x00022368, 0x0009B5BE, 0x001459A0]
+fuel_compensation_lookup_runtime = [0x00049058, 0x00029AFC, 0x00141380]
+fuel_compensation_lookup_startup = [0x00034118, 0x00029AFC, 0x00141380]
+idle_ignition_lookup_pool_1 = [0x00073980, 0x0002AC3C, 0x00143000]
+idle_ignition_lookup_pool_2 = [0x00073BA8, 0x0002AC3C, 0x001413C0]
+ignition_lookup_1 = [0x0007A240, 0x00029DF0, 0x00141340]
+ignition_lookup_2 = [0x0007A3B8, 0x00029DF0, 0x00141340]
+ignition_lookup_3 = [0x000799B4, 0x00029DF0, 0x00141340]
+ignition_lookup_4 = [0x00079C88, 0x00029DF0, 0x00141340]
+ignition_lookup_5 = [0x00079F38, 0x00029DF0, 0x00141340]
+ignition_state_lookup = [0x00079F28, 0x00029620, 0x00144400]
+ignition_state_lookup_earlier = [0x00079998, 0x00029620, 0x00144400]
+overrun_cut_lookup = [0x0007C4BC, 0x0002AC90, 0x00141480]
+overrun_restore_lookup = [0x0007C99C, 0x0002AC90, 0x00141480]
+rev_fuel_cut_activation_curve_base = [0x0007B8CC, 0x00017362, 0xFFFF0C14]
+rev_fuel_cut_caps_base = [0x0007B8C0, 0x00009292, 0xFFFF0C10]
+rev_fuel_cut_release_curve_base = [0x0007B8D4, 0x00017372, 0xFFFF0C24]
+rev_throttle_scalar_base = [0x000B3D24, 0x0000938A, 0xFFFF0C38]
+selector_host_call = [0x00135990, 0x00138C10, 0x00141108]
+startup_initializer = [0x0002E3D4, 0x000337C4, 0x001455C0]
+stationary_rx_dispatch = [0x00022014, 0x00121840, 0x00145040]
+tach_180_serializer = [0x0012270C, 0x00124994, 0x001454A0]
+tach_1f9_serializer = [0x001226FC, 0x001240F4, 0x001454C0]
+
+[layout.1mh2a.map_symbols]
+app1_address = 0xFFFE96EA
+app2_address = 0xFFFE96EE
+ascd_state = 0xFFFEB9B9
+brake_address = 0xFFFE944B
+button_state = 0xFFFE9BB7
+dfco_lookup = 0x0002AC90
+diagnostic_state = 0xFFFE9BB6
+eeprom_reinit_mode_address = 0xFFFF8008
+eeprom_shutdown_req_address = 0xFFFEBA47
+eeprom_shutdown_state_address = 0xFFFEB004
+feedback_serializer = 0x00124284
+feedback_status_byte = 0xFFFEB256
+fuel_compensation_lookup = 0x00029AFC
+hcan1_state_address = 0xFFFEB99B
+idle_ignition_lookup = 0x0002AC3C
+ignition_coordinator_config_byte = 0x00008A80
+ignition_lookup = 0x00029DF0
+mil_byte_address = 0xFFFEB254
+pcdr_address = 0xFFFFF73E
+pldr_address = 0xFFFFF75E
+port_state_address = 0xFFFEB988
+rpm_coarse_address = 0xFFFE81B6
+rpm_fine_address = 0xFFFE81E8
+rx_raw_speed_address = 0xFFFEB1D3
+rx_state_address = 0xFFFEB1CD
+sci2_base_address = 0xFFFFF010
+selector_function = 0x00138C10
+startup_initializer = 0x000337C4
+stock_busy_address = 0xFFFEA0D6
+stock_sci2_acquire = 0x0009A5B4
+stock_sci2_release = 0x0009A656
+tach_180_payload_address = 0xFFFEB157
+tach_1f9_payload_address = 0xFFFEB127
+vbat_address = 0xFFFE817C
+
+[layout.1mh2a.can_hooks]
+coherent_snapshot_call = [0x00032D98, 0x00020D24, 0x00020D24, 0x00143280]
+hcan1_primary_init = [0x00034CB0, 0x001202F4, 0x001202F4, 0x00143E10]
+hcan1_recovery_init = [0x001217C8, 0x001202F4, 0x001202F4, 0x00143E10]
+hcan1_sle1_vector = [0x000203A0, 0x00128918, 0x00128918, 0x00143800]
+knock_interval_latch = [0x00022258, 0x000722E4, 0x000722E4, 0x001432B0]
+knock_margin_latch = [0x00073610, 0x00072EA4, 0x00072EA4, 0x00143600]
+startup_state_clear = [0x0002E3D4, 0x000337C4, 0x001455C0, 0x001432F0]
+
+[layout.1mh2a.can_symbols]
+coherent_snapshot = 0x00020D24
+feedback_config_record_address = 0x00009898
+feedback_config_record_value = 0xA308AA20
+feedback_dispatch_literal = 0x00122700
+feedback_payload_base = 0xFFFEB10F
+feedback_payload_base_literal = 0x00124498
+feedback_payload_offset = 0x142
+feedback_status_byte = 0xFFFEB256
+hcan1_init = 0x001202F4
+knock_channel_alternate = 0xFFFE90FF
+knock_channel_primary = 0xFFFE81D4
+knock_count = 0xFFFE90FE
+knock_function = 0x000722E4
+knock_mask = 0xFFFE910C
+knock_metric_base = 0xFFFE9194
+knock_selector_config = 0x00008A7F
+knock_threshold_base = 0xFFFE9100
+mailbox_data = 0xFFFFDBC8
+mailbox_index = 22
+mailbox_mask = 0x0040
+mailbox_record_address = 0x0000986C
+mailbox_record_stock = 0x05000000
+occupied_mailbox_record_address = 0x00009884
+occupied_mailbox_record_stock = 0x04000000
+stock_sle1_isr = 0x00128918
+
+[layout.1mh2a.telemetry_sources]
+bfs_raw = 0xFFFE802E
+normalized_load_raw = 0xFFFE804C
+apc_command_raw = 0xFFFE81DB
+final_timing_raw = 0xFFFE81CC
+maf_total_raw = 0xFFFEAE66
+throttle_target_channel_0_raw = 0xFFFEB834
+absolute_throttle_raw = 0xFFFE809D
+fuel_inhibit_mask = 0xFFFE92B0
+injection_0_raw = 0xFFFE93AA
+injection_1_raw = 0xFFFE93AC
+request_flow_raw = 0xFFFE89A6
+knock_surface_state = 0xFFFE9463
+measured_afr_b1_raw = 0xFFFEB8F2
+measured_afr_b2_raw = 0xFFFEB8F4
+af_state_factor_raw = 0xFFFE92E2
+alpha_n_flow_raw = 0xFFFE937A
+intake_cvtc_target_raw = 0xFFFE92F4
+intake_cvtc_actual_b1_raw = 0xFFFE9435
+intake_cvtc_actual_b2_raw = 0xFFFE9436
+intake_cvtc_duty_b1_raw = 0xFFFE9433
+intake_cvtc_duty_b2_raw = 0xFFFE9434
+maf_b1_raw = 0xFFFE8024
+maf_b2_raw = 0xFFFE8026
+stft_b1_raw = 0xFFFE92AC
+stft_b2_raw = 0xFFFE92AE
+iat_raw = 0xFFFE9946
+oil_temperature_did_source_raw = 0xFFFE8179
+battery_voltage_raw = 0xFFFE817C
+ltft_b1_raw = 0xFFFE92CC
+ltft_b2_raw = 0xFFFE92CE
+
+[layout.1mh2a.ignition_state_storage]
+adapter_start = 0x00144400
+adapter_end = 0x00144480
+
+[layout.1mh2a.ignition_state_storage.ignition_surface_state_3]
+pointer_table = 0x00144480
+copies = [0x00144500, 0x00144540, 0x00144580, 0x001445C0]
+
+[layout.1mh2a.ignition_state_storage.ignition_surface_state_4]
+pointer_table = 0x00144494
+copies = [0x00144600, 0x00144640, 0x00144680, 0x001446C0]
+
+[layout.1mh2a.ignition_state_storage.ignition_surface_state_5]
+pointer_table = 0x001444A8
+copies = [0x00144700, 0x00144740, 0x00144780, 0x001447C0]
+
+[layout.1mh2a.ignition_state_storage.ignition_surface_state_6_7]
+pointer_table = 0x001444BC
+copies = [0x00144800, 0x00144840, 0x00144880, 0x001448C0]
+
+[layout.1mh2a.cruise_free]
+rom_start = 0x00145000
+rom_end = 0x00145800
+ram_start = 0xFFFF0F00
+ram_end = 0xFFFF0F20
+startup_wrapper_start = 0x001455C0
+startup_wrapper_end = 0x001456C0
+brake_mask = 0x40
+port_ready_mask = 0x40
+hcan1_init_mask = 0x40
+rx_new_frame_mask = 0x08
+mil_mask = 0x20
+
+[layout.1mh2a.eeprom_persistence]
+rom_start = 0x00145800
+rom_end = 0x00146100
+ram_start = 0xFFFF0F20
+ram_end = 0xFFFF0F60
+page_a_address = 0x0680
+page_b_address = 0x0700
+pcdr_cs_mask = 0x0010
+pldr_ig_mask = 0x0010
+ig_on_mask = 0x40
+start_mask = 0x10
+shutdown_req_mask = 0x40
+vbat_min_raw = 0x8A
+startup_cold_return_pc = 0x0002E65A
+startup_warm_return_pc = 0x0002E1C6
+startup_shared_pointer = false
+acquire_entry_word = 0x2FE6
+release_entry_word = 0xE5F0
+
+[layout.1mh2a.evidence]
+free_rom = "Erased flash intersection across all 1 sibling ROM(s) verifies primary 0x00141000..0x00144FFF and verified_tail 0x00145000..0x0017FF7F above the 0x0013FFEC/0x00140104 stock constants with zero stock references; application checksums cover the full span."
+free_ram = "Bootloader copy (ceiling 0xFFFF0B08), boot zero-fill, linker-table, GBR, DMAC CH2, and Service 0xA0/01 (1me3b_baseline, 106B zero-RAM NMI, entry 0x00134864) audits verify 0xFFFF0C00..0xFFFF6FFF (25,600 bytes) free below the 0xFFFF7000 stack watermark."
+maps = "Reviewed exact 1MH2A call pools, calibration storage, native fuel-cut bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot runtime."
+can = "Stock 36-record HCAN1 initializer at 0x9818 has MB22 (0x986C) free across all 1 sibling ROM(s); completion tail-chains stock SLE1 ISR 0x128918."
+telemetry = "Matched accessors and diagnostic tables bind all 30 active VQ37VHR ECU-RAM fields; knock_surface_state uses bit 7 and ltft_publication_neutral_control (0xFFFEB9C3) uses bit 0. Exhaust CVTC and knock_timing_state route to cleared can_state+0x1E (0xFFFF0D1E)."
+
+[layout.1my2a]
+family = "sh7059_1my2a"
+canonical_rom = "1MY2A"
+roms = ["1MY2A", "1MY3A"]
+layout_source = "JK08A"
+mcu = "SH7059"
+cvtc_model = "vvel_intake"
+ignition_coordinator = "vq37_fused_state"
+interp_model = "fused"
+telemetry_completion = "tail_chain"
+sh7059_ram_test_audited = true
+rom_size = 0x180000
+header_anchor_addr = 0x0017FE00
+free_rom_start = 0x00154000
+free_rom_end = 0x00158000
+injected_rom_start = 0x00154108
+injected_rom_end = 0x00158000
+free_ram_start = 0xFFFF1D00
+free_ram_end = 0xFFFF7000
+injected_ram_start = 0xFFFF1D00
+injected_ram_end = 0xFFFF2000
+telemetry_unavailable = [
+    "exhaust_cvtc_actual_b1_raw",
+    "exhaust_cvtc_actual_b2_raw",
+    "exhaust_cvtc_target_raw",
+    "knock_timing_state_raw",
+]
+telemetry_zero_source = 0xFFFF1E1E
+
+[[layout.1my2a.free_rom_windows]]
+name = "primary"
+start = 0x00154000
+end = 0x00158000
+verified = true
+is_tail = false
+
+[[layout.1my2a.free_rom_windows]]
+name = "verified_tail"
+start = 0x00158000
+end = 0x0017FF80
+verified = true
+is_tail = true
+
+[[layout.1my2a.free_ram_windows]]
+name = "primary"
+start = 0xFFFF1D00
+end = 0xFFFF7000
+verified = true
+
+[layout.1my2a.hcan1_mailbox_table]
+mailbox_table_start = 0x00009950
+mailbox_record_count = 36
+valid_tx_types = [0x03, 0x04, 0x0F, 0x23, 0x53, 0xA3, 0xB3, 0xC3]
+off_table_mb31_available = false
+
+[layout.1my2a.capabilities]
+map_switching = true
+rolling_launch = false
+can_telemetry = true
+
+[layout.1my2a.map_families]
+cold_idle_ignition_timing = 0x0001407A
+fuel_compensation_main_alternate = 0x0000A378
+fuel_compensation_main_default = 0x0000A278
+idle_ignition_timing_alternate = 0x0001408A
+idle_ignition_timing_default = 0x00014082
+ignition_surface_cold = 0x0000A5C8
+ignition_surface_hot = 0x0000A4C8
+ignition_surface_state_3 = 0x0000A6C8
+ignition_surface_state_4 = 0x0000A7C8
+ignition_surface_state_5 = 0x0000A748
+ignition_surface_state_6_7 = 0x0000A788
+over_run_fuel_cut = 0x00014594
+over_run_fuel_hold = 0x00014534
+over_run_fuel_intermediate_restore = 0x000147C0
+over_run_fuel_restore = 0x00014664
+rev_limit_fuel_cut_caps = 0x0000939A
+rev_limit_fuel_cut_curves = 0x00017DBA
+rev_limit_throttle_cut = 0x000094A2
+
+[layout.1my2a.map_hooks]
+cruise_feedback_serializer = [0x00138A64, 0x0013A5DC, 0x001555E0]
+eeprom_periodic_task = [0x000223C8, 0x0009DD4A, 0x001589A0]
+fuel_compensation_lookup_runtime = [0x00049AEC, 0x0002A2A8, 0x00154380]
+fuel_compensation_lookup_startup = [0x00034914, 0x0002A2A8, 0x00154380]
+idle_ignition_lookup_pool_1 = [0x00074834, 0x0002B3E8, 0x00156000]
+idle_ignition_lookup_pool_2 = [0x00074A5C, 0x0002B3E8, 0x001543C0]
+ignition_lookup_1 = [0x0007B150, 0x0002A59C, 0x00154340]
+ignition_lookup_2 = [0x0007B2C8, 0x0002A59C, 0x00154340]
+ignition_lookup_3 = [0x0007A8C4, 0x0002A59C, 0x00154340]
+ignition_lookup_4 = [0x0007AB98, 0x0002A59C, 0x00154340]
+ignition_lookup_5 = [0x0007AE48, 0x0002A59C, 0x00154340]
+ignition_state_lookup = [0x0007AE38, 0x00029DCC, 0x00157400]
+ignition_state_lookup_earlier = [0x0007A8A8, 0x00029DCC, 0x00157400]
+overrun_cut_lookup = [0x0007D3DC, 0x0002B43C, 0x00154480]
+overrun_restore_lookup = [0x0007D8B8, 0x0002B43C, 0x00154480]
+rev_fuel_cut_activation_curve_base = [0x0007C7F0, 0x00017DBA, 0xFFFF1D14]
+rev_fuel_cut_caps_base = [0x0007C7E8, 0x0000939A, 0xFFFF1D10]
+rev_fuel_cut_release_curve_base = [0x0007C7F8, 0x00017DCA, 0xFFFF1D24]
+rev_throttle_scalar_base = [0x000B6438, 0x000094A2, 0xFFFF1D38]
+selector_host_call = [0x0014C050, 0x0014F400, 0x00154108]
+startup_initializer = [0x0002EB9C, 0x00033FC8, 0x001585C0]
+stationary_rx_dispatch = [0x0002206C, 0x00137BA8, 0x00158040]
+tach_180_serializer = [0x00138A70, 0x0013AD20, 0x001584A0]
+tach_1f9_serializer = [0x00138A60, 0x0013A450, 0x001584C0]
+
+[layout.1my2a.map_symbols]
+app1_address = 0xFFFE96F8
+app2_address = 0xFFFE96FC
+ascd_state = 0xFFFEBC04
+brake_address = 0xFFFE9453
+button_state = 0xFFFE9C01
+dfco_lookup = 0x0002B43C
+diagnostic_state = 0xFFFE9C00
+eeprom_reinit_mode_address = 0xFFFF8008
+eeprom_shutdown_req_address = 0xFFFEBCA0
+eeprom_shutdown_state_address = 0xFFFEB230
+feedback_serializer = 0x0013A5DC
+feedback_status_byte = 0xFFFEB482
+fuel_compensation_lookup = 0x0002A2A8
+hcan1_state_address = 0xFFFEBBE4
+idle_ignition_lookup = 0x0002B3E8
+ignition_coordinator_config_byte = 0x00008AFF
+ignition_lookup = 0x0002A59C
+mil_byte_address = 0xFFFEB480
+pcdr_address = 0xFFFFF73E
+pldr_address = 0xFFFFF75E
+port_state_address = 0xFFFEBBD0
+rpm_coarse_address = 0xFFFE81BA
+rpm_fine_address = 0xFFFE81EC
+rx_raw_speed_address = 0xFFFEB3FF
+rx_state_address = 0xFFFEB3F9
+sci2_base_address = 0xFFFFF010
+selector_function = 0x0014F400
+startup_initializer = 0x00033FC8
+stock_busy_address = 0xFFFEA1FC
+stock_sci2_acquire = 0x0009CD2C
+stock_sci2_release = 0x0009CDCE
+tach_180_payload_address = 0xFFFEB383
+tach_1f9_payload_address = 0xFFFEB353
+vbat_address = 0xFFFE8182
+
+[layout.1my2a.can_hooks]
+coherent_snapshot_call = [0x0003357C, 0x00020D20, 0x00020D20, 0x00156280]
+hcan1_primary_init = [0x00035544, 0x0013665C, 0x0013665C, 0x00156E10]
+hcan1_recovery_init = [0x00137B30, 0x0013665C, 0x0013665C, 0x00156E10]
+hcan1_sle1_vector = [0x000203A0, 0x0013ECD4, 0x0013ECD4, 0x00156800]
+knock_interval_latch = [0x000222B4, 0x00073198, 0x00073198, 0x001562B0]
+knock_margin_latch = [0x000744C4, 0x00073D58, 0x00073D58, 0x00156600]
+startup_state_clear = [0x0002EB9C, 0x00033FC8, 0x001585C0, 0x001562F0]
+
+[layout.1my2a.can_symbols]
+coherent_snapshot = 0x00020D20
+feedback_config_record_address = 0x000099D0
+feedback_config_record_value = 0xA308AA20
+feedback_dispatch_literal = 0x00138A64
+feedback_payload_base = 0xFFFEB33B
+feedback_payload_base_literal = 0x0013A804
+feedback_payload_offset = 0x142
+feedback_status_byte = 0xFFFEB482
+hcan1_init = 0x0013665C
+knock_channel_alternate = 0xFFFE9107
+knock_channel_primary = 0xFFFE81D8
+knock_count = 0xFFFE9106
+knock_function = 0x00073198
+knock_mask = 0xFFFE9114
+knock_metric_base = 0xFFFE919C
+knock_selector_config = 0x00008AFE
+knock_threshold_base = 0xFFFE9108
+mailbox_data = 0xFFFFDBC8
+mailbox_index = 22
+mailbox_mask = 0x0040
+mailbox_record_address = 0x000099A4
+mailbox_record_stock = 0x05000000
+occupied_mailbox_record_address = 0x000099BC
+occupied_mailbox_record_stock = 0x04000000
+stock_sle1_isr = 0x0013ECD4
+
+[layout.1my2a.telemetry_sources]
+bfs_raw = 0xFFFE8032
+normalized_load_raw = 0xFFFE8050
+apc_command_raw = 0xFFFE81DF
+final_timing_raw = 0xFFFE81D0
+maf_total_raw = 0xFFFEB092
+throttle_target_channel_0_raw = 0xFFFEBA74
+absolute_throttle_raw = 0xFFFE80A1
+fuel_inhibit_mask = 0xFFFE92B8
+injection_0_raw = 0xFFFE93B2
+injection_1_raw = 0xFFFE93B4
+request_flow_raw = 0xFFFE89AA
+knock_surface_state = 0xFFFE946D
+measured_afr_b1_raw = 0xFFFEBB36
+measured_afr_b2_raw = 0xFFFEBB38
+af_state_factor_raw = 0xFFFE92EA
+alpha_n_flow_raw = 0xFFFE9382
+intake_cvtc_target_raw = 0xFFFE92FC
+intake_cvtc_actual_b1_raw = 0xFFFE943D
+intake_cvtc_actual_b2_raw = 0xFFFE943E
+intake_cvtc_duty_b1_raw = 0xFFFE943B
+intake_cvtc_duty_b2_raw = 0xFFFE943C
+maf_b1_raw = 0xFFFE8028
+maf_b2_raw = 0xFFFE802A
+stft_b1_raw = 0xFFFE92B4
+stft_b2_raw = 0xFFFE92B6
+iat_raw = 0xFFFE9956
+oil_temperature_did_source_raw = 0xFFFE817F
+battery_voltage_raw = 0xFFFE8182
+ltft_b1_raw = 0xFFFE92D4
+ltft_b2_raw = 0xFFFE92D6
+
+[layout.1my2a.ignition_state_storage]
+adapter_start = 0x00157400
+adapter_end = 0x00157480
+
+[layout.1my2a.ignition_state_storage.ignition_surface_state_3]
+pointer_table = 0x00157480
+copies = [0x00157500, 0x00157540, 0x00157580, 0x001575C0]
+
+[layout.1my2a.ignition_state_storage.ignition_surface_state_4]
+pointer_table = 0x00157494
+copies = [0x00157600, 0x00157640, 0x00157680, 0x001576C0]
+
+[layout.1my2a.ignition_state_storage.ignition_surface_state_5]
+pointer_table = 0x001574A8
+copies = [0x00157700, 0x00157740, 0x00157780, 0x001577C0]
+
+[layout.1my2a.ignition_state_storage.ignition_surface_state_6_7]
+pointer_table = 0x001574BC
+copies = [0x00157800, 0x00157840, 0x00157880, 0x001578C0]
+
+[layout.1my2a.cruise_free]
+rom_start = 0x00158000
+rom_end = 0x00158800
+ram_start = 0xFFFF2000
+ram_end = 0xFFFF2020
+startup_wrapper_start = 0x001585C0
+startup_wrapper_end = 0x001586C0
+brake_mask = 0x40
+port_ready_mask = 0x40
+hcan1_init_mask = 0x40
+rx_new_frame_mask = 0x08
+mil_mask = 0x20
+
+[layout.1my2a.eeprom_persistence]
+rom_start = 0x00158800
+rom_end = 0x00159100
+ram_start = 0xFFFF2020
+ram_end = 0xFFFF2060
+page_a_address = 0x0680
+page_b_address = 0x0700
+pcdr_cs_mask = 0x0010
+pldr_ig_mask = 0x0010
+ig_on_mask = 0x40
+start_mask = 0x10
+shutdown_req_mask = 0x04
+vbat_min_raw = 0x8A
+startup_cold_return_pc = 0x0002EE22
+startup_warm_return_pc = 0x0002E98E
+startup_shared_pointer = false
+acquire_entry_word = 0x2FE6
+release_entry_word = 0xE5F0
+
+[layout.1my2a.evidence]
+free_rom = "Erased flash intersection across both sibling ROMs (1MY2A, 1MY3A) verifies primary 0x00154000..0x00157FFF and verified_tail 0x00158000..0x0017FF7F with zero stock references; application checksums cover the full span."
+free_ram = "Boot zero-fill (0x02E844 clearing through 0xFFFF1C9B), linker-table, GBR, DMAC CH2, and Service 0xA0/01 (1me3b_baseline, 106B zero-RAM NMI, entry 0x0014aeac) audits verify 0xFFFF1D00..0xFFFF6FFF (21,248 bytes) free below the 0xFFFF7000 stack watermark."
+maps = "Reviewed exact 1MY2A call pools, calibration storage, native fuel-cut bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot runtime."
+can = "Stock 36-record HCAN1 initializer at 0x9950 has MB22 (0x99A4) free across all 2 sibling ROM(s); completion tail-chains stock SLE1 ISR 0x13ECD4."
+telemetry = "Matched accessors and diagnostic tables bind all 30 active VQ37VHR ECU-RAM fields; knock_surface_state uses bit 7 and ltft_publication_neutral_control (0xFFFEBC11) uses bit 5. Exhaust CVTC and knock_timing_state route to cleared can_state+0x1E (0xFFFF1E1E)."
+
 [layout.1nb0a]
 family = "sh7058_1nb0a"
 canonical_rom = "1NB0A"
@@ -3388,6 +4195,275 @@ maps = "Exact SH7058 HR call-pool hooks, calibration families, ASCD/cruise-free 
 can = "Verified HCAN1 initialization, SLE1 vector, serializer dispatch, mailbox table, and knock-event hooks bind CAN Telemetry v3 on 1nh0d with tail-chain completion."
 telemetry = "All 34 active CAN Telemetry v3 ECU-RAM fields bind directly to verified 1nh0d RAM addresses with zero unavailable channels and no bit moves."
 
+[layout.1nk6a]
+family = "sh7059_1nk6a"
+canonical_rom = "1NK6A"
+roms = ["1NK6A"]
+layout_source = "JK08A"
+mcu = "SH7059"
+cvtc_model = "vvel_intake"
+ignition_coordinator = "vq37_fused_state"
+interp_model = "fused"
+telemetry_completion = "tail_chain"
+sh7059_ram_test_audited = true
+rom_size = 0x180000
+header_anchor_addr = 0x0017FE00
+free_rom_start = 0x00141000
+free_rom_end = 0x00145000
+injected_rom_start = 0x00141108
+injected_rom_end = 0x00145000
+free_ram_start = 0xFFFF0C00
+free_ram_end = 0xFFFF7000
+injected_ram_start = 0xFFFF0C00
+injected_ram_end = 0xFFFF0F00
+telemetry_unavailable = [
+    "exhaust_cvtc_actual_b1_raw",
+    "exhaust_cvtc_actual_b2_raw",
+    "exhaust_cvtc_target_raw",
+    "knock_timing_state_raw",
+]
+telemetry_zero_source = 0xFFFF0D1E
+
+[[layout.1nk6a.free_rom_windows]]
+name = "primary"
+start = 0x00141000
+end = 0x00145000
+verified = true
+is_tail = false
+
+[[layout.1nk6a.free_rom_windows]]
+name = "verified_tail"
+start = 0x00145000
+end = 0x0017FF80
+verified = true
+is_tail = true
+
+[[layout.1nk6a.free_ram_windows]]
+name = "primary"
+start = 0xFFFF0C00
+end = 0xFFFF7000
+verified = true
+
+[layout.1nk6a.hcan1_mailbox_table]
+mailbox_table_start = 0x000097EC
+mailbox_record_count = 36
+valid_tx_types = [0x03, 0x04, 0x0F, 0x23, 0x53, 0xA3, 0xB3, 0xC3]
+off_table_mb31_available = false
+
+[layout.1nk6a.capabilities]
+map_switching = true
+rolling_launch = false
+can_telemetry = true
+
+[layout.1nk6a.map_families]
+cold_idle_ignition_timing = 0x00013A3E
+fuel_compensation_main_alternate = 0x0000A214
+fuel_compensation_main_default = 0x0000A114
+idle_ignition_timing_alternate = 0x00013A4E
+idle_ignition_timing_default = 0x00013A46
+ignition_surface_cold = 0x0000A464
+ignition_surface_hot = 0x0000A364
+ignition_surface_state_3 = 0x0000A564
+ignition_surface_state_4 = 0x0000A664
+ignition_surface_state_5 = 0x0000A5E4
+ignition_surface_state_6_7 = 0x0000A624
+over_run_fuel_cut = 0x00013F40
+over_run_fuel_hold = 0x00013EE0
+over_run_fuel_intermediate_restore = 0x0001417C
+over_run_fuel_restore = 0x00014010
+rev_limit_fuel_cut_caps = 0x0000928A
+rev_limit_fuel_cut_curves = 0x000172BE
+rev_limit_throttle_cut = 0x00009382
+
+[layout.1nk6a.map_hooks]
+cruise_feedback_serializer = [0x0012294C, 0x001244E4, 0x001425E0]
+eeprom_periodic_task = [0x00022318, 0x0009B3CA, 0x001459A0]
+fuel_compensation_lookup_runtime = [0x00048EEC, 0x00029BD0, 0x00141380]
+fuel_compensation_lookup_startup = [0x000341FC, 0x00029BD0, 0x00141380]
+idle_ignition_lookup_pool_1 = [0x00073774, 0x0002AD10, 0x00143000]
+idle_ignition_lookup_pool_2 = [0x0007399C, 0x0002AD10, 0x001413C0]
+ignition_lookup_1 = [0x0007A030, 0x00029EC4, 0x00141340]
+ignition_lookup_2 = [0x0007A1A8, 0x00029EC4, 0x00141340]
+ignition_lookup_3 = [0x000797A4, 0x00029EC4, 0x00141340]
+ignition_lookup_4 = [0x00079A78, 0x00029EC4, 0x00141340]
+ignition_lookup_5 = [0x00079D28, 0x00029EC4, 0x00141340]
+ignition_state_lookup = [0x00079D18, 0x000296F4, 0x00144400]
+ignition_state_lookup_earlier = [0x00079788, 0x000296F4, 0x00144400]
+overrun_cut_lookup = [0x0007C260, 0x0002AD64, 0x00141480]
+overrun_restore_lookup = [0x0007C73C, 0x0002AD64, 0x00141480]
+rev_fuel_cut_activation_curve_base = [0x0007B67C, 0x000172BE, 0xFFFF0C14]
+rev_fuel_cut_caps_base = [0x0007B670, 0x0000928A, 0xFFFF0C10]
+rev_fuel_cut_release_curve_base = [0x0007B684, 0x000172CE, 0xFFFF0C24]
+rev_throttle_scalar_base = [0x000B31B4, 0x00009382, 0xFFFF0C38]
+selector_host_call = [0x00135BEC, 0x00138828, 0x00141108]
+startup_initializer = [0x0002E4A8, 0x000338A0, 0x001455C0]
+stationary_rx_dispatch = [0x00021FC4, 0x001219CC, 0x00145040]
+tach_180_serializer = [0x00122958, 0x00124C04, 0x001454A0]
+tach_1f9_serializer = [0x00122948, 0x00124356, 0x001454C0]
+
+[layout.1nk6a.map_symbols]
+app1_address = 0xFFFE96E8
+app2_address = 0xFFFE96EC
+ascd_state = 0xFFFEB971
+brake_address = 0xFFFE943F
+button_state = 0xFFFE9B9F
+dfco_lookup = 0x0002AD64
+diagnostic_state = 0xFFFE9B9E
+eeprom_reinit_mode_address = 0xFFFF8008
+eeprom_shutdown_req_address = 0xFFFEBA01
+eeprom_shutdown_state_address = 0xFFFEAFD8
+feedback_serializer = 0x001244E4
+feedback_status_byte = 0xFFFEB224
+fuel_compensation_lookup = 0x00029BD0
+hcan1_state_address = 0xFFFEB953
+idle_ignition_lookup = 0x0002AD10
+ignition_coordinator_config_byte = 0x00008A87
+ignition_lookup = 0x00029EC4
+mil_byte_address = 0xFFFEB222
+pcdr_address = 0xFFFFF73E
+pldr_address = 0xFFFFF75E
+port_state_address = 0xFFFEB940
+rpm_coarse_address = 0xFFFE819E
+rpm_fine_address = 0xFFFE81D0
+rx_raw_speed_address = 0xFFFEB1A1
+rx_state_address = 0xFFFEB19B
+sci2_base_address = 0xFFFFF010
+selector_function = 0x00138828
+startup_initializer = 0x000338A0
+stock_busy_address = 0xFFFEA0BE
+stock_sci2_acquire = 0x0009A3C0
+stock_sci2_release = 0x0009A462
+tach_180_payload_address = 0xFFFEB125
+tach_1f9_payload_address = 0xFFFEB0F5
+vbat_address = 0xFFFE8164
+
+[layout.1nk6a.can_hooks]
+coherent_snapshot_call = [0x00032E6C, 0x00020D0C, 0x00020D0C, 0x00143280]
+hcan1_primary_init = [0x00034DA0, 0x00120480, 0x00120480, 0x00143E10]
+hcan1_recovery_init = [0x00121954, 0x00120480, 0x00120480, 0x00143E10]
+hcan1_sle1_vector = [0x000203A0, 0x00128BBC, 0x00128BBC, 0x00143800]
+knock_interval_latch = [0x00022208, 0x000720DC, 0x000720DC, 0x001432B0]
+knock_margin_latch = [0x00073404, 0x00072C98, 0x00072C98, 0x00143600]
+startup_state_clear = [0x0002E4A8, 0x000338A0, 0x001455C0, 0x001432F0]
+
+[layout.1nk6a.can_symbols]
+coherent_snapshot = 0x00020D0C
+feedback_config_record_address = 0x0000986C
+feedback_config_record_value = 0xA308AA20
+feedback_dispatch_literal = 0x0012294C
+feedback_payload_base = 0xFFFEB0DD
+feedback_payload_base_literal = 0x001246F0
+feedback_payload_offset = 0x142
+feedback_status_byte = 0xFFFEB224
+hcan1_init = 0x00120480
+knock_channel_alternate = 0xFFFE90FB
+knock_channel_primary = 0xFFFE81BC
+knock_count = 0xFFFE90FA
+knock_function = 0x000720DC
+knock_mask = 0xFFFE9108
+knock_metric_base = 0xFFFE9190
+knock_selector_config = 0x00008A86
+knock_threshold_base = 0xFFFE90FC
+mailbox_data = 0xFFFFDC48
+mailbox_index = 26
+mailbox_mask = 0x0400
+mailbox_record_address = 0x00009850
+mailbox_record_stock = 0x05000000
+occupied_mailbox_record_address = 0x00009858
+occupied_mailbox_record_stock = 0x04000000
+stock_sle1_isr = 0x00128BBC
+
+[layout.1nk6a.telemetry_sources]
+bfs_raw = 0xFFFE802E
+normalized_load_raw = 0xFFFE8034
+apc_command_raw = 0xFFFE81C3
+final_timing_raw = 0xFFFE81B4
+maf_total_raw = 0xFFFEAE42
+throttle_target_channel_0_raw = 0xFFFEB7F4
+absolute_throttle_raw = 0xFFFE8085
+fuel_inhibit_mask = 0xFFFE92AC
+injection_0_raw = 0xFFFE93A2
+injection_1_raw = 0xFFFE93A4
+request_flow_raw = 0xFFFE898E
+knock_surface_state = 0xFFFE9457
+measured_afr_b1_raw = 0xFFFEB8AA
+measured_afr_b2_raw = 0xFFFEB8AC
+af_state_factor_raw = 0xFFFE92DE
+alpha_n_flow_raw = 0xFFFE9376
+intake_cvtc_target_raw = 0xFFFE92F0
+intake_cvtc_actual_b1_raw = 0xFFFE9429
+intake_cvtc_actual_b2_raw = 0xFFFE942A
+intake_cvtc_duty_b1_raw = 0xFFFE9427
+intake_cvtc_duty_b2_raw = 0xFFFE9428
+maf_b1_raw = 0xFFFE8024
+maf_b2_raw = 0xFFFE8026
+stft_b1_raw = 0xFFFE92A8
+stft_b2_raw = 0xFFFE92AA
+iat_raw = 0xFFFE993E
+oil_temperature_did_source_raw = 0xFFFE8161
+battery_voltage_raw = 0xFFFE8164
+ltft_b1_raw = 0xFFFE92C8
+ltft_b2_raw = 0xFFFE92CA
+
+[layout.1nk6a.ignition_state_storage]
+adapter_start = 0x00144400
+adapter_end = 0x00144480
+
+[layout.1nk6a.ignition_state_storage.ignition_surface_state_3]
+pointer_table = 0x00144480
+copies = [0x00144500, 0x00144540, 0x00144580, 0x001445C0]
+
+[layout.1nk6a.ignition_state_storage.ignition_surface_state_4]
+pointer_table = 0x00144494
+copies = [0x00144600, 0x00144640, 0x00144680, 0x001446C0]
+
+[layout.1nk6a.ignition_state_storage.ignition_surface_state_5]
+pointer_table = 0x001444A8
+copies = [0x00144700, 0x00144740, 0x00144780, 0x001447C0]
+
+[layout.1nk6a.ignition_state_storage.ignition_surface_state_6_7]
+pointer_table = 0x001444BC
+copies = [0x00144800, 0x00144840, 0x00144880, 0x001448C0]
+
+[layout.1nk6a.cruise_free]
+rom_start = 0x00145000
+rom_end = 0x00145800
+ram_start = 0xFFFF0F00
+ram_end = 0xFFFF0F20
+startup_wrapper_start = 0x001455C0
+startup_wrapper_end = 0x001456C0
+brake_mask = 0x40
+port_ready_mask = 0x40
+hcan1_init_mask = 0x20
+rx_new_frame_mask = 0x08
+mil_mask = 0x20
+
+[layout.1nk6a.eeprom_persistence]
+rom_start = 0x00145800
+rom_end = 0x00146100
+ram_start = 0xFFFF0F20
+ram_end = 0xFFFF0F60
+page_a_address = 0x0680
+page_b_address = 0x0700
+pcdr_cs_mask = 0x0010
+pldr_ig_mask = 0x0010
+ig_on_mask = 0x40
+start_mask = 0x10
+shutdown_req_mask = 0x40
+vbat_min_raw = 0x8A
+startup_cold_return_pc = 0x0002E72E
+startup_warm_return_pc = 0x0002E29A
+startup_shared_pointer = false
+acquire_entry_word = 0x2FE6
+release_entry_word = 0xE5F0
+
+[layout.1nk6a.evidence]
+free_rom = "Erased flash intersection across all 1 sibling ROM(s) verifies primary 0x00141000..0x00144FFF and verified_tail 0x00145000..0x0017FF7F above the 0x0013FFEC/0x00140104 stock constants with zero stock references; application checksums cover the full span."
+free_ram = "Bootloader copy (ceiling 0xFFFF0B1C), boot zero-fill, linker-table, GBR, DMAC CH2, and Service 0xA0/01 (1me3b_baseline, 106B zero-RAM NMI, entry 0x00134A7C) audits verify 0xFFFF0C00..0xFFFF6FFF (25,600 bytes) free below the 0xFFFF7000 stack watermark."
+maps = "Reviewed exact 1NK6A call pools, calibration storage, native fuel-cut bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot runtime."
+can = "Stock 36-record HCAN1 initializer at 0x97EC has MB26 (0x9850) free across all 1 sibling ROM(s); completion tail-chains stock SLE1 ISR 0x128BBC."
+telemetry = "Matched accessors and diagnostic tables bind all 30 active VQ37VHR ECU-RAM fields; knock_surface_state uses bit 7 and ltft_publication_neutral_control (0xFFFEB97C) uses bit 1. Exhaust CVTC and knock_timing_state route to cleared can_state+0x1E (0xFFFF0D1E)."
+
 [layout.1pn5a]
 family = "sh7059_1pn5a"
 canonical_rom = "1PN5A"
@@ -3688,6 +4764,275 @@ maps = "Reviewed exact 1PN5A call pools, calibration storage, native fuel-cut bi
 can = "Stock 36-record HCAN1 initializer at 0x9944 has MB22 (0x9998) free across all 30 sibling ROMs (canonical 1PN5A occupies MB26/MB31 and dynamically pairs TX=MB22 with RX=MB19); completion tail-chains stock SLE1 ISR 0x148150."
 telemetry = "Matched accessors and diagnostic tables bind all 30 active VQ37VHR ECU-RAM fields; knock_surface_state uses bit 7 and ltft_publication_neutral_control uses bit 5. Exhaust CVTC and knock_timing_state are absent and routed to cleared can_state+0x1E."
 
+[layout.1ww3b]
+family = "sh7059_1ww3b"
+canonical_rom = "1WW3B"
+roms = ["1WW3B", "3EV2A", "3EV3A"]
+layout_source = "JK08A"
+mcu = "SH7059"
+cvtc_model = "vvel_intake"
+ignition_coordinator = "vq37_fused_state"
+interp_model = "fused"
+telemetry_completion = "tail_chain"
+sh7059_ram_test_audited = true
+rom_size = 0x180000
+header_anchor_addr = 0x0017FE00
+free_rom_start = 0x00141000
+free_rom_end = 0x00145000
+injected_rom_start = 0x00141108
+injected_rom_end = 0x00145000
+free_ram_start = 0xFFFF0C00
+free_ram_end = 0xFFFF7000
+injected_ram_start = 0xFFFF0C00
+injected_ram_end = 0xFFFF0F00
+telemetry_unavailable = [
+    "exhaust_cvtc_actual_b1_raw",
+    "exhaust_cvtc_actual_b2_raw",
+    "exhaust_cvtc_target_raw",
+    "knock_timing_state_raw",
+]
+telemetry_zero_source = 0xFFFF0D1E
+
+[[layout.1ww3b.free_rom_windows]]
+name = "primary"
+start = 0x00141000
+end = 0x00145000
+verified = true
+is_tail = false
+
+[[layout.1ww3b.free_rom_windows]]
+name = "verified_tail"
+start = 0x00145000
+end = 0x0017FF80
+verified = true
+is_tail = true
+
+[[layout.1ww3b.free_ram_windows]]
+name = "primary"
+start = 0xFFFF0C00
+end = 0xFFFF7000
+verified = true
+
+[layout.1ww3b.hcan1_mailbox_table]
+mailbox_table_start = 0x000097D8
+mailbox_record_count = 36
+valid_tx_types = [0x03, 0x04, 0x0F, 0x23, 0x53, 0xA3, 0xB3, 0xC3]
+off_table_mb31_available = false
+
+[layout.1ww3b.capabilities]
+map_switching = true
+rolling_launch = false
+can_telemetry = true
+
+[layout.1ww3b.map_families]
+cold_idle_ignition_timing = 0x00013A2A
+fuel_compensation_main_alternate = 0x0000A200
+fuel_compensation_main_default = 0x0000A100
+idle_ignition_timing_alternate = 0x00013A3A
+idle_ignition_timing_default = 0x00013A32
+ignition_surface_cold = 0x0000A450
+ignition_surface_hot = 0x0000A350
+ignition_surface_state_3 = 0x0000A550
+ignition_surface_state_4 = 0x0000A650
+ignition_surface_state_5 = 0x0000A5D0
+ignition_surface_state_6_7 = 0x0000A610
+over_run_fuel_cut = 0x00013F2C
+over_run_fuel_hold = 0x00013ECC
+over_run_fuel_intermediate_restore = 0x00014168
+over_run_fuel_restore = 0x00013FFC
+rev_limit_fuel_cut_caps = 0x00009272
+rev_limit_fuel_cut_curves = 0x000172AA
+rev_limit_throttle_cut = 0x0000936A
+
+[layout.1ww3b.map_hooks]
+cruise_feedback_serializer = [0x0012245C, 0x00123FDC, 0x001425E0]
+eeprom_periodic_task = [0x00022318, 0x0009B39A, 0x001459A0]
+fuel_compensation_lookup_runtime = [0x00048EB8, 0x00029BD0, 0x00141380]
+fuel_compensation_lookup_startup = [0x000341F4, 0x00029BD0, 0x00141380]
+idle_ignition_lookup_pool_1 = [0x00073758, 0x0002AD10, 0x00143000]
+idle_ignition_lookup_pool_2 = [0x00073980, 0x0002AD10, 0x001413C0]
+ignition_lookup_1 = [0x0007A014, 0x00029EC4, 0x00141340]
+ignition_lookup_2 = [0x0007A18C, 0x00029EC4, 0x00141340]
+ignition_lookup_3 = [0x00079788, 0x00029EC4, 0x00141340]
+ignition_lookup_4 = [0x00079A5C, 0x00029EC4, 0x00141340]
+ignition_lookup_5 = [0x00079D0C, 0x00029EC4, 0x00141340]
+ignition_state_lookup = [0x00079CFC, 0x000296F4, 0x00144400]
+ignition_state_lookup_earlier = [0x0007976C, 0x000296F4, 0x00144400]
+overrun_cut_lookup = [0x0007C244, 0x0002AD64, 0x00141480]
+overrun_restore_lookup = [0x0007C720, 0x0002AD64, 0x00141480]
+rev_fuel_cut_activation_curve_base = [0x0007B660, 0x000172AA, 0xFFFF0C14]
+rev_fuel_cut_caps_base = [0x0007B654, 0x00009272, 0xFFFF0C10]
+rev_fuel_cut_release_curve_base = [0x0007B668, 0x000172BA, 0xFFFF0C24]
+rev_throttle_scalar_base = [0x000B31E0, 0x0000936A, 0xFFFF0C38]
+selector_host_call = [0x001356E4, 0x00138330, 0x00141108]
+startup_initializer = [0x0002E4A8, 0x000338A0, 0x001455C0]
+stationary_rx_dispatch = [0x00021FC4, 0x001215A8, 0x00145040]
+tach_180_serializer = [0x00122468, 0x001246FC, 0x001454A0]
+tach_1f9_serializer = [0x00122458, 0x00123E4E, 0x001454C0]
+
+[layout.1ww3b.map_symbols]
+app1_address = 0xFFFE96EA
+app2_address = 0xFFFE96EE
+ascd_state = 0xFFFEB971
+brake_address = 0xFFFE9443
+button_state = 0xFFFE9B9D
+dfco_lookup = 0x0002AD64
+diagnostic_state = 0xFFFE9B9C
+eeprom_reinit_mode_address = 0xFFFF8008
+eeprom_shutdown_req_address = 0xFFFEBA00
+eeprom_shutdown_state_address = 0xFFFEAFCC
+feedback_serializer = 0x00123FDC
+feedback_status_byte = 0xFFFEB21E
+fuel_compensation_lookup = 0x00029BD0
+hcan1_state_address = 0xFFFEB953
+idle_ignition_lookup = 0x0002AD10
+ignition_coordinator_config_byte = 0x00008A87
+ignition_lookup = 0x00029EC4
+mil_byte_address = 0xFFFEB21C
+pcdr_address = 0xFFFFF73E
+pldr_address = 0xFFFFF75E
+port_state_address = 0xFFFEB940
+rpm_coarse_address = 0xFFFE819E
+rpm_fine_address = 0xFFFE81D0
+rx_raw_speed_address = 0xFFFEB19B
+rx_state_address = 0xFFFEB195
+sci2_base_address = 0xFFFFF010
+selector_function = 0x00138330
+startup_initializer = 0x000338A0
+stock_busy_address = 0xFFFEA0B2
+stock_sci2_acquire = 0x0009A390
+stock_sci2_release = 0x0009A432
+tach_180_payload_address = 0xFFFEB11F
+tach_1f9_payload_address = 0xFFFEB0EF
+vbat_address = 0xFFFE8164
+
+[layout.1ww3b.can_hooks]
+coherent_snapshot_call = [0x00032E6C, 0x00020D0C, 0x00020D0C, 0x00143280]
+hcan1_primary_init = [0x00034DA0, 0x0012005C, 0x0012005C, 0x00143E10]
+hcan1_recovery_init = [0x00121530, 0x0012005C, 0x0012005C, 0x00143E10]
+hcan1_sle1_vector = [0x000203A0, 0x001286B4, 0x001286B4, 0x00143800]
+knock_interval_latch = [0x00022208, 0x000720C0, 0x000720C0, 0x001432B0]
+knock_margin_latch = [0x000733E8, 0x00072C7C, 0x00072C7C, 0x00143600]
+startup_state_clear = [0x0002E4A8, 0x000338A0, 0x001455C0, 0x001432F0]
+
+[layout.1ww3b.can_symbols]
+coherent_snapshot = 0x00020D0C
+feedback_config_record_address = 0x00009858
+feedback_config_record_value = 0xA308AA20
+feedback_dispatch_literal = 0x0012245C
+feedback_payload_base = 0xFFFEB0D7
+feedback_payload_base_literal = 0x001241E8
+feedback_payload_offset = 0x142
+feedback_status_byte = 0xFFFEB21E
+hcan1_init = 0x0012005C
+knock_channel_alternate = 0xFFFE90FF
+knock_channel_primary = 0xFFFE81BC
+knock_count = 0xFFFE90FE
+knock_function = 0x000720C0
+knock_mask = 0xFFFE910C
+knock_metric_base = 0xFFFE9194
+knock_selector_config = 0x00008A86
+knock_threshold_base = 0xFFFE9100
+mailbox_data = 0xFFFFDBC8
+mailbox_index = 22
+mailbox_mask = 0x0040
+mailbox_record_address = 0x0000982C
+mailbox_record_stock = 0x05000000
+occupied_mailbox_record_address = 0x00009844
+occupied_mailbox_record_stock = 0x04000000
+stock_sle1_isr = 0x001286B4
+
+[layout.1ww3b.telemetry_sources]
+bfs_raw = 0xFFFE802E
+normalized_load_raw = 0xFFFE8034
+apc_command_raw = 0xFFFE81C3
+final_timing_raw = 0xFFFE81B4
+maf_total_raw = 0xFFFEAE36
+throttle_target_channel_0_raw = 0xFFFEB7F4
+absolute_throttle_raw = 0xFFFE8085
+fuel_inhibit_mask = 0xFFFE92B0
+injection_0_raw = 0xFFFE93A6
+injection_1_raw = 0xFFFE93A8
+request_flow_raw = 0xFFFE898E
+knock_surface_state = 0xFFFE945B
+measured_afr_b1_raw = 0xFFFEB8AA
+measured_afr_b2_raw = 0xFFFEB8AC
+af_state_factor_raw = 0xFFFE92E2
+alpha_n_flow_raw = 0xFFFE937A
+intake_cvtc_target_raw = 0xFFFE92F4
+intake_cvtc_actual_b1_raw = 0xFFFE942D
+intake_cvtc_actual_b2_raw = 0xFFFE942E
+intake_cvtc_duty_b1_raw = 0xFFFE942B
+intake_cvtc_duty_b2_raw = 0xFFFE942C
+maf_b1_raw = 0xFFFE8024
+maf_b2_raw = 0xFFFE8026
+stft_b1_raw = 0xFFFE92AC
+stft_b2_raw = 0xFFFE92AE
+iat_raw = 0xFFFE993A
+oil_temperature_did_source_raw = 0xFFFE8161
+battery_voltage_raw = 0xFFFE8164
+ltft_b1_raw = 0xFFFE92CC
+ltft_b2_raw = 0xFFFE92CE
+
+[layout.1ww3b.ignition_state_storage]
+adapter_start = 0x00144400
+adapter_end = 0x00144480
+
+[layout.1ww3b.ignition_state_storage.ignition_surface_state_3]
+pointer_table = 0x00144480
+copies = [0x00144500, 0x00144540, 0x00144580, 0x001445C0]
+
+[layout.1ww3b.ignition_state_storage.ignition_surface_state_4]
+pointer_table = 0x00144494
+copies = [0x00144600, 0x00144640, 0x00144680, 0x001446C0]
+
+[layout.1ww3b.ignition_state_storage.ignition_surface_state_5]
+pointer_table = 0x001444A8
+copies = [0x00144700, 0x00144740, 0x00144780, 0x001447C0]
+
+[layout.1ww3b.ignition_state_storage.ignition_surface_state_6_7]
+pointer_table = 0x001444BC
+copies = [0x00144800, 0x00144840, 0x00144880, 0x001448C0]
+
+[layout.1ww3b.cruise_free]
+rom_start = 0x00145000
+rom_end = 0x00145800
+ram_start = 0xFFFF0F00
+ram_end = 0xFFFF0F20
+startup_wrapper_start = 0x001455C0
+startup_wrapper_end = 0x001456C0
+brake_mask = 0x40
+port_ready_mask = 0x40
+hcan1_init_mask = 0x40
+rx_new_frame_mask = 0x08
+mil_mask = 0x20
+
+[layout.1ww3b.eeprom_persistence]
+rom_start = 0x00145800
+rom_end = 0x00146100
+ram_start = 0xFFFF0F20
+ram_end = 0xFFFF0F60
+page_a_address = 0x0680
+page_b_address = 0x0700
+pcdr_cs_mask = 0x0010
+pldr_ig_mask = 0x0010
+ig_on_mask = 0x40
+start_mask = 0x10
+shutdown_req_mask = 0x40
+vbat_min_raw = 0x8A
+startup_cold_return_pc = 0x0002E72E
+startup_warm_return_pc = 0x0002E29A
+startup_shared_pointer = false
+acquire_entry_word = 0x2FE6
+release_entry_word = 0xE5F0
+
+[layout.1ww3b.evidence]
+free_rom = "Erased flash intersection across all 3 sibling ROM(s) verifies primary 0x00141000..0x00144FFF and verified_tail 0x00145000..0x0017FF7F above the 0x0013FFEC/0x00140104 stock constants with zero stock references; application checksums cover the full span."
+free_ram = "Bootloader copy (ceiling 0xFFFF0B1C), boot zero-fill, linker-table, GBR, DMAC CH2, and Service 0xA0/01 (1me3b_baseline, 106B zero-RAM NMI, entry 0x00134574) audits verify 0xFFFF0C00..0xFFFF6FFF (25,600 bytes) free below the 0xFFFF7000 stack watermark."
+maps = "Reviewed exact 1WW3B call pools, calibration storage, native fuel-cut bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot runtime."
+can = "Stock 36-record HCAN1 initializer at 0x97D8 has MB22 (0x982C) free across all 3 sibling ROM(s); completion tail-chains stock SLE1 ISR 0x1286B4."
+telemetry = "Matched accessors and diagnostic tables bind all 30 active VQ37VHR ECU-RAM fields; knock_surface_state uses bit 7 and ltft_publication_neutral_control (0xFFFEB97B) uses bit 1. Exhaust CVTC and knock_timing_state route to cleared can_state+0x1E (0xFFFF0D1E)."
+
 [layout.3wj0c]
 family = "sh7059_3wj0c"
 canonical_rom = "3WJ0C"
@@ -3984,6 +5329,834 @@ free_ram = "Boot zero-fill, linker-table, GBR, DMAC CH2, and Service 0xA0/01 (ge
 maps = "Reviewed exact 3WJ0C call pools, calibration storage, native fuel-cut bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot runtime."
 can = "Gen D 37-record HCAN1 initializer at 0x99B4 has MB26 (0x9A18) inactive on 18 siblings and allocates cross-bank TX=MB15 (Bank 0) / RX=MB31 (Bank 1) on ICC siblings 3WJ5C and 3WJ6C; completion tail-chains stock SLE1 ISR 0x150230."
 telemetry = "Matched accessors and diagnostic tables bind all 30 active VQ37VHR ECU-RAM fields; knock_surface_state uses bit 7 and ltft_publication_neutral_control (0xFFFEBDFC) uses bit 5. Exhaust CVTC and knock_timing_state route to cleared can_state+0x1E (0xFFFF391E)."
+
+[layout.6ga0b]
+family = "sh7059_6ga0b"
+canonical_rom = "6GA0B"
+roms = ["6GA0B", "6GA1B", "6GA2B", "6GA3B", "6GA4B", "6GA5B"]
+layout_source = "JK08A"
+mcu = "SH7059"
+cvtc_model = "vvel_intake"
+ignition_coordinator = "vq37_fused_state"
+interp_model = "fused"
+telemetry_completion = "tail_chain"
+sh7059_ram_test_audited = true
+rom_size = 0x180000
+header_anchor_addr = 0x0017FE00
+free_rom_start = 0x00165000
+free_rom_end = 0x00169000
+injected_rom_start = 0x00165108
+injected_rom_end = 0x00169000
+free_ram_start = 0xFFFF3900
+free_ram_end = 0xFFFF7000
+injected_ram_start = 0xFFFF3900
+injected_ram_end = 0xFFFF3C00
+telemetry_unavailable = [
+    "exhaust_cvtc_actual_b1_raw",
+    "exhaust_cvtc_actual_b2_raw",
+    "exhaust_cvtc_target_raw",
+    "knock_timing_state_raw",
+]
+telemetry_zero_source = 0xFFFF3A1E
+
+[[layout.6ga0b.free_rom_windows]]
+name = "primary"
+start = 0x00165000
+end = 0x00169000
+verified = true
+is_tail = false
+
+[[layout.6ga0b.free_rom_windows]]
+name = "extension"
+start = 0x00169000
+end = 0x0017DFF0
+verified = true
+is_tail = false
+
+[[layout.6ga0b.free_rom_windows]]
+name = "verified_tail"
+start = 0x0017F200
+end = 0x0017FF80
+verified = true
+is_tail = true
+
+[[layout.6ga0b.free_ram_windows]]
+name = "primary"
+start = 0xFFFF3900
+end = 0xFFFF7000
+verified = true
+
+[layout.6ga0b.hcan1_mailbox_table]
+mailbox_table_start = 0x000099B4
+mailbox_record_count = 37
+valid_tx_types = [0x03, 0x04, 0x0F, 0x23, 0x53, 0xA3, 0xB3, 0xC3]
+off_table_mb31_available = false
+
+[layout.6ga0b.capabilities]
+map_switching = true
+rolling_launch = false
+can_telemetry = true
+
+[layout.6ga0b.map_families]
+cold_idle_ignition_timing = 0x00014041
+fuel_compensation_main_alternate = 0x0000A340
+fuel_compensation_main_default = 0x0000A240
+idle_ignition_timing_alternate = 0x00014051
+idle_ignition_timing_default = 0x00014049
+ignition_surface_cold = 0x0000A590
+ignition_surface_hot = 0x0000A490
+ignition_surface_state_3 = 0x0000A690
+ignition_surface_state_4 = 0x0000A790
+ignition_surface_state_5 = 0x0000A710
+ignition_surface_state_6_7 = 0x0000A750
+over_run_fuel_cut = 0x0001451B
+over_run_fuel_hold = 0x000144CB
+over_run_fuel_intermediate_restore = 0x00014757
+over_run_fuel_restore = 0x000145EB
+rev_limit_fuel_cut_caps = 0x000093FA
+rev_limit_fuel_cut_curves = 0x00018546
+rev_limit_throttle_cut = 0x00009502
+
+[layout.6ga0b.map_hooks]
+cruise_feedback_serializer = [0x0014A9B4, 0x0014C730, 0x001665E0]
+eeprom_periodic_task = [0x000223B4, 0x000A4FDC, 0x001699A0]
+fuel_compensation_lookup_runtime = [0x0004D370, 0x0002D7B4, 0x00165380]
+fuel_compensation_lookup_startup = [0x00037FDC, 0x0002D7B4, 0x00165380]
+idle_ignition_lookup_pool_1 = [0x0007A260, 0x0002E8F4, 0x00167000]
+idle_ignition_lookup_pool_2 = [0x0007A494, 0x0002E8F4, 0x001653C0]
+ignition_lookup_1 = [0x00080C08, 0x0002DAA8, 0x00165340]
+ignition_lookup_2 = [0x00080D80, 0x0002DAA8, 0x00165340]
+ignition_lookup_3 = [0x0008037C, 0x0002DAA8, 0x00165340]
+ignition_lookup_4 = [0x00080650, 0x0002DAA8, 0x00165340]
+ignition_lookup_5 = [0x00080900, 0x0002DAA8, 0x00165340]
+ignition_state_lookup = [0x000808F0, 0x0002D2D8, 0x00168400]
+ignition_state_lookup_earlier = [0x00080360, 0x0002D2D8, 0x00168400]
+overrun_cut_lookup = [0x00082EE4, 0x0002E948, 0x00165480]
+overrun_restore_lookup = [0x00083430, 0x0002E948, 0x00165480]
+rev_fuel_cut_activation_curve_base = [0x000822A0, 0x00018546, 0xFFFF3914]
+rev_fuel_cut_caps_base = [0x00082294, 0x000093FA, 0xFFFF3910]
+rev_fuel_cut_release_curve_base = [0x000822A8, 0x00018556, 0xFFFF3924]
+rev_throttle_scalar_base = [0x000BE5EC, 0x00009502, 0xFFFF3938]
+selector_host_call = [0x0015E5D0, 0x00161A84, 0x00165108]
+startup_initializer = [0x00032238, 0x0003767C, 0x001695C0]
+stationary_rx_dispatch = [0x00022044, 0x00149A94, 0x00169040]
+tach_180_serializer = [0x0014A9C0, 0x0014CEA8, 0x001694A0]
+tach_1f9_serializer = [0x0014A9B0, 0x0014C596, 0x001694C0]
+
+[layout.6ga0b.map_symbols]
+app1_address = 0xFFFE9714
+app2_address = 0xFFFE9718
+ascd_state = 0xFFFEBDD3
+brake_address = 0xFFFE9459
+button_state = 0xFFFE9C61
+dfco_lookup = 0x0002E948
+diagnostic_state = 0xFFFE9C60
+eeprom_reinit_mode_address = 0xFFFF8008
+eeprom_shutdown_req_address = 0xFFFEBE78
+eeprom_shutdown_state_address = 0xFFFEB3DC
+feedback_serializer = 0x0014C730
+feedback_status_byte = 0xFFFEB62B
+fuel_compensation_lookup = 0x0002D7B4
+hcan1_state_address = 0xFFFEBDB1
+idle_ignition_lookup = 0x0002E8F4
+ignition_coordinator_config_byte = 0x00008B0E
+ignition_lookup = 0x0002DAA8
+mil_byte_address = 0xFFFEB629
+pcdr_address = 0xFFFFF73E
+pldr_address = 0xFFFFF75E
+port_state_address = 0xFFFEBD9C
+rpm_coarse_address = 0xFFFE81C4
+rpm_fine_address = 0xFFFE81F6
+rx_raw_speed_address = 0xFFFEB5A8
+rx_state_address = 0xFFFEB5A2
+sci2_base_address = 0xFFFFF010
+selector_function = 0x00161A84
+startup_initializer = 0x0003767C
+stock_busy_address = 0xFFFEA290
+stock_sci2_acquire = 0x000A3F5C
+stock_sci2_release = 0x000A3FFE
+tach_180_payload_address = 0xFFFEB52C
+tach_1f9_payload_address = 0xFFFEB4FC
+vbat_address = 0xFFFE818A
+
+[layout.6ga0b.can_hooks]
+coherent_snapshot_call = [0x00036C30, 0x00020D1C, 0x00020D1C, 0x00167280]
+hcan1_primary_init = [0x00038BD0, 0x001480DC, 0x001480DC, 0x00167E10]
+hcan1_recovery_init = [0x0014983C, 0x001480DC, 0x001480DC, 0x00167E10]
+hcan1_sle1_vector = [0x000203A0, 0x00151034, 0x00151034, 0x00167800]
+knock_interval_latch = [0x0002229C, 0x00078BEC, 0x00078BEC, 0x001672B0]
+knock_margin_latch = [0x00079F18, 0x000797AC, 0x000797AC, 0x00167600]
+startup_state_clear = [0x00032238, 0x0003767C, 0x001695C0, 0x001672F0]
+
+[layout.6ga0b.can_symbols]
+coherent_snapshot = 0x00020D1C
+feedback_config_record_address = 0x00009A34
+feedback_config_record_value = 0xA308AA20
+feedback_dispatch_literal = 0x0014A9B4
+feedback_payload_base = 0xFFFEB4E4
+feedback_payload_base_literal = 0x0014C8AC
+feedback_payload_offset = 0x142
+feedback_status_byte = 0xFFFEB62B
+hcan1_init = 0x001480DC
+knock_channel_alternate = 0xFFFE910B
+knock_channel_primary = 0xFFFE81E0
+knock_count = 0xFFFE910A
+knock_function = 0x00078BEC
+knock_mask = 0xFFFE9118
+knock_metric_base = 0xFFFE91A0
+knock_selector_config = 0x00008B0D
+knock_threshold_base = 0xFFFE910C
+mailbox_data = 0xFFFFDC48
+mailbox_index = 26
+mailbox_mask = 0x0400
+mailbox_record_address = 0x00009A18
+mailbox_record_stock = 0x05000000
+occupied_mailbox_record_address = 0x00009A20
+occupied_mailbox_record_stock = 0x04000000
+stock_sle1_isr = 0x00151034
+
+[layout.6ga0b.telemetry_sources]
+bfs_raw = 0xFFFE8032
+normalized_load_raw = 0xFFFE8050
+apc_command_raw = 0xFFFE81E7
+final_timing_raw = 0xFFFE81D8
+maf_total_raw = 0xFFFEB242
+throttle_target_channel_0_raw = 0xFFFEBC34
+absolute_throttle_raw = 0xFFFE80A9
+fuel_inhibit_mask = 0xFFFE92BC
+injection_0_raw = 0xFFFE93BA
+injection_1_raw = 0xFFFE93BC
+request_flow_raw = 0xFFFE89A6
+knock_surface_state = 0xFFFE9471
+measured_afr_b1_raw = 0xFFFEBCFA
+measured_afr_b2_raw = 0xFFFEBCFC
+af_state_factor_raw = 0xFFFE92EE
+alpha_n_flow_raw = 0xFFFE938A
+intake_cvtc_target_raw = 0xFFFE9304
+intake_cvtc_actual_b1_raw = 0xFFFE9443
+intake_cvtc_actual_b2_raw = 0xFFFE9444
+intake_cvtc_duty_b1_raw = 0xFFFE9441
+intake_cvtc_duty_b2_raw = 0xFFFE9442
+maf_b1_raw = 0xFFFE8028
+maf_b2_raw = 0xFFFE802A
+stft_b1_raw = 0xFFFE92B8
+stft_b2_raw = 0xFFFE92BA
+iat_raw = 0xFFFE99AC
+oil_temperature_did_source_raw = 0xFFFE8187
+battery_voltage_raw = 0xFFFE818A
+ltft_b1_raw = 0xFFFE92D8
+ltft_b2_raw = 0xFFFE92DA
+
+[layout.6ga0b.ignition_state_storage]
+adapter_start = 0x00168400
+adapter_end = 0x00168480
+
+[layout.6ga0b.ignition_state_storage.ignition_surface_state_3]
+pointer_table = 0x00168480
+copies = [0x00168500, 0x00168540, 0x00168580, 0x001685C0]
+
+[layout.6ga0b.ignition_state_storage.ignition_surface_state_4]
+pointer_table = 0x00168494
+copies = [0x00168600, 0x00168640, 0x00168680, 0x001686C0]
+
+[layout.6ga0b.ignition_state_storage.ignition_surface_state_5]
+pointer_table = 0x001684A8
+copies = [0x00168700, 0x00168740, 0x00168780, 0x001687C0]
+
+[layout.6ga0b.ignition_state_storage.ignition_surface_state_6_7]
+pointer_table = 0x001684BC
+copies = [0x00168800, 0x00168840, 0x00168880, 0x001688C0]
+
+[layout.6ga0b.cruise_free]
+rom_start = 0x00169000
+rom_end = 0x00169800
+ram_start = 0xFFFF3C00
+ram_end = 0xFFFF3C20
+startup_wrapper_start = 0x001695C0
+startup_wrapper_end = 0x001696C0
+brake_mask = 0x40
+port_ready_mask = 0x40
+hcan1_init_mask = 0x02
+rx_new_frame_mask = 0x08
+mil_mask = 0x20
+
+[layout.6ga0b.eeprom_persistence]
+rom_start = 0x00169800
+rom_end = 0x0016A100
+ram_start = 0xFFFF3C20
+ram_end = 0xFFFF3C60
+page_a_address = 0x0680
+page_b_address = 0x0700
+pcdr_cs_mask = 0x0010
+pldr_ig_mask = 0x0010
+ig_on_mask = 0x40
+start_mask = 0x10
+shutdown_req_mask = 0x02
+vbat_min_raw = 0x8A
+startup_cold_return_pc = 0x000324BE
+startup_warm_return_pc = 0x00032018
+startup_shared_pointer = false
+acquire_entry_word = 0x2FE6
+release_entry_word = 0xE5F0
+
+[layout.6ga0b.evidence]
+free_rom = "Erased flash intersection across all 6 sibling ROMs verifies three windows (primary 0x00165000..0x00168FFF, extension 0x00169000..0x0017DFEF, verified_tail 0x0017F200..0x0017FF7F) bypassing the ROM-resident kernel [0x17E000..0x17F194); application checksums cover the full span."
+free_ram = "Boot zero-fill (0x031EA8 clearing through 0xFFFF381B via cmp/hs against 0xFFFF3819), linker-table, GBR, DMAC CH2, hidden Gen D buffer exclusions, and Service 0xA0/01 (gen_d_r2, 106B zero-RAM NMI, entry 0x0015d44c) audits verify 0xFFFF3900..0xFFFF6FFF (14,080 bytes) free below the 0xFFFF7000 stack watermark."
+maps = "Reviewed exact 6GA0B call pools, calibration storage, native fuel-cut bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot runtime."
+can = "Stock 37-record HCAN1 initializer at 0x99B4 has MB26 (0x9A18) free across all 6 sibling ROM(s); completion tail-chains stock SLE1 ISR 0x151034."
+telemetry = "Matched accessors and diagnostic tables bind all 30 active VQ37VHR ECU-RAM fields; knock_surface_state uses bit 7 and ltft_publication_neutral_control (0xFFFEBDE4) uses bit 1. Exhaust CVTC and knock_timing_state route to cleared can_state+0x1E (0xFFFF3A1E)."
+
+[layout.6gc0b]
+family = "sh7059_6gc0b"
+canonical_rom = "6GC0B"
+roms = ["6GC0B", "6GC1B", "6GC2A", "6GC3A", "6GC4A", "6GC5B"]
+layout_source = "JK08A"
+mcu = "SH7059"
+cvtc_model = "vvel_intake"
+ignition_coordinator = "vq37_fused_state"
+interp_model = "fused"
+telemetry_completion = "tail_chain"
+sh7059_ram_test_audited = true
+rom_size = 0x180000
+header_anchor_addr = 0x0017FE00
+free_rom_start = 0x00169000
+free_rom_end = 0x0016D000
+injected_rom_start = 0x00169108
+injected_rom_end = 0x0016D000
+free_ram_start = 0xFFFF4000
+free_ram_end = 0xFFFF7000
+injected_ram_start = 0xFFFF4000
+injected_ram_end = 0xFFFF4300
+telemetry_unavailable = [
+    "exhaust_cvtc_actual_b1_raw",
+    "exhaust_cvtc_actual_b2_raw",
+    "exhaust_cvtc_target_raw",
+    "knock_timing_state_raw",
+]
+telemetry_zero_source = 0xFFFF411E
+
+[[layout.6gc0b.free_rom_windows]]
+name = "primary"
+start = 0x00169000
+end = 0x0016D000
+verified = true
+is_tail = false
+
+[[layout.6gc0b.free_rom_windows]]
+name = "extension"
+start = 0x0016D000
+end = 0x0017DFF0
+verified = true
+is_tail = false
+
+[[layout.6gc0b.free_rom_windows]]
+name = "verified_tail"
+start = 0x0017F200
+end = 0x0017FF80
+verified = true
+is_tail = true
+
+[[layout.6gc0b.free_ram_windows]]
+name = "primary"
+start = 0xFFFF4000
+end = 0xFFFF7000
+verified = true
+
+[layout.6gc0b.hcan1_mailbox_table]
+mailbox_table_start = 0x000099F8
+mailbox_record_count = 37
+valid_tx_types = [0x03, 0x04, 0x0F, 0x23, 0x53, 0xA3, 0xB3, 0xC3]
+off_table_mb31_available = false
+
+[layout.6gc0b.capabilities]
+map_switching = true
+rolling_launch = false
+can_telemetry = true
+
+[layout.6gc0b.map_families]
+cold_idle_ignition_timing = 0x000140A5
+fuel_compensation_main_alternate = 0x0000A384
+fuel_compensation_main_default = 0x0000A284
+idle_ignition_timing_alternate = 0x000140B5
+idle_ignition_timing_default = 0x000140AD
+ignition_surface_cold = 0x0000A5D4
+ignition_surface_hot = 0x0000A4D4
+ignition_surface_state_3 = 0x0000A6D4
+ignition_surface_state_4 = 0x0000A7D4
+ignition_surface_state_5 = 0x0000A754
+ignition_surface_state_6_7 = 0x0000A794
+over_run_fuel_cut = 0x00014587
+over_run_fuel_hold = 0x00014537
+over_run_fuel_intermediate_restore = 0x000147C3
+over_run_fuel_restore = 0x00014657
+rev_limit_fuel_cut_caps = 0x00009436
+rev_limit_fuel_cut_curves = 0x000185F6
+rev_limit_throttle_cut = 0x00009540
+
+[layout.6gc0b.map_hooks]
+cruise_feedback_serializer = [0x0014E66C, 0x00150404, 0x0016A5E0]
+eeprom_periodic_task = [0x00022374, 0x000A7718, 0x0016D9A0]
+fuel_compensation_lookup_runtime = [0x0004D474, 0x0002D7DC, 0x00169380]
+fuel_compensation_lookup_startup = [0x000380C4, 0x0002D7DC, 0x00169380]
+idle_ignition_lookup_pool_1 = [0x0007A3D4, 0x0002E91C, 0x0016B000]
+idle_ignition_lookup_pool_2 = [0x0007A608, 0x0002E91C, 0x001693C0]
+ignition_lookup_1 = [0x00080D7C, 0x0002DAD0, 0x00169340]
+ignition_lookup_2 = [0x00080EF4, 0x0002DAD0, 0x00169340]
+ignition_lookup_3 = [0x000804F0, 0x0002DAD0, 0x00169340]
+ignition_lookup_4 = [0x000807C4, 0x0002DAD0, 0x00169340]
+ignition_lookup_5 = [0x00080A74, 0x0002DAD0, 0x00169340]
+ignition_state_lookup = [0x00080A64, 0x0002D300, 0x0016C400]
+ignition_state_lookup_earlier = [0x000804D4, 0x0002D300, 0x0016C400]
+overrun_cut_lookup = [0x000833D0, 0x0002E970, 0x00169480]
+overrun_restore_lookup = [0x0008391C, 0x0002E970, 0x00169480]
+rev_fuel_cut_activation_curve_base = [0x0008278C, 0x000185F6, 0xFFFF4014]
+rev_fuel_cut_caps_base = [0x00082780, 0x00009436, 0xFFFF4010]
+rev_fuel_cut_release_curve_base = [0x00082794, 0x00018606, 0xFFFF4024]
+rev_throttle_scalar_base = [0x000C0DDC, 0x00009540, 0xFFFF4038]
+selector_host_call = [0x00162354, 0x001657D4, 0x00169108]
+startup_initializer = [0x00032320, 0x00037764, 0x0016D5C0]
+stationary_rx_dispatch = [0x00022004, 0x0014D738, 0x0016D040]
+tach_180_serializer = [0x0014E678, 0x00150B88, 0x0016D4A0]
+tach_1f9_serializer = [0x0014E668, 0x001502B0, 0x0016D4C0]
+
+[layout.6gc0b.map_symbols]
+app1_address = 0xFFFE9718
+app2_address = 0xFFFE971C
+ascd_state = 0xFFFEBE2D
+brake_address = 0xFFFE9459
+button_state = 0xFFFE9C71
+dfco_lookup = 0x0002E970
+diagnostic_state = 0xFFFE9C70
+eeprom_reinit_mode_address = 0xFFFF8008
+eeprom_shutdown_req_address = 0xFFFEBED3
+eeprom_shutdown_state_address = 0xFFFEB424
+feedback_serializer = 0x00150404
+feedback_status_byte = 0xFFFEB673
+fuel_compensation_lookup = 0x0002D7DC
+hcan1_state_address = 0xFFFEBE0A
+idle_ignition_lookup = 0x0002E91C
+ignition_coordinator_config_byte = 0x00008B30
+ignition_lookup = 0x0002DAD0
+mil_byte_address = 0xFFFEB671
+pcdr_address = 0xFFFFF73E
+pldr_address = 0xFFFFF75E
+port_state_address = 0xFFFEBDF4
+rpm_coarse_address = 0xFFFE81C4
+rpm_fine_address = 0xFFFE81F6
+rx_raw_speed_address = 0xFFFEB5F0
+rx_state_address = 0xFFFEB5EA
+sci2_base_address = 0xFFFFF010
+selector_function = 0x001657D4
+startup_initializer = 0x00037764
+stock_busy_address = 0xFFFEA2AC
+stock_sci2_acquire = 0x000A668C
+stock_sci2_release = 0x000A672E
+tach_180_payload_address = 0xFFFEB574
+tach_1f9_payload_address = 0xFFFEB544
+vbat_address = 0xFFFE818A
+
+[layout.6gc0b.can_hooks]
+coherent_snapshot_call = [0x00036D18, 0x00020D1C, 0x00020D1C, 0x0016B280]
+hcan1_primary_init = [0x00038CBC, 0x0014BD80, 0x0014BD80, 0x0016BE10]
+hcan1_recovery_init = [0x0014D4E0, 0x0014BD80, 0x0014BD80, 0x0016BE10]
+hcan1_sle1_vector = [0x000203A0, 0x00154D1C, 0x00154D1C, 0x0016B800]
+knock_interval_latch = [0x0002225C, 0x00078D60, 0x00078D60, 0x0016B2B0]
+knock_margin_latch = [0x0007A08C, 0x00079920, 0x00079920, 0x0016B600]
+startup_state_clear = [0x00032320, 0x00037764, 0x0016D5C0, 0x0016B2F0]
+
+[layout.6gc0b.can_symbols]
+coherent_snapshot = 0x00020D1C
+feedback_config_record_address = 0x00009A78
+feedback_config_record_value = 0xA308AA20
+feedback_dispatch_literal = 0x0014E66C
+feedback_payload_base = 0xFFFEB52C
+feedback_payload_base_literal = 0x001504E0
+feedback_payload_offset = 0x142
+feedback_status_byte = 0xFFFEB673
+hcan1_init = 0x0014BD80
+knock_channel_alternate = 0xFFFE910B
+knock_channel_primary = 0xFFFE81E0
+knock_count = 0xFFFE910A
+knock_function = 0x00078D60
+knock_mask = 0xFFFE9118
+knock_metric_base = 0xFFFE91A0
+knock_selector_config = 0x00008B2F
+knock_threshold_base = 0xFFFE910C
+mailbox_data = 0xFFFFDC48
+mailbox_index = 26
+mailbox_mask = 0x0400
+mailbox_record_address = 0x00009A5C
+mailbox_record_stock = 0x05000000
+occupied_mailbox_record_address = 0x00009A64
+occupied_mailbox_record_stock = 0x04000000
+stock_sle1_isr = 0x00154D1C
+
+[layout.6gc0b.telemetry_sources]
+bfs_raw = 0xFFFE8032
+normalized_load_raw = 0xFFFE8050
+apc_command_raw = 0xFFFE81E7
+final_timing_raw = 0xFFFE81D8
+maf_total_raw = 0xFFFEB28A
+throttle_target_channel_0_raw = 0xFFFEBC84
+absolute_throttle_raw = 0xFFFE80A9
+fuel_inhibit_mask = 0xFFFE92BC
+injection_0_raw = 0xFFFE93BA
+injection_1_raw = 0xFFFE93BC
+request_flow_raw = 0xFFFE89A6
+knock_surface_state = 0xFFFE9471
+measured_afr_b1_raw = 0xFFFEBD4E
+measured_afr_b2_raw = 0xFFFEBD50
+af_state_factor_raw = 0xFFFE92EE
+alpha_n_flow_raw = 0xFFFE938A
+intake_cvtc_target_raw = 0xFFFE9304
+intake_cvtc_actual_b1_raw = 0xFFFE9443
+intake_cvtc_actual_b2_raw = 0xFFFE9444
+intake_cvtc_duty_b1_raw = 0xFFFE9441
+intake_cvtc_duty_b2_raw = 0xFFFE9442
+maf_b1_raw = 0xFFFE8028
+maf_b2_raw = 0xFFFE802A
+stft_b1_raw = 0xFFFE92B8
+stft_b2_raw = 0xFFFE92BA
+iat_raw = 0xFFFE99B0
+oil_temperature_did_source_raw = 0xFFFE8187
+battery_voltage_raw = 0xFFFE818A
+ltft_b1_raw = 0xFFFE92D8
+ltft_b2_raw = 0xFFFE92DA
+
+[layout.6gc0b.ignition_state_storage]
+adapter_start = 0x0016C400
+adapter_end = 0x0016C480
+
+[layout.6gc0b.ignition_state_storage.ignition_surface_state_3]
+pointer_table = 0x0016C480
+copies = [0x0016C500, 0x0016C540, 0x0016C580, 0x0016C5C0]
+
+[layout.6gc0b.ignition_state_storage.ignition_surface_state_4]
+pointer_table = 0x0016C494
+copies = [0x0016C600, 0x0016C640, 0x0016C680, 0x0016C6C0]
+
+[layout.6gc0b.ignition_state_storage.ignition_surface_state_5]
+pointer_table = 0x0016C4A8
+copies = [0x0016C700, 0x0016C740, 0x0016C780, 0x0016C7C0]
+
+[layout.6gc0b.ignition_state_storage.ignition_surface_state_6_7]
+pointer_table = 0x0016C4BC
+copies = [0x0016C800, 0x0016C840, 0x0016C880, 0x0016C8C0]
+
+[layout.6gc0b.cruise_free]
+rom_start = 0x0016D000
+rom_end = 0x0016D800
+ram_start = 0xFFFF4300
+ram_end = 0xFFFF4320
+startup_wrapper_start = 0x0016D5C0
+startup_wrapper_end = 0x0016D6C0
+brake_mask = 0x40
+port_ready_mask = 0x40
+hcan1_init_mask = 0x02
+rx_new_frame_mask = 0x08
+mil_mask = 0x20
+
+[layout.6gc0b.eeprom_persistence]
+rom_start = 0x0016D800
+rom_end = 0x0016E100
+ram_start = 0xFFFF4320
+ram_end = 0xFFFF4360
+page_a_address = 0x0680
+page_b_address = 0x0700
+pcdr_cs_mask = 0x0010
+pldr_ig_mask = 0x0010
+ig_on_mask = 0x40
+start_mask = 0x10
+shutdown_req_mask = 0x02
+vbat_min_raw = 0x8A
+startup_cold_return_pc = 0x000325A6
+startup_warm_return_pc = 0x00032100
+startup_shared_pointer = false
+acquire_entry_word = 0x2FE6
+release_entry_word = 0xE5F0
+
+[layout.6gc0b.evidence]
+free_rom = "Erased flash intersection across all 6 sibling ROMs verifies three windows (primary 0x00169000..0x0016CFFF, extension 0x0016D000..0x0017DFEF, verified_tail 0x0017F200..0x0017FF7F) bypassing the ROM-resident kernel [0x17E000..0x17F194); application checksums cover the full span."
+free_ram = "Boot zero-fill (0x031F90 clearing through 0xFFFF3F33), linker-table, GBR, DMAC CH2, hidden Gen D buffer exclusions, and Service 0xA0/01 (gen_d_r2, 106B zero-RAM NMI, entry 0x001611d0) audits verify 0xFFFF4000..0xFFFF6FFF (12,288 bytes) free below the 0xFFFF7000 stack watermark."
+maps = "Reviewed exact 6GC0B call pools, calibration storage, native fuel-cut bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot runtime."
+can = "Stock 37-record HCAN1 initializer at 0x99F8 has MB26 (0x9A5C) free across all 6 sibling ROM(s); completion tail-chains stock SLE1 ISR 0x154D1C."
+telemetry = "Matched accessors and diagnostic tables bind all 30 active VQ37VHR ECU-RAM fields; knock_surface_state uses bit 7 and ltft_publication_neutral_control (0xFFFEBE3F) uses bit 7. Exhaust CVTC and knock_timing_state route to cleared can_state+0x1E (0xFFFF411E)."
+
+[layout.6ge0c]
+family = "sh7059_6ge0c"
+canonical_rom = "6GE0C"
+roms = ["6GE0C", "6GE1C", "6GE2C", "6GE3C", "6GE4C", "6GE5C"]
+layout_source = "JK08A"
+mcu = "SH7059"
+cvtc_model = "vvel_intake"
+ignition_coordinator = "vq37_fused_state"
+interp_model = "fused"
+telemetry_completion = "tail_chain"
+sh7059_ram_test_audited = true
+rom_size = 0x180000
+header_anchor_addr = 0x0017FE00
+free_rom_start = 0x0016D000
+free_rom_end = 0x00171000
+injected_rom_start = 0x0016D108
+injected_rom_end = 0x00171000
+free_ram_start = 0xFFFF4800
+free_ram_end = 0xFFFF7000
+injected_ram_start = 0xFFFF4800
+injected_ram_end = 0xFFFF4B00
+telemetry_unavailable = [
+    "exhaust_cvtc_actual_b1_raw",
+    "exhaust_cvtc_actual_b2_raw",
+    "exhaust_cvtc_target_raw",
+    "knock_timing_state_raw",
+]
+telemetry_zero_source = 0xFFFF491E
+
+[[layout.6ge0c.free_rom_windows]]
+name = "primary"
+start = 0x0016D000
+end = 0x00171000
+verified = true
+is_tail = false
+
+[[layout.6ge0c.free_rom_windows]]
+name = "extension"
+start = 0x00171000
+end = 0x0017DFF0
+verified = true
+is_tail = false
+
+[[layout.6ge0c.free_rom_windows]]
+name = "verified_tail"
+start = 0x0017F200
+end = 0x0017FF80
+verified = true
+is_tail = true
+
+[[layout.6ge0c.free_ram_windows]]
+name = "primary"
+start = 0xFFFF4800
+end = 0xFFFF7000
+verified = true
+
+[layout.6ge0c.hcan1_mailbox_table]
+mailbox_table_start = 0x00009B08
+mailbox_record_count = 37
+valid_tx_types = [0x03, 0x04, 0x0F, 0x23, 0x53, 0xA3, 0xB3, 0xC3]
+off_table_mb31_available = false
+
+[layout.6ge0c.capabilities]
+map_switching = true
+rolling_launch = false
+can_telemetry = true
+
+[layout.6ge0c.map_families]
+cold_idle_ignition_timing = 0x000143C9
+fuel_compensation_main_alternate = 0x0000A494
+fuel_compensation_main_default = 0x0000A394
+idle_ignition_timing_alternate = 0x000143D9
+idle_ignition_timing_default = 0x000143D1
+ignition_surface_cold = 0x0000A6E4
+ignition_surface_hot = 0x0000A5E4
+ignition_surface_state_3 = 0x0000A7E4
+ignition_surface_state_4 = 0x0000A8E4
+ignition_surface_state_5 = 0x0000A864
+ignition_surface_state_6_7 = 0x0000A8A4
+over_run_fuel_cut = 0x0001489B
+over_run_fuel_hold = 0x0001484B
+over_run_fuel_intermediate_restore = 0x00014AD7
+over_run_fuel_restore = 0x0001496B
+rev_limit_fuel_cut_caps = 0x000094E6
+rev_limit_fuel_cut_curves = 0x00018B5A
+rev_limit_throttle_cut = 0x00009600
+
+[layout.6ge0c.map_hooks]
+cruise_feedback_serializer = [0x00153378, 0x00155062, 0x0016E5E0]
+eeprom_periodic_task = [0x00022480, 0x000A7614, 0x001719A0]
+fuel_compensation_lookup_runtime = [0x0004EADC, 0x0002F8A8, 0x0016D380]
+fuel_compensation_lookup_startup = [0x00039CF0, 0x0002F8A8, 0x0016D380]
+idle_ignition_lookup_pool_1 = [0x0007AF9C, 0x000309E8, 0x0016F000]
+idle_ignition_lookup_pool_2 = [0x0007B1E8, 0x000309E8, 0x0016D3C0]
+ignition_lookup_1 = [0x00081720, 0x0002FB9C, 0x0016D340]
+ignition_lookup_2 = [0x0008184C, 0x0002FB9C, 0x0016D340]
+ignition_lookup_3 = [0x00080EDC, 0x0002FB9C, 0x0016D340]
+ignition_lookup_4 = [0x00081188, 0x0002FB9C, 0x0016D340]
+ignition_lookup_5 = [0x00081440, 0x0002FB9C, 0x0016D340]
+ignition_state_lookup = [0x00081430, 0x0002F3CC, 0x00170400]
+ignition_state_lookup_earlier = [0x00080EC0, 0x0002F3CC, 0x00170400]
+overrun_cut_lookup = [0x00083C88, 0x00030A3C, 0x0016D480]
+overrun_restore_lookup = [0x000841C0, 0x00030A3C, 0x0016D480]
+rev_fuel_cut_activation_curve_base = [0x0008305C, 0x00018B5A, 0xFFFF4814]
+rev_fuel_cut_caps_base = [0x00083050, 0x000094E6, 0xFFFF4810]
+rev_fuel_cut_release_curve_base = [0x00083064, 0x00018B6A, 0xFFFF4824]
+rev_throttle_scalar_base = [0x000BFF58, 0x00009600, 0xFFFF4838]
+selector_host_call = [0x00166E64, 0x0016A180, 0x0016D108]
+startup_initializer = [0x000342CC, 0x00039398, 0x001715C0]
+stationary_rx_dispatch = [0x00022118, 0x0015243C, 0x00171040]
+tach_180_serializer = [0x00153384, 0x001557E4, 0x001714A0]
+tach_1f9_serializer = [0x00153374, 0x00154F18, 0x001714C0]
+
+[layout.6ge0c.map_symbols]
+app1_address = 0xFFFE9742
+app2_address = 0xFFFE9746
+ascd_state = 0xFFFEBF77
+brake_address = 0xFFFE9469
+button_state = 0xFFFE9D45
+dfco_lookup = 0x00030A3C
+diagnostic_state = 0xFFFE9D44
+eeprom_reinit_mode_address = 0xFFFF8008
+eeprom_shutdown_req_address = 0xFFFEC026
+eeprom_shutdown_state_address = 0xFFFEB568
+feedback_serializer = 0x00155062
+feedback_status_byte = 0xFFFEB7B3
+fuel_compensation_lookup = 0x0002F8A8
+hcan1_state_address = 0xFFFEBF52
+idle_ignition_lookup = 0x000309E8
+ignition_coordinator_config_byte = 0x00008B4C
+ignition_lookup = 0x0002FB9C
+mil_byte_address = 0xFFFEB7B1
+pcdr_address = 0xFFFFF73E
+pldr_address = 0xFFFFF75E
+port_state_address = 0xFFFEBF3C
+rpm_coarse_address = 0xFFFE81D4
+rpm_fine_address = 0xFFFE8206
+rx_raw_speed_address = 0xFFFEB730
+rx_state_address = 0xFFFEB72A
+sci2_base_address = 0xFFFFF010
+selector_function = 0x0016A180
+startup_initializer = 0x00039398
+stock_busy_address = 0xFFFEA388
+stock_sci2_acquire = 0x000A62D2
+stock_sci2_release = 0x000A6370
+tach_180_payload_address = 0xFFFEB6B4
+tach_1f9_payload_address = 0xFFFEB684
+vbat_address = 0xFFFE819A
+
+[layout.6ge0c.can_hooks]
+coherent_snapshot_call = [0x000389EC, 0x00020D6C, 0x00020D6C, 0x0016F280]
+hcan1_primary_init = [0x0003A8F8, 0x00150BEC, 0x00150BEC, 0x0016FE10]
+hcan1_recovery_init = [0x001520A0, 0x00150BEC, 0x00150BEC, 0x0016FE10]
+hcan1_sle1_vector = [0x000203A0, 0x001597EA, 0x001597EA, 0x0016F800]
+knock_interval_latch = [0x00022368, 0x0007993C, 0x0007993C, 0x0016F2B0]
+knock_margin_latch = [0x0007AC3C, 0x0007A4DA, 0x0007A4DA, 0x0016F600]
+startup_state_clear = [0x000342CC, 0x00039398, 0x001715C0, 0x0016F2F0]
+
+[layout.6ge0c.can_symbols]
+coherent_snapshot = 0x00020D6C
+feedback_config_record_address = 0x00009B88
+feedback_config_record_value = 0xA308AA20
+feedback_dispatch_literal = 0x00153378
+feedback_payload_base = 0xFFFEB66C
+feedback_payload_base_literal = 0x0015513C
+feedback_payload_offset = 0x142
+feedback_status_byte = 0xFFFEB7B3
+hcan1_init = 0x00150BEC
+knock_channel_alternate = 0xFFFE911B
+knock_channel_primary = 0xFFFE81F0
+knock_count = 0xFFFE911A
+knock_function = 0x0007993C
+knock_mask = 0xFFFE9128
+knock_metric_base = 0xFFFE91B0
+knock_selector_config = 0x00008B4B
+knock_threshold_base = 0xFFFE911C
+mailbox_data = 0xFFFFDC48
+mailbox_index = 26
+mailbox_mask = 0x0400
+mailbox_record_address = 0x00009B6C
+mailbox_record_stock = 0x05000000
+occupied_mailbox_record_address = 0x00009B74
+occupied_mailbox_record_stock = 0x04000000
+stock_sle1_isr = 0x001597EA
+
+[layout.6ge0c.telemetry_sources]
+bfs_raw = 0xFFFE803A
+normalized_load_raw = 0xFFFE8058
+apc_command_raw = 0xFFFE81F7
+final_timing_raw = 0xFFFE81E8
+maf_total_raw = 0xFFFEB3CE
+throttle_target_channel_0_raw = 0xFFFEBDCC
+absolute_throttle_raw = 0xFFFE80B9
+fuel_inhibit_mask = 0xFFFE92CC
+injection_0_raw = 0xFFFE93CA
+injection_1_raw = 0xFFFE93CC
+request_flow_raw = 0xFFFE89B6
+knock_surface_state = 0xFFFE9481
+measured_afr_b1_raw = 0xFFFEBE96
+measured_afr_b2_raw = 0xFFFEBE98
+af_state_factor_raw = 0xFFFE92FE
+alpha_n_flow_raw = 0xFFFE939A
+intake_cvtc_target_raw = 0xFFFE9314
+intake_cvtc_actual_b1_raw = 0xFFFE9453
+intake_cvtc_actual_b2_raw = 0xFFFE9454
+intake_cvtc_duty_b1_raw = 0xFFFE9451
+intake_cvtc_duty_b2_raw = 0xFFFE9452
+maf_b1_raw = 0xFFFE8030
+maf_b2_raw = 0xFFFE8032
+stft_b1_raw = 0xFFFE92C8
+stft_b2_raw = 0xFFFE92CA
+iat_raw = 0xFFFE99E2
+oil_temperature_did_source_raw = 0xFFFE8197
+battery_voltage_raw = 0xFFFE819A
+ltft_b1_raw = 0xFFFE92E8
+ltft_b2_raw = 0xFFFE92EA
+
+[layout.6ge0c.ignition_state_storage]
+adapter_start = 0x00170400
+adapter_end = 0x00170480
+
+[layout.6ge0c.ignition_state_storage.ignition_surface_state_3]
+pointer_table = 0x00170480
+copies = [0x00170500, 0x00170540, 0x00170580, 0x001705C0]
+
+[layout.6ge0c.ignition_state_storage.ignition_surface_state_4]
+pointer_table = 0x00170494
+copies = [0x00170600, 0x00170640, 0x00170680, 0x001706C0]
+
+[layout.6ge0c.ignition_state_storage.ignition_surface_state_5]
+pointer_table = 0x001704A8
+copies = [0x00170700, 0x00170740, 0x00170780, 0x001707C0]
+
+[layout.6ge0c.ignition_state_storage.ignition_surface_state_6_7]
+pointer_table = 0x001704BC
+copies = [0x00170800, 0x00170840, 0x00170880, 0x001708C0]
+
+[layout.6ge0c.cruise_free]
+rom_start = 0x00171000
+rom_end = 0x00171800
+ram_start = 0xFFFF4B00
+ram_end = 0xFFFF4B20
+startup_wrapper_start = 0x001715C0
+startup_wrapper_end = 0x001716C0
+brake_mask = 0x40
+port_ready_mask = 0x40
+hcan1_init_mask = 0x02
+rx_new_frame_mask = 0x08
+mil_mask = 0x20
+
+[layout.6ge0c.eeprom_persistence]
+rom_start = 0x00171800
+rom_end = 0x00172100
+ram_start = 0xFFFF4B20
+ram_end = 0xFFFF4B60
+page_a_address = 0x0680
+page_b_address = 0x0700
+pcdr_cs_mask = 0x0010
+pldr_ig_mask = 0x0010
+ig_on_mask = 0x40
+start_mask = 0x10
+shutdown_req_mask = 0x08
+vbat_min_raw = 0x8A
+startup_cold_return_pc = 0x0003453C
+startup_warm_return_pc = 0x000340BC
+startup_shared_pointer = false
+acquire_entry_word = 0x7FFC
+release_entry_word = 0xE5F0
+
+[layout.6ge0c.evidence]
+free_rom = "Erased flash intersection across all 6 sibling ROMs verifies three windows (primary 0x0016D000..0x00170FFF, extension 0x00171000..0x0017DFEF, verified_tail 0x0017F200..0x0017FF7F) bypassing the ROM-resident kernel [0x17E000..0x17F194); application checksums cover the full span."
+free_ram = "Boot zero-fill (0x033F44 clearing through 0xFFFF4797), linker-table, GBR, DMAC CH2, hidden Gen D buffer exclusions, and Service 0xA0/01 (gen_d_r7, 110B zero-RAM NMI, entry 0x00165d50) audits verify 0xFFFF4800..0xFFFF6FFF (10,240 bytes) free below the 0xFFFF7000 stack watermark."
+maps = "Reviewed exact 6GE0C call pools, calibration storage, native fuel-cut bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot runtime."
+can = "Stock 37-record HCAN1 initializer at 0x9B08 has MB26 (0x9B6C) free across all 6 sibling ROM(s); completion tail-chains stock SLE1 ISR 0x1597EA."
+telemetry = "Matched accessors and diagnostic tables bind all 30 active VQ37VHR ECU-RAM fields; knock_surface_state uses bit 7 and ltft_publication_neutral_control (0xFFFEBF89) uses bit 3. Exhaust CVTC and knock_timing_state route to cleared can_state+0x1E (0xFFFF491E)."
 
 [layout.6wa0b]
 family = "sh7059_6wa0b"

@@ -37,6 +37,16 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "Stock HCAN1 record for occupied_mailbox_record_address on 1bf0a"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00009804"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:00009804"
+value = "04000000"
+
+[[symbol]]
 layout = "1ca4a"
 address = "00009a50"
 
@@ -134,6 +144,26 @@ at = "1me3b:00009838"
 value = "04000000"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00009884"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:00009884"
+value = "04000000"
+
+[[symbol]]
+layout = "1my2a"
+address = "000099bc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:000099bc"
+value = "04000000"
+
+[[symbol]]
 layout = "1nb0a"
 address = "0000986a"
 
@@ -216,6 +246,16 @@ path = "patches/can_telemetry/can-telemetry.md"
 note = "Stock HCAN1 record for occupied_mailbox_record_address on 1nh0d"
 
 [[symbol]]
+layout = "1nk6a"
+address = "00009858"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:00009858"
+value = "04000000"
+
+[[symbol]]
 layout = "1pn5a"
 address = "000099b0"
 
@@ -226,6 +266,16 @@ at = "1pn5a:000099b0"
 value = "04000000"
 
 [[symbol]]
+layout = "1ww3b"
+address = "00009844"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:00009844"
+value = "04000000"
+
+[[symbol]]
 layout = "3wj0c"
 address = "00009a20"
 
@@ -233,6 +283,36 @@ address = "00009a20"
 kind = "rom-bytes"
 supports = "identity"
 at = "3wj0c:00009a20"
+value = "04000000"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00009a20"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:00009a20"
+value = "04000000"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00009a64"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:00009a64"
+value = "04000000"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00009b74"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:00009b74"
 value = "04000000"
 
 [[symbol]]

@@ -23,6 +23,16 @@ storage = "uint8"
 emit = false
 
 [[symbol]]
+layout = "1bu4a"
+address = "00008a65"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:00008a65"
+value = "1c"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00008af5"
 
@@ -48,6 +58,26 @@ Stock value 0x1c sets bit 3 and the ignition coordinator 0x797cc selects \
 every surface by the state code alone"""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00008a80"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:00008a80"
+value = "1c"
+
+[[symbol]]
+layout = "1my2a"
+address = "00008aff"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:00008aff"
+value = "1c"
+
+[[symbol]]
 layout = "1nd"
 address = "00008a2c"
 level = "code"
@@ -61,6 +91,16 @@ count = 1
 value = 105
 
 [[symbol]]
+layout = "1nk6a"
+address = "00008a87"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:00008a87"
+value = "1c"
+
+[[symbol]]
 layout = "1pn5a"
 address = "00008af5"
 
@@ -68,6 +108,16 @@ address = "00008af5"
 kind = "rom-bytes"
 supports = "identity"
 at = "1pn5a:00008af5"
+value = "1c"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00008a87"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:00008a87"
 value = "1c"
 
 [[symbol]]
@@ -79,6 +129,36 @@ kind = "rom-bytes"
 supports = "identity"
 at = "3wj0c:00008b14"
 value = "1c"
+
+[[symbol]]
+layout = "6ga0b"
+address = "00008b0e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:00008b0e"
+value = "5c"
+
+[[symbol]]
+layout = "6gc0b"
+address = "00008b30"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:00008b30"
+value = "5c"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00008b4c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:00008b4c"
+value = "5c"
 
 [[symbol]]
 layout = "6wa0b"
