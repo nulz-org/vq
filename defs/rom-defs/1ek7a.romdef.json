@@ -4483,7 +4483,7 @@
             },
             "static_values": null,
             "logparam": null,
-            "channel_key": null
+            "channel_key": "normalized_load"
           },
           "y_axis": {
             "kind": "rom",
@@ -5564,7 +5564,7 @@
             },
             "static_values": null,
             "logparam": null,
-            "channel_key": null
+            "channel_key": "normalized_load"
           },
           "y_axis": {
             "kind": "rom",
@@ -5690,7 +5690,7 @@
             },
             "static_values": null,
             "logparam": null,
-            "channel_key": null
+            "channel_key": "normalized_load"
           },
           "y_axis": {
             "kind": "rom",
@@ -6504,7 +6504,7 @@
             },
             "static_values": null,
             "logparam": null,
-            "channel_key": null,
+            "channel_key": "throttle_target_channel_0",
             "mirrors": [
               116374
             ]
@@ -7784,7 +7784,7 @@
               150.0
             ],
             "logparam": null,
-            "channel_key": null
+            "channel_key": "normalized_load"
           },
           "y_axis": {
             "kind": "rom",
@@ -8776,7 +8776,7 @@
             },
             "static_values": null,
             "logparam": null,
-            "channel_key": null
+            "channel_key": "normalized_load"
           },
           "y_axis": {
             "kind": "rom",
@@ -8839,7 +8839,7 @@
             },
             "static_values": null,
             "logparam": null,
-            "channel_key": null
+            "channel_key": "normalized_load"
           },
           "y_axis": {
             "kind": "rom",
@@ -8902,7 +8902,7 @@
             },
             "static_values": null,
             "logparam": null,
-            "channel_key": null
+            "channel_key": "normalized_load"
           },
           "y_axis": {
             "kind": "rom",
@@ -8965,7 +8965,7 @@
             },
             "static_values": null,
             "logparam": null,
-            "channel_key": null
+            "channel_key": "normalized_load"
           },
           "y_axis": {
             "kind": "rom",
@@ -9028,7 +9028,7 @@
             },
             "static_values": null,
             "logparam": null,
-            "channel_key": null
+            "channel_key": "normalized_load"
           },
           "y_axis": {
             "kind": "rom",
@@ -9091,7 +9091,7 @@
             },
             "static_values": null,
             "logparam": null,
-            "channel_key": null
+            "channel_key": "normalized_load"
           },
           "y_axis": {
             "kind": "rom",
@@ -9154,7 +9154,7 @@
             },
             "static_values": null,
             "logparam": null,
-            "channel_key": null
+            "channel_key": "normalized_load"
           },
           "y_axis": {
             "kind": "rom",
@@ -9217,7 +9217,7 @@
             },
             "static_values": null,
             "logparam": null,
-            "channel_key": null
+            "channel_key": "normalized_load"
           },
           "y_axis": {
             "kind": "rom",
@@ -9873,7 +9873,7 @@
             },
             "static_values": null,
             "logparam": null,
-            "channel_key": null
+            "channel_key": "normalized_load"
           },
           "y_axis": {
             "kind": "rom",
@@ -9936,7 +9936,7 @@
             },
             "static_values": null,
             "logparam": null,
-            "channel_key": null
+            "channel_key": "normalized_load"
           },
           "y_axis": {
             "kind": "rom",
@@ -9999,7 +9999,7 @@
             },
             "static_values": null,
             "logparam": null,
-            "channel_key": null
+            "channel_key": "normalized_load"
           },
           "y_axis": {
             "kind": "rom",
@@ -10062,7 +10062,7 @@
             },
             "static_values": null,
             "logparam": null,
-            "channel_key": null
+            "channel_key": "normalized_load"
           },
           "y_axis": {
             "kind": "rom",
@@ -15303,7 +15303,7 @@
               87.5
             ],
             "logparam": null,
-            "channel_key": null
+            "channel_key": "normalized_load"
           },
           "y_axis": null,
           "states": null,

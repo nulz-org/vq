@@ -17,7 +17,7 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
-from patches import rom_address_profiles
+from patches import registry, rom_address_profiles
 from tools.rom_builder import (
     CHAIN_HOOK_POINTS,
     DEFAULT_SH7058_ANCHOR,
@@ -322,6 +322,11 @@ def build_overlay_descriptors(root: Path = ROOT) -> dict[str, Any]:
 def build_donor_runtime_spec(layout_id: str) -> dict[str, Any]:
     """Serialize declarative runtime bindings for one ported donor layout."""
     p = rom_address_profiles.profile_for_layout(layout_id)
+    lt_feat = registry.feature("live_tuning")
+    lt_standalone_can = bool(
+        lt_feat.supports_rom(p.canonical_rom, profile=p)
+        and getattr(lt_feat.load_layout(p.canonical_rom), "standalone_can", False)
+    )
     out: dict[str, Any] = {
         "mcu": p.mcu,
         "cvtc_model": p.cvtc_model,
@@ -332,6 +337,7 @@ def build_donor_runtime_spec(layout_id: str) -> dict[str, Any]:
         "throttle_container_unaligned": p.throttle_container_unaligned,
         "cf_rpm_coarse_16bit": p.cf_rpm_coarse_16bit,
         "ms_feedback_preserve_stock_mil": p.ms_feedback_preserve_stock_mil,
+        "live_tuning_standalone_can": lt_standalone_can,
         "capabilities": {
             "map_switching": p.capabilities.map_switching,
             "rolling_launch": p.capabilities.rolling_launch,

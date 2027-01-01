@@ -224,9 +224,10 @@ def _compose_stages(
     lt_result: live_tuning.PatchResult | None = None
     efficiency_bytes = b""
 
+    skip_can_for_standalone_lt = target.has_standalone_live_tuning
     for desc in registry.FEATURES:
         layout = target.layout_for(desc.key)
-        if layout is None:
+        if layout is None or (desc.key == "can_telemetry" and skip_can_for_standalone_lt):
             stage_snapshots[desc.key] = stage_data
             continue
         if desc.key == "map_switching":
@@ -384,11 +385,12 @@ def build_image(  # noqa: PLR0913
     source_verification = _require_stock(source, source_name, target)
     validated_profile = _validate_profile(profile, selected_rom, context, target)
 
+    skip_can_for_standalone_lt = target.has_standalone_live_tuning
     try:
         component_offsets = _component_offsets(
             target.map_layout,
             target.launch_control_layout,
-            target.telemetry_layout,
+            None if skip_can_for_standalone_lt else target.telemetry_layout,
             target.checksum_layout,
             ri_layout=target.rotational_idle_layout,
             lt_layout=target.live_tuning_layout,

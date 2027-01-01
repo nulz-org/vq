@@ -516,10 +516,10 @@ IGNITION_STATE_STORAGE_KEYS = frozenset(
 )
 IGNITION_STATE_FAMILY_STORAGE_KEYS = frozenset({"pointer_table", "copies"})
 IGNITION_STATE_ADAPTER_BYTES = 0x80
-# The SH7059 state-code ignition adapter follows the 0x80-byte canonical slot
-# 0x000D5000..0x000D5080, which the VQ37VHR layouts leave unused.
+# The SH7059 state-code ignition adapter follows CAN Telemetry v3 ecu_control
+# (0x000D5040..0x000D5400), starting at canonical reserved_rom 0x000D5400.
 EXTRA_CVTC_ADAPTER_CANONICAL = 0x000D5000
-IGNITION_STATE_ADAPTER_CANONICAL = 0x000D5080
+IGNITION_STATE_ADAPTER_CANONICAL = 0x000D5400
 UNREFERENCED_ROUTINE_KEYS = frozenset({"start", "end"})
 CRUISE_FREE_PROFILE_KEYS = frozenset(
     {

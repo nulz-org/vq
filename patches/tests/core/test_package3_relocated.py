@@ -63,7 +63,7 @@ def test_package3_no_thunk_layout_and_hooks_match_profile(layout_id):
     assert hooks["startup_initializer"].address == startup_binding.address
     assert hooks["startup_initializer"].stock == startup_binding.stock
     assert hooks["startup_initializer"].replacement == sw.entry
-    assert (target.telemetry_layout is not None) == profile.capabilities.can_telemetry
+    assert target.telemetry_layout is not None
 
     assert hooks["stationary_rx_dispatch"].replacement == c_start + 0x40
     assert hooks["tach_180_serializer"].replacement == c_start + 0x4A0

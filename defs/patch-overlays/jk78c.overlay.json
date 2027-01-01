@@ -22,6 +22,10 @@
     "MS_PE": {
       "base": 1046400,
       "size": 16
+    },
+    "CAN_CFG": {
+      "base": 129024,
+      "size": 16
     }
   },
   "table_renames": {

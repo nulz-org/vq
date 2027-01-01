@@ -145,7 +145,7 @@ def test_state_pool_changes_need_positive_bound_consumers(stock, address, value,
 
 @pytest.mark.parametrize("damage", ("missing", "duplicate", "stock", "adapter", "key"))
 def test_state_lookup_coverage_cannot_exclude_the_earlier_region(damage):
-    adapter = 0x13E080
+    adapter = 0x13E400
     rows = [
         SimpleNamespace(key=key, address=site, stock=contract.STATE_LOOKUP, replacement=adapter)
         for key, site in (

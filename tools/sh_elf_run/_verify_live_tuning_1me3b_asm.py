@@ -41,7 +41,7 @@ PROTECTED_UNSTUBBED_RANGES = (
     ("stock_cold_callsite", 0x0002E40E, 0x0002E412),
     ("stock_warm_callsite", 0x0002DF78, 0x0002DF7E),
     ("mscf_core_adapters", 0x0013B108, 0x0013D0C0),
-    ("mscf_ign_state_adapter", 0x0013E080, 0x0013E100),
+    ("mscf_ign_state_adapter", 0x0013E400, 0x0013E480),
     ("mscf_cf_eeprom_startup", 0x0013F000, 0x00140000),
 )
 

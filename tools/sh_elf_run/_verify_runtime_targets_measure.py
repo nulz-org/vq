@@ -228,6 +228,7 @@ def _measure_can_telemetry(ctx: CanMeasureContext) -> str:
     layout = ctx.target.telemetry_layout
     if layout is None:
         raise VerificationError(f"{rom}: telemetry measurement requires telemetry_layout")
+    can_verifier.require_no_hcan_mailbox_movl(ctx.parsed)
     can_verifier.require_wrapper_instruction_bytes(ctx.fixture, ctx.composed, ctx.parsed, layout)
     snapshot = ctx.source.read_text(encoding="utf-8")
 

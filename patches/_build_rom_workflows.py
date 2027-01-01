@@ -467,13 +467,14 @@ def upgrade_image(
             for component, state in application.settings
         ):
             raise BuildError("upgrade settings do not match the extracted source")
+        skip_can_for_standalone_lt = target.has_standalone_live_tuning
         changed, permitted, checksum_changed = _validate_preservation(
             source,
             application.data,
             _component_offsets(
                 target.map_layout,
                 target.launch_control_layout,
-                target.telemetry_layout,
+                None if skip_can_for_standalone_lt else target.telemetry_layout,
                 target.checksum_layout,
                 ri_layout=target.rotational_idle_layout,
                 lt_layout=target.live_tuning_layout,

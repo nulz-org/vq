@@ -139,11 +139,12 @@ def test_common_rebase_preserves_full_runtime_alignment(profiles):
             ("verified_tail", 0x000FFE00, 0x000FFF80, True),
         ]
         assert [(w.name, w.start, w.end) for w in profile.free_ram_windows] == [
-            ("primary", 0xFFFF6000, 0xFFFF6600),
+            ("primary", 0xFFFF6000, 0xFFFF7000),
+            ("secondary", 0xFFFF0C00, 0xFFFF1000),
         ]
         assert profile.free_rom == rom_address_profiles.AddressRange(0xDE800, 0xE2700)
         assert profile.injected_rom == rom_address_profiles.AddressRange(0xDE808, 0xE2700)
-        assert profile.free_ram == rom_address_profiles.AddressRange(0xFFFF6000, 0xFFFF6600)
+        assert profile.free_ram == rom_address_profiles.AddressRange(0xFFFF6000, 0xFFFF7000)
         assert profile.injected_ram == rom_address_profiles.AddressRange(0xFFFF6000, 0xFFFF6300)
 
 
@@ -155,8 +156,8 @@ def test_dual_cvtc_and_nonuniform_telemetry_bindings_are_explicit(profiles):
     assert jk00d.map_family_by_key["exhaust_cvtc_target"] == 0xB6CE
     assert jk00c.map_family_by_key["intake_cvtc_target"] == 0xB7BE
     assert jk00c.map_family_by_key["exhaust_cvtc_target"] == 0xB6BE
-    assert jk00d.map_hook_by_key["exhaust_cvtc_target_lookup"].replacement == 0xE1700
-    assert jk00c.map_hook_by_key["exhaust_cvtc_target_lookup"].replacement == 0xE1700
+    assert jk00d.map_hook_by_key["exhaust_cvtc_target_lookup"].replacement == 0xE1B00
+    assert jk00c.map_hook_by_key["exhaust_cvtc_target_lookup"].replacement == 0xE1B00
 
     assert jk00d.telemetry_source_by_name["iat_raw"] == 0xFFFF28EA
     assert jk00c.telemetry_source_by_name["iat_raw"] == 0xFFFF28D6
@@ -191,11 +192,11 @@ def test_1nd_profiles_share_exact_code_and_relocated_runtime_capabilities(profil
         allocator.MemoryWindow("primary", 0x0012C990, 0x0017FF80, True, True),
     )
     assert one.free_ram_windows == (
-        allocator.MemoryWindow("primary", 0xFFFF0C00, 0xFFFF1000, True, False),
+        allocator.MemoryWindow("primary", 0xFFFF0C00, 0xFFFF7000, True, False),
     )
     assert one.injected_rom == rom_address_profiles.AddressRange(0x132108, 0x136000)
     assert one.injected_ram == rom_address_profiles.AddressRange(0xFFFF0C00, 0xFFFF0F00)
-    assert one.enabled_capabilities == {"map_switching"}
+    assert one.enabled_capabilities == {"map_switching", "can_telemetry"}
     assert one.rolling_hooks == ()
     assert one.rolling_diagnostics == ()
     assert one.rolling_symbols == ()
@@ -207,7 +208,7 @@ def test_1nd_profiles_share_exact_code_and_relocated_runtime_capabilities(profil
     assert mapped | unavailable == expected
     assert one.telemetry_source_by_name["knock_timing_state_raw"] == 0xFFFE8214
     assert "normalized_load_raw" in one.telemetry_source_by_name
-    assert one.telemetry_zero_source == 0xFFFF0DE0
+    assert one.telemetry_zero_source == 0xFFFF0D1E
 
 
 def test_1nd_uses_physical_mailbox_26_and_dynamic_allocation_for_ju66b(profiles):
@@ -345,23 +346,23 @@ def test_1nd_ignition_state_storage_has_one_adapter_and_four_families(profiles):
 
     assert profiles["JK78C"].ignition_state_storage is None
     assert "ignition_state_lookup" not in profiles["JK78C"].map_hook_by_key
-    assert storage.adapter == rom_address_profiles.AddressRange(0x135080, 0x135100)
+    assert storage.adapter == rom_address_profiles.AddressRange(0x135400, 0x135480)
     assert tuple(item.key for item in storage.families) == (
         rom_address_profiles.IGNITION_STATE_FAMILY_KEYS
     )
     assert [item.pointer_table for item in storage.families] == [
-        0x135100,
-        0x135114,
-        0x135128,
-        0x13513C,
+        0x135480,
+        0x135494,
+        0x1354A8,
+        0x1354BC,
     ]
     assert storage.family_by_key["ignition_surface_state_3"].copies == (
-        0x135180,
-        0x1351C0,
-        0x135200,
-        0x135240,
+        0x135500,
+        0x135540,
+        0x135580,
+        0x1355C0,
     )
-    assert max(item.end for item in storage.ranges) == 0x135580
+    assert max(item.end for item in storage.ranges) == 0x135900
     hook = one.map_hook_by_key["ignition_state_lookup"]
     assert (hook.address, hook.stock, hook.replacement) == (
         0x00074FB0,
@@ -374,18 +375,18 @@ def test_1nd_ignition_state_storage_has_one_adapter_and_four_families(profiles):
     ("old", "new", "message"),
     (
         (
-            "pointer_table = 0x00135114",
-            "pointer_table = 0x00135104",
+            "pointer_table = 0x00135494",
+            "pointer_table = 0x00135484",
             "ignition state storage overlaps",
         ),
         (
-            "copies = [0x00135480, 0x001354C0, 0x00135500, 0x00135540]",
-            "copies = [0x00135480, 0x001354C0, 0x00135500, 0x00136000]",
+            "copies = [0x00135800, 0x00135840, 0x00135880, 0x001358C0]",
+            "copies = [0x00135800, 0x00135840, 0x00135880, 0x00136000]",
             "ignition state storage lies outside injected ROM",
         ),
         (
-            "copies = [0x00135180, 0x001351C0, 0x00135200, 0x00135240]",
-            "copies = [0x00135180, 0x001351C0, 0x00135200, 0x00135244]",
+            "copies = [0x00135500, 0x00135540, 0x00135580, 0x001355C0]",
+            "copies = [0x00135500, 0x00135540, 0x00135580, 0x001355C4]",
             "copies must be 64-byte aligned",
         ),
     ),
@@ -457,6 +458,13 @@ def test_schema4_parser_rejects_invalid_top_level_and_duplicate_roms():
         match="does not fit inside any carved verified free_rom_window",
     ):
         rom_address_profiles.parse_registry(bad_anchor, "controlled anchor overlapping exclusion")
+    bad_zero = copy.deepcopy(document)
+    bad_zero["layout"]["1nd"]["telemetry_zero_source"] = 0xFFFF0DE0
+    with pytest.raises(
+        rom_address_profiles.AddressProfileError,
+        match="unused cleared tail of CAN telemetry state RAM",
+    ):
+        rom_address_profiles.parse_registry(bad_zero, "controlled zero source inside watch slot")
 
 
 def test_stock_validation_rejects_occupied_tail_window_and_vqbh_anchor(profiles):

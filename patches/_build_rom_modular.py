@@ -91,6 +91,15 @@ def _subtract_interval(
     return tuple(parts)
 
 
+def _canonical_active_features(target: runtime_targets.RuntimeTarget) -> tuple[str, ...]:
+    skip_can = target.has_standalone_live_tuning
+    return tuple(
+        fid
+        for fid in _CANONICAL_FEATURE_ORDER
+        if target.layout_for(fid) is not None and not (skip_can and fid == "can_telemetry")
+    )
+
+
 def _canonical_flash_windows(
     target: runtime_targets.RuntimeTarget,
     addr_profile: rom_address_profiles.AddressProfile,
@@ -107,9 +116,12 @@ def _canonical_flash_windows(
     for _name, win in carved:
         sub_windows.extend(_subtract_interval(win, anchor_cut))
 
+    active = frozenset(_canonical_active_features(target))
     by_win: dict[int, list[tuple[int, int]]] = {}
     standalone: list[tuple[int, int]] = []
     for desc in registry.FEATURES:
+        if desc.key not in active:
+            continue
         layout = target.layout_for(desc.key)
         if layout is None:
             continue
@@ -138,8 +150,11 @@ def _canonical_flash_windows(
 def _canonical_ram_windows(
     target: runtime_targets.RuntimeTarget,
 ) -> tuple[allocator.AddressInterval, ...]:
+    active = frozenset(_canonical_active_features(target))
     intervals: list[allocator.AddressInterval] = []
     for desc in registry.FEATURES:
+        if desc.key not in active:
+            continue
         layout: Any = target.layout_for(desc.key)
         if layout is None:
             continue
@@ -152,6 +167,7 @@ def _canonical_sections(
     target: runtime_targets.RuntimeTarget,
     addr_profile: rom_address_profiles.AddressProfile,
 ) -> tuple[vqbh.SectionEntry, ...]:
+    active = frozenset(_canonical_active_features(target))
     sections: list[vqbh.SectionEntry] = [
         vqbh.SectionEntry(sec.section_id, sec.canonical_base, sec.size)
         for sec in partition_map_families(target.map_layout, addr_profile)
@@ -162,7 +178,7 @@ def _canonical_sections(
     if target.map_layout.eeprom_persistence is not None:
         ee = target.map_layout.eeprom_persistence.config
         sections.append(vqbh.SectionEntry("MS_PE", ee.start, ee.size))
-    if target.telemetry_layout is not None:
+    if "can_telemetry" in active and target.telemetry_layout is not None:
         ct = target.telemetry_layout.configuration
         sections.append(vqbh.SectionEntry("CAN_CFG", ct.start, ct.size))
     if target.launch_control_layout is not None:
@@ -185,9 +201,7 @@ def stamp_canonical_vqbh(
     selected_rom: str,
 ) -> tuple[bytes, bytes, tuple[str, ...]]:
     """Stamp a compact binary VQBH v2 at ``addr_profile.header_anchor_addr`` and re-checksum."""
-    active_features = tuple(
-        fid for fid in _CANONICAL_FEATURE_ORDER if target.layout_for(fid) is not None
-    )
+    active_features = _canonical_active_features(target)
     has_mspe = (
         "map_switching" in active_features and target.map_layout.eeprom_persistence is not None
     )
@@ -201,7 +215,7 @@ def stamp_canonical_vqbh(
     base_can_id = 0
     journal: tuple[vqbh.JournalEntry, ...] = ()
 
-    if target.telemetry_layout is not None:
+    if "can_telemetry" in active_features and target.telemetry_layout is not None:
         base_can_id = validated_profile.telemetry.can_id
         scan = mailbox.scan_mailbox_table(
             target.stock_image.data,
@@ -409,9 +423,7 @@ def build_modular_image(  # noqa: PLR0913
         requested_features = existing_vqbh.features
         effective_mspe = enable_mspe and existing_vqbh.has_mspe
     else:
-        requested_features = tuple(
-            fid for fid in _CANONICAL_FEATURE_ORDER if target.layout_for(fid) is not None
-        )
+        requested_features = _canonical_active_features(target)
         effective_mspe = enable_mspe
 
     configs: dict[str, bytes] = {}

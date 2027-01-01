@@ -380,18 +380,19 @@ def _validate_telemetry_sources(
                 f"{profile.rom}: unavailable telemetry zero source is not cleared runtime RAM"
             )
         ram_offset = _envelope_ram_offset(profile, map_layout)
-        active_ram = AddressRange(
-            telemetry_layout.ram.active.start + ram_offset,
-            telemetry_layout.ram.active.end + ram_offset,
+        state_tail = AddressRange(
+            telemetry_layout.ram.state.start + ram_offset + 0x1D,
+            telemetry_layout.ram.state.end + ram_offset,
         )
         zero_width = max(widths[key] for key in profile.telemetry_unavailable)
         zero_span = AddressRange(
             profile.telemetry_zero_source,
             profile.telemetry_zero_source + zero_width,
         )
-        if not active_ram.contains(zero_span):
+        if not state_tail.contains(zero_span):
             raise AddressProfileError(
-                f"{profile.rom}: unavailable telemetry zero source is not cleared runtime RAM"
+                f"{profile.rom}: unavailable telemetry zero source is not in the unused "
+                "cleared tail of CAN telemetry state RAM"
             )
     elif profile.telemetry_zero_source is not None and profile.capabilities.can_telemetry:
         raise AddressProfileError(f"{profile.rom}: unexpected telemetry zero source")

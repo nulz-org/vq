@@ -94,7 +94,7 @@ def _validate_layer_stack(target: RuntimeTarget, state: Classification, context:
         )
     if state.live_tuning == "absent":
         return
-    if target.live_tuning_layout is not None and target.live_tuning_layout.standalone_can:
+    if target.has_standalone_live_tuning:
         if (
             state.rotational_idle != "absent"
             or state.telemetry != "absent"

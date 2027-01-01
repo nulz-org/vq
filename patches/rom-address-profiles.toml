@@ -1327,8 +1327,8 @@ free_rom_start = 0x00162000
 free_rom_end = 0x00166000
 injected_rom_start = 0x00162108
 injected_rom_end = 0x00166000
-free_ram_start = 0xFFFF5600
-free_ram_end = 0xFFFF5A00
+free_ram_start = 0xFFFF2100
+free_ram_end = 0xFFFF7000
 injected_ram_start = 0xFFFF5600
 injected_ram_end = 0xFFFF5900
 telemetry_unavailable = [
@@ -1337,7 +1337,7 @@ telemetry_unavailable = [
     "exhaust_cvtc_target_raw",
     "knock_timing_state_raw",
 ]
-telemetry_zero_source = 0xFFFF57E0
+telemetry_zero_source = 0xFFFF571E
 
 [[layout.1ek7a.free_rom_windows]]
 name = "primary"
@@ -1355,8 +1355,8 @@ is_tail = true
 
 [[layout.1ek7a.free_ram_windows]]
 name = "primary"
-start = 0xFFFF5600
-end = 0xFFFF5A00
+start = 0xFFFF2100
+end = 0xFFFF7000
 verified = true
 
 [layout.1ek7a.hcan1_mailbox_table]
@@ -1368,7 +1368,7 @@ off_table_mb31_available = false
 [layout.1ek7a.capabilities]
 map_switching = true
 rolling_launch = false
-can_telemetry = false
+can_telemetry = true
 
 [layout.1ek7a.map_families]
 cold_idle_ignition_timing = 0x00013EDE
@@ -1402,8 +1402,8 @@ ignition_lookup_2 = [0x0007B50C, 0x0002A73C, 0x00162340]
 ignition_lookup_3 = [0x0007AB08, 0x0002A73C, 0x00162340]
 ignition_lookup_4 = [0x0007ADDC, 0x0002A73C, 0x00162340]
 ignition_lookup_5 = [0x0007B08C, 0x0002A73C, 0x00162340]
-ignition_state_lookup = [0x0007B07C, 0x00029F6C, 0x00165080]
-ignition_state_lookup_earlier = [0x0007AAEC, 0x00029F6C, 0x00165080]
+ignition_state_lookup = [0x0007B07C, 0x00029F6C, 0x00165400]
+ignition_state_lookup_earlier = [0x0007AAEC, 0x00029F6C, 0x00165400]
 overrun_cut_lookup = [0x0007D708, 0x0002B5DC, 0x00162480]
 overrun_restore_lookup = [0x0007DC18, 0x0002B5DC, 0x00162480]
 rev_fuel_cut_activation_curve_base = [0x0007CA1C, 0x00017D1E, 0xFFFF5614]
@@ -1521,24 +1521,24 @@ ltft_b1_raw = 0xFFFE92C8
 ltft_b2_raw = 0xFFFE92CA
 
 [layout.1ek7a.ignition_state_storage]
-adapter_start = 0x00165080
-adapter_end = 0x00165100
+adapter_start = 0x00165400
+adapter_end = 0x00165480
 
 [layout.1ek7a.ignition_state_storage.ignition_surface_state_3]
-pointer_table = 0x00165100
-copies = [0x00165180, 0x001651C0, 0x00165200, 0x00165240]
+pointer_table = 0x00165480
+copies = [0x00165500, 0x00165540, 0x00165580, 0x001655C0]
 
 [layout.1ek7a.ignition_state_storage.ignition_surface_state_4]
-pointer_table = 0x00165114
-copies = [0x00165280, 0x001652C0, 0x00165300, 0x00165340]
+pointer_table = 0x00165494
+copies = [0x00165600, 0x00165640, 0x00165680, 0x001656C0]
 
 [layout.1ek7a.ignition_state_storage.ignition_surface_state_5]
-pointer_table = 0x00165128
-copies = [0x00165380, 0x001653C0, 0x00165400, 0x00165440]
+pointer_table = 0x001654A8
+copies = [0x00165700, 0x00165740, 0x00165780, 0x001657C0]
 
 [layout.1ek7a.ignition_state_storage.ignition_surface_state_6_7]
-pointer_table = 0x0016513C
-copies = [0x00165480, 0x001654C0, 0x00165500, 0x00165540]
+pointer_table = 0x001654BC
+copies = [0x00165800, 0x00165840, 0x00165880, 0x001658C0]
 
 [layout.1ek7a.cruise_free]
 rom_start = 0x00166000
@@ -1574,7 +1574,7 @@ release_entry_word = 0xE5F0
 
 [layout.1ek7a.evidence]
 free_rom = "The stock image has an erased flash window from 0x00162000 through 0x00165FFF. The application checksums cover it. The runtime starts at 0x00162108."
-free_ram = "The periodic-access and boot-initialization audits place the runtime within 0xFFFF5600 through 0xFFFF59FF. Service 0xA0 mode 0x01 briefly tests each word with ordinary interrupts masked and restores it before unmasking. The runtime claims the first 0x300 bytes. The asynchronous diagnostic cases require bench validation."
+free_ram = "Boot init, linker-table, GBR, DMAC CH2, and static SH-2E pointer-bound audits verify 0xFFFF2100 through 0xFFFF6FFF (20,224 bytes) free above the startup zero-fill loop at 0x02EB3C..0x02EB4C (which clears through 0xFFFF2003 via cmp/hs against 0xFFFF2001) and below the 0xFFFF7000 stack watermark. Service 0xA0 mode 0x01 briefly tests each word with ordinary interrupts masked and restores it before unmasking; NMI handler writes zero ECU RAM."
 maps = "Reviewed exact 1EK7A call pools, calibration storage, native limiter consumers, and the ASCD selector and feedback dispatch bind the relocated five-slot runtime."
 can = "The main-loop snapshot call, both HCAN1 init calls, SLE1 vector, serializer dispatch, payload binding, and knock event path bind the transport runtime. The stock HCAN1 initializer reads 36 records at 0x9944. The mailbox 26 and 31 records at 0x99A8 and 0x99BC are inactive, mailbox 28 at 0x99B0 remains stock, and the A3 feedback record at 0x99C4 aliases mailbox 1. Completion tail-chains the stock SLE1 ISR."
 telemetry = "Exact matched accessors and stock diagnostic table offsets bind the ECU-RAM fields. The knock surface source tests bit 7 at 0xAC3DC; the LTFT neutral control tests and sets bit 5 at 0x86D04 and 0x86D24. Capture moves those bits into their respective wire positions. The P0014 and P0024 descriptors are absent, and the data slots of DIDs 0x1164 to 0x1166 have no active exhaust CVTC publisher. Scheduler 0x21274 copies the adjacent state bytes without snapshotting the knock surface byte; coordinator 0x73348 has no direct Q8 timing-map difference, inhibit-history update, or separate signed timing state. The corresponding fields use cleared reserved RAM."
@@ -1848,7 +1848,7 @@ free_rom_end = 0x0013FF00
 injected_rom_start = 0x0013B108
 injected_rom_end = 0x0013F000
 free_ram_start = 0xFFFF0C00
-free_ram_end = 0xFFFF1000
+free_ram_end = 0xFFFF7000
 injected_ram_start = 0xFFFF0C00
 injected_ram_end = 0xFFFF0F00
 telemetry_unavailable = [
@@ -1857,7 +1857,7 @@ telemetry_unavailable = [
     "exhaust_cvtc_target_raw",
     "knock_timing_state_raw",
 ]
-telemetry_zero_source = 0xFFFF0DE0
+telemetry_zero_source = 0xFFFF0D1E
 
 [[layout.1me3b.free_rom_windows]]
 name = "primary"
@@ -1894,7 +1894,7 @@ off_table_mb31_available = false
 [layout.1me3b.capabilities]
 map_switching = true
 rolling_launch = false
-can_telemetry = false
+can_telemetry = true
 
 [layout.1me3b.map_families]
 cold_idle_ignition_timing = 0x00013A1E
@@ -1928,8 +1928,8 @@ ignition_lookup_2 = [0x00079E24, 0x00029BA8, 0x0013B340]
 ignition_lookup_3 = [0x00079420, 0x00029BA8, 0x0013B340]
 ignition_lookup_4 = [0x000796F4, 0x00029BA8, 0x0013B340]
 ignition_lookup_5 = [0x000799A4, 0x00029BA8, 0x0013B340]
-ignition_state_lookup = [0x00079994, 0x000293D8, 0x0013E080]
-ignition_state_lookup_earlier = [0x00079404, 0x000293D8, 0x0013E080]
+ignition_state_lookup = [0x00079994, 0x000293D8, 0x0013E400]
+ignition_state_lookup_earlier = [0x00079404, 0x000293D8, 0x0013E400]
 overrun_cut_lookup = [0x0007BF08, 0x0002AA48, 0x0013B480]
 overrun_restore_lookup = [0x0007C3E4, 0x0002AA48, 0x0013B480]
 rev_fuel_cut_activation_curve_base = [0x0007B32C, 0x000172B6, 0xFFFF0C14]
@@ -2047,24 +2047,24 @@ ltft_b1_raw = 0xFFFE92CC
 ltft_b2_raw = 0xFFFE92CE
 
 [layout.1me3b.ignition_state_storage]
-adapter_start = 0x0013E080
-adapter_end = 0x0013E100
+adapter_start = 0x0013E400
+adapter_end = 0x0013E480
 
 [layout.1me3b.ignition_state_storage.ignition_surface_state_3]
-pointer_table = 0x0013E100
-copies = [0x0013E180, 0x0013E1C0, 0x0013E200, 0x0013E240]
+pointer_table = 0x0013E480
+copies = [0x0013E500, 0x0013E540, 0x0013E580, 0x0013E5C0]
 
 [layout.1me3b.ignition_state_storage.ignition_surface_state_4]
-pointer_table = 0x0013E114
-copies = [0x0013E280, 0x0013E2C0, 0x0013E300, 0x0013E340]
+pointer_table = 0x0013E494
+copies = [0x0013E600, 0x0013E640, 0x0013E680, 0x0013E6C0]
 
 [layout.1me3b.ignition_state_storage.ignition_surface_state_5]
-pointer_table = 0x0013E128
-copies = [0x0013E380, 0x0013E3C0, 0x0013E400, 0x0013E440]
+pointer_table = 0x0013E4A8
+copies = [0x0013E700, 0x0013E740, 0x0013E780, 0x0013E7C0]
 
 [layout.1me3b.ignition_state_storage.ignition_surface_state_6_7]
-pointer_table = 0x0013E13C
-copies = [0x0013E480, 0x0013E4C0, 0x0013E500, 0x0013E540]
+pointer_table = 0x0013E4BC
+copies = [0x0013E800, 0x0013E840, 0x0013E880, 0x0013E8C0]
 
 [layout.1me3b.ignition_unreferenced_routine]
 start = 0x000791A4
@@ -2104,7 +2104,7 @@ release_entry_word = 0xE5F0
 
 [layout.1me3b.evidence]
 free_rom = "AuditFreeRegion PASS for 0x00139dc4..0x0013feff: erased region with no recovered stock ownership; scalar-alias references begin at 0x0013ffec, above the declared end. Runtime uses the bounded 0x0013b108..0x0013efff envelope."
-free_ram = "TraceRamAccesses PASS for 0xffff0c00..0xffff0fff across the recovered 1ME3B executable census: no stock access reaches the allocation."
+free_ram = "TraceRamAccesses plus boot-kernel, linker-table, GBR, DMAC CH2, and Service 0xA0/01 audits verify 0xFFFF0C00 through 0xFFFF6FFF (25,600 bytes) free above the 0xFFFF0B08 boot-kernel ceiling and below the 0xFFFF7000 stack watermark: primary (0xFFFF0C00..0xFFFF1000) holds base runtime records and live_tuning (0xFFFF1000..0xFFFF7000) holds expanded feature allocations."
 maps = "Reviewed 1ND correspondence of the interpolation leaves, target call topology, exact stock storage, the native 190-byte fuel-cut state machine, and 1ME3B bank structure bind eighteen supported families. Stock ROM8[0x8A7D] bit 3 makes the ignition coordinator FUN_000797CC dispatch by the VVEL state code alone: the two 16x16 ignition families and the four 8x8 state-code families are every surface it reads besides the 8x8 reference surface 0x0000A584, which stays stock behind its own literal 0x00079E40. The literal 0x00079994 is the only pointer through which FUN_000797CC calls the 8x8 lookup 0x000293D8 for the four state-code surfaces. The routine at 0x000791a4..0x000797cb is a second coordinator copy with no inbound pointer or branch; its private literals stay stock."
 can = "Exact target HCAN1 initialization, SLE1 vector, serializer, mailbox records, payload binding, and knock-event path bind the transport runtime."
 telemetry = "ECU-RAM fields use per-layout source symbols, whose records own each address qualification. A source with an unresolved layout status or an explicitly unsupported wire role is encoded from cleared reserved RAM and remains unavailable in metadata. The exhaust CVTC candidates require independently reviewed target producer-consumer bindings before their fields can be exposed. The intake solenoid duty fields decode their x*25/64 percent source cells with the x*39/100 wire scale, within 0.16 percentage points. A one-bit source that the layout keeps in another bit than 7mfk moves into the wire bit that the contract decodes, and the other bits of its wire byte are cleared; a source of the dynamic page moves only while the page carries its default row."
@@ -2388,7 +2388,7 @@ free_rom_end = 0x0017FF80
 injected_rom_start = 0x00132108
 injected_rom_end = 0x00136000
 free_ram_start = 0xFFFF0C00
-free_ram_end = 0xFFFF1000
+free_ram_end = 0xFFFF7000
 injected_ram_start = 0xFFFF0C00
 injected_ram_end = 0xFFFF0F00
 telemetry_unavailable = [
@@ -2396,7 +2396,7 @@ telemetry_unavailable = [
     "exhaust_cvtc_actual_b2_raw",
     "exhaust_cvtc_target_raw",
 ]
-telemetry_zero_source = 0xFFFF0DE0
+telemetry_zero_source = 0xFFFF0D1E
 
 [[layout.1nd.free_rom_windows]]
 name = "primary"
@@ -2408,7 +2408,7 @@ is_tail = true
 [[layout.1nd.free_ram_windows]]
 name = "primary"
 start = 0xFFFF0C00
-end = 0xFFFF1000
+end = 0xFFFF7000
 verified = true
 
 [layout.1nd.hcan1_mailbox_table]
@@ -2420,7 +2420,7 @@ off_table_mb31_available = false
 [layout.1nd.capabilities]
 map_switching = true
 rolling_launch = false
-can_telemetry = false
+can_telemetry = true
 
 [layout.1nd.map_families]
 cold_idle_ignition_timing = 0x00013C12
@@ -2453,7 +2453,7 @@ ignition_lookup_1 = [0x00074FCC, 0x00028634, 0x00132340]
 ignition_lookup_2 = [0x00075290, 0x00028634, 0x00132340]
 ignition_lookup_3 = [0x00075584, 0x00028634, 0x00132340]
 ignition_lookup_4 = [0x000757B8, 0x00028634, 0x00132340]
-ignition_state_lookup = [0x00074FB0, 0x000285B4, 0x00135080]
+ignition_state_lookup = [0x00074FB0, 0x000285B4, 0x00135400]
 overrun_cut_lookup = [0x00077624, 0x000287CC, 0x00132480]
 overrun_restore_lookup = [0x00077ABC, 0x000287CC, 0x00132480]
 rev_fuel_cut_activation_curve_base = [0x00076CA4, 0x00017202, 0xFFFF0C14]
@@ -2575,24 +2575,24 @@ ltft_b1_raw = 0xFFFE9302
 ltft_b2_raw = 0xFFFE9304
 
 [layout.1nd.ignition_state_storage]
-adapter_start = 0x00135080
-adapter_end = 0x00135100
+adapter_start = 0x00135400
+adapter_end = 0x00135480
 
 [layout.1nd.ignition_state_storage.ignition_surface_state_3]
-pointer_table = 0x00135100
-copies = [0x00135180, 0x001351C0, 0x00135200, 0x00135240]
+pointer_table = 0x00135480
+copies = [0x00135500, 0x00135540, 0x00135580, 0x001355C0]
 
 [layout.1nd.ignition_state_storage.ignition_surface_state_4]
-pointer_table = 0x00135114
-copies = [0x00135280, 0x001352C0, 0x00135300, 0x00135340]
+pointer_table = 0x00135494
+copies = [0x00135600, 0x00135640, 0x00135680, 0x001356C0]
 
 [layout.1nd.ignition_state_storage.ignition_surface_state_5]
-pointer_table = 0x00135128
-copies = [0x00135380, 0x001353C0, 0x00135400, 0x00135440]
+pointer_table = 0x001354A8
+copies = [0x00135700, 0x00135740, 0x00135780, 0x001357C0]
 
 [layout.1nd.ignition_state_storage.ignition_surface_state_6_7]
-pointer_table = 0x0013513C
-copies = [0x00135480, 0x001354C0, 0x00135500, 0x00135540]
+pointer_table = 0x001354BC
+copies = [0x00135800, 0x00135840, 0x00135880, 0x001358C0]
 
 [layout.1nd.cruise_free]
 rom_start = 0x00136000
@@ -2628,7 +2628,7 @@ release_entry_word = 0xE5F0
 
 [layout.1nd.evidence]
 free_rom = "AuditFreeRegion PASS for 0x0012c990..0x0017ff7f: erased tail with no recovered stock ownership; runtime uses the bounded 0x00132108..0x00135fff envelope."
-free_ram = "TraceRamAccesses PASS for 0xffff0c00..0xffff0fff across the recovered 1ND0A executable census: no stock access reaches the allocation."
+free_ram = "TraceRamAccesses plus boot-kernel, linker-table, GBR, DMAC CH2, and Service 0xA0/01 audits verify 0xFFFF0C00 through 0xFFFF6FFF (25,600 bytes) free across the 1ND0A executable census above the 0xFFFF0B08 boot-kernel ceiling and below the 0xFFFF7000 stack watermark."
 maps = "Reviewed cross-generation interpolation correspondence, target call topology, exact stock storage, the native 190-byte fuel-cut state machine, and 1ND bank structure bind eighteen supported families. The two 16x16 ignition families and the four 8x8 state-code ignition families are the surfaces of the coordinator half that stock ROM8[0x8A2B] bit 5 executes; the three equal-byte surfaces of the gated half pass through the adapter. The literal 0x00074FB0 is the only pointer through which FUN_00074D98 calls the 8x8 lookup 0x000285B4 for the four state-code surfaces; the second literal 0x00075570 serves only the reference surface 0x0000A650, which the stock configuration leaves unread."
 can = "Exact target HCAN1 initialization, SLE1 vector, serializer, mailbox records, payload binding, and knock-event path bind the transport runtime."
 telemetry = "ECU-RAM fields use per-layout source symbols, whose records own each address qualification. A source with an unresolved layout status or an explicitly unsupported wire role is encoded from cleared reserved RAM and remains unavailable in metadata. The exhaust CVTC candidates require independently reviewed target producer-consumer bindings before their fields can be exposed. The intake solenoid duty fields decode their x*25/64 percent source cells with the x*39/100 wire scale, within 0.16 percentage points. A one-bit source that the layout keeps in another bit than 7mfk moves into the wire bit that the contract decodes, and the other bits of its wire byte are cleared; a source of the dynamic page moves only while the page carries its default row."
@@ -3680,11 +3680,10 @@ free_rom_end = 0x000E2700
 injected_rom_start = 0x000DE808
 injected_rom_end = 0x000E2700
 free_ram_start = 0xFFFF6000
-free_ram_end = 0xFFFF6600
+free_ram_end = 0xFFFF7000
 injected_ram_start = 0xFFFF6000
 injected_ram_end = 0xFFFF6300
 telemetry_unavailable = []
-telemetry_zero_source = 0xFFFF61E0
 
 [[layout.jk00c.free_rom_windows]]
 name = "primary"
@@ -3710,7 +3709,13 @@ is_tail = true
 [[layout.jk00c.free_ram_windows]]
 name = "primary"
 start = 0xFFFF6000
-end = 0xFFFF6600
+end = 0xFFFF7000
+verified = true
+
+[[layout.jk00c.free_ram_windows]]
+name = "secondary"
+start = 0xFFFF0C00
+end = 0xFFFF1000
 verified = true
 
 [layout.jk00c.hcan1_mailbox_table]
@@ -3722,7 +3727,7 @@ off_table_mb31_available = true
 [layout.jk00c.capabilities]
 map_switching = true
 rolling_launch = false
-can_telemetry = false
+can_telemetry = true
 
 [layout.jk00c.map_families]
 cold_idle_ignition_timing = 0x00014483
@@ -3742,7 +3747,7 @@ rev_limit_throttle_cut = 0x000094D6
 [layout.jk00c.map_hooks]
 cruise_feedback_serializer = [0x000C9FC4, 0x000CCB32, 0x000DFCE0]
 eeprom_periodic_task = [0x00021BC4, 0x0006A520, 0x000E31A0]
-exhaust_cvtc_target_lookup = [0x000C5B58, 0x00026D7C, 0x000E1700]
+exhaust_cvtc_target_lookup = [0x000C5B58, 0x00026D7C, 0x000E1B00]
 fuel_compensation_lookup_runtime = [0x0003D13C, 0x00026DB4, 0x000DEA80]
 fuel_compensation_lookup_startup = [0x0002DB84, 0x00026DB4, 0x000DEA80]
 idle_ignition_lookup = [0x0004C25C, 0x00026F74, 0x000E0700]
@@ -3873,10 +3878,10 @@ ltft_b1_raw = 0xFFFF2376
 ltft_b2_raw = 0xFFFF2378
 
 [layout.jk00c.extra_cvtc_storage]
-adapter_start = 0x000E1700
-adapter_end = 0x000E1740
-pointer_table = 0x000E1750
-copies = [0x000E1800, 0x000E1900, 0x000E1A00, 0x000E1B00]
+adapter_start = 0x000E1B00
+adapter_end = 0x000E1B40
+pointer_table = 0x000E1B50
+copies = [0x000E1C00, 0x000E1D00, 0x000E1E00, 0x000E1F00]
 
 [layout.jk00c.cruise_free]
 rom_start = 0x000E2800
@@ -3912,7 +3917,7 @@ release_entry_word = 0x4F13
 
 [layout.jk00c.evidence]
 free_rom = "AuditFreeRegion PASS for 0x000de800..0x000e26ff: 16,128 bytes of 0xff with zero instructions, data, functions, or references."
-free_ram = "TraceRamAccesses PASS for 0xffff6000..0xffff65ff across 2,382 recovered functions: zero accesses, calls, candidates, or decompiler failures."
+free_ram = "TraceRamAccesses plus boot-kernel, Standby-RAM trailer, DMAC CH2, and pointer-literal audits verify 0xFFFF6000..0xFFFF6FFF (4,096 bytes above the 0xFFFF5F62 Standby-RAM trailer and below the 0xFFFF7000 stack watermark) plus 0xFFFF0C00..0xFFFF0FFF (1,024 bytes above the 0xFFFF0AF4 boot-kernel ceiling, excluding the 0xFFFF013C..0xFFFF0800 SH7058 debug monitor)."
 maps = "Exact JK00D-to-JK00C function matches and target literals bind the local map addresses; both CVTC target families remain explicit."
 can = "Exact or directly corresponding HCAN functions and literals bind the vector, initialization paths, payload, mailbox table, and knock sources; mailbox 26 is stock inactive while mailbox 28 is occupied."
 telemetry = "The aligned target UDS table, direct RAM references, and exact target producer-consumer functions bind the schema-2 ECU fields to JK00C source symbols, which hold the evidence of each binding."
@@ -3935,11 +3940,10 @@ free_rom_end = 0x000E2700
 injected_rom_start = 0x000DE808
 injected_rom_end = 0x000E2700
 free_ram_start = 0xFFFF6000
-free_ram_end = 0xFFFF6600
+free_ram_end = 0xFFFF7000
 injected_ram_start = 0xFFFF6000
 injected_ram_end = 0xFFFF6300
 telemetry_unavailable = []
-telemetry_zero_source = 0xFFFF61E0
 
 [[layout.jk00d.free_rom_windows]]
 name = "primary"
@@ -3965,7 +3969,13 @@ is_tail = true
 [[layout.jk00d.free_ram_windows]]
 name = "primary"
 start = 0xFFFF6000
-end = 0xFFFF6600
+end = 0xFFFF7000
+verified = true
+
+[[layout.jk00d.free_ram_windows]]
+name = "secondary"
+start = 0xFFFF0C00
+end = 0xFFFF1000
 verified = true
 
 [layout.jk00d.hcan1_mailbox_table]
@@ -3977,7 +3987,7 @@ off_table_mb31_available = true
 [layout.jk00d.capabilities]
 map_switching = true
 rolling_launch = false
-can_telemetry = false
+can_telemetry = true
 
 [layout.jk00d.map_families]
 cold_idle_ignition_timing = 0x00014493
@@ -3997,7 +4007,7 @@ rev_limit_throttle_cut = 0x000094E4
 [layout.jk00d.map_hooks]
 cruise_feedback_serializer = [0x000CA700, 0x000CD26E, 0x000DFCE0]
 eeprom_periodic_task = [0x00021BC4, 0x0006A520, 0x000E31A0]
-exhaust_cvtc_target_lookup = [0x000C5B94, 0x00026D7C, 0x000E1700]
+exhaust_cvtc_target_lookup = [0x000C5B94, 0x00026D7C, 0x000E1B00]
 fuel_compensation_lookup_runtime = [0x0003D13C, 0x00026DB4, 0x000DEA80]
 fuel_compensation_lookup_startup = [0x0002DB84, 0x00026DB4, 0x000DEA80]
 idle_ignition_lookup = [0x0004C260, 0x00026F74, 0x000E0700]
@@ -4128,10 +4138,10 @@ ltft_b1_raw = 0xFFFF237E
 ltft_b2_raw = 0xFFFF2380
 
 [layout.jk00d.extra_cvtc_storage]
-adapter_start = 0x000E1700
-adapter_end = 0x000E1740
-pointer_table = 0x000E1750
-copies = [0x000E1800, 0x000E1900, 0x000E1A00, 0x000E1B00]
+adapter_start = 0x000E1B00
+adapter_end = 0x000E1B40
+pointer_table = 0x000E1B50
+copies = [0x000E1C00, 0x000E1D00, 0x000E1E00, 0x000E1F00]
 
 [layout.jk00d.cruise_free]
 rom_start = 0x000E2800
@@ -4167,7 +4177,7 @@ release_entry_word = 0x4F13
 
 [layout.jk00d.evidence]
 free_rom = "AuditFreeRegion PASS for 0x000de800..0x000e26ff: 16,128 bytes of 0xff with zero instructions, data, functions, or references."
-free_ram = "TraceRamAccesses PASS for 0xffff6000..0xffff65ff across 2,387 recovered functions: zero accesses, calls, candidates, or decompiler failures."
+free_ram = "TraceRamAccesses plus boot-kernel, Standby-RAM trailer, DMAC CH2, and pointer-literal audits verify 0xFFFF6000..0xFFFF6FFF (4,096 bytes above the 0xFFFF5F76 Standby-RAM trailer and below the 0xFFFF7000 stack watermark) plus 0xFFFF0C00..0xFFFF0FFF (1,024 bytes above the 0xFFFF0AF4 boot-kernel ceiling, excluding the 0xFFFF013C..0xFFFF0800 SH7058 debug monitor)."
 maps = "Reviewed interpolation correspondence, exact map contents, homologous call topology, and target literal references bind all families; the intake-cam and exhaust-cam target families switch independently."
 can = "HCAN initialization, vector, serializer, payload, mailbox table, and knock bindings are recovered from target call topology and literal references; mailbox 26 is stock inactive while mailbox 28 is occupied."
 telemetry = "Direct RAM-reference pairs, exact UDS pointer-table positions, producer-consumer topology, and reviewed target function listings bind the schema-2 ECU fields to JK00D source symbols, which hold the evidence of each binding."
@@ -4198,7 +4208,7 @@ telemetry_unavailable = [
     "exhaust_cvtc_actual_b2_raw",
     "exhaust_cvtc_target_raw",
 ]
-telemetry_zero_source = 0xFFFF0DE0
+telemetry_zero_source = 0xFFFF0D1E
 
 [[layout.jk78c.free_rom_windows]]
 name = "cal_envelope"
@@ -4221,6 +4231,12 @@ start = 0xFFFF0C00
 end = 0xFFFF1000
 verified = true
 
+[[layout.jk78c.free_ram_windows]]
+name = "upper"
+start = 0xFFFF6600
+end = 0xFFFF7000
+verified = true
+
 [layout.jk78c.hcan1_mailbox_table]
 mailbox_table_start = 0x0000944A
 mailbox_record_count = 30
@@ -4230,7 +4246,7 @@ off_table_mb31_available = true
 [layout.jk78c.capabilities]
 map_switching = true
 rolling_launch = false
-can_telemetry = false
+can_telemetry = true
 
 [layout.jk78c.map_families]
 cold_idle_ignition_timing = 0x000137E0
@@ -4413,7 +4429,7 @@ release_entry_word = 0x9513
 
 [layout.jk78c.evidence]
 free_rom = "The 0x0001caac..0x0001ffff envelope is erased; recovered stock references at 0x0001e30c and in the final reserve remain outside every runtime write range."
-free_ram = "TraceRamAccesses PASS for 0xffff0c00..0xffff0fff across 2,969 recovered functions: zero accesses, calls, candidates, or decompiler failures."
+free_ram = "TraceRamAccesses plus boot-kernel, linker-table, Standby-RAM trailer, DMAC CH2, and pointer-literal audits verify 0xFFFF0C00..0xFFFF0FFF (1,024 bytes above the 0xFFFF0AF4 boot-kernel ceiling, excluding the 0xFFFF013C..0xFFFF0800 SH7058 debug monitor) plus 0xFFFF6600..0xFFFF6FFF (2,560 bytes above the 0xFFFF652A Standby-RAM trailer and below the 0xFFFF7000 stack watermark)."
 maps = "Reviewed JK08A-to-JK78C interpolation contracts, target call topology, bank-local storage, and the native 190-byte fuel-cut state machine bind fourteen supported VQ37 families. The two ignition families are the 16x16 surfaces of the coordinator half that stock ROM8[0x8965] bit 5 executes; the three equal-byte surfaces of the gated half pass through the adapter."
 can = "HCAN1 D800 initialization, the SLE1 vector, exact serializer, mailbox records, payload binding, and knock-event path bind the transport runtime."
 telemetry = "ECU-RAM fields use per-layout source symbols, whose records own each address qualification. A source with an unresolved layout status or an explicitly unsupported wire role is encoded from cleared reserved RAM and remains unavailable in metadata. The exhaust CVTC candidates require independently reviewed target producer-consumer bindings before their fields can be exposed. The intake solenoid duty fields decode their x*25/64 percent source cells with the x*39/100 wire scale, within 0.16 percentage points. A one-bit source that the layout keeps in another bit than 7mfk moves into the wire bit that the contract decodes, and the other bits of its wire byte are cleared; a source of the dynamic page moves only while the page carries its default row."

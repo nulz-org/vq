@@ -135,10 +135,11 @@ def _rebuild(
         for element in calibration.elements:
             data[element.address : element.end] = element.data
         return bytes(rom_checksums.recalculate(data, target.checksum_layout)), "absent"
+    telemetry_default_active = (
+        target.telemetry_layout is not None and not target.has_standalone_live_tuning
+    )
     valid_telemetry = (
-        ("current",)
-        if target.telemetry_layout is not None
-        else ("current", extract_calibration.ABSENT)
+        ("current",) if telemetry_default_active else ("current", extract_calibration.ABSENT)
     )
     if states["rolling_launch"] not in ("current", extract_calibration.ABSENT) or (
         states["can_telemetry"] not in valid_telemetry

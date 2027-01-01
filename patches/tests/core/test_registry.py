@@ -70,8 +70,15 @@ def test_registry_supports_rom_replaces_hardcoded_1me3b_branch() -> None:
 
     can = registry.feature("can_telemetry")
     assert can.supports_rom("JK08A", profile=profiles["JK08A"])
-    assert not can.supports_rom("1ND0A", profile=profiles["1ND0A"])
-    assert not can.supports_rom("1EK7A", profile=profiles["1EK7A"])
+    assert can.supports_rom("1ND0A", profile=profiles["1ND0A"])
+    assert can.supports_rom("1EK7A", profile=profiles["1EK7A"])
+    from dataclasses import replace
+
+    disabled = replace(
+        profiles["1ND0A"],
+        capabilities=replace(profiles["1ND0A"].capabilities, can_telemetry=False),
+    )
+    assert not can.supports_rom("1ND0A", profile=disabled)
 
 
 def test_discover_rom_manifests_rejects_duplicate_source_rom(tmp_path: Path) -> None:

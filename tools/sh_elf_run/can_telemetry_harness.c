@@ -79,6 +79,9 @@
 #define MAILBOX26_MASK 0x0400U
 #define MAILBOX28_MASK 0x1000U
 #endif
+#ifndef WATCH_BELOW_ADDR
+#define WATCH_BELOW_ADDR 0x00feffffU
+#endif
 #define KNOCK_MARGIN_OFFSET 16U
 #define KNOCK_MARGIN_IDLE 32767U
 #define EVALUATOR_STAGE 0x0100ff00U
@@ -761,7 +764,14 @@ static int test_control_commands_and_watch_protocol(void)
     if (!expect_u32("wslot-unalign4", watch[0x01] & 0x0fU, 4U))
         return 0;
 
-    make_cmd(cmd, 0x11U, 0x01U, 0x01U, 0xfeU, 0xffU, 0xffU);
+    make_cmd(
+        cmd,
+        0x11U,
+        0x01U,
+        0x01U,
+        (uint8_t)((WATCH_BELOW_ADDR >> 16) & 0xffU),
+        (uint8_t)((WATCH_BELOW_ADDR >> 8) & 0xffU),
+        (uint8_t)(WATCH_BELOW_ADDR & 0xffU));
     arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
     (void)invoke_r4(CONTROL_POLL, 0U);
     if (!expect_u32("wslot-below", watch[0x01] & 0x0fU, 4U))
@@ -1044,6 +1054,58 @@ static int test_eight_phase_schedule_and_watch_roundtrip(void)
         return 0;
     if (!expect_u32("sched-fault-cleared-bank-a", state[0x07], 0x10U))
         return 0;
+
+    /* Verify Dynamic Watch sub_group=1, idx=1 writes active watch+0x30 without
+       corrupting the cleared zero-source tail can_state[0x1E..0x1F] or any
+       frame slot bound to it (unavailable ECU fields / absent LC fields). */
+    ram_pointer(0xffff300aU)[0] = 0xccU;
+    ram_pointer(0xffff300bU)[0] = 0xddU;
+    make_cmd(cmd, 0x11U, 0x06U, (uint8_t)((0U << 6) | (0U << 3) | 2U), 0xffU, 0x30U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x11U, 0x06U, (uint8_t)((1U << 6) | (0U << 3) | 2U), 0xffU, 0x30U, 0x08U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x11U, 0x06U, (uint8_t)((1U << 6) | (1U << 3) | 2U), 0xffU, 0x30U, 0x0aU);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x12U, 0x06U, 0x12U, 0x12U, 0x00U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("watch-sg1-idx1-armed", watch[0x00], 0x46U))
+        return 0;
+    if (read_u32(watch + 0x30U) == 0U)
+        return fail("watch-sg1-idx1-nonzero", 0U, 1U);
+    if (!expect_u32("zero-tail-intact", read_u16(state + 0x1eU), 0U))
+        return 0;
+    for (tick = 0U; tick < 8U; ++tick) {
+        unsigned q_idx;
+        unsigned q_count;
+        volatile uint8_t *active_bank;
+        (void)invoke_r4(CAPTURE, 0U);
+        if (!expect_u32("zero-tail-post-cap", read_u16(state + 0x1eU), 0U))
+            return 0;
+        active_bank = (state[0x00] == 0U) ? bank_a : bank_b;
+        q_count = state[0x04];
+        for (q_idx = 0U; q_idx < q_count; ++q_idx) {
+            volatile uint8_t *entry = active_bank + q_idx * BANK_STRIDE;
+            uint16_t frame_id = (uint16_t)(read_u16(entry) >> 4);
+            if (frame_id >= BASE_CAN_ID && frame_id < BASE_CAN_ID + 9U) {
+                unsigned f_idx = (unsigned)(frame_id - BASE_CAN_ID);
+                unsigned b_idx;
+                for (b_idx = 0U; b_idx < 8U; ++b_idx) {
+                    uint32_t src_addr = read_u32(rom_pointer(TABLE + (f_idx * 8U + b_idx) * 4U));
+                    if (src_addr == TELEMETRY_STATE + 0x1eU
+                        || src_addr == TELEMETRY_STATE + 0x1fU) {
+                        if (!expect_u32("zero-slot-preserved", entry[2U + b_idx], 0U))
+                            return 0;
+                    }
+                }
+            }
+        }
+        if (!drain_active_bank_and_emit(0))
+            return 0;
+    }
 
     /* Direct invoke of REQUEST_FRAME for both Bank A and Bank B. */
     reset_environment();

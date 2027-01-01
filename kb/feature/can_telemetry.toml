@@ -365,9 +365,7 @@ stock_sle1_isr = "stock_sle1_isr/fn"
 
 [[target]]
 layout = "1ek7a"
-status = "planned"
-note = """
-CAN Telemetry v3 porting is deferred until JK08A v3 is vehicle-validated."""
+status = "supported"
 feedback_payload_offset = 322
 mailbox_index = 26
 mailbox_mask = 1024
@@ -521,9 +519,7 @@ stock_sle1_isr = "stock_sle1_isr/fn"
 
 [[target]]
 layout = "1me3b"
-status = "planned"
-note = """
-CAN Telemetry v3 porting is deferred until JK08A v3 is vehicle-validated."""
+status = "supported"
 feedback_payload_offset = 322
 mailbox_index = 26
 mailbox_mask = 1024
@@ -680,9 +676,7 @@ stock_sle1_isr = "stock_sle1_isr/fn"
 
 [[target]]
 layout = "1nd"
-status = "planned"
-note = """
-CAN Telemetry v3 porting is deferred until JK08A v3 is vehicle-validated."""
+status = "supported"
 feedback_payload_offset = 322
 mailbox_index = 26
 mailbox_mask = 1024
@@ -1080,9 +1074,7 @@ stock_sle1_isr = "stock_sle1_isr/fn"
 
 [[target]]
 layout = "jk00c"
-status = "planned"
-note = """
-CAN Telemetry v3 porting is deferred until JK08A v3 is vehicle-validated."""
+status = "supported"
 feedback_payload_offset = 42
 mailbox_index = 26
 mailbox_mask = 1024
@@ -1157,9 +1149,7 @@ symbol = "ltft_publication_neutral_control/ram"
 
 [[target]]
 layout = "jk00d"
-status = "planned"
-note = """
-CAN Telemetry v3 porting is deferred until JK08A v3 is vehicle-validated."""
+status = "supported"
 feedback_payload_offset = 42
 mailbox_index = 26
 mailbox_mask = 1024
@@ -1235,9 +1225,7 @@ symbol = "ltft_publication_neutral_control/ram"
 
 [[target]]
 layout = "jk78c"
-status = "planned"
-note = """
-CAN Telemetry v3 porting is deferred until JK08A v3 is vehicle-validated."""
+status = "supported"
 feedback_payload_offset = 42
 mailbox_index = 26
 mailbox_mask = 1024

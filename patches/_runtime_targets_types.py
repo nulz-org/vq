@@ -128,6 +128,10 @@ class RuntimeTarget:
     live_tuning_layout: LiveTuningLayout | None = None
     live_tuning_payloads: dict[str, bytes] | None = None
 
+    @property
+    def has_standalone_live_tuning(self) -> bool:
+        return bool(self.live_tuning_layout is not None and self.live_tuning_layout.standalone_can)
+
     def layout_for(self, feature_key: str) -> object | None:
         return {
             "map_switching": self.map_layout,

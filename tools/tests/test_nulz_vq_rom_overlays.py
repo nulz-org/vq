@@ -44,11 +44,11 @@ _CANONICAL_LAYOUT_FEATURES: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         ("map_switching", "launch_control", "can_telemetry", "rotational_idle", "live_tuning"),
     ),
     ("1ME3B", "1me3b", ("map_switching", "live_tuning")),
-    ("JK00C", "jk00c", ("map_switching",)),
-    ("JK00D", "jk00d", ("map_switching",)),
-    ("JK78C", "jk78c", ("map_switching",)),
-    ("1ND0A", "1nd", ("map_switching",)),
-    ("1EK7A", "1ek7a", ("map_switching",)),
+    ("JK00C", "jk00c", ("map_switching", "can_telemetry")),
+    ("JK00D", "jk00d", ("map_switching", "can_telemetry")),
+    ("JK78C", "jk78c", ("map_switching", "can_telemetry")),
+    ("1ND0A", "1nd", ("map_switching", "can_telemetry")),
+    ("1EK7A", "1ek7a", ("map_switching", "can_telemetry")),
 )
 
 

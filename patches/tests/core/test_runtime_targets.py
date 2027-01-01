@@ -134,7 +134,7 @@ def test_the_ignition_state_template_uses_symbolic_equ_bindings():
         "MS_SELECTOR_STATE",
     ):
         assert token in source
-    syms = target_symbols.symbols_for_rom("1ND0A")
+    syms = target_symbols.symbols_for_rom("1ND0A", feature="map_switching")
     profile = runtime_targets.rom_address_profiles.profile_for_rom("1ND0A")
     rom_offset = profile.injected_rom.start - map_switching.load_layout().free_rom.start
     template = runtime_targets.ignition_state_template()
@@ -205,8 +205,10 @@ def test_relocated_8mfk_target_has_complete_projected_runtime(layout_id):
     assert target.map_layout.variant == "dual-cvtc"
     assert target.launch_control_layout is None
     assert not target.launch_control_payloads
-    assert (target.telemetry_layout is not None) == profile.capabilities.can_telemetry
-    assert bool(target.telemetry_payloads) == profile.capabilities.can_telemetry
+    assert target.telemetry_layout is not None
+    assert set(target.telemetry_payloads) == {
+        unit.key for unit in target.telemetry_layout.assembly_units
+    }
     assert set(profile.map_family_by_key) <= set(target.map_layout.family_by_key)
     assert set(target.map_payloads) == {unit.key for unit in target.map_layout.assembly_units}
 
@@ -281,12 +283,12 @@ def test_hr_flags_decoupled_from_has_dual_cvtc_and_single_exhaust():
     assert syms_jk08a["MS_FEEDBACK_PRESERVE_STOCK_MIL"] == 0
     assert syms_jk08a["LT_CLEAR_LONGS"] == 0x0350
 
-    syms_jk00c = target_symbols.symbols_for_profile(jk00c)
+    syms_jk00c = target_symbols.symbols_for_profile(jk00c, feature="map_switching")
     assert syms_jk00c["MS_LIMITER_THROTTLE_UNALIGNED"] == 1
     assert syms_jk00c["CF_RPM_COARSE_16BIT"] == 1
     assert syms_jk00c["MS_FEEDBACK_PRESERVE_STOCK_MIL"] == 1
 
-    syms_jk00d = target_symbols.symbols_for_profile(jk00d)
+    syms_jk00d = target_symbols.symbols_for_profile(jk00d, feature="map_switching")
     assert syms_jk00d["MS_LIMITER_THROTTLE_UNALIGNED"] == 0
     assert syms_jk00d["CF_RPM_COARSE_16BIT"] == 1
     assert syms_jk00d["MS_FEEDBACK_PRESERVE_STOCK_MIL"] == 1
@@ -301,8 +303,10 @@ def test_vq37_target_has_complete_target_specific_runtime(layout_id):
     assert (target.family, target.map_layout.variant) == (profile.family, profile.map_variant)
     assert target.launch_control_layout is None
     assert not target.launch_control_payloads
-    assert (target.telemetry_layout is not None) == profile.capabilities.can_telemetry
-    assert bool(target.telemetry_payloads) == profile.capabilities.can_telemetry
+    assert target.telemetry_layout is not None
+    assert set(target.telemetry_payloads) == {
+        unit.key for unit in target.telemetry_layout.assembly_units
+    }
     assert set(profile.map_family_by_key) <= set(target.map_layout.family_by_key)
     assert set(target.map_payloads) == {unit.key for unit in target.map_layout.assembly_units}
     assert (
@@ -364,7 +368,8 @@ def test_exact_code_1nd_targets_share_payloads_but_not_stage_hashes():
 
     assert zero.map_payloads == three.map_payloads
     assert not zero.launch_control_payloads and not three.launch_control_payloads
-    assert not zero.telemetry_payloads and not three.telemetry_payloads
+    assert zero.telemetry_payloads and three.telemetry_payloads
+    assert zero.telemetry_payloads == three.telemetry_payloads
     zero_stage = map_switching.compose(
         layout=zero.map_layout, image=zero.stock_image, blobs=zero.map_payloads
     )
@@ -847,7 +852,7 @@ def test_jk78c_builder_accepts_only_the_stock_image(jk78c_inputs):
     assert build_rom.build_image(images["base"], rom="JK78C").data == expected
     rebuilt = build_rom.build_image(images["runtime"], rom="JK78C")
     assert rebuilt.rolled_back is True
-    assert rebuilt.features == ("map_switching",)
+    assert rebuilt.features == ("map_switching", "can_telemetry")
     non_vqbh = bytearray(images["runtime"])
     anchor = rom_address_profiles.profile_for_rom("JK78C").header_anchor_addr
     non_vqbh[anchor : anchor + 256] = b"\xff" * 256
@@ -881,3 +886,33 @@ def test_jk78c_rejects_foreign_bytes_outside_runtime_writes(jk78c_inputs, state,
         match=f"change at {address:#x} is outside the calibration ranges of JK78C",
     ):
         extract_calibration.extract(bytes(source), rom="JK78C")
+
+
+def test_relocated_telemetry_slots_route_absent_lc_and_unavailable_fields_to_cleared_tail():
+    from patches import _runtime_targets_render, can_telemetry, launch_control, map_switching
+
+    base_map = map_switching.load_layout()
+    base_can = can_telemetry.load_layout()
+    base_lc = launch_control.load_layout()
+
+    for layout_id in runtime_targets.SUPPORTED_LAYOUTS:
+        profile = rom_address_profiles.profile_for_layout(layout_id)
+        if not profile.capabilities.can_telemetry:
+            continue
+        manifest, slots = _runtime_targets_render._telemetry_table_slots(profile)
+        ram_offset = profile.injected_ram.start - base_map.ram.reservation.start
+        expected_zero = base_can.ram.state.start + ram_offset + 0x1E
+        by_name = {f.name: f for f in manifest.fields}
+
+        for lc_field, lc_off in (("rolling_launch_phase", 0), ("rolling_launch_abort_reason", 1)):
+            f = by_name[lc_field]
+            actual = slots[(f.frame, f.offset)]
+            if profile.capabilities.rolling_launch:
+                assert actual == base_lc.ram.base_state.start + ram_offset + lc_off
+            else:
+                assert actual == expected_zero, f"{layout_id}.{lc_field}: {actual:#x}"
+
+        for unavail in profile.telemetry_unavailable:
+            f = by_name[unavail]
+            for byte_idx in range(f.width):
+                assert slots[(f.frame, f.offset + byte_idx)] == expected_zero + byte_idx
