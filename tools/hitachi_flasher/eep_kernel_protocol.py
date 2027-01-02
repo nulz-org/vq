@@ -175,7 +175,13 @@ class EepKernelClient:
     def flush(self) -> None:
         self.transport.flush()
 
-    def request(self, pdu: bytes, *, timeout_s: float | None = None) -> bytes:
+    def request(
+        self,
+        pdu: bytes,
+        *,
+        timeout_s: float | None = None,
+        quiet: bool = False,
+    ) -> bytes:
         raw = bytes(pdu)
         if not (1 <= len(raw) <= EEP_ISOTP_SF_MAX_LEN):
             raise ValueError(
@@ -188,7 +194,10 @@ class EepKernelClient:
         resp = bytes(self.transport.request(raw, timeout_s=wait_s))
         if len(resp) >= 3 and resp[0] == EEP_RESP_NRC:
             err = EepKernelNrcError(resp[1], resp[2], resp)
-            log.warning("%s", err)
+            if quiet:
+                log.debug("%s", err)
+            else:
+                log.warning("%s", err)
             raise err
         if not resp or resp[0] != pos_id:
             raise EepKernelError(
@@ -197,8 +206,8 @@ class EepKernelClient:
             )
         return resp
 
-    def ping(self, *, timeout_s: float | None = None) -> EepKernelInfo:
-        resp = self.request(bytes((EEP_CMD_PING,)), timeout_s=timeout_s)
+    def ping(self, *, timeout_s: float | None = None, quiet: bool = False) -> EepKernelInfo:
+        resp = self.request(bytes((EEP_CMD_PING,)), timeout_s=timeout_s, quiet=quiet)
         if len(resp) < 7 or resp[1] != 0 or resp[2:5] != b"EEP":
             raise EepKernelError(f"unexpected PING response: {resp.hex()}")
         ver = resp[5]
