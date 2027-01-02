@@ -448,8 +448,6 @@ def build_live_tuning_overlay(  # noqa: PLR0913
     if lt_ctx is None:
         return None
     lt_sec = sections.get("LT_CFG")
-    if lt_sec is None:
-        raise ValueError(f"{canonical_rom}: live_tuning context present without LT_CFG section")
 
     emit_by_addr, axisview_addrs = _load_offline_stock_models(
         canonical_rom,
@@ -470,15 +468,21 @@ def build_live_tuning_overlay(  # noqa: PLR0913
 
     rom_meta = lt_ctx["rom_meta"]
     raw_pm = dict(rom_meta["protocol_meta"])
-    config_addr = int(raw_pm.pop("config_addr"))
-    lt_base = int(lt_sec["base"])
-    lt_size = int(lt_sec["size"])
-    config_offset = config_addr - lt_base
-    if not (0 <= config_offset < lt_size):
-        raise ValueError(
-            f"{canonical_rom}: LT_CFG config_addr {config_addr:#x} outside "
-            f"[{lt_base:#x}, {lt_base + lt_size:#x})"
-        )
+    raw_config_addr = raw_pm.pop("config_addr", None)
+    if lt_sec is not None:
+        if raw_config_addr is None:
+            raise ValueError(f"{canonical_rom}: LT_CFG section present without config_addr")
+        config_addr = int(raw_config_addr)
+        lt_base = int(lt_sec["base"])
+        lt_size = int(lt_sec["size"])
+        config_offset = config_addr - lt_base
+        if not (0 <= config_offset < lt_size):
+            raise ValueError(
+                f"{canonical_rom}: LT_CFG config_addr {config_addr:#x} outside "
+                f"[{lt_base:#x}, {lt_base + lt_size:#x})"
+            )
+    else:
+        config_offset = 0
     protocol_meta = {
         "config_section_id": "LT_CFG",
         "config_offset": config_offset,

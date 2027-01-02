@@ -66,16 +66,6 @@ def _capabilities_for_profile(
             "rotational_idle": FeatureCapability("rotational_idle", supported=True, requires=()),
             "live_tuning": FeatureCapability("live_tuning", supported=True, requires=()),
         }
-    if profile.layout_id == "1me3b":
-        return {
-            "map_switching": FeatureCapability("map_switching", supported=True, requires=()),
-            "launch_control": FeatureCapability("launch_control", supported=False),
-            "can_telemetry": FeatureCapability(
-                "can_telemetry", supported=profile.capabilities.can_telemetry, requires=()
-            ),
-            "rotational_idle": FeatureCapability("rotational_idle", supported=False),
-            "live_tuning": FeatureCapability("live_tuning", supported=True, requires=()),
-        }
     return {
         "map_switching": FeatureCapability("map_switching", supported=True, requires=()),
         "launch_control": FeatureCapability("launch_control", supported=False),
@@ -83,7 +73,7 @@ def _capabilities_for_profile(
             "can_telemetry", supported=profile.capabilities.can_telemetry, requires=()
         ),
         "rotational_idle": FeatureCapability("rotational_idle", supported=False),
-        "live_tuning": FeatureCapability("live_tuning", supported=False),
+        "live_tuning": FeatureCapability("live_tuning", supported=profile.is_sh7059, requires=()),
     }
 
 

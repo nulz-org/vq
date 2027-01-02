@@ -144,7 +144,7 @@ def test_7mfk_valid_feature_subsets_and_chain_hooks(features: tuple[str, ...]) -
     [
         ("1ME3B", ("launch_control",)),
         ("1ME3B", ("rotational_idle",)),
-        ("1ND0A", ("live_tuning",)),
+        ("1ND0A", ("rotational_idle",)),
         ("1ND0A", ("launch_control",)),
     ],
 )
