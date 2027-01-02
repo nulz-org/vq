@@ -20,6 +20,7 @@ from patches import build_rom, layout_build_spec, live_tuning, rom_address_profi
 from tools.rom_builder import (
     BuildPlanError,
     BuildRequest,
+    FeatureGraphError,
     MailboxAllocationError,
     extract_overlay_index_for_identify,
     identify,
@@ -515,8 +516,9 @@ def test_all_177_live_tunable_roms_build_and_4_icc_roms_fail_closed(
             raw = fleet_images[rom_name].data
             if rom_name in ZERO_TABLE_FREE_ICC_ROMS:
                 icc_roms.append(rom_name)
+                expected_err = FeatureGraphError if layout_id == "1cj1b" else MailboxAllocationError
                 for features in (("live_tuning",), ("can_telemetry", "live_tuning")):
-                    with pytest.raises(MailboxAllocationError):
+                    with pytest.raises(expected_err):
                         plan_build(raw, spec, bundle, BuildRequest(features=features))
             else:
                 lt_ok_roms.append(rom_name)

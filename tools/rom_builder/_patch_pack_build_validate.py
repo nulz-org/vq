@@ -315,3 +315,52 @@ def validate_hcan1_mailbox_table(raw: object, *, label: str) -> None:
     if type(mb.get("off_table_mb31_available")) is not bool:
         raise RomBuilderError(f"{label}.off_table_mb31_available must be a boolean")
     _req_str(mb.get("driver_generation"), f"{label}.driver_generation")
+
+
+def decode_overlay_map_slot(
+    raw_slot: object,
+    *,
+    label: str = "map_slot",
+) -> dict[str, Any]:
+    """Decode pipe-delimited string, compact list, or dict ``map_slot``."""
+    if isinstance(raw_slot, (str, list)):
+        parts: list[Any] = raw_slot.split("|") if isinstance(raw_slot, str) else raw_slot
+        if len(parts) not in (5, 6):
+            raise RomBuilderError(f"{label}: compact map_slot must have 5 or 6 items")
+        tid = _req_str(parts[0], f"{label}[0].id")
+        name = _req_str(parts[1], f"{label}[1].name")
+        base_id = _req_str(parts[2], f"{label}[2].compare_base_table_id")
+        sec_id = _req_str(parts[3], f"{label}[3].section_id")
+        if isinstance(raw_slot, str):
+            raw_off = _req_str(parts[4], f"{label}[4].offset")
+            try:
+                off = int(raw_off, 16)
+            except ValueError as exc:
+                raise RomBuilderError(f"{label}[4].offset: invalid hex {raw_off!r}") from exc
+        else:
+            off = _req_int(parts[4], f"{label}[4].offset")
+        feat_id = (
+            _req_str(parts[5], f"{label}[5].feature_id") if len(parts) == 6 else "map_switching"
+        )
+    else:
+        slot = _req_map(raw_slot, label)
+        if "address" in slot:
+            raise RomBuilderError(
+                f"{label}: map_slot {slot.get('id')!r} must be address-independent"
+            )
+        tid = _req_str(slot.get("id"), f"{label}.id")
+        name = _req_str(slot.get("name"), f"{label}.name")
+        base_id = _req_str(slot.get("compare_base_table_id"), f"{label}.compare_base_table_id")
+        sec_id = _req_str(slot.get("section_id"), f"{label}.section_id")
+        off = _req_int(slot.get("offset"), f"{label}.offset")
+        feat_id = _req_str(slot.get("feature_id", "map_switching"), f"{label}.feature_id")
+    if off < 0:
+        raise RomBuilderError(f"{label}: map_slot {tid!r} has negative offset {off}")
+    return {
+        "id": tid,
+        "name": name,
+        "feature_id": feat_id,
+        "compare_base_table_id": base_id,
+        "section_id": sec_id,
+        "offset": off,
+    }

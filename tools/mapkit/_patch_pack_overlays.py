@@ -623,8 +623,8 @@ def _compact_live_tuning_doc(raw_lt: dict[str, Any]) -> dict[str, Any]:
 
 def _partition_overlay_tables(
     overlay_tables: list[dict[str, Any]],
-) -> tuple[list[list[Any]], list[dict[str, Any]]]:
-    map_slots: list[list[Any]] = []
+) -> tuple[list[str], list[dict[str, Any]]]:
+    map_slots: list[str] = []
     shared_candidates: list[dict[str, Any]] = []
     for raw_tbl in overlay_tables:
         base_id = raw_tbl.get("compare_base_table_id")
@@ -632,16 +632,18 @@ def _partition_overlay_tables(
             shared_candidates.append(_strip_none_fields(dict(raw_tbl)))
             continue
         feat_id = str(raw_tbl["feature_id"])
-        slot: list[Any] = [
+        fields = [
             str(raw_tbl["id"]),
             str(raw_tbl["name"]),
             str(base_id),
             str(raw_tbl["section_id"]),
-            int(raw_tbl["offset"]),
+            f"{int(raw_tbl['offset']):x}",
         ]
         if feat_id != "map_switching":
-            slot.append(feat_id)
-        map_slots.append(slot)
+            fields.append(feat_id)
+        if any("|" in part for part in fields):
+            raise ValueError(f"map_slot field contains '|': {fields!r}")
+        map_slots.append("|".join(fields))
     return map_slots, shared_candidates
 
 

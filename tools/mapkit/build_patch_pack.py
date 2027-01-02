@@ -28,8 +28,7 @@ from typing import TYPE_CHECKING, Any
 from romcore import layout_model, rom_checksums, rom_homology
 
 from kb import runtime_contract
-from patches import layout_build_spec, rom_address_profiles
-from tools._l0_extractor_callsites import extract_fused_live_tuning_callsites
+from patches import layout_build_spec, live_tuning, rom_address_profiles
 from tools._l0_extractor_windows import (
     discover_free_flash_windows,
     discover_hcan1_mailbox_table,
@@ -209,22 +208,18 @@ def _build_one_layout_entry(  # noqa: PLR0913
     if runtime_spec is not None:
         entry["runtime_spec"] = runtime_spec
 
-    ms_exclude = {h.address for h in donor_profiles[lid].map_hooks} if lid in donor_profiles else ()
-    cs_tbl = extract_fused_live_tuning_callsites(
-        lid, root=root, exclude_addresses=ms_exclude, images=all_images
-    )
-    callsites = (
-        [
-            {
-                "interp": grp.interpolator,
-                "abi": grp.abi_class,
-                "sites_wdelta": _encode_sites_wdelta(grp.sites),
-            }
-            for grp in cs_tbl.groups
-        ]
-        if cs_tbl.is_fused and cs_tbl.groups
-        else None
-    )
+    callsites: list[dict[str, Any]] | None = None
+    if lid in donor_profiles and donor_profiles[lid].interp_model == "fused":
+        lt_ext = live_tuning.extract_live_tuning_layout(lid, root=root)
+        if lt_ext.fused_groups:
+            callsites = [
+                {
+                    "interp": grp.interpolator,
+                    "abi": grp.abi_class,
+                    "sites_wdelta": _encode_sites_wdelta(grp.sites),
+                }
+                for grp in lt_ext.fused_groups
+            ]
     return entry, callsites
 
 

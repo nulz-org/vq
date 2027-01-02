@@ -863,6 +863,7 @@ inputs = [
     "patches/archetype-templates.json",
     "patches/checksum-layouts.toml",
     "patches/features.toml",
+    "kb/feature/live_tuning.toml",
     "patches/rom-address-profiles.toml",
     "patches/_layout_build_spec_ms.py",
     "patches/map_switching/map-switching-layout.toml",

@@ -7,12 +7,13 @@ import copy
 import json
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
-from romcore import rom_homology
+from romcore import rom_defs_pack, rom_homology
 
-from patches import layout_build_spec
+from patches import layout_build_spec, runtime_targets
 from tools.mapkit import build_patch_pack
 from tools.rom_builder import (
     EXPECTED_CHECKSUM_SCHEMA_COUNT,
@@ -24,6 +25,7 @@ from tools.rom_builder import (
     PATCH_PACK_INDEX_FORMAT,
     PATCH_PACK_SCHEMA_VERSION,
     PATCH_PACK_SHARD_FORMAT,
+    BuildPlanError,
     BuildRequest,
     RollbackError,
     RomBuilderError,
@@ -647,17 +649,23 @@ def test_all_33_patch_pack_layouts_live_tuning_parity_and_invariant2_typed_hooks
 
     shards_by_id: dict[str, dict[str, object]] = {}
     for lid in sorted(index_doc["layouts"]):
-        assert "live_tuning" in index_doc["layouts"][lid]["supported_features"], lid
         shard = load_patch_pack_shard(
             PATCH_PACK_DIR / f"{lid}.json", expected_layout_id=lid, index_doc=index_doc
         )
         shards_by_id[lid] = shard
+        spec_pp = build_layout_spec_from_patch_pack(lid, index_doc, shard)
+        spec_py = layout_build_spec.build_layout_spec(lid)
+        if lid == "1cj1b":
+            assert "live_tuning" not in index_doc["layouts"][lid]["supported_features"]
+            assert "live_tuning" not in shard["overlay_descriptor"]
+            assert spec_pp.capabilities["live_tuning"].supported is False
+            assert spec_py.capabilities["live_tuning"].supported is False
+            continue
+        assert "live_tuning" in index_doc["layouts"][lid]["supported_features"], lid
         expanded_lt = expand_live_tuning_doc(shard["overlay_descriptor"]["live_tuning"])
         assert expanded_lt["table_live_tuning"], lid
         assert expanded_lt["axis_live_tuning"], lid
 
-        spec_pp = build_layout_spec_from_patch_pack(lid, index_doc, shard)
-        spec_py = layout_build_spec.build_layout_spec(lid)
         assert (
             spec_pp.static_hooks_by_feature["live_tuning"]
             == spec_py.static_hooks_by_feature["live_tuning"]
@@ -708,3 +716,150 @@ def test_all_33_patch_pack_layouts_live_tuning_parity_and_invariant2_typed_hooks
     for spec in (spec_py_1nd, spec_pp_1nd):
         with pytest.raises(RollbackError, match=r"expected kinds=\['flash_ptr'\]"):
             rollback_vqbh_with_spec(bytes(tampered_flash), spec)
+
+
+def test_patch_pack_non_limiter_map_families_in_table_live_tuning_and_kb_matrix_parity() -> None:
+    """Verify every non-limiter map family slot is live-tunable and KB/matrix/pack agree."""
+    index_doc = load_patch_pack_index(PATCH_PACK_DIR)
+    kb_lt = tomllib.loads(
+        (ROOT / "kb" / "feature" / "live_tuning.toml").read_text(encoding="utf-8")
+    )
+    kb_status_by_layout = {str(t["layout"]): str(t["status"]) for t in kb_lt["target"]}
+    assert set(kb_status_by_layout) == set(index_doc["layouts"])
+    assert sum(1 for s in kb_status_by_layout.values() if s == "supported") == 32
+    assert kb_status_by_layout["1cj1b"] == "unsupported"
+
+    matrix_text = (ROOT / "rom-images" / "support-matrix.md").read_text(encoding="utf-8")
+    matrix_lt_status: dict[str, str] = {}
+    for line in matrix_text.splitlines():
+        if not line.startswith("| `"):
+            continue
+        cols = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cols) >= 9:
+            matrix_lt_status[cols[0].strip("`")] = cols[7]
+
+    limiter_keys = frozenset(
+        {
+            "rev_limit_fuel_cut",
+            "rev_limit_throttle_cut",
+            "rev_limit_fuel_cut_caps",
+            "rev_limit_fuel_cut_curves",
+        }
+    )
+    removed_rspec_keys = frozenset(
+        {
+            "map_families",
+            "map_hooks",
+            "map_symbols",
+            "can_hooks",
+            "can_symbols",
+            "cruise_free",
+            "eeprom_persistence",
+        }
+    )
+    rom_defs = rom_defs_pack.load_resolved_pack(ROOT / "defs" / "rom-defs")
+    checked_pool2_tables = 0
+    for lid in sorted(index_doc["layouts"]):
+        expected_supported = kb_status_by_layout[lid] == "supported"
+        assert matrix_lt_status.get(lid) == kb_status_by_layout[lid], lid
+        spec_py = layout_build_spec.build_layout_spec(lid)
+        assert spec_py.capabilities["live_tuning"].supported is expected_supported, lid
+        assert ("live_tuning" in index_doc["layouts"][lid]["supported_features"]) is (
+            expected_supported
+        ), lid
+
+        shard = load_patch_pack_shard(
+            PATCH_PACK_DIR / f"{lid}.json", expected_layout_id=lid, index_doc=index_doc
+        )
+        assert removed_rspec_keys.isdisjoint(shard["runtime_spec"]), lid
+        slots = shard["overlay_descriptor"]["map_slots"]
+        assert slots and all(isinstance(item, str) for item in slots), lid
+
+        if not expected_supported:
+            continue
+
+        expanded_lt = expand_live_tuning_doc(shard["overlay_descriptor"]["live_tuning"])
+        tlt = expanded_lt["table_live_tuning"]
+        target = runtime_targets.load_layout_target(lid)
+        rom_def = rom_defs[target.rom]
+        stock_id_by_addr = {
+            int(t["address"]): str(t["id"]) for t in rom_def["tables"] if "address" in t
+        }
+        slot_id_by_base_and_num: dict[tuple[str, int], str] = {}
+        for raw_slot in slots:
+            dec = decode_overlay_map_slot(raw_slot)
+            for num in (2, 3, 4, 5):
+                if f":slot{num}:" in dec["id"]:
+                    slot_id_by_base_and_num[(dec["compare_base_table_id"], num)] = dec["id"]
+                    break
+
+        for family in target.map_layout.families:
+            if family.key in limiter_keys:
+                continue
+            base_tid = stock_id_by_addr.get(family.canonical_address)
+            assert base_tid is not None, (lid, family.key)
+            assert base_tid in tlt, (lid, family.key, base_tid)
+            if family.adapter == "idle_ignition_pool_2_adapter" and lid in (
+                "1nd",
+                "jk71b",
+                "jk75c",
+                "jk78c",
+            ):
+                checked_pool2_tables += 1
+            for slot_num in (2, 3, 4, 5):
+                slot_tid = slot_id_by_base_and_num.get((base_tid, slot_num))
+                assert slot_tid is not None and slot_tid in tlt, (lid, family.key, slot_num)
+                if family.adapter == "idle_ignition_pool_2_adapter" and lid in (
+                    "1nd",
+                    "jk71b",
+                    "jk75c",
+                    "jk78c",
+                ):
+                    checked_pool2_tables += 1
+    assert checked_pool2_tables == 20
+
+
+def test_fused_callsite_cross_validation_and_map_slot_legacy_decoder_compat() -> None:
+    """Verify spec_loader rejects LT_FUSED_* drift & _noms collisions and decodes all slot forms."""
+    index_doc = load_patch_pack_index(PATCH_PACK_DIR)
+    shard = load_patch_pack_shard(
+        PATCH_PACK_DIR / "1me3b.json", expected_layout_id="1me3b", index_doc=index_doc
+    )
+
+    # 1. Mismatch between fused_live_tuning_callsites[0].interp and LT_FUSED_EXP2D_0 fails closed.
+    bad_sym = copy.deepcopy(shard)
+    bad_sym["runtime_spec"]["build_spec"]["lt_stock_symbols_layered"]["LT_FUSED_EXP2D_0"] += 4
+    with pytest.raises(BuildPlanError, match="LT_FUSED_EXP2D_0 mismatch"):
+        build_layout_spec_from_patch_pack("1me3b", index_doc, bad_sym)
+
+    bad_standalone = copy.deepcopy(shard)
+    bad_standalone["runtime_spec"]["build_spec"]["lt_stock_symbols_standalone"].pop(
+        "LT_FUSED_EXP2D_0"
+    )
+    with pytest.raises(BuildPlanError, match="LT_FUSED_EXP2D_0 missing"):
+        build_layout_spec_from_patch_pack("1me3b", index_doc, bad_standalone)
+
+    # 2. Collision between a fused callsite and a conditional _noms hook fails closed.
+    bad_coll = copy.deepcopy(shard)
+    lt_hooks = bad_coll["runtime_spec"]["build_spec"]["static_hooks"]["live_tuning"]
+    noms_entry = next(h for h in lt_hooks if isinstance(h, str) and "_noms|" in h)
+    noms_addr = int(noms_entry.split("|")[1], 16)
+    bad_coll["fused_live_tuning_callsites"][0]["sites_wdelta"] = f"{noms_addr:x}"
+    with pytest.raises(BuildPlanError, match="duplicate fused live_tuning hook address"):
+        build_layout_spec_from_patch_pack("1me3b", index_doc, bad_coll)
+
+    # 3. decode_overlay_map_slot accepts pipe-string, legacy list, and legacy dict identically.
+    raw_pipe = shard["overlay_descriptor"]["map_slots"][0]
+    assert isinstance(raw_pipe, str)
+    dec_pipe = decode_overlay_map_slot(raw_pipe)
+    dec_list = decode_overlay_map_slot(
+        [
+            dec_pipe["id"],
+            dec_pipe["name"],
+            dec_pipe["compare_base_table_id"],
+            dec_pipe["section_id"],
+            dec_pipe["offset"],
+        ]
+    )
+    dec_dict = decode_overlay_map_slot(dict(dec_pipe))
+    assert dec_pipe == dec_list == dec_dict

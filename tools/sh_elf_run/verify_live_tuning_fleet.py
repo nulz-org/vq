@@ -1,11 +1,13 @@
-"""Dynamic GDB 16.3 SH-2E execution gate for all 33 Live Tuning (LTCF v1) layouts.
+"""Dynamic GDB 16.3 SH-2E execution gate for all 32 live-tunable LTCF v1 layouts.
 
 Runs unmodified Layer-0 ``build_rom()`` images under ``sh-elf-run`` with flat
 64 KiB ``VQ_SH_HIGH_RAM_BASE=0x01000000`` across:
 - Deep Gate (5 archetypes x 2 modes = 10 ELFs): ``1nd``, ``jk78c``, ``1my2a``,
   ``1ek7a``, ``1ba0a``.
-- Layout Smoke Gate (28 remaining layouts incl. synthetic non-ICC ``1cj1b`` x 2
-  modes = 56 ELFs): standalone ``LT`` + layered ``CT+LT``.
+- Layout Smoke Gate (27 remaining live-tunable layouts x 2 modes = 54 ELFs):
+  standalone ``LT`` + layered ``CT+LT``, plus fail-closed verification of
+  unsupported ICC-only layout ``1cj1b`` (``FeatureGraphError`` +
+  ``MailboxAllocationError``).
 """
 
 from __future__ import annotations
@@ -25,7 +27,7 @@ from typing import TYPE_CHECKING, Literal
 
 from patches import layout_build_spec, live_tuning, rom_address_profiles, runtime_targets
 from tools.protocols.live_tuning_protocol import CAP_MSCF_PRESENT
-from tools.rom_builder import BuildRequest, MailboxAllocationError
+from tools.rom_builder import BuildRequest, FeatureGraphError, MailboxAllocationError, mailbox
 from tools.rom_builder import build_rom as layer0_build_rom
 from tools.sh_elf_run import verify_map_switching as base_verifier
 from tools.sh_elf_run.elf_storage_layout import ELFStorageError, require_separate_storage
@@ -186,22 +188,35 @@ def _build_stub_cache(build_dir: Path) -> dict[tuple[str, int, int], bytes]:
     }
 
 
-def _free_1cj1b_mb26(rom: bytes, spec: layout_build_spec.LayoutBuildSpec) -> bytes:
-    """Assert stock 1CJ1B fails closed, then free MB26 in an in-memory copy."""
+def _verify_1cj1b_fail_closed() -> None:
+    """Assert zero-table-free ICC-only layout 1cj1b fails closed at spec and mailbox layers."""
+    target = runtime_targets.load_layout_target("1cj1b")
+    spec = layout_build_spec.build_layout_spec("1CJ1B")
+    _require(
+        not spec.capabilities["live_tuning"].supported,
+        "1cj1b spec unexpectedly enables live_tuning",
+    )
     bundle = _cached_bundle()
     for feats in (_LT_ONLY, _CT_LT):
         try:
-            layer0_build_rom(rom, spec, bundle, BuildRequest(features=feats))
-        except MailboxAllocationError:
+            layer0_build_rom(target.stock_image.data, spec, bundle, BuildRequest(features=feats))
+        except FeatureGraphError:
             pass
         else:
-            raise VerificationError(f"stock 1CJ1B unexpectedly succeeded for {feats}")
+            raise VerificationError(f"stock 1CJ1B unexpectedly built for {feats}")
     if spec.hcan1_mailbox_table is None:
         raise VerificationError("1CJ1B spec lacks hcan1_mailbox_table")
-    buf = bytearray(rom)
-    off = spec.hcan1_mailbox_table.mailbox_table_start + 25 * 4
-    buf[off : off + 4] = (0x05000000).to_bytes(4, "big")
-    return bytes(buf)
+    try:
+        mailbox.allocate_mailboxes(
+            target.stock_image.data,
+            spec.hcan1_mailbox_table,
+            allow_off_table_mb31_mb0_fallback=True,
+            for_live_tuning=True,
+        )
+    except MailboxAllocationError:
+        pass
+    else:
+        raise VerificationError("stock 1CJ1B unexpectedly allocated a live_tuning mailbox")
 
 
 def _find_s1_m1_windows(
@@ -477,8 +492,7 @@ def _run_fleet_job(
     target = runtime_targets.load_layout_target(job.layout_id)
     ext = live_tuning.extract_live_tuning_layout(job.layout_id)
     spec = layout_build_spec.build_layout_spec(profile.canonical_rom)
-    raw = target.stock_image.data
-    stock = _free_1cj1b_mb26(raw, spec) if job.layout_id == "1cj1b" else raw
+    stock = target.stock_image.data
     built = layer0_build_rom(stock, spec, _cached_bundle(), BuildRequest(features=job.features))
     lt_syms = built.plan.symbols_by_feature["live_tuning"]
     cfg_addr = lt_syms["LT_CFG_ADDR"]
@@ -506,15 +520,26 @@ def _run_fleet_job(
 def _plan_jobs(
     layouts: Sequence[str] | None,
     tier: Literal["auto", "deep", "smoke"],
-) -> tuple[tuple[str, ...], list[_FleetJob]]:
+) -> tuple[tuple[str, ...], list[_FleetJob], bool]:
     if layouts is None:
-        selected = runtime_targets.SUPPORTED_LAYOUTS
+        selected = tuple(
+            lid
+            for lid in runtime_targets.SUPPORTED_LAYOUTS
+            if layout_build_spec.build_layout_spec(lid).capabilities["live_tuning"].supported
+        )
+        check_1cj1b = True
     else:
         tokens = {p.strip().lower() for tok in layouts for p in tok.split(",") if p.strip()}
-        selected = tuple(sorted(tokens))
-        unknown = [lid for lid in selected if lid not in runtime_targets.SUPPORTED_LAYOUTS]
+        requested = tuple(sorted(tokens))
+        unknown = [lid for lid in requested if lid not in runtime_targets.SUPPORTED_LAYOUTS]
         _require(not unknown, f"unsupported layout(s): {', '.join(unknown)}")
-        _require(bool(selected), "at least one layout_id is required")
+        _require(bool(requested), "at least one layout_id is required")
+        check_1cj1b = "1cj1b" in requested
+        selected = tuple(
+            lid
+            for lid in requested
+            if layout_build_spec.build_layout_spec(lid).capabilities["live_tuning"].supported
+        )
 
     jobs: list[_FleetJob] = []
     for lid in selected:
@@ -525,7 +550,7 @@ def _plan_jobs(
         else:
             jobs.append(_FleetJob(lid, "lt", _LT_ONLY, deep=False))
             jobs.append(_FleetJob(lid, "ct_lt", _CT_LT, deep=False))
-    return selected, jobs
+    return selected, jobs, check_1cj1b
 
 
 def verify(
@@ -535,25 +560,29 @@ def verify(
     verbose: bool = False,
     check_toolchain: bool = False,
 ) -> dict[str, int]:
-    """Execute the 33-layout Live Tuning (LTCF v1) SH-2E firmware gate."""
+    """Execute the 32-layout Live Tuning (LTCF v1) SH-2E firmware gate."""
     if check_toolchain:
         base_verifier.require_toolchain_version()
-    selected, jobs = _plan_jobs(layouts, tier)
+    selected, jobs, check_1cj1b = _plan_jobs(layouts, tier)
+    if check_1cj1b:
+        _verify_1cj1b_fail_closed()
 
-    with tempfile.TemporaryDirectory(prefix="vq-lt-fleet-") as directory:
-        build_dir = Path(directory)
-        helpers_obj = build_dir / "lt_fleet_helpers.o"
-        base_verifier.run_command(
-            [base_verifier.AS, *_AS_FLAGS, "-o", str(helpers_obj), str(HELPERS_SOURCE)]
-        )
-        stub_cache = _build_stub_cache(build_dir)
-        worker_args = [(job, helpers_obj, build_dir, stub_cache) for job in jobs]
-        workers = min(8, max(1, os.cpu_count() or 1), len(worker_args))
-        if workers <= 1:
-            results = [_run_fleet_job(item) for item in worker_args]
-        else:
-            with ProcessPoolExecutor(max_workers=workers) as pool:
-                results = list(pool.map(_run_fleet_job, worker_args))
+    results: list[tuple[str, int, str]] = []
+    if jobs:
+        with tempfile.TemporaryDirectory(prefix="vq-lt-fleet-") as directory:
+            build_dir = Path(directory)
+            helpers_obj = build_dir / "lt_fleet_helpers.o"
+            base_verifier.run_command(
+                [base_verifier.AS, *_AS_FLAGS, "-o", str(helpers_obj), str(HELPERS_SOURCE)]
+            )
+            stub_cache = _build_stub_cache(build_dir)
+            worker_args = [(job, helpers_obj, build_dir, stub_cache) for job in jobs]
+            workers = min(8, max(1, os.cpu_count() or 1), len(worker_args))
+            if workers <= 1:
+                results = [_run_fleet_job(item) for item in worker_args]
+            else:
+                with ProcessPoolExecutor(max_workers=workers) as pool:
+                    results = list(pool.map(_run_fleet_job, worker_args))
 
     total_checks = sum(checks for _, checks, _ in results)
     if verbose:

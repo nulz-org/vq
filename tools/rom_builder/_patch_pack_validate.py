@@ -15,6 +15,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from ._patch_pack_build_validate import (
+    decode_overlay_map_slot,
     validate_can_telemetry_manifest,
     validate_checksum_schemas,
 )
@@ -192,49 +193,6 @@ def decode_fused_callsite_sites(
             )
         out.append(addr)
     return tuple(out)
-
-
-def decode_overlay_map_slot(
-    raw_slot: object,
-    *,
-    label: str = "map_slot",
-) -> dict[str, Any]:
-    """Decode compact list or dict ``map_slot`` into canonical address-independent mapping."""
-    if isinstance(raw_slot, list):
-        if len(raw_slot) not in (5, 6):
-            raise RomBuilderError(f"{label}: compact map_slot must have 5 or 6 items")
-        tid = require_str(raw_slot[0], f"{label}[0].id")
-        name = require_str(raw_slot[1], f"{label}[1].name")
-        base_id = require_str(raw_slot[2], f"{label}[2].compare_base_table_id")
-        sec_id = require_str(raw_slot[3], f"{label}[3].section_id")
-        off = require_int(raw_slot[4], f"{label}[4].offset")
-        feat_id = (
-            require_str(raw_slot[5], f"{label}[5].feature_id")
-            if len(raw_slot) == 6
-            else "map_switching"
-        )
-    else:
-        slot = require_mapping(raw_slot, label)
-        if "address" in slot:
-            raise RomBuilderError(
-                f"{label}: map_slot {slot.get('id')!r} must be address-independent"
-            )
-        tid = require_str(slot.get("id"), f"{label}.id")
-        name = require_str(slot.get("name"), f"{label}.name")
-        base_id = require_str(slot.get("compare_base_table_id"), f"{label}.compare_base_table_id")
-        sec_id = require_str(slot.get("section_id"), f"{label}.section_id")
-        off = require_int(slot.get("offset"), f"{label}.offset")
-        feat_id = require_str(slot.get("feature_id", "map_switching"), f"{label}.feature_id")
-    if off < 0:
-        raise RomBuilderError(f"{label}: map_slot {tid!r} has negative offset {off}")
-    return {
-        "id": tid,
-        "name": name,
-        "feature_id": feat_id,
-        "compare_base_table_id": base_id,
-        "section_id": sec_id,
-        "offset": off,
-    }
 
 
 def _slot_description(table_id: str, stock_desc: object) -> str:

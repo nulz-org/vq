@@ -33,7 +33,7 @@ from .live_tuning_types import (
     _DEFAULT_UNLOCK_MODE_UNLOCK,  # noqa: F401
     _DISCONNECTED,  # noqa: F401
     _FALLBACK_1ME3B_SCALAR_SPECS,  # noqa: F401
-    _FALLBACK_SCALAR_SPECS,
+    _FALLBACK_SCALAR_SPECS,  # noqa: F401
     _FALLBACK_SCALAR_SPECS_BY_ROM,
     _POOL_CAPABILITIES,  # noqa: F401
     _SCALAR_CAPABILITIES,  # noqa: F401
@@ -569,12 +569,11 @@ class VqLiveTuningManager(
         return str(getattr(rom_id, "xmlid", "") or "").upper()
 
     def _fallback_scalar_specs(self) -> dict[int, VqDirectScalarMeta]:
-        return _FALLBACK_SCALAR_SPECS_BY_ROM.get(self._rom_xmlid(), _FALLBACK_SCALAR_SPECS)
+        return _FALLBACK_SCALAR_SPECS_BY_ROM.get(self._rom_xmlid(), {})
 
     def _scalar_spec(self, scalar_id: int) -> VqDirectScalarMeta | None:
-        found = self._rom_scalar_specs.get(scalar_id)
-        if found is not None:
-            return found
+        if self._rom_scalar_specs:
+            return self._rom_scalar_specs.get(scalar_id)
         return self._fallback_scalar_specs().get(scalar_id)
 
     def _all_scalar_specs(self) -> tuple[VqDirectScalarMeta, ...]:
