@@ -25,9 +25,8 @@ stock ROM images; it has no `kb` or Memgraph dependency.
 - `run.sh --rom <ROM>` runs only the stages covering one supported ROM (the
   canonical stages for `7MFK` members, or the runtime target stages for one
   relocated ROM), plus the toolchain and delay-slot probes. Under default
-  `--tier auto`, single-ROM `--rom` runs execute the **Deep Gate** so
-  `make preflash --local-gates` qualifies the target ROM with full dynamic
-  checks.
+  `--tier auto`, single-ROM `--rom` runs execute the **Deep Gate** for full
+  dynamic qualification of that target ROM.
 - `run.sh --layouts <id[,id,...]>` runs only the stages covering the listed
   `code_layout_id` values (canonical `7mfk` stages only when `7mfk` is listed,
   and one relocated `sh-elf-run` pass per listed non-canonical layout). Pull

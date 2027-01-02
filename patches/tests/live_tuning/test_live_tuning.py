@@ -15,10 +15,10 @@ import pytest
 
 from patches import (
     _build_rom_types,
+    _roundtrip,
     build_rom,
     extract_calibration,
     jk08a_checksums,
-    preflash,
     registry,
     runtime_endpoints,
     runtime_targets,
@@ -376,12 +376,12 @@ def test_apply_live_tuning_patch_image_and_endpoint_guards(
 
 
 # ---------------------------------------------------------------------------
-# 2. Builder, Extraction, Upgrade, and Preflash Integration (5-Layer JK08A)
+# 2. Builder, Extraction, Upgrade, and Roundtrip Integration (5-Layer JK08A)
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.slow
-def test_build_rom_extract_upgrade_and_preflash_5layer_jk08a(
+def test_build_rom_extract_upgrade_and_roundtrip_5layer_jk08a(
     composed_base4: bytes,
 ):
     target = runtime_targets.load_runtime_target("JK08A")
@@ -411,7 +411,7 @@ def test_build_rom_extract_upgrade_and_preflash_5layer_jk08a(
     assert upgraded_from_4.data == default_built.data
 
     # 4. 5-layer image with custom [live_tuning] config + user calibrations:
-    #    extracts config, upgrades preserving both, and preflash qualifies byte-for-byte.
+    #    extracts config, upgrades preserving both, and roundtrip verifies byte-for-byte.
     custom_lt = lt.default_jk08a_config(
         build_fingerprint=0x2468ACE0,
         session_key=0x90ABCDEF,
@@ -436,7 +436,7 @@ def test_build_rom_extract_upgrade_and_preflash_5layer_jk08a(
     upgraded_5 = build_rom.upgrade_image(tuned_rom, rom="JK08A")
     assert upgraded_5.data == tuned_rom
 
-    report = preflash.check_image(tuned_rom, "JK08A")
+    report = _roundtrip.verify_roundtrip(tuned_rom, "JK08A")
     assert (report.rom, report.runtime, report.calibration_bytes) == ("JK08A", "current", 1)
 
 
@@ -499,7 +499,7 @@ def test_ltcf_structural_tampering_rejected_fail_closed(
         extract_calibration.extract(tampered_rom, rom="JK08A")
 
     with pytest.raises(
-        preflash.PreflashError,
+        _roundtrip.RoundtripError,
         match="partial or unknown Live Tuning state",
     ):
-        preflash.check_image(tampered_rom, "JK08A")
+        _roundtrip.verify_roundtrip(tampered_rom, "JK08A")

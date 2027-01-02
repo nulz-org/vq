@@ -816,7 +816,6 @@ consumers = [
     "tools/mapkit/validate_map_switching.py",
     "tools/romviz/model.py",
     "tools/romviz/patch_layer.py",
-    "patches/flash_kit.py",
 ]
 read = "open"
 

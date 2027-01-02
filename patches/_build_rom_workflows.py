@@ -46,7 +46,7 @@ from tools import rom_supersessions
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from patches import preflash
+    from patches import _roundtrip
 
 
 class RefreshError(ValueError):
@@ -57,14 +57,15 @@ def refresh_launch_control(
     source: bytes | bytearray,
     *,
     rom: str = AUTO_ROM,
-) -> tuple[bytes, preflash.ImageReport]:
+) -> tuple[bytes, _roundtrip.RoundtripReport]:
     """Derive the Launch Control efficiency table E[0..40] from stock F.
 
     The input must carry a valid LCCF v1 Launch Control record. Rewrites the
     82-byte efficiency table from stock spark-efficiency table F of the image,
-    recalculates checksums, and verifies the result with preflash.
+    recalculates checksums, and verifies the result via in-memory roundtrip
+    rebuild.
     """
-    from patches import preflash  # noqa: PLC0415
+    from patches import _roundtrip  # noqa: PLC0415
 
     source = bytes(source)
     try:
@@ -87,10 +88,10 @@ def refresh_launch_control(
         data = bytearray(source)
         write_efficiency_table(data, target.launch_control_layout)
         recalculated = bytes(rom_checksums.recalculate(data, target.checksum_layout))
-        report = preflash.check_image(recalculated, rom)
+        report = _roundtrip.verify_roundtrip(recalculated, rom)
     except (
         BuildError,
-        preflash.PreflashError,
+        _roundtrip.RoundtripError,
         runtime_targets.RuntimeTargetError,
         ValueError,
     ) as error:
@@ -741,7 +742,7 @@ def _format_checksums(values: rom_checksums.ChecksumValues | Mapping[str, int]) 
 def write_refresh_artifacts(
     source: bytes,
     data: bytes,
-    report: preflash.ImageReport,
+    report: _roundtrip.RoundtripReport,
     input_path: Path,
     output_path: Path,
 ) -> tuple[str, tuple[Path, ...]]:

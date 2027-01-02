@@ -290,4 +290,5 @@ hardware contract:
   `6000`, initial offsets `1000 * k + 250` for `k = (0, 2, 4, 1, 3, 5)`).
 - P030 misfire latch `0xFFFF436F` receives marker `0x01` when zero during
   `ACTIVE` and clears back to `0x00` in `IDLE` after `14` quiet armed events
-  only while it still equals `0x01` (preflash rejects `ROM8[0x00008C2E] == 1`).
+  only while it still equals `0x01` (`tools.rom_builder.verify` and calibration
+  application reject `ROM8[0x00008C2E] == 1`).

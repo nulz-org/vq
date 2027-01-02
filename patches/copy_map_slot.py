@@ -7,8 +7,8 @@ recalculates the checksum fields. Every changed byte must lie in a target
 slot or a checksum field, and the result must remain an extraction input that
 a build of the registered stock image followed by its calibration reproduces
 byte for byte. The Rolling Launch flash gates and the commit and CI
-qualification remain the responsibility of make preflash. The input is never
-overwritten.
+qualification remain the responsibility of python -m tools.rom_builder check.
+The input is never overwritten.
 """
 
 from __future__ import annotations
@@ -23,11 +23,11 @@ from typing import TYPE_CHECKING
 from romcore import rom_checksums
 
 from patches import (
+    _roundtrip,
     build_rom,
     byte_diff,
     calibration_file,
     extract_calibration,
-    preflash,
     runtime_targets,
 )
 from patches.core import publish
@@ -107,7 +107,7 @@ def _require_rebuild(data: bytes, rom: str, target: runtime_targets.RuntimeTarge
     extraction = extract_calibration.extract(data, rom=rom, source_name="output")
     if extraction.unexpressed:
         raise CopyError("image carries runtime settings that the current profile cannot express")
-    rebuilt, runtime = preflash.rebuild_image(target.stock_image.data, target, extraction)
+    rebuilt, runtime = _roundtrip.rebuild_image(target.stock_image.data, target, extraction)
     if rebuilt != data:
         offset = byte_diff.first_diff_offset(data, rebuilt)
         detail = f" at {offset:#x}" if offset is not None else ""
@@ -160,9 +160,9 @@ def copy_image(
         )
         runtime = _require_rebuild(data, rom, target)
     except (
+        _roundtrip.RoundtripError,
         build_rom.BuildError,
         extract_calibration.ExtractionError,
-        preflash.PreflashError,
         runtime_targets.RuntimeTargetError,
         ValueError,
     ) as error:

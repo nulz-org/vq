@@ -545,7 +545,7 @@ def test_apply_launch_control_patches_and_verifies_checksums():
 def test_refresh_launch_control_rebuilds_efficiency_after_f_table_edit(tmp_path):
     import json
 
-    from patches import build_rom, preflash, runtime_targets
+    from patches import _roundtrip, build_rom, runtime_targets
     from patches import jk08a_checksums as checksums
     from patches.launch_control import launch_control_layout as lc_layout
 
@@ -555,14 +555,14 @@ def test_refresh_launch_control_rebuilds_efficiency_after_f_table_edit(tmp_path)
     edited[build_rom.TRIM_TABLE_ADDRESS + 7] ^= 0x01
     edited = bytes(checksums.recalculate(edited))
 
-    with pytest.raises(preflash.PreflashError, match="--refresh-launch-control"):
-        preflash.check_image(edited, "JK08A")
+    with pytest.raises(_roundtrip.RoundtripError, match="--refresh-launch-control"):
+        _roundtrip.verify_roundtrip(edited, "JK08A")
 
     refreshed_data, _report = build_rom.refresh_launch_control(edited)
     assert checksums.verify(refreshed_data).valid
     span = lc_layout.load_layout().efficiency
     assert refreshed_data[span.start : span.end] == build_rom.efficiency_table(edited).to_bytes()
-    assert preflash.check_image(refreshed_data, "JK08A").runtime == "current"
+    assert _roundtrip.verify_roundtrip(refreshed_data, "JK08A").runtime == "current"
 
     input_path = tmp_path / "edited.bin"
     output_path = tmp_path / "ready.bin"

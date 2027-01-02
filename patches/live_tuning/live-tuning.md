@@ -11,8 +11,8 @@ SH7058 and SH7059 VQ HR / VHR ECU families.
   `JK03B`) 5-layer runtime (`MSCF -> LCCF -> CAN Telemetry -> RICF -> LTCF`)
   and `1ME3B` (`SH7059`, VQ37VHR) standalone (`MSCF -> LTCF`) and layered
   (`MSCF -> CAN Telemetry -> LTCF`) runtimes are implemented with builder,
-  extraction, upgrade, preflash, ROM definition, and GNU SH-2E execution gate
-  coverage. `23710-JK08A` passed full vehicle qualification
+  extraction, upgrade, verification, ROM definition, and GNU SH-2E execution
+  gate coverage. `23710-JK08A` passed full vehicle qualification
   (`can_telemetry.v3_vehicle_2026_12_30` in `patches/hardware-results.toml`),
   and `23710-1ME3B` passed KOEO hardware bench qualification in both standalone
   (`sh7059_ram_test.1me3b_bench_2026_12_29`) and layered CAN Telemetry v3

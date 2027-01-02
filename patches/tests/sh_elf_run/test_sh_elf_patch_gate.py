@@ -928,7 +928,7 @@ def test_layouts_and_tier_cli_flags_scope_pipeline_stages(pipeline, monkeypatch,
     assert "live_tuning_1me3b" in _stages(report_deep)
     assert calls[-1] == (("1ME3B",), "deep")
 
-    # 5. Single --rom qualification defaults to deep under auto (preflash --local-gates),
+    # 5. Single --rom deep gate qualification defaults to deep under auto,
     # while explicit --tier smoke still overrides it.
     events.clear()
     assert driver.main(["--rom", "1EK7A"]) == 0

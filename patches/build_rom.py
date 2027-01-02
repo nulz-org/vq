@@ -549,7 +549,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help=(
             "normalize an existing LCCF v1 image by rewriting its 82-byte "
             "efficiency table E[0..40] from stock F, recalculating checksums, "
-            "and verifying with preflash"
+            "and verifying the roundtrip rebuild"
         ),
     )
     parser.add_argument(

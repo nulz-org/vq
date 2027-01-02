@@ -14,17 +14,8 @@ FIRMWARE_LAYOUTS ?=
 ROMVIZ_OUTPUT ?= tmp/romviz/rom-atlas
 INPUT ?=
 OUTPUT ?=
-OUTPUT_DIR ?=
-NAME ?=
 PROFILE ?=
 CALIBRATION ?=
-FROM_IMAGE ?=
-ROLLBACK ?=
-SESSION ?=
-GUIDE ?=
-RELEASE ?=
-PREFLASH_ARGS ?=
-FLASH_KIT_ARGS ?=
 REPLACE_SETTINGS ?=
 CORRESPONDENCE_SOURCE_EXPORT ?=
 CORRESPONDENCE_TARGET_EXPORT ?=
@@ -37,7 +28,7 @@ CALIBRATION_OPTION = $(if $(strip $(CALIBRATION)),--calibration "$(CALIBRATION)"
 .PHONY: help setup check static-check source-check graph-check payload-check lint format-check typecheck check-deps check-deadcode check-file-limits check-shell check-workflows check-toml check-asm check-architecture hooks-install
 .PHONY: test-python test-js test verify-firmware verify vendor-catalog
 .PHONY: test-python-fast test-full test-hardware-records
-.PHONY: romviz defs-generate runtime-targets-generate telemetry-update rom-correspondence census-homology rom-verify rom-build rom-extract rom-calibrate preflash flash-kit
+.PHONY: romviz defs-generate runtime-targets-generate telemetry-update rom-correspondence census-homology rom-verify rom-build rom-extract rom-calibrate
 
 help:
 	@printf '%s\n' \
@@ -86,14 +77,12 @@ help:
 		'  rom-build         Build the unified modified ROM; requires INPUT and OUTPUT.' \
 		'  rom-extract       Extract the calibration and build profile of a ROM; requires INPUT.' \
 		'  rom-calibrate     Apply a calibration file over a fresh build; requires INPUT, CALIBRATION, and OUTPUT.' \
-		'  preflash          Qualify a built image of one ROM for flashing; requires INPUT and an exact ROM.' \
-		'  flash-kit         Build, qualify, and package one self-contained flash-kit directory; requires ROM and OUTPUT_DIR.' \
 		'' \
 		'Variables:' \
-		'  ROM               Exact ROM or auto detection for ROM builds (default: auto); exact for preflash.' \
+		'  ROM               Exact ROM or auto detection for ROM builds (default: auto).' \
 		'  ROMS              ROM models or all for romviz (default: all).' \
 		'  ROMVIZ_OUTPUT     ROM atlas output path.' \
-		'  INPUT             Input ROM path for rom-verify, rom-build, rom-extract, rom-calibrate, and preflash.' \
+		'  INPUT             Input ROM path for rom-verify, rom-build, rom-extract, and rom-calibrate.' \
 		'  OUTPUT            Output ROM path for rom-build and rom-calibrate.' \
 		'  PROFILE           Local unified-builder profile: optional rom-build input, rom-extract output.' \
 		'  UPGRADE           Set for rom-build to preserve calibration and settings from an existing complete image; PROFILE replaces its Launch Control settings.' \
@@ -247,22 +236,3 @@ rom-calibrate:
 	@test -n "$(strip $(CALIBRATION))" || { printf '%s\n' 'CALIBRATION is required' >&2; exit 2; }
 	@test -n "$(strip $(OUTPUT))" || { printf '%s\n' 'OUTPUT is required' >&2; exit 2; }
 	$(PYTHON) -m patches.apply_calibration "$(INPUT)" --calibration "$(CALIBRATION)" --output "$(OUTPUT)"$(if $(strip $(REPLACE_SETTINGS)), --replace-settings,)
-
-preflash:
-	@test -n "$(strip $(INPUT))" || { printf '%s\n' 'INPUT is required' >&2; exit 2; }
-	@test "$(ROM)" != auto || { printf '%s\n' 'ROM must name the exact ROM of the image' >&2; exit 2; }
-	$(PYTHON) -m patches.preflash "$(INPUT)" --rom "$(ROM)" --pytest "$(PYTEST)" $(PREFLASH_ARGS)
-
-flash-kit:
-	@test -n "$(strip $(OUTPUT_DIR))" || { printf '%s\n' 'OUTPUT_DIR is required' >&2; exit 2; }
-	@test "$(ROM)" != auto || { printf '%s\n' 'ROM must name the exact ROM of the kit' >&2; exit 2; }
-	$(PYTHON) -m patches.flash_kit --rom "$(ROM)" --output-dir "$(OUTPUT_DIR)" \
-		$(if $(strip $(NAME)),--name "$(NAME)",) \
-		$(PROFILE_OPTION) \
-		$(CALIBRATION_OPTION) \
-		$(if $(strip $(FROM_IMAGE)),--from-image "$(FROM_IMAGE)",) \
-		$(if $(strip $(ROLLBACK)),--rollback "$(ROLLBACK)",) \
-		$(if $(strip $(SESSION)),--session "$(SESSION)",) \
-		$(if $(strip $(GUIDE)),--guide "$(GUIDE)",) \
-		$(if $(strip $(RELEASE)),--release "$(RELEASE)",) \
-		$(FLASH_KIT_ARGS)
