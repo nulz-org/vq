@@ -73,7 +73,7 @@ def _capabilities_for_profile(
             "can_telemetry", supported=profile.capabilities.can_telemetry, requires=()
         ),
         "rotational_idle": FeatureCapability("rotational_idle", supported=False),
-        "live_tuning": FeatureCapability("live_tuning", supported=profile.is_sh7059, requires=()),
+        "live_tuning": FeatureCapability("live_tuning", supported=True, requires=()),
     }
 
 

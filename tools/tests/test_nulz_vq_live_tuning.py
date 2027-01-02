@@ -498,9 +498,11 @@ def test_build_rom_defs_strictly_stock_and_overlays_emit_1me3b_and_jk08a_live_tu
             assert (tid, "x") not in jk_overlay.axis_live_tuning
             assert (tid, "y") not in jk_overlay.axis_live_tuning
 
-    # Non-live-tuning layout shard emits no live_tuning block.
+    # Qualified SH7058 layout shards also emit modular live_tuning metadata,
+    # while deferred 6gg0c remains absent from patch-pack shards.
     jk00d_shard = provider._load_patch_pack_shard("jk00d")
-    assert "live_tuning" not in jk00d_shard["overlay_descriptor"]
+    assert "live_tuning" in jk00d_shard["overlay_descriptor"]
+    assert "6gg0c" not in layouts_by_id
 
 
 def test_vq_rom_defs_unifies_paired_dtc_switches_with_short_descriptions():

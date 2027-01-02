@@ -9321,11 +9321,12 @@
           "size": 1024
         }
       },
-      "shard_sha256": "15fa689cd3c90db0bab13ae1065e19cc564addf973dca24e2dd92b185d0d7f36",
+      "shard_sha256": "c2159cce01438cdeaa34cff12df75cc950e1e02feac9b58791aac9144ca643d4",
       "status": "ready",
       "supported_features": [
         "map_switching",
-        "can_telemetry"
+        "can_telemetry",
+        "live_tuning"
       ]
     },
     "1bf0a": {
@@ -9427,11 +9428,12 @@
           "size": 1024
         }
       },
-      "shard_sha256": "95090000e84d6f87ffefdeaa81b91342dbe45c83e43cc3dc72845109804feb97",
+      "shard_sha256": "dc25c3c8584f710f09919ffe544f0d0ecb99b368eab334f9ec06bfc154ccef25",
       "status": "ready",
       "supported_features": [
         "map_switching",
-        "can_telemetry"
+        "can_telemetry",
+        "live_tuning"
       ]
     },
     "1bu4a": {
@@ -9662,11 +9664,12 @@
           "size": 1024
         }
       },
-      "shard_sha256": "c1bd1c8e705c6f101f8621fac6ff9ec5c3eccf12a1749960fe33c16ce9a28811",
+      "shard_sha256": "f12562e8bbddba7ee127d01b2ef4fdd7c9aa37b20c41609e6faaec7b771a6380",
       "status": "ready",
       "supported_features": [
         "map_switching",
-        "can_telemetry"
+        "can_telemetry",
+        "live_tuning"
       ]
     },
     "1cj0c": {
@@ -9766,11 +9769,12 @@
           "size": 1024
         }
       },
-      "shard_sha256": "0e0ed1e5b1764580924bdb0fb4832a00724674c01b34e76caaaf5f7bff88e889",
+      "shard_sha256": "355cdcf6253da534bfa8a3446b029f0d6567fa2184726939c819c6f05aecf098",
       "status": "ready",
       "supported_features": [
         "map_switching",
-        "can_telemetry"
+        "can_telemetry",
+        "live_tuning"
       ]
     },
     "1cj1b": {
@@ -9870,11 +9874,12 @@
           "size": 1024
         }
       },
-      "shard_sha256": "2d929916b357a9b9a03fceaf8d263e495a5f84d50e277ecdc07bbbf67358775c",
+      "shard_sha256": "39e6825ed8a97b907d4543b9742accfdb1091fc0067ba7ecf759de3689055d72",
       "status": "ready",
       "supported_features": [
         "map_switching",
-        "can_telemetry"
+        "can_telemetry",
+        "live_tuning"
       ]
     },
     "1ek7a": {
@@ -10083,11 +10088,12 @@
           "size": 320
         }
       },
-      "shard_sha256": "3c714a316cbd7e70d5384d78758e897595ec6dfcda358bb97cad65570fac2572",
+      "shard_sha256": "8e9334033c4a7c429a6019f6b5f851acce7ce8768dbaf12ffb6daa28edf28c8d",
       "status": "ready",
       "supported_features": [
         "map_switching",
-        "can_telemetry"
+        "can_telemetry",
+        "live_tuning"
       ]
     },
     "1me3b": {
@@ -10552,11 +10558,12 @@
           "size": 1024
         }
       },
-      "shard_sha256": "38b7f9efd620d0e7507b8da10d225e4919843779f0cf84303ce55eed02d42999",
+      "shard_sha256": "56aceec0e079cc1e14b23924829dc9ad73f2c5b5443a1990b0e1ad3f83bb72c7",
       "status": "ready",
       "supported_features": [
         "map_switching",
-        "can_telemetry"
+        "can_telemetry",
+        "live_tuning"
       ]
     },
     "1nd": {
@@ -10769,11 +10776,12 @@
           "size": 320
         }
       },
-      "shard_sha256": "66684a172531cb20e7e00622c66c0231079b95ae6dac76d0c8259801701d667a",
+      "shard_sha256": "e973d3326e472c50c7352ef61e936a5cb47923521a320e5c49f3f7a2ce5a2ab1",
       "status": "ready",
       "supported_features": [
         "map_switching",
-        "can_telemetry"
+        "can_telemetry",
+        "live_tuning"
       ]
     },
     "1nh0c": {
@@ -10873,11 +10881,12 @@
           "size": 320
         }
       },
-      "shard_sha256": "2f0c55e00476628680ee1c9bbd529c50cac3fad2f61805dc5c0605e0ed720f20",
+      "shard_sha256": "fca892686fe6d3081714d3df5baf76760e9a961fbbeb2236833961f7bc383727",
       "status": "ready",
       "supported_features": [
         "map_switching",
-        "can_telemetry"
+        "can_telemetry",
+        "live_tuning"
       ]
     },
     "1nh0d": {
@@ -10973,11 +10982,12 @@
           "size": 320
         }
       },
-      "shard_sha256": "77bddf572ba7d0a3eac440fbe212308f6ed1832b53bb5c4d3531778b7a7b775c",
+      "shard_sha256": "9f35d6517cb2fc05b50014b146b078420b6d2fa17fba65338fcdc6f14063244b",
       "status": "ready",
       "supported_features": [
         "map_switching",
-        "can_telemetry"
+        "can_telemetry",
+        "live_tuning"
       ]
     },
     "1nk6a": {
@@ -12482,11 +12492,12 @@
           "size": 1024
         }
       },
-      "shard_sha256": "a37935d9a6d13b5eaefe2de737d672d1d005c50efcdbc949cd55e718ced7058d",
+      "shard_sha256": "76e401970c9f1bcdcbb6fca87a77b9a3cae4acc789594a564c349c7f68095684",
       "status": "ready",
       "supported_features": [
         "map_switching",
-        "can_telemetry"
+        "can_telemetry",
+        "live_tuning"
       ]
     },
     "jk00d": {
@@ -12586,11 +12597,12 @@
           "size": 1024
         }
       },
-      "shard_sha256": "9f4be9d848185c969e1eff389db82209c047efef0de1c559bb7e7dd6aa480e10",
+      "shard_sha256": "7540004d59292eec9bc9442842ef1c6d4682b742ffa92354196caabe24ff2675",
       "status": "ready",
       "supported_features": [
         "map_switching",
-        "can_telemetry"
+        "can_telemetry",
+        "live_tuning"
       ]
     },
     "jk71b": {
@@ -12686,11 +12698,12 @@
           "size": 320
         }
       },
-      "shard_sha256": "606ac7e0af0e338fac9a5c61b29d16a271dc77ba5575c47090772a0f1cd47451",
+      "shard_sha256": "ff49b0b0127435dc7320130443ce4c4bdf968bff484bd3c839313ed95d64a5b2",
       "status": "ready",
       "supported_features": [
         "map_switching",
-        "can_telemetry"
+        "can_telemetry",
+        "live_tuning"
       ]
     },
     "jk75c": {
@@ -12786,11 +12799,12 @@
           "size": 320
         }
       },
-      "shard_sha256": "2748f4aaa2c03fbf226fc72e30f2d4391b13e7d79a43a21c06d6db2a00d1ca76",
+      "shard_sha256": "bd7fa99dfe28870e1ed35a880aa9bfa7e96baaac26ae46953bc0b50bf323decc",
       "status": "ready",
       "supported_features": [
         "map_switching",
-        "can_telemetry"
+        "can_telemetry",
+        "live_tuning"
       ]
     },
     "jk78c": {
@@ -12886,11 +12900,12 @@
           "size": 320
         }
       },
-      "shard_sha256": "e2e4445f866260b97b689b07f51e1f5458caee2f1b49a25929abf45019f4439c",
+      "shard_sha256": "6d0d74f7ff4bfff416352a75e3b0b4866ff99388530a064a95356c14d7788b45",
       "status": "ready",
       "supported_features": [
         "map_switching",
-        "can_telemetry"
+        "can_telemetry",
+        "live_tuning"
       ]
     },
     "jl20a": {
@@ -12986,11 +13001,12 @@
           "size": 320
         }
       },
-      "shard_sha256": "f6be7455aac5e11aaffeef342c433786f264b29404d60eafeec2f8a3bfa756d8",
+      "shard_sha256": "3ef8cafd217e6d256180b17ead1dbb5c4b602893cefe5eb0ae0f36f3e8d28508",
       "status": "ready",
       "supported_features": [
         "map_switching",
-        "can_telemetry"
+        "can_telemetry",
+        "live_tuning"
       ]
     },
     "jl26b": {
@@ -15251,6 +15267,6 @@
     ]
   },
   "pack_format": "patch-pack-sharded-v1",
-  "pack_version": "v1-6fb4c4004b36",
+  "pack_version": "v1-ddf8772a3193",
   "schema_version": 1
 }

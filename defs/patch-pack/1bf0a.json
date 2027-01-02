@@ -89,6 +89,603 @@
         }
       }
     },
+    "live_tuning": {
+      "axis_live_tuning": [
+        "0x0B746:Exhaust CVTC Target - Main|x|20",
+        "0x0B746:Exhaust CVTC Target - Main|y|20",
+        "0x0B846:Intake CVTC Target - Main|x|20",
+        "0x0B846:Intake CVTC Target - Main|y|20",
+        "0x0B706:Exhaust CVTC Target - Cold|x|20",
+        "0x0B706:Exhaust CVTC Target - Cold|y|20",
+        "0x0B946:Intake CVTC Target - Cold|x|20",
+        "0x0B946:Intake CVTC Target - Cold|y|20",
+        "0x0AF56:Exhaust CVTC Target Correction - High-Detonation State|x|20",
+        "0x0AF56:Exhaust CVTC Target Correction - High-Detonation State|y|20",
+        "0x0AF66:Intake CVTC Target Correction - High-Detonation State|x|20",
+        "0x0AF66:Intake CVTC Target Correction - High-Detonation State|y|20",
+        "0x0A466:Fuel Compensation - Main - Default|x|20",
+        "0x0A466:Fuel Compensation - Main - Default|y|20",
+        "0x17740:End of Injection Angle - Base|x|21",
+        "0x17760:End of Injection Angle - Conditional|x|21",
+        "0x0ADB6:Target Mixture - Main|x|20",
+        "0x0ADB6:Target Mixture - Main|y|20",
+        "0x14E27:Target Mixture Multiplier - High-Detonation State|x|20",
+        "0x09A66:Ignition Timing Surface - Cold State|y|20",
+        "0x09A66:Knock-State Path Enable - Cold State|y|20",
+        "0x09B66:Ignition Timing Surface - High-Octane State|y|20",
+        "0x09B66:Knock-State Path Enable - High-Octane State|y|20",
+        "0x09C66:Ignition Timing Surface - High-Detonation State|y|20",
+        "0x09C66:Knock-State Path Enable - High-Detonation State|y|20",
+        "0x12A3A:Engine Torque Surface|y|21",
+        "0x17F96:Engine Torque Base Term vs RPM|x|21",
+        "0x175F0:Engine Torque Correction Coefficient vs RPM|x|21",
+        "patch:map_switching:slot2:0x09B66:Ignition Timing Surface - High-Octane State|y|22",
+        "patch:map_switching:slot2:0x09B66:Knock-State Path Enable - High-Octane State|y|22",
+        "patch:map_switching:slot2:0x09C66:Ignition Timing Surface - High-Detonation State|y|22",
+        "patch:map_switching:slot2:0x09C66:Knock-State Path Enable - High-Detonation State|y|22",
+        "patch:map_switching:slot2:0x0B846:Intake CVTC Target - Main|x|22",
+        "patch:map_switching:slot2:0x0B846:Intake CVTC Target - Main|y|22",
+        "patch:map_switching:slot2:0x0A466:Fuel Compensation - Main - Default|x|22",
+        "patch:map_switching:slot2:0x0A466:Fuel Compensation - Main - Default|y|22",
+        "patch:map_switching:slot2:0x0B746:Exhaust CVTC Target - Main|x|22",
+        "patch:map_switching:slot2:0x0B746:Exhaust CVTC Target - Main|y|22",
+        "patch:map_switching:slot3:0x09B66:Ignition Timing Surface - High-Octane State|y|22",
+        "patch:map_switching:slot3:0x09B66:Knock-State Path Enable - High-Octane State|y|22",
+        "patch:map_switching:slot3:0x09C66:Ignition Timing Surface - High-Detonation State|y|22",
+        "patch:map_switching:slot3:0x09C66:Knock-State Path Enable - High-Detonation State|y|22",
+        "patch:map_switching:slot3:0x0B846:Intake CVTC Target - Main|x|22",
+        "patch:map_switching:slot3:0x0B846:Intake CVTC Target - Main|y|22",
+        "patch:map_switching:slot3:0x0A466:Fuel Compensation - Main - Default|x|22",
+        "patch:map_switching:slot3:0x0A466:Fuel Compensation - Main - Default|y|22",
+        "patch:map_switching:slot3:0x0B746:Exhaust CVTC Target - Main|x|22",
+        "patch:map_switching:slot3:0x0B746:Exhaust CVTC Target - Main|y|22",
+        "patch:map_switching:slot4:0x09B66:Ignition Timing Surface - High-Octane State|y|22",
+        "patch:map_switching:slot4:0x09B66:Knock-State Path Enable - High-Octane State|y|22",
+        "patch:map_switching:slot4:0x09C66:Ignition Timing Surface - High-Detonation State|y|22",
+        "patch:map_switching:slot4:0x09C66:Knock-State Path Enable - High-Detonation State|y|22",
+        "patch:map_switching:slot4:0x0B846:Intake CVTC Target - Main|x|22",
+        "patch:map_switching:slot4:0x0B846:Intake CVTC Target - Main|y|22",
+        "patch:map_switching:slot4:0x0A466:Fuel Compensation - Main - Default|x|22",
+        "patch:map_switching:slot4:0x0A466:Fuel Compensation - Main - Default|y|22",
+        "patch:map_switching:slot4:0x0B746:Exhaust CVTC Target - Main|x|22",
+        "patch:map_switching:slot4:0x0B746:Exhaust CVTC Target - Main|y|22",
+        "patch:map_switching:slot5:0x09B66:Ignition Timing Surface - High-Octane State|y|22",
+        "patch:map_switching:slot5:0x09B66:Knock-State Path Enable - High-Octane State|y|22",
+        "patch:map_switching:slot5:0x09C66:Ignition Timing Surface - High-Detonation State|y|22",
+        "patch:map_switching:slot5:0x09C66:Knock-State Path Enable - High-Detonation State|y|22",
+        "patch:map_switching:slot5:0x0B846:Intake CVTC Target - Main|x|22",
+        "patch:map_switching:slot5:0x0B846:Intake CVTC Target - Main|y|22",
+        "patch:map_switching:slot5:0x0A466:Fuel Compensation - Main - Default|x|22",
+        "patch:map_switching:slot5:0x0A466:Fuel Compensation - Main - Default|y|22",
+        "patch:map_switching:slot5:0x0B746:Exhaust CVTC Target - Main|x|22",
+        "patch:map_switching:slot5:0x0B746:Exhaust CVTC Target - Main|y|22"
+      ],
+      "base_allowed_windows": [
+        [
+          33280,
+          131072
+        ]
+      ],
+      "base_capabilities": [
+        "ram_overlay",
+        "direct_scalar"
+      ],
+      "bus_coexistence": "shared_can_control",
+      "feature_allowed_windows": {
+        "map_switching": [
+          {
+            "offset": 0,
+            "section_id": "MS_SLOTS",
+            "size": 128
+          },
+          {
+            "offset": 256,
+            "section_id": "MS_SLOTS",
+            "size": 4096
+          },
+          {
+            "offset": 0,
+            "section_id": "MS_SLOTS_ALT",
+            "size": 128
+          },
+          {
+            "offset": 256,
+            "section_id": "MS_SLOTS_ALT",
+            "size": 64
+          },
+          {
+            "offset": 0,
+            "section_id": "MS_SLOTS_CVTC",
+            "size": 1024
+          }
+        ]
+      },
+      "feature_capabilities": {
+        "map_switching": [
+          "ms_limiter_shadow"
+        ]
+      },
+      "meta_presets": [
+        {
+          "live_tunable": true,
+          "mode": "direct_scalar",
+          "protocol_meta": {
+            "capability": "direct_scalar",
+            "scalar_id": 1,
+            "sub_off": 0
+          }
+        },
+        {
+          "live_tunable": true,
+          "mode": "direct_scalar",
+          "protocol_meta": {
+            "capability": "direct_scalar",
+            "scalar_id": 0,
+            "sub_off": 0
+          }
+        },
+        {
+          "context_selector": {
+            "active_map_slot": 0
+          },
+          "live_tunable": true,
+          "mode": "direct_scalar",
+          "protocol_meta": {
+            "capability": "ms_limiter_shadow",
+            "scalar_id": 7,
+            "sub_off": 0
+          },
+          "requires_feature": "map_switching"
+        },
+        {
+          "context_selector": {
+            "active_map_slot": 0
+          },
+          "live_tunable": true,
+          "mode": "direct_scalar",
+          "protocol_meta": {
+            "capability": "ms_limiter_shadow",
+            "scalar_id": 8,
+            "sub_off": 8
+          },
+          "requires_feature": "map_switching"
+        },
+        {
+          "live_tunable": true,
+          "mode": "direct_scalar",
+          "protocol_meta": {
+            "capability": "direct_scalar",
+            "scalar_id": 2,
+            "sub_off": 0
+          }
+        },
+        {
+          "live_tunable": true,
+          "mode": "ram_overlay",
+          "protocol_meta": {
+            "capability": "2d_finisher"
+          }
+        },
+        {
+          "live_tunable": true,
+          "mode": "ram_overlay",
+          "protocol_meta": {
+            "capability": "hooked_implicit_1d"
+          }
+        },
+        {
+          "live_tunable": true,
+          "mode": "ram_overlay",
+          "protocol_meta": {
+            "capability": "explicit_1d"
+          }
+        },
+        {
+          "live_tunable": true,
+          "mode": "ram_overlay",
+          "protocol_meta": {
+            "capability": "hooked_implicit_1d",
+            "linked_addresses": [
+              93242
+            ]
+          }
+        },
+        {
+          "live_tunable": true,
+          "mode": "ram_overlay",
+          "protocol_meta": {
+            "capability": "hooked_implicit_1d",
+            "linked_addresses": [
+              93114
+            ]
+          }
+        },
+        {
+          "context_selector": {
+            "active_map_slot": 1
+          },
+          "live_tunable": true,
+          "mode": "direct_scalar",
+          "protocol_meta": {
+            "capability": "ms_limiter_shadow",
+            "scalar_id": 7,
+            "sub_off": 0
+          },
+          "requires_feature": "map_switching"
+        },
+        {
+          "context_selector": {
+            "active_map_slot": 1
+          },
+          "live_tunable": true,
+          "mode": "direct_scalar",
+          "protocol_meta": {
+            "capability": "ms_limiter_shadow",
+            "scalar_id": 8,
+            "sub_off": 8
+          },
+          "requires_feature": "map_switching"
+        },
+        {
+          "live_tunable": true,
+          "mode": "ram_overlay",
+          "protocol_meta": {
+            "capability": "2d_finisher"
+          },
+          "requires_feature": "map_switching"
+        },
+        {
+          "live_tunable": true,
+          "mode": "ram_overlay",
+          "protocol_meta": {
+            "capability": "hooked_implicit_1d"
+          },
+          "requires_feature": "map_switching"
+        },
+        {
+          "context_selector": {
+            "active_map_slot": 2
+          },
+          "live_tunable": true,
+          "mode": "direct_scalar",
+          "protocol_meta": {
+            "capability": "ms_limiter_shadow",
+            "scalar_id": 7,
+            "sub_off": 0
+          },
+          "requires_feature": "map_switching"
+        },
+        {
+          "context_selector": {
+            "active_map_slot": 2
+          },
+          "live_tunable": true,
+          "mode": "direct_scalar",
+          "protocol_meta": {
+            "capability": "ms_limiter_shadow",
+            "scalar_id": 8,
+            "sub_off": 8
+          },
+          "requires_feature": "map_switching"
+        },
+        {
+          "context_selector": {
+            "active_map_slot": 3
+          },
+          "live_tunable": true,
+          "mode": "direct_scalar",
+          "protocol_meta": {
+            "capability": "ms_limiter_shadow",
+            "scalar_id": 7,
+            "sub_off": 0
+          },
+          "requires_feature": "map_switching"
+        },
+        {
+          "context_selector": {
+            "active_map_slot": 3
+          },
+          "live_tunable": true,
+          "mode": "direct_scalar",
+          "protocol_meta": {
+            "capability": "ms_limiter_shadow",
+            "scalar_id": 8,
+            "sub_off": 8
+          },
+          "requires_feature": "map_switching"
+        },
+        {
+          "context_selector": {
+            "active_map_slot": 4
+          },
+          "live_tunable": true,
+          "mode": "direct_scalar",
+          "protocol_meta": {
+            "capability": "ms_limiter_shadow",
+            "scalar_id": 7,
+            "sub_off": 0
+          },
+          "requires_feature": "map_switching"
+        },
+        {
+          "context_selector": {
+            "active_map_slot": 4
+          },
+          "live_tunable": true,
+          "mode": "direct_scalar",
+          "protocol_meta": {
+            "capability": "ms_limiter_shadow",
+            "scalar_id": 8,
+            "sub_off": 8
+          },
+          "requires_feature": "map_switching"
+        },
+        {
+          "axis_mono": "u8",
+          "live_tunable": true,
+          "mode": "ram_overlay",
+          "protocol_meta": {
+            "capability": "explicit_axis"
+          }
+        },
+        {
+          "axis_mono": "u16",
+          "live_tunable": true,
+          "mode": "ram_overlay",
+          "protocol_meta": {
+            "capability": "explicit_axis"
+          }
+        },
+        {
+          "axis_mono": "u8",
+          "live_tunable": true,
+          "mode": "ram_overlay",
+          "protocol_meta": {
+            "capability": "explicit_axis"
+          },
+          "requires_feature": "map_switching"
+        }
+      ],
+      "protocol": "vq_ramtune_v1",
+      "protocol_meta": {
+        "config_offset": 0,
+        "config_section_id": "LT_CFG",
+        "direct_scalars": [
+          {
+            "allowed_sub_offs": [
+              0
+            ],
+            "name": "maf_fuel_k_value",
+            "reject_zero": true,
+            "requires_mscf": false,
+            "rom_addr": 37694,
+            "scalar_id": 0,
+            "shadow_off": 0,
+            "total_bytes": 2,
+            "width": 2
+          },
+          {
+            "allowed_sub_offs": [
+              0
+            ],
+            "name": "maf_scaling_factor",
+            "reject_zero": true,
+            "requires_mscf": false,
+            "rom_addr": 35429,
+            "scalar_id": 1,
+            "shadow_off": 2,
+            "total_bytes": 1,
+            "width": 1
+          },
+          {
+            "allowed_sub_offs": [
+              0
+            ],
+            "name": "base_fuel_schedule_reference",
+            "reject_zero": true,
+            "requires_mscf": false,
+            "rom_addr": 38440,
+            "scalar_id": 2,
+            "shadow_off": 4,
+            "total_bytes": 2,
+            "width": 2
+          },
+          {
+            "allowed_sub_offs": [
+              0
+            ],
+            "name": "injector_latency_14v",
+            "reject_zero": false,
+            "requires_mscf": false,
+            "rom_addr": 36058,
+            "scalar_id": 3,
+            "shadow_off": 6,
+            "total_bytes": 1,
+            "width": 1
+          },
+          {
+            "allowed_sub_offs": [
+              0
+            ],
+            "name": "injector_latency_voltage_slope",
+            "reject_zero": false,
+            "requires_mscf": false,
+            "rom_addr": 34066,
+            "scalar_id": 4,
+            "shadow_off": 7,
+            "total_bytes": 1,
+            "width": 1
+          },
+          {
+            "allowed_sub_offs": [
+              0
+            ],
+            "name": "injector_min_pulse_precursor",
+            "reject_zero": false,
+            "requires_mscf": false,
+            "rom_addr": 38364,
+            "scalar_id": 5,
+            "shadow_off": 8,
+            "total_bytes": 2,
+            "width": 2
+          },
+          {
+            "allowed_sub_offs": [
+              0,
+              2,
+              4,
+              6
+            ],
+            "name": "injector_min_pulse_affine_floor",
+            "reject_zero": false,
+            "requires_mscf": false,
+            "rom_addr": 37500,
+            "scalar_id": 6,
+            "shadow_off": 10,
+            "total_bytes": 8,
+            "width": 2
+          },
+          {
+            "allowed_sub_offs": [
+              0,
+              2,
+              4,
+              6
+            ],
+            "name": "rev_limit_fuel_cut",
+            "reject_zero": false,
+            "requires_mscf": true,
+            "rom_addr": null,
+            "scalar_id": 7,
+            "shadow_off": 0,
+            "total_bytes": 8,
+            "width": 2
+          },
+          {
+            "allowed_sub_offs": [
+              8
+            ],
+            "name": "rev_limit_throttle_cut",
+            "reject_zero": false,
+            "requires_mscf": true,
+            "rom_addr": null,
+            "scalar_id": 8,
+            "shadow_off": 16,
+            "total_bytes": 2,
+            "width": 2
+          }
+        ],
+        "max_slot_length": 1024,
+        "max_slots": 16,
+        "pool_base": 0,
+        "pool_size": 0,
+        "staging_size": 64
+      },
+      "safety_semantics": [
+        "engine_speed",
+        "knock_retard",
+        "afr_b1",
+        "afr_b2",
+        "total_fuel_trim_b1",
+        "total_fuel_trim_b2",
+        "coolant_temp"
+      ],
+      "table_live_tuning": {
+        "0x08A65:MAF Factor": 0,
+        "0x0933E:Base Fuel Schedule K-Value": 1,
+        "0x09420:Engine Speed Limit - Fuel Cut": 2,
+        "0x0951A:Engine Speed Limit - Throttle Request": 3,
+        "0x09628:Internal Load Normalization Reference": 4,
+        "0x09A66:Ignition Timing Surface - Cold State": 5,
+        "0x09A66:Knock-State Path Enable - Cold State": 5,
+        "0x09B66:Ignition Timing Surface - High-Octane State": 5,
+        "0x09B66:Knock-State Path Enable - High-Octane State": 5,
+        "0x09C66:Ignition Timing Surface - High-Detonation State": 5,
+        "0x09C66:Knock-State Path Enable - High-Detonation State": 5,
+        "0x0A466:Fuel Compensation - Main - Default": 5,
+        "0x0ADB6:Target Mixture - Main": 5,
+        "0x0AF56:Exhaust CVTC Target Correction - High-Detonation State": 5,
+        "0x0AF66:Intake CVTC Target Correction - High-Detonation State": 5,
+        "0x0B706:Exhaust CVTC Target - Cold": 5,
+        "0x0B746:Exhaust CVTC Target - Main": 5,
+        "0x0B846:Intake CVTC Target - Main": 5,
+        "0x0B946:Intake CVTC Target - Cold": 5,
+        "0x12A3A:Engine Torque Surface": 5,
+        "0x149FB:Timing-State Addend - Default/Post-Transition": 6,
+        "0x14A03:Timing-State Addend - Warm DFCO Transition - Default": 6,
+        "0x14E27:Target Mixture Multiplier - High-Detonation State": 7,
+        "0x14FF9:DFCO Hold RPM Threshold": 6,
+        "0x1502D:DFCO Entry RPM Threshold": 6,
+        "0x1512D:DFCO Full Restore RPM Threshold": 6,
+        "0x152B9:DFCO Low-Speed Intermediate Restore RPM Threshold": 6,
+        "0x16BBA:MAF Sensor Transfer - Bank 2": 8,
+        "0x16C3A:MAF Sensor Transfer - Bank 1": 9,
+        "0x175F0:Engine Torque Correction Coefficient vs RPM": 7,
+        "0x17740:End of Injection Angle - Base": 7,
+        "0x17760:End of Injection Angle - Conditional": 7,
+        "0x17F96:Engine Torque Base Term vs RPM": 7,
+        "patch:map_switching:slot2:0x09420:Engine Speed Limit - Fuel Cut": 10,
+        "patch:map_switching:slot2:0x0951A:Engine Speed Limit - Throttle Request": 11,
+        "patch:map_switching:slot2:0x09B66:Ignition Timing Surface - High-Octane State": 12,
+        "patch:map_switching:slot2:0x09B66:Knock-State Path Enable - High-Octane State": 12,
+        "patch:map_switching:slot2:0x09C66:Ignition Timing Surface - High-Detonation State": 12,
+        "patch:map_switching:slot2:0x09C66:Knock-State Path Enable - High-Detonation State": 12,
+        "patch:map_switching:slot2:0x0A466:Fuel Compensation - Main - Default": 12,
+        "patch:map_switching:slot2:0x0B746:Exhaust CVTC Target - Main": 12,
+        "patch:map_switching:slot2:0x0B846:Intake CVTC Target - Main": 12,
+        "patch:map_switching:slot2:0x149FB:Timing-State Addend - Default/Post-Transition": 13,
+        "patch:map_switching:slot2:0x14A03:Timing-State Addend - Warm DFCO Transition - Default": 13,
+        "patch:map_switching:slot2:0x14FF9:DFCO Hold RPM Threshold": 13,
+        "patch:map_switching:slot2:0x1502D:DFCO Entry RPM Threshold": 13,
+        "patch:map_switching:slot2:0x1512D:DFCO Full Restore RPM Threshold": 13,
+        "patch:map_switching:slot2:0x152B9:DFCO Low-Speed Intermediate Restore RPM Threshold": 13,
+        "patch:map_switching:slot3:0x09420:Engine Speed Limit - Fuel Cut": 14,
+        "patch:map_switching:slot3:0x0951A:Engine Speed Limit - Throttle Request": 15,
+        "patch:map_switching:slot3:0x09B66:Ignition Timing Surface - High-Octane State": 12,
+        "patch:map_switching:slot3:0x09B66:Knock-State Path Enable - High-Octane State": 12,
+        "patch:map_switching:slot3:0x09C66:Ignition Timing Surface - High-Detonation State": 12,
+        "patch:map_switching:slot3:0x09C66:Knock-State Path Enable - High-Detonation State": 12,
+        "patch:map_switching:slot3:0x0A466:Fuel Compensation - Main - Default": 12,
+        "patch:map_switching:slot3:0x0B746:Exhaust CVTC Target - Main": 12,
+        "patch:map_switching:slot3:0x0B846:Intake CVTC Target - Main": 12,
+        "patch:map_switching:slot3:0x149FB:Timing-State Addend - Default/Post-Transition": 13,
+        "patch:map_switching:slot3:0x14A03:Timing-State Addend - Warm DFCO Transition - Default": 13,
+        "patch:map_switching:slot3:0x14FF9:DFCO Hold RPM Threshold": 13,
+        "patch:map_switching:slot3:0x1502D:DFCO Entry RPM Threshold": 13,
+        "patch:map_switching:slot3:0x1512D:DFCO Full Restore RPM Threshold": 13,
+        "patch:map_switching:slot3:0x152B9:DFCO Low-Speed Intermediate Restore RPM Threshold": 13,
+        "patch:map_switching:slot4:0x09420:Engine Speed Limit - Fuel Cut": 16,
+        "patch:map_switching:slot4:0x0951A:Engine Speed Limit - Throttle Request": 17,
+        "patch:map_switching:slot4:0x09B66:Ignition Timing Surface - High-Octane State": 12,
+        "patch:map_switching:slot4:0x09B66:Knock-State Path Enable - High-Octane State": 12,
+        "patch:map_switching:slot4:0x09C66:Ignition Timing Surface - High-Detonation State": 12,
+        "patch:map_switching:slot4:0x09C66:Knock-State Path Enable - High-Detonation State": 12,
+        "patch:map_switching:slot4:0x0A466:Fuel Compensation - Main - Default": 12,
+        "patch:map_switching:slot4:0x0B746:Exhaust CVTC Target - Main": 12,
+        "patch:map_switching:slot4:0x0B846:Intake CVTC Target - Main": 12,
+        "patch:map_switching:slot4:0x149FB:Timing-State Addend - Default/Post-Transition": 13,
+        "patch:map_switching:slot4:0x14A03:Timing-State Addend - Warm DFCO Transition - Default": 13,
+        "patch:map_switching:slot4:0x14FF9:DFCO Hold RPM Threshold": 13,
+        "patch:map_switching:slot4:0x1502D:DFCO Entry RPM Threshold": 13,
+        "patch:map_switching:slot4:0x1512D:DFCO Full Restore RPM Threshold": 13,
+        "patch:map_switching:slot4:0x152B9:DFCO Low-Speed Intermediate Restore RPM Threshold": 13,
+        "patch:map_switching:slot5:0x09420:Engine Speed Limit - Fuel Cut": 18,
+        "patch:map_switching:slot5:0x0951A:Engine Speed Limit - Throttle Request": 19,
+        "patch:map_switching:slot5:0x09B66:Ignition Timing Surface - High-Octane State": 12,
+        "patch:map_switching:slot5:0x09B66:Knock-State Path Enable - High-Octane State": 12,
+        "patch:map_switching:slot5:0x09C66:Ignition Timing Surface - High-Detonation State": 12,
+        "patch:map_switching:slot5:0x09C66:Knock-State Path Enable - High-Detonation State": 12,
+        "patch:map_switching:slot5:0x0A466:Fuel Compensation - Main - Default": 12,
+        "patch:map_switching:slot5:0x0B746:Exhaust CVTC Target - Main": 12,
+        "patch:map_switching:slot5:0x0B846:Intake CVTC Target - Main": 12,
+        "patch:map_switching:slot5:0x149FB:Timing-State Addend - Default/Post-Transition": 13,
+        "patch:map_switching:slot5:0x14A03:Timing-State Addend - Warm DFCO Transition - Default": 13,
+        "patch:map_switching:slot5:0x14FF9:DFCO Hold RPM Threshold": 13,
+        "patch:map_switching:slot5:0x1502D:DFCO Entry RPM Threshold": 13,
+        "patch:map_switching:slot5:0x1512D:DFCO Full Restore RPM Threshold": 13,
+        "patch:map_switching:slot5:0x152B9:DFCO Low-Speed Intermediate Restore RPM Threshold": 13
+      }
+    },
     "map_slots": [
       [
         "patch:map_switching:slot2:0x14FF9:DFCO Hold RPM Threshold",
@@ -672,6 +1269,14 @@
             "unit_key": "can_wrappers"
           }
         ],
+        "live_tuning": [
+          {
+            "entry_offset": 0,
+            "hook_point": "startup_initializer",
+            "next_symbol": "NEXT_STARTUP_INITIALIZER",
+            "unit_key": "lt_wrappers"
+          }
+        ],
         "map_switching": [
           {
             "entry_offset": 0,
@@ -705,6 +1310,9 @@
           }
         ]
       },
+      "conditional_unit_min_sizes": [
+        "live_tuning|can_telemetry|lt_wrappers|500"
+      ],
       "data_sections": {
         "can_telemetry": [
           {
@@ -712,6 +1320,14 @@
             "preservable": true,
             "section_id": "CAN_CFG",
             "unit_key": "can_cfg"
+          }
+        ],
+        "live_tuning": [
+          {
+            "default_hex": "4c544346011007010800000783a854e692ba79d74c5430310000000000000000000082000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "preservable": true,
+            "section_id": "LT_CFG",
+            "unit_key": "lt_cfg"
           }
         ],
         "map_switching": [
@@ -846,6 +1462,81 @@
                 "feature": "can_telemetry",
                 "key": "can_ecu_control",
                 "size": 608
+              }
+            ]
+          }
+        ],
+        "live_tuning": [
+          {
+            "align": 4,
+            "feature": "live_tuning",
+            "key": "lt.cfg",
+            "prefer_code_region": true,
+            "units": [
+              {
+                "align": 4,
+                "feature": "live_tuning",
+                "is_data": true,
+                "key": "lt_cfg",
+                "section_id": "LT_CFG",
+                "size": 128
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "live_tuning",
+            "key": "lt.scalars",
+            "prefer_code_region": true,
+            "units": [
+              {
+                "align": 4,
+                "feature": "live_tuning",
+                "is_data": true,
+                "key": "lt_scalars",
+                "size": 128
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "live_tuning",
+            "key": "lt.hooks",
+            "prefer_code_region": true,
+            "units": [
+              {
+                "align": 4,
+                "feature": "live_tuning",
+                "key": "lt_hooks",
+                "size": 768
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "live_tuning",
+            "key": "lt.wrappers",
+            "prefer_code_region": true,
+            "units": [
+              {
+                "align": 4,
+                "feature": "live_tuning",
+                "key": "lt_wrappers",
+                "size": 768
+              }
+            ]
+          },
+          {
+            "align": 4,
+            "feature": "live_tuning",
+            "key": "lt.protocol",
+            "prefer_code_region": true,
+            "units": [
+              {
+                "align": 4,
+                "feature": "live_tuning",
+                "key": "lt_protocol",
+                "size": 3584
               }
             ]
           }
@@ -1069,9 +1760,67 @@
         ]
       },
       "is_vq37": false,
-      "live_tuning_standalone_can": false,
-      "lt_pool_ram_unit_key": "",
+      "live_tuning_standalone_can": true,
+      "lt_pool_ram_unit_key": "lt_pool",
       "lt_pool_size": 0,
+      "lt_scalar_table_hex": "0000933e0002020100008a6502010101000096280402020100008cda060101000000851207010100000095dc080202000000927c0a080200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "lt_stock_symbols_layered": {
+        "LT_HAS_EARLY_RAM_INIT": 0,
+        "LT_HAS_IMP2D_INLINE": 1,
+        "LT_HOOK_1D_0": 160716,
+        "LT_HOOK_1D_1": 160780,
+        "LT_HOOK_1D_2": 161292,
+        "LT_HOOK_AXIS_0": 160716,
+        "LT_HOOK_AXIS_1": 160780,
+        "LT_HOOK_AXIS_2": 160844,
+        "LT_HOOK_AXIS_3": 160916,
+        "LT_HOOK_AXIS_4": 161292,
+        "LT_HOOK_AXIS_5": 161356,
+        "LT_HOOK_FIN_0": 160248,
+        "LT_HOOK_FIN_1": 160340,
+        "LT_HOOK_FIN_2": 160464,
+        "LT_HOOK_FIN_3": 161200,
+        "LT_HOOK_FIN_4": 160556,
+        "LT_HOOK_R4_0": 158404,
+        "LT_HOOK_R4_1": 159384,
+        "LT_HOOK_R4_2": 159248,
+        "LT_HOOK_R4_3": 159224,
+        "LT_HOOK_R4_4": 158240,
+        "LT_MAIN_STOCK": 134760,
+        "LT_STANDALONE_CAN": 0,
+        "LT_STOCK_SLE1_ISR": 870844,
+        "LT_VQ37_LIMITERS": 0
+      },
+      "lt_stock_symbols_standalone": {
+        "LT_CTRL0_RX": 28656,
+        "LT_CTRL0_TX": 28640,
+        "LT_HAS_EARLY_RAM_INIT": 0,
+        "LT_HAS_IMP2D_INLINE": 1,
+        "LT_HCAN1_INIT_STOCK": 845534,
+        "LT_HOOK_1D_0": 160716,
+        "LT_HOOK_1D_1": 160780,
+        "LT_HOOK_1D_2": 161292,
+        "LT_HOOK_AXIS_0": 160716,
+        "LT_HOOK_AXIS_1": 160780,
+        "LT_HOOK_AXIS_2": 160844,
+        "LT_HOOK_AXIS_3": 160916,
+        "LT_HOOK_AXIS_4": 161292,
+        "LT_HOOK_AXIS_5": 161356,
+        "LT_HOOK_FIN_0": 160248,
+        "LT_HOOK_FIN_1": 160340,
+        "LT_HOOK_FIN_2": 160464,
+        "LT_HOOK_FIN_3": 161200,
+        "LT_HOOK_FIN_4": 160556,
+        "LT_HOOK_R4_0": 158404,
+        "LT_HOOK_R4_1": 159384,
+        "LT_HOOK_R4_2": 159248,
+        "LT_HOOK_R4_3": 159224,
+        "LT_HOOK_R4_4": 158240,
+        "LT_MAIN_STOCK": 134760,
+        "LT_STANDALONE_CAN": 1,
+        "LT_STOCK_SLE1_ISR": 870844,
+        "LT_VQ37_LIMITERS": 0
+      },
       "map_families": [
         "over_run_fuel_hold|14ff9|10|ms_ptr_tables|0|ms_slots_alt|0,10,20,30|MS_SLOTS_ALT",
         "over_run_fuel_cut|1502d|10|ms_ptr_tables|14|ms_slots|0,10,20,30|MS_SLOTS",
@@ -1183,6 +1932,57 @@
             ]
           }
         ],
+        "live_tuning": [
+          {
+            "align": 4,
+            "feature": "live_tuning",
+            "key": "lt.ram",
+            "units": [
+              {
+                "align": 4,
+                "feature": "live_tuning",
+                "key": "lt_control_state",
+                "offset_in_group": 0,
+                "size": 64
+              },
+              {
+                "align": 4,
+                "feature": "live_tuning",
+                "key": "lt_scalar_shadow",
+                "offset_in_group": 64,
+                "size": 64
+              },
+              {
+                "align": 4,
+                "feature": "live_tuning",
+                "key": "lt_redirect_table",
+                "offset_in_group": 128,
+                "size": 128
+              },
+              {
+                "align": 4,
+                "feature": "live_tuning",
+                "key": "lt_redirect_meta",
+                "offset_in_group": 256,
+                "size": 64
+              },
+              {
+                "align": 4,
+                "feature": "live_tuning",
+                "key": "lt_staging",
+                "offset_in_group": 320,
+                "size": 64
+              },
+              {
+                "align": 4,
+                "feature": "live_tuning",
+                "key": "lt_pool",
+                "offset_in_group": 384,
+                "size": 256
+              }
+            ]
+          }
+        ],
         "map_switching": [
           {
             "align": 4,
@@ -1235,6 +2035,90 @@
           "hcan1_sle1_vector|203a0|000d49bc|can_completion|0|f||||live_tuning",
           "hcan1_primary_init|2e59c|000ce6de|can_control|0|f||||",
           "hcan1_recovery_init|cee6c|000ce6de|can_control|0|f||||"
+        ],
+        "live_tuning": [
+          "fin_271f8_26a18|26a18|000271f8|lt_hooks|0|f||||",
+          "fin_272d0_26a84|26a84|000272d0|lt_hooks|50|f||||",
+          "fin_271f8_26abc|26abc|000271f8|lt_hooks|0|f||||",
+          "axis_273cc_26ac0|26ac0|000273cc|lt_hooks|100|f||||",
+          "axis_273cc_26b04|26b04|000273cc|lt_hooks|100|f||||",
+          "fin_271f8_26b3c|26b3c|000271f8|lt_hooks|0|f||||",
+          "axis_273cc_26b40|26b40|000273cc|lt_hooks|100|f||||",
+          "axis_2744c_26b44|26b44|0002744c|lt_hooks|130|f||||",
+          "fin_271f8_26b78|26b78|000271f8|lt_hooks|0|f||||",
+          "axis_273cc_26b7c|26b7c|000273cc|lt_hooks|100|f||||",
+          "fin_271f8_26bb4|26bb4|000271f8|lt_hooks|0|f||||",
+          "axis_273cc_26bb8|26bb8|000273cc|lt_hooks|100|f||||",
+          "axis_2740c_26bbc|26bbc|0002740c|lt_hooks|118|f||||",
+          "fin_271f8_26bf4|26bf4|000271f8|lt_hooks|0|f||||",
+          "axis_273cc_26bf8|26bf8|000273cc|lt_hooks|100|f||||",
+          "axis_2744c_26bfc|26bfc|0002744c|lt_hooks|130|f||||",
+          "fin_271f8_26c30|26c30|000271f8|lt_hooks|0|f||||",
+          "axis_273cc_26c34|26c34|000273cc|lt_hooks|100|f||||",
+          "fin_271f8_26c6c|26c6c|000271f8|lt_hooks|0|f||||",
+          "axis_273cc_26c70|26c70|000273cc|lt_hooks|100|f||||",
+          "axis_2744c_26c74|26c74|0002744c|lt_hooks|130|f||||",
+          "fin_27254_26cac|26cac|00027254|lt_hooks|30|f||||",
+          "axis_273cc_26cb0|26cb0|000273cc|lt_hooks|100|f||||",
+          "axis_2744c_26cb4|26cb4|0002744c|lt_hooks|130|f||||",
+          "fin_272d0_26ce8|26ce8|000272d0|lt_hooks|50|f||||",
+          "axis_2740c_26cec|26cec|0002740c|lt_hooks|118|f||||",
+          "fin_272d0_26d20|26d20|000272d0|lt_hooks|50|f||||",
+          "axis_2740c_26d24|26d24|0002740c|lt_hooks|118|f||||",
+          "fin_272d0_26d5c|26d5c|000272d0|lt_hooks|50|f||||",
+          "axis_27494_26d60|26d60|00027494|lt_hooks|148|f||||",
+          "axis_2740c_26d64|26d64|0002740c|lt_hooks|118|f||||",
+          "fin_272d0_26d9c|26d9c|000272d0|lt_hooks|50|f||||",
+          "axis_273cc_26da0|26da0|000273cc|lt_hooks|100|f||||",
+          "axis_2740c_26da4|26da4|0002740c|lt_hooks|118|f||||",
+          "fin_2732c_26dd8|26dd8|0002732c|lt_hooks|90|f||||",
+          "axis_273cc_26ddc|26ddc|000273cc|lt_hooks|100|f||||",
+          "one_d_273cc_26f24|26f24|000273cc|lt_hooks|1e0|f||||",
+          "one_d_273cc_26f50|26f50|000273cc|lt_hooks|1e0|f||||",
+          "one_d_2740c_26f7c|26f7c|0002740c|lt_hooks|1f8|f||||",
+          "one_d_2740c_26fa8|26fa8|0002740c|lt_hooks|1f8|f||||",
+          "one_d_2740c_26fd4|26fd4|0002740c|lt_hooks|1f8|f||||",
+          "one_d_2740c_27000|27000|0002740c|lt_hooks|1f8|f||||",
+          "fin_275b0_270a8|270a8|000275b0|lt_hooks|70|f||||",
+          "axis_2760c_270ac|270ac|0002760c|lt_hooks|160|f||||",
+          "fin_275b0_270e0|270e0|000275b0|lt_hooks|70|f||||",
+          "axis_2760c_270e4|270e4|0002760c|lt_hooks|160|f||||",
+          "fin_275b0_2711c|2711c|000275b0|lt_hooks|70|f||||",
+          "axis_2764c_27120|27120|0002764c|lt_hooks|178|f||||",
+          "axis_2760c_27124|27124|0002760c|lt_hooks|160|f||||",
+          "one_d_2760c_2716c|2716c|0002760c|lt_hooks|210|f||||",
+          "one_d_2760c_27198|27198|0002760c|lt_hooks|210|f||||",
+          "one_d_2760c_271c4|271c4|0002760c|lt_hooks|210|f||||",
+          "r4_26ac4_7ea2c|7ea2c|00026ac4|lt_hooks|280|f||||",
+          "r4_26e98_3bef4|3bef4|00026e98|lt_hooks|294|f||||",
+          "r4_26a20_7ca00|7ca00|00026a20|lt_hooks|270|f||||",
+          "r4_26e10_51a08_noms|51a08|00026e10|lt_hooks|2a8|f||||map_switching",
+          "r4_26e10_51ec8_noms|51ec8|00026e10|lt_hooks|2a8|f||||map_switching",
+          "r4_26df8_4c73c_noms|4c73c|00026df8|lt_hooks|2bc|f||||map_switching",
+          "scalar_0_3cde4|3cde4|0000933e|lt_scalar_shadow|0|r||||",
+          "scalar_0_61824|61824|0000933e|lt_scalar_shadow|0|r||||",
+          "scalar_0_891b8|891b8|0000933e|lt_scalar_shadow|0|r||||",
+          "scalar_1_3cde8|3cde8|00008a65|lt_scalar_shadow|2|r||||",
+          "scalar_1_891bc|891bc|00008a65|lt_scalar_shadow|2|r||||",
+          "scalar_2_3d254|3d254|00009628|lt_scalar_shadow|4|r||||",
+          "scalar_2_6930c|6930c|00009628|lt_scalar_shadow|4|r||||",
+          "scalar_2_695d8|695d8|00009628|lt_scalar_shadow|4|r||||",
+          "scalar_2_77820|77820|00009628|lt_scalar_shadow|4|r||||",
+          "scalar_2_7793c|7793c|00009628|lt_scalar_shadow|4|r||||",
+          "scalar_2_891a8|891a8|00009628|lt_scalar_shadow|4|r||||",
+          "scalar_3_59318|59318|00008cda|lt_scalar_shadow|6|r||||",
+          "scalar_4_59314|59314|00008512|lt_scalar_shadow|7|r||||",
+          "scalar_5_505f4|505f4|000095dc|lt_scalar_shadow|8|r||||",
+          "scalar_5_570b4|570b4|000095dc|lt_scalar_shadow|8|r||||",
+          "scalar_5_58c08|58c08|000095dc|lt_scalar_shadow|8|r||||",
+          "scalar_5_6d548|6d548|000095dc|lt_scalar_shadow|8|r||||",
+          "scalar_6_5db7c|5db7c|0000927c|lt_scalar_shadow|a|r||||",
+          "lt_layered_main|28bdc|00020e68|lt_wrappers|80|f|||can_telemetry|",
+          "lt_layered_sle1|203a0|000d49bc|lt_wrappers|1c0|f|||can_telemetry|",
+          "lt_standalone_hcan1_init_1|2e59c|000ce6de|lt_wrappers|a0|f||||can_telemetry",
+          "lt_standalone_hcan1_init_2|cee6c|000ce6de|lt_wrappers|a0|f||||can_telemetry",
+          "lt_standalone_main|28bdc|00020e68|lt_wrappers|180|f||||can_telemetry",
+          "lt_standalone_sle1|203a0|000d49bc|lt_wrappers|300|f||||can_telemetry"
         ],
         "map_switching": [
           "eeprom_periodic_task|21bd4|0006bed8|eeprom_persistence|190|f||1||",
@@ -1299,6 +2183,11 @@
           "can_control|can-telemetry-control.s|0",
           "can_ecu_control|can-telemetry-ecu-control.s|0"
         ],
+        "live_tuning": [
+          "lt_hooks|live-tuning-hooks.s|0",
+          "lt_wrappers|live-tuning-wrappers.s|0",
+          "lt_protocol|live-tuning-protocol.s|0"
+        ],
         "map_switching": [
           "adapter_select_helper|map-switching-adapter-helper.s|0",
           "lookup_adapters|map-switching-adapters.s|0",
@@ -1350,6 +2239,17 @@
         "CF_VALIDATE_CFG": "ms_cfg|2e8|f",
         "EE_RAM_BASE": "ee_ram|0|r",
         "EE_ROM_BASE": "ms_pe|0|f",
+        "LT_CFG_ADDR": "lt_cfg|0|f",
+        "LT_HOOKS_ORG": "lt_hooks|0|f",
+        "LT_POOL_RAM": "lt_pool|0|r",
+        "LT_PROTOCOL_ORG": "lt_protocol|0|f",
+        "LT_REDIR_META_RAM": "lt_redirect_meta|0|r",
+        "LT_REDIR_TABLE_RAM": "lt_redirect_table|0|r",
+        "LT_SCALAR_SHADOW_RAM": "lt_scalar_shadow|0|r",
+        "LT_SCALAR_TABLE_ADDR": "lt_scalars|0|f",
+        "LT_STAGING_RAM": "lt_staging|0|r",
+        "LT_STATE_RAM": "lt_control_state|0|r",
+        "LT_WRAPPERS_ORG": "lt_wrappers|0|f",
         "MS_ADAPTER_HELPER_ORG": "adapter_select_helper|0|f",
         "MS_COLD_IDLE_IGNITION_PTRS": "ms_ptr_tables|78|f",
         "MS_CVTC_ADAPTER_ORG": "lookup_adapters|c0|f",
@@ -1470,7 +2370,7 @@
     },
     "ignition_coordinator": "dual_octane",
     "interp_model": "split",
-    "live_tuning_standalone_can": false,
+    "live_tuning_standalone_can": true,
     "map_families": {
       "cold_idle_ignition_timing": 84475,
       "exhaust_cvtc_target": 46918,

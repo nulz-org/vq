@@ -1022,7 +1022,9 @@ def test_latency_budgets_across_all_34_code_layouts(
         assert insp_ms <= 10.0, f"inspect({lid}) took {insp_ms:.2f} ms > 10 ms"
         if insp.supported:
             avail = tuple(f.feature_id for f in insp.features if f.available)
-            req = sdk.RomBuilderRequest(selected_features=avail)
+            # jk78c has 18.6 KiB free Flash: MS+CT+LT fails closed; MS+LT fits within budget.
+            selected = ("map_switching", "live_tuning") if lid == "jk78c" else avail
+            req = sdk.RomBuilderRequest(selected_features=selected)
             plan = None
             plan_ms = float("inf")
             for _ in range(3):
@@ -1031,6 +1033,9 @@ def test_latency_budgets_across_all_34_code_layouts(
                 plan_ms = min(plan_ms, (time.perf_counter() - t1) * 1000.0)
             assert plan is not None and plan.valid is True, f"plan({lid}) invalid"
             assert plan_ms <= 30.0, f"plan({lid}) took {plan_ms:.2f} ms > 30 ms"
+            if lid == "jk78c":
+                tight_plan = prov.plan(img, sdk.RomBuilderRequest(selected_features=avail))
+                assert tight_plan.valid is False
 
 
 def test_packaged_plugin_zip_builds_stockless_without_repo_on_sys_path(
