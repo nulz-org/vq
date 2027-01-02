@@ -409,13 +409,33 @@ def build_budget_summary_from_plan(
     )
 
 
+def _window_largest_free_gap(window: MemoryWindowSpec) -> int:
+    """Return the largest contiguous non-excluded run inside ``[window.start, window.end)``."""
+    if window.end <= window.start:
+        return 0
+    clipped = sorted(
+        (max(window.start, int(ex.start)), min(window.end, int(ex.end)))
+        for ex in window.excluded_ranges
+        if max(window.start, int(ex.start)) < min(window.end, int(ex.end))
+    )
+    if not clipped:
+        return window.end - window.start
+    cursor = window.start
+    best = 0
+    for lo, hi in clipped:
+        if lo > cursor:
+            best = max(best, lo - cursor)
+        cursor = max(cursor, hi)
+    return max(best, window.end - cursor)
+
+
 def build_empty_budget_summary(
     windows: tuple[MemoryWindowSpec, ...],
     *,
     space: str,
 ) -> ResourceBudgetSummary:
     """Return an empty fitting ``ResourceBudgetSummary`` (for noop / rollback-to-stock)."""
-    largest_gap = max((w.usable_bytes for w in windows if w.audited), default=0)
+    largest_gap = max((_window_largest_free_gap(w) for w in windows if w.audited), default=0)
     total = sum(w.usable_bytes for w in windows if w.audited)
     return ResourceBudgetSummary(
         space="flash" if space == "flash" else "ram",

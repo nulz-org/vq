@@ -471,7 +471,16 @@ def test_conflicting_base_xmlid_and_embedded_id_fails_closed() -> None:
     ),
 )
 def test_wave12_canonical_roms_build_without_tail_windows(rom: str) -> None:
-    """Every Wave 1.2 and Wave 1.3 layout has a non-tail primary flash window."""
+    """Every Wave 1.2/1.3 layout builds with ``allow_tail_windows=False``.
+
+    Gen D layouts (``3WJ0C``, ``6WA0B``, ``6GA0B``, ``6GC0B``, ``6GE0C``) keep a
+    separate post-kernel ``verified_tail`` (``is_tail=True``) disabled here;
+    single-window coalesced layouts carry only a non-tail ``primary`` window.
+    """
+    profile = rom_address_profiles.profile_for_rom(rom)
+    assert any(not w.is_tail for w in profile.free_rom_windows)
+    has_tail = any(w.is_tail for w in profile.free_rom_windows)
+    assert has_tail is (rom in {"3WJ0C", "6WA0B", "6GA0B", "6GC0B", "6GE0C"})
     target = runtime_targets.load_runtime_target(rom)
     built = build_rom.build_image(
         target.stock_image.data,

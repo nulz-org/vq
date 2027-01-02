@@ -142,12 +142,12 @@ def test_sh7058_hr_archetype_ram_windows_and_bindings(layout_id: str) -> None:
         assert win.verified is True
         assert not win.interval.overlaps(DEBUG_RAM_MONITOR)
 
-    # Flash windows and 0x000FB61C exclusion on verified_tail.
+    # Coalesced single Flash window and 0x000FB61C exclusion.
     rom_by_name = {w.name: w for w in profile.free_rom_windows}
-    assert set(rom_by_name) == {"primary", "extension", "verified_tail"}
+    assert set(rom_by_name) == {"primary"}
     assert profile.header_anchor_addr == 0x000FFE00
-    assert rom_by_name["verified_tail"].is_tail is True
-    assert [(ex.start, ex.end) for ex in rom_by_name["verified_tail"].exclusions] == [
+    assert rom_by_name["primary"].is_tail is False
+    assert [(ex.start, ex.end) for ex in rom_by_name["primary"].exclusions] == [
         (0x000FB61C, 0x000FB620)
     ]
 

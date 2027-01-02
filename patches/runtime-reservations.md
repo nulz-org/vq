@@ -18,8 +18,12 @@ placement for every layout:
 - Declared window `exclusions` (such as stock references inside the `jk78c`
   `cal_envelope` window) are carved out before placement and stock `0xFF`
   erasure checks.
-- Tail windows (`is_tail = true`) require explicit verification
-  (`verified = true`) and opt-in allocation.
+- Separate post-discontinuity tail windows (`is_tail = true`, such as Gen D
+  tails past the ROM-resident kernel `0x17E000..0x17F194` or tight SH7058 tails
+  separated from `cal_envelope`) require explicit verification
+  (`verified = true`) and opt-in allocation (`allow_tail_windows = true`).
+  Single-window coalesced layouts use a single `primary` window
+  (`is_tail = false`).
 - Each layout's `VQBH` anchor slot `[header_anchor_addr..header_anchor_addr + 0x180)`
   must fit inside a carved verified Flash window and remain erased (`0xFF`) in
   the stock image.
@@ -51,13 +55,13 @@ slot.
 
 | Layout | `header_anchor_addr` | Verified Flash windows | Verified RAM windows |
 | --- | ---: | --- | --- |
-| `7mfk` | `0x000E1A00` | `primary` `0x000D2108..0x000E1C2A` | `primary` `0xFFFF5D00..0xFFFF7000` |
-| `1me3b` | `0x0017FE00` | `primary` `0x00139DC4..0x0013FF00`, `verified_tail` `0x00140000..0x0017FF80` | `primary` `0xFFFF0C00..0xFFFF1000`, `live_tuning` `0xFFFF1000..0xFFFF7000` |
-| `1nd` | `0x0017FE00` | `primary` `0x0012C990..0x0017FF80` (`is_tail`) | `primary` `0xFFFF0C00..0xFFFF1000` |
-| `1ek7a` | `0x0017FE00` | `primary` `0x00162000..0x00166000`, `verified_tail` `0x00166000..0x0017FF80` | `primary` `0xFFFF5600..0xFFFF5A00` |
-| `jk00c` | `0x000FFE00` | `primary` `0x000DE800..0x000E2700`, `extension` `0x000E2800..0x000E3900`, `verified_tail` `0x000FFE00..0x000FFF80` | `primary` `0xFFFF6000..0xFFFF6600` |
-| `jk00d` | `0x000FFE00` | `primary` `0x000DE800..0x000E2700`, `extension` `0x000E2800..0x000E3900`, `verified_tail` `0x000FFE00..0x000FFF80` | `primary` `0xFFFF6000..0xFFFF6600` |
-| `jk78c` | `0x000FF400` | `cal_envelope` `0x0001CAAC..0x00020000` (excluding `0x0001E30C..0x0001E310`, `0x0001FE00..0x00020000`), `verified_tail` `0x000FEC00..0x000FFF80` | `primary` `0xFFFF0C00..0xFFFF1000` |
+| `7mfk` | `0x000E1A00` | `primary` `0x000D2108..0x000FFF80` (excluding `0x000F4240..0x000F4244`, `0x000FB61C..0x000FB620`) | `primary` `0xFFFF5D00..0xFFFF7000`, `secondary` `0xFFFF0C00..0xFFFF1000` |
+| `1me3b` | `0x0017FE00` | `primary` `0x00139DC4..0x0017FF80` (`0x0013FFEC`/`0x00140104` proven-safe constants) | `primary` `0xFFFF0C00..0xFFFF7000` |
+| `1nd` | `0x0017FE00` | `primary` `0x0012C990..0x0017FF80` (excluding `0x001312D0..0x001312D4`, `0x00140104..0x00140108`) | `primary` `0xFFFF0C00..0xFFFF7000` |
+| `1ek7a` | `0x0017FE00` | `primary` `0x0015B6B0..0x0017FF80` | `primary` `0xFFFF2100..0xFFFF7000` |
+| `jk00c` | `0x000FFE00` | `primary` `0x000DE020..0x000FFF80` (excluding `0x000FB61C..0x000FB620`) | `primary` `0xFFFF6000..0xFFFF7000`, `secondary` `0xFFFF0C00..0xFFFF1000` |
+| `jk00d` | `0x000FFE00` | `primary` `0x000DE75C..0x000FFF80` (excluding `0x000FB61C..0x000FB620`) | `primary` `0xFFFF6000..0xFFFF7000`, `secondary` `0xFFFF0C00..0xFFFF1000` |
+| `jk78c` | `0x000FF400` | `cal_envelope` `0x0001CAAC..0x00020000` (excluding `0x0001E30C..0x0001E310`, `0x0001FE00..0x00020000`), `verified_tail` `0x000FEC00..0x000FFF80` | `primary` `0xFFFF0C00..0xFFFF1000`, `upper` `0xFFFF6600..0xFFFF7000` |
 
 Every carved interval of every verified Flash window and each layout's `VQBH`
 anchor slot is verified erased (`0xFF`) against all registered stock images by

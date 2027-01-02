@@ -112,6 +112,7 @@ def test_sh7058_vq37_tight_archetype_windows_and_bindings(layout_id: str) -> Non
         True,
         False,
     )
+    assert cal.exclusions == ()
     assert (tail.start, tail.end, tail.verified, tail.is_tail) == (
         *expected.verified_tail,
         True,

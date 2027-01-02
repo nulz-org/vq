@@ -33,23 +33,9 @@ telemetry_unavailable = []
 [[layout.1ba0a.free_rom_windows]]
 name = "primary"
 start = 0x000E3000
-end = 0x000E6F00
-verified = true
-is_tail = false
-
-[[layout.1ba0a.free_rom_windows]]
-name = "extension"
-start = 0x000E7000
-end = 0x000E8100
-verified = true
-is_tail = false
-
-[[layout.1ba0a.free_rom_windows]]
-name = "verified_tail"
-start = 0x000E8100
 end = 0x000FFF80
 verified = true
-is_tail = true
+is_tail = false
 exclusions = [[0x000FB61C, 0x000FB620]]
 
 [[layout.1ba0a.free_ram_windows]]
@@ -262,7 +248,7 @@ acquire_entry_word = 0x4F13
 release_entry_word = 0x4F13
 
 [layout.1ba0a.evidence]
-free_rom = "Audited 0xff erased flash across all member ROMs in primary 0x000e3000..0x000e6eff, extension 0x000e7000..0x000e80ff, and verified tail 0x000e8100..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."
+free_rom = "Audited 0xff erased flash across all member ROMs in contiguous primary 0x000e3000..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."
 free_ram = "Audited free RAM 0xffff6000..0xffff6fff (4096 bytes) plus secondary 0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM references; 0xffff013c..0xffff07ff debug monitor window excluded."
 maps = "Exact SH7058 HR call-pool hooks, calibration families, ASCD/cruise-free selector, and two-copy EEPROM bindings verified on 1ba0a across all member stock ROMs."
 can = "Verified HCAN1 initialization, SLE1 vector, serializer dispatch, mailbox table, and knock-event hooks bind CAN Telemetry v3 on 1ba0a with tail-chain completion."
@@ -294,23 +280,9 @@ telemetry_unavailable = []
 [[layout.1bf0a.free_rom_windows]]
 name = "primary"
 start = 0x000E3800
-end = 0x000E7700
-verified = true
-is_tail = false
-
-[[layout.1bf0a.free_rom_windows]]
-name = "extension"
-start = 0x000E7800
-end = 0x000E8900
-verified = true
-is_tail = false
-
-[[layout.1bf0a.free_rom_windows]]
-name = "verified_tail"
-start = 0x000E8900
 end = 0x000FFF80
 verified = true
-is_tail = true
+is_tail = false
 exclusions = [[0x000FB61C, 0x000FB620]]
 
 [[layout.1bf0a.free_ram_windows]]
@@ -523,7 +495,7 @@ acquire_entry_word = 0x4F13
 release_entry_word = 0x4F13
 
 [layout.1bf0a.evidence]
-free_rom = "Audited 0xff erased flash across all member ROMs in primary 0x000e3800..0x000e76ff, extension 0x000e7800..0x000e88ff, and verified tail 0x000e8900..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."
+free_rom = "Audited 0xff erased flash across all member ROMs in contiguous primary 0x000e3800..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."
 free_ram = "Audited free RAM 0xffff6100..0xffff6fff (3840 bytes) plus secondary 0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM references; 0xffff013c..0xffff07ff debug monitor window excluded."
 maps = "Exact SH7058 HR call-pool hooks, calibration families, ASCD/cruise-free selector, and two-copy EEPROM bindings verified on 1bf0a across all member stock ROMs."
 can = "Verified HCAN1 initialization, SLE1 vector, serializer dispatch, mailbox table, and knock-event hooks bind CAN Telemetry v3 on 1bf0a with tail-chain completion."
@@ -560,17 +532,11 @@ telemetry_zero_source = 0xFFFF0D1E
 
 [[layout.1bu4a.free_rom_windows]]
 name = "primary"
-start = 0x00141000
-end = 0x00145000
-verified = true
-is_tail = false
-
-[[layout.1bu4a.free_rom_windows]]
-name = "verified_tail"
-start = 0x00145000
+start = 0x0013867C
 end = 0x0017FF80
 verified = true
-is_tail = true
+is_tail = false
+exclusions = [[0x0013FFEC, 0x0013FFF0], [0x00140104, 0x00140108]]
 
 [[layout.1bu4a.free_ram_windows]]
 name = "primary"
@@ -792,7 +758,7 @@ acquire_entry_word = 0x2FE6
 release_entry_word = 0xE5F0
 
 [layout.1bu4a.evidence]
-free_rom = "Erased flash intersection across all 4 sibling ROM(s) verifies primary 0x00141000..0x00144FFF and verified_tail 0x00145000..0x0017FF7F above the 0x0013FFEC/0x00140104 stock constants with zero stock references; application checksums cover the full span."
+free_rom = "Erased flash intersection across all 4 sibling ROMs verifies contiguous primary 0x0013867c..0x0017ff7f (excluding stock constant hits 0x0013ffec..0x0013ffef and 0x00140104..0x00140107); application checksums cover the full span."
 free_ram = "Bootloader copy (ceiling 0xFFFF0B08), boot zero-fill, linker-table, GBR, DMAC CH2, and Service 0xA0/01 (1me3b_baseline, 106B zero-RAM NMI, entry 0x00131C28) audits verify 0xFFFF0C00..0xFFFF6FFF (25,600 bytes) free below the 0xFFFF7000 stack watermark."
 maps = "Reviewed exact 1BU4A call pools, calibration storage, native fuel-cut bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot runtime."
 can = "Stock 36-record HCAN1 initializer at 0x9798 has MB22 (0x97EC) free across all 4 sibling ROM(s); completion tail-chains stock SLE1 ISR 0x126174."
@@ -824,23 +790,9 @@ telemetry_unavailable = []
 [[layout.1ca4a.free_rom_windows]]
 name = "primary"
 start = 0x000EC000
-end = 0x000EFF00
-verified = true
-is_tail = false
-
-[[layout.1ca4a.free_rom_windows]]
-name = "extension"
-start = 0x000F0000
-end = 0x000F1100
-verified = true
-is_tail = false
-
-[[layout.1ca4a.free_rom_windows]]
-name = "verified_tail"
-start = 0x000F1100
 end = 0x000FFF80
 verified = true
-is_tail = true
+is_tail = false
 exclusions = [[0x000FB61C, 0x000FB620]]
 
 [[layout.1ca4a.free_ram_windows]]
@@ -1053,7 +1005,7 @@ acquire_entry_word = 0x4F13
 release_entry_word = 0x4F13
 
 [layout.1ca4a.evidence]
-free_rom = "Audited 0xff erased flash across all member ROMs in primary 0x000ec000..0x000efeff, extension 0x000f0000..0x000f10ff, and verified tail 0x000f1100..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."
+free_rom = "Audited 0xff erased flash across all member ROMs in contiguous primary 0x000ec000..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."
 free_ram = "Audited free RAM 0xffff6400..0xffff6fff (3072 bytes) plus secondary 0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM references; 0xffff013c..0xffff07ff debug monitor window excluded."
 maps = "Exact SH7058 HR call-pool hooks, calibration families, ASCD/cruise-free selector, and two-copy EEPROM bindings verified on 1ca4a across all member stock ROMs."
 can = "Verified HCAN1 initialization, SLE1 vector, serializer dispatch, mailbox table, and knock-event hooks bind CAN Telemetry v3 on 1ca4a with tail-chain completion."
@@ -1085,23 +1037,9 @@ telemetry_unavailable = []
 [[layout.1cj0c.free_rom_windows]]
 name = "primary"
 start = 0x000EC400
-end = 0x000F0300
-verified = true
-is_tail = false
-
-[[layout.1cj0c.free_rom_windows]]
-name = "extension"
-start = 0x000F0400
-end = 0x000F1500
-verified = true
-is_tail = false
-
-[[layout.1cj0c.free_rom_windows]]
-name = "verified_tail"
-start = 0x000F1500
 end = 0x000FFF80
 verified = true
-is_tail = true
+is_tail = false
 exclusions = [[0x000FB61C, 0x000FB620]]
 
 [[layout.1cj0c.free_ram_windows]]
@@ -1314,7 +1252,7 @@ acquire_entry_word = 0x4F13
 release_entry_word = 0x4F13
 
 [layout.1cj0c.evidence]
-free_rom = "Audited 0xff erased flash across all member ROMs in primary 0x000ec400..0x000f02ff, extension 0x000f0400..0x000f14ff, and verified tail 0x000f1500..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."
+free_rom = "Audited 0xff erased flash across all member ROMs in contiguous primary 0x000ec400..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."
 free_ram = "Audited free RAM 0xffff6400..0xffff6fff (3072 bytes) plus secondary 0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM references; 0xffff013c..0xffff07ff debug monitor window excluded."
 maps = "Exact SH7058 HR call-pool hooks, calibration families, ASCD/cruise-free selector, and two-copy EEPROM bindings verified on 1cj0c across all member stock ROMs."
 can = "Verified HCAN1 initialization, SLE1 vector, serializer dispatch, mailbox table, and knock-event hooks bind CAN Telemetry v3 on 1cj0c with tail-chain completion."
@@ -1346,23 +1284,9 @@ telemetry_unavailable = []
 [[layout.1cj1b.free_rom_windows]]
 name = "primary"
 start = 0x000EC400
-end = 0x000F0300
-verified = true
-is_tail = false
-
-[[layout.1cj1b.free_rom_windows]]
-name = "extension"
-start = 0x000F0400
-end = 0x000F1500
-verified = true
-is_tail = false
-
-[[layout.1cj1b.free_rom_windows]]
-name = "verified_tail"
-start = 0x000F1500
 end = 0x000FFF80
 verified = true
-is_tail = true
+is_tail = false
 exclusions = [[0x000FB61C, 0x000FB620]]
 
 [[layout.1cj1b.free_ram_windows]]
@@ -1573,7 +1497,7 @@ acquire_entry_word = 0x4F13
 release_entry_word = 0x4F13
 
 [layout.1cj1b.evidence]
-free_rom = "Audited 0xff erased flash across all member ROMs in primary 0x000ec400..0x000f02ff, extension 0x000f0400..0x000f14ff, and verified tail 0x000f1500..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."
+free_rom = "Audited 0xff erased flash across all member ROMs in contiguous primary 0x000ec400..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."
 free_ram = "Audited free RAM 0xffff6400..0xffff6fff (3072 bytes) plus secondary 0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM references; 0xffff013c..0xffff07ff debug monitor window excluded."
 maps = "Exact SH7058 HR call-pool hooks, calibration families, ASCD/cruise-free selector, and two-copy EEPROM bindings verified on 1cj1b across all member stock ROMs."
 can = "Verified HCAN1 initialization, SLE1 vector, serializer dispatch, and knock-event hooks bind CAN Telemetry v3 on zero-table-free ICC layout 1cj1b using off-table TX mailbox 31 and RX mailbox 0 with tail-chain completion."
@@ -1610,17 +1534,10 @@ telemetry_zero_source = 0xFFFF571E
 
 [[layout.1ek7a.free_rom_windows]]
 name = "primary"
-start = 0x00162000
-end = 0x00166000
-verified = true
-is_tail = false
-
-[[layout.1ek7a.free_rom_windows]]
-name = "verified_tail"
-start = 0x00166000
+start = 0x0015B6B0
 end = 0x0017FF80
 verified = true
-is_tail = true
+is_tail = false
 
 [[layout.1ek7a.free_ram_windows]]
 name = "primary"
@@ -1842,7 +1759,7 @@ acquire_entry_word = 0x2FE6
 release_entry_word = 0xE5F0
 
 [layout.1ek7a.evidence]
-free_rom = "The stock image has an erased flash window from 0x00162000 through 0x00165FFF. The application checksums cover it. The runtime starts at 0x00162108."
+free_rom = "Audited 0xff erased flash verifies contiguous primary 0x0015b6b0..0x0017ff7f with zero stock references; application checksums cover the full span. Canonical runtime starts at 0x00162108."
 free_ram = "Boot init, linker-table, GBR, DMAC CH2, and static SH-2E pointer-bound audits verify 0xFFFF2100 through 0xFFFF6FFF (20,224 bytes) free above the startup zero-fill loop at 0x02EB3C..0x02EB4C (which clears through 0xFFFF2003 via cmp/hs against 0xFFFF2001) and below the 0xFFFF7000 stack watermark. Service 0xA0 mode 0x01 briefly tests each word with ordinary interrupts masked and restores it before unmasking; NMI handler writes zero ECU RAM."
 maps = "Reviewed exact 1EK7A call pools, calibration storage, native limiter consumers, and the ASCD selector and feedback dispatch bind the relocated five-slot runtime."
 can = "The main-loop snapshot call, both HCAN1 init calls, SLE1 vector, serializer dispatch, payload binding, and knock event path bind the transport runtime. The stock HCAN1 initializer reads 36 records at 0x9944. The mailbox 26 and 31 records at 0x99A8 and 0x99BC are inactive, mailbox 28 at 0x99B0 remains stock, and the A3 feedback record at 0x99C4 aliases mailbox 1. Completion tail-chains the stock SLE1 ISR."
@@ -1874,23 +1791,9 @@ telemetry_unavailable = []
 [[layout.1mb6a.free_rom_windows]]
 name = "primary"
 start = 0x000EF000
-end = 0x000F3000
-verified = true
-is_tail = false
-
-[[layout.1mb6a.free_rom_windows]]
-name = "extension"
-start = 0x000F3000
-end = 0x000F4100
-verified = true
-is_tail = false
-
-[[layout.1mb6a.free_rom_windows]]
-name = "verified_tail"
-start = 0x000F4100
 end = 0x000FFF80
 verified = true
-is_tail = true
+is_tail = false
 exclusions = [[0x000FB61C, 0x000FB620]]
 
 [[layout.1mb6a.free_ram_windows]]
@@ -2093,7 +1996,7 @@ acquire_entry_word = 0x7FF4
 release_entry_word = 0x9511
 
 [layout.1mb6a.evidence]
-free_rom = "Audited 0xff erased flash across all member ROMs in primary 0x000ef000..0x000f2fff, extension 0x000f3000..0x000f40ff, and verified tail 0x000f4100..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."
+free_rom = "Audited 0xff erased flash across all member ROMs in contiguous primary 0x000ef000..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."
 free_ram = "Audited free RAM 0xffff6300..0xffff6fff (3,328 bytes) plus secondary 0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM references; 0xffff013c..0xffff07ff debug monitor window excluded."
 maps = "Exact SH7058 HR call-pool hooks, calibration families, ASCD/cruise-free selector, and two-copy EEPROM bindings verified on 1mb6a across all member stock ROMs."
 can = "Verified HCAN1 initialization, SLE1 vector, serializer dispatch, mailbox table, and knock-event hooks bind CAN Telemetry v3 on 1mb6a with tail-chain completion."
@@ -2131,26 +2034,13 @@ telemetry_zero_source = 0xFFFF0D1E
 [[layout.1me3b.free_rom_windows]]
 name = "primary"
 start = 0x00139DC4
-end = 0x0013FF00
-verified = true
-is_tail = false
-
-[[layout.1me3b.free_rom_windows]]
-name = "verified_tail"
-start = 0x00140000
 end = 0x0017FF80
 verified = true
-is_tail = true
+is_tail = false
 
 [[layout.1me3b.free_ram_windows]]
 name = "primary"
 start = 0xFFFF0C00
-end = 0xFFFF1000
-verified = true
-
-[[layout.1me3b.free_ram_windows]]
-name = "live_tuning"
-start = 0xFFFF1000
 end = 0xFFFF7000
 verified = true
 
@@ -2372,8 +2262,8 @@ acquire_entry_word = 0x2FE6
 release_entry_word = 0xE5F0
 
 [layout.1me3b.evidence]
-free_rom = "AuditFreeRegion PASS for 0x00139dc4..0x0013feff: erased region with no recovered stock ownership; scalar-alias references begin at 0x0013ffec, above the declared end. Runtime uses the bounded 0x0013b108..0x0013efff envelope."
-free_ram = "TraceRamAccesses plus boot-kernel, linker-table, GBR, DMAC CH2, and Service 0xA0/01 audits verify 0xFFFF0C00 through 0xFFFF6FFF (25,600 bytes) free above the 0xFFFF0B08 boot-kernel ceiling and below the 0xFFFF7000 stack watermark: primary (0xFFFF0C00..0xFFFF1000) holds base runtime records and live_tuning (0xFFFF1000..0xFFFF7000) holds expanded feature allocations."
+free_rom = "Audited 0xff erased flash verifies contiguous primary 0x00139dc4..0x0017ff7f (stock literals 0x0013ffec and 0x00140104 are instruction-verified pure constants in PROVEN_SAFE_FLASH_LITERAL_ALLOWLIST, matching canonical eeprom_persistence and lt_exp2d_2b878 placement); canonical base runtime occupies 0x0013b108..0x0013efff with VQBH anchor at 0x0017fe00..0x0017ff7f."
+free_ram = "TraceRamAccesses plus boot-kernel, linker-table, GBR, DMAC CH2, and Service 0xA0/01 audits verify contiguous 0xffff0c00..0xffff6fff (25,600 bytes) free above the 0xffff0b08 boot-kernel ceiling and below the 0xffff7000 stack watermark."
 maps = "Reviewed 1ND correspondence of the interpolation leaves, target call topology, exact stock storage, the native 190-byte fuel-cut state machine, and 1ME3B bank structure bind eighteen supported families. Stock ROM8[0x8A7D] bit 3 makes the ignition coordinator FUN_000797CC dispatch by the VVEL state code alone: the two 16x16 ignition families and the four 8x8 state-code families are every surface it reads besides the 8x8 reference surface 0x0000A584, which stays stock behind its own literal 0x00079E40. The literal 0x00079994 is the only pointer through which FUN_000797CC calls the 8x8 lookup 0x000293D8 for the four state-code surfaces. The routine at 0x000791a4..0x000797cb is a second coordinator copy with no inbound pointer or branch; its private literals stay stock."
 can = "Exact target HCAN1 initialization, SLE1 vector, serializer, mailbox records, payload binding, and knock-event path bind the transport runtime."
 telemetry = "ECU-RAM fields use per-layout source symbols, whose records own each address qualification. A source with an unresolved layout status or an explicitly unsupported wire role is encoded from cleared reserved RAM and remains unavailable in metadata. The exhaust CVTC candidates require independently reviewed target producer-consumer bindings before their fields can be exposed. The intake solenoid duty fields decode their x*25/64 percent source cells with the x*39/100 wire scale, within 0.16 percentage points. A one-bit source that the layout keeps in another bit than 7mfk moves into the wire bit that the contract decodes, and the other bits of its wire byte are cleared; a source of the dynamic page moves only while the page carries its default row."
@@ -2409,17 +2299,11 @@ telemetry_zero_source = 0xFFFF0D1E
 
 [[layout.1mh2a.free_rom_windows]]
 name = "primary"
-start = 0x00141000
-end = 0x00145000
-verified = true
-is_tail = false
-
-[[layout.1mh2a.free_rom_windows]]
-name = "verified_tail"
-start = 0x00145000
+start = 0x0013B93C
 end = 0x0017FF80
 verified = true
-is_tail = true
+is_tail = false
+exclusions = [[0x0013FFEC, 0x0013FFF0], [0x00140104, 0x00140108]]
 
 [[layout.1mh2a.free_ram_windows]]
 name = "primary"
@@ -2641,7 +2525,7 @@ acquire_entry_word = 0x2FE6
 release_entry_word = 0xE5F0
 
 [layout.1mh2a.evidence]
-free_rom = "Erased flash intersection across all 1 sibling ROM(s) verifies primary 0x00141000..0x00144FFF and verified_tail 0x00145000..0x0017FF7F above the 0x0013FFEC/0x00140104 stock constants with zero stock references; application checksums cover the full span."
+free_rom = "Audited 0xff erased flash verifies contiguous primary 0x0013b93c..0x0017ff7f (excluding stock constant hits 0x0013ffec..0x0013ffef and 0x00140104..0x00140107); application checksums cover the full span."
 free_ram = "Bootloader copy (ceiling 0xFFFF0B08), boot zero-fill, linker-table, GBR, DMAC CH2, and Service 0xA0/01 (1me3b_baseline, 106B zero-RAM NMI, entry 0x00134864) audits verify 0xFFFF0C00..0xFFFF6FFF (25,600 bytes) free below the 0xFFFF7000 stack watermark."
 maps = "Reviewed exact 1MH2A call pools, calibration storage, native fuel-cut bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot runtime."
 can = "Stock 36-record HCAN1 initializer at 0x9818 has MB22 (0x986C) free across all 1 sibling ROM(s); completion tail-chains stock SLE1 ISR 0x128918."
@@ -2679,16 +2563,9 @@ telemetry_zero_source = 0xFFFF1E1E
 [[layout.1my2a.free_rom_windows]]
 name = "primary"
 start = 0x00154000
-end = 0x00158000
-verified = true
-is_tail = false
-
-[[layout.1my2a.free_rom_windows]]
-name = "verified_tail"
-start = 0x00158000
 end = 0x0017FF80
 verified = true
-is_tail = true
+is_tail = false
 
 [[layout.1my2a.free_ram_windows]]
 name = "primary"
@@ -2910,7 +2787,7 @@ acquire_entry_word = 0x2FE6
 release_entry_word = 0xE5F0
 
 [layout.1my2a.evidence]
-free_rom = "Erased flash intersection across both sibling ROMs (1MY2A, 1MY3A) verifies primary 0x00154000..0x00157FFF and verified_tail 0x00158000..0x0017FF7F with zero stock references; application checksums cover the full span."
+free_rom = "Erased flash intersection across both sibling ROMs (1MY2A, 1MY3A) verifies contiguous primary 0x00154000..0x0017ff7f with zero stock references; application checksums cover the full span."
 free_ram = "Boot zero-fill (0x02E844 clearing through 0xFFFF1C9B), linker-table, GBR, DMAC CH2, and Service 0xA0/01 (1me3b_baseline, 106B zero-RAM NMI, entry 0x0014aeac) audits verify 0xFFFF1D00..0xFFFF6FFF (21,248 bytes) free below the 0xFFFF7000 stack watermark."
 maps = "Reviewed exact 1MY2A call pools, calibration storage, native fuel-cut bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot runtime."
 can = "Stock 36-record HCAN1 initializer at 0x9950 has MB22 (0x99A4) free across all 2 sibling ROM(s); completion tail-chains stock SLE1 ISR 0x13ECD4."
@@ -2942,23 +2819,9 @@ telemetry_unavailable = []
 [[layout.1nb0a.free_rom_windows]]
 name = "primary"
 start = 0x000DE800
-end = 0x000E2700
-verified = true
-is_tail = false
-
-[[layout.1nb0a.free_rom_windows]]
-name = "extension"
-start = 0x000E2800
-end = 0x000E3900
-verified = true
-is_tail = false
-
-[[layout.1nb0a.free_rom_windows]]
-name = "verified_tail"
-start = 0x000E3900
 end = 0x000FFF80
 verified = true
-is_tail = true
+is_tail = false
 exclusions = [[0x000FB61C, 0x000FB620]]
 
 [[layout.1nb0a.free_ram_windows]]
@@ -3171,7 +3034,7 @@ acquire_entry_word = 0x4F13
 release_entry_word = 0x4F13
 
 [layout.1nb0a.evidence]
-free_rom = "Audited 0xff erased flash across all member ROMs in primary 0x000de800..0x000e26ff, extension 0x000e2800..0x000e38ff, and verified tail 0x000e3900..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."
+free_rom = "Audited 0xff erased flash across all member ROMs in contiguous primary 0x000de800..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."
 free_ram = "Audited free RAM 0xffff6000..0xffff6fff (4096 bytes) plus secondary 0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM references; 0xffff013c..0xffff07ff debug monitor window excluded."
 maps = "Exact SH7058 HR call-pool hooks, calibration families, ASCD/cruise-free selector, and two-copy EEPROM bindings verified on 1nb0a across all member stock ROMs."
 can = "Verified HCAN1 initialization, SLE1 vector, serializer dispatch, mailbox table, and knock-event hooks bind CAN Telemetry v3 on 1nb0a with tail-chain completion."
@@ -3210,7 +3073,8 @@ name = "primary"
 start = 0x0012C990
 end = 0x0017FF80
 verified = true
-is_tail = true
+is_tail = false
+exclusions = [[0x001312D0, 0x001312D4], [0x00140104, 0x00140108]]
 
 [[layout.1nd.free_ram_windows]]
 name = "primary"
@@ -3434,7 +3298,7 @@ acquire_entry_word = 0x2FE6
 release_entry_word = 0xE5F0
 
 [layout.1nd.evidence]
-free_rom = "AuditFreeRegion PASS for 0x0012c990..0x0017ff7f: erased tail with no recovered stock ownership; runtime uses the bounded 0x00132108..0x00135fff envelope."
+free_rom = "Audited 0xff erased flash across all 3 sibling ROMs verifies contiguous primary 0x0012c990..0x0017ff7f (excluding stock constant hits 0x001312d0..0x001312d3 and 0x00140104..0x00140107); canonical runtime uses 0x00132108..0x00135fff."
 free_ram = "TraceRamAccesses plus boot-kernel, linker-table, GBR, DMAC CH2, and Service 0xA0/01 audits verify 0xFFFF0C00 through 0xFFFF6FFF (25,600 bytes) free across the 1ND0A executable census above the 0xFFFF0B08 boot-kernel ceiling and below the 0xFFFF7000 stack watermark."
 maps = "Reviewed cross-generation interpolation correspondence, target call topology, exact stock storage, the native 190-byte fuel-cut state machine, and 1ND bank structure bind eighteen supported families. The two 16x16 ignition families and the four 8x8 state-code ignition families are the surfaces of the coordinator half that stock ROM8[0x8A2B] bit 5 executes; the three equal-byte surfaces of the gated half pass through the adapter. The literal 0x00074FB0 is the only pointer through which FUN_00074D98 calls the 8x8 lookup 0x000285B4 for the four state-code surfaces; the second literal 0x00075570 serves only the reference surface 0x0000A650, which the stock configuration leaves unread."
 can = "Exact target HCAN1 initialization, SLE1 vector, serializer, mailbox records, payload binding, and knock-event path bind the transport runtime."
@@ -3466,23 +3330,9 @@ telemetry_unavailable = []
 [[layout.1nf2d.free_rom_windows]]
 name = "primary"
 start = 0x000EF000
-end = 0x000F3000
-verified = true
-is_tail = false
-
-[[layout.1nf2d.free_rom_windows]]
-name = "extension"
-start = 0x000F3000
-end = 0x000F4100
-verified = true
-is_tail = false
-
-[[layout.1nf2d.free_rom_windows]]
-name = "verified_tail"
-start = 0x000F4100
 end = 0x000FFF80
 verified = true
-is_tail = true
+is_tail = false
 exclusions = [[0x000FB61C, 0x000FB620]]
 
 [[layout.1nf2d.free_ram_windows]]
@@ -3686,7 +3536,7 @@ acquire_entry_word = 0x7FF4
 release_entry_word = 0x9511
 
 [layout.1nf2d.evidence]
-free_rom = "Audited 0xff erased flash across all member ROMs in primary 0x000ef000..0x000f2fff, extension 0x000f3000..0x000f40ff, and verified tail 0x000f4100..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."
+free_rom = "Audited 0xff erased flash across all member ROMs in contiguous primary 0x000ef000..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."
 free_ram = "Audited free RAM 0xffff6300..0xffff6fff (3,328 bytes) plus secondary 0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM references; 0xffff013c..0xffff07ff debug monitor window excluded."
 maps = "Exact SH7058 HR call-pool hooks, calibration families, ASCD/cruise-free selector, and two-copy EEPROM bindings verified on 1nf2d across all member stock ROMs."
 can = "Verified HCAN1 initialization, SLE1 vector, serializer dispatch, mailbox table, and knock-event hooks bind CAN Telemetry v3 on 1nf2d with tail-chain completion."
@@ -3718,23 +3568,9 @@ telemetry_unavailable = []
 [[layout.1nh0c.free_rom_windows]]
 name = "primary"
 start = 0x000EF000
-end = 0x000F3000
-verified = true
-is_tail = false
-
-[[layout.1nh0c.free_rom_windows]]
-name = "extension"
-start = 0x000F3000
-end = 0x000F4100
-verified = true
-is_tail = false
-
-[[layout.1nh0c.free_rom_windows]]
-name = "verified_tail"
-start = 0x000F4100
 end = 0x000FFF80
 verified = true
-is_tail = true
+is_tail = false
 exclusions = [[0x000FB61C, 0x000FB620]]
 
 [[layout.1nh0c.free_ram_windows]]
@@ -3937,7 +3773,7 @@ acquire_entry_word = 0x7FF4
 release_entry_word = 0x9511
 
 [layout.1nh0c.evidence]
-free_rom = "Audited 0xff erased flash across all member ROMs in primary 0x000ef000..0x000f2fff, extension 0x000f3000..0x000f40ff, and verified tail 0x000f4100..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."
+free_rom = "Audited 0xff erased flash across all member ROMs in contiguous primary 0x000ef000..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."
 free_ram = "Audited free RAM 0xffff6300..0xffff6fff (3,328 bytes) plus secondary 0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM references; 0xffff013c..0xffff07ff debug monitor window excluded."
 maps = "Exact SH7058 HR call-pool hooks, calibration families, ASCD/cruise-free selector, and two-copy EEPROM bindings verified on 1nh0c across all member stock ROMs."
 can = "Verified HCAN1 initialization, SLE1 vector, serializer dispatch, mailbox table, and knock-event hooks bind CAN Telemetry v3 on 1nh0c with tail-chain completion."
@@ -3969,23 +3805,9 @@ telemetry_unavailable = []
 [[layout.1nh0d.free_rom_windows]]
 name = "primary"
 start = 0x000EF000
-end = 0x000F3000
-verified = true
-is_tail = false
-
-[[layout.1nh0d.free_rom_windows]]
-name = "extension"
-start = 0x000F3000
-end = 0x000F4100
-verified = true
-is_tail = false
-
-[[layout.1nh0d.free_rom_windows]]
-name = "verified_tail"
-start = 0x000F4100
 end = 0x000FFF80
 verified = true
-is_tail = true
+is_tail = false
 exclusions = [[0x000FB61C, 0x000FB620]]
 
 [[layout.1nh0d.free_ram_windows]]
@@ -4189,7 +4011,7 @@ acquire_entry_word = 0x7FF4
 release_entry_word = 0x9511
 
 [layout.1nh0d.evidence]
-free_rom = "Audited 0xff erased flash across all member ROMs in primary 0x000ef000..0x000f2fff, extension 0x000f3000..0x000f40ff, and verified tail 0x000f4100..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."
+free_rom = "Audited 0xff erased flash across all member ROMs in contiguous primary 0x000ef000..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."
 free_ram = "Audited free RAM 0xffff6300..0xffff6fff (3,328 bytes) plus secondary 0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM references; 0xffff013c..0xffff07ff debug monitor window excluded."
 maps = "Exact SH7058 HR call-pool hooks, calibration families, ASCD/cruise-free selector, and two-copy EEPROM bindings verified on 1nh0d across all member stock ROMs."
 can = "Verified HCAN1 initialization, SLE1 vector, serializer dispatch, mailbox table, and knock-event hooks bind CAN Telemetry v3 on 1nh0d with tail-chain completion."
@@ -4226,17 +4048,11 @@ telemetry_zero_source = 0xFFFF0D1E
 
 [[layout.1nk6a.free_rom_windows]]
 name = "primary"
-start = 0x00141000
-end = 0x00145000
-verified = true
-is_tail = false
-
-[[layout.1nk6a.free_rom_windows]]
-name = "verified_tail"
-start = 0x00145000
+start = 0x0013B538
 end = 0x0017FF80
 verified = true
-is_tail = true
+is_tail = false
+exclusions = [[0x0013FFEC, 0x0013FFF0], [0x00140104, 0x00140108]]
 
 [[layout.1nk6a.free_ram_windows]]
 name = "primary"
@@ -4458,7 +4274,7 @@ acquire_entry_word = 0x2FE6
 release_entry_word = 0xE5F0
 
 [layout.1nk6a.evidence]
-free_rom = "Erased flash intersection across all 1 sibling ROM(s) verifies primary 0x00141000..0x00144FFF and verified_tail 0x00145000..0x0017FF7F above the 0x0013FFEC/0x00140104 stock constants with zero stock references; application checksums cover the full span."
+free_rom = "Audited 0xff erased flash verifies contiguous primary 0x0013b538..0x0017ff7f (excluding stock constant hits 0x0013ffec..0x0013ffef and 0x00140104..0x00140107); application checksums cover the full span."
 free_ram = "Bootloader copy (ceiling 0xFFFF0B1C), boot zero-fill, linker-table, GBR, DMAC CH2, and Service 0xA0/01 (1me3b_baseline, 106B zero-RAM NMI, entry 0x00134A7C) audits verify 0xFFFF0C00..0xFFFF6FFF (25,600 bytes) free below the 0xFFFF7000 stack watermark."
 maps = "Reviewed exact 1NK6A call pools, calibration storage, native fuel-cut bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot runtime."
 can = "Stock 36-record HCAN1 initializer at 0x97EC has MB26 (0x9850) free across all 1 sibling ROM(s); completion tail-chains stock SLE1 ISR 0x128BBC."
@@ -4527,16 +4343,9 @@ telemetry_zero_source = 0xFFFF571E
 [[layout.1pn5a.free_rom_windows]]
 name = "primary"
 start = 0x0015B77C
-end = 0x00166000
-verified = true
-is_tail = false
-
-[[layout.1pn5a.free_rom_windows]]
-name = "verified_tail"
-start = 0x00166000
 end = 0x0017FF80
 verified = true
-is_tail = true
+is_tail = false
 
 [[layout.1pn5a.free_ram_windows]]
 name = "primary"
@@ -4795,17 +4604,11 @@ telemetry_zero_source = 0xFFFF0D1E
 
 [[layout.1ww3b.free_rom_windows]]
 name = "primary"
-start = 0x00141000
-end = 0x00145000
-verified = true
-is_tail = false
-
-[[layout.1ww3b.free_rom_windows]]
-name = "verified_tail"
-start = 0x00145000
+start = 0x0013B048
 end = 0x0017FF80
 verified = true
-is_tail = true
+is_tail = false
+exclusions = [[0x0013FFEC, 0x0013FFF0], [0x00140104, 0x00140108]]
 
 [[layout.1ww3b.free_ram_windows]]
 name = "primary"
@@ -5027,7 +4830,7 @@ acquire_entry_word = 0x2FE6
 release_entry_word = 0xE5F0
 
 [layout.1ww3b.evidence]
-free_rom = "Erased flash intersection across all 3 sibling ROM(s) verifies primary 0x00141000..0x00144FFF and verified_tail 0x00145000..0x0017FF7F above the 0x0013FFEC/0x00140104 stock constants with zero stock references; application checksums cover the full span."
+free_rom = "Erased flash intersection across all 3 sibling ROMs verifies contiguous primary 0x0013b048..0x0017ff7f (excluding stock constant hits 0x0013ffec..0x0013ffef and 0x00140104..0x00140107); application checksums cover the full span."
 free_ram = "Bootloader copy (ceiling 0xFFFF0B1C), boot zero-fill, linker-table, GBR, DMAC CH2, and Service 0xA0/01 (1me3b_baseline, 106B zero-RAM NMI, entry 0x00134574) audits verify 0xFFFF0C00..0xFFFF6FFF (25,600 bytes) free below the 0xFFFF7000 stack watermark."
 maps = "Reviewed exact 1WW3B call pools, calibration storage, native fuel-cut bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot runtime."
 can = "Stock 36-record HCAN1 initializer at 0x97D8 has MB22 (0x982C) free across all 3 sibling ROM(s); completion tail-chains stock SLE1 ISR 0x1286B4."
@@ -5086,13 +4889,6 @@ telemetry_zero_source = 0xFFFF391E
 [[layout.3wj0c.free_rom_windows]]
 name = "primary"
 start = 0x00164000
-end = 0x00168000
-verified = true
-is_tail = false
-
-[[layout.3wj0c.free_rom_windows]]
-name = "extension"
-start = 0x00168000
 end = 0x0017DFF0
 verified = true
 is_tail = false
@@ -5324,7 +5120,7 @@ acquire_entry_word = 0x2FE6
 release_entry_word = 0xE5F0
 
 [layout.3wj0c.evidence]
-free_rom = "Erased flash intersection across all 20 sibling ROMs verifies three windows (primary 0x00164000..0x00167FFF, extension 0x00168000..0x0017DFEF, verified_tail 0x0017F200..0x0017FF7F) bypassing the ROM-resident kernel [0x17E000..0x17F194); application checksums cover the full span."
+free_rom = "Erased flash intersection across all 20 sibling ROMs verifies two windows (primary 0x00164000..0x0017dfef and verified_tail 0x0017f200..0x0017ff7f) bypassing the ROM-resident kernel [0x17e000..0x17f194); application checksums cover the full span."
 free_ram = "Boot zero-fill, linker-table, GBR, DMAC CH2, and Service 0xA0/01 (gen_d_r2, 106B zero-RAM NMI, entry 0x15C674) audits verify 0xFFFF3800..0xFFFF6FFF (14,336 bytes) free below the 0xFFFF7000 stack watermark."
 maps = "Reviewed exact 3WJ0C call pools, calibration storage, native fuel-cut bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot runtime."
 can = "Gen D 37-record HCAN1 initializer at 0x99B4 has MB26 (0x9A18) inactive on 18 siblings and allocates cross-bank TX=MB15 (Bank 0) / RX=MB31 (Bank 1) on ICC siblings 3WJ5C and 3WJ6C; completion tail-chains stock SLE1 ISR 0x150230."
@@ -5362,13 +5158,6 @@ telemetry_zero_source = 0xFFFF3A1E
 [[layout.6ga0b.free_rom_windows]]
 name = "primary"
 start = 0x00165000
-end = 0x00169000
-verified = true
-is_tail = false
-
-[[layout.6ga0b.free_rom_windows]]
-name = "extension"
-start = 0x00169000
 end = 0x0017DFF0
 verified = true
 is_tail = false
@@ -5600,7 +5389,7 @@ acquire_entry_word = 0x2FE6
 release_entry_word = 0xE5F0
 
 [layout.6ga0b.evidence]
-free_rom = "Erased flash intersection across all 6 sibling ROMs verifies three windows (primary 0x00165000..0x00168FFF, extension 0x00169000..0x0017DFEF, verified_tail 0x0017F200..0x0017FF7F) bypassing the ROM-resident kernel [0x17E000..0x17F194); application checksums cover the full span."
+free_rom = "Erased flash intersection across all 6 sibling ROMs verifies two windows (primary 0x00165000..0x0017dfef and verified_tail 0x0017f200..0x0017ff7f) bypassing the ROM-resident kernel [0x17e000..0x17f194); application checksums cover the full span."
 free_ram = "Boot zero-fill (0x031EA8 clearing through 0xFFFF381B via cmp/hs against 0xFFFF3819), linker-table, GBR, DMAC CH2, hidden Gen D buffer exclusions, and Service 0xA0/01 (gen_d_r2, 106B zero-RAM NMI, entry 0x0015d44c) audits verify 0xFFFF3900..0xFFFF6FFF (14,080 bytes) free below the 0xFFFF7000 stack watermark."
 maps = "Reviewed exact 6GA0B call pools, calibration storage, native fuel-cut bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot runtime."
 can = "Stock 37-record HCAN1 initializer at 0x99B4 has MB26 (0x9A18) free across all 6 sibling ROM(s); completion tail-chains stock SLE1 ISR 0x151034."
@@ -5638,13 +5427,6 @@ telemetry_zero_source = 0xFFFF411E
 [[layout.6gc0b.free_rom_windows]]
 name = "primary"
 start = 0x00169000
-end = 0x0016D000
-verified = true
-is_tail = false
-
-[[layout.6gc0b.free_rom_windows]]
-name = "extension"
-start = 0x0016D000
 end = 0x0017DFF0
 verified = true
 is_tail = false
@@ -5876,7 +5658,7 @@ acquire_entry_word = 0x2FE6
 release_entry_word = 0xE5F0
 
 [layout.6gc0b.evidence]
-free_rom = "Erased flash intersection across all 6 sibling ROMs verifies three windows (primary 0x00169000..0x0016CFFF, extension 0x0016D000..0x0017DFEF, verified_tail 0x0017F200..0x0017FF7F) bypassing the ROM-resident kernel [0x17E000..0x17F194); application checksums cover the full span."
+free_rom = "Erased flash intersection across all 6 sibling ROMs verifies two windows (primary 0x00169000..0x0017dfef and verified_tail 0x0017f200..0x0017ff7f) bypassing the ROM-resident kernel [0x17e000..0x17f194); application checksums cover the full span."
 free_ram = "Boot zero-fill (0x031F90 clearing through 0xFFFF3F33), linker-table, GBR, DMAC CH2, hidden Gen D buffer exclusions, and Service 0xA0/01 (gen_d_r2, 106B zero-RAM NMI, entry 0x001611d0) audits verify 0xFFFF4000..0xFFFF6FFF (12,288 bytes) free below the 0xFFFF7000 stack watermark."
 maps = "Reviewed exact 6GC0B call pools, calibration storage, native fuel-cut bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot runtime."
 can = "Stock 37-record HCAN1 initializer at 0x99F8 has MB26 (0x9A5C) free across all 6 sibling ROM(s); completion tail-chains stock SLE1 ISR 0x154D1C."
@@ -5914,13 +5696,6 @@ telemetry_zero_source = 0xFFFF491E
 [[layout.6ge0c.free_rom_windows]]
 name = "primary"
 start = 0x0016D000
-end = 0x00171000
-verified = true
-is_tail = false
-
-[[layout.6ge0c.free_rom_windows]]
-name = "extension"
-start = 0x00171000
 end = 0x0017DFF0
 verified = true
 is_tail = false
@@ -6152,7 +5927,7 @@ acquire_entry_word = 0x7FFC
 release_entry_word = 0xE5F0
 
 [layout.6ge0c.evidence]
-free_rom = "Erased flash intersection across all 6 sibling ROMs verifies three windows (primary 0x0016D000..0x00170FFF, extension 0x00171000..0x0017DFEF, verified_tail 0x0017F200..0x0017FF7F) bypassing the ROM-resident kernel [0x17E000..0x17F194); application checksums cover the full span."
+free_rom = "Erased flash intersection across all 6 sibling ROMs verifies two windows (primary 0x0016d000..0x0017dfef and verified_tail 0x0017f200..0x0017ff7f) bypassing the ROM-resident kernel [0x17e000..0x17f194); application checksums cover the full span."
 free_ram = "Boot zero-fill (0x033F44 clearing through 0xFFFF4797), linker-table, GBR, DMAC CH2, hidden Gen D buffer exclusions, and Service 0xA0/01 (gen_d_r7, 110B zero-RAM NMI, entry 0x00165d50) audits verify 0xFFFF4800..0xFFFF6FFF (10,240 bytes) free below the 0xFFFF7000 stack watermark."
 maps = "Reviewed exact 6GE0C call pools, calibration storage, native fuel-cut bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot runtime."
 can = "Stock 37-record HCAN1 initializer at 0x9B08 has MB26 (0x9B6C) free across all 6 sibling ROM(s); completion tail-chains stock SLE1 ISR 0x1597EA."
@@ -6206,13 +5981,6 @@ telemetry_zero_source = 0xFFFF3A1E
 [[layout.6wa0b.free_rom_windows]]
 name = "primary"
 start = 0x00165000
-end = 0x00169000
-verified = true
-is_tail = false
-
-[[layout.6wa0b.free_rom_windows]]
-name = "extension"
-start = 0x00169000
 end = 0x0017DFF0
 verified = true
 is_tail = false
@@ -6444,7 +6212,7 @@ acquire_entry_word = 0x2FE6
 release_entry_word = 0xE5F0
 
 [layout.6wa0b.evidence]
-free_rom = "Erased flash intersection across all 15 sibling ROMs verifies three windows (primary 0x00165000..0x00168FFF, extension 0x00169000..0x0017DFEF, verified_tail 0x0017F200..0x0017FF7F) bypassing the ROM-resident kernel [0x17E000..0x17F194); application checksums cover the full span."
+free_rom = "Erased flash intersection across all 15 sibling ROMs verifies two windows (primary 0x00165000..0x0017dfef and verified_tail 0x0017f200..0x0017ff7f) bypassing the ROM-resident kernel [0x17e000..0x17f194); application checksums cover the full span."
 free_ram = "Boot zero-fill, linker-table, GBR, DMAC CH2, and Service 0xA0/01 (gen_d_6wa0b, 106B zero-RAM NMI, entry 0x15D7A0) audits verify 0xFFFF3900..0xFFFF6FFF (14,080 bytes) free below the 0xFFFF7000 stack watermark."
 maps = "Reviewed exact 6WA0B call pools, calibration storage, native fuel-cut bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot runtime."
 can = "Gen D 37-record HCAN1 initializer at 0x99C8 has MB26 (0x9A2C) inactive on 12 siblings and allocates cross-bank TX=MB15 (Bank 0) / RX=MB31 (Bank 1) on ICC siblings 6WA5B, 6WA6B, and 6WJ1B; completion tail-chains stock SLE1 ISR 0x15137C."
@@ -6476,14 +6244,21 @@ telemetry_unavailable = []
 [[layout.7mfk.free_rom_windows]]
 name = "primary"
 start = 0x000D2108
-end = 0x000E1C2A
+end = 0x000FFF80
 verified = true
 is_tail = false
+exclusions = [[0x000F4240, 0x000F4244], [0x000FB61C, 0x000FB620]]
 
 [[layout.7mfk.free_ram_windows]]
 name = "primary"
 start = 0xFFFF5D00
 end = 0xFFFF7000
+verified = true
+
+[[layout.7mfk.free_ram_windows]]
+name = "secondary"
+start = 0xFFFF0C00
+end = 0xFFFF1000
 verified = true
 
 [layout.7mfk.hcan1_mailbox_table]
@@ -6717,8 +6492,8 @@ acquire_entry_word = 0x4F13
 release_entry_word = 0x4F13
 
 [layout.7mfk.evidence]
-free_rom = "Ghidra AuditFreeRegion verifies 0x000d2108..0x000e1c29 as erased flash across the exact 7MFKAVN86 family; base runtime occupies 0x000d2108..0x000d5fff with active extensions and growth reserves declared in the per-feature layout manifests."
-free_ram = "Feature layout manifests allocate proven free RAM 0xffff5d00..0xffff6fff across Map Switching, Launch Control, CAN Telemetry, Rotational Idle, and Live Tuning; base runtime occupies 0xffff5d00..0xffff5fff."
+free_rom = "Erased 0xff flash intersection across all 4 sibling ROMs (JK00A, JK03A, JK03B, JK08A) verifies 0x000d2108..0x000fff7f (excluding stock literal hits 0x000f4240..0x000f4243 and 0x000fb61c..0x000fb61f); base canonical runtime occupies 0x000d2108..0x000d5fff with VQBH anchor reserved at 0x000e1a00..0x000e1b7f and application checksums covering the full span."
+free_ram = "Feature layout manifests allocate proven free RAM 0xffff5d00..0xffff6fff (4,864 bytes; Standby-RAM trailer ends at 0xffff5cf9, stack watermark at 0xffff7000) across Map Switching, Launch Control, CAN Telemetry, Rotational Idle, and Live Tuning, plus audited secondary window 0xffff0c00..0xffff0fff (1,024 bytes above the 0xffff0af4 boot-kernel copy ceiling, matching jl20a, with the 0xffff013c..0xffff07ff SH7058 debug monitor excluded)."
 maps = "Canonical 7MFKAVN86 five-slot Map Switching layout, cruise-free selector, and two-copy EEPROM persistence bindings verified in patches/map_switching/map-switching-layout.toml."
 rolling = "Canonical 7MFKAVN86 dual-branch Launch Control (LCCF v1) hooks, diagnostic DIDs, and runtime symbol bindings verified in patches/launch_control/launch-control-layout.toml."
 can = "Canonical JK08A HCAN1 initialization, SLE1 vector, inline mailbox-28 completion helper, mailbox 26 TX / mailbox 31 control RX records, and knock event hooks bind the transport runtime in patches/can_telemetry/can-telemetry-layout.toml."
@@ -6783,16 +6558,9 @@ telemetry_zero_source = 0xFFFF1E1E
 [[layout.ey00e.free_rom_windows]]
 name = "primary"
 start = 0x00159000
-end = 0x0015D000
-verified = true
-is_tail = false
-
-[[layout.ey00e.free_rom_windows]]
-name = "verified_tail"
-start = 0x0015D000
 end = 0x0017FF80
 verified = true
-is_tail = true
+is_tail = false
 
 [[layout.ey00e.free_ram_windows]]
 name = "primary"
@@ -7014,7 +6782,7 @@ acquire_entry_word = 0x2FE6
 release_entry_word = 0xE5F0
 
 [layout.ey00e.evidence]
-free_rom = "Erased flash intersection across all 26 sibling ROMs verifies primary 0x00159000..0x0015CFFF and verified_tail 0x0015D000..0x0017FF7F with zero stock references; application checksums cover the full span."
+free_rom = "Erased flash intersection across all 26 sibling ROMs verifies contiguous primary 0x00159000..0x0017ff7f with zero stock references; application checksums cover the full span."
 free_ram = "Boot zero-fill, linker-table, GBR, DMAC CH2, and Service 0xA0/01 (1me3b_baseline, 106B zero-RAM NMI, entry 0x1518BC) audits verify 0xFFFF1D00..0xFFFF6FFF (21,248 bytes) free below the 0xFFFF7000 stack watermark."
 maps = "Reviewed exact EY00E call pools, calibration storage, native fuel-cut bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot runtime."
 can = "Stock 36-record HCAN1 initializer at 0x9904 has MB26 (0x9968) inactive on 22 siblings and dynamically allocates mailboxes on 4 ICC siblings (1JT5E, 1JT6E, EY05E, EY06E); completion tail-chains stock SLE1 ISR 0x1454F8."
@@ -7045,24 +6813,11 @@ telemetry_unavailable = []
 
 [[layout.jk00c.free_rom_windows]]
 name = "primary"
-start = 0x000DE800
-end = 0x000E2700
-verified = true
-is_tail = false
-
-[[layout.jk00c.free_rom_windows]]
-name = "extension"
-start = 0x000E2800
-end = 0x000E3900
-verified = true
-is_tail = false
-
-[[layout.jk00c.free_rom_windows]]
-name = "verified_tail"
-start = 0x000FFE00
+start = 0x000DE020
 end = 0x000FFF80
 verified = true
-is_tail = true
+is_tail = false
+exclusions = [[0x000FB61C, 0x000FB620]]
 
 [[layout.jk00c.free_ram_windows]]
 name = "primary"
@@ -7274,7 +7029,7 @@ acquire_entry_word = 0x4F13
 release_entry_word = 0x4F13
 
 [layout.jk00c.evidence]
-free_rom = "AuditFreeRegion PASS for 0x000de800..0x000e26ff: 16,128 bytes of 0xff with zero instructions, data, functions, or references."
+free_rom = "Audited 0xff erased flash verifies contiguous 0x000de020..0x000fff7f (excluding stock literal 0x000fb61c..0x000fb61f) with zero stock code or data references; canonical runtime occupies 0x000de808..0x000e26ff with VQBH anchor at 0x000ffe00..0x000fff7f and application checksums covering the full span."
 free_ram = "TraceRamAccesses plus boot-kernel, Standby-RAM trailer, DMAC CH2, and pointer-literal audits verify 0xFFFF6000..0xFFFF6FFF (4,096 bytes above the 0xFFFF5F62 Standby-RAM trailer and below the 0xFFFF7000 stack watermark) plus 0xFFFF0C00..0xFFFF0FFF (1,024 bytes above the 0xFFFF0AF4 boot-kernel ceiling, excluding the 0xFFFF013C..0xFFFF0800 SH7058 debug monitor)."
 maps = "Exact JK00D-to-JK00C function matches and target literals bind the local map addresses; both CVTC target families remain explicit."
 can = "Exact or directly corresponding HCAN functions and literals bind the vector, initialization paths, payload, mailbox table, and knock sources; mailbox 26 is stock inactive while mailbox 28 is occupied."
@@ -7305,24 +7060,11 @@ telemetry_unavailable = []
 
 [[layout.jk00d.free_rom_windows]]
 name = "primary"
-start = 0x000DE800
-end = 0x000E2700
-verified = true
-is_tail = false
-
-[[layout.jk00d.free_rom_windows]]
-name = "extension"
-start = 0x000E2800
-end = 0x000E3900
-verified = true
-is_tail = false
-
-[[layout.jk00d.free_rom_windows]]
-name = "verified_tail"
-start = 0x000FFE00
+start = 0x000DE75C
 end = 0x000FFF80
 verified = true
-is_tail = true
+is_tail = false
+exclusions = [[0x000FB61C, 0x000FB620]]
 
 [[layout.jk00d.free_ram_windows]]
 name = "primary"
@@ -7534,7 +7276,7 @@ acquire_entry_word = 0x4F13
 release_entry_word = 0x4F13
 
 [layout.jk00d.evidence]
-free_rom = "AuditFreeRegion PASS for 0x000de800..0x000e26ff: 16,128 bytes of 0xff with zero instructions, data, functions, or references."
+free_rom = "Audited 0xff erased flash verifies contiguous 0x000de75c..0x000fff7f (excluding stock literal 0x000fb61c..0x000fb61f) with zero stock code or data references; canonical runtime occupies 0x000de808..0x000e26ff with VQBH anchor at 0x000ffe00..0x000fff7f and application checksums covering the full span."
 free_ram = "TraceRamAccesses plus boot-kernel, Standby-RAM trailer, DMAC CH2, and pointer-literal audits verify 0xFFFF6000..0xFFFF6FFF (4,096 bytes above the 0xFFFF5F76 Standby-RAM trailer and below the 0xFFFF7000 stack watermark) plus 0xFFFF0C00..0xFFFF0FFF (1,024 bytes above the 0xFFFF0AF4 boot-kernel ceiling, excluding the 0xFFFF013C..0xFFFF0800 SH7058 debug monitor)."
 maps = "Reviewed interpolation correspondence, exact map contents, homologous call topology, and target literal references bind all families; the intake-cam and exhaust-cam target families switch independently."
 can = "HCAN initialization, vector, serializer, payload, mailbox table, and knock bindings are recovered from target call topology and literal references; mailbox 26 is stock inactive while mailbox 28 is occupied."
@@ -7787,7 +7529,7 @@ acquire_entry_word = 0x7FFC
 release_entry_word = 0x9513
 
 [layout.jk71b.evidence]
-free_rom = "Two-window Flash allocation across erased cal_envelope 0x0001ccb0..0x0001ffff (map_switching core) and verified_tail 0x000fcddc..0x000fff7f (split CAN telemetry, cruise-free, EEPROM persistence, and VQBH anchor); zero real stock references enter either window."
+free_rom = "Two-window Flash allocation across erased cal_envelope 0x0001ccb0..0x0001ffff (stock literal 0x0001e30c is an instruction-verified unsigned comparison constant 123660 in PROVEN_SAFE_FLASH_LITERAL_ALLOWLIST, matching canonical map_switching slot placement) and verified_tail 0x000fcddc..0x000fff7f (split CAN telemetry, cruise-free, EEPROM persistence, and VQBH anchor)."
 free_ram = "Stock binary RAM audit verifies 0xFFFF6400..0xFFFF6FFF (3,072 bytes above the 0xFFFF63DE Standby-RAM trailer and below the 0xFFFF7000 stack watermark) plus 0xFFFF0C00..0xFFFF0FFF (1,024 bytes above the 0xFFFF0AF4 boot-kernel ceiling, excluding the 0xFFFF013C..0xFFFF0800 SH7058 debug monitor)."
 maps = "Verified JK78C-to-JK71B interpolation contracts, call topology, bank-local storage, and the native fuel-cut state machine bind fourteen supported VQ37 families. The two ignition families are the 16x16 surfaces of the coordinator half that stock ROM8[0x895C] bit 5 executes; the three equal-byte surfaces (0x959a, 0x969a, 0x979a) of the gated half pass through unchanged."
 can = "HCAN1 D800 initialization, the SLE1 vector, exact serializer, mailbox records, payload binding, and knock-event path bind the transport runtime in the split verified_tail CAN window."
@@ -8040,7 +7782,7 @@ acquire_entry_word = 0x7FFC
 release_entry_word = 0x9513
 
 [layout.jk75c.evidence]
-free_rom = "Two-window Flash allocation across erased cal_envelope 0x0001cd14..0x0001ffff (map_switching core) and verified_tail 0x000fd980..0x000fff7f (split CAN telemetry, cruise-free, EEPROM persistence, and VQBH anchor); zero real stock references enter either window."
+free_rom = "Two-window Flash allocation across erased cal_envelope 0x0001cd14..0x0001ffff (stock literal 0x0001e30c is an instruction-verified unsigned comparison constant 123660 in PROVEN_SAFE_FLASH_LITERAL_ALLOWLIST, matching canonical map_switching slot placement) and verified_tail 0x000fd980..0x000fff7f (split CAN telemetry, cruise-free, EEPROM persistence, and VQBH anchor)."
 free_ram = "Stock binary RAM audit verifies 0xFFFF6500..0xFFFF6FFF (2,816 bytes above the 0xFFFF641E Standby-RAM trailer and below the 0xFFFF7000 stack watermark) plus 0xFFFF0C00..0xFFFF0FFF (1,024 bytes above the 0xFFFF0AF4 boot-kernel ceiling, excluding the 0xFFFF013C..0xFFFF0800 SH7058 debug monitor)."
 maps = "Verified JK78C-to-JK75C interpolation contracts, call topology, bank-local storage, and the native fuel-cut state machine bind fourteen supported VQ37 families. The two ignition families are the 16x16 surfaces of the coordinator half that stock ROM8[0x895D] bit 5 executes; the three equal-byte surfaces (0x95a6, 0x96a6, 0x97a6) of the gated half pass through unchanged."
 can = "HCAN1 D800 initialization, the SLE1 vector, exact serializer, mailbox records, payload binding, and knock-event path bind the transport runtime in the split verified_tail CAN window."
@@ -8324,16 +8066,9 @@ telemetry_unavailable = []
 [[layout.jl20a.free_rom_windows]]
 name = "primary"
 start = 0x000D1CC4
-end = 0x000E1C2A
-verified = true
-is_tail = false
-
-[[layout.jl20a.free_rom_windows]]
-name = "verified_tail"
-start = 0x000E1C2A
 end = 0x000FFF80
 verified = true
-is_tail = true
+is_tail = false
 exclusions = [[0x000F4240, 0x000F4244], [0x000FB61C, 0x000FB620]]
 
 [[layout.jl20a.free_ram_windows]]
@@ -8604,16 +8339,9 @@ telemetry_zero_source = 0xFFFF1E1E
 [[layout.jl26b.free_rom_windows]]
 name = "primary"
 start = 0x00154000
-end = 0x00158000
-verified = true
-is_tail = false
-
-[[layout.jl26b.free_rom_windows]]
-name = "verified_tail"
-start = 0x00158000
 end = 0x0017FF80
 verified = true
-is_tail = true
+is_tail = false
 
 [[layout.jl26b.free_ram_windows]]
 name = "primary"
@@ -8835,7 +8563,7 @@ acquire_entry_word = 0x2FE6
 release_entry_word = 0xE5F0
 
 [layout.jl26b.evidence]
-free_rom = "Erased flash intersection across all 28 sibling ROMs verifies primary 0x00154000..0x00157FFF and verified_tail 0x00158000..0x0017FF7F with zero stock references; application checksums cover the full span."
+free_rom = "Erased flash intersection across all 28 sibling ROMs verifies contiguous primary 0x00154000..0x0017ff7f with zero stock references; application checksums cover the full span."
 free_ram = "Boot zero-fill, linker-table, GBR, DMAC CH2, and Service 0xA0/01 (1me3b_baseline, 106B zero-RAM NMI, entry 0x14BFE0) audits verify 0xFFFF1D00..0xFFFF6FFF (21,248 bytes) free below the 0xFFFF7000 stack watermark."
 maps = "Reviewed exact JL26B call pools, calibration storage, native fuel-cut bindings, and ASCD/cruise-free/EEPROM hooks bind the relocated five-slot runtime."
 can = "Stock 36-record HCAN1 initializer at 0x9978 has MB26 (0x99DC) inactive on 24 siblings and dynamically allocates mailboxes on 4 ICC siblings (JL36B, JL37B, JL48B, JL49B); completion tail-chains stock SLE1 ISR 0x13FE1C."

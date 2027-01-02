@@ -515,6 +515,24 @@ def _validate_split_can_rom(
     _validate_split_can_rom_bounds(profile, can_rom)
 
 
+def _require_contained_in_carved_flash(
+    profile: AddressProfile,
+    ranges: tuple[tuple[str, AddressRange], ...],
+) -> None:
+    carved_rom = allocator.carve_intervals(
+        profile.free_rom_windows,
+        space="flash",
+        flash_size=profile.rom_size,
+    )
+    for label, rng in ranges:
+        iv = allocator.AddressInterval(rng.start, rng.end, label)
+        if not any(interval.contains(iv) for _name, interval in carved_rom):
+            raise AddressProfileError(
+                f"{profile.rom}: {label} [{rng.start:#08x}..{rng.end:#08x}) "
+                "is not contained in carved free_rom_windows"
+            )
+
+
 def _validate_rebased_ranges(
     profile: AddressProfile,
     map_layout: map_switching_layout.Layout,
@@ -555,6 +573,11 @@ def _validate_rebased_ranges(
         raise AddressProfileError(f"{profile.rom}: injected ROM is not audited free")
     if not profile.free_ram.contains(profile.injected_ram):
         raise AddressProfileError(f"{profile.rom}: injected RAM is not audited free")
+    # Every non-jk78c canonical injected_rom must fit inside a single carved verified
+    # free_rom_window (never straddling declared exclusions). jk78c uses a legacy
+    # cal_envelope span whose actual section writes step around 0x01e30c and 0x01fffe.
+    if profile.layout_id != "jk78c":
+        _require_contained_in_carved_flash(profile, (("injected_rom", profile.injected_rom),))
     _validate_split_can_rom(profile, telemetry_layout)
 
 
@@ -575,6 +598,10 @@ def _validate_extension_rom_claims(profile: AddressProfile) -> None:
         cf.rom.overlaps(profile.injected_can_rom) or ee.rom.overlaps(profile.injected_can_rom)
     ):
         raise AddressProfileError(f"{profile.rom}: extension ROM overlaps injected_can_rom")
+    _require_contained_in_carved_flash(
+        profile,
+        (("cruise_free.rom", cf.rom), ("eeprom_persistence.rom", ee.rom)),
+    )
     if profile.is_canonical_7mfk:
         if not profile.injected_rom.contains(cf.startup_wrapper):
             raise AddressProfileError(

@@ -5,11 +5,27 @@
       "name": "primary",
       "start": 4294925568,
       "verified": true
+    },
+    {
+      "end": 4294905856,
+      "name": "secondary",
+      "start": 4294904832,
+      "verified": true
     }
   ],
   "free_rom_windows": [
     {
-      "end": 924714,
+      "end": 1048448,
+      "exclusions": [
+        [
+          1000000,
+          1000004
+        ],
+        [
+          1029660,
+          1029664
+        ]
+      ],
       "is_tail": false,
       "name": "primary",
       "start": 860424,

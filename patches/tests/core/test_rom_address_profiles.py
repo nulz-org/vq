@@ -113,10 +113,21 @@ def test_canonical_7mfk_layout_is_folded_into_the_shared_registry(layouts, profi
     assert base.roms == ("JK00A", "JK03A", "JK03B", "JK08A")
     assert base.header_anchor_addr == 0x000E1A00
     assert base.free_rom_windows == (
-        allocator.MemoryWindow("primary", 0x000D2108, 0x000E1C2A, True, False),
+        allocator.MemoryWindow(
+            "primary",
+            0x000D2108,
+            0x000FFF80,
+            True,
+            False,
+            (
+                allocator.AddressInterval(0x000F4240, 0x000F4244, "primary.exc[0]"),
+                allocator.AddressInterval(0x000FB61C, 0x000FB620, "primary.exc[1]"),
+            ),
+        ),
     )
     assert base.free_ram_windows == (
         allocator.MemoryWindow("primary", 0xFFFF5D00, 0xFFFF7000, True, False),
+        allocator.MemoryWindow("secondary", 0xFFFF0C00, 0xFFFF1000, True, False),
     )
     assert base.enabled_capabilities == {"map_switching", "rolling_launch", "can_telemetry"}
     assert base.telemetry_unavailable == ()
@@ -130,13 +141,21 @@ def test_canonical_7mfk_layout_is_folded_into_the_shared_registry(layouts, profi
 
 
 def test_common_rebase_preserves_full_runtime_alignment(profiles):
-    for rom in ("JK00C", "JK00D"):
+    expected_flash_starts = {"JK00C": 0x000DE020, "JK00D": 0x000DE75C}
+    for rom, flash_start in expected_flash_starts.items():
         profile = profiles[rom]
         assert profile.header_anchor_addr == 0x000FFE00
-        assert [(w.name, w.start, w.end, w.is_tail) for w in profile.free_rom_windows] == [
-            ("primary", 0x000DE800, 0x000E2700, False),
-            ("extension", 0x000E2800, 0x000E3900, False),
-            ("verified_tail", 0x000FFE00, 0x000FFF80, True),
+        assert [
+            (
+                w.name,
+                w.start,
+                w.end,
+                w.is_tail,
+                [(ex.start, ex.end) for ex in w.exclusions],
+            )
+            for w in profile.free_rom_windows
+        ] == [
+            ("primary", flash_start, 0x000FFF80, False, [(0x000FB61C, 0x000FB620)]),
         ]
         assert [(w.name, w.start, w.end) for w in profile.free_ram_windows] == [
             ("primary", 0xFFFF6000, 0xFFFF7000),
@@ -189,7 +208,17 @@ def test_1nd_profiles_share_exact_code_and_relocated_runtime_capabilities(profil
     assert one.rom_size == 0x180000
     assert one.header_anchor_addr == 0x0017FE00
     assert one.free_rom_windows == (
-        allocator.MemoryWindow("primary", 0x0012C990, 0x0017FF80, True, True),
+        allocator.MemoryWindow(
+            "primary",
+            0x0012C990,
+            0x0017FF80,
+            True,
+            False,
+            (
+                allocator.AddressInterval(0x001312D0, 0x001312D4, "primary.exc[0]"),
+                allocator.AddressInterval(0x00140104, 0x00140108, "primary.exc[1]"),
+            ),
+        ),
     )
     assert one.free_ram_windows == (
         allocator.MemoryWindow("primary", 0xFFFF0C00, 0xFFFF7000, True, False),
