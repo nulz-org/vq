@@ -708,25 +708,83 @@ def test_options_fit_hints_cancellation_source_mismatch_and_icc_rom(
         )
         assert dual_built.manifest["base_can_id"] == 0x6A0
 
-    # lt_pool_size option exposes compact choice presets with zero dead zone (no 64/128/192).
+    # lt_pool_size option exposes bounded 64 B int range with Auto (None / omitted / 0).
     insp_jk = prov.inspect(jk)
     assert insp_jk is not None
+    ct_fspec = insp_jk.feature_by_id("can_telemetry")
+    assert ct_fspec is not None
+    ct_can_opt = next(o for o in ct_fspec.options if o.option_id == "base_can_id")
+    assert ct_can_opt.kind == "int"
+    assert ct_can_opt.default == 0x6F0
+    assert ct_can_opt.min_value == 0x001
+    assert ct_can_opt.max_value == 0x6F0
+    assert ct_can_opt.step == 1
+
     lt_fspec = insp_jk.feature_by_id("live_tuning")
     assert lt_fspec is not None
     pool_opt = next(o for o in lt_fspec.options if o.option_id == "lt_pool_size")
-    assert pool_opt.kind == "choice"
-    assert pool_opt.default == 0
-    assert len(pool_opt.choices) >= 3
-    for ch in pool_opt.choices:
-        assert ch.value == 0 or (isinstance(ch.value, int) and ch.value >= 256)
-        ch_plan = prov.plan(
+    assert pool_opt.kind == "int"
+    if hasattr(pool_opt, "auto_label"):
+        assert pool_opt.default is None
+        assert pool_opt.min_value == 256
+    else:
+        assert pool_opt.default == 0
+        assert pool_opt.min_value == 0
+    assert isinstance(pool_opt.max_value, int) and pool_opt.max_value >= 4480
+    assert pool_opt.max_value % 64 == 0
+    assert pool_opt.step == 64
+    assert pool_opt.unit == "B"
+    assert pool_opt.choices == ()
+
+    lt_can_opt = next(o for o in lt_fspec.options if o.option_id == "base_can_id")
+    assert lt_can_opt.kind == "int"
+    assert lt_can_opt.default == 0x6F0
+    assert lt_can_opt.min_value == 0x001
+    assert lt_can_opt.max_value == 0x6F0
+    assert lt_can_opt.step == 1
+
+    # Absent key, None, and 0 all resolve identically as Auto; manual 64 B multiples work.
+    auto_omitted = prov.plan(jk, sdk.RomBuilderRequest(selected_features=("live_tuning",)))
+    auto_none = prov.plan(
+        jk,
+        sdk.RomBuilderRequest(
+            selected_features=("live_tuning",),
+            feature_options={"live_tuning": {"lt_pool_size": None}},
+        ),
+    )
+    auto_zero = prov.plan(
+        jk,
+        sdk.RomBuilderRequest(
+            selected_features=("live_tuning",),
+            feature_options={"live_tuning": {"lt_pool_size": 0}},
+        ),
+    )
+    assert auto_omitted.valid and auto_none.valid and auto_zero.valid
+    assert (
+        auto_omitted.details["lt_pool_size"]
+        == auto_none.details["lt_pool_size"]
+        == auto_zero.details["lt_pool_size"]
+    )
+    for sample_pool in (256, 2048, pool_opt.max_value):
+        p_ok = prov.plan(
             jk,
             sdk.RomBuilderRequest(
                 selected_features=("live_tuning",),
-                feature_options={"live_tuning": {"lt_pool_size": ch.value}},
+                feature_options={"live_tuning": {"lt_pool_size": sample_pool}},
             ),
         )
-        assert ch_plan.valid is True, f"choice {ch.value} failed: {ch_plan.diagnostics}"
+        assert p_ok.valid is True, f"lt_pool_size={sample_pool} failed: {p_ok.diagnostics}"
+        assert p_ok.details["lt_pool_size"] == sample_pool
+    for bad_pool in (True, -64, 64, 192, 300, 32832):
+        p_bad = prov.plan(
+            jk,
+            sdk.RomBuilderRequest(
+                selected_features=("live_tuning",),
+                feature_options={"live_tuning": {"lt_pool_size": bad_pool}},
+            ),
+        )
+        assert p_bad.valid is False
+        assert any(d.code == "invalid_feature_selection" for d in p_bad.errors)
 
     # RAM overflow diagnosis succeeds cleanly (no carve_intervals TypeError).
     ram_ovf = prov.plan(

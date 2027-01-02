@@ -1,11 +1,12 @@
 """Budget, feature catalog, fit-hint, and constraint helpers for ``VqRomBuilderProvider``.
 
 Toolkit-free, thread-safe pure helpers over Layer-0 ``vq_rom_builder`` and
-``nulz_studio_sdk`` 1.6 models.
+``nulz_studio_sdk`` 1.6+ models (with optional SDK 1.7 fields when available).
 """
 
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
@@ -15,7 +16,6 @@ from nulz_studio_sdk import (
     MemoryWindowSpec,
     ResourceBudgetSummary,
     RomBuilderFeatureFitHint,
-    RomBuilderFeatureOptionChoice,
     RomBuilderFeatureOptionSpec,
     RomBuilderFeatureSpec,
 )
@@ -179,26 +179,43 @@ def _group_bytes(groups: Sequence[Any]) -> int:
     return total
 
 
-_LT_POOL_PRESET_SIZES: tuple[int, ...] = (
-    256,
-    512,
-    1024,
-    2048,
-    3072,
-    4096,
-    6144,
-    8192,
-    12288,
-    16384,
-    24576,
-    32768,
-)
+def filter_dataclass_kwargs(cls: type[Any], kwargs: Mapping[str, Any]) -> dict[str, Any]:
+    """Return only ``kwargs`` keys present as fields on dataclass ``cls``."""
+    if not kwargs or not dataclasses.is_dataclass(cls):
+        return {}
+    names = {f.name for f in dataclasses.fields(cls)}
+    return {key: val for key, val in kwargs.items() if key in names}
 
 
-def _lt_pool_choices_for_spec(
+def _base_can_id_option(
+    spec: Any,  # noqa: ANN401
+    *,
+    label: str,
+    description: str,
+) -> RomBuilderFeatureOptionSpec:
+    return RomBuilderFeatureOptionSpec(
+        option_id="base_can_id",
+        label=label,
+        kind="int",
+        default=spec.default_base_can_id,
+        description=description,
+        min_value=0x001,
+        max_value=0x6F0,
+        step=1,
+        **filter_dataclass_kwargs(
+            RomBuilderFeatureOptionSpec,
+            {"display_format": "hex", "advanced": True},
+        ),
+    )
+
+
+def _lt_pool_max_for_spec(
     spec: Any,  # noqa: ANN401
     vqrb: Any,  # noqa: ANN401
-) -> tuple[RomBuilderFeatureOptionChoice, ...]:
+) -> int:
+    min_pool = int(getattr(vqrb, "LIVE_TUNING_MIN_POOL_SIZE", 256))
+    max_limit = int(getattr(vqrb, "LIVE_TUNING_MAX_POOL_SIZE", 32768))
+    align = int(getattr(vqrb, "LIVE_TUNING_DEFAULT_POOL_ALIGN", 64))
     max_pool = int(spec.lt_pool_size) if spec.lt_pool_size > 0 else 0
     lt_groups = tuple(
         replace(g, fixed_base=None) for g in spec.ram_groups_by_feature.get("live_tuning", ())
@@ -212,25 +229,8 @@ def _lt_pool_choices_for_spec(
                         max_pool = max(max_pool, int(unit.size))
         except (vqrb.AllocationError, vqrb.BuildPlanError):
             pass
-    max_pool = max(256, (max_pool // 64) * 64) if max_pool >= 256 else 0
-    vals = {sz for sz in _LT_POOL_PRESET_SIZES if sz <= max_pool}
-    if 256 <= spec.lt_pool_size <= max_pool and spec.lt_pool_size % 64 == 0:
-        vals.add(int(spec.lt_pool_size))
-    if max_pool >= 256:
-        vals.add(max_pool)
-    if spec.lt_pool_size > 0:
-        auto_label = f"Auto (Layout Default: {spec.lt_pool_size} B)"
-        auto_desc = f"Use the layout default RAM pool size ({spec.lt_pool_size} B)."
-    else:
-        auto_label = "Auto (Maximum Fit)"
-        auto_desc = "Automatically size RAM pool to the maximum 64-byte aligned fit."
-    choices: list[RomBuilderFeatureOptionChoice] = [
-        RomBuilderFeatureOptionChoice(value=0, label=auto_label, description=auto_desc)
-    ]
-    for sz in sorted(vals):
-        lbl = f"{sz // 1024} KiB ({sz} B)" if sz % 1024 == 0 else f"{sz} B"
-        choices.append(RomBuilderFeatureOptionChoice(value=sz, label=lbl))
-    return tuple(choices)
+    aligned = (min(max_pool, max_limit) // align) * align
+    return max(min_pool, aligned)
 
 
 def _options_for_feature(
@@ -250,47 +250,55 @@ def _options_for_feature(
         )
     if feature_id == "can_telemetry":
         return (
-            RomBuilderFeatureOptionSpec(
-                option_id="base_can_id",
+            _base_can_id_option(
+                spec,
                 label="Base CAN ID",
-                kind="int",
-                default=spec.default_base_can_id,
                 description=(
                     "11-bit base CAN ID for telemetry frames (occupies 16 IDs base..base+0x0F)."
                 ),
-                min_value=0x001,
-                max_value=0x6F0,
-                step=1,
             ),
         )
     if feature_id == "live_tuning":
+        max_pool = _lt_pool_max_for_spec(spec, vqrb)
+        if spec.lt_pool_size > 0:
+            auto_label = f"Auto (Layout Default: {spec.lt_pool_size} B)"
+            auto_hint = f"layout default of {spec.lt_pool_size} B"
+        else:
+            auto_label = "Auto (Maximum Fit)"
+            auto_hint = "maximum 64-byte aligned fit for the selected features"
+        auto_kw = filter_dataclass_kwargs(RomBuilderFeatureOptionSpec, {"auto_label": auto_label})
+        pool_default: int | None = None if auto_kw else 0
+        pool_min = 256 if auto_kw else 0
+        pool_desc = (
+            f"Dynamic RamTune RAM pool size (Auto picks the {auto_hint}; "
+            "uncheck Auto to choose a 64-byte aligned size)."
+            if auto_kw
+            else f"Dynamic RamTune RAM pool size (0 = Auto {auto_hint}; "
+            f"otherwise choose a 64-byte aligned size from 256 B to {max_pool} B)."
+        )
         opts: list[RomBuilderFeatureOptionSpec] = [
             RomBuilderFeatureOptionSpec(
                 option_id="lt_pool_size",
                 label="RAM Pool Size",
-                kind="choice",
-                default=0,
-                description=(
-                    "Dynamic RamTune RAM pool size (Auto picks the layout default or "
-                    "maximum 64-byte aligned fit)."
-                ),
-                choices=_lt_pool_choices_for_spec(spec, vqrb),
+                kind="int",
+                default=pool_default,
+                description=pool_desc,
+                unit="B",
+                min_value=pool_min,
+                max_value=max_pool,
+                step=64,
+                **auto_kw,
             ),
         ]
         if spec.live_tuning_standalone_can:
             opts.append(
-                RomBuilderFeatureOptionSpec(
-                    option_id="base_can_id",
+                _base_can_id_option(
+                    spec,
                     label="Base CAN ID (Standalone)",
-                    kind="int",
-                    default=spec.default_base_can_id,
                     description=(
                         "11-bit base CAN ID used when Live Tuning runs without CAN Telemetry "
                         "(ignored when CAN Telemetry is selected)."
                     ),
-                    min_value=0x001,
-                    max_value=0x6F0,
-                    step=1,
                 )
             )
         return tuple(opts)
