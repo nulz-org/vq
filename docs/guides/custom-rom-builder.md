@@ -41,7 +41,7 @@ Inspect a stock or patched ECU ROM, choose modular firmware features against liv
 > Installing, rebuilding, removing patches, or upgrading a superseded ROM modifies executable code and requires **Full flash (`34 82`)** in **ECU Flasher** (the builder displays a **Full Flash Write Required** banner whenever calibration-only write is disallowed).
 
 - Always perform initial flashing on a spare ECU with a verified stock backup saved safely off the vehicle.
-- Check the hardware verification status shown per feature and in [hardware results](../../patches/hardware-results.toml); unverified layouts should be validated on a bench before road use.
+- Check the [hardware verification status](../../rom-images/support-matrix.md#hardware-verification-status) and per-run records in [hardware results](../../patches/hardware-results.toml); unverified layouts should be validated on a bench before road use.
 
 ## Technical reference
 

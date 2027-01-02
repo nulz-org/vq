@@ -561,6 +561,46 @@ read = "open"
             ],
         )
 
+    def test_distinct_sections_of_one_file_may_belong_to_separate_projections(self):
+        entries = (
+            PROJECTIONS
+            + """
+[[projection]]
+path = "AGENTS.md#extra"
+generator = "tools/defs/build.py"
+inputs = ["defs/source.toml"]
+consumers = []
+read = "open"
+"""
+        )
+        root = self.repo("two-sections", {"tools/kb/projections.toml": entries})
+        project.write(root)
+        self.assertEqual(project.check(root), [])
+
+        dup_section = (
+            entries
+            + """
+[[projection]]
+path = "AGENTS.md#extra"
+generator = "tools/defs/build.py"
+inputs = ["defs/source.toml"]
+consumers = []
+read = "open"
+"""
+        )
+        root_dup = self.repo("dup-section", {"tools/kb/projections.toml": dup_section})
+        project.write(root_dup)
+        self.assertEqual(
+            project.check(root_dup),
+            [
+                (
+                    "tools/kb/projections.toml: projection AGENTS.md#extra: "
+                    "AGENTS.md is also a file of projection AGENTS.md#extra "
+                    "(fix: edit tools/kb/projections.toml)"
+                )
+            ],
+        )
+
     def test_python_module_generators_require_existing_repository_modules(self):
         entries = """\
 [[projection]]

@@ -293,6 +293,7 @@ def build_lanes(  # noqa: PLR0913
     source_checks = [
         ("doc-contracts", [*py, "-m", "tools.check_doc_contracts"]),
         ("projection-contract", [*py, "-m", "tools.check_projection_contract"]),
+        ("docs-hardware-status", [*py, "-m", "tools.docs_hardware_status", "--check"]),
         ("vendor-catalog", [*py, "-m", "tools.vendor.build_catalog", "--check"]),
         ("extract-rom-dtc", [*py, "-m", "tools.diagnostics.extract_rom_dtc", "--check"]),
         ("import-370z-logger", [*py, "-m", "tools.diagnostics.import_370z_logger", "--check"]),

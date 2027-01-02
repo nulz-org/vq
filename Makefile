@@ -12,6 +12,9 @@ ROM ?= auto
 ROMS ?= all
 FIRMWARE_LAYOUTS ?=
 ROMVIZ_OUTPUT ?= tmp/romviz/rom-atlas
+DOCS_TOOL_DIR ?= $(firstword $(wildcard ../docs ../../docs))
+DOCS_TOOL_REF ?= v0.1.0
+DOCS_STAGE_DIR ?= tmp/docs-stage
 INPUT ?=
 OUTPUT ?=
 PROFILE ?=
@@ -29,6 +32,7 @@ CALIBRATION_OPTION = $(if $(strip $(CALIBRATION)),--calibration "$(CALIBRATION)"
 .PHONY: test-python test-js test verify-firmware verify vendor-catalog
 .PHONY: test-python-fast test-full test-hardware-records
 .PHONY: romviz defs-generate runtime-targets-generate telemetry-update rom-correspondence census-homology rom-verify rom-build rom-extract rom-calibrate
+.PHONY: docs-check docs-serve docs-clean
 
 help:
 	@printf '%s\n' \
@@ -77,11 +81,17 @@ help:
 		'  rom-build         Build the unified modified ROM; requires INPUT and OUTPUT.' \
 		'  rom-extract       Extract the calibration and build profile of a ROM; requires INPUT.' \
 		'  rom-calibrate     Apply a calibration file over a fresh build; requires INPUT, CALIBRATION, and OUTPUT.' \
+		'  docs-check        Verify hardware-status projection, stage docs, and build with Zensical.' \
+		'  docs-serve        Stage docs and start the local Zensical preview server.' \
+		'  docs-clean        Remove the staged Zensical documentation directory.' \
 		'' \
 		'Variables:' \
 		'  ROM               Exact ROM or auto detection for ROM builds (default: auto).' \
 		'  ROMS              ROM models or all for romviz (default: all).' \
 		'  ROMVIZ_OUTPUT     ROM atlas output path.' \
+		'  DOCS_TOOL_DIR     Local nulz-org/docs checkout path (auto-detected from ../docs or ../../docs).' \
+		'  DOCS_TOOL_REF     Fallback Git ref of nulz-org/docs when DOCS_TOOL_DIR is empty (default: v0.1.0).' \
+		'  DOCS_STAGE_DIR    Staged Zensical output directory (default: tmp/docs-stage).' \
 		'  INPUT             Input ROM path for rom-verify, rom-build, rom-extract, and rom-calibrate.' \
 		'  OUTPUT            Output ROM path for rom-build and rom-calibrate.' \
 		'  PROFILE           Local unified-builder profile: optional rom-build input, rom-extract output.' \
@@ -236,3 +246,23 @@ rom-calibrate:
 	@test -n "$(strip $(CALIBRATION))" || { printf '%s\n' 'CALIBRATION is required' >&2; exit 2; }
 	@test -n "$(strip $(OUTPUT))" || { printf '%s\n' 'OUTPUT is required' >&2; exit 2; }
 	$(PYTHON) -m patches.apply_calibration "$(INPUT)" --calibration "$(CALIBRATION)" --output "$(OUTPUT)"$(if $(strip $(REPLACE_SETTINGS)), --replace-settings,)
+
+docs-check:
+	$(PYTHON) -m tools.docs_hardware_status --check
+	@if [ -n "$(strip $(DOCS_TOOL_DIR))" ]; then \
+		$(UV) run --project "$(DOCS_TOOL_DIR)" --frozen nulz-docs stage --repo . --out "$(DOCS_STAGE_DIR)"; \
+	else \
+		$(UV) tool run --from "git+https://github.com/nulz-org/docs.git@$(DOCS_TOOL_REF)" nulz-docs stage --repo . --out "$(DOCS_STAGE_DIR)"; \
+	fi
+	$(UV) run --frozen --group docs zensical build --strict -f "$(DOCS_STAGE_DIR)/zensical.toml"
+
+docs-serve:
+	@if [ -n "$(strip $(DOCS_TOOL_DIR))" ]; then \
+		$(UV) run --project "$(DOCS_TOOL_DIR)" --frozen nulz-docs stage --repo . --out "$(DOCS_STAGE_DIR)"; \
+	else \
+		$(UV) tool run --from "git+https://github.com/nulz-org/docs.git@$(DOCS_TOOL_REF)" nulz-docs stage --repo . --out "$(DOCS_STAGE_DIR)"; \
+	fi
+	$(UV) run --frozen --group docs zensical serve -f "$(DOCS_STAGE_DIR)/zensical.toml"
+
+docs-clean:
+	rm -rf "$(DOCS_STAGE_DIR)"

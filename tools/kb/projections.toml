@@ -902,3 +902,16 @@ consumers = [
     "tools/romviz/patch_layer.py",
 ]
 read = "open"
+
+[[projection]]
+path = "rom-images/support-matrix.md#hardware-status"
+generator = "uv run python -m tools.docs_hardware_status"
+check = ["uv", "run", "python", "-m", "tools.docs_hardware_status", "--check"]
+inputs = [
+    "patches/hardware-results.toml",
+    "patches/features.toml",
+    "tools/docs_hardware_status.py",
+    "tools/projection_check.py",
+]
+consumers = ["GitHub", "docs/site.toml"]
+read = "open"

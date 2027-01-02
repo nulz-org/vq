@@ -38,6 +38,7 @@ def test_lanes_partition_static_source_graph_and_payload_checks():
     assert {
         "doc-contracts",
         "projection-contract",
+        "docs-hardware-status",
         "single-source",
         "rom-supersessions",
         "rom-address-profiles",

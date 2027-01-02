@@ -62,4 +62,4 @@ Checksums (`bosch-mpc555`: commit sentinels, block descriptors, and CRC-16/XMODE
 - [RE5R05A 5AT TCM reverse-engineering overview](../../defs/analysis/tcm/README.md)
 - [JK04C architecture](../../defs/analysis/tcm/JK04C.architecture.md) and [calibrations](../../defs/analysis/tcm/JK04C.calibrations.md)
 - [JK04C K-Line diagnostic protocols](../../defs/analysis/tcm/JK04C.protocols.md) and [flashing protocol](../../defs/analysis/tcm/JK04C.flashing.md)
-- [Hardware test results](../../patches/hardware-results.toml)
+- [Hardware verification status](../../rom-images/support-matrix.md#hardware-verification-status) and [hardware test results](../../patches/hardware-results.toml)

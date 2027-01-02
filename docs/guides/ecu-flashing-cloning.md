@@ -10,7 +10,7 @@ Read, write, verify, compare, and recover Hitachi SH7058 (1 MiB) and SH7059 (1.5
 - **Adapter:** Use a [supported CAN/OBD interface](../interfaces.md). For regular flashing, prefer an adapter with **hardware ISO-TP** (`Scanmatik 2 / 2 Pro`, `J2534 PassThru`, or `gs_usb` / candleLight with ISO-TP firmware); software ISO-TP adapters also work but take noticeably longer.
 - **Power supply:** Connect a battery charger/maintainer in-vehicle or a regulated 12 V supply on the bench. Maintain battery voltage **above `12.0 V`** (warnings trigger below `11.8 V`; ECU hardware blocks writes below `~10.5 V`).
 - **Ignition state:** Ignition **ON**, engine **OFF** (KOEO), headlights/HVAC/fans turned off.
-- Hardware-verified on SH7058 (`23710-JK08A` bench + vehicle NATS clone) and SH7059 (`23710-1ME3B` bench); see [hardware results](../../patches/hardware-results.toml).
+- Hardware-verified on SH7058 (`23710-JK08A` bench + vehicle NATS clone) and SH7059 (`23710-1ME3B` bench); see [hardware verification status](../../rom-images/support-matrix.md#hardware-verification-status) and [hardware results](../../patches/hardware-results.toml).
 
 ## Reading and writing the ECU ROM in `nulz studio`
 

@@ -7,7 +7,7 @@ Switch between 5 independent calibration slots (`Map 1` through `Map 5`) inside 
 ## Requirements and compatibility
 
 - Supported on all qualified Hitachi SH7058 and SH7059 ECM layouts in the [support matrix](../../rom-images/support-matrix.md#feature-targets).
-- Hardware-verified on `7mfk` (in-vehicle) and `1me3b` (bench); see [hardware results](../../patches/hardware-results.toml) for per-ROM test evidence.
+- Hardware-verified on `7mfk` (in-vehicle) and `1me3b` (bench); see [hardware verification status](../../rom-images/support-matrix.md#hardware-verification-status) and [hardware results](../../patches/hardware-results.toml) for per-ROM test evidence.
 - Requires a custom ROM built with **Map Switching** enabled in `nulz studio`.
 - Perform initial flashing and verification on a spare ECU before road use.
 

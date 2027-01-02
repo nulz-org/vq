@@ -943,3 +943,37 @@ def test_verify_workflow_passes_firmware_layouts_to_firmware_gate():
     assert verify_step["env"]["FIRMWARE_TIER"] == "${{ needs.changes.outputs.firmware_tier }}"
     assert "FIRMWARE_LAYOUTS=" in verify_step["run"]
     assert "FIRMWARE_TIER=" in verify_step["run"]
+
+
+def test_docs_routing_and_verify_workflow_wiring():
+    for trigger in (
+        "docs/index.md",
+        "docs/site.toml",
+        "docs/guides/live-tuning.md",
+        "rom-images/support-matrix.md",
+        "patches/hardware-results.toml",
+        "patches/features.toml",
+        "tools/docs_hardware_status.py",
+        "tools/projection_check.py",
+        "pyproject.toml",
+        "uv.lock",
+        ".github/workflows/verify.yml",
+    ):
+        decision = route_verify.route_paths([trigger])
+        assert decision.docs, f"{trigger} must trigger docs job"
+        assert decision.github_outputs()["docs"] == "true", trigger
+
+    for non_trigger in ("README.md", "tools/pin-tracer/index.js", "patches/build_rom.py"):
+        decision = route_verify.route_paths([non_trigger])
+        assert not decision.docs, f"{non_trigger} must not trigger docs job"
+        assert decision.github_outputs()["docs"] == "false", non_trigger
+
+    workflow = yaml.safe_load(
+        (ROOT / ".github" / "workflows" / "verify.yml").read_text(encoding="utf-8")
+    )
+    assert workflow["jobs"]["changes"]["outputs"]["docs"] == "${{ steps.filter.outputs.docs }}"
+    docs_job = workflow["jobs"]["docs"]
+    assert (
+        docs_job["if"]
+        == "github.event_name == 'pull_request' || needs.changes.outputs.docs == 'true'"
+    )

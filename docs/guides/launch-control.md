@@ -66,4 +66,4 @@ Keep factory cruise control **OFF** (`CRUISE` lamp off).
 
 - [Launch Control specification](../../patches/launch_control/launch-control.md)
 - [Cruise control switch configuration](../../patches/cruise-control-switch.md)
-- [Hardware test results](../../patches/hardware-results.toml)
+- [Hardware verification status](../../rom-images/support-matrix.md#hardware-verification-status) and [hardware test results](../../patches/hardware-results.toml)

@@ -58,5 +58,6 @@ Open **Tools -> Dynamic Watch...** to stream arbitrary ECU RAM variables without
 ## Technical reference
 
 - [High-Speed Telemetry wire protocol and layout spec](../../patches/can_telemetry/can-telemetry.md)
+- [Hardware verification status](../../rom-images/support-matrix.md#hardware-verification-status) and [hardware test results](../../patches/hardware-results.toml)
 - [Plugin capabilities and watch catalog](../../tools/nulz_vq_plugin/README.md)
 - [Supported CAN and OBD interfaces](../interfaces.md)

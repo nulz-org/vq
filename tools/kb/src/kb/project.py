@@ -362,7 +362,7 @@ def _check_entry(  # noqa: PLR0913, PLR0917
     index: int,
     entry: Mapping[str, Any],
     files: list[str],
-    owners: dict[str, str],
+    owners: dict[str, dict[str | None, str]],
     fix: str,
 ) -> list[str]:
     failures: list[str] = []
@@ -381,9 +381,15 @@ def _check_entry(  # noqa: PLR0913, PLR0917
     if not found:
         failures.append(f"{where}: path matches no tracked file {fix}")
     for name in found:
-        if name in owners:
-            failures.append(f"{where}: {name} is also a file of projection {owners[name]} {fix}")
-        owners[name] = entry["path"]
+        existing = owners.setdefault(name, {})
+        conflict = (
+            next(iter(existing.values()))
+            if section is None and existing
+            else existing.get(None) or existing.get(section)
+        )
+        if conflict is not None:
+            failures.append(f"{where}: {name} is also a file of projection {conflict} {fix}")
+        existing[section] = entry["path"]
     for key in ("inputs", "consumers"):
         failures.extend(
             f"{where}: {key} {item} does not exist {fix}"
@@ -399,7 +405,7 @@ def _check_entry(  # noqa: PLR0913, PLR0917
 def _check_unregistered_generated(
     root: Path,
     files: list[str],
-    owners: dict[str, str],
+    owners: Mapping[str, object],
     fix: str,
 ) -> list[str]:
     failures: list[str] = []
@@ -429,7 +435,7 @@ def check(root: Path = repo.ROOT) -> list[str]:
     failures: list[str] = []
     fix = f"(fix: edit {PATH.as_posix()})"
     files = tracked(root)
-    owners: dict[str, str] = {}
+    owners: dict[str, dict[str | None, str]] = {}
     try:
         entries = load(root)
     except (OSError, tomllib.TOMLDecodeError) as error:
