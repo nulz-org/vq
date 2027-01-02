@@ -24,8 +24,13 @@ from .rom_builder_budget import (
     collect_effective_groups,
     compute_feature_fit_hints,
     diagnose_failed_budget,
+    fallback_ram_groups_for_budget,
 )
-from .rom_builder_exec import build_write_constraints, validate_and_splice_target_base
+from .rom_builder_exec import (
+    build_write_constraints,
+    validate_and_splice_target_base,
+    verify_source_checksums,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -135,6 +140,7 @@ def _invalid_plan(  # noqa: PLR0913
     write_constraints: Any = None,  # noqa: ANN401
     req_sup_confirm: bool = False,
     req_target_base: bool = False,
+    details: Mapping[str, Any] | None = None,
 ) -> tuple[RomBuilderPlan, dict[str, Any]]:
     kwargs: dict[str, Any] = {
         "provider_id": provider_id,
@@ -153,6 +159,8 @@ def _invalid_plan(  # noqa: PLR0913
     }
     if write_constraints is not None:
         kwargs["write_constraints"] = write_constraints
+    if details is not None:
+        kwargs["details"] = dict(details)
     return RomBuilderPlan(**kwargs), {}
 
 
@@ -323,17 +331,14 @@ def _preview_superseded_budgets_and_hints(  # noqa: PLR0913
             uses_off_table_mb31=uses_mb31,
             vqrb=vqrb,
         )
-    except vqrb.AllocationError as err:
+    except (vqrb.AllocationError, vqrb.BuildPlanError) as err:
+        r_fb = fallback_ram_groups_for_budget(
+            spec, effective, has_mspe=has_mspe, lt_pool_size=lt_pool_size, vqrb=vqrb
+        )
         return (
             empty_f,
             diagnose_failed_budget(
-                tuple(g for fid in effective for g in spec.ram_groups_by_feature.get(fid, ())),
-                r_wins,
-                spec,
-                vqrb,
-                space="ram",
-                base_image=None,
-                error_message=str(err),
+                r_fb, r_wins, spec, vqrb, space="ram", base_image=None, error_message=str(err)
             ),
             fit_hints,
         )
@@ -354,7 +359,14 @@ def _preview_superseded_budgets_and_hints(  # noqa: PLR0913
         f_budget = build_budget_summary_from_plan(f_plan, f_wins, spec, space="flash")
     except vqrb.AllocationError as err:
         f_budget = diagnose_failed_budget(
-            f_groups, f_wins, spec, vqrb, space="flash", base_image=None, error_message=str(err)
+            f_groups,
+            f_wins,
+            spec,
+            vqrb,
+            space="flash",
+            base_image=None,
+            error_message=str(err),
+            non_erased_flash=isinstance(err, vqrb.NonErasedFlashError),
         )
     try:
         r_plan = vqrb.pack_groups(
@@ -405,7 +417,8 @@ def _run_l0_plan_or_fail(  # noqa: PLR0913
             and "can_telemetry" in effective
             and "live_tuning" not in effective
         )
-        is_ram_err = "ram" in str(err).lower()
+        is_non_erased = isinstance(err, vqrb.NonErasedFlashError)
+        is_ram_err = (not is_non_erased) and ("ram" in str(err).lower())
         try:
             f_groups, r_groups = collect_effective_groups(
                 spec,
@@ -415,13 +428,17 @@ def _run_l0_plan_or_fail(  # noqa: PLR0913
                 uses_off_table_mb31=uses_mb31,
                 vqrb=vqrb,
             )
-        except vqrb.AllocationError:
+        except (vqrb.AllocationError, vqrb.BuildPlanError):
             f_groups = tuple(
                 g for fid in effective for g in spec.flash_groups_by_feature.get(fid, ())
             ) + (spec.mspe_flash_groups if has_mspe else ())
-            r_groups = tuple(
-                g for fid in effective for g in spec.ram_groups_by_feature.get(fid, ())
-            ) + (spec.mspe_ram_groups if has_mspe else ())
+            r_groups = fallback_ram_groups_for_budget(
+                spec,
+                effective,
+                has_mspe=has_mspe,
+                lt_pool_size=build_req.lt_pool_size,
+                vqrb=vqrb,
+            )
         f_budget = (
             plan_meta["empty_f"]
             if is_ram_err
@@ -433,6 +450,7 @@ def _run_l0_plan_or_fail(  # noqa: PLR0913
                 space="flash",
                 base_image=stock_base,
                 error_message=str(err),
+                non_erased_flash=is_non_erased,
             )
         )
         r_budget = (
@@ -463,30 +481,6 @@ def _run_l0_plan_or_fail(  # noqa: PLR0913
     except vqrb.RomBuilderError as err:
         diags.append(_err_diag("invalid_feature_selection", str(err)))
         return None, _invalid_from_meta(provider_id, request, plan_meta)
-
-
-def _verify_noop_checksum(
-    raw: bytes,
-    insp: RomBuilderInspection,
-    index_doc: Mapping[str, Any],
-    vqrb: ModuleType,
-    diags: list[RomBuilderDiagnostic],
-) -> None:
-    schema = index_doc["checksum_schemas"].get(insp.checksum_layout_id)
-    if schema is None:
-        diags.append(
-            _err_diag("checksum_failed", f"Unknown checksum schema '{insp.checksum_layout_id}'.")
-        )
-        return
-    cs_ver = vqrb.verify_hitachi_checksums(raw, schema, strict_stock_prefix=False)
-    if not cs_ver.valid:
-        bad = ", ".join(d.key for d in cs_ver.domains if not d.valid) or "unknown"
-        diags.append(
-            _err_diag(
-                "checksum_failed",
-                f"Source image failed Hitachi checksum verification ({bad}).",
-            )
-        )
 
 
 def plan_layout_build(  # noqa: PLR0911, PLR0913
@@ -531,7 +525,12 @@ def plan_layout_build(  # noqa: PLR0911, PLR0913
         err_diags = insp.errors or (
             _err_diag("unsupported_image", insp.unsupported_reason or "Image is not supported."),
         )
-        return _invalid_plan(provider_id, request, diagnostics=err_diags)
+        return _invalid_plan(
+            provider_id,
+            request,
+            diagnostics=err_diags,
+            details={"inspection_supported": False, **dict(insp.details)},
+        )
 
     shard, spec, f_wins, r_wins = layout_bundle
     can_only_roms = {str(r).upper() for r in shard.get("can_telemetry_only_roms") or ()}
@@ -623,8 +622,14 @@ def plan_layout_build(  # noqa: PLR0911, PLR0913
         )
 
     if not effective:
-        if action_kind == "noop":
-            _verify_noop_checksum(raw, insp, index_doc, vqrb, diags)
+        verify_source_checksums(
+            raw if action_kind == "noop" else stock_base,
+            insp.checksum_layout_id,
+            index_doc,
+            vqrb,
+            diags,
+            full=(action_kind == "noop"),
+        )
         fit_hints = compute_feature_fit_hints(
             base_image=stock_base,
             spec=spec,
@@ -738,9 +743,13 @@ def plan_layout_build(  # noqa: PLR0911, PLR0913
         lt_pool_size=lt_pool_size,
         can_telemetry_only_rom=is_can_only_rom,
     )
+    verify_source_checksums(
+        stock_base, l0_plan.checksum_layout_id, index_doc, vqrb, diags, full=False
+    )
+    has_err = any(d.severity == "error" for d in diags)
     sdk_plan = RomBuilderPlan(
         provider_id=provider_id,
-        valid=not req_sup_confirm,
+        valid=(not req_sup_confirm) and (not has_err),
         action_kind=action_kind,
         effective_features=effective,
         added_features=added,
@@ -767,12 +776,16 @@ def plan_layout_build(  # noqa: PLR0911, PLR0913
             "lt_pool_size": l0_plan.header.lt_pool_size,
         },
     )
-    return sdk_plan, {
-        "inspection": insp,
-        "spec": spec,
-        "bundle": bundle,
-        "index_doc": index_doc,
-        "stock_base": stock_base,
-        "build_request": build_req,
-        "layer0_plan": l0_plan,
-    }
+    return sdk_plan, (
+        {}
+        if has_err
+        else {
+            "inspection": insp,
+            "spec": spec,
+            "bundle": bundle,
+            "index_doc": index_doc,
+            "stock_base": stock_base,
+            "build_request": build_req,
+            "layer0_plan": l0_plan,
+        }
+    )

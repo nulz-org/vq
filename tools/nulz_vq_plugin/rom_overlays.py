@@ -214,12 +214,21 @@ def _resolve_lt_windows_and_caps(
             start = _resolve_section_address(sections, sec_id, int(item["offset"]))
             windows.append((start, start + int(item["size"])))
     windows.sort()
+    merged_windows: list[tuple[int, int]] = []
+    for lo, hi in windows:
+        if lo >= hi:
+            continue
+        if merged_windows and lo < merged_windows[-1][1]:
+            prev_lo, prev_hi = merged_windows[-1]
+            merged_windows[-1] = (prev_lo, max(prev_hi, hi))
+        else:
+            merged_windows.append((lo, hi))
 
     caps: set[str] = {str(c) for c in (lt_doc.get("base_capabilities") or ())}
     for feat_id, feat_caps in (lt_doc.get("feature_capabilities") or {}).items():
         if feat_id in active_set:
             caps.update(str(c) for c in (feat_caps or ()))
-    return tuple(windows), frozenset(caps)
+    return tuple(merged_windows), frozenset(caps)
 
 
 def _build_live_tuning_overlay_parts(

@@ -17,12 +17,16 @@ from tools.rom_builder import (
     ConditionalUnitMinSize,
     CustomDataWriter,
     DataSectionSpec,
+    MapFamilySlotSpec,
     PreservedPatchState,
     StaticHookSpec,
     TemplateUnitSpec,
+    resolve_ltcf_allowed_windows,
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from patches import rom_address_profiles
 
 _CAN_DYN_SH7058 = 0x00FF0000
@@ -72,22 +76,31 @@ class FeatureSpecParts:
     conditional_unit_min_sizes: tuple[ConditionalUnitMinSize, ...] = ()
 
 
-def _code_group(group_name: str, unit_key: str, size: int, feature: str) -> AtomicGroup:
+def _code_group(
+    group_name: str,
+    unit_key: str,
+    size: int,
+    feature: str,
+    *,
+    prefer_code_region: bool = False,
+) -> AtomicGroup:
     return AtomicGroup(
         group_name,
         units=(AllocationUnit(unit_key, size=size, align=4, feature=feature),),
         align=4,
         feature=feature,
+        prefer_code_region=prefer_code_region,
     )
 
 
-def _data_group(
+def _data_group(  # noqa: PLR0913
     group_name: str,
     unit_key: str,
     size: int,
     feature: str,
     *,
     section_id: str | None = None,
+    prefer_code_region: bool = False,
 ) -> AtomicGroup:
     return AtomicGroup(
         group_name,
@@ -103,6 +116,7 @@ def _data_group(
         ),
         align=4,
         feature=feature,
+        prefer_code_region=prefer_code_region,
     )
 
 
@@ -198,13 +212,24 @@ def build_can_telemetry_parts(
     tail_chain = profile.uses_tail_chain_completion
 
     flash_groups = (
-        _data_group("can.cfg", "can_cfg", 16, "can_telemetry", section_id="CAN_CFG"),
-        _data_group("can.tables", "can_tables", 0x1B0, "can_telemetry"),
-        _code_group("can.wrappers", "can_wrappers", 0xC0, "can_telemetry"),
-        _code_group("can.capture", "can_capture", 0x4C0, "can_telemetry"),
-        _code_group("can.completion", "can_completion", 0x400, "can_telemetry"),
-        _code_group("can.control", "can_control", 0x230, "can_telemetry"),
-        _code_group("can.ecu_control", "can_ecu_control", 0x260, "can_telemetry"),
+        _data_group(
+            "can.cfg",
+            "can_cfg",
+            16,
+            "can_telemetry",
+            section_id="CAN_CFG",
+            prefer_code_region=True,
+        ),
+        _data_group("can.tables", "can_tables", 0x1B0, "can_telemetry", prefer_code_region=True),
+        _code_group("can.wrappers", "can_wrappers", 0xC0, "can_telemetry", prefer_code_region=True),
+        _code_group("can.capture", "can_capture", 0x4C0, "can_telemetry", prefer_code_region=True),
+        _code_group(
+            "can.completion", "can_completion", 0x400, "can_telemetry", prefer_code_region=True
+        ),
+        _code_group("can.control", "can_control", 0x230, "can_telemetry", prefer_code_region=True),
+        _code_group(
+            "can.ecu_control", "can_ecu_control", 0x260, "can_telemetry", prefer_code_region=True
+        ),
     )
     ram_groups = (
         AtomicGroup(
@@ -337,10 +362,14 @@ def build_can_telemetry_parts(
     )
 
 
-def _make_live_tuning_writer(canonical_rom: str) -> CustomDataWriter:
+def _make_live_tuning_writer(
+    canonical_rom: str,
+    map_families: Sequence[MapFamilySlotSpec] = (),
+) -> CustomDataWriter:
     scalar_table_bytes = live_tuning.encode_scalar_table(
         live_tuning.static_scalars_for_rom(canonical_rom)
     )
+    families = tuple(map_families)
 
     def _write_lt_data(
         buf: bytearray,
@@ -359,19 +388,11 @@ def _make_live_tuning_writer(canonical_rom: str) -> CustomDataWriter:
             if has_ms
             else current.cap_flags & ~live_tuning.CAP_MSCF_PRESENT
         )
-        windows: list[tuple[int, int]] = [(0x00008200, 0x00020000)]
-        if has_ms:
-            slot_wins = sorted(
-                (sec.flash_addr, sec.end)
-                for sec in plan.sections
-                if sec.section_id.startswith("MS_SLOTS")
-            )
-            windows.extend(slot_wins)
         normalized = replace(
             current,
             pool_size=plan.header.lt_pool_size,
             cap_flags=cap_flags,
-            allowed_windows=tuple(windows),
+            allowed_windows=resolve_ltcf_allowed_windows(plan, map_families=families),
         )
         buf[cfg_placed.start : cfg_placed.end] = live_tuning.encode_config(normalized)
 
@@ -381,6 +402,8 @@ def _make_live_tuning_writer(canonical_rom: str) -> CustomDataWriter:
 def build_live_tuning_parts(
     profile: rom_address_profiles.AddressProfile,
     target: runtime_targets.RuntimeTarget,
+    *,
+    map_families: Sequence[MapFamilySlotSpec] = (),
 ) -> FeatureSpecParts:
     """Build Live Tuning (LTCF v1) groups, hooks, templates, and config/scalar writer."""
     lt_layout = target.live_tuning_layout
@@ -403,11 +426,32 @@ def build_live_tuning_parts(
             lt_layout.configuration.size,
             "live_tuning",
             section_id="LT_CFG",
+            prefer_code_region=True,
         ),
-        _data_group("lt.scalars", "lt_scalars", lt_layout.scalar_table.size, "live_tuning"),
-        _code_group("lt.hooks", "lt_hooks", hooks_unit.span.size, "live_tuning"),
-        _code_group("lt.wrappers", "lt_wrappers", _LT_LAYERED_WRAPPERS_SIZE, "live_tuning"),
-        _code_group("lt.protocol", "lt_protocol", protocol_unit.span.size, "live_tuning"),
+        _data_group(
+            "lt.scalars",
+            "lt_scalars",
+            lt_layout.scalar_table.size,
+            "live_tuning",
+            prefer_code_region=True,
+        ),
+        _code_group(
+            "lt.hooks", "lt_hooks", hooks_unit.span.size, "live_tuning", prefer_code_region=True
+        ),
+        _code_group(
+            "lt.wrappers",
+            "lt_wrappers",
+            _LT_LAYERED_WRAPPERS_SIZE,
+            "live_tuning",
+            prefer_code_region=True,
+        ),
+        _code_group(
+            "lt.protocol",
+            "lt_protocol",
+            protocol_unit.span.size,
+            "live_tuning",
+            prefer_code_region=True,
+        ),
     )
     ram_groups = (
         AtomicGroup(
@@ -594,7 +638,7 @@ def build_live_tuning_parts(
         unit_symbol_aliases=aliases,
         base_symbols={},
         hook_addresses=tuple(hook_addrs),
-        custom_writer=_make_live_tuning_writer(profile.canonical_rom),
+        custom_writer=_make_live_tuning_writer(profile.canonical_rom, map_families),
         lt_pool_ram_unit_key="lt_pool",
         lt_pool_size=pool_size,
         conditional_unit_min_sizes=(

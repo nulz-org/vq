@@ -236,7 +236,9 @@ def _build_layout_spec_impl(
         feature_parts.append(build_launch_control_parts(profile, target))
         feature_parts.append(build_rotational_idle_parts(profile, target))
     if target.live_tuning_layout is not None:
-        feature_parts.append(build_live_tuning_parts(profile, target))
+        feature_parts.append(
+            build_live_tuning_parts(profile, target, map_families=ms_parts.map_families)
+        )
 
     flash_by_feat: dict[str, tuple[AtomicGroup, ...]] = {"map_switching": ms_parts.flash_groups}
     ram_by_feat: dict[str, tuple[AtomicGroup, ...]] = {"map_switching": ms_parts.ram_groups}

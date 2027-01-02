@@ -78,10 +78,13 @@ __all__ = [
     "decode_ltcf_config",
     "encode_ltcf_config",
     "is_unrewritable_vector_sum16",
+    "merge_overlapping_ltcf_windows",
     "read_can_cfg_base_id",
     "recalculate_hitachi_checksums",
+    "resolve_ltcf_allowed_windows",
     "rewrite_can_cfg_base_id",
     "verify_hitachi_checksums",
+    "verify_protected_checksum_domains",
     "write_can_tables_section",
 ]
 
@@ -167,6 +170,70 @@ class LtcfConfig:
     build_fingerprint: int
     session_key: int
     allowed_windows: tuple[tuple[int, int], ...]
+
+
+def merge_overlapping_ltcf_windows(
+    windows: Sequence[tuple[int, int]],
+) -> tuple[tuple[int, int], ...]:
+    """Sort LTCF windows and merge/deduplicate strictly overlapping intervals.
+
+    Adjacent windows from distinct sections (``start == prev_end``) remain
+    separate to preserve section-level overlay parity, while overlapping or
+    contained spans (e.g. ``MS_SLOTS*`` placed inside ``[0x008200..0x020000)``)
+    are merged so ``_validate_ltcf_windows`` never rejects them.
+    """
+    ordered = sorted((int(lo), int(hi)) for lo, hi in windows if int(lo) < int(hi))
+    if not ordered:
+        return ()
+    merged: list[tuple[int, int]] = [ordered[0]]
+    for lo, hi in ordered[1:]:
+        prev_lo, prev_hi = merged[-1]
+        if lo < prev_hi:
+            merged[-1] = (prev_lo, max(prev_hi, hi))
+        else:
+            merged.append((lo, hi))
+    return tuple(merged)
+
+
+def resolve_ltcf_allowed_windows(
+    plan: BuildPlan,
+    *,
+    map_families: Sequence[Any] = (),
+    base_windows: Sequence[tuple[int, int]] = ((HITACHI_LOW_ROM_PROTECTED_END, 0x00020000),),
+) -> tuple[tuple[int, int], ...]:
+    """Derive exact live-tunable ``LTCF.allowed_windows`` for a planned build."""
+    windows: list[tuple[int, int]] = [(int(lo), int(hi)) for lo, hi in base_windows]
+    if "map_switching" in plan.features:
+        by_section: dict[str, list[tuple[int, int]]] = {}
+        for fam in map_families:
+            if str(fam.key).startswith("rev_limit_"):
+                continue
+            for copy_unit_key, copy_off in zip(fam.copy_unit_keys, fam.copy_offsets, strict=True):
+                placed = plan.flash_plan.placements.get(copy_unit_key)
+                if placed is None:
+                    continue
+                start = placed.start + int(copy_off)
+                by_section.setdefault(str(fam.section_id), []).append(
+                    (start, start + int(fam.byte_length))
+                )
+        if by_section:
+            for sec_spans in by_section.values():
+                sec_spans.sort()
+                merged_sec: list[tuple[int, int]] = [sec_spans[0]]
+                for lo, hi in sec_spans[1:]:
+                    p_lo, p_hi = merged_sec[-1]
+                    if lo <= p_hi:
+                        merged_sec[-1] = (p_lo, max(p_hi, hi))
+                    else:
+                        merged_sec.append((lo, hi))
+                windows.extend(merged_sec)
+        else:
+            windows.extend(
+                (sec.flash_addr, sec.end)
+                for sec in plan.sections
+                if sec.section_id.startswith("MS_SLOTS")
+            )
+    return merge_overlapping_ltcf_windows(windows)
 
 
 def _validate_ltcf_windows(windows: tuple[tuple[int, int], ...]) -> None:
@@ -442,6 +509,60 @@ def _compute_runtime32(
         xor_val ^= w
         sum_val = (sum_val + w) & 0xFFFFFFFF
     return xor_val, sum_val
+
+
+def verify_protected_checksum_domains(
+    image: bytes | bytearray,
+    schema: Mapping[str, Any],
+) -> tuple[ChecksumDomainResult, ...]:
+    """Verify non-rewritable low-ROM checksum domains (``field < prefix_end``) not retained."""
+    raw = memoryview(image)
+    rom_size = int(schema["rom_size"])
+    if len(raw) != rom_size:
+        raise BuildPlanError(f"checksum verify length {len(raw):#x} != rom_size {rom_size:#x}")
+    bsp = schema.get("build_stock_prefix")
+    prefix_end = int(bsp["end"]) if isinstance(bsp, Mapping) else HITACHI_LOW_ROM_PROTECTED_END
+    sum16_map = {str(d["key"]): d for d in schema["sum16"]}
+    rt32_map = {str(d["key"]): d for d in schema["runtime32"]}
+    results: list[ChecksumDomainResult] = []
+    for key in schema["recalculation_order"]:
+        dkey = str(key)
+        if dkey in sum16_map:
+            dom = sum16_map[dkey]
+            if int(dom["field"]) >= prefix_end or is_unrewritable_vector_sum16(dom):
+                continue
+            stored = int.from_bytes(raw[int(dom["field"]) : int(dom["field"]) + 2], "big")
+            expected = _compute_sum16(raw, int(dom["start"]), int(dom["end"]), dom["exclusions"])
+            results.append(
+                ChecksumDomainResult(
+                    dkey,
+                    "sum16",
+                    valid=(stored == expected),
+                    retained=False,
+                    expected=expected,
+                    stored=stored,
+                )
+            )
+        else:
+            dom = rt32_map[dkey]
+            if int(dom["sum_field"]) >= prefix_end and int(dom["xor_field"]) >= prefix_end:
+                continue
+            sxor = int.from_bytes(raw[int(dom["xor_field"]) : int(dom["xor_field"]) + 4], "big")
+            ssum = int.from_bytes(raw[int(dom["sum_field"]) : int(dom["sum_field"]) + 4], "big")
+            exor, esum = _compute_runtime32(
+                raw, int(dom["start"]), int(dom["end"]), dom["exclusions"]
+            )
+            results.append(
+                ChecksumDomainResult(
+                    dkey,
+                    "runtime32",
+                    valid=(sxor, ssum) == (exor, esum),
+                    retained=False,
+                    expected=(exor, esum),
+                    stored=(sxor, ssum),
+                )
+            )
+    return tuple(results)
 
 
 def verify_hitachi_checksums(
