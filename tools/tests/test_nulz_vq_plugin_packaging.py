@@ -95,7 +95,15 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
                 zf.read(f"vq_rom_builder/{builder_mod}")
                 == (ROOT / "tools" / "rom_builder" / builder_mod).read_bytes()
             )
-        for unbundled in ("elf_parser.py", "asm_prep.py", "archetypes.py"):
+        for unbundled in (
+            "elf_parser.py",
+            "asm_prep.py",
+            "archetypes.py",
+            "__main__.py",
+            "_cli_common.py",
+            "_cli_ops.py",
+            "_cli_devkit.py",
+        ):
             assert f"vq_rom_builder/{unbundled}" not in names
         romdef_members = sorted(
             n for n in names if n.startswith("data/rom-defs/") and n.endswith(".romdef.json")
@@ -172,11 +180,13 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
                 "import hitachi_flasher, hitachi_flasher.vqbh_probe, "
                 "vq_protocols.crc16, vq_protocols.live_tuning_protocol, "
                 "vq_rom_builder, vq_rom_builder._builder_types, vq_rom_builder.allocator, "
-                "vq_rom_builder.builder, vq_rom_builder.codecs, vq_rom_builder.errors, "
-                "vq_rom_builder.feature_graph, vq_rom_builder.identify, vq_rom_builder.mailbox, "
-                "vq_rom_builder._patch_pack_build_validate, vq_rom_builder._patch_pack_validate, "
-                "vq_rom_builder._vqbh_rollback, vq_rom_builder.patch_pack, "
-                "vq_rom_builder.relocator, vq_rom_builder.spec_loader, vq_rom_builder.vqbh"
+                "vq_rom_builder.builder, vq_rom_builder.checksums, vq_rom_builder.codecs, "
+                "vq_rom_builder.errors, vq_rom_builder.feature_graph, vq_rom_builder.identify, "
+                "vq_rom_builder.mailbox, vq_rom_builder._patch_pack_build_validate, "
+                "vq_rom_builder._patch_pack_validate, vq_rom_builder._verify_compat, "
+                "vq_rom_builder._verify_features, vq_rom_builder._vqbh_rollback, "
+                "vq_rom_builder.patch_pack, vq_rom_builder.relocator, "
+                "vq_rom_builder.spec_loader, vq_rom_builder.verify, vq_rom_builder.vqbh"
             ),
             str(extract_dir),
         ],

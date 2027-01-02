@@ -53,9 +53,17 @@ def test_patch_pack_module_is_layer0_stdlib_only_and_isolated_python_compatible(
         "patch_pack.py",
         "_patch_pack_validate.py",
         "_patch_pack_build_validate.py",
+        "checksums.py",
         "codecs.py",
         "spec_loader.py",
+        "verify.py",
+        "_verify_compat.py",
+        "_verify_features.py",
         "_vqbh_rollback.py",
+        "__main__.py",
+        "_cli_common.py",
+        "_cli_ops.py",
+        "_cli_devkit.py",
     ):
         src_path = ROOT / "tools" / "rom_builder" / fname
         tree = ast.parse(src_path.read_text(encoding="utf-8"), filename=str(src_path))
@@ -75,7 +83,7 @@ def test_patch_pack_module_is_layer0_stdlib_only_and_isolated_python_compatible(
             "-c",
             (
                 "import sys; sys.path.insert(0, sys.argv[1]); "
-                "from rom_builder import codecs, patch_pack, spec_loader; "
+                "from rom_builder import checksums, codecs, patch_pack, spec_loader, verify; "
                 "idx = patch_pack.load_patch_pack_index(sys.argv[2]); "
                 "shard = patch_pack.load_patch_pack_shard("
                 "f'{sys.argv[2]}/7mfk.json', expected_layout_id='7mfk', index_doc=idx); "
@@ -85,6 +93,8 @@ def test_patch_pack_module_is_layer0_stdlib_only_and_isolated_python_compatible(
                 "assert shard['layout_id'] == '7mfk'; "
                 "assert spec.code_layout_id == '7mfk'; "
                 "assert callable(codecs.recalculate_hitachi_checksums); "
+                "assert callable(checksums.verify_checksum_layout); "
+                "assert callable(verify.verify_rom_image); "
                 "assert len(full['layouts']) == 33"
             ),
             str(ROOT / "tools"),

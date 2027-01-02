@@ -35,7 +35,7 @@ from tools.mapkit.build_rom_defs_sharding import load_rom_layout_map
 from tools.rom_builder import vqbh
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Collection, Mapping
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -710,19 +710,33 @@ def _compile_layout_overlay(
     return lay_ov, shared_candidates
 
 
-def build_overlay_descriptors(root: Path = ROOT) -> dict[str, Any]:
+def build_overlay_descriptors(
+    root: Path = ROOT,
+    *,
+    layout_ids: Collection[str] | None = None,
+) -> dict[str, Any]:
     """Build address-independent shared config tables + compact per-layout overlay descriptors.
 
-    Compiles all patched layout overlays directly in memory from ``defs/rom-defs/``,
-    runtime targets, address profiles, and offline L0 accessor censuses without
-    Memgraph.
+    Compiles all patched layout overlays (or only the subset in ``layout_ids``
+    when provided) directly in memory from ``defs/rom-defs/``, runtime targets,
+    address profiles, and offline L0 accessor censuses without Memgraph.
     """
-    stock_pack = rom_defs_pack.load_resolved_pack(root / "defs" / "rom-defs")
+    selected: frozenset[str] | None = (
+        frozenset(lid.strip().lower() for lid in layout_ids) if layout_ids is not None else None
+    )
+    targets = tuple(
+        lt
+        for lt in _patched_layout_targets()
+        if selected is None or lt.layout_id.lower() in selected
+    )
+    stock_pack: Mapping[str, Any] = (
+        rom_defs_pack.load_resolved_pack(root / "defs" / "rom-defs") if targets else {}
+    )
     census_cache: dict[tuple[str, str], dict[int, dict[str, Any]]] = {}
 
     shared_by_id: dict[str, dict[str, Any]] = {}
     layouts_out: dict[str, Any] = {}
-    for lt in _patched_layout_targets():
+    for lt in targets:
         lay_ov, shared_candidates = _compile_layout_overlay(
             lt,
             stock_pack=stock_pack,
@@ -739,6 +753,11 @@ def build_overlay_descriptors(root: Path = ROOT) -> dict[str, Any]:
                 raise ValueError(
                     f"layout {lt.layout_id!r} shared overlay table {tid!r} diverges across layouts"
                 )
+
+    if selected is not None:
+        for raw_tbl in CAN_CFG_SHARED_TABLES:
+            stripped = _strip_none_fields(deepcopy(raw_tbl))
+            shared_by_id.setdefault(str(stripped["id"]), stripped)
 
     shared_tables = sorted(
         shared_by_id.values(),

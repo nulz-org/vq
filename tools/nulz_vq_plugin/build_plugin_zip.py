@@ -139,9 +139,12 @@ ROM_BUILDER_MODULES: tuple[str, ...] = (
     "_identify_parse.py",
     "_patch_pack_build_validate.py",
     "_patch_pack_validate.py",
+    "_verify_compat.py",
+    "_verify_features.py",
     "_vqbh_rollback.py",
     "allocator.py",
     "builder.py",
+    "checksums.py",
     "codecs.py",
     "errors.py",
     "feature_graph.py",
@@ -150,6 +153,7 @@ ROM_BUILDER_MODULES: tuple[str, ...] = (
     "patch_pack.py",
     "relocator.py",
     "spec_loader.py",
+    "verify.py",
     "vqbh.py",
 )
 
