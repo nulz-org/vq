@@ -21,11 +21,8 @@ from __future__ import annotations
 
 import argparse
 import json
-import struct
 import sys
-from dataclasses import dataclass
 from pathlib import Path
-from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
 from romcore import layout_model, rom_checksums, rom_homology
@@ -37,6 +34,11 @@ from tools._l0_extractor_windows import (
     discover_free_flash_windows,
     discover_hcan1_mailbox_table,
     mandatory_ram_exclusions_for_layout,
+)
+from tools.mapkit._patch_pack_literals import (
+    PROVEN_SAFE_FLASH_LITERAL_ALLOWLIST,
+    SafeFlashLiteralProof,
+    check_declared_flash_window_literal_exclusions,
 )
 from tools.mapkit._patch_pack_overlays import build_overlay_descriptors
 from tools.mapkit._patch_pack_sections import (
@@ -50,17 +52,13 @@ from tools.rom_builder import (
     MAX_PATCH_PACK_BYTES,
     MAX_PATCH_PACK_INDEX_BYTES,
     MAX_PATCH_PACK_SHARD_BYTES,
-    MIN_PATCH_FLASH_ADDR,
     PATCH_PACK_FORMAT,
     PATCH_PACK_INDEX_FILENAME,
     PATCH_PACK_INDEX_FORMAT,
     PATCH_PACK_SCHEMA_VERSION,
     PATCH_PACK_SHARD_FORMAT,
-    AddressInterval,
-    MemoryWindow,
     assemble_patch_pack_doc,
     canonical_json_sha256,
-    carve_intervals,
     compute_patch_pack_version,
     default_header_anchor_addr,
     load_bundle,
@@ -71,7 +69,7 @@ from tools.rom_builder import (
 from tools.rom_builder.relocator import bundle_to_dict
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Collection, Mapping, Sequence
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUTPUT = ROOT / "defs" / "patch-pack"
@@ -81,212 +79,6 @@ GENERATOR_ID = "tools/mapkit/build_patch_pack.py"
 # Conservative plugin bundle safety bounds (matching tools/nulz_vq_plugin/build_plugin_zip.py).
 _PLUGIN_MAX_ZIP_MEMBERS = 4096
 _PLUGIN_MAX_UNCOMPRESSED_BYTES = 32 * 1024 * 1024
-
-
-@dataclass(frozen=True)
-class SafeFlashLiteralProof:
-    """Instruction-level proof that an aligned 32-bit stock literal is a pure constant."""
-
-    layout_id: str
-    value: int
-    load_sites: tuple[int, ...]
-    proof: str
-
-
-# Machine-verified pure arithmetic/comparison stock literals allowed inside
-# declared free_rom_windows where canonical layouts place runtime sections
-# across those addresses. Every entry is checked against all member ROMs in
-# check_declared_flash_window_literal_exclusions().
-PROVEN_SAFE_FLASH_LITERAL_ALLOWLIST: Mapping[tuple[str, int], SafeFlashLiteralProof] = (
-    MappingProxyType(
-        {
-            ("1me3b", 0x0013FFEC): SafeFlashLiteralProof(
-                layout_id="1me3b",
-                value=0x0013FFEC,
-                load_sites=(0x001118CC,),
-                proof=(
-                    "Pool 0x00111B10 loaded by mov.l @(0x111B10), r5 -> cmp/hi r5, r6: "
-                    "unsigned saturation ceiling 65535*20 = 1310700 before /20; never "
-                    "dereferenced (canonical eeprom_persistence writes across 0x0013FFEC)."
-                ),
-            ),
-            ("1me3b", 0x00140104): SafeFlashLiteralProof(
-                layout_id="1me3b",
-                value=0x00140104,
-                load_sites=(0x00116D4A,),
-                proof=(
-                    "Pool 0x00116D68 loaded by mov.l @(0x116D68), r1 -> cmp/eq r0, r1: "
-                    "CPU self-test expected sum 1310980; never dereferenced (canonical "
-                    "lt_exp2d_2b878 writes across 0x00140104)."
-                ),
-            ),
-            ("jk71b", 0x0001E30C): SafeFlashLiteralProof(
-                layout_id="jk71b",
-                value=0x0001E30C,
-                load_sites=(0x000D8752, 0x000D885E),
-                proof=(
-                    "Pool 0x000D893C loaded by mov.l @(0x0D893C), r6 -> cmp/hi r6, r5: "
-                    "unsigned upper range clamp 123660 paired with 0x0000E30D (58125); "
-                    "never dereferenced (canonical MS slot writes across 0x0001E30C)."
-                ),
-            ),
-            ("jk75c", 0x0001E30C): SafeFlashLiteralProof(
-                layout_id="jk75c",
-                value=0x0001E30C,
-                load_sites=(0x000D92A2, 0x000D93AE),
-                proof=(
-                    "Pool 0x000D948C loaded by mov.l @(0x0D948C), r6 -> cmp/hi r6, r5: "
-                    "unsigned upper range clamp 123660 paired with 0x0000E30D (58125); "
-                    "never dereferenced (canonical MS slot spans 0x0001E30C)."
-                ),
-            ),
-        }
-    )
-)
-
-
-def _find_movl_load_sites_for_literal(rom_data: bytes, value: int) -> tuple[list[int], set[int]]:
-    """Return ``(aligned_pool_addrs, movl_load_sites)`` for 32-bit ``value`` in ``rom_data``."""
-    needle = struct.pack(">I", value)
-    pool_addrs = [
-        off for off in range(0, len(rom_data) - 3, 4) if rom_data[off : off + 4] == needle
-    ]
-    sites: set[int] = set()
-    for pool in pool_addrs:
-        lo = max(0, pool - 1028) & ~1
-        for pc in range(lo, min(len(rom_data) - 2, pool), 2):
-            word = struct.unpack_from(">H", rom_data, pc)[0]
-            if (word & 0xF000) == 0xD000:
-                ea = (pc & ~3) + 4 + (word & 0xFF) * 4
-                if ea == pool:
-                    sites.add(pc)
-    return pool_addrs, sites
-
-
-def _verify_safe_literal_proof_against_roms(
-    proof: SafeFlashLiteralProof,
-    rom_ids: Sequence[str],
-    all_images: Mapping[str, rom_homology.Image],
-) -> list[str]:
-    failures: list[str] = []
-    expected_sites = set(proof.load_sites)
-    for rom_id in rom_ids:
-        data = all_images[rom_id].data
-        pool_addrs, found_sites = _find_movl_load_sites_for_literal(data, proof.value)
-        if not pool_addrs:
-            failures.append(
-                f"allowlist[{proof.layout_id!r}, {proof.value:#08x}]: value not found in {rom_id}"
-            )
-            continue
-        if found_sites != expected_sites:
-            failures.append(
-                f"allowlist[{proof.layout_id!r}, {proof.value:#08x}] on {rom_id}: "
-                f"declared load_sites {[hex(s) for s in sorted(expected_sites)]} != "
-                f"actual mov.l sites {[hex(s) for s in sorted(found_sites)]}"
-            )
-    return failures
-
-
-def _validate_safe_literal_allowlist(
-    allowlist: Mapping[tuple[str, int], SafeFlashLiteralProof],
-) -> list[str]:
-    failures: list[str] = []
-    for key, item in sorted(allowlist.items()):
-        if key != (item.layout_id, item.value):
-            failures.append(
-                f"allowlist[{key!r}]: key disagrees with proof ({item.layout_id!r}, "
-                f"{item.value:#08x})"
-            )
-        if item.value < MIN_PATCH_FLASH_ADDR or item.value % 4 != 0:
-            failures.append(
-                f"allowlist[{key!r}]: literal value {item.value:#08x} must be 4-byte aligned "
-                f">= {MIN_PATCH_FLASH_ADDR:#08x}"
-            )
-        if not item.load_sites or any(site <= 0 or site % 2 != 0 for site in item.load_sites):
-            failures.append(f"allowlist[{key!r}]: load_sites must list valid instruction addresses")
-        if not item.proof.strip():
-            failures.append(f"allowlist[{key!r}]: instruction-level proof text must be non-empty")
-    return failures
-
-
-def _parse_declared_flash_windows(
-    raw_windows: Sequence[Mapping[str, Any]],
-) -> tuple[MemoryWindow, ...]:
-    windows: list[MemoryWindow] = []
-    for item in raw_windows:
-        name = str(item["name"])
-        exclusions = tuple(
-            AddressInterval(int(lo), int(hi), f"{name}.exc[{idx}]")
-            for idx, (lo, hi) in enumerate(item.get("exclusions") or ())
-        )
-        windows.append(
-            MemoryWindow(
-                name=name,
-                start=int(item["start"]),
-                end=int(item["end"]),
-                verified=bool(item.get("verified", True)),
-                is_tail=bool(item.get("is_tail", False)),
-                exclusions=exclusions,
-            )
-        )
-    return tuple(windows)
-
-
-def check_declared_flash_window_literal_exclusions(
-    layouts: Mapping[str, Mapping[str, Any]],
-    *,
-    root: Path = ROOT,
-    images: Mapping[str, rom_homology.Image] | None = None,
-    allowlist: Mapping[
-        tuple[str, int], SafeFlashLiteralProof
-    ] = PROVEN_SAFE_FLASH_LITERAL_ALLOWLIST,
-) -> list[str]:
-    """Fail closed if any declared ``free_rom_window`` contains an uncovered 32-bit stock hit."""
-    failures = _validate_safe_literal_allowlist(allowlist)
-    if failures:
-        return failures
-    all_images = rom_homology.load_images() if images is None else images
-    model = layout_model.load_layout_model()
-    for lid in sorted(layouts):
-        lay = layouts[lid]
-        flash_size = int(lay["flash_size"])
-        windows = _parse_declared_flash_windows(lay["free_rom_windows"])
-        carved = carve_intervals(
-            windows,
-            space="flash",
-            flash_size=flash_size,
-            allow_tail_windows=True,
-        )
-        rep = discover_free_flash_windows(
-            lid,
-            root=root,
-            boundary_margin=0,
-            images=all_images,
-        )
-        member_roms = model.by_code_layout[lid].roms
-        verified_allow_keys: set[tuple[str, int]] = set()
-        for ref in rep.excluded_stock_references:
-            if ref % 4 != 0 or ref < MIN_PATCH_FLASH_ADDR or ref >= flash_size:
-                continue
-            ref_slot = AddressInterval(ref, min(flash_size, ref + 4), "stock_literal")
-            for win_name, iv in carved:
-                if not iv.overlaps(ref_slot):
-                    continue
-                proof = allowlist.get((lid, ref))
-                if proof is None:
-                    failures.append(
-                        f"layout {lid!r} free_rom_window {win_name!r} "
-                        f"[{iv.start:#08x}..{iv.end:#08x}) contains uncovered aligned 32-bit "
-                        f"stock literal hit {ref:#08x}..{ref + 4:#08x}; exclude it in "
-                        "kb/feature/runtime.toml or document an instruction-level proof"
-                    )
-                elif (lid, ref) not in verified_allow_keys:
-                    verified_allow_keys.add((lid, ref))
-                    failures.extend(
-                        _verify_safe_literal_proof_against_roms(proof, member_roms, all_images)
-                    )
-                break
-    return failures
 
 
 def _dump_canonical_pretty_json(payload: Mapping[str, Any]) -> str:
@@ -436,13 +228,66 @@ def _build_one_layout_entry(  # noqa: PLR0913
     return entry, callsites
 
 
+def _parse_layouts_arg(raw_values: Sequence[str] | None) -> tuple[str, ...] | None:
+    """Parse repeated or comma-separated ``--layouts`` flags into unique lowercase IDs."""
+    if raw_values is None:
+        return None
+    if not raw_values:
+        raise ValueError("--layouts requires at least one layout ID")
+    seen: dict[str, None] = {}
+    for raw_item in raw_values:
+        for part in raw_item.split(","):
+            lid = part.strip().lower()
+            if not lid:
+                raise ValueError(f"empty layout ID in --layouts value {raw_item!r}")
+            seen.setdefault(lid, None)
+    return tuple(seen)
+
+
+def _normalize_and_validate_layout_ids(
+    layout_ids: Collection[str],
+    lm: layout_model.LayoutIdentityModel,
+    index_code_layouts: Mapping[str, Mapping[str, Any]],
+) -> frozenset[str]:
+    normalized: list[str] = []
+    seen: set[str] = set()
+    for raw_lid in layout_ids:
+        lid = raw_lid.strip().lower()
+        if not lid:
+            raise ValueError("layout_ids must not contain empty layout IDs")
+        if lid not in seen:
+            seen.add(lid)
+            normalized.append(lid)
+    if not normalized:
+        raise ValueError("layout_ids must specify at least one layout ID")
+
+    known = set(lm.code_layout_ids)
+    unknown = [lid for lid in normalized if lid not in known]
+    if unknown:
+        raise ValueError(f"unknown ECM layout ID(s): {', '.join(unknown)}")
+
+    for lid in normalized:
+        if lid in runtime_contract.DEFERRED_ECM_LAYOUTS:
+            reason = runtime_contract.DEFERRED_ECM_LAYOUTS[lid]
+            raise ValueError(
+                f"layout {lid!r} is deferred/unqualified ({reason}) and cannot be built"
+            )
+        idx_entry = index_code_layouts.get(lid)
+        if idx_entry is not None and idx_entry.get("qualified") is False:
+            reason = str(idx_entry.get("excluded_reason") or "unqualified")
+            raise ValueError(
+                f"layout {lid!r} is deferred/unqualified ({reason}) and cannot be built"
+            )
+    return frozenset(normalized)
+
+
 def _build_layout_entries(
     root: Path,
     rom_defs_index: dict[str, Any],
+    *,
+    layout_ids: Collection[str] | None = None,
 ) -> tuple[dict[str, Any], dict[str, str], dict[str, list[dict[str, Any]]]]:
     lm = layout_model.load_layout_model()
-    all_images = rom_homology.load_images()
-    donor_profiles = rom_address_profiles.load_layout_registry()
     raw_code_layouts = rom_defs_index.get("code_layouts") or []
     index_code_layouts: dict[str, dict[str, Any]] = (
         {
@@ -453,10 +298,18 @@ def _build_layout_entries(
         if isinstance(raw_code_layouts, list)
         else dict(raw_code_layouts)
     )
+    selected = (
+        _normalize_and_validate_layout_ids(layout_ids, lm, index_code_layouts)
+        if layout_ids is not None
+        else None
+    )
+    all_images = rom_homology.load_images()
+    donor_profiles = rom_address_profiles.load_layout_registry()
 
     deferred: dict[str, str] = {}
     layouts: dict[str, Any] = {}
     fused_callsites: dict[str, list[dict[str, Any]]] = {}
+    qualified_rom_to_layout: dict[str, str] = {}
     for lid in sorted(lm.code_layout_ids):
         if lid in runtime_contract.DEFERRED_ECM_LAYOUTS:
             deferred[lid] = runtime_contract.DEFERRED_ECM_LAYOUTS[lid]
@@ -465,9 +318,14 @@ def _build_layout_entries(
         if isinstance(idx_entry, dict) and idx_entry.get("qualified") is False:
             deferred[lid] = str(idx_entry.get("excluded_reason") or "unqualified")
             continue
+        lay = lm.by_code_layout[lid]
+        for rom in lay.roms:
+            qualified_rom_to_layout[str(rom).upper()] = lid
+        if selected is not None and lid not in selected:
+            continue
         entry, callsites = _build_one_layout_entry(
             lid,
-            lm.by_code_layout[lid],
+            lay,
             idx_entry=idx_entry,
             donor_profiles=donor_profiles,
             all_images=all_images,
@@ -477,13 +335,10 @@ def _build_layout_entries(
         if callsites is not None:
             fused_callsites[lid] = callsites
 
-    rom_to_layout = {
-        str(rom).upper(): lid for lid, entry in layouts.items() for rom in entry["roms"]
-    }
     supported_by_layout = {lid: list(entry["supported_features"]) for lid, entry in layouts.items()}
     hw_verified = build_hardware_verified_by_layout(
         root,
-        rom_to_layout=rom_to_layout,
+        rom_to_layout=qualified_rom_to_layout,
         supported_by_layout=supported_by_layout,
     )
     for lid, entry in layouts.items():
@@ -491,17 +346,30 @@ def _build_layout_entries(
     return layouts, deferred, fused_callsites
 
 
-def build_patch_pack_doc(root: Path = ROOT) -> dict[str, Any]:
-    """Assemble the complete deterministic canonical ``patch-pack-v1`` document offline."""
+def build_patch_pack_doc(
+    root: Path = ROOT,
+    *,
+    layout_ids: Collection[str] | None = None,
+) -> dict[str, Any]:
+    """Assemble the deterministic canonical ``patch-pack-v1`` document offline.
+
+    When ``layout_ids`` is given, only the requested qualified ECM layouts are
+    compiled while keeping shared schemas, archetype templates, feature graph,
+    deferred layouts, and CAN_CFG shared overlay descriptors intact.
+    """
+    rom_defs_index = json.loads((root / "defs" / "rom-defs" / "index.json").read_text("utf-8"))
+    layouts, deferred, fused_callsites = _build_layout_entries(
+        root, rom_defs_index, layout_ids=layout_ids
+    )
+
     templates_path = root / "patches" / "archetype-templates.json"
     bundle = load_bundle(templates_path)
     templates_dict = bundle_to_dict(bundle)
 
-    rom_defs_index = json.loads((root / "defs" / "rom-defs" / "index.json").read_text("utf-8"))
     checksum_schemas = build_checksum_schemas(root)
     feature_graph = build_feature_graph_metadata(root)
-    overlay_descriptors = build_overlay_descriptors(root)
-    layouts, deferred, fused_callsites = _build_layout_entries(root, rom_defs_index)
+    overlay_layout_ids = tuple(layouts) if layout_ids is not None else None
+    overlay_descriptors = build_overlay_descriptors(root, layout_ids=overlay_layout_ids)
 
     body = {
         "archetype_templates": templates_dict,
@@ -622,9 +490,13 @@ def shard_patch_pack_doc(doc: Mapping[str, Any]) -> dict[str, str]:
     return files
 
 
-def render_patch_pack_files(root: Path = ROOT) -> dict[str, bytes]:
+def render_patch_pack_files(
+    root: Path = ROOT,
+    *,
+    layout_ids: Collection[str] | None = None,
+) -> dict[str, bytes]:
     """Render deterministic pretty-printed UTF-8 JSON bytes for ``defs/patch-pack/``."""
-    doc = build_patch_pack_doc(root)
+    doc = build_patch_pack_doc(root, layout_ids=layout_ids)
     return {name: text.encode("utf-8") for name, text in shard_patch_pack_doc(doc).items()}
 
 
@@ -696,21 +568,84 @@ def check_bundle_limits(rendered_files: Mapping[str, bytes], root: Path = ROOT) 
     return failures
 
 
+def _check_pack_output(
+    output: Path,
+    expected_texts: Mapping[str, str],
+    rendered_bytes: Mapping[str, bytes],
+    *,
+    selected_layouts: tuple[str, ...] | None,
+) -> int:
+    if output.resolve() == DEFAULT_OUTPUT.resolve() and LEGACY_MONOLITHIC_PATH.exists():
+        print(
+            f"patch-pack: stale monolithic {LEGACY_MONOLITHIC_PATH} must be removed",
+            file=sys.stderr,
+        )
+        return 1
+    drift = check_sharded_pack(output, expected_texts)
+    if drift:
+        rerun = (
+            f"uv run python -m tools.mapkit.build_patch_pack "
+            f"--layouts {','.join(selected_layouts)} --output {output}"
+            if selected_layouts is not None
+            else "uv run python -m tools.mapkit.build_patch_pack"
+        )
+        for item in drift:
+            print(f"patch-pack: {item}; run {rerun}", file=sys.stderr)
+        return 1
+    loaded = load_patch_pack(output)
+    total_bytes = sum(len(payload) for payload in rendered_bytes.values())
+    print(
+        f"status=PASS output={output} files={len(expected_texts)} "
+        f"bytes={total_bytes} layouts={len(loaded['layouts'])} "
+        f"deferred={len(loaded['deferred_layouts'])} "
+        f"checksum_schemas={len(loaded['checksum_schemas'])} "
+        f"fused_callsite_layouts={len(loaded['fused_live_tuning_callsites'])} "
+        f"version={loaded['pack_version']}"
+    )
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--output",
         type=Path,
         default=DEFAULT_OUTPUT,
-        help="Destination directory for committed sharded defs/patch-pack/.",
+        help="Destination directory for sharded patch-pack output (default: defs/patch-pack).",
+    )
+    parser.add_argument(
+        "--layouts",
+        action="append",
+        default=None,
+        help=(
+            "Targeted dev mode: compile only the specified ECM layout ID(s). "
+            "Supports comma-separated values and/or repeated flags; requires "
+            "--output pointing outside tracked defs/patch-pack/."
+        ),
     )
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Verify committed defs/patch-pack/ matches sources and bundle limits.",
+        help="Verify sharded patch-pack matches sources and bundle limits.",
     )
     args = parser.parse_args(argv)
-    doc = build_patch_pack_doc(ROOT)
+    if args.layouts is not None and args.output.resolve() == DEFAULT_OUTPUT.resolve():
+        print(
+            f"patch-pack: refusing to overwrite tracked {DEFAULT_OUTPUT} with --layouts; "
+            "pass a separate --output <dir> for targeted dev builds",
+            file=sys.stderr,
+        )
+        return 2
+
+    try:
+        selected_layouts = _parse_layouts_arg(args.layouts)
+        doc = build_patch_pack_doc(ROOT, layout_ids=selected_layouts)
+    except ValueError as exc:
+        if args.layouts is None:
+            raise
+        print(f"patch-pack: {exc}", file=sys.stderr)
+        return 1
+
     literal_failures = check_declared_flash_window_literal_exclusions(doc["layouts"], root=ROOT)
     if literal_failures:
         for msg in literal_failures:
@@ -725,31 +660,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     if args.check:
-        if args.output.resolve() == DEFAULT_OUTPUT.resolve() and LEGACY_MONOLITHIC_PATH.exists():
-            print(
-                f"patch-pack: stale monolithic {LEGACY_MONOLITHIC_PATH} must be removed",
-                file=sys.stderr,
-            )
-            return 1
-        drift = check_sharded_pack(args.output, expected_texts)
-        if drift:
-            for item in drift:
-                print(
-                    f"patch-pack: {item}; run uv run python -m tools.mapkit.build_patch_pack",
-                    file=sys.stderr,
-                )
-            return 1
-        loaded = load_patch_pack(args.output)
-        total_bytes = sum(len(payload) for payload in rendered_bytes.values())
-        print(
-            f"status=PASS output={args.output} files={len(expected_texts)} "
-            f"bytes={total_bytes} layouts={len(loaded['layouts'])} "
-            f"deferred={len(loaded['deferred_layouts'])} "
-            f"checksum_schemas={len(loaded['checksum_schemas'])} "
-            f"fused_callsite_layouts={len(loaded['fused_live_tuning_callsites'])} "
-            f"version={loaded['pack_version']}"
+        return _check_pack_output(
+            args.output,
+            expected_texts,
+            rendered_bytes,
+            selected_layouts=selected_layouts,
         )
-        return 0
 
     written, total_bytes = write_sharded_pack(args.output, expected_texts)
     loaded = load_patch_pack(args.output)
