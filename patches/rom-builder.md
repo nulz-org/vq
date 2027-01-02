@@ -145,20 +145,22 @@ The common handler performs these operations in one invocation:
    `sh7058_7mfkavn86` family has the Launch Control stage; the relocated
    families have none.
 5. Apply the current CAN Telemetry v3 composition when the target enables
-   `can_telemetry`. CAN Telemetry v3 is active on `sh7058_7mfkavn86` (installed
-   in fail-closed disabled-at-startup mode by default, using mailbox 26 for
-   transmit and mailbox 31 for polled CRC-16 control) and `planned` on the
-   relocated targets (`capabilities.can_telemetry = false`). `can-telemetry.md`
-   defines the preserved stock reception and the primary/recovery
-   initialization boundaries.
+   `can_telemetry`. CAN Telemetry v3 is active across all qualified ECM layouts
+   (`capabilities.can_telemetry = true`, installed in fail-closed
+   disabled-at-startup mode by default); default `build_rom.py` runs on `1ME3B`
+   keep standalone Live Tuning unless `--features` selects CAN Telemetry v3.
+   `can-telemetry.md` defines the preserved stock reception and the
+   primary/recovery initialization boundaries.
 6. Apply the current Rotational Idle (`RICF v2`) composition when the target
    supports it (`sh7058_7mfkavn86`, layered above CAN Telemetry v3).
    `rotational-idle.md` defines its per-map idle regulation, safety gates, and
    ignition/airflow control loop.
 7. Apply the current Live Tuning (`LTCF v1`) composition when the target
    supports it: layered on top of Rotational Idle / CAN Telemetry v3 on
-   `sh7058_7mfkavn86`, and standalone on top of Map Switching on `1ME3B`
-   (owning dedicated HCAN1 mailboxes `MB22` RX `0x6FF` / `MB26` TX `0x6FE`).
+   `sh7058_7mfkavn86`, and either standalone on top of Map Switching (default
+   `build_rom.py`) or layered on top of CAN Telemetry v3 (modular `--features`
+   or the `nulz studio` Custom ROM Builder) on `1ME3B` (using HCAN1 mailboxes
+   `MB22` RX `0x6FF` / `MB26` TX `0x6FE`).
    `live-tuning.md` defines the RAM pool, redirect contract, and lockstep
    wire protocol.
 8. Recalculate the selected layout's checksum domains in their declared
@@ -342,10 +344,9 @@ the exhaust family adds a second adapter and four map copies at the beginning
 of the former telemetry future reserve. The target limiter copies the
 two-byte-aligned stock throttle container with `MOV.W`; using the canonical
 `MOV.L` loop would fault on SH-2E.
-The planned telemetry design for 8MFK uses stock-inactive mailbox 26 and a
+CAN Telemetry v3 on 8MFK uses stock-inactive mailbox 26 and a
 completion ISR that handles that mailbox before tail-chaining to the complete
-stock ISR (currently `capabilities.can_telemetry = false` until `7mfk` v3 road
-qualification completes). Its final `JMP` delay
+stock ISR. Its final `JMP` delay
 slot restores `r0`, preserving the interrupted register file at the stock ISR
 boundary. JK00C and JK00D telemetry binds the ECU-RAM fields to target source
 symbols, whose meanings hold the producer correspondence of each binding, for
@@ -360,9 +361,8 @@ banks. Its limiter atomically publishes two native fuel-cut caps, independent
 eight-point activation and release curves, and the selected throttle scalar.
 Exact pointer redirects feed those RAM shadows to the stock 190-byte hysteresis
 state machine.
-Its planned telemetry design uses mailbox 26 and a register-preserving
-completion wrapper that tail-chains to the complete stock ISR
-(`capabilities.can_telemetry = false` in active builds).
+CAN Telemetry v3 uses mailbox 26 and a register-preserving
+completion wrapper that tail-chains to the complete stock ISR.
 
 The 1ME3B runtime uses a uniform ROM relocation of `0x69000` and a RAM
 relocation of `-0x5100`, with explicit nonuniform SH7059 stock hooks and
@@ -370,17 +370,19 @@ application-RAM sources. The audited erased ROM envelope is
 `0x00139DC4..0x0013FF00`, of which the Map Switching runtime claims
 `0x0013B108..0x0013F000`; the audited Map Switching RAM allocation is
 `0xFFFF0C00..0xFFFF1000`, of which Map Switching claims
-`0xFFFF0C00..0xFFFF0F00`. Standalone Live Tuning (`LTCF v1`, see
-`live_tuning/live-tuning.md`) layers directly above Map Switching on `1ME3B`
-using dedicated HCAN1 mailboxes (`MB22` RX `0x6FF`, `MB26` TX `0x6FE`). The
-adapter, limiter, and planned telemetry contract equals the 1ND contract
-(`capabilities.can_telemetry = false` in active builds). The compiler lays out
+`0xFFFF0C00..0xFFFF0F00`. Live Tuning (`LTCF v1`, see `live_tuning/live-tuning.md`) composes on `1ME3B`
+either standalone above Map Switching (`build_rom.py` default) or layered above
+CAN Telemetry v3 (modular `--features` / `nulz studio` Custom ROM Builder),
+using HCAN1 mailboxes `MB22` RX `0x6FF` and `MB26` TX `0x6FE`. The adapter,
+limiter, and telemetry contract matches the 1ND contract (with `1ME3B`
+bench-qualified for layered MSCF v2 + CAN Telemetry v3 + Live Tuning in
+`patches/hardware-results.toml`). The compiler lays out
 the bitfield status
 bytes of this image independently: the active and armed flags of the native
 fuel-cut state byte are bits 3 and 2, and the MAIN switch bit of the ASCD flag
 byte `0xFFFEB985` is bit 1. Bytes tested through explicit masks keep the 1ND
-layout. Planned telemetry uses mailbox 26 and the same register-preserving
-completion wrapper.
+layout. Telemetry uses mailbox 26 and the same register-preserving completion
+wrapper.
 
 The JK78C runtime uses a uniform ROM relocation of `-0xB5600` from the VQ37
 assembly layout and a RAM relocation of `-0x5100`, with explicit nonuniform
@@ -391,9 +393,8 @@ a `0x580`-byte reserve. The audited RAM allocation is
 `0xFFFF0C00..0xFFFF0F00`. Separate adapters cover both fuel-compensation banks
 and both warm-idle banks. The limiter publishes the same native cap, curve, and
 throttle contract as 1ND through JK78C-specific pointers and state bits.
-Planned telemetry uses mailbox 26 and a register-preserving
-completion wrapper that tail-chains to the complete stock ISR
-(`capabilities.can_telemetry = false` in active builds).
+CAN Telemetry v3 uses mailbox 26 and a register-preserving
+completion wrapper that tail-chains to the complete stock ISR.
 
 Every telemetry-profiled target binds the knock margin wrapper to its own slice
 evaluator through hook `knock_margin_latch`, the only literal of that
@@ -530,8 +531,10 @@ No lookup pointer is excluded from coverage because of this region key.
 
 CAN Telemetry v3 binds the ECU-RAM fields to 1ME3B source symbols,
 which hold the evidence of each binding (selectable via modular
-`--features map_switching,can_telemetry`; default `1ME3B` builds keep
-standalone Live Tuning via `MB22`/`MB26` until unified CT+LT lands). The two intake solenoid duty command fields
+`--features map_switching,can_telemetry` or
+`--features map_switching,can_telemetry,live_tuning` and the `nulz studio`
+Custom ROM Builder; default `build_rom.py` runs on `1ME3B` keep standalone
+Live Tuning via `MB22`/`MB26`). The two intake solenoid duty command fields
 use the 16-bit duty scheme of 1ND. The knock surface and LTFT neutral control
 fields read target bytes that keep their bit in another bit than 7mfk; the
 capture moves each bit into the bit that the wire contract decodes and clears
@@ -551,8 +554,8 @@ its own SH7059 flash and RAM reservations. The fused ignition coordinator
 routes the hot and cold surfaces and the four state-code surfaces through
 target-specific lookup literals. The executable fixture binds every redirected
 lookup and checks pass-through calls using the original table and axis operands.
-The stock CAN completion ISR remains the tail-call target for planned CAN
-Telemetry v3 (`capabilities.can_telemetry = false` in active builds), where
+The stock CAN completion ISR remains the tail-call target for CAN
+Telemetry v3, where
 mailbox 26 carries payloads and mailbox 31 accepts control commands.
 
 The on-request service `0xA0` mode `0x01` (`0x0013339C` loop `0x00133678..0x001337EE`
@@ -625,8 +628,7 @@ executes and which picks the surface by coolant temperature. The three
 equal-byte surfaces of the gated half, `0x0095CA`, `0x0096CA`, and `0x0097CA`,
 belong to no family and pass through the adapter under the same validator
 rules as 1ND. The ignition hooks at `0x062F10` and `0x069DB0` serve the knock
-path and the gated half only, so every call through them passes through. Planned CAN Telemetry v3 binds the schema fields to JK78C source symbols
-(`capabilities.can_telemetry = false` in active builds), which hold the
+path and the gated half only, so every call through them passes through. CAN Telemetry v3 binds the schema fields to JK78C source symbols, which hold the
 evidence of each binding. Under the stock calibration the knock timing field carries the
 start value of its word (`uv run kb show knock_timing_state/ram`), and the Fuel
 Compensation Main column field reads the column word of the target Fuel
@@ -747,9 +749,9 @@ with every Stationary and Rolling map disabled, CAN telemetry disabled, default
 Map Switching cruise-free/EEPROM settings, Rotational Idle disabled, and the
 target's default Live Tuning configuration where supported. It is a valid
 disabled record, not a hardware test profile. `make preflash` refuses an enabled
-map while the Launch Control layout declares no hold actuator. The relocated
-targets carry Map Switching (plus standalone Live Tuning on `1ME3B`); Launch
-Control, CAN Telemetry v3, and Rotational Idle remain active on
+map while the Launch Control layout declares no hold actuator. All qualified
+relocated targets carry Map Switching and CAN Telemetry v3 (plus Live Tuning
+on `1ME3B`); Launch Control and Rotational Idle remain active on
 `sh7058_7mfkavn86` and planned on relocated targets. A separate local TOML file
 of profile schema 5 configures Launch Control and any optional `[can_telemetry]`,
 `[map_switching]`, `[rotational_idle]`, and `[live_tuning]` sections. The values
@@ -892,8 +894,9 @@ The optional `[can_telemetry]` table is strict: `enabled`, `can_id`
 (`0x001..0x6F0`, reserving the 16-ID block `can_id..can_id + 0x0F`), and
 `tick_divisor` (`1..255`). Omitting it selects the disabled default
 (`enabled = false`, `can_id = 0x6F0`, `tick_divisor = 1`). CAN Telemetry v3 is
-active on `7mfk` (`JK08A`, `JK00A`, `JK03A`, `JK03B`) and `planned` on the
-relocated non-`7mfk` targets until JK08A v3 road validation completes.
+active across all qualified ECM layouts in
+`../rom-images/support-matrix.md#feature-targets` (vehicle-qualified on `7mfk`
+and KOEO bench-qualified on `1ME3B` in `hardware-results.toml`).
 
 On `7mfk`, the builder configures stock-inactive mailbox 26 (`0x000097BE`) as
 interrupt-enabled transmit type 4 for `can_id` (reprogrammed per frame across

@@ -36,11 +36,11 @@ Platform capabilities for Nissan and Infiniti VQ25HR, VQ35HR, and VQ37VHR Hitach
 | [**Launch Control**](patches/launch_control/launch-control.md) | ✅ | Set stationary two-step RPM from the steering wheel with tachometer feedback, or hold a target speed for a rolling launch. |
 | [**Rotational Idle**](patches/rotational_idle/rotational-idle.md) | ✅ | Enable rotating cylinder fuel-cut idle per map with configurable target RPM, idle airflow addition, and fixed ignition timing. |
 | [**ECU Flashing, Cloning & Immobilizer**](tools/hitachi_flasher/README.md) | ✅ | Read, write, and recover full ECU ROMs and 4 KiB Serial EEPROM over CAN for ECU cloning, plus toggle the factory [Developer Immobilizer](patches/immo-off-developer-flag.md) flag. |
-| [**nulz studio integration**](tools/nulz_vq_plugin/README.md) | ✅ | Edit maps, tune live, log telemetry, diagnose faults across vehicle modules, and flash the ECU in one app via [`nulz studio`](https://github.com/nulz-org/studio). |
+| [**nulz studio integration**](tools/nulz_vq_plugin/README.md) | ✅ | Build custom ROMs, edit maps, tune live, log telemetry, diagnose faults across vehicle modules, and flash the ECU in one app via [`nulz studio`](https://github.com/nulz-org/studio). |
+| [**Custom ROM Builder**](patches/rom-builder.md) | ✅ | Inspect stock or patched ROMs, pick modular firmware features against live Flash and RAM budgets, and build or roll back custom ROMs directly in `nulz studio` or from the CLI. |
 | [**Service Functions (Work Support & Active Tests)**](defs/analysis/diagnostics/service-procedures-34-layouts.md) | ✅ | Factory CAN `0x3B` Work Support (idle air volume learn, self-learn reset, VIN write), `0x30` Active Tests (power balance, cooling fan, CVTC), and `0x31`/`0x32` Routine Control protocol layer and 34-layout specification. |
 | [**TCM Support**](defs/analysis/tcm/README.md) | 🛠️ | Read, flash, calibrate, and diagnose Nissan 5AT (RE5R05A) transmission control modules over K-Line. |
 | **ECU Logic Builder** | ⏳ | Build custom ECU functions by connecting available signals, conditions, maps, and actions. |
-| **Custom ROM Builder** | ⏳ | Choose firmware features and build a custom ROM directly in `nulz studio`. |
 | **Configurable ECU I/O** | ⏳ | Assign spare ECU pins or repurpose existing inputs and outputs for external sensors and actuators. |
 | **Boost & Shift Torque Control** | ⏳ | Control turbocharger boost pressure through the factory ECU and adjust torque and boost during gear changes. |
 | **Per-Gear Rev and Boost Limits** | ⏳ | Configure separate rev limits and boost limits for each gear. |
@@ -56,11 +56,11 @@ for the evidence behind each application.
 
 | Module / family | MCU & flash | Vehicles covered | Software support |
 | --- | --- | --- | --- |
-| **VQ25HR** | SH7058 (1 MiB) | Nissan Skyline V36 250GT; Infiniti G25 (V36), EX25 (J50), M25 (Y51) | ✅ (`7mfk`: full 5-layer runtime; facelift `1nh0c`/`1nh0d`/`1nf2d`/`1mb6a`/`jl20a`: editor definitions only) |
-| **VQ35HR** | SH7058 (1 MiB) | Nissan Skyline V36 / PV36 350GT; Infiniti G35 / G35x (V36), EX35 (J50), FX35 (S51) | ✅ (`8mfk`: Map Switching + editor defs; other SH7058 HR layouts: editor definitions only) |
-| **VQ37VHR** (early) | SH7058 (1 MiB) | Infiniti G37 Coupe (CV36, 2008-2009) | ✅ (`jk78c`: Map Switching + editor defs; `jk71b`/`jk75c`: editor definitions only) |
-| **VQ37VHR** (late) | SH7059 (1.5 MiB) | Nissan 370Z (Z34 / NISMO), Skyline Coupe CKV36, Fuga KY51; Infiniti G37 / Q40 / Q60 (V36 / CV36 / HV36 / IPL), EX37 (J50), FX37 / QX70 (S51), M37 / M37x (Y51) | ✅ (`1me3b`: Map Switching + Live Tuning; `1nd`/`1ek7a`: Map Switching; other 14 SH7059 layouts: editor definitions only) |
-| **RE5R05A 5AT TCM** | Bosch GS19 MPC555 (448 KiB) | Nissan Skyline V36 250GT FOUR (`NV36`, VQ25HR AWD, `31000-JK04C`) | 🛠️ (`jk04c`: K-Line flash read, full KB, ROM atlas, and [TCM specifications](defs/analysis/tcm/README.md); K-Line diagnostics, editor definitions, and flashing in development) |
+| **VQ25HR** | SH7058 (1 MiB) | Nissan Skyline V36 250GT; Infiniti G25 (V36), EX25 (J50), M25 (Y51) | ✅ (`7mfk`: full 5-layer runtime, vehicle-verified; facelift layouts: Map Switching, CAN Telemetry v3, and editor definitions) |
+| **VQ35HR** | SH7058 (1 MiB) | Nissan Skyline V36 / PV36 350GT; Infiniti G35 / G35x (V36), EX35 (J50), FX35 (S51) | ✅ (Map Switching, CAN Telemetry v3, and editor definitions across all registered layouts; `JK00A` shares `7mfk` full 5-layer runtime) |
+| **VQ37VHR** (early) | SH7058 (1 MiB) | Infiniti G37 Coupe (CV36, 2008-2009) | ✅ (`jk78c`, `jk75c`, `jk71b`: Map Switching, CAN Telemetry v3, and editor definitions) |
+| **VQ37VHR** (late) | SH7059 (1.5 MiB) | Nissan 370Z (Z34 / NISMO), Skyline Coupe CKV36, Fuga KY51; Infiniti G37 / Q40 / Q60 (V36 / CV36 / HV36 / IPL), EX37 (J50), FX37 / QX70 (S51), M37 / M37x (Y51) | ✅ (`1me3b`: Map Switching, CAN Telemetry v3, and Live Tuning, bench-verified; all other qualified SH7059 layouts: Map Switching, CAN Telemetry v3, and editor definitions; `6gg0c`: editor definitions only) |
+| **RE5R05A 5AT TCM** | Bosch GS19 MPC555 (448 KiB) | Nissan Skyline V36 250GT FOUR (`NV36`, VQ25HR AWD, `31000-JK04C`) | 🛠️ (`jk04c`: K-Line flash read, K-Line diagnostics, base editor definitions, full KB, ROM atlas, and [TCM specifications](defs/analysis/tcm/README.md); flash write hardware qualification and packed-curve editor codecs in development) |
 
 The full list of registered layouts, ROM IDs, and per-feature target statuses is
 generated from `kb/` in the [full support matrix](rom-images/support-matrix.md#feature-targets).
@@ -85,28 +85,34 @@ Choose the path that matches your goal:
 
 ### Patching, calibrating, and flashing a vehicle
 
-#### 1. Stock calibration, diagnostics, logging, and flashing (`nulz studio`)
+#### 1. Calibration, custom ROM builds, diagnostics, logging, and flashing (`nulz studio`)
 
-For editing factory maps, stock CAN and diagnostic logging, multi-module
-diagnostics, factory service functions, and ECU/TCM flashing or cloning, you do
-not need to clone this repository:
+For editing factory or patched maps, building custom patched ROMs, stock and
+high-rate telemetry logging, live RAM tuning, multi-module diagnostics, factory
+service functions, and ECU/TCM flashing or cloning, you do not need to clone
+this repository:
 
 1. Install [`nulz studio`](https://github.com/nulz-org/studio).
 2. Open **Tools -> Plugins... -> Catalog** and install
-   **Nissan VQ HR / VHR ECU Suite (`nulz.vq`)** (see
+   **Nissan VQ HR / Hitachi Platform (`nulz.vq`)** (see
    [plugin installation](tools/nulz_vq_plugin/README.md#installing-in-nulz)).
-   The plugin bundles the ROM definitions, native Hitachi CAN flasher, DTC
-   catalog, service actions, and the clients for Live Tuning and CAN Telemetry
-   v3 (once a patched ROM is flashed).
+   The plugin bundles the ROM definitions, the in-app Custom ROM Builder and
+   patch overlays, native Hitachi CAN and RE5R05A TCM flashers, DTC catalog,
+   service actions, and clients for Live Tuning and CAN Telemetry v3.
 3. Connect a [supported CAN/OBD interface](docs/interfaces.md), read and back
    up your stock ECU ROM (and 4 KiB Serial EEPROM when cloning), and match the
    exact ECU part number and ROM ID against the
    [support matrix](rom-images/support-matrix.md#feature-targets).
+4. To add firmware features (Map Switching, CAN Telemetry v3, Live Tuning,
+   Launch Control, or Rotational Idle where supported by your layout), open the
+   **Custom ROM Builder** directly in `nulz studio`, select features against
+   the Flash/RAM budget, and hand off the built ROM to the editor or flasher.
 
-#### 2. Custom patched ROMs (Map Switching, Launch Control, CAN Telemetry v3, Rotational Idle, Live Tuning)
+#### 2. CLI ROM builder and calibration transfer (optional)
 
-In-app Custom ROM Builder integration in `nulz studio` is coming soon; until
-then, patched ROMs are built from this repository using the CLI builder.
+Use the CLI builder in this repository when you need local TOML build profiles,
+`UPGRADE=1` calibration transfer from an existing tuned binary, `make preflash`
+/ `make flash-kit` workflows, or unregistered ROM intake.
 
 **Prerequisites:** Git, Make, and [`uv`](https://docs.astral.sh/uv/) (Docker,
 Memgraph, Node.js, and Poppler are not required for ROM builds).
