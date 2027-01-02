@@ -923,48 +923,53 @@ def test_hitachi_provider_write_blocks_escalates_jk78c_cal_window_after_read_rom
 
 def test_hitachi_provider_forwards_data_pack_vqbh_anchors(tmp_path: Path) -> None:
     """VqDataPack.vqbh_anchors_for_size() anchors are forwarded into flasher.write_rom."""
+    from pathlib import Path as _Path
+
+    from tools.rom_builder import (
+        BuildRequest,
+        build_layout_spec_from_patch_pack,
+        build_rom,
+        checksums,
+        extract_template_bundle,
+    )
+
+    repo_root = _Path(__file__).resolve().parents[2]
     repo_pack = dp_mod.discover_default_data_pack()
     assert repo_pack.vqbh_anchors_for_size(0x100000) == (0x000E1A00, 0x000FF400, 0x000FFE00)
     assert repo_pack.vqbh_anchors_for_size(0x180000) == (0x0017FE00,)
     assert repo_pack.vqbh_anchors_for_size(0x010000) is None
 
-    custom_anchor = 0x000F0000
-    extra_anchor = 0x000F2000
+    custom_anchor = 0x000FF600
+    extra_anchor = 0x000FF800
     pack_dir = tmp_path / "custom-anchors-pack"
     (pack_dir / "patch-pack").mkdir(parents=True)
     (pack_dir / "rom-defs").mkdir(parents=True)
     base_pp_index = repo_pack.load_patch_pack_index()
     assert base_pp_index is not None
-    custom_layout = dict(base_pp_index["layouts"]["7mfk"])
-    custom_layout.update(
-        {
-            "layout_id": "custom1m",
-            "file": "custom1m.json",
-            "canonical_rom": "CUST1",
-            "roms": ["CUST1"],
-            "flash_size": 0x100000,
-            "checksum_layout_id": "sh7058_7mfkavn86",
-            "checksum_layout_by_rom": {"CUST1": "sh7058_7mfkavn86"},
-            "header_anchor_addr": custom_anchor,
-        }
-    )
+    custom_layout = dict(base_pp_index["layouts"]["jk78c"])
+    custom_layout["header_anchor_addr"] = custom_anchor
+    custom_pp_index = {**base_pp_index, "layouts": {"jk78c": custom_layout}}
     (pack_dir / "patch-pack" / "index.json").write_text(
-        json.dumps({**base_pp_index, "layouts": {"custom1m": custom_layout}}),
+        json.dumps(custom_pp_index),
         encoding="utf-8",
     )
+    shard_src = repo_root / "defs" / "patch-pack" / str(custom_layout["file"])
+    (pack_dir / "patch-pack" / shard_src.name).write_bytes(shard_src.read_bytes())
+
+    repo_rd_index = repo_pack.load_rom_defs_index()
+    assert repo_rd_index is not None
+    sample_cl = next(
+        dict(entry) for entry in repo_rd_index["code_layouts"] if entry["code_layout_id"] == "7mfk"
+    )
+    sample_cl["code_layout_id"] = "custom1m_b"
+    sample_cl["header_anchor_addr"] = extra_anchor
     (pack_dir / "rom-defs" / "index.json").write_text(
         json.dumps(
             {
                 "schema_version": 1,
                 "pack_format": "sharded-v1",
-                "shards": [{"file": "cust.romdef.json", "roms": ["CUST1"]}],
-                "code_layouts": [
-                    {
-                        "code_layout_id": "custom1m_b",
-                        "flash_size": 0x100000,
-                        "header_anchor_addr": extra_anchor,
-                    }
-                ],
+                "shards": [{"file": "cust.romdef.json", "roms": ["JK78C"]}],
+                "code_layouts": [sample_cl],
             }
         ),
         encoding="utf-8",
@@ -972,23 +977,26 @@ def test_hitachi_provider_forwards_data_pack_vqbh_anchors(tmp_path: Path) -> Non
     custom_pack = dp_mod.load_data_pack(pack_dir)
     assert custom_pack.vqbh_anchors_for_size(0x100000) == (custom_anchor, extra_anchor)
 
-    base = bytearray(build_synthetic_rom(rom_size=0x100000, part_tag=b"1JK78C00000"))
-    blob = encode_vqbh(
-        VqBuildHeader(
-            code_layout_id="custom1m",
-            checksum_layout_id="sh7058_std",
-            features_mask=vqbh.mask_from_features(["map_switching"]),
-            flash_windows=(AddressInterval(0x0001CAAC, 0x0001E2F4, "lower_cal"),),
-            anchor_addr=custom_anchor,
-        )
+    jk78c_stock = next((repo_root / "rom-images").rglob("*JK78C*stock*.bin")).read_bytes()
+    shard_doc = custom_pack.load_patch_pack_shard("jk78c")
+    assert shard_doc is not None
+    spec = build_layout_spec_from_patch_pack("jk78c", custom_pp_index, shard_doc)
+    bundle = extract_template_bundle(custom_pp_index)
+    cs_id = str(custom_layout["checksum_layout_by_rom"]["JK78C"])
+    schemas = custom_pp_index["checksum_schemas"]
+    built = build_rom(
+        jk78c_stock,
+        spec,
+        bundle,
+        BuildRequest(features=("map_switching",)),
+        checksum_recalculator=lambda data, cid: checksums.recalculate_checksum_layout(
+            data, cid, schemas
+        ),
     )
-    base[custom_anchor : custom_anchor + len(blob)] = blob
-    recalc_dual_sum16(base)
-    base_bytes = bytes(base)
+    base_bytes = built.data
     tuned = bytearray(base_bytes)
     tuned[0x8500] ^= 0x29
-    recalc_dual_sum16(tuned)
-    tuned_bytes = bytes(tuned)
+    tuned_bytes = checksums.recalculate_checksum_layout(bytes(tuned), cs_id, schemas)
 
     sim = HitachiEcuSimulator(base_bytes, part_number=b"1JK78C00000")
     t = [0.0]
@@ -1048,6 +1056,127 @@ def test_hitachi_provider_forwards_data_pack_vqbh_anchors(tmp_path: Path) -> Non
     assert res_blk.ok is True, res_blk.detail
     assert res_blk.bytes_transferred == len(tuned_bytes) - LOW_ROM_END
     assert spy.seen_anchors[-1] == (custom_anchor, extra_anchor)
+
+
+def test_hitachi_provider_verify_rom_image_preflight_blocks_defects() -> None:
+    """HitachiCanFlashProvider wires verify_rom_image into write_rom, write_blocks, recover_ecu."""
+    from pathlib import Path as _Path
+
+    from tools.rom_builder import (
+        BuildRequest,
+        build_layout_spec_from_patch_pack,
+        build_rom,
+        checksums,
+        extract_template_bundle,
+    )
+
+    repo_root = _Path(__file__).resolve().parents[2]
+    repo_pack = dp_mod.discover_default_data_pack()
+    idx = repo_pack.load_patch_pack_index()
+    assert idx is not None
+    shard_7 = repo_pack.load_patch_pack_shard("7mfk", index_doc=idx)
+    assert shard_7 is not None
+    jk_stock = next((repo_root / "rom-images").rglob("*JK08A*stock*.bin")).read_bytes()
+    jk78_stock = next((repo_root / "rom-images").rglob("*JK78C*stock*.bin")).read_bytes()
+    cs_id = str(idx["layouts"]["7mfk"]["checksum_layout_by_rom"]["JK08A"])
+    schemas = idx["checksum_schemas"]
+    spec = build_layout_spec_from_patch_pack("7mfk", idx, shard_7)
+    bundle = extract_template_bundle(idx)
+    jk_patched = build_rom(
+        jk_stock,
+        spec,
+        bundle,
+        BuildRequest(features=("map_switching", "launch_control", "can_telemetry", "live_tuning")),
+        checksum_recalculator=lambda data, cid: checksums.recalculate_checksum_layout(
+            data, cid, schemas
+        ),
+    ).data
+
+    sim = HitachiEcuSimulator(jk_stock, part_number=b"1JK08A00000")
+    t = [0.0]
+
+    def _clk() -> float:
+        t[0] += 0.001
+        return t[0]
+
+    tp = IsoTpTransport(sim, clock=_clk, sleep=lambda _s: None)
+    provider = HitachiCanFlashProvider(
+        HitachiCanPluginConfig(
+            mcu="SH7058",
+            flasher=HitachiFlasherConfig(
+                fast_read_ram_kernel=False,
+                erase_poll_interval_s=0.0,
+                verify_poll_interval_s=0.0,
+                post_reset_delay_s=0.0,
+            ),
+        ),
+        data_pack=repo_pack,
+        clock=_clk,
+        sleep=lambda _s: None,
+    )
+
+    # 1. Valid VQBH v2 ROM passes verify_target_image and full write_rom.
+    rep = provider.verify_target_image(jk_patched, mode="full")
+    assert rep is not None and rep.ok is True and rep.rollback_verified is True
+    ok_write = provider.write_rom(tp, jk_patched, confirmed=True)
+    assert ok_write.ok is True, ok_write.detail
+    assert bytes(sim.flash) == jk_patched
+
+    # 2. Valid dual-SUM16 + corrupt runtime32 fails closed in write_rom, write_blocks, recover_ecu.
+    bad_rt32 = bytearray(jk_stock)
+    rt32_field = int(schemas[cs_id]["runtime32"][0]["sum_field"])
+    bad_rt32[rt32_field] ^= 0xFF
+    recalc_dual_sum16(bad_rt32)
+    bad_rt32_bytes = bytes(bad_rt32)
+    assert hf.verify_dual_sum16(bad_rt32_bytes).ok is True
+
+    sim.flash[:] = jk_stock
+    for res in (
+        provider.write_rom(tp, bad_rt32_bytes, confirmed=True),
+        provider.write_blocks(tp, bad_rt32_bytes, [8], confirmed=True),
+        provider.recover_ecu(tp, bad_rt32_bytes, confirmed=True),
+    ):
+        assert res.ok is False
+        assert res.ecu_modified is False
+        assert "checksum_domain_invalid" in res.detail
+    assert bytes(sim.flash) == jk_stock
+
+    # 3. Valid checksums (including runtime32) but LCCF misfire marker collision fails closed.
+    bad_lccf = bytearray(jk_patched)
+    bad_lccf[0x00008C2E] = 1
+    bad_lccf_bytes = checksums.recalculate_checksum_layout(bytes(bad_lccf), cs_id, schemas)
+    res_lccf = provider.write_rom(tp, bad_lccf_bytes, confirmed=True)
+    assert res_lccf.ok is False
+    assert res_lccf.ecu_modified is False
+    assert "lc_misfire_marker_collision" in res_lccf.detail
+    assert bytes(sim.flash) == jk_stock
+
+    # 4. Valid checksums but unjournaled code tamper fails VQBH stockless rollback fail-closed.
+    bad_rb = bytearray(jk_patched)
+    bad_rb[0x00030000] ^= 0x5A
+    bad_rb_bytes = checksums.recalculate_checksum_layout(bytes(bad_rb), cs_id, schemas)
+    res_rb = provider.write_rom(tp, bad_rb_bytes, confirmed=True)
+    assert res_rb.ok is False
+    assert res_rb.ecu_modified is False
+    assert "vqbh_rollback_failed" in res_rb.detail
+    assert bytes(sim.flash) == jk_stock
+
+    # 5. Unqualified 6GG0C and synthetic .dat donor 1A44H fail closed in recover_ecu / standalone.
+    rom_6gg = next((repo_root / "rom-images").rglob("*6GG0C*stock*.bin")).read_bytes()
+    res_6gg = provider.write_rom(tp, rom_6gg, confirmed=True)
+    assert res_6gg.ok is False and res_6gg.ecu_modified is False
+    rom_1a44h = next((repo_root / "rom-images").rglob("*1A44H*stock*.bin")).read_bytes()
+    res_donor_rec = provider.recover_ecu(tp, rom_1a44h, confirmed=True)
+    assert res_donor_rec.ok is False and res_donor_rec.ecu_modified is False
+    assert "synthetic" in res_donor_rec.detail.lower()
+
+    # 6. Cross-layout JK08A -> JK78C is permitted in full write, blocked in cal_only.
+    with pytest.raises(hf.FlashSafetyViolationError, match="reference_layout_mismatch"):
+        provider.verify_target_image(jk78_stock, reference_image=jk_stock, mode="cal_only")
+    assert provider.read_rom(tp) == jk_stock
+    cross_res = provider.write_rom(tp, jk78_stock, confirmed=True)
+    assert cross_res.ok is True, cross_res.detail
+    assert bytes(sim.flash[LOW_ROM_END:]) == jk78_stock[LOW_ROM_END:]
 
 
 def test_hitachi_provider_rejects_raw_can_sm2_connection_fail_closed() -> None:

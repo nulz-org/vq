@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import dataclasses
 import logging
 import sys
 import time
@@ -26,6 +27,7 @@ from nulz_studio_sdk import (
     TransportError as SdkTransportError,
 )
 
+from tools.nulz_vq_plugin.data_pack import VqDataPack
 from tools.nulz_vq_plugin.flashers import HitachiCanFlashProvider, HitachiCanPluginConfig
 
 from ._cli_commands import (
@@ -58,7 +60,25 @@ from .protocol import (
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
-    from tools.nulz_vq_plugin.data_pack import VqDataPack
+
+def _resolve_cli_data_pack(patch_pack_arg: str | None) -> VqDataPack | None:
+    base = discover_data_pack_best_effort()
+    if patch_pack_arg is None or not str(patch_pack_arg).strip():
+        return base
+    pp_path = Path(str(patch_pack_arg)).expanduser()
+    if pp_path.is_symlink():
+        raise ValueError(f"patch-pack path must not be a symlink: {pp_path}")
+    resolved = pp_path.resolve()
+    if not resolved.exists():
+        raise FileNotFoundError(f"patch-pack path does not exist: {pp_path}")
+    if base is not None:
+        return dataclasses.replace(
+            base,
+            patch_pack_path=resolved,
+            zip_patch_pack_index_member="",
+            zip_patch_pack_member="",
+        )
+    return VqDataPack(pack_id="custom", version="local", patch_pack_path=resolved)
 
 
 def _preflight_read_cli(args: argparse.Namespace, stderr: TextIO) -> tuple[int, _CliLocalInputs]:
@@ -113,11 +133,19 @@ def _preflight_write_cli(
                 return 3, _CliLocalInputs()
     target_bytes = Path(args.image).read_bytes()
     ref_bytes = Path(args.reference).read_bytes() if args.reference else None
-    plan = HitachiCanFlashProvider(data_pack=data_pack).prepare_write_plan(
-        target_bytes, reference_image=ref_bytes
-    )
     pre_mode: WriteMode = "cal_only" if (args.cal_only and ref_bytes is not None) else "full"
+    verify_mode = (
+        "cal_only"
+        if (args.cal_only and ref_bytes is not None)
+        else ("auto" if args.auto_cal_only else "full")
+    )
     allow_deferred_donor = (not args.dry_run) and (not args.skip_backup) and (ref_bytes is None)
+    plan = HitachiCanFlashProvider(data_pack=data_pack).prepare_write_plan(
+        target_bytes,
+        reference_image=ref_bytes,
+        mode=verify_mode,
+        allow_deferred_donor_reference=allow_deferred_donor,
+    )
     preflight_target_image(
         target_bytes,
         mode=pre_mode,
@@ -125,6 +153,7 @@ def _preflight_write_cli(
         patch_windows=plan.patch_windows or None,
         vqbh_anchors=plan.vqbh_anchors,
         allow_deferred_donor_reference=allow_deferred_donor,
+        extra_validator=plan.extra_validator,
     )
     if args.cal_only and ref_bytes is None:
         validate_cal_only_patch_windows(
@@ -157,7 +186,14 @@ def _preflight_local_inputs(
                 )
                 return 3, _CliLocalInputs()
             target_bytes = Path(args.backup_image).read_bytes()
-            preflight_target_image(target_bytes, mode="recovery")
+            plan = HitachiCanFlashProvider(data_pack=data_pack).prepare_write_plan(
+                target_bytes, mode="recovery"
+            )
+            preflight_target_image(
+                target_bytes,
+                mode="recovery",
+                extra_validator=plan.extra_validator,
+            )
             return 0, _CliLocalInputs(target_bytes=target_bytes)
     except (FlashProtocolError, OSError, ValueError) as exc:
         stderr.write(f"ERROR: {exc}\n")
@@ -221,6 +257,11 @@ def _add_common_options(parser: argparse.ArgumentParser, *, suppress_defaults: b
         type=float,
         default=_d(HitachiFlasherConfig.max_battery_voltage_v),
         help="Maximum battery voltage (V) before write/recover (0 disables; default: 15.5)",
+    )
+    parser.add_argument(
+        "--patch-pack",
+        default=_d(None),
+        help="Override sharded patch-pack directory or JSON file for ROM verification and VQBH",
     )
     parser.add_argument(
         "--json", action="store_true", default=flag_default, help="Emit JSON output"
@@ -407,7 +448,11 @@ def main(
             format="%(levelname)s %(name)s: %(message)s",
         )
 
-    data_pack = discover_data_pack_best_effort()
+    try:
+        data_pack = _resolve_cli_data_pack(args.patch_pack)
+    except (OSError, ValueError) as exc:
+        err_stream.write(f"ERROR: {exc}\n")
+        return 1
     rc, inputs = _preflight_local_inputs(args, err_stream, data_pack)
     if rc != 0:
         return rc

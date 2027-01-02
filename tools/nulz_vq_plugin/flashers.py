@@ -54,8 +54,15 @@ from .flashers_hitachi_support import (
     _NulzFlasherBridgeHandler,
     _NulzIsoTpAdapter,
     _wrap_voltage_reader,
+    effective_post_write_reference,
     ensure_hitachi_flasher_log_bridge,
+    extract_live_key32,
     validate_sm2_hardware_isotp,
+)
+from .flashers_hitachi_verify import (
+    HitachiVerifyContext,
+    make_hitachi_target_validator,
+    verify_hitachi_target_image,
 )
 from .flashers_tcm import (
     _AT_IK2_TIMING_SET_PDU,
@@ -137,10 +144,7 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
     ) -> None:
         self._lock = threading.RLock()
         self.config = config if config is not None else HitachiCanPluginConfig()
-        self._data_pack: VqDataPack | None = data_pack
-        self._vqbh_anchors_cache: dict[int, tuple[int, ...]] = {}
-        self._patch_pack_index_loaded: bool = False
-        self._patch_pack_index: dict[str, Any] | None = None
+        self._verify_ctx = HitachiVerifyContext(data_pack)
         self._clock = clock
         self._sleep = sleep
         self._last_read: tuple[weakref.ReferenceType[Any], bytes] | None = None
@@ -151,36 +155,47 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         self._last_ecu_identity: FlashEcuIdentity | None = None
         self._ignored_raw_identity: Any = None
 
+    @property
+    def _data_pack(self) -> VqDataPack | None:
+        return self._verify_ctx.data_pack
+
     def set_data_pack(self, data_pack: VqDataPack) -> None:
-        with self._lock:
-            self._data_pack = data_pack
-            self._vqbh_anchors_cache.clear()
-            self._patch_pack_index_loaded = False
-            self._patch_pack_index = None
+        self._verify_ctx.set_data_pack(data_pack)
 
     def _get_patch_pack_index(self) -> dict[str, Any] | None:
-        with self._lock:
-            if self._data_pack is None:
-                return None
-            if not self._patch_pack_index_loaded:
-                self._patch_pack_index = self._data_pack.load_patch_pack_index()
-                self._patch_pack_index_loaded = True
-            return self._patch_pack_index
+        return self._verify_ctx.get_patch_pack_index()
 
     def _vqbh_anchors_for_image(self, image: bytes | bytearray) -> tuple[int, ...]:
-        size = len(image)
-        with self._lock:
-            if self._data_pack is None:
-                return ()
-            cached = self._vqbh_anchors_cache.get(size)
-            if cached is None:
-                cached = self._data_pack.vqbh_anchors_for_size(size) or ()
-                self._vqbh_anchors_cache[size] = cached
-            return cached
+        return self._verify_ctx.vqbh_anchors_for_size(len(image))
 
     def _legacy_probe_addrs_for_image(self, image: bytes | bytearray) -> tuple[int, ...]:
         return legacy_code_probe_addrs_for_image(
             image, patch_pack_index=self._get_patch_pack_index()
+        )
+
+    def verify_target_image(
+        self,
+        image: bytes | bytearray,
+        *,
+        reference_image: bytes | bytearray | None = None,
+        mode: str = "full",
+        allow_deferred_donor_reference: bool = False,
+    ) -> Any:  # noqa: ANN401
+        """Run ``verify_rom_image`` preflight using the active ``VqDataPack``, if loaded."""
+        index_doc = self._verify_ctx.get_patch_pack_index()
+        if index_doc is None:
+            return None
+        return verify_hitachi_target_image(
+            image,
+            patch_pack=index_doc,
+            shard_loader=self._verify_ctx.load_shard,
+            supersessions_doc=self._verify_ctx.get_supersessions(),
+            rom_defs_index=self._verify_ctx.get_rom_defs_index(),
+            catalog=self._verify_ctx.get_verify_catalog(),
+            reference_image=reference_image,
+            mode=mode,
+            allow_deferred_donor_reference=allow_deferred_donor_reference,
+            hf_mod=_import_hitachi_flasher(),
         )
 
     def prepare_write_plan(
@@ -188,13 +203,21 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         image: bytes | bytearray,
         *,
         reference_image: bytes | bytearray | None = None,
+        mode: str = "full",
+        allow_deferred_donor_reference: bool = False,
     ) -> HitachiWritePlan:
-        """Resolve VQBH anchors, legacy code probes, and cal patch windows for ``image``."""
+        """Resolve VQBH anchors, legacy probes, cal patch windows, and ROM validator."""
         return HitachiWritePlan(
             vqbh_anchors=self._vqbh_anchors_for_image(image),
             legacy_probe_addrs=self._legacy_probe_addrs_for_image(image),
             patch_windows=legacy_cal_patch_windows_for_images(
                 image, reference_image, patch_pack_index=self._get_patch_pack_index()
+            ),
+            extra_validator=make_hitachi_target_validator(
+                verify_ctx=self._verify_ctx,
+                reference_image=reference_image,
+                mode=mode,
+                allow_deferred_donor_reference=allow_deferred_donor_reference,
             ),
         )
 
@@ -488,44 +511,6 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         except TypeError:
             self._primed_baseline = None
 
-    @staticmethod
-    def _extract_live_key32(rep: object, flasher: object) -> int | None:
-        post_ident = getattr(rep, "post_reset_identity", None)
-        if post_ident is not None:
-            key32 = getattr(post_ident, "key32_5fe0", None)
-            if isinstance(key32, int):
-                return key32
-        last_ident = getattr(flasher, "last_identity", None)
-        if last_ident is not None:
-            key32 = getattr(last_ident, "key32_5fe0", None)
-            if isinstance(key32, int):
-                return key32
-        return None
-
-    @staticmethod
-    def _effective_post_write_reference(
-        image: bytes,
-        *,
-        ref: bytes | None,
-        live_key32: int | None,
-        hf_mod: ModuleType,
-        wrote_full: bool,
-    ) -> bytes | None:
-        if len(image) <= HITACHI_CAL_START:
-            return None
-        extract_fn = hf_mod.extract_rom_security_params
-        img_key32 = extract_fn(image)[0]
-        if ref is not None and len(ref) == len(image):
-            ref_key32 = extract_fn(ref)[0]
-            if live_key32 is None or ref_key32 == live_key32:
-                return ref[:HITACHI_CAL_START] + image[HITACHI_CAL_START:]
-            return None
-        if not wrote_full:
-            return None
-        if live_key32 is not None and live_key32 != img_key32:
-            return None
-        return image
-
     def verify_rom(
         self,
         connection: object,
@@ -593,13 +578,18 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         )
         eff_ref = None if use_primed_probe else verified_read
         eff_baseline = baseline_image if baseline_image is not None else primed_ref
-        plan = self.prepare_write_plan(image, reference_image=eff_ref or eff_baseline)
         next_ref: bytes | None = None
         try:
+            plan = self.prepare_write_plan(
+                image,
+                reference_image=eff_ref or eff_baseline,
+                mode="auto" if auto_cal_only else "full",
+            )
             with self._open_flasher(connection, operation="write") as (flasher, hf_mod):
                 rep = flasher.write_rom(
                     image,
                     reference_image=eff_ref,
+                    extra_checksum_validator=plan.extra_validator,
                     auto_cal_only=bool(auto_cal_only),
                     baseline_image=eff_baseline,
                     rom_checksum_layout=rom_checksum_layout,
@@ -609,10 +599,10 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
                     on_progress=self._wrap_progress(on_progress, skip_erase_polls=True),
                 )
                 if rep.ok:
-                    next_ref = self._effective_post_write_reference(
+                    next_ref = effective_post_write_reference(
                         bytes(image),
                         ref=eff_ref,
-                        live_key32=self._extract_live_key32(rep, flasher),
+                        live_key32=extract_live_key32(rep, flasher),
                         hf_mod=hf_mod,
                         wrote_full=rep.mode != "cal_only",
                     )
@@ -652,15 +642,20 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         cal_blocks = (
             _AUTO_CAL_BLOCK_INDICES if self._mcu_mode() == "AUTO" else _EXPLICIT_CAL_BLOCK_INDICES
         )
-        plan = self.prepare_write_plan(image, reference_image=primed_ref or verified_read)
         use_primed = block_set <= cal_blocks and primed_ref is not None
         use_cal_ref = (not use_primed) and block_set <= cal_blocks and verified_read is not None
         next_ref: bytes | None = None
         try:
+            plan = self.prepare_write_plan(
+                image,
+                reference_image=primed_ref or verified_read,
+                mode="auto" if (use_primed or use_cal_ref) else "full",
+            )
             with self._open_flasher(connection, operation="write") as (flasher, hf_mod):
                 rep = flasher.write_rom(
                     image,
                     reference_image=None if use_primed else verified_read,
+                    extra_checksum_validator=plan.extra_validator,
                     auto_cal_only=use_primed or use_cal_ref,
                     baseline_image=primed_ref if use_primed else None,
                     patch_windows=plan.patch_windows or None,
@@ -669,10 +664,10 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
                     on_progress=self._wrap_progress(on_progress, skip_erase_polls=True),
                 )
                 if rep.ok:
-                    next_ref = self._effective_post_write_reference(
+                    next_ref = effective_post_write_reference(
                         bytes(image),
                         ref=None if use_primed else verified_read,
-                        live_key32=self._extract_live_key32(rep, flasher),
+                        live_key32=extract_live_key32(rep, flasher),
                         hf_mod=hf_mod,
                         wrote_full=rep.mode != "cal_only",
                     )
@@ -705,16 +700,18 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             )
         next_ref: bytes | None = None
         try:
+            plan = self.prepare_write_plan(backup_image, mode="recovery")
             with self._open_flasher(connection, operation="recover") as (flasher, hf_mod):
                 rep = flasher.recover_ecu(
                     backup_image,
+                    extra_checksum_validator=plan.extra_validator,
                     on_progress=self._wrap_progress(on_progress, skip_erase_polls=True),
                 )
                 if rep.ok:
-                    next_ref = self._effective_post_write_reference(
+                    next_ref = effective_post_write_reference(
                         bytes(backup_image),
                         ref=None,
-                        live_key32=self._extract_live_key32(rep, flasher),
+                        live_key32=extract_live_key32(rep, flasher),
                         hf_mod=hf_mod,
                         wrote_full=True,
                     )

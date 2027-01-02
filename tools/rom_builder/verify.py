@@ -595,7 +595,7 @@ def verify_rom_image(  # noqa: PLR0913
     patch_pack: Path | str | Mapping[str, Any],
     reference_image: bytes | bytearray | None = None,
     mode: VerifyMode = "auto",
-    shard_loader: Callable[[str], Mapping[str, Any]] | None = None,
+    shard_loader: Callable[[str], Mapping[str, Any] | None] | None = None,
     shard_doc: Mapping[str, Any] | None = None,
     supersessions_doc: Mapping[str, Any] | None = None,
     rom_defs_index: Mapping[str, Any] | None = None,

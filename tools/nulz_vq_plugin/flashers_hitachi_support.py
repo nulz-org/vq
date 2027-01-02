@@ -210,6 +210,44 @@ def _flash_error_result(exc: Exception) -> FlashResult:
     return FlashResult(ok=False, detail=str(exc), ecu_modified=False)
 
 
+def extract_live_key32(rep: object, flasher: object) -> int | None:
+    post_ident = getattr(rep, "post_reset_identity", None)
+    if post_ident is not None:
+        key32 = getattr(post_ident, "key32_5fe0", None)
+        if isinstance(key32, int):
+            return key32
+    last_ident = getattr(flasher, "last_identity", None)
+    if last_ident is not None:
+        key32 = getattr(last_ident, "key32_5fe0", None)
+        if isinstance(key32, int):
+            return key32
+    return None
+
+
+def effective_post_write_reference(
+    image: bytes,
+    *,
+    ref: bytes | None,
+    live_key32: int | None,
+    hf_mod: ModuleType,
+    wrote_full: bool,
+) -> bytes | None:
+    if len(image) <= HITACHI_CAL_START:
+        return None
+    extract_fn = hf_mod.extract_rom_security_params
+    img_key32 = extract_fn(image)[0]
+    if ref is not None and len(ref) == len(image):
+        ref_key32 = extract_fn(ref)[0]
+        if live_key32 is None or ref_key32 == live_key32:
+            return ref[:HITACHI_CAL_START] + image[HITACHI_CAL_START:]
+        return None
+    if not wrote_full:
+        return None
+    if live_key32 is not None and live_key32 != img_key32:
+        return None
+    return image
+
+
 def _matches_standard_can_frame(frame: object, can_id: int) -> bool:
     return bool(
         getattr(frame, "arbitration_id", None) == can_id
@@ -344,11 +382,12 @@ class HitachiCanPluginConfig:
 
 @dataclass(frozen=True)
 class HitachiWritePlan:
-    """Resolved VQBH anchors, legacy code probes, and cal patch windows for a write."""
+    """Resolved VQBH anchors, legacy code probes, cal patch windows, and ROM validator."""
 
     vqbh_anchors: tuple[int, ...] = ()
     legacy_probe_addrs: tuple[int, ...] = ()
     patch_windows: tuple[tuple[int, int], ...] = ()
+    extra_validator: Callable[[bytes], None] | None = None
 
 
 class _HitachiEepromChecksumMixin:

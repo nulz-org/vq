@@ -842,3 +842,201 @@ def test_donor_prefix_deferred_with_backup_and_6gg_always_blocked(
     assert rc == 1
     assert "6GG*" in err.getvalue()
     assert not (tmp_path / "bkp_6gg.bin").exists()
+
+
+def test_cli_verify_rom_image_preflight_on_write_and_recover(tmp_path: Path) -> None:
+    """CLI write, recover, and preflight_target_image enforce verify_rom_image fail-closed."""
+    from pathlib import Path as _Path
+
+    from tools.hitachi_flasher.cli import preflight_target_image
+    from tools.hitachi_flasher.protocol import FlashSafetyViolationError
+    from tools.rom_builder import (
+        BuildRequest,
+        build_layout_spec_from_patch_pack,
+        build_rom,
+        checksums,
+        extract_template_bundle,
+        load_patch_pack_index,
+        load_patch_pack_shard,
+    )
+
+    repo_root = _Path(__file__).resolve().parents[3]
+    pack_dir = repo_root / "defs" / "patch-pack"
+    idx = load_patch_pack_index(pack_dir)
+    shard_7 = load_patch_pack_shard(
+        pack_dir / str(idx["layouts"]["7mfk"]["file"]),
+        expected_layout_id="7mfk",
+        index_doc=idx,
+    )
+    jk_stock = next((repo_root / "rom-images").rglob("*JK08A*stock*.bin")).read_bytes()
+    jk78_stock = next((repo_root / "rom-images").rglob("*JK78C*stock*.bin")).read_bytes()
+    cs_id = str(idx["layouts"]["7mfk"]["checksum_layout_by_rom"]["JK08A"])
+    schemas = idx["checksum_schemas"]
+    spec = build_layout_spec_from_patch_pack("7mfk", idx, shard_7)
+    bundle = extract_template_bundle(idx)
+    jk_patched = build_rom(
+        jk_stock,
+        spec,
+        bundle,
+        BuildRequest(features=("map_switching", "launch_control", "can_telemetry")),
+        checksum_recalculator=lambda data, cid: checksums.recalculate_checksum_layout(
+            data, cid, schemas
+        ),
+    ).data
+
+    stock_path = tmp_path / "jk08a_stock.bin"
+    stock_path.write_bytes(jk_stock)
+    patched_path = tmp_path / "jk08a_patched.bin"
+    patched_path.write_bytes(jk_patched)
+    jk78_path = tmp_path / "jk78c_stock.bin"
+    jk78_path.write_bytes(jk78_stock)
+
+    # 1. Valid VQBH v2 image passes write --dry-run, live write, recover, and --patch-pack.
+    out, err = io.StringIO(), io.StringIO()
+    rc = main(
+        [
+            "write",
+            str(patched_path),
+            "--dry-run",
+            "--patch-pack",
+            str(pack_dir),
+            "--simulate",
+            "--sim-rom",
+            str(stock_path),
+        ],
+        stdout=out,
+        stderr=err,
+    )
+    assert rc == 0, err.getvalue()
+    assert "DRY-RUN OK" in out.getvalue()
+
+    out, err = io.StringIO(), io.StringIO()
+    rc = main(
+        [
+            "recover",
+            str(patched_path),
+            "--allow-write",
+            "--simulate",
+            "--sim-rom",
+            str(stock_path),
+            "--sim-stuck-bootloader",
+            "--json",
+        ],
+        stdout=out,
+        stderr=err,
+    )
+    assert rc == 0, err.getvalue()
+    assert json.loads(out.getvalue())["ok"] is True
+
+    # 2. Valid dual-SUM16 with corrupt runtime32 is rejected by preflight, write, and recover.
+    bad_rt32 = bytearray(jk_stock)
+    rt32_field = int(schemas[cs_id]["runtime32"][0]["sum_field"])
+    bad_rt32[rt32_field] ^= 0xFF
+    recalc_dual_sum16(bad_rt32)
+    bad_rt32_bytes = bytes(bad_rt32)
+    bad_rt32_path = tmp_path / "bad_rt32.bin"
+    bad_rt32_path.write_bytes(bad_rt32_bytes)
+
+    with pytest.raises(FlashSafetyViolationError, match="checksum_domain_invalid"):
+        preflight_target_image(bad_rt32_bytes, mode="full", patch_pack=pack_dir)
+
+    for argv in (
+        ["write", str(bad_rt32_path), "--dry-run", "--simulate", "--sim-rom", str(stock_path)],
+        [
+            "recover",
+            str(bad_rt32_path),
+            "--dry-run",
+            "--simulate",
+            "--sim-rom",
+            str(stock_path),
+            "--sim-stuck-bootloader",
+        ],
+    ):
+        out, err = io.StringIO(), io.StringIO()
+        assert main(argv, stdout=out, stderr=err) == 1
+        assert "checksum_domain_invalid" in err.getvalue()
+
+    # 3. Valid checksums + LCCF misfire marker collision fails closed before opening transport.
+    bad_lccf = bytearray(jk_patched)
+    bad_lccf[0x00008C2E] = 1
+    bad_lccf_path = tmp_path / "bad_lccf.bin"
+    bad_lccf_path.write_bytes(
+        checksums.recalculate_checksum_layout(bytes(bad_lccf), cs_id, schemas)
+    )
+    out, err = io.StringIO(), io.StringIO()
+    assert (
+        main(
+            [
+                "write",
+                str(bad_lccf_path),
+                "--allow-write",
+                "--backup",
+                str(tmp_path / "bkp_lccf.bin"),
+                "--simulate",
+                "--sim-rom",
+                str(stock_path),
+            ],
+            stdout=out,
+            stderr=err,
+        )
+        == 1
+    )
+    assert "lc_misfire_marker_collision" in err.getvalue()
+    assert not (tmp_path / "bkp_lccf.bin").exists()
+
+    # 4. Valid checksums + broken VQBH stockless rollback fails closed before opening transport.
+    bad_rb = bytearray(jk_patched)
+    bad_rb[0x00030000] ^= 0x5A
+    bad_rb_path = tmp_path / "bad_rb.bin"
+    bad_rb_path.write_bytes(checksums.recalculate_checksum_layout(bytes(bad_rb), cs_id, schemas))
+    out, err = io.StringIO(), io.StringIO()
+    assert (
+        main(
+            ["write", str(bad_rb_path), "--dry-run", "--simulate", "--sim-rom", str(stock_path)],
+            stdout=out,
+            stderr=err,
+        )
+        == 1
+    )
+    assert "vqbh_rollback_failed" in err.getvalue()
+
+    # 5. Post-backup TOCTOU: --cal-only without --reference aborts when live ECU runs other layout.
+    out, err = io.StringIO(), io.StringIO()
+    assert (
+        main(
+            [
+                "write",
+                str(stock_path),
+                "--cal-only",
+                "--allow-write",
+                "--backup",
+                str(tmp_path / "bkp_toctou.bin"),
+                "--simulate",
+                "--sim-rom",
+                str(jk78_path),
+            ],
+            stdout=out,
+            stderr=err,
+        )
+        == 1
+    )
+    assert "reference_layout_mismatch" in err.getvalue() or "differs" in err.getvalue().lower()
+
+    # 6. Non-existent --patch-pack path fails closed with exit code 1.
+    out, err = io.StringIO(), io.StringIO()
+    assert (
+        main(
+            [
+                "write",
+                str(patched_path),
+                "--dry-run",
+                "--patch-pack",
+                str(tmp_path / "missing-pack"),
+                "--simulate",
+            ],
+            stdout=out,
+            stderr=err,
+        )
+        == 1
+    )
+    assert "does not exist" in err.getvalue()
