@@ -379,6 +379,9 @@ def _erased_ff_runs(
     return [(start + m.start(), start + m.end()) for m in pattern.finditer(common)]
 
 
+_TIGHT_CODE_TAIL_MAX_BYTES = 0x6000
+
+
 def _build_flash_window_segment(  # noqa: PLR0913
     seg_start: int,
     seg_end: int,
@@ -388,6 +391,7 @@ def _build_flash_window_segment(  # noqa: PLR0913
     min_window_bytes: int,
     all_refs: set[int],
     excluded_in_runs: list[int],
+    is_post_discontinuity_tail: bool,
 ) -> DiscoveredFlashWindow | None:
     if seg_end - seg_start < min_window_bytes:
         return None
@@ -397,11 +401,24 @@ def _build_flash_window_segment(  # noqa: PLR0913
         [(addr & ~3, min(seg_end, (addr & ~3) + 4)) for addr in refs_inside]
     )
     usable = _subtract_intervals([(seg_start, seg_end)], ex_pairs)
-    if sum(b - a for a, b in usable) < min_window_bytes:
+    usable_bytes = sum(b - a for a, b in usable)
+    if usable_bytes < min_window_bytes:
         return None
     in_cal = seg_start < CAL_WINDOW_END
-    is_tail = seg_end >= scan_end - 0x400
-    name = "verified_tail" if is_tail else ("cal_envelope" if in_cal else f"window_{run_idx}")
+    at_flash_end = seg_end >= scan_end - 0x400
+    is_tail = (
+        not in_cal
+        and at_flash_end
+        and (is_post_discontinuity_tail or usable_bytes < _TIGHT_CODE_TAIL_MAX_BYTES)
+    )
+    if is_tail:
+        name = "verified_tail"
+    elif in_cal:
+        name = "cal_envelope"
+    elif not is_post_discontinuity_tail:
+        name = "primary"
+    else:
+        name = f"window_{run_idx}"
     return DiscoveredFlashWindow(
         name=name,
         start=seg_start,
@@ -450,24 +467,36 @@ def discover_free_flash_windows(
 
     all_refs = l0_flash_refs | rom_lit_refs
     excluded_in_runs: list[int] = []
-    windows: list[DiscoveredFlashWindow] = []
+    candidate_segments: list[tuple[int, int, int]] = []
     for run_idx, (r_start, r_end) in enumerate(raw_runs):
         w_start = (r_start + boundary_margin + 3) & ~3
         w_end = (r_end if r_end == scan_end else (r_end - boundary_margin)) & ~3
         if w_end - w_start < min_window_bytes:
             continue
         for seg_start, seg_end in _subtract_intervals([(w_start, w_end)], checksum_exclusions):
-            win = _build_flash_window_segment(
-                seg_start,
-                seg_end,
-                run_idx=run_idx,
-                scan_end=scan_end,
-                min_window_bytes=min_window_bytes,
-                all_refs=all_refs,
-                excluded_in_runs=excluded_in_runs,
-            )
-            if win is not None:
-                windows.append(win)
+            if seg_end - seg_start >= min_window_bytes:
+                candidate_segments.append((run_idx, seg_start, seg_end))
+
+    code_seg_indices = [
+        idx
+        for idx, (_run_idx, seg_start, _seg_end) in enumerate(candidate_segments)
+        if seg_start >= CAL_WINDOW_END
+    ]
+    first_code_idx = code_seg_indices[0] if code_seg_indices else -1
+    windows: list[DiscoveredFlashWindow] = []
+    for idx, (run_idx, seg_start, seg_end) in enumerate(candidate_segments):
+        win = _build_flash_window_segment(
+            seg_start,
+            seg_end,
+            run_idx=run_idx,
+            scan_end=scan_end,
+            min_window_bytes=min_window_bytes,
+            all_refs=all_refs,
+            excluded_in_runs=excluded_in_runs,
+            is_post_discontinuity_tail=(first_code_idx >= 0 and idx > first_code_idx),
+        )
+        if win is not None:
+            windows.append(win)
 
     return FlashDiscoveryReport(
         layout_id=layout_id,

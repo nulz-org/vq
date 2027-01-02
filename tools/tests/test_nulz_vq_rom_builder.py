@@ -1066,3 +1066,45 @@ def test_packaged_plugin_zip_builds_stockless_without_repo_on_sys_path(
         check=False,
     )
     assert proc.returncode == 0, f"stdout={proc.stdout}\nstderr={proc.stderr}"
+
+
+def test_build_empty_budget_summary_largest_free_gap_splits_internal_exclusions(
+    vq_plugin: VqPlatformPlugin,
+    stock_images: dict[str, rom_homology.Image],
+) -> None:
+    """Empty budget largest_free_gap_bytes measures contiguous sub-runs, not summed usable bytes."""
+    from tools.nulz_vq_plugin.rom_builder_budget import build_empty_budget_summary
+
+    prov = vq_plugin.rom_builder_provider
+    # 7mfk primary [0x0D2108..0x0FFF80) is split by VQBH [0x0E1A00..0x0E1B80),
+    # 0x0F4240..0x0F4244, and 0x0FB61C..0x0FB620 -> largest gap is 0x0F4240 - 0x0E1B80 = 75456 B.
+    insp_7mfk = prov.inspect(stock_images["JK08A"].data)
+    assert insp_7mfk is not None and insp_7mfk.supported
+    empty_7mfk = build_empty_budget_summary(insp_7mfk.flash_windows, space="flash")
+    assert empty_7mfk.total_bytes == 187632
+    assert empty_7mfk.largest_free_gap_bytes == 75456
+
+    # jk78c cal_envelope [0x01CAAC..0x020000) split by 0x01E30C..0x01E310 and 0x01FE00..0x020000
+    # -> largest gap is 0x01FE00 - 0x01E310 = 6896 B (not 13136 B).
+    insp_jk78c = prov.inspect(stock_images["JK78C"].data)
+    assert insp_jk78c is not None and insp_jk78c.supported
+    empty_jk78c = build_empty_budget_summary(insp_jk78c.flash_windows, space="flash")
+    assert empty_jk78c.largest_free_gap_bytes == 6896
+
+    # Unsorted and overlapping exclusions inside a synthetic window still split cleanly.
+    synth_win = sdk.MemoryWindowSpec(
+        window_id="synth",
+        start=0x0D0000,
+        end=0x0E0000,
+        label="Synthetic",
+        space="flash",
+        audited=True,
+        excluded_ranges=(
+            sdk.ExcludedAddressRange(start=0x0D9000, end=0x0DA000, reason="late"),
+            sdk.ExcludedAddressRange(start=0x0D2000, end=0x0D4000, reason="early"),
+            sdk.ExcludedAddressRange(start=0x0D3000, end=0x0D5000, reason="overlap"),
+        ),
+    )
+    empty_synth = build_empty_budget_summary((synth_win,), space="flash")
+    assert empty_synth.total_bytes == 0xC000
+    assert empty_synth.largest_free_gap_bytes == 0x6000

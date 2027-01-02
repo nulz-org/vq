@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 from dataclasses import replace
 
 import pytest
@@ -171,6 +172,19 @@ def test_all_layout_profiles_satisfy_n_window_and_anchor_invariants():
             f"{layout_id}: header_anchor_addr outside carved verified Flash windows"
         )
 
+    # No artificial contiguous seams in Flash or RAM across all 33 layouts.
+    for layout_id, profile in layouts.items():
+        rom_sorted = sorted(profile.free_rom_windows, key=lambda w: w.start)
+        for left, right in itertools.pairwise(rom_sorted):
+            assert left.end < right.start, (
+                f"{layout_id}: contiguous Flash seam between {left.name!r} and {right.name!r}"
+            )
+        ram_sorted = sorted(profile.free_ram_windows, key=lambda w: w.start)
+        for left, right in itertools.pairwise(ram_sorted):
+            assert left.end < right.start, (
+                f"{layout_id}: contiguous RAM seam between {left.name!r} and {right.name!r}"
+            )
+
     jk78c = layouts["jk78c"]
     jk78c_carved = allocator.carve_intervals(
         jk78c.free_rom_windows, space="flash", flash_size=jk78c.rom_size
@@ -180,10 +194,21 @@ def test_all_layout_profiles_satisfy_n_window_and_anchor_invariants():
         ("cal_envelope", 0x0001E310, 0x0001FE00),
         ("verified_tail", 0x000FEC00, 0x000FFF80),
     ]
-    assert [w.name for w in layouts["1me3b"].free_ram_windows] == ["primary", "live_tuning"]
+    assert [(w.name, w.start, w.end) for w in layouts["1me3b"].free_ram_windows] == [
+        ("primary", 0xFFFF0C00, 0xFFFF7000),
+    ]
     assert layouts["1me3b"].free_ram == rom_address_profiles.AddressRange(0xFFFF0C00, 0xFFFF7000)
+    assert [
+        (w.name, w.start, w.end, [(e.start, e.end) for e in w.exclusions])
+        for w in layouts["1me3b"].free_rom_windows
+    ] == [
+        ("primary", 0x00139DC4, 0x0017FF80, []),
+    ]
     assert [(w.name, w.start, w.end) for w in layouts["1ek7a"].free_ram_windows] == [
         ("primary", 0xFFFF2100, 0xFFFF7000),
+    ]
+    assert [(w.name, w.start, w.end) for w in layouts["1ek7a"].free_rom_windows] == [
+        ("primary", 0x0015B6B0, 0x0017FF80),
     ]
     assert [(w.name, w.start, w.end) for w in layouts["1nd"].free_ram_windows] == [
         ("primary", 0xFFFF0C00, 0xFFFF7000),
@@ -197,9 +222,6 @@ def test_all_layout_profiles_satisfy_n_window_and_anchor_invariants():
         ("primary", 0xFFFF0C00, 0xFFFF1000),
         ("upper", 0xFFFF6600, 0xFFFF7000),
     ]
-    assert [w.name for w in layouts["jk00c"].free_rom_windows] == [
-        "primary",
-        "extension",
-        "verified_tail",
-    ]
+    assert [w.name for w in layouts["jk00c"].free_rom_windows] == ["primary"]
+    assert [w.name for w in layouts["7mfk"].free_ram_windows] == ["primary", "secondary"]
     assert launch_control.load_layout().payloads_ready

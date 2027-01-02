@@ -32,9 +32,8 @@ Audited free RAM 0xffff6000..0xffff6fff (4096 bytes) plus secondary \
 0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM \
 references; 0xffff013c..0xffff07ff debug monitor window excluded."""
 free_rom = """
-Audited 0xff erased flash across all member ROMs in primary \
-0x000e3000..0x000e6eff, extension 0x000e7000..0x000e80ff, and verified tail \
-0x000e8100..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
+Audited 0xff erased flash across all member ROMs in contiguous primary \
+0x000e3000..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -49,25 +48,11 @@ start = "ffff0c00"
 verified = true
 
 [[target.free_rom_windows]]
-end = "000e6f00"
+end = "000fff80"
+exclusions = [["000fb61c", "000fb620"]]
 is_tail = false
 name = "primary"
 start = "000e3000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000e8100"
-is_tail = false
-name = "extension"
-start = "000e7000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000fff80"
-exclusions = [["000fb61c", "000fb620"]]
-is_tail = true
-name = "verified_tail"
-start = "000e8100"
 verified = true
 
 [target.hcan1_mailbox_table]
@@ -102,9 +87,8 @@ Audited free RAM 0xffff6100..0xffff6fff (3840 bytes) plus secondary \
 0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM \
 references; 0xffff013c..0xffff07ff debug monitor window excluded."""
 free_rom = """
-Audited 0xff erased flash across all member ROMs in primary \
-0x000e3800..0x000e76ff, extension 0x000e7800..0x000e88ff, and verified tail \
-0x000e8900..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
+Audited 0xff erased flash across all member ROMs in contiguous primary \
+0x000e3800..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -119,25 +103,11 @@ start = "ffff0c00"
 verified = true
 
 [[target.free_rom_windows]]
-end = "000e7700"
+end = "000fff80"
+exclusions = [["000fb61c", "000fb620"]]
 is_tail = false
 name = "primary"
 start = "000e3800"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000e8900"
-is_tail = false
-name = "extension"
-start = "000e7800"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000fff80"
-exclusions = [["000fb61c", "000fb620"]]
-is_tail = true
-name = "verified_tail"
-start = "000e8900"
 verified = true
 
 [target.hcan1_mailbox_table]
@@ -174,10 +144,10 @@ DMAC CH2, and Service 0xA0/01 (1me3b_baseline, 106B zero-RAM NMI, entry \
 0x00131C28) audits verify 0xFFFF0C00..0xFFFF6FFF (25,600 bytes) free below \
 the 0xFFFF7000 stack watermark."""
 free_rom = """
-Erased flash intersection across all 4 sibling ROM(s) verifies primary \
-0x00141000..0x00144FFF and verified_tail 0x00145000..0x0017FF7F above the \
-0x0013FFEC/0x00140104 stock constants with zero stock references; \
-application checksums cover the full span."""
+Erased flash intersection across all 4 sibling ROMs verifies contiguous \
+primary 0x0013867c..0x0017ff7f (excluding stock constant hits \
+0x0013ffec..0x0013ffef and 0x00140104..0x00140107); application checksums \
+cover the full span."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -186,17 +156,11 @@ start = "ffff0c00"
 verified = true
 
 [[target.free_rom_windows]]
-end = "00145000"
+end = "0017ff80"
+exclusions = [["0013ffec", "0013fff0"], ["00140104", "00140108"]]
 is_tail = false
 name = "primary"
-start = "00141000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "0017ff80"
-is_tail = true
-name = "verified_tail"
-start = "00145000"
+start = "0013867c"
 verified = true
 
 [target.hcan1_mailbox_table]
@@ -231,9 +195,8 @@ Audited free RAM 0xffff6400..0xffff6fff (3072 bytes) plus secondary \
 0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM \
 references; 0xffff013c..0xffff07ff debug monitor window excluded."""
 free_rom = """
-Audited 0xff erased flash across all member ROMs in primary \
-0x000ec000..0x000efeff, extension 0x000f0000..0x000f10ff, and verified tail \
-0x000f1100..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
+Audited 0xff erased flash across all member ROMs in contiguous primary \
+0x000ec000..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -248,25 +211,11 @@ start = "ffff0c00"
 verified = true
 
 [[target.free_rom_windows]]
-end = "000eff00"
+end = "000fff80"
+exclusions = [["000fb61c", "000fb620"]]
 is_tail = false
 name = "primary"
 start = "000ec000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000f1100"
-is_tail = false
-name = "extension"
-start = "000f0000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000fff80"
-exclusions = [["000fb61c", "000fb620"]]
-is_tail = true
-name = "verified_tail"
-start = "000f1100"
 verified = true
 
 [target.hcan1_mailbox_table]
@@ -301,9 +250,8 @@ Audited free RAM 0xffff6400..0xffff6fff (3072 bytes) plus secondary \
 0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM \
 references; 0xffff013c..0xffff07ff debug monitor window excluded."""
 free_rom = """
-Audited 0xff erased flash across all member ROMs in primary \
-0x000ec400..0x000f02ff, extension 0x000f0400..0x000f14ff, and verified tail \
-0x000f1500..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
+Audited 0xff erased flash across all member ROMs in contiguous primary \
+0x000ec400..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -318,25 +266,11 @@ start = "ffff0c00"
 verified = true
 
 [[target.free_rom_windows]]
-end = "000f0300"
+end = "000fff80"
+exclusions = [["000fb61c", "000fb620"]]
 is_tail = false
 name = "primary"
 start = "000ec400"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000f1500"
-is_tail = false
-name = "extension"
-start = "000f0400"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000fff80"
-exclusions = [["000fb61c", "000fb620"]]
-is_tail = true
-name = "verified_tail"
-start = "000f1500"
 verified = true
 
 [target.hcan1_mailbox_table]
@@ -371,9 +305,8 @@ Audited free RAM 0xffff6400..0xffff6fff (3072 bytes) plus secondary \
 0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM \
 references; 0xffff013c..0xffff07ff debug monitor window excluded."""
 free_rom = """
-Audited 0xff erased flash across all member ROMs in primary \
-0x000ec400..0x000f02ff, extension 0x000f0400..0x000f14ff, and verified tail \
-0x000f1500..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
+Audited 0xff erased flash across all member ROMs in contiguous primary \
+0x000ec400..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -388,25 +321,11 @@ start = "ffff0c00"
 verified = true
 
 [[target.free_rom_windows]]
-end = "000f0300"
+end = "000fff80"
+exclusions = [["000fb61c", "000fb620"]]
 is_tail = false
 name = "primary"
 start = "000ec400"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000f1500"
-is_tail = false
-name = "extension"
-start = "000f0400"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000fff80"
-exclusions = [["000fb61c", "000fb620"]]
-is_tail = true
-name = "verified_tail"
-start = "000f1500"
 verified = true
 
 [target.hcan1_mailbox_table]
@@ -446,9 +365,9 @@ watermark. Service 0xA0 mode 0x01 briefly tests each word with ordinary \
 interrupts masked and restores it before unmasking; NMI handler writes zero \
 ECU RAM."""
 free_rom = """
-The stock image has an erased flash window from 0x00162000 through \
-0x00165FFF. The application checksums cover it. The runtime starts at \
-0x00162108."""
+Audited 0xff erased flash verifies contiguous primary 0x0015b6b0..0x0017ff7f \
+with zero stock references; application checksums cover the full span. \
+Canonical runtime starts at 0x00162108."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -457,17 +376,10 @@ start = "ffff2100"
 verified = true
 
 [[target.free_rom_windows]]
-end = "00166000"
+end = "0017ff80"
 is_tail = false
 name = "primary"
-start = "00162000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "0017ff80"
-is_tail = true
-name = "verified_tail"
-start = "00166000"
+start = "0015b6b0"
 verified = true
 
 [target.hcan1_mailbox_table]
@@ -512,9 +424,8 @@ Audited free RAM 0xffff6300..0xffff6fff (3,328 bytes) plus secondary \
 0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM \
 references; 0xffff013c..0xffff07ff debug monitor window excluded."""
 free_rom = """
-Audited 0xff erased flash across all member ROMs in primary \
-0x000ef000..0x000f2fff, extension 0x000f3000..0x000f40ff, and verified tail \
-0x000f4100..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
+Audited 0xff erased flash across all member ROMs in contiguous primary \
+0x000ef000..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -529,25 +440,11 @@ start = "ffff0c00"
 verified = true
 
 [[target.free_rom_windows]]
-end = "000f3000"
+end = "000fff80"
+exclusions = [["000fb61c", "000fb620"]]
 is_tail = false
 name = "primary"
 start = "000ef000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000f4100"
-is_tail = false
-name = "extension"
-start = "000f3000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000fff80"
-exclusions = [["000fb61c", "000fb620"]]
-is_tail = true
-name = "verified_tail"
-start = "000f4100"
 verified = true
 
 [target.hcan1_mailbox_table]
@@ -580,40 +477,27 @@ telemetry_zero_source = "ffff0d1e"
 [target.basis]
 free_ram = """
 TraceRamAccesses plus boot-kernel, linker-table, GBR, DMAC CH2, and Service \
-0xA0/01 audits verify 0xFFFF0C00 through 0xFFFF6FFF (25,600 bytes) free \
-above the 0xFFFF0B08 boot-kernel ceiling and below the 0xFFFF7000 stack \
-watermark: primary (0xFFFF0C00..0xFFFF1000) holds base runtime records and \
-live_tuning (0xFFFF1000..0xFFFF7000) holds expanded feature allocations."""
+0xA0/01 audits verify contiguous 0xffff0c00..0xffff6fff (25,600 bytes) free \
+above the 0xffff0b08 boot-kernel ceiling and below the 0xffff7000 stack \
+watermark."""
 free_rom = """
-AuditFreeRegion PASS for 0x00139dc4..0x0013feff: erased region with no \
-recovered stock ownership; scalar-alias references begin at 0x0013ffec, \
-above the declared end. Runtime uses the bounded 0x0013b108..0x0013efff \
-envelope."""
+Audited 0xff erased flash verifies contiguous primary 0x00139dc4..0x0017ff7f \
+(stock literals 0x0013ffec and 0x00140104 are instruction-verified pure \
+constants in PROVEN_SAFE_FLASH_LITERAL_ALLOWLIST, matching canonical \
+eeprom_persistence and lt_exp2d_2b878 placement); canonical base runtime \
+occupies 0x0013b108..0x0013efff with VQBH anchor at 0x0017fe00..0x0017ff7f."""
 
 [[target.free_ram_windows]]
-end = "ffff1000"
+end = "ffff7000"
 name = "primary"
 start = "ffff0c00"
 verified = true
 
-[[target.free_ram_windows]]
-end = "ffff7000"
-name = "live_tuning"
-start = "ffff1000"
-verified = true
-
 [[target.free_rom_windows]]
-end = "0013ff00"
+end = "0017ff80"
 is_tail = false
 name = "primary"
 start = "00139dc4"
-verified = true
-
-[[target.free_rom_windows]]
-end = "0017ff80"
-is_tail = true
-name = "verified_tail"
-start = "00140000"
 verified = true
 
 [target.hcan1_mailbox_table]
@@ -666,10 +550,9 @@ DMAC CH2, and Service 0xA0/01 (1me3b_baseline, 106B zero-RAM NMI, entry \
 0x00134864) audits verify 0xFFFF0C00..0xFFFF6FFF (25,600 bytes) free below \
 the 0xFFFF7000 stack watermark."""
 free_rom = """
-Erased flash intersection across all 1 sibling ROM(s) verifies primary \
-0x00141000..0x00144FFF and verified_tail 0x00145000..0x0017FF7F above the \
-0x0013FFEC/0x00140104 stock constants with zero stock references; \
-application checksums cover the full span."""
+Audited 0xff erased flash verifies contiguous primary 0x0013b93c..0x0017ff7f \
+(excluding stock constant hits 0x0013ffec..0x0013ffef and \
+0x00140104..0x00140107); application checksums cover the full span."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -678,17 +561,11 @@ start = "ffff0c00"
 verified = true
 
 [[target.free_rom_windows]]
-end = "00145000"
+end = "0017ff80"
+exclusions = [["0013ffec", "0013fff0"], ["00140104", "00140108"]]
 is_tail = false
 name = "primary"
-start = "00141000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "0017ff80"
-is_tail = true
-name = "verified_tail"
-start = "00145000"
+start = "0013b93c"
 verified = true
 
 [target.hcan1_mailbox_table]
@@ -726,8 +603,8 @@ DMAC CH2, and Service 0xA0/01 (1me3b_baseline, 106B zero-RAM NMI, entry \
 the 0xFFFF7000 stack watermark."""
 free_rom = """
 Erased flash intersection across both sibling ROMs (1MY2A, 1MY3A) verifies \
-primary 0x00154000..0x00157FFF and verified_tail 0x00158000..0x0017FF7F with \
-zero stock references; application checksums cover the full span."""
+contiguous primary 0x00154000..0x0017ff7f with zero stock references; \
+application checksums cover the full span."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -736,17 +613,10 @@ start = "ffff1d00"
 verified = true
 
 [[target.free_rom_windows]]
-end = "00158000"
+end = "0017ff80"
 is_tail = false
 name = "primary"
 start = "00154000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "0017ff80"
-is_tail = true
-name = "verified_tail"
-start = "00158000"
 verified = true
 
 [target.hcan1_mailbox_table]
@@ -781,9 +651,8 @@ Audited free RAM 0xffff6000..0xffff6fff (4096 bytes) plus secondary \
 0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM \
 references; 0xffff013c..0xffff07ff debug monitor window excluded."""
 free_rom = """
-Audited 0xff erased flash across all member ROMs in primary \
-0x000de800..0x000e26ff, extension 0x000e2800..0x000e38ff, and verified tail \
-0x000e3900..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
+Audited 0xff erased flash across all member ROMs in contiguous primary \
+0x000de800..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -798,25 +667,11 @@ start = "ffff0c00"
 verified = true
 
 [[target.free_rom_windows]]
-end = "000e2700"
+end = "000fff80"
+exclusions = [["000fb61c", "000fb620"]]
 is_tail = false
 name = "primary"
 start = "000de800"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000e3900"
-is_tail = false
-name = "extension"
-start = "000e2800"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000fff80"
-exclusions = [["000fb61c", "000fb620"]]
-is_tail = true
-name = "verified_tail"
-start = "000e3900"
 verified = true
 
 [target.hcan1_mailbox_table]
@@ -853,9 +708,10 @@ TraceRamAccesses plus boot-kernel, linker-table, GBR, DMAC CH2, and Service \
 across the 1ND0A executable census above the 0xFFFF0B08 boot-kernel ceiling \
 and below the 0xFFFF7000 stack watermark."""
 free_rom = """
-AuditFreeRegion PASS for 0x0012c990..0x0017ff7f: erased tail with no \
-recovered stock ownership; runtime uses the bounded 0x00132108..0x00135fff \
-envelope."""
+Audited 0xff erased flash across all 3 sibling ROMs verifies contiguous \
+primary 0x0012c990..0x0017ff7f (excluding stock constant hits \
+0x001312d0..0x001312d3 and 0x00140104..0x00140107); canonical runtime uses \
+0x00132108..0x00135fff."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -865,7 +721,8 @@ verified = true
 
 [[target.free_rom_windows]]
 end = "0017ff80"
-is_tail = true
+exclusions = [["001312d0", "001312d4"], ["00140104", "00140108"]]
+is_tail = false
 name = "primary"
 start = "0012c990"
 verified = true
@@ -912,9 +769,8 @@ Audited free RAM 0xffff6300..0xffff6fff (3,328 bytes) plus secondary \
 0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM \
 references; 0xffff013c..0xffff07ff debug monitor window excluded."""
 free_rom = """
-Audited 0xff erased flash across all member ROMs in primary \
-0x000ef000..0x000f2fff, extension 0x000f3000..0x000f40ff, and verified tail \
-0x000f4100..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
+Audited 0xff erased flash across all member ROMs in contiguous primary \
+0x000ef000..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -929,25 +785,11 @@ start = "ffff0c00"
 verified = true
 
 [[target.free_rom_windows]]
-end = "000f3000"
+end = "000fff80"
+exclusions = [["000fb61c", "000fb620"]]
 is_tail = false
 name = "primary"
 start = "000ef000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000f4100"
-is_tail = false
-name = "extension"
-start = "000f3000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000fff80"
-exclusions = [["000fb61c", "000fb620"]]
-is_tail = true
-name = "verified_tail"
-start = "000f4100"
 verified = true
 
 [target.hcan1_mailbox_table]
@@ -982,9 +824,8 @@ Audited free RAM 0xffff6300..0xffff6fff (3,328 bytes) plus secondary \
 0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM \
 references; 0xffff013c..0xffff07ff debug monitor window excluded."""
 free_rom = """
-Audited 0xff erased flash across all member ROMs in primary \
-0x000ef000..0x000f2fff, extension 0x000f3000..0x000f40ff, and verified tail \
-0x000f4100..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
+Audited 0xff erased flash across all member ROMs in contiguous primary \
+0x000ef000..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -999,25 +840,11 @@ start = "ffff0c00"
 verified = true
 
 [[target.free_rom_windows]]
-end = "000f3000"
+end = "000fff80"
+exclusions = [["000fb61c", "000fb620"]]
 is_tail = false
 name = "primary"
 start = "000ef000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000f4100"
-is_tail = false
-name = "extension"
-start = "000f3000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000fff80"
-exclusions = [["000fb61c", "000fb620"]]
-is_tail = true
-name = "verified_tail"
-start = "000f4100"
 verified = true
 
 [target.hcan1_mailbox_table]
@@ -1052,9 +879,8 @@ Audited free RAM 0xffff6300..0xffff6fff (3,328 bytes) plus secondary \
 0xffff0c00..0xffff0fff (1,024 bytes) with zero stock L0 or raw-ROM \
 references; 0xffff013c..0xffff07ff debug monitor window excluded."""
 free_rom = """
-Audited 0xff erased flash across all member ROMs in primary \
-0x000ef000..0x000f2fff, extension 0x000f3000..0x000f40ff, and verified tail \
-0x000f4100..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
+Audited 0xff erased flash across all member ROMs in contiguous primary \
+0x000ef000..0x000fff7f (excluding 0x000fb61c..0x000fb61f)."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -1069,25 +895,11 @@ start = "ffff0c00"
 verified = true
 
 [[target.free_rom_windows]]
-end = "000f3000"
+end = "000fff80"
+exclusions = [["000fb61c", "000fb620"]]
 is_tail = false
 name = "primary"
 start = "000ef000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000f4100"
-is_tail = false
-name = "extension"
-start = "000f3000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000fff80"
-exclusions = [["000fb61c", "000fb620"]]
-is_tail = true
-name = "verified_tail"
-start = "000f4100"
 verified = true
 
 [target.hcan1_mailbox_table]
@@ -1124,10 +936,9 @@ DMAC CH2, and Service 0xA0/01 (1me3b_baseline, 106B zero-RAM NMI, entry \
 0x00134A7C) audits verify 0xFFFF0C00..0xFFFF6FFF (25,600 bytes) free below \
 the 0xFFFF7000 stack watermark."""
 free_rom = """
-Erased flash intersection across all 1 sibling ROM(s) verifies primary \
-0x00141000..0x00144FFF and verified_tail 0x00145000..0x0017FF7F above the \
-0x0013FFEC/0x00140104 stock constants with zero stock references; \
-application checksums cover the full span."""
+Audited 0xff erased flash verifies contiguous primary 0x0013b538..0x0017ff7f \
+(excluding stock constant hits 0x0013ffec..0x0013ffef and \
+0x00140104..0x00140107); application checksums cover the full span."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -1136,17 +947,11 @@ start = "ffff0c00"
 verified = true
 
 [[target.free_rom_windows]]
-end = "00145000"
+end = "0017ff80"
+exclusions = [["0013ffec", "0013fff0"], ["00140104", "00140108"]]
 is_tail = false
 name = "primary"
-start = "00141000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "0017ff80"
-is_tail = true
-name = "verified_tail"
-start = "00145000"
+start = "0013b538"
 verified = true
 
 [target.hcan1_mailbox_table]
@@ -1194,17 +999,10 @@ start = "ffff2100"
 verified = true
 
 [[target.free_rom_windows]]
-end = "00166000"
+end = "0017ff80"
 is_tail = false
 name = "primary"
 start = "0015b77c"
-verified = true
-
-[[target.free_rom_windows]]
-end = "0017ff80"
-is_tail = true
-name = "verified_tail"
-start = "00166000"
 verified = true
 
 [target.hcan1_mailbox_table]
@@ -1241,10 +1039,10 @@ DMAC CH2, and Service 0xA0/01 (1me3b_baseline, 106B zero-RAM NMI, entry \
 0x00134574) audits verify 0xFFFF0C00..0xFFFF6FFF (25,600 bytes) free below \
 the 0xFFFF7000 stack watermark."""
 free_rom = """
-Erased flash intersection across all 3 sibling ROM(s) verifies primary \
-0x00141000..0x00144FFF and verified_tail 0x00145000..0x0017FF7F above the \
-0x0013FFEC/0x00140104 stock constants with zero stock references; \
-application checksums cover the full span."""
+Erased flash intersection across all 3 sibling ROMs verifies contiguous \
+primary 0x0013b048..0x0017ff7f (excluding stock constant hits \
+0x0013ffec..0x0013ffef and 0x00140104..0x00140107); application checksums \
+cover the full span."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -1253,17 +1051,11 @@ start = "ffff0c00"
 verified = true
 
 [[target.free_rom_windows]]
-end = "00145000"
+end = "0017ff80"
+exclusions = [["0013ffec", "0013fff0"], ["00140104", "00140108"]]
 is_tail = false
 name = "primary"
-start = "00141000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "0017ff80"
-is_tail = true
-name = "verified_tail"
-start = "00145000"
+start = "0013b048"
 verified = true
 
 [target.hcan1_mailbox_table]
@@ -1299,10 +1091,10 @@ Boot zero-fill, linker-table, GBR, DMAC CH2, and Service 0xA0/01 (gen_d_r2, \
 106B zero-RAM NMI, entry 0x15C674) audits verify 0xFFFF3800..0xFFFF6FFF \
 (14,336 bytes) free below the 0xFFFF7000 stack watermark."""
 free_rom = """
-Erased flash intersection across all 20 sibling ROMs verifies three windows \
-(primary 0x00164000..0x00167FFF, extension 0x00168000..0x0017DFEF, \
-verified_tail 0x0017F200..0x0017FF7F) bypassing the ROM-resident kernel \
-[0x17E000..0x17F194); application checksums cover the full span."""
+Erased flash intersection across all 20 sibling ROMs verifies two windows \
+(primary 0x00164000..0x0017dfef and verified_tail 0x0017f200..0x0017ff7f) \
+bypassing the ROM-resident kernel [0x17e000..0x17f194); application \
+checksums cover the full span."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -1311,17 +1103,10 @@ start = "ffff3800"
 verified = true
 
 [[target.free_rom_windows]]
-end = "00168000"
+end = "0017dff0"
 is_tail = false
 name = "primary"
 start = "00164000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "0017dff0"
-is_tail = false
-name = "extension"
-start = "00168000"
 verified = true
 
 [[target.free_rom_windows]]
@@ -1366,10 +1151,10 @@ and Service 0xA0/01 (gen_d_r2, 106B zero-RAM NMI, entry 0x0015d44c) audits \
 verify 0xFFFF3900..0xFFFF6FFF (14,080 bytes) free below the 0xFFFF7000 stack \
 watermark."""
 free_rom = """
-Erased flash intersection across all 6 sibling ROMs verifies three windows \
-(primary 0x00165000..0x00168FFF, extension 0x00169000..0x0017DFEF, \
-verified_tail 0x0017F200..0x0017FF7F) bypassing the ROM-resident kernel \
-[0x17E000..0x17F194); application checksums cover the full span."""
+Erased flash intersection across all 6 sibling ROMs verifies two windows \
+(primary 0x00165000..0x0017dfef and verified_tail 0x0017f200..0x0017ff7f) \
+bypassing the ROM-resident kernel [0x17e000..0x17f194); application \
+checksums cover the full span."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -1378,17 +1163,10 @@ start = "ffff3900"
 verified = true
 
 [[target.free_rom_windows]]
-end = "00169000"
+end = "0017dff0"
 is_tail = false
 name = "primary"
 start = "00165000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "0017dff0"
-is_tail = false
-name = "extension"
-start = "00169000"
 verified = true
 
 [[target.free_rom_windows]]
@@ -1432,10 +1210,10 @@ DMAC CH2, hidden Gen D buffer exclusions, and Service 0xA0/01 (gen_d_r2, \
 106B zero-RAM NMI, entry 0x001611d0) audits verify 0xFFFF4000..0xFFFF6FFF \
 (12,288 bytes) free below the 0xFFFF7000 stack watermark."""
 free_rom = """
-Erased flash intersection across all 6 sibling ROMs verifies three windows \
-(primary 0x00169000..0x0016CFFF, extension 0x0016D000..0x0017DFEF, \
-verified_tail 0x0017F200..0x0017FF7F) bypassing the ROM-resident kernel \
-[0x17E000..0x17F194); application checksums cover the full span."""
+Erased flash intersection across all 6 sibling ROMs verifies two windows \
+(primary 0x00169000..0x0017dfef and verified_tail 0x0017f200..0x0017ff7f) \
+bypassing the ROM-resident kernel [0x17e000..0x17f194); application \
+checksums cover the full span."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -1444,17 +1222,10 @@ start = "ffff4000"
 verified = true
 
 [[target.free_rom_windows]]
-end = "0016d000"
+end = "0017dff0"
 is_tail = false
 name = "primary"
 start = "00169000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "0017dff0"
-is_tail = false
-name = "extension"
-start = "0016d000"
 verified = true
 
 [[target.free_rom_windows]]
@@ -1498,10 +1269,10 @@ DMAC CH2, hidden Gen D buffer exclusions, and Service 0xA0/01 (gen_d_r7, \
 110B zero-RAM NMI, entry 0x00165d50) audits verify 0xFFFF4800..0xFFFF6FFF \
 (10,240 bytes) free below the 0xFFFF7000 stack watermark."""
 free_rom = """
-Erased flash intersection across all 6 sibling ROMs verifies three windows \
-(primary 0x0016D000..0x00170FFF, extension 0x00171000..0x0017DFEF, \
-verified_tail 0x0017F200..0x0017FF7F) bypassing the ROM-resident kernel \
-[0x17E000..0x17F194); application checksums cover the full span."""
+Erased flash intersection across all 6 sibling ROMs verifies two windows \
+(primary 0x0016d000..0x0017dfef and verified_tail 0x0017f200..0x0017ff7f) \
+bypassing the ROM-resident kernel [0x17e000..0x17f194); application \
+checksums cover the full span."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -1510,17 +1281,10 @@ start = "ffff4800"
 verified = true
 
 [[target.free_rom_windows]]
-end = "00171000"
+end = "0017dff0"
 is_tail = false
 name = "primary"
 start = "0016d000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "0017dff0"
-is_tail = false
-name = "extension"
-start = "00171000"
 verified = true
 
 [[target.free_rom_windows]]
@@ -1564,10 +1328,10 @@ Boot zero-fill, linker-table, GBR, DMAC CH2, and Service 0xA0/01 \
 0xFFFF3900..0xFFFF6FFF (14,080 bytes) free below the 0xFFFF7000 stack \
 watermark."""
 free_rom = """
-Erased flash intersection across all 15 sibling ROMs verifies three windows \
-(primary 0x00165000..0x00168FFF, extension 0x00169000..0x0017DFEF, \
-verified_tail 0x0017F200..0x0017FF7F) bypassing the ROM-resident kernel \
-[0x17E000..0x17F194); application checksums cover the full span."""
+Erased flash intersection across all 15 sibling ROMs verifies two windows \
+(primary 0x00165000..0x0017dfef and verified_tail 0x0017f200..0x0017ff7f) \
+bypassing the ROM-resident kernel [0x17e000..0x17f194); application \
+checksums cover the full span."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -1576,17 +1340,10 @@ start = "ffff3900"
 verified = true
 
 [[target.free_rom_windows]]
-end = "00169000"
+end = "0017dff0"
 is_tail = false
 name = "primary"
 start = "00165000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "0017dff0"
-is_tail = false
-name = "extension"
-start = "00169000"
 verified = true
 
 [[target.free_rom_windows]]
@@ -1625,13 +1382,17 @@ telemetry_completion = "inline_mb28"
 [target.basis]
 free_ram = """
 Feature layout manifests allocate proven free RAM 0xffff5d00..0xffff6fff \
-across Map Switching, Launch Control, CAN Telemetry, Rotational Idle, and \
-Live Tuning; base runtime occupies 0xffff5d00..0xffff5fff."""
+(4,864 bytes; Standby-RAM trailer ends at 0xffff5cf9, stack watermark at \
+0xffff7000) across Map Switching, Launch Control, CAN Telemetry, Rotational \
+Idle, and Live Tuning, plus audited secondary window 0xffff0c00..0xffff0fff \
+(1,024 bytes above the 0xffff0af4 boot-kernel copy ceiling, matching jl20a, \
+with the 0xffff013c..0xffff07ff SH7058 debug monitor excluded)."""
 free_rom = """
-Ghidra AuditFreeRegion verifies 0x000d2108..0x000e1c29 as erased flash \
-across the exact 7MFKAVN86 family; base runtime occupies \
-0x000d2108..0x000d5fff with active extensions and growth reserves declared \
-in the per-feature layout manifests."""
+Erased 0xff flash intersection across all 4 sibling ROMs (JK00A, JK03A, \
+JK03B, JK08A) verifies 0x000d2108..0x000fff7f (excluding stock literal hits \
+0x000f4240..0x000f4243 and 0x000fb61c..0x000fb61f); base canonical runtime \
+occupies 0x000d2108..0x000d5fff with VQBH anchor reserved at \
+0x000e1a00..0x000e1b7f and application checksums covering the full span."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -1639,8 +1400,15 @@ name = "primary"
 start = "ffff5d00"
 verified = true
 
+[[target.free_ram_windows]]
+end = "ffff1000"
+name = "secondary"
+start = "ffff0c00"
+verified = true
+
 [[target.free_rom_windows]]
-end = "000e1c2a"
+end = "000fff80"
+exclusions = [["000f4240", "000f4244"], ["000fb61c", "000fb620"]]
 is_tail = false
 name = "primary"
 start = "000d2108"
@@ -1680,9 +1448,9 @@ Boot zero-fill, linker-table, GBR, DMAC CH2, and Service 0xA0/01 \
 0xFFFF1D00..0xFFFF6FFF (21,248 bytes) free below the 0xFFFF7000 stack \
 watermark."""
 free_rom = """
-Erased flash intersection across all 26 sibling ROMs verifies primary \
-0x00159000..0x0015CFFF and verified_tail 0x0015D000..0x0017FF7F with zero \
-stock references; application checksums cover the full span."""
+Erased flash intersection across all 26 sibling ROMs verifies contiguous \
+primary 0x00159000..0x0017ff7f with zero stock references; application \
+checksums cover the full span."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -1691,17 +1459,10 @@ start = "ffff1d00"
 verified = true
 
 [[target.free_rom_windows]]
-end = "0015d000"
+end = "0017ff80"
 is_tail = false
 name = "primary"
 start = "00159000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "0017ff80"
-is_tail = true
-name = "verified_tail"
-start = "0015d000"
 verified = true
 
 [target.hcan1_mailbox_table]
@@ -1738,8 +1499,11 @@ pointer-literal audits verify 0xFFFF6000..0xFFFF6FFF (4,096 bytes above the \
 plus 0xFFFF0C00..0xFFFF0FFF (1,024 bytes above the 0xFFFF0AF4 boot-kernel \
 ceiling, excluding the 0xFFFF013C..0xFFFF0800 SH7058 debug monitor)."""
 free_rom = """
-AuditFreeRegion PASS for 0x000de800..0x000e26ff: 16,128 bytes of 0xff with \
-zero instructions, data, functions, or references."""
+Audited 0xff erased flash verifies contiguous 0x000de020..0x000fff7f \
+(excluding stock literal 0x000fb61c..0x000fb61f) with zero stock code or \
+data references; canonical runtime occupies 0x000de808..0x000e26ff with VQBH \
+anchor at 0x000ffe00..0x000fff7f and application checksums covering the full \
+span."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -1754,24 +1518,11 @@ start = "ffff0c00"
 verified = true
 
 [[target.free_rom_windows]]
-end = "000e2700"
+end = "000fff80"
+exclusions = [["000fb61c", "000fb620"]]
 is_tail = false
 name = "primary"
-start = "000de800"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000e3900"
-is_tail = false
-name = "extension"
-start = "000e2800"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000fff80"
-is_tail = true
-name = "verified_tail"
-start = "000ffe00"
+start = "000de020"
 verified = true
 
 [target.hcan1_mailbox_table]
@@ -1808,8 +1559,11 @@ pointer-literal audits verify 0xFFFF6000..0xFFFF6FFF (4,096 bytes above the \
 plus 0xFFFF0C00..0xFFFF0FFF (1,024 bytes above the 0xFFFF0AF4 boot-kernel \
 ceiling, excluding the 0xFFFF013C..0xFFFF0800 SH7058 debug monitor)."""
 free_rom = """
-AuditFreeRegion PASS for 0x000de800..0x000e26ff: 16,128 bytes of 0xff with \
-zero instructions, data, functions, or references."""
+Audited 0xff erased flash verifies contiguous 0x000de75c..0x000fff7f \
+(excluding stock literal 0x000fb61c..0x000fb61f) with zero stock code or \
+data references; canonical runtime occupies 0x000de808..0x000e26ff with VQBH \
+anchor at 0x000ffe00..0x000fff7f and application checksums covering the full \
+span."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -1824,24 +1578,11 @@ start = "ffff0c00"
 verified = true
 
 [[target.free_rom_windows]]
-end = "000e2700"
+end = "000fff80"
+exclusions = [["000fb61c", "000fb620"]]
 is_tail = false
 name = "primary"
-start = "000de800"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000e3900"
-is_tail = false
-name = "extension"
-start = "000e2800"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000fff80"
-is_tail = true
-name = "verified_tail"
-start = "000ffe00"
+start = "000de75c"
 verified = true
 
 [target.hcan1_mailbox_table]
@@ -1881,10 +1622,11 @@ plus 0xFFFF0C00..0xFFFF0FFF (1,024 bytes above the 0xFFFF0AF4 boot-kernel \
 ceiling, excluding the 0xFFFF013C..0xFFFF0800 SH7058 debug monitor)."""
 free_rom = """
 Two-window Flash allocation across erased cal_envelope \
-0x0001ccb0..0x0001ffff (map_switching core) and verified_tail \
+0x0001ccb0..0x0001ffff (stock literal 0x0001e30c is an instruction-verified \
+unsigned comparison constant 123660 in PROVEN_SAFE_FLASH_LITERAL_ALLOWLIST, \
+matching canonical map_switching slot placement) and verified_tail \
 0x000fcddc..0x000fff7f (split CAN telemetry, cruise-free, EEPROM \
-persistence, and VQBH anchor); zero real stock references enter either \
-window."""
+persistence, and VQBH anchor)."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -1962,10 +1704,11 @@ plus 0xFFFF0C00..0xFFFF0FFF (1,024 bytes above the 0xFFFF0AF4 boot-kernel \
 ceiling, excluding the 0xFFFF013C..0xFFFF0800 SH7058 debug monitor)."""
 free_rom = """
 Two-window Flash allocation across erased cal_envelope \
-0x0001cd14..0x0001ffff (map_switching core) and verified_tail \
+0x0001cd14..0x0001ffff (stock literal 0x0001e30c is an instruction-verified \
+unsigned comparison constant 123660 in PROVEN_SAFE_FLASH_LITERAL_ALLOWLIST, \
+matching canonical map_switching slot placement) and verified_tail \
 0x000fd980..0x000fff7f (split CAN telemetry, cruise-free, EEPROM \
-persistence, and VQBH anchor); zero real stock references enter either \
-window."""
+persistence, and VQBH anchor)."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -2137,18 +1880,11 @@ start = "ffff0c00"
 verified = true
 
 [[target.free_rom_windows]]
-end = "000e1c2a"
+end = "000fff80"
+exclusions = [["000f4240", "000f4244"], ["000fb61c", "000fb620"]]
 is_tail = false
 name = "primary"
 start = "000d1cc4"
-verified = true
-
-[[target.free_rom_windows]]
-end = "000fff80"
-exclusions = [["000f4240", "000f4244"], ["000fb61c", "000fb620"]]
-is_tail = true
-name = "verified_tail"
-start = "000e1c2a"
 verified = true
 
 [target.hcan1_mailbox_table]
@@ -2185,9 +1921,9 @@ Boot zero-fill, linker-table, GBR, DMAC CH2, and Service 0xA0/01 \
 0xFFFF1D00..0xFFFF6FFF (21,248 bytes) free below the 0xFFFF7000 stack \
 watermark."""
 free_rom = """
-Erased flash intersection across all 28 sibling ROMs verifies primary \
-0x00154000..0x00157FFF and verified_tail 0x00158000..0x0017FF7F with zero \
-stock references; application checksums cover the full span."""
+Erased flash intersection across all 28 sibling ROMs verifies contiguous \
+primary 0x00154000..0x0017ff7f with zero stock references; application \
+checksums cover the full span."""
 
 [[target.free_ram_windows]]
 end = "ffff7000"
@@ -2196,17 +1932,10 @@ start = "ffff1d00"
 verified = true
 
 [[target.free_rom_windows]]
-end = "00158000"
+end = "0017ff80"
 is_tail = false
 name = "primary"
 start = "00154000"
-verified = true
-
-[[target.free_rom_windows]]
-end = "0017ff80"
-is_tail = true
-name = "verified_tail"
-start = "00158000"
 verified = true
 
 [target.hcan1_mailbox_table]

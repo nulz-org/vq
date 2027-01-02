@@ -1,31 +1,18 @@
 {
   "free_ram_windows": [
     {
-      "end": 4294905856,
+      "end": 4294930432,
       "name": "primary",
       "start": 4294904832,
-      "verified": true
-    },
-    {
-      "end": 4294930432,
-      "name": "live_tuning",
-      "start": 4294905856,
       "verified": true
     }
   ],
   "free_rom_windows": [
     {
-      "end": 1310464,
+      "end": 1572736,
       "is_tail": false,
       "name": "primary",
       "start": 1285572,
-      "verified": true
-    },
-    {
-      "end": 1572736,
-      "is_tail": true,
-      "name": "verified_tail",
-      "start": 1310720,
       "verified": true
     }
   ],

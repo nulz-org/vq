@@ -9,17 +9,10 @@
   ],
   "free_rom_windows": [
     {
-      "end": 1466368,
+      "end": 1572736,
       "is_tail": false,
       "name": "primary",
       "start": 1423228,
-      "verified": true
-    },
-    {
-      "end": 1572736,
-      "is_tail": true,
-      "name": "verified_tail",
-      "start": 1466368,
       "verified": true
     }
   ],

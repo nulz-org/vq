@@ -104,7 +104,13 @@ class AddressInterval:
 
 @dataclass(frozen=True)
 class MemoryWindow:
-    """Declared Flash or RAM allocation window with optional exclusions."""
+    """Declared Flash or RAM allocation window with optional exclusions.
+
+    ``is_tail=True`` marks a separate post-discontinuity tail window (such as a
+    Gen D tail past the ROM-resident kernel or a tight SH7058 tail separated
+    from ``cal_envelope``), not merely a single coalesced window extending to
+    the end of Flash.
+    """
 
     name: str
     start: int
@@ -374,9 +380,10 @@ def carve_intervals(  # noqa: PLR0913
     """Validate windows and return carved usable sub-intervals in deterministic order.
 
     Strictly forbids any Flash window below ``0x008200`` (even if unverified or
-    disabled), skips unverified windows, skips tail windows unless opted in via
-    ``allow_tail_windows=True`` with ``verified=True``, rejects overlapping
-    usable windows, and carves out all declared exclusions and reserved ranges.
+    disabled), skips unverified windows, skips separate post-discontinuity tail
+    windows (``is_tail=True``) unless opted in via ``allow_tail_windows=True``
+    with ``verified=True``, rejects overlapping usable windows, and carves out
+    all declared exclusions and reserved ranges.
     """
     if space not in ("flash", "ram"):
         raise AllocationError(f"unsupported memory space {space!r}")

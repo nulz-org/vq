@@ -508,3 +508,67 @@ def test_build_patch_pack_cli_check_passes_offline() -> None:
         rom for lay in doc["layouts"].values() for rom in lay.get("can_telemetry_only_roms", ())
     }
     assert icc_roms == {"1BF2A", "1CA5A", "1CJ1A", "1CJ1B"}
+
+
+def test_flash_window_literal_exclusion_invariant_fails_closed() -> None:
+    doc = load_patch_pack(PATCH_PACK_DIR)
+    # Subset check across layouts carrying exclusions and machine-verified allowlist proofs.
+    audited_ids = ("1me3b", "1nd", "jk71b", "jk75c", "7mfk", "jk00c", "jk00d")
+    subset = {lid: copy.deepcopy(doc["layouts"][lid]) for lid in audited_ids}
+    assert build_patch_pack.check_declared_flash_window_literal_exclusions(subset, root=ROOT) == []
+
+    # Removing an exclusion on an explicitly-excluded layout fails closed.
+    for lid, expected_hex in (
+        ("1nd", "0x1312d0"),
+        ("7mfk", "0x0f4240"),
+        ("jk00c", "0x0fb61c"),
+    ):
+        mutated = {lid: copy.deepcopy(doc["layouts"][lid])}
+        mutated[lid]["free_rom_windows"][0].pop("exclusions", None)
+        failures = build_patch_pack.check_declared_flash_window_literal_exclusions(
+            mutated, root=ROOT
+        )
+        assert failures, f"{lid}: expected uncovered stock literal failure"
+        assert any(expected_hex in msg for msg in failures), failures
+
+    # Clearing the allowlist fails closed on layouts relying on instruction-verified proofs.
+    for lid, expected_hex in (
+        ("1me3b", "0x13ffec"),
+        ("1me3b", "0x140104"),
+        ("jk71b", "0x01e30c"),
+        ("jk75c", "0x01e30c"),
+    ):
+        failures = build_patch_pack.check_declared_flash_window_literal_exclusions(
+            {lid: copy.deepcopy(doc["layouts"][lid])},
+            root=ROOT,
+            allowlist={},
+        )
+        assert any(expected_hex in msg for msg in failures), (lid, expected_hex, failures)
+
+    # Incomplete or bogus load_sites in an allowlist proof fail closed against actual ROM bytes.
+    incomplete_proof = build_patch_pack.SafeFlashLiteralProof(
+        layout_id="jk75c",
+        value=0x0001E30C,
+        load_sites=(0x0D92A2,),
+        proof="Missing second mov.l site 0x0D93AE.",
+    )
+    incomplete_failures = build_patch_pack.check_declared_flash_window_literal_exclusions(
+        {"jk75c": copy.deepcopy(doc["layouts"]["jk75c"])},
+        root=ROOT,
+        allowlist={("jk75c", 0x0001E30C): incomplete_proof},
+    )
+    assert any("load_sites" in msg for msg in incomplete_failures), incomplete_failures
+
+    # Malformed allowlist entry fails closed.
+    bad_proof = build_patch_pack.SafeFlashLiteralProof(
+        layout_id="jk75c",
+        value=0x0001E30C,
+        load_sites=(),
+        proof="",
+    )
+    bad_failures = build_patch_pack.check_declared_flash_window_literal_exclusions(
+        {"jk75c": copy.deepcopy(doc["layouts"]["jk75c"])},
+        root=ROOT,
+        allowlist={("jk75c", 0x0001E30C): bad_proof},
+    )
+    assert len(bad_failures) >= 2
