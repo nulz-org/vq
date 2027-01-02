@@ -5,9 +5,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from patches import live_tuning, map_switching, rom_address_profiles, runtime_targets
+from patches import layout_build_spec, live_tuning, rom_address_profiles, runtime_targets
+from patches._layout_build_spec_ms import partition_map_families
 from tools.mapkit import (
     definition_model,
+    definition_projections,
     editor_ranges,
     vq37_native_tables,
 )
@@ -16,48 +18,36 @@ from tools.protocols import live_tuning_protocol
 _LIVE_TUNING_PROTOCOL = "vq_ramtune_v1"
 _DUAL_MAF_BANK1_ADDR = 0x00014274
 _DUAL_MAF_BANK2_ADDR = 0x000141F4
-_DUAL_MAF_LINKED: dict[int, tuple[int, ...]] = {
-    _DUAL_MAF_BANK1_ADDR: (_DUAL_MAF_BANK2_ADDR,),
-    _DUAL_MAF_BANK2_ADDR: (_DUAL_MAF_BANK1_ADDR,),
-}
-_ME3B_DUAL_MAF_BANK1_ADDR = 0x00015996
-_ME3B_DUAL_MAF_BANK2_ADDR = 0x00015916
-_ME3B_DUAL_MAF_LINKED: dict[int, tuple[int, ...]] = {
-    _ME3B_DUAL_MAF_BANK1_ADDR: (_ME3B_DUAL_MAF_BANK2_ADDR,),
-    _ME3B_DUAL_MAF_BANK2_ADDR: (_ME3B_DUAL_MAF_BANK1_ADDR,),
-}
-# Verified direct-indexed 1ME3B native arrays in 0x000B2F2C that read via
-# mov.w @(r0, rN) without invoking any of the 39 hooked interpolation routines.
-_ME3B_DIRECT_MEMORY_NATIVE_ADDRS: frozenset[int] = frozenset(
+# Verified direct-indexed VQ37 native arrays that read via mov.w @(r0, rN)
+# without invoking any hooked interpolation routine.
+_DIRECT_MEMORY_NATIVE_IDENTIFIERS: frozenset[str] = frozenset(
     {
-        0x00015D54,
-        0x00016AF6,
+        "request_transition_recovery_decrement",
+        "request_transition_reference_multiplier",
     }
 )
 # Tables and axes with verified direct Flash reads outside the hooked
 # interpolation routines (ETCS/DBW primary + validation copies and the Ignition
 # Engine Load axis whose terminal breakpoint is read directly by
-# ignition_bfs_ramp_builder).
-_JK08A_DIRECT_READ_FLASH_ONLY_ADDRS: frozenset[int] = frozenset(
-    {
-        0x0000E98E,  # Requested Torque Conversion by QH0 (primary)
-        0x000175C8,  # Requested Torque Conversion by QH0 (validation mirror)
-        0x00011D0C,  # Requested Torque Conversion by QH0 Y-axis (primary)
-        0x00018716,  # Requested Torque Conversion by QH0 Y-axis (validation mirror)
-        0x00013202,  # Throttle Angle-to-Area Conversion (primary)
-        0x00018766,  # Throttle Angle-to-Area Conversion (validation mirror)
-        0x00011EBE,  # Ignition Engine Load X-axis (direct top-breakpoint read at 0x0004BCD0)
-    }
+# ignition_bfs_ramp_builder). Projected to every non-7mfk layout from JK08A.
+_JK08A_DIRECT_READ_FLASH_ONLY_ANCHORS: tuple[tuple[str, str], ...] = (
+    ("Map", "0000e98e"),  # Requested Torque Conversion by QH0 (primary)
+    ("Map", "000175c8"),  # Requested Torque Conversion by QH0 (validation mirror)
+    ("Axis", "00011d0c"),  # Requested Torque Conversion by QH0 Y-axis (primary)
+    ("Axis", "00018716"),  # Requested Torque Conversion by QH0 Y-axis (validation mirror)
+    ("Map", "00013202"),  # Throttle Angle-to-Area Conversion (primary)
+    ("Map", "00018766"),  # Throttle Angle-to-Area Conversion (validation mirror)
+    ("Axis", "00011ebe"),  # Ignition Engine Load X-axis (direct top-breakpoint read)
 )
-_ME3B_DIRECT_READ_FLASH_ONLY_ADDRS: frozenset[int] = frozenset(
+_JK08A_DIRECT_READ_FLASH_ONLY_ADDRS: frozenset[int] = frozenset(
+    int(addr_hex, 16) for _ent, addr_hex in _JK08A_DIRECT_READ_FLASH_ONLY_ANCHORS
+)
+_MS_LIMITER_FAMILY_KEYS: frozenset[str] = frozenset(
     {
-        0x0000FA7C,  # Requested Torque Conversion by QH0 (primary)
-        0x00019C34,  # Requested Torque Conversion by QH0 (validation mirror)
-        0x00013561,  # Requested Torque Conversion by QH0 Y-axis (primary)
-        0x0001B018,  # Requested Torque Conversion by QH0 Y-axis (validation mirror)
-        0x00014832,  # Throttle Angle-to-Area Conversion (primary)
-        0x0001B078,  # Throttle Angle-to-Area Conversion (validation mirror)
-        0x00013716,  # Ignition Engine Load X-axis (direct top-breakpoint clamp at 0x000743B8)
+        "rev_limit_fuel_cut",
+        "rev_limit_throttle_cut",
+        "rev_limit_fuel_cut_caps",
+        "rev_limit_fuel_cut_curves",
     }
 )
 _PARENT_LIVE_AXIS_CAPS: frozenset[str] = frozenset(
@@ -165,100 +155,82 @@ def _serialize_direct_scalars(
     ]
 
 
-def _load_7mfk_live_tuning_context() -> dict[str, Any]:
-    """Build exact 7MFK live-tuning classification tables from patch owners."""
-    cfg = live_tuning.default_jk08a_config()
-    ms_layout = map_switching.load_layout()
-
-    scalar_by_name = {spec.name: spec for spec in live_tuning.JK08A_DIRECT_SCALARS}
-    direct_scalars = tuple(
-        spec
-        for spec in live_tuning.JK08A_DIRECT_SCALARS
-        if not spec.requires_mscf and spec.rom_addr is not None
-    )
-
-    ms_limiters: dict[int, tuple[int, int, int]] = {}
-    hooked_implicit_1d: set[int] = {_DUAL_MAF_BANK1_ADDR, _DUAL_MAF_BANK2_ADDR}
-    for family in ms_layout.families:
-        if family.key in ("rev_limit_fuel_cut", "rev_limit_throttle_cut"):
-            spec = scalar_by_name[family.key]
-            sub_off = int(family.selected_offset)
-            for slot_idx, addr in enumerate(family.all_slot_addresses):
-                ms_limiters[addr] = (spec.scalar_id, sub_off, slot_idx)
-        elif family.adapter in ("full_dfco_adapter", "idle_ignition_adapter"):
-            hooked_implicit_1d.update(family.all_slot_addresses)
-
-    rom_meta = {
-        "protocol": _LIVE_TUNING_PROTOCOL,
-        "allowed_windows": [[start, end] for start, end in cfg.allowed_windows],
-        "capabilities": ["ram_overlay", "direct_scalar", "ms_limiter_shadow"],
-        "bus_coexistence": "shared_can_control",
-        "safety_semantics": list(_VQ_LIVE_SAFETY_SEMANTICS),
-        "protocol_meta": {
-            "config_addr": live_tuning.JK08A_CONFIG_ADDR,
-            "pool_size": cfg.pool_size,
-            "pool_base": live_tuning.JK08A_POOL_BASE,
-            "max_slots": cfg.max_slots,
-            "max_slot_length": live_tuning_protocol.MAX_SLOT_LENGTH,
-            "staging_size": live_tuning_protocol.STAGING_SIZE,
-            "direct_scalars": _serialize_direct_scalars(live_tuning.JK08A_DIRECT_SCALARS),
-        },
+def _resolve_projected_live_anchors(
+    profile: rom_address_profiles.AddressProfile,
+) -> tuple[int, int, frozenset[int]]:
+    """Resolve Dual-MAF bank addresses and direct-read flash-only addresses for ``profile``."""
+    if profile.is_canonical_7mfk:
+        return (
+            _DUAL_MAF_BANK1_ADDR,
+            _DUAL_MAF_BANK2_ADDR,
+            _JK08A_DIRECT_READ_FLASH_ONLY_ADDRS,
+        )
+    proj = definition_projections.projection_for_rom(profile.canonical_rom)
+    if proj is None:
+        raise ValueError(
+            f"{profile.canonical_rom}: missing definition projection for live_tuning anchors"
+        )
+    by_ent_src = {
+        (binding.entity, binding.source.lower()): int(binding.target, 16)
+        for binding in proj.bindings
+        if binding.mapped
     }
-    return {
-        "rom_meta": rom_meta,
-        "allowed_windows": cfg.allowed_windows,
-        "max_slot_length": live_tuning_protocol.MAX_SLOT_LENGTH,
-        "direct_scalars": direct_scalars,
-        "ms_limiters": ms_limiters,
-        "hooked_implicit_1d": frozenset(hooked_implicit_1d),
-        "all_implicit_1d_hooked": False,
-        "native_hooked_2d": frozenset(),
-        "native_hooked_1d_explicit": frozenset(),
-        "native_hooked_1d_implicit": frozenset(),
-        "dual_maf_linked": _DUAL_MAF_LINKED,
-        "direct_read_flash_only_addrs": _JK08A_DIRECT_READ_FLASH_ONLY_ADDRS,
-    }
+    try:
+        dual_maf_b1 = by_ent_src[("Map", f"{_DUAL_MAF_BANK1_ADDR:08x}")]
+        dual_maf_b2 = by_ent_src[("Map", f"{_DUAL_MAF_BANK2_ADDR:08x}")]
+        direct_read_addrs = frozenset(
+            by_ent_src[anchor] for anchor in _JK08A_DIRECT_READ_FLASH_ONLY_ANCHORS
+        )
+    except KeyError as exc:
+        raise ValueError(
+            f"{profile.canonical_rom}: missing projected live_tuning anchor {exc.args[0]!r}"
+        ) from exc
+    return dual_maf_b1, dual_maf_b2, direct_read_addrs
 
 
-def _load_1me3b_live_tuning_context() -> dict[str, Any]:
-    """Build exact 1ME3B live-tuning classification tables from patch owners."""
-    cfg = live_tuning.default_1me3b_config()
-    target = runtime_targets.load_runtime_target("1ME3B")
-    ms_layout = target.map_layout
+def _derive_allowed_windows_for_layout(
+    ms_layout: Any,  # noqa: ANN401
+    profile: rom_address_profiles.AddressProfile,
+) -> tuple[tuple[int, int], ...]:
+    """Derive stock calibration + non-rev-limit ``MS_SLOTS*`` allowed windows."""
+    windows: list[tuple[int, int]] = [(0x00008200, 0x00020000)]
+    for sec in partition_map_families(ms_layout, profile):
+        spans = [
+            (copy_addr, copy_addr + fam.byte_length)
+            for fam in sec.families
+            if not fam.key.startswith("rev_limit_")
+            for copy_addr in fam.copies
+        ]
+        if not spans:
+            continue
+        spans.sort()
+        merged: list[tuple[int, int]] = [spans[0]]
+        for lo, hi in spans[1:]:
+            prev_lo, prev_hi = merged[-1]
+            if lo <= prev_hi:
+                merged[-1] = (prev_lo, max(prev_hi, hi))
+            else:
+                merged.append((lo, hi))
+        windows.extend(merged)
+    windows.sort()
+    return tuple(windows)
 
-    scalar_by_name = {spec.name: spec for spec in live_tuning.ME3B_DIRECT_SCALARS}
-    direct_scalars = tuple(
-        spec
-        for spec in live_tuning.ME3B_DIRECT_SCALARS
-        if not spec.requires_mscf and spec.rom_addr is not None
-    )
 
-    ms_limiters: dict[int, tuple[int, int, int]] = {}
-    ms_slots_by_canon: dict[int, tuple[int, ...]] = {}
-    for family in ms_layout.families:
-        ms_slots_by_canon[family.canonical_address] = family.all_slot_addresses
-        if family.key in (
-            "rev_limit_fuel_cut_caps",
-            "rev_limit_fuel_cut_curves",
-            "rev_limit_throttle_cut",
-        ):
-            spec = scalar_by_name[family.key]
-            sub_off = int(family.selected_offset)
-            for slot_idx, addr in enumerate(family.all_slot_addresses):
-                ms_limiters[addr] = (spec.scalar_id, sub_off, slot_idx)
-
-    # All 39 fused interpolation routines (20 2D + 9 explicit 1D + 10 implicit 1D)
-    # are hooked on 1ME3B. Target-native VQ37 tables in vq37-native-tables.toml
-    # emit with family="direct-row-major" / "direct-indexed" even when accessed
-    # through those 39 routines; classify each native table (and its Map 2..5
-    # copies) by its verified lookup mechanism, excluding unhooked 1x1 scalars
-    # and direct-indexed arrays.
-    native_1m = vq37_native_tables.load_registry()["1ME3B"]
+def _classify_native_vq37_tables(
+    canonical_rom: str,
+    *,
+    is_fused: bool,
+    ms_limiters: dict[int, tuple[int, int, int]],
+    ms_slots_by_canon: dict[int, tuple[int, ...]],
+) -> tuple[set[int], set[int], set[int]]:
+    native_entry = vq37_native_tables.load_registry().get(canonical_rom)
     native_hooked_2d: set[int] = set()
     native_hooked_1d_explicit: set[int] = set()
     native_hooked_1d_implicit: set[int] = set()
-    for tbl in native_1m.tables:
-        if tbl.address in ms_limiters or tbl.address in _ME3B_DIRECT_MEMORY_NATIVE_ADDRS:
+    if native_entry is None:
+        return native_hooked_2d, native_hooked_1d_explicit, native_hooked_1d_implicit
+    for tbl in native_entry.tables:
+        if tbl.address in ms_limiters or tbl.identifier in _DIRECT_MEMORY_NATIVE_IDENTIFIERS:
             continue
         addrs = ms_slots_by_canon.get(tbl.address, (tbl.address,))
         if tbl.height > 1:
@@ -266,52 +238,106 @@ def _load_1me3b_live_tuning_context() -> dict[str, Any]:
         elif tbl.width > 1:
             if tbl.axis_x:
                 native_hooked_1d_explicit.update(addrs)
-            else:
+            elif is_fused:
                 native_hooked_1d_implicit.update(addrs)
+    return native_hooked_2d, native_hooked_1d_explicit, native_hooked_1d_implicit
+
+
+def _load_live_tuning_context(rom: str) -> dict[str, Any] | None:
+    """Build exact data-driven live-tuning classification tables for any LT-enabled layout."""
+    profile = rom_address_profiles.load_registry().get(rom.upper())
+    if profile is None:
+        return None
+    spec = layout_build_spec.build_layout_spec(profile.canonical_rom)
+    if not (spec.capabilities.get("live_tuning") and spec.capabilities["live_tuning"].supported):
+        return None
+
+    canonical_rom = profile.canonical_rom
+    is_fused = profile.interp_model == "fused"
+    target = runtime_targets.load_runtime_target(canonical_rom)
+    ms_layout = target.map_layout
+
+    all_scalars = live_tuning.scalars_for_rom(canonical_rom)
+    scalar_by_name = {s.name: s for s in all_scalars}
+    direct_scalars = tuple(s for s in all_scalars if not s.requires_mscf and s.rom_addr is not None)
+
+    ms_limiters: dict[int, tuple[int, int, int]] = {}
+    ms_slots_by_canon: dict[int, tuple[int, ...]] = {}
+    ms_implicit_1d: set[int] = set()
+    for family in ms_layout.families:
+        ms_slots_by_canon[family.canonical_address] = family.all_slot_addresses
+        if family.key in _MS_LIMITER_FAMILY_KEYS:
+            scalar_spec = scalar_by_name[family.key]
+            sub_off = int(family.selected_offset)
+            for slot_idx, addr in enumerate(family.all_slot_addresses):
+                ms_limiters[addr] = (scalar_spec.scalar_id, sub_off, slot_idx)
+        elif not is_fused and family.adapter in ("full_dfco_adapter", "idle_ignition_adapter"):
+            ms_implicit_1d.update(family.all_slot_addresses)
+
+    dual_maf_b1, dual_maf_b2, direct_read_addrs = _resolve_projected_live_anchors(profile)
+    dual_maf_linked: dict[int, tuple[int, ...]] = {
+        dual_maf_b1: (dual_maf_b2,),
+        dual_maf_b2: (dual_maf_b1,),
+    }
+    native_2d, native_1d_exp, native_1d_imp = _classify_native_vq37_tables(
+        canonical_rom,
+        is_fused=is_fused,
+        ms_limiters=ms_limiters,
+        ms_slots_by_canon=ms_slots_by_canon,
+    )
+
+    cfg = live_tuning.default_config_for_rom(canonical_rom)
+    if profile.is_canonical_7mfk:
+        allowed_windows = cfg.allowed_windows
+        pm_extra: dict[str, Any] = {
+            "config_addr": live_tuning.JK08A_CONFIG_ADDR,
+            "pool_size": cfg.pool_size,
+            "pool_base": live_tuning.JK08A_POOL_BASE,
+        }
+    elif profile.layout_id == "1me3b":
+        allowed_windows = cfg.allowed_windows
+        pm_extra = {
+            "config_addr": live_tuning.ME3B_CONFIG_ADDR,
+            "pool_size": cfg.pool_size,
+            "pool_base": live_tuning.ME3B_POOL_BASE,
+        }
+    else:
+        allowed_windows = _derive_allowed_windows_for_layout(ms_layout, profile)
+        pm_extra = {
+            "pool_size": 0,
+            "pool_base": 0,
+        }
 
     rom_meta = {
         "protocol": _LIVE_TUNING_PROTOCOL,
-        "allowed_windows": [[start, end] for start, end in cfg.allowed_windows],
+        "allowed_windows": [[start, end] for start, end in allowed_windows],
         "capabilities": ["ram_overlay", "direct_scalar", "ms_limiter_shadow"],
         "bus_coexistence": "shared_can_control",
         "safety_semantics": list(_VQ_LIVE_SAFETY_SEMANTICS),
         "protocol_meta": {
-            "config_addr": live_tuning.ME3B_CONFIG_ADDR,
-            "pool_size": cfg.pool_size,
-            "pool_base": live_tuning.ME3B_POOL_BASE,
+            **pm_extra,
             "max_slots": cfg.max_slots,
             "max_slot_length": live_tuning_protocol.MAX_SLOT_LENGTH,
             "staging_size": live_tuning_protocol.STAGING_SIZE,
-            "direct_scalars": _serialize_direct_scalars(live_tuning.ME3B_DIRECT_SCALARS),
+            "direct_scalars": _serialize_direct_scalars(all_scalars),
         },
     }
     return {
         "rom_meta": rom_meta,
-        "allowed_windows": cfg.allowed_windows,
+        "allowed_windows": allowed_windows,
         "max_slot_length": live_tuning_protocol.MAX_SLOT_LENGTH,
         "direct_scalars": direct_scalars,
         "ms_limiters": ms_limiters,
         "hooked_implicit_1d": frozenset(
-            {_ME3B_DUAL_MAF_BANK1_ADDR, _ME3B_DUAL_MAF_BANK2_ADDR} | native_hooked_1d_implicit
+            {dual_maf_b1, dual_maf_b2} | ms_implicit_1d | native_1d_imp
         ),
-        "all_implicit_1d_hooked": True,
-        "native_hooked_2d": frozenset(native_hooked_2d),
-        "native_hooked_1d_explicit": frozenset(native_hooked_1d_explicit),
-        "native_hooked_1d_implicit": frozenset(native_hooked_1d_implicit),
-        "dual_maf_linked": _ME3B_DUAL_MAF_LINKED,
-        "direct_read_flash_only_addrs": _ME3B_DIRECT_READ_FLASH_ONLY_ADDRS,
+        "all_implicit_1d_hooked": is_fused,
+        "native_hooked_2d": frozenset(native_2d),
+        "native_hooked_1d_explicit": frozenset(native_1d_exp),
+        "native_hooked_1d_implicit": frozenset(native_1d_imp),
+        "dual_maf_linked": dual_maf_linked,
+        "direct_read_flash_only_addrs": direct_read_addrs,
     }
-
-
-def _load_live_tuning_context(rom: str) -> dict[str, Any] | None:
-    profile = rom_address_profiles.load_registry().get(rom.upper())
-    if profile is None:
-        return None
-    if profile.is_canonical_7mfk:
-        return _load_7mfk_live_tuning_context()
-    if profile.layout_id == "1me3b":
-        return _load_1me3b_live_tuning_context()
-    return None
 
 
 def _classify_live_tuning_axis(axis: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
