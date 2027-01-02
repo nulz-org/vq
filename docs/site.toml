@@ -1,0 +1,99 @@
+schema_version = 1
+
+[site]
+id = "vq"
+title = "nulz vq"
+repo = "nulz-org/vq"
+default_branch = "master"
+docs_root = "docs"
+unused_asset_allowlist = ["assets/logo.svg"]
+
+[[include]]
+source = "rom-images/support-matrix.md"
+target = "support-matrix.md"
+
+[external_sites]
+studio = "https://docs.nulz.org/studio/"
+
+[[nav]]
+title = "Overview"
+path = "index.md"
+
+[[nav]]
+title = "Getting Started"
+items = [
+    { title = "Supported Interfaces", path = "interfaces.md" },
+    { title = "ROM Support Matrix", path = "support-matrix.md" },
+]
+
+[[nav]]
+title = "Feature Guides"
+items = [
+    { title = "Custom ROM Builder", path = "guides/custom-rom-builder.md" },
+    { title = "ECU Maps & Parameters", path = "guides/ecu-maps.md" },
+    { title = "Map Switching", path = "guides/map-switching.md" },
+    { title = "Live Tuning", path = "guides/live-tuning.md" },
+    { title = "High-Speed Telemetry", path = "guides/high-speed-telemetry.md" },
+    { title = "Launch Control", path = "guides/launch-control.md" },
+    { title = "Rotational Idle", path = "guides/rotational-idle.md" },
+    { title = "ECU Flashing & Cloning", path = "guides/ecu-flashing-cloning.md" },
+    { title = "Service Functions", path = "guides/service-functions.md" },
+    { title = "TCM Support", path = "guides/tcm-support.md" },
+]
+
+[[ownership]]
+code = ["patches/live_tuning/**"]
+docs = ["docs/guides/live-tuning.md", "docs/guides/custom-rom-builder.md"]
+
+[[ownership]]
+code = ["patches/map_switching/**"]
+docs = ["docs/guides/map-switching.md", "docs/guides/custom-rom-builder.md"]
+
+[[ownership]]
+code = ["patches/can_telemetry/**"]
+docs = ["docs/guides/high-speed-telemetry.md", "docs/guides/custom-rom-builder.md"]
+
+[[ownership]]
+code = ["patches/launch_control/**"]
+docs = ["docs/guides/launch-control.md", "docs/guides/custom-rom-builder.md"]
+
+[[ownership]]
+code = ["patches/rotational_idle/**"]
+docs = ["docs/guides/rotational-idle.md", "docs/guides/custom-rom-builder.md"]
+
+[[ownership]]
+code = ["patches/build_rom.py", "patches/features.toml", "tools/rom_builder/**"]
+docs = ["docs/guides/custom-rom-builder.md", "docs/index.md"]
+
+[[ownership]]
+code = ["tools/hitachi_flasher/**"]
+docs = ["docs/guides/ecu-flashing-cloning.md", "docs/interfaces.md"]
+
+[[ownership]]
+code = ["tools/nulz_vq_plugin/**"]
+docs = [
+    "docs/index.md",
+    "docs/interfaces.md",
+    "docs/guides/custom-rom-builder.md",
+    "docs/guides/ecu-maps.md",
+    "docs/guides/service-functions.md",
+    "docs/guides/tcm-support.md",
+]
+
+[[ownership]]
+code = ["defs/analysis/tcm/**"]
+docs = ["docs/guides/tcm-support.md", "docs/interfaces.md"]
+
+[[ownership]]
+code = ["patches/hardware-results.toml"]
+docs = [
+    "rom-images/support-matrix.md",
+    "docs/guides/custom-rom-builder.md",
+    "docs/guides/ecu-flashing-cloning.md",
+    "docs/guides/high-speed-telemetry.md",
+    "docs/guides/launch-control.md",
+    "docs/guides/live-tuning.md",
+    "docs/guides/map-switching.md",
+    "docs/guides/rotational-idle.md",
+    "docs/guides/tcm-support.md",
+]

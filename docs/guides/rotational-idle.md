@@ -63,4 +63,4 @@ Enable a configurable rotating cylinder fuel-cut idle ("ghost cam" / anti-lag st
 
 - [Rotational Idle specification](../../patches/rotational_idle/rotational-idle.md)
 - [Cruise control switch configuration](../../patches/cruise-control-switch.md)
-- [Hardware test results](../../patches/hardware-results.toml)
+- [Hardware verification status](../../rom-images/support-matrix.md#hardware-verification-status) and [hardware test results](../../patches/hardware-results.toml)

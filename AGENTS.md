@@ -80,6 +80,11 @@ VQ35HR, VQ37VHR on Renesas SH7058/SH7059 SH-2E). Active target: owned
 - Keep machine facts in TOML/CSV owners (no hardcoded counts in prose; one
   generator and one consistency check per generated section; never parse prose
   to recover machine facts).
+- Keep user-facing documentation in sync with code changes: check the
+  `[[ownership]]` map in `docs/site.toml`, update affected pages in `docs/` or
+  regenerate `rom-images/support-matrix.md#hardware-status` via
+  `uv run python -m tools.docs_hardware_status`, and validate with
+  `make docs-check` when docs or owned feature surfaces change.
 - Test hygiene:
   - Assert structural invariants, contracts, and exact affected entries (no
     hardcoded repo-wide counts or prose wording outside generator tests).

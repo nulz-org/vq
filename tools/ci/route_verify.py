@@ -241,6 +241,21 @@ TOOLS_TESTS_PREFIXES = (
 
 PIN_TRACER_PREFIXES = ("tools/pin-tracer/",)
 
+DOCS_PREFIXES = ("docs/",)
+DOCS_EXACT = frozenset(
+    {
+        "rom-images/support-matrix.md",
+        "patches/hardware-results.toml",
+        "patches/features.toml",
+        "tools/docs_hardware_status.py",
+        "pyproject.toml",
+        "uv.lock",
+        ".github/workflows/verify.yml",
+        "Makefile",
+        "tools/ci/route_verify.py",
+    }
+)
+
 KB_TESTS_MARKDOWN_EXACT = frozenset(
     {
         "tools/kb/SPEC.md",
@@ -291,6 +306,7 @@ class RouteDecision:
     patches_tests: bool
     tools_tests: bool
     pin_tracer: bool
+    docs: bool = False
     firmware_layouts: tuple[str, ...] = ()
     firmware_tier: str = "auto"
 
@@ -366,6 +382,7 @@ class RouteDecision:
             "firmware_tier": firmware_tier,
             "graph": str(self.graph).lower(),
             "pin_tracer": str(self.pin_tracer).lower(),
+            "docs": str(self.docs).lower(),
             "need_match_cache": str(need_match_cache).lower(),
             "has_offline": str(bool(matrix)).lower(),
             "offline_matrix": json.dumps(matrix, separators=(",", ":")),
@@ -443,6 +460,10 @@ def _matches_pin_tracer(path: str) -> bool:
     return path in WORKFLOW_FILES or path.startswith(PIN_TRACER_PREFIXES)
 
 
+def _matches_docs(path: str) -> bool:
+    return path in DOCS_EXACT or path.startswith(DOCS_PREFIXES)
+
+
 def _merge_base(root: Path, base: str, head: str) -> str:
     if not base or not head:
         return ""
@@ -480,6 +501,7 @@ def route_changes(
         patches_tests=any(_matches_patches_tests(path) for path in items),
         tools_tests=any(_matches_tools_tests(path) for path in items),
         pin_tracer=any(_matches_pin_tracer(path) for path in items),
+        docs=any(_matches_docs(path) for path in items),
         firmware_layouts=firmware_layouts,
         firmware_tier=firmware_tier,
     )
@@ -618,6 +640,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             patches_tests=True,
             tools_tests=True,
             pin_tracer=True,
+            docs=True,
         )
     else:
         if not args.base or not args.head:

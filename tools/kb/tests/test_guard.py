@@ -227,6 +227,67 @@ class EditTest(GuardCase):
         )
         self.assertIsNotNone(self.denied("Write", file_path=guide, content="# Guide\n"))
 
+    def test_multiple_marked_sections_in_one_file_are_all_protected(self):
+        multi_guide = (
+            "# Guide\n\n"
+            "Prose before.\n\n"
+            "<!-- kb:begin -->\nFirst generated.\n<!-- kb:end -->\n\n"
+            "Middle prose.\n\n"
+            "<!-- extra:begin -->\nSecond generated.\n<!-- extra:end -->\n"
+        )
+        multi_proj = (
+            PROJECTIONS
+            + '\n[[projection]]\npath = "GUIDE.md#extra"\n'
+            + 'generator = "tools/extra.py"\ninputs = ["tools/extra.py"]\n'
+            + 'consumers = []\nread = "open"\n'
+        )
+        root = make_repo(
+            Path(self.scratch.name).resolve() / "multi",
+            {
+                "GUIDE.md": multi_guide,
+                "tools/kb/projections.toml": multi_proj,
+                "tools/extra.py": "",
+            },
+        )
+        multi_guard = project.hook.Guard(root)
+        guide = str(root / "GUIDE.md")
+        self.assertIsNone(
+            multi_guard.decide(
+                "Edit",
+                {
+                    "file_path": guide,
+                    "old_string": "Middle prose.",
+                    "new_string": "Updated prose.",
+                },
+            )
+        )
+        self.assertIn(
+            "the kb section of GUIDE.md",
+            multi_guard.decide(
+                "Edit",
+                {"file_path": guide, "old_string": "First generated.", "new_string": "x"},
+            ),
+        )
+        self.assertIn(
+            "the extra section of GUIDE.md",
+            multi_guard.decide(
+                "Edit",
+                {"file_path": guide, "old_string": "Second generated.", "new_string": "x"},
+            ),
+        )
+        self.assertIn(
+            "the extra section of GUIDE.md",
+            multi_guard.decide(
+                "apply_patch",
+                {
+                    "command": (
+                        "*** Begin Patch\n*** Update File: GUIDE.md\n@@\n"
+                        "-Second generated.\n+Edited.\n*** End Patch\n"
+                    )
+                },
+            ),
+        )
+
 
 class PatchTest(GuardCase):
     def patch(self, text):

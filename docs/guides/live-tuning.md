@@ -6,10 +6,8 @@ Edit calibration maps, axes, and key fueling or limiter scalars directly in ECU 
 
 ## Requirements and compatibility
 
-- Supported layouts:
-  - **`7mfk`** (VQ25HR / `JK00A`, `JK03A`, `JK03B`, `JK08A`) – layered with High-Speed Telemetry, vehicle-verified.
-  - **`1me3b`** (VQ37VHR SH7059) – standalone over Map Switching or layered with High-Speed Telemetry, KOEO bench-verified (running-engine road validation pending).
-- Check the [support matrix](../../rom-images/support-matrix.md#feature-targets) and [hardware results](../../patches/hardware-results.toml) for current layout status.
+- Supported on qualified Hitachi SH7058 and SH7059 layouts listed in the [support matrix](../../rom-images/support-matrix.md#feature-targets); hardware-verified in-vehicle on `7mfk` (`23710-JK08A`) and on bench KOEO on `1me3b` (`23710-1ME3B`).
+- Check the [support matrix](../../rom-images/support-matrix.md#feature-targets), [hardware verification status](../../rom-images/support-matrix.md#hardware-verification-status), and [hardware results](../../patches/hardware-results.toml) for current layout status.
 - Requires a custom ROM built with **Live Tuning (LTCF v1 / RamTune)** enabled and flashed to the ECU, plus an active CAN adapter connection (not Listen-Only mode).
 
 ## Setup in `nulz studio`
@@ -60,4 +58,4 @@ Edit calibration maps, axes, and key fueling or limiter scalars directly in ECU 
 
 - [Live Tuning specification](../../patches/live_tuning/live-tuning.md)
 - [ROM Builder architecture](../../patches/rom-builder.md)
-- [Hardware test results](../../patches/hardware-results.toml)
+- [Hardware verification status](../../rom-images/support-matrix.md#hardware-verification-status) and [hardware test results](../../patches/hardware-results.toml)

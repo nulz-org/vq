@@ -33,6 +33,7 @@ jobs:
       firmware_tier: ${{ steps.filter.outputs.firmware_tier }}
       graph: ${{ steps.filter.outputs.graph }}
       pin_tracer: ${{ steps.filter.outputs.pin_tracer }}
+      docs: ${{ steps.filter.outputs.docs }}
       need_match_cache: ${{ steps.filter.outputs.need_match_cache }}
       match_cache_key: ${{ steps.filter.outputs.match_cache_key }}
       has_offline: ${{ steps.filter.outputs.has_offline }}
@@ -363,3 +364,39 @@ jobs:
           node-version: "24"
       - name: make test-js
         run: make test-js
+
+  docs:
+    name: Docs
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: nulz-org/docs
+          ref: v0.1.0
+          path: tmp/docs-tool
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.12.19"
+          enable-cache: true
+      - name: Install locked docs environment
+        run: uv sync --frozen --group docs
+      - name: Verify hardware-status projection
+        run: uv run --frozen --group docs python -m tools.docs_hardware_status --check
+      - name: Stage and build Zensical docs
+        run: |
+          uv run --project tmp/docs-tool --frozen nulz-docs stage --repo . --out tmp/docs-stage
+          uv run --frozen --group docs zensical build -f tmp/docs-stage/zensical.toml
+      - name: Docs ownership summary
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          uv run --project tmp/docs-tool --frozen nulz-docs ownership --repo . --base "$BASE_SHA" | tee -a "$GITHUB_STEP_SUMMARY"

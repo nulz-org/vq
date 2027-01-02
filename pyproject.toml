@@ -27,6 +27,9 @@ dev = [
     "ty>=1.5.0",
     "vulture>=2.16",
 ]
+docs = [
+    "zensical>=0.1,<1",
+]
 
 [tool.uv]
 package = false
