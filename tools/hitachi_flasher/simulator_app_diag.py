@@ -37,6 +37,7 @@ class _HitachiAppDiagnosticsMixin:
         diag_routine_stop_busy_left: int
         diag_dyn_lids: dict[int, list[tuple[str, int, int]]]
         diag_active_dyn_lid: int | None
+        diag_dtcs: list[tuple[int, int]]
 
         def _enqueue_response(self, pdu: bytes) -> None: ...
         def _nrc(self, sid: int, nrc: int) -> None: ...
@@ -97,6 +98,7 @@ class _HitachiAppDiagnosticsMixin:
         self.diag_vin_record = bytearray(19)
         self.diag_ws_ram = {}
         self.diag_ws_eeprom = {}
+        self.diag_dtcs = []
         self._reset_app_diag_volatile()
 
     def _reset_app_diag_volatile(self) -> None:
@@ -331,6 +333,31 @@ class _HitachiAppDiagnosticsMixin:
         self.diag_dyn_lids[lid] = entries
         self.diag_active_dyn_lid = lid
         self._enqueue_response(bytes((0x6C, lid)))
+
+    def _handle_app_17(self, pdu: bytes) -> None:
+        if not self._require_c0_session(0x17):
+            return
+        if len(pdu) != 3:
+            self._nrc(0x17, 0x13)
+            return
+        records = bytearray((0x57, len(self.diag_dtcs) & 0xFF))
+        for raw_code, status in self.diag_dtcs:
+            records.extend(struct.pack(">HB", raw_code & 0xFFFF, status & 0xFF))
+        self._enqueue_response(bytes(records))
+
+    def _handle_app_14(self, pdu: bytes) -> None:
+        if len(pdu) != 3:
+            self._nrc(0x14, 0x13)
+            return
+        if self.session == 0xC0:
+            if self.diag_nats_locked:
+                self._nrc(0x14, 0x22)
+                return
+        elif self.session != 0xFB:
+            self._nrc(0x14, 0x80)
+            return
+        self.diag_dtcs.clear()
+        self._enqueue_response(bytes((0x54, pdu[1], pdu[2])))
 
     def _handle_app_21_dynamic(self, lid: int) -> bool:
         if not (0xE0 <= lid <= 0xEF):

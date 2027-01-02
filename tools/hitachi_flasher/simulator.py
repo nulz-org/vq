@@ -524,7 +524,11 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin, _HitachiAppDiagnosticsMixin):
         self._nrc(0x27, 0x12)
 
     def _handle_app_diag_service(self, sid: int, pdu: bytes) -> bool:
-        if sid == 0x2C:
+        if sid == 0x14:
+            self._handle_app_14(pdu)
+        elif sid == 0x17:
+            self._handle_app_17(pdu)
+        elif sid == 0x2C:
             self._handle_app_2c(pdu)
         elif sid == 0x30:
             self._handle_app_30(pdu)

@@ -147,6 +147,13 @@ Permitted without separate confirmation:
 - For ICE/EFI physics, calibration theory, control coupling, and OEM
   cross-checks: consult `engine-calibration-kb` MCP and pair with target ROM
   bytes and `kb` evidence.
+- For live Hitachi SH7058/SH7059 CAN operations (`identify`, `read`, `write`,
+  `recover`, `dtcs`, `vqbh`): use the official CLI
+  `uv run python -m tools.hitachi_flasher` rather than ad hoc transport scripts
+  so adapters are configured via
+  `HitachiCanFlashProvider().preferred_transport_config()` (`interface="iso15765"`
+  for SM2) with periodic progress/rate/ETA reporting (see
+  `tools/hitachi_flasher/README.md`).
 
 <!-- kb:begin -->
 

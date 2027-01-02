@@ -38,6 +38,9 @@ ALLOWED_DEPENDENCIES: Mapping[str, frozenset[str]] = {
     "tools.nulz_vq_plugin": frozenset(
         {"romcore", "tools.protocols", "tools.rom_builder", "tools.hitachi_flasher"}
     ),
+    "tools.hitachi_flasher.cli": frozenset(
+        {"tools.hitachi_flasher", "tools.nulz_vq_plugin", "tools.rom_builder"}
+    ),
 }
 
 PACKAGE_DIRS: tuple[tuple[str, str], ...] = (
@@ -71,24 +74,11 @@ PATCH_FEATURE_PACKAGES: tuple[str, ...] = (
     "rotational_idle",
     "live_tuning",
 )
-PATCH_FACADE_CONSUMER_DIRS: tuple[str, ...] = (
-    "tools/sh_elf_run",
-    "tools/mapkit",
-    "tools/romviz",
-)
+PATCH_FACADE_CONSUMER_DIRS: tuple[str, ...] = ("tools/sh_elf_run", "tools/mapkit", "tools/romviz")
 _PATCHES_CORE_FORBIDDEN_MODULES: frozenset[str] = frozenset(
-    {
-        "target_symbols",
-        "registry",
-        "_registry_romviz",
-        "runtime_targets",
-        "build_rom",
-    }
+    {"target_symbols", "registry", "_registry_romviz", "runtime_targets", "build_rom"}
 )
-_PATCHES_CORE_FORBIDDEN_PREFIXES: tuple[str, ...] = (
-    "_runtime_targets_",
-    "_build_rom_",
-)
+_PATCHES_CORE_FORBIDDEN_PREFIXES: tuple[str, ...] = ("_runtime_targets_", "_build_rom_")
 
 
 @dataclass(frozen=True)
@@ -103,25 +93,16 @@ class Violation:
         return f"{loc}: [{self.kind}] {self.message}"
 
 
-_ROOT_LAYER_MAP: Mapping[str, str] = {
-    "romcore": "romcore",
-    "kb": "kb",
-    "patches": "patches",
-}
-_TOOLS_SUBPACKAGE_ALIASES: Mapping[str, str] = {
-    "romcore": "romcore",
-    "kb": "kb",
-}
-
-
+_ROOT_LAYER_MAP: Mapping[str, str] = {"romcore": "romcore", "kb": "kb", "patches": "patches"}
+_TOOLS_SUBPACKAGE_ALIASES: Mapping[str, str] = {"romcore": "romcore", "kb": "kb"}
 _ZERO_TOOLS_LAYERS: frozenset[str] = frozenset(
-    {
-        "romcore",
-        "tools.protocols",
-        "tools.rom_builder",
-        "tools.hitachi_flasher",
-    }
+    {"romcore", "tools.protocols", "tools.rom_builder", "tools.hitachi_flasher"}
 )
+
+
+def _is_hitachi_flasher_cli_name(name: str) -> bool:
+    stem = name.removesuffix(".py")
+    return stem in ("__main__", "cli") or stem.startswith("_cli_")
 
 
 def _classify_target(module: str) -> str | None:
@@ -136,6 +117,8 @@ def _classify_target(module: str) -> str | None:
         sub = parts[1]
         if sub in _TOOLS_SUBPACKAGE_ALIASES:
             return _TOOLS_SUBPACKAGE_ALIASES[sub]
+        if sub == "hitachi_flasher" and len(parts) >= 3 and _is_hitachi_flasher_cli_name(parts[2]):
+            return "tools.hitachi_flasher.cli"
         candidate = f"tools.{sub}"
         if candidate in ALLOWED_DEPENDENCIES:
             return candidate
@@ -398,6 +381,7 @@ def _check_bundled_self_containment(root: Path) -> list[Violation]:
             ("tools/rom_builder", "tools.rom_builder"),
         )
         for path in _iter_scoped_python_files(root, rel_dir)
+        if not (bundle_pkg == "tools.hitachi_flasher" and _is_hitachi_flasher_cli_name(path.name))
     ]
     targets.extend(
         (root / rel, "tools/protocols", "tools.protocols")
@@ -723,11 +707,16 @@ def check_repository(root: Path = ROOT) -> list[Violation]:
     violations: list[Violation] = []
     edges: dict[str, set[str]] = defaultdict(set)
 
-    for rel_dir, source_pkg in PACKAGE_DIRS:
-        allowed = ALLOWED_DEPENDENCIES[source_pkg]
+    for rel_dir, base_pkg in PACKAGE_DIRS:
         for path in _iter_scoped_python_files(root, rel_dir):
+            source_pkg = (
+                "tools.hitachi_flasher.cli"
+                if base_pkg == "tools.hitachi_flasher" and _is_hitachi_flasher_cli_name(path.name)
+                else base_pkg
+            )
+            allowed = ALLOWED_DEPENDENCIES[source_pkg]
             rel_path = path.relative_to(root).as_posix()
-            pkg_parts = _file_package_parts(root, rel_dir, source_pkg, path)
+            pkg_parts = _file_package_parts(root, rel_dir, base_pkg, path)
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=rel_path)
             violations.extend(_check_sys_path_mutations(rel_path, tree))
             if source_pkg == "kb":

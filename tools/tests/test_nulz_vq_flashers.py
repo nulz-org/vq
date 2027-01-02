@@ -1048,3 +1048,116 @@ def test_hitachi_provider_forwards_data_pack_vqbh_anchors(tmp_path: Path) -> Non
     assert res_blk.ok is True, res_blk.detail
     assert res_blk.bytes_transferred == len(tuned_bytes) - LOW_ROM_END
     assert spy.seen_anchors[-1] == (custom_anchor, extra_anchor)
+
+
+def test_hitachi_provider_rejects_raw_can_sm2_connection_fail_closed() -> None:
+    """Fail closed when raw-CAN Sm2Connection (hardware_isotp_max_pdu_size is None) is used."""
+
+    class Sm2Connection(_StubConn):
+        def __init__(self, *, hw_pdu: int | None, iface: str) -> None:
+            super().__init__(
+                TransportConfig(provider_id="sm2", interface=iface, protocol=iface, channel="128:1")
+            )
+            self._hw_pdu = hw_pdu
+
+        @property
+        def hardware_isotp_max_pdu_size(self) -> int | None:
+            return self._hw_pdu
+
+    class _SimRawCanSm2Connection(Sm2Connection):
+        def __init__(self, sim: HitachiEcuSimulator) -> None:
+            super().__init__(hw_pdu=None, iface="can")
+            self._sim = sim
+
+        def flush(self) -> None:
+            pass
+
+        def send_frame(
+            self,
+            can_id: int,
+            data: bytes,
+            *,
+            is_extended_id: bool = False,
+            is_remote_frame: bool = False,
+            timeout_s: float = 0.1,
+        ) -> None:
+            del is_extended_id, is_remote_frame, timeout_s
+            self._sim.send(hf.CanFrame(arbitration_id=can_id, data=bytes(data)))
+
+        def recv_frame(self, timeout_s: float = 0.1) -> Any:
+            return self._sim.recv(timeout_s)
+
+    class _PythonCanRawConn(_StubConn):
+        def __init__(self) -> None:
+            super().__init__(
+                TransportConfig(provider_id="python-can", interface="pcan", protocol="can")
+            )
+
+    t = [0.0]
+
+    def _clk() -> float:
+        t[0] += 0.001
+        return t[0]
+
+    provider = HitachiCanFlashProvider(clock=_clk, sleep=lambda _s: None)
+    raw_sm2 = Sm2Connection(hw_pdu=None, iface="can")
+    hw_sm2 = Sm2Connection(hw_pdu=4095, iface="iso15765")
+    pcan_raw = _PythonCanRawConn()
+    stock = build_synthetic_rom(rom_size=0x100000, part_tag=b"1JK08A00000")
+
+    # 1. Direct _build_flasher() fails closed for default/read/write/recover and IsoTpRequestClient.
+    for op in (None, "read", "write", "recover"):
+        with pytest.raises(ProtocolError, match=r"iso15765.*preferred_transport_config"):
+            provider._build_flasher(raw_sm2, hf, operation=op)
+
+    with pytest.raises(ProtocolError, match="iso15765"):
+        provider._build_flasher(IsoTpRequestClient(raw_sm2), hf, operation="read")
+
+    with pytest.raises(ProtocolError, match="iso15765"):
+        provider._build_flasher(
+            IsoTpRequestClient(hw_sm2, use_hardware_isotp=False), hf, operation="write"
+        )
+
+    # 2. Public bulk methods reject raw-CAN Sm2Connection fail-closed without modifying ECU.
+    with pytest.raises(ProtocolError, match="iso15765"):
+        provider.read_rom(raw_sm2)
+    with pytest.raises(ProtocolError, match="iso15765"):
+        provider.verify_rom(raw_sm2, stock)
+    with pytest.raises(ProtocolError, match="iso15765"):
+        provider.read_eeprom(raw_sm2)
+
+    res_write = provider.write_rom(raw_sm2, stock, confirmed=True)
+    assert res_write.ok is False
+    assert res_write.ecu_modified is False
+    assert "iso15765" in res_write.detail
+
+    res_blocks = provider.write_blocks(raw_sm2, stock, [8], confirmed=True)
+    assert res_blocks.ok is False
+    assert res_blocks.ecu_modified is False
+    assert "iso15765" in res_blocks.detail
+
+    res_rec = provider.recover_ecu(raw_sm2, stock, confirmed=True)
+    assert res_rec.ok is False
+    assert res_rec.ecu_modified is False
+    assert "iso15765" in res_rec.detail
+
+    res_eep = provider.write_eeprom(raw_sm2, b"\xff" * 4096, confirmed=True)
+    assert res_eep.ok is False
+    assert "iso15765" in res_eep.detail
+
+    # 3. identify / reboot remain permitted on raw-CAN Sm2Connection.
+    assert isinstance(
+        provider._build_flasher(raw_sm2, hf, operation="identify"), hf.HitachiCanFlasher
+    )
+    assert isinstance(
+        provider._build_flasher(raw_sm2, hf, operation="reboot"), hf.HitachiCanFlasher
+    )
+    sim_sm2_can = _SimRawCanSm2Connection(HitachiEcuSimulator(stock, part_number=b"1JK08A00000"))
+    ident = provider.identify_ecu(sim_sm2_can)
+    assert ident.rom_id == "JK08A"
+    assert ident.rom_size == 0x100000
+
+    # 4. Hardware ISO-TP Sm2Connection and non-SM2 raw-CAN adapters are allowed for all ops.
+    for op in ("read", "write", "recover"):
+        assert isinstance(provider._build_flasher(hw_sm2, hf, operation=op), hf.HitachiCanFlasher)
+        assert isinstance(provider._build_flasher(pcan_raw, hf, operation=op), hf.HitachiCanFlasher)

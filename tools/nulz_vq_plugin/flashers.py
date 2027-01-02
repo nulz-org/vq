@@ -47,6 +47,7 @@ from .flashers_hitachi_support import (
     SH7059_ERASE_BLOCKS,
     SH7059_ROM_SIZE,
     HitachiCanPluginConfig,
+    HitachiWritePlan,
     _flash_error_result,
     _HitachiEepromChecksumMixin,
     _import_hitachi_flasher,
@@ -54,6 +55,7 @@ from .flashers_hitachi_support import (
     _NulzIsoTpAdapter,
     _wrap_voltage_reader,
     ensure_hitachi_flasher_log_bridge,
+    validate_sm2_hardware_isotp,
 )
 from .flashers_tcm import (
     _AT_IK2_TIMING_SET_PDU,
@@ -181,6 +183,21 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             image, patch_pack_index=self._get_patch_pack_index()
         )
 
+    def prepare_write_plan(
+        self,
+        image: bytes | bytearray,
+        *,
+        reference_image: bytes | bytearray | None = None,
+    ) -> HitachiWritePlan:
+        """Resolve VQBH anchors, legacy code probes, and cal patch windows for ``image``."""
+        return HitachiWritePlan(
+            vqbh_anchors=self._vqbh_anchors_for_image(image),
+            legacy_probe_addrs=self._legacy_probe_addrs_for_image(image),
+            patch_windows=legacy_cal_patch_windows_for_images(
+                image, reference_image, patch_pack_index=self._get_patch_pack_index()
+            ),
+        )
+
     def evaluate_write_constraints(
         self,
         image: bytes,
@@ -296,10 +313,13 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             else hf_mod.HitachiFlasherConfig()
         )
 
-    def _build_flasher(self, connection: object, hf: ModuleType) -> object:
+    def _build_flasher(
+        self, connection: object, hf: ModuleType, *, operation: str | None = None
+    ) -> object:
         hf_mod: Any = hf
         if isinstance(connection, hf_mod.HitachiCanFlasher):
             return connection
+        validate_sm2_hardware_isotp(connection, operation=operation)
         voltage_reader: Callable[[], float | None] | None = None
         if isinstance(connection, hf_mod.PduTransport):
             transport = connection
@@ -340,11 +360,13 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         )
 
     @contextmanager
-    def _open_flasher(self, connection: object) -> Generator[tuple[Any, Any], None, None]:
+    def _open_flasher(
+        self, connection: object, *, operation: str | None = None
+    ) -> Generator[tuple[Any, Any], None, None]:
         ensure_hitachi_flasher_log_bridge()
         hf = _import_hitachi_flasher()
         hf_mod: Any = hf
-        flasher = self._build_flasher(connection, hf)
+        flasher = self._build_flasher(connection, hf, operation=operation)
         prior_flasher_ident = getattr(flasher, "last_identity", None)
         self._active_flasher = flasher
         self._ignored_raw_identity = prior_flasher_ident
@@ -357,6 +379,8 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             self._sync_last_identity(flasher, ignored_raw=prior_flasher_ident)
             self._active_flasher = None
             self._ignored_raw_identity = None
+
+    open_flasher = _open_flasher
 
     @staticmethod
     def _wrap_progress(
@@ -391,7 +415,7 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         return _cb
 
     def identify_ecu(self, connection: object) -> FlashEcuIdentity:
-        with self._open_flasher(connection) as (flasher, _hf):
+        with self._open_flasher(connection, operation="identify") as (flasher, _hf):
             ident = flasher.identify()
         if ident is self._last_raw_identity and self._last_ecu_identity is not None:
             return self._last_ecu_identity
@@ -446,7 +470,7 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         *,
         on_progress: Callable[[int, int], None] | None = None,
     ) -> bytes:
-        with self._open_flasher(connection) as (flasher, _hf):
+        with self._open_flasher(connection, operation="read") as (flasher, _hf):
             data = bytes(flasher.read_rom(on_progress=self._wrap_progress(on_progress)))
         self._set_last_read(connection, data)
         self._primed_baseline = None
@@ -569,23 +593,19 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         )
         eff_ref = None if use_primed_probe else verified_read
         eff_baseline = baseline_image if baseline_image is not None else primed_ref
-        vqbh_anchors = self._vqbh_anchors_for_image(image)
-        legacy_probes = self._legacy_probe_addrs_for_image(image)
-        patch_wins = legacy_cal_patch_windows_for_images(
-            image, eff_ref or eff_baseline, patch_pack_index=self._get_patch_pack_index()
-        )
+        plan = self.prepare_write_plan(image, reference_image=eff_ref or eff_baseline)
         next_ref: bytes | None = None
         try:
-            with self._open_flasher(connection) as (flasher, hf_mod):
+            with self._open_flasher(connection, operation="write") as (flasher, hf_mod):
                 rep = flasher.write_rom(
                     image,
                     reference_image=eff_ref,
                     auto_cal_only=bool(auto_cal_only),
                     baseline_image=eff_baseline,
                     rom_checksum_layout=rom_checksum_layout,
-                    patch_windows=patch_wins or None,
-                    vqbh_anchors=vqbh_anchors,
-                    legacy_probe_addrs=legacy_probes,
+                    patch_windows=plan.patch_windows or None,
+                    vqbh_anchors=plan.vqbh_anchors,
+                    legacy_probe_addrs=plan.legacy_probe_addrs,
                     on_progress=self._wrap_progress(on_progress, skip_erase_polls=True),
                 )
                 if rep.ok:
@@ -632,24 +652,20 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         cal_blocks = (
             _AUTO_CAL_BLOCK_INDICES if self._mcu_mode() == "AUTO" else _EXPLICIT_CAL_BLOCK_INDICES
         )
-        vqbh_anchors = self._vqbh_anchors_for_image(image)
-        legacy_probes = self._legacy_probe_addrs_for_image(image)
-        patch_wins = legacy_cal_patch_windows_for_images(
-            image, primed_ref or verified_read, patch_pack_index=self._get_patch_pack_index()
-        )
+        plan = self.prepare_write_plan(image, reference_image=primed_ref or verified_read)
         use_primed = block_set <= cal_blocks and primed_ref is not None
         use_cal_ref = (not use_primed) and block_set <= cal_blocks and verified_read is not None
         next_ref: bytes | None = None
         try:
-            with self._open_flasher(connection) as (flasher, hf_mod):
+            with self._open_flasher(connection, operation="write") as (flasher, hf_mod):
                 rep = flasher.write_rom(
                     image,
                     reference_image=None if use_primed else verified_read,
                     auto_cal_only=use_primed or use_cal_ref,
                     baseline_image=primed_ref if use_primed else None,
-                    patch_windows=patch_wins or None,
-                    vqbh_anchors=vqbh_anchors,
-                    legacy_probe_addrs=legacy_probes,
+                    patch_windows=plan.patch_windows or None,
+                    vqbh_anchors=plan.vqbh_anchors,
+                    legacy_probe_addrs=plan.legacy_probe_addrs,
                     on_progress=self._wrap_progress(on_progress, skip_erase_polls=True),
                 )
                 if rep.ok:
@@ -689,7 +705,7 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             )
         next_ref: bytes | None = None
         try:
-            with self._open_flasher(connection) as (flasher, hf_mod):
+            with self._open_flasher(connection, operation="recover") as (flasher, hf_mod):
                 rep = flasher.recover_ecu(
                     backup_image,
                     on_progress=self._wrap_progress(on_progress, skip_erase_polls=True),

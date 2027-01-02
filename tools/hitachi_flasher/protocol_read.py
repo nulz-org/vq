@@ -733,3 +733,5 @@ class _HitachiReadMixin:
                 "unable to verify live ECU ROM ID and code region via 10 FB -> 0x23 before "
                 f"calibration-only write ({exc}); use full write (34 82)"
             ) from exc
+
+    verify_live_cal_only_match = _verify_live_cal_only_match
