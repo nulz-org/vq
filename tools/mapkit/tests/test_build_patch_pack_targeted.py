@@ -151,6 +151,20 @@ def test_targeted_refuses_tracked_default_and_explicit_output(
     assert rc_rel != 0
     assert "patch-pack" in err_rel
 
+    # Nested subdirectories inside tracked defs/patch-pack/ are also rejected.
+    nested_dir = TRACKED_PATCH_PACK_DIR / "sub"
+    rc_sub_rel = build_patch_pack.main(["--layouts", "7mfk", "--output", "defs/patch-pack/sub"])
+    err_sub_rel = capsys.readouterr().err
+    assert rc_sub_rel == 2
+    assert "patch-pack" in err_sub_rel
+    assert not nested_dir.exists()
+
+    rc_sub_abs = build_patch_pack.main(["--layouts", "7mfk", "--output", str(nested_dir)])
+    err_sub_abs = capsys.readouterr().err
+    assert rc_sub_abs == 2
+    assert "patch-pack" in err_sub_abs
+    assert not nested_dir.exists()
+
     after = {
         path.name: path.read_bytes()
         for path in sorted(TRACKED_PATCH_PACK_DIR.iterdir())

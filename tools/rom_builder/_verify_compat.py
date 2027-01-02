@@ -18,6 +18,7 @@ from .identify import (
     IdentifyCatalog,
     RomClassification,
     classify_rom_image,
+    is_synthetic_donor_prefix,
     is_unqualified_1ux0e_image,
 )
 from .patch_pack import (
@@ -46,6 +47,18 @@ VerificationStatus = Literal[
 ]
 
 RawIssue = tuple[str, Literal["error", "warning", "info"], str, int | None]
+
+_REFERENCE_VQBH_REJECT_REASONS: frozenset[str] = frozenset(
+    {
+        "corrupt_vq_build_header",
+        "ambiguous_vq_build_header",
+        "vqbh_anchor_mismatch",
+        "vqbh_checksum_layout_mismatch",
+        "vqbh_embedded_rom_id_layout_mismatch",
+        "vqbh_supersession_conflict",
+        "ambiguous_patch_layout",
+    }
+)
 
 
 def cal_windows_from_intervals(
@@ -356,13 +369,24 @@ def check_reference_and_mode(  # noqa: PLR0913
         )
         return ("cal_only" if mode == "cal_only" else "full"), cal_blocked, issues
 
-    if is_unqualified_1ux0e_image(ref_raw):
+    ref_is_unqualified = is_unqualified_1ux0e_image(ref_raw)
+    if ref_is_unqualified:
         issues.append(
             (
                 "reference_unqualified_1ux0e",
                 "error",
                 "reference image is an unqualified 23710-1UX0E (6GG*) image",
                 None,
+            )
+        )
+    ref_is_donor = is_synthetic_donor_prefix(ref_raw)
+    if ref_is_donor:
+        issues.append(
+            (
+                "reference_synthetic_donor_prefix",
+                "error",
+                "reference image carries synthetic 1PN5A/1UX0A .dat donor low-ROM prefix [:0x8200]",
+                0x0000,
             )
         )
     if raw[:LOW_ROM_IMMUTABLE_END] != ref_raw[:LOW_ROM_IMMUTABLE_END]:
@@ -379,6 +403,39 @@ def check_reference_and_mode(  # noqa: PLR0913
         )
 
     ref_cls = classify_rom_image(ref_raw, catalog)
+    ref_vqbh_reason = (
+        ref_cls.reject_reason
+        if ref_cls.match_kind == "unsupported_code"
+        and ref_cls.reject_reason in _REFERENCE_VQBH_REJECT_REASONS
+        else None
+    )
+    if ref_vqbh_reason is not None:
+        raw_anchor = ref_cls.details.get("anchor_addr")
+        ref_anchor = raw_anchor if isinstance(raw_anchor, int) else None
+        if mode == "cal_only":
+            issues.append(
+                (
+                    "cal_only_blocked_by_reference_vqbh",
+                    "error",
+                    (
+                        f"reference image VQBH/patch classification failed ({ref_vqbh_reason}); "
+                        "cal_only (34 81) is forbidden, full write (34 82) required"
+                    ),
+                    ref_anchor,
+                )
+            )
+        else:
+            issues.append(
+                (
+                    "reference_vqbh_invalid",
+                    "warning",
+                    (
+                        f"reference image VQBH/patch classification failed ({ref_vqbh_reason}); "
+                        "full write (34 82) required"
+                    ),
+                    ref_anchor,
+                )
+            )
     combined_blocked = (
         *cal_blocked,
         *_extract_reference_cal_windows(ref_raw, ref_cls, index_doc),
@@ -391,7 +448,13 @@ def check_reference_and_mode(  # noqa: PLR0913
     )
     code_match = raw[CODE_REGION_START:] == ref_raw[CODE_REGION_START:]
     cal_only_possible = (
-        rom_id_match and code_match and not combined_blocked and status != "superseded"
+        rom_id_match
+        and code_match
+        and not combined_blocked
+        and status != "superseded"
+        and not ref_is_unqualified
+        and not ref_is_donor
+        and ref_vqbh_reason is None
     )
     if mode == "cal_only":
         _check_cal_only_constraints(

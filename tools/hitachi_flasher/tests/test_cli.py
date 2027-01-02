@@ -1022,7 +1022,7 @@ def test_cli_verify_rom_image_preflight_on_write_and_recover(tmp_path: Path) -> 
     )
     assert "reference_layout_mismatch" in err.getvalue() or "differs" in err.getvalue().lower()
 
-    # 6. Non-existent --patch-pack path fails closed with exit code 1.
+    # 6. Non-existent, empty-dir, and blank --patch-pack paths fail closed with exit code 1.
     out, err = io.StringIO(), io.StringIO()
     assert (
         main(
@@ -1040,3 +1040,110 @@ def test_cli_verify_rom_image_preflight_on_write_and_recover(tmp_path: Path) -> 
         == 1
     )
     assert "does not exist" in err.getvalue()
+
+    empty_pack_dir = tmp_path / "empty-pack"
+    empty_pack_dir.mkdir()
+    out, err = io.StringIO(), io.StringIO()
+    assert (
+        main(
+            [
+                "write",
+                str(stock_path),
+                "--dry-run",
+                "--patch-pack",
+                str(empty_pack_dir),
+                "--simulate",
+                "--sim-rom",
+                str(stock_path),
+            ],
+            stdout=out,
+            stderr=err,
+        )
+        == 1
+    )
+    assert "no valid patch-pack" in err.getvalue().lower()
+
+    out, err = io.StringIO(), io.StringIO()
+    assert (
+        main(
+            [
+                "write",
+                str(stock_path),
+                "--dry-run",
+                "--patch-pack",
+                "",
+                "--simulate",
+                "--sim-rom",
+                str(stock_path),
+            ],
+            stdout=out,
+            stderr=err,
+        )
+        == 1
+    )
+    assert "must not be empty" in err.getvalue().lower()
+
+    # 7. Synthetic donor-prefix image with real same-layout --reference passes --dry-run (full),
+    #    while --dry-run without --reference or with --cal-only fails closed.
+    rom_1me3b = next((repo_root / "rom-images").rglob("*1ME3B*stock*.bin")).read_bytes()
+    rom_1a44h = next((repo_root / "rom-images").rglob("*1A44H*stock*.bin")).read_bytes()
+    donor_1me3b = rom_1a44h[:0x8200] + rom_1me3b[0x8200:]
+    real_1me3b_path = tmp_path / "1me3b_real.bin"
+    real_1me3b_path.write_bytes(rom_1me3b)
+    donor_1me3b_path = tmp_path / "1me3b_donor.bin"
+    donor_1me3b_path.write_bytes(donor_1me3b)
+
+    out, err = io.StringIO(), io.StringIO()
+    rc_donor_dry = main(
+        [
+            "write",
+            str(donor_1me3b_path),
+            "--reference",
+            str(real_1me3b_path),
+            "--dry-run",
+            "--simulate",
+            "--sim-rom",
+            str(real_1me3b_path),
+        ],
+        stdout=out,
+        stderr=err,
+    )
+    assert rc_donor_dry == 0, err.getvalue()
+    assert "DRY-RUN OK" in out.getvalue()
+
+    out, err = io.StringIO(), io.StringIO()
+    assert (
+        main(
+            [
+                "write",
+                str(donor_1me3b_path),
+                "--reference",
+                str(real_1me3b_path),
+                "--cal-only",
+                "--dry-run",
+                "--simulate",
+                "--sim-rom",
+                str(real_1me3b_path),
+            ],
+            stdout=out,
+            stderr=err,
+        )
+        == 1
+    )
+
+    out, err = io.StringIO(), io.StringIO()
+    assert (
+        main(
+            [
+                "write",
+                str(donor_1me3b_path),
+                "--dry-run",
+                "--simulate",
+                "--sim-rom",
+                str(real_1me3b_path),
+            ],
+            stdout=out,
+            stderr=err,
+        )
+        == 1
+    )

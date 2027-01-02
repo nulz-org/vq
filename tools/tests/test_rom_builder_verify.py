@@ -525,3 +525,104 @@ def test_catalog_from_patch_pack_matches_all_33_layouts(
     cat = catalog_from_patch_pack(pack_index, supersessions_doc=supersessions_doc)
     assert len(cat.code_layouts) == 33
     assert len(cat.supersessions) == len(supersessions_doc["supersessions"])
+
+
+def test_verify_regression_guards_runtime32_targeted_pack_donor_ref_and_requires_full(
+    pack_index: dict[str, Any],
+    stock_images: dict[str, rom_homology.Image],
+    built_7mfk_5layer: tuple[bytes, dict[str, Any]],
+) -> None:
+    from tools.rom_builder.checksums import recalculate_hitachi_checksums
+    from tools.rom_builder.verify import _dual_sum16_schema
+
+    stock_1me3b = stock_images["1ME3B"].data
+    stock_jk08a = stock_images["JK08A"].data
+    stock_jk78c = stock_images["JK78C"].data
+    donor_1a44h = stock_images["1A44H"].data
+    img_5layer, _ = built_7mfk_5layer
+
+    # 1. Known embedded ROM ID with unknown_code_fingerprint still validates full runtime32 schema.
+    tampered_1me3b = bytearray(stock_1me3b)
+    tampered_1me3b[0x20100] ^= 0x01
+    tampered_1me3b_bytes = recalculate_hitachi_checksums(
+        bytes(tampered_1me3b), _dual_sum16_schema(len(tampered_1me3b))
+    )
+    rep_rt32 = verify_rom_image(tampered_1me3b_bytes, patch_pack=PATCH_PACK_DIR)
+    assert rep_rt32.ok is False
+    assert rep_rt32.status == "unsupported"
+    rt_bad = [
+        f
+        for f in rep_rt32.errors
+        if f.code == "checksum_domain_invalid" and f.details.get("kind") == "runtime32"
+    ]
+    assert rt_bad, f"expected runtime32 failure, got {[f.to_dict() for f in rep_rt32.errors]}"
+
+    # 2. Targeted patch-pack containing only 1.5 MiB layouts must fail closed on 1 MiB image.
+    targeted_idx = copy.deepcopy(pack_index)
+    targeted_idx["layouts"] = {"1me3b": pack_index["layouts"]["1me3b"]}
+    rep_targeted_size = verify_rom_image(stock_jk08a, patch_pack=targeted_idx)
+    assert rep_targeted_size.ok is False
+    assert rep_targeted_size.status == "unsupported"
+    assert any(e.code == "unsupported_flash_size" for e in rep_targeted_size.errors)
+
+    # 3. Synthetic donor-prefix reference_image is rejected in cal_only and auto modes.
+    donor_1me3b = donor_1a44h[:0x8200] + stock_1me3b[0x8200:]
+    rep_donor_ref_cal = verify_rom_image(
+        stock_1me3b, patch_pack=PATCH_PACK_DIR, reference_image=donor_1me3b, mode="cal_only"
+    )
+    assert rep_donor_ref_cal.ok is False
+    assert any(e.code == "reference_synthetic_donor_prefix" for e in rep_donor_ref_cal.errors)
+
+    rep_donor_ref_auto = verify_rom_image(
+        stock_1me3b, patch_pack=PATCH_PACK_DIR, reference_image=donor_1me3b, mode="auto"
+    )
+    assert rep_donor_ref_auto.ok is False
+    assert rep_donor_ref_auto.write_mode == "full"
+    assert any(e.code == "reference_synthetic_donor_prefix" for e in rep_donor_ref_auto.errors)
+
+    # 4. Corrupt VQBH in reference_image emits explicit error in cal_only and warning in full.
+    bad_ref_vqbh = bytearray(img_5layer)
+    anchor_7mfk = int(pack_index["layouts"]["7mfk"]["header_anchor_addr"])
+    bad_ref_vqbh[anchor_7mfk + 8] ^= 0xFF
+    bad_ref_vqbh_bytes = _recalc(bad_ref_vqbh, "sh7058_7mfkavn86", pack_index)
+
+    rep_ref_vqbh_cal = verify_rom_image(
+        stock_jk08a, patch_pack=PATCH_PACK_DIR, reference_image=bad_ref_vqbh_bytes, mode="cal_only"
+    )
+    assert rep_ref_vqbh_cal.ok is False
+    assert rep_ref_vqbh_cal.requires_full_write is True
+    assert any(e.code == "cal_only_blocked_by_reference_vqbh" for e in rep_ref_vqbh_cal.errors)
+
+    rep_ref_vqbh_full = verify_rom_image(
+        stock_jk08a, patch_pack=PATCH_PACK_DIR, reference_image=bad_ref_vqbh_bytes, mode="full"
+    )
+    assert rep_ref_vqbh_full.ok is True
+    assert rep_ref_vqbh_full.requires_full_write is True
+    assert any(w.code == "reference_vqbh_invalid" for w in rep_ref_vqbh_full.warnings)
+
+    # 5. requires_full_write=True whenever mode='cal_only' fails due to code, ROM ID, or layout.
+    rep_code_diff = verify_rom_image(
+        img_5layer, patch_pack=PATCH_PACK_DIR, reference_image=stock_jk08a, mode="cal_only"
+    )
+    assert rep_code_diff.ok is False
+    assert rep_code_diff.write_mode == "cal_only"
+    assert rep_code_diff.requires_full_write is True
+
+    rep_layout_diff = verify_rom_image(
+        stock_jk78c, patch_pack=PATCH_PACK_DIR, reference_image=stock_jk08a, mode="cal_only"
+    )
+    assert rep_layout_diff.ok is False
+    assert rep_layout_diff.write_mode == "cal_only"
+    assert rep_layout_diff.requires_full_write is True
+
+    rebadged = bytearray(stock_jk08a)
+    rebadged[0x8204:0x820F] = b"1ZZ99Z00000"
+    rebadged[0x820F:0x821A] = b"1ZZ99Z00000"
+    rebadged_bytes = _recalc(rebadged, "sh7058_7mfkavn86", pack_index)
+    rep_romid_diff = verify_rom_image(
+        rebadged_bytes, patch_pack=PATCH_PACK_DIR, reference_image=stock_jk08a, mode="cal_only"
+    )
+    assert rep_romid_diff.ok is False
+    assert rep_romid_diff.write_mode == "cal_only"
+    assert rep_romid_diff.requires_full_write is True
+    assert any(e.code == "cal_only_rom_id_mismatch" for e in rep_romid_diff.errors)
