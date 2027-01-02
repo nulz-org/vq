@@ -34,13 +34,17 @@ from nulz_studio_sdk import (
     RomSupersession,
 )
 
-from .rom_builder_budget import HITACHI_CAL_START, HITACHI_CODE_START
+from .rom_builder_budget import HITACHI_CAL_START, HITACHI_CODE_START, filter_dataclass_kwargs
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
     from types import ModuleType
 
-    from nulz_studio_sdk import RomBuilderCancelCheck, RomBuilderProgressCallback
+    from nulz_studio_sdk import (
+        ResourceBudgetSummary,
+        RomBuilderCancelCheck,
+        RomBuilderProgressCallback,
+    )
 
 _SAFE_FILENAME_RE = re.compile(r"[^A-Za-z0-9._-]+")
 _FEATURE_SLUGS: Mapping[str, str] = {
@@ -93,6 +97,31 @@ _ERROR_CODE_TO_EXC: Mapping[str, type[RomBuilderError]] = {
 
 
 _CACHED_VQ_ROM_BUILDER: ModuleType | None = None
+
+
+def effective_lt_pool_plan_kwargs(
+    plan_cls: type[Any],
+    effective_features: Sequence[str],
+    lt_pool_size: int,
+) -> dict[str, Any]:
+    """Build SDK 1.7 ``effective_feature_options`` kwargs when supported by ``plan_cls``."""
+    if "live_tuning" not in effective_features or lt_pool_size <= 0:
+        return {}
+    return filter_dataclass_kwargs(
+        plan_cls,
+        {"effective_feature_options": {"live_tuning": {"lt_pool_size": int(lt_pool_size)}}},
+    )
+
+
+def lt_pool_bytes_from_budget(ram_budget: ResourceBudgetSummary | None) -> int:
+    """Return total allocated ``live_tuning`` RAM pool bytes from a fitting RAM budget."""
+    if ram_budget is None or not ram_budget.fits:
+        return 0
+    return sum(
+        span.size
+        for span in ram_budget.allocations
+        if span.feature_id == "live_tuning" and span.kind == "pool"
+    )
 
 
 def build_write_constraints(

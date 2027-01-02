@@ -19,7 +19,7 @@ Covers:
 
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, field, fields, replace
 from pathlib import Path
 from typing import Any
 
@@ -30,9 +30,11 @@ from romcore import rom_homology
 from patches import build_rom as patches_build_rom
 from patches import layout_build_spec
 from tools import rom_builder as vqrb
+from tools.nulz_vq_plugin import rom_builder_budget, rom_builder_ops
 from tools.nulz_vq_plugin.plugin import VqPlatformPlugin, create_plugin
 from tools.nulz_vq_plugin.rom_builder_budget import (
-    _lt_pool_choices_for_spec,
+    _lt_pool_max_for_spec,
+    _options_for_feature,
     build_empty_budget_summary,
     build_window_specs,
     compute_feature_fit_hints,
@@ -223,9 +225,20 @@ def test_tight_ram_auto_size_lt_raises_allocation_error_and_plugin_handles_all_c
     with pytest.raises(vqrb.AllocationError):
         vqrb.auto_size_lt_ram_groups(tiny_spec, tiny_spec.ram_groups_by_feature["live_tuning"])
 
-    # 1. _lt_pool_choices_for_spec handles tight/tiny auto-sized specs without crashing.
-    choices = _lt_pool_choices_for_spec(tiny_spec, vqrb)
-    assert choices and choices[0].value == 0
+    # 1. _lt_pool_max_for_spec and _options_for_feature handle tight/tiny specs without crashing.
+    assert _lt_pool_max_for_spec(tiny_spec, vqrb) == 256
+    tiny_opts = _options_for_feature("live_tuning", tiny_spec, vqrb)
+    tiny_pool_opt = next(o for o in tiny_opts if o.option_id == "lt_pool_size")
+    assert tiny_pool_opt.kind == "int"
+    if "auto_label" in {f.name for f in fields(sdk.RomBuilderFeatureOptionSpec)}:
+        assert tiny_pool_opt.default is None
+        assert tiny_pool_opt.min_value == 256
+    else:
+        assert tiny_pool_opt.default == 0
+        assert tiny_pool_opt.min_value == 0
+    assert tiny_pool_opt.max_value == 256
+    assert tiny_pool_opt.step == 64
+    assert tiny_pool_opt.unit == "B"
 
     insp = prov.inspect(jk)
     assert insp is not None and insp.supported
@@ -535,54 +548,211 @@ def test_modular_cli_and_studio_builds_share_patch_pack_version_and_sha256(
     assert cli_built.data == studio_built.rom_bytes
 
 
-def test_lt_pool_size_zero_label_matches_layout_default_and_auto_maximum_fit(
+def test_lt_pool_size_int_range_auto_and_sdk17_effective_options(
     vq_plugin: VqPlatformPlugin,
     stock_images: dict[str, rom_homology.Image],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """lt_pool_size=0 label reflects Layout Default vs Maximum Fit accurately."""
+    """lt_pool_size emits int Auto range, base_can_id hex/advanced, and effective plan options."""
     prov = vq_plugin.rom_builder_provider
 
-    for rom_name, expected_default in (("JK08A", 3008), ("1ME3B", 16384)):
+    # 0. On SDK 1.6 (no auto_label field), lt_pool_size uses default=0 / min_value=0 so Studio 1.6
+    #    QSpinBox defaults to 0 (Auto) instead of silently clamping None to 256 B.
+    if "auto_label" not in {f.name for f in fields(sdk.RomBuilderFeatureOptionSpec)}:
+        for rom_name, expected_auto in (("JK08A", 3008), ("1ME3B", 16384), ("1MY2A", 20864)):
+            raw = stock_images[rom_name].data
+            insp16 = prov.inspect(raw)
+            assert insp16 is not None and insp16.supported
+            lt16 = insp16.feature_by_id("live_tuning")
+            assert lt16 is not None
+            popt16 = next(o for o in lt16.options if o.option_id == "lt_pool_size")
+            assert popt16.kind == "int"
+            assert popt16.default == 0
+            assert popt16.min_value == 0
+            assert popt16.step == 64
+            assert popt16.unit == "B"
+            assert popt16.choices == ()
+            assert "0 = Auto" in popt16.description
+            assert "uncheck Auto" not in popt16.description
+            plan16 = prov.plan(
+                raw,
+                sdk.RomBuilderRequest(
+                    selected_features=("live_tuning",),
+                    feature_options={"live_tuning": {"lt_pool_size": popt16.default}},
+                ),
+            )
+            assert plan16.valid is True
+            assert plan16.details["lt_pool_size"] == expected_auto
+
+    @dataclass(frozen=True)
+    class _Sdk17OptionSpec(sdk.RomBuilderFeatureOptionSpec):
+        auto_label: str = ""
+        display_format: str = "decimal"
+        advanced: bool = False
+
+    @dataclass(frozen=True)
+    class _Sdk17Plan(sdk.RomBuilderPlan):
+        effective_feature_options: dict[str, dict[str, Any]] = field(default_factory=dict)
+
+    monkeypatch.setattr(rom_builder_budget, "RomBuilderFeatureOptionSpec", _Sdk17OptionSpec)
+    monkeypatch.setattr(rom_builder_ops, "RomBuilderPlan", _Sdk17Plan)
+
+    # 1. Layouts with explicit layout defaults (7mfk, 1me3b) expose Layout Default auto_label
+    #    and resolve omitted / None / 0 to the layout default while allowing manual up to max_pool.
+    for rom_name, expected_default, min_max_pool in (
+        ("JK08A", 3008, 4480),
+        ("1ME3B", 16384, 25216),
+    ):
         raw = stock_images[rom_name].data
         insp = prov.inspect(raw)
         assert insp is not None and insp.supported
+        ct_fspec = insp.feature_by_id("can_telemetry")
+        assert ct_fspec is not None
+        ct_can_opt = next(o for o in ct_fspec.options if o.option_id == "base_can_id")
+        assert isinstance(ct_can_opt, _Sdk17OptionSpec)
+        assert ct_can_opt.display_format == "hex"
+        assert ct_can_opt.advanced is True
+        assert (ct_can_opt.min_value, ct_can_opt.max_value, ct_can_opt.default) == (
+            0x001,
+            0x6F0,
+            0x6F0,
+        )
+
         lt_fspec = insp.feature_by_id("live_tuning")
         assert lt_fspec is not None
         pool_opt = next(o for o in lt_fspec.options if o.option_id == "lt_pool_size")
-        auto_choice = pool_opt.choices[0]
-        assert auto_choice.value == 0
-        assert auto_choice.label == f"Auto (Layout Default: {expected_default} B)"
+        assert isinstance(pool_opt, _Sdk17OptionSpec)
+        assert pool_opt.kind == "int"
+        assert pool_opt.default is None
+        assert pool_opt.min_value == 256
+        assert isinstance(pool_opt.max_value, int) and pool_opt.max_value >= min_max_pool
+        assert pool_opt.max_value % 64 == 0
+        assert pool_opt.step == 64
+        assert pool_opt.unit == "B"
+        assert pool_opt.choices == ()
+        assert pool_opt.auto_label == f"Auto (Layout Default: {expected_default} B)"
 
-        plan = prov.plan(
-            raw,
-            sdk.RomBuilderRequest(
-                selected_features=("live_tuning",),
-                feature_options={"live_tuning": {"lt_pool_size": 0}},
-            ),
-        )
-        assert plan.valid is True
-        assert plan.details["lt_pool_size"] == expected_default
+        lt_can_opt = next(o for o in lt_fspec.options if o.option_id == "base_can_id")
+        assert isinstance(lt_can_opt, _Sdk17OptionSpec)
+        assert lt_can_opt.display_format == "hex"
+        assert lt_can_opt.advanced is True
 
-    # When spec.lt_pool_size == 0 (auto-sized layout), choice 0 is labeled "Auto (Maximum Fit)"
-    # and allocates the maximum 64-byte aligned fit.
+        for fopts in (
+            {},
+            {"live_tuning": {"lt_pool_size": None}},
+            {"live_tuning": {"lt_pool_size": 0}},
+        ):
+            plan = prov.plan(
+                raw,
+                sdk.RomBuilderRequest(selected_features=("live_tuning",), feature_options=fopts),
+            )
+            assert plan.valid is True
+            assert isinstance(plan, _Sdk17Plan)
+            assert plan.details["lt_pool_size"] == expected_default
+            assert plan.effective_feature_options == {
+                "live_tuning": {"lt_pool_size": expected_default}
+            }
+
+    # 2. Auto-sized layouts (spec.lt_pool_size == 0) emit "Auto (Maximum Fit)" and dynamically
+    #    update effective_feature_options["live_tuning"]["lt_pool_size"] as features are toggled.
+    my2a = stock_images["1MY2A"].data
+    insp_my2a = prov.inspect(my2a)
+    assert insp_my2a is not None and insp_my2a.supported
+    lt_my2a = insp_my2a.feature_by_id("live_tuning")
+    assert lt_my2a is not None
+    pool_my2a = next(o for o in lt_my2a.options if o.option_id == "lt_pool_size")
+    assert isinstance(pool_my2a, _Sdk17OptionSpec)
+    assert pool_my2a.auto_label == "Auto (Maximum Fit)"
+    assert pool_my2a.max_value == 20864
+
+    p_lt = prov.plan(my2a, sdk.RomBuilderRequest(selected_features=("live_tuning",)))
+    p_lt_ct = prov.plan(
+        my2a,
+        sdk.RomBuilderRequest(
+            selected_features=("can_telemetry", "live_tuning"),
+            feature_options={"live_tuning": {"lt_pool_size": None}},
+        ),
+    )
+    p_lt_ct_ms = prov.plan(
+        my2a,
+        sdk.RomBuilderRequest(
+            selected_features=("map_switching", "can_telemetry", "live_tuning"),
+            feature_options={"live_tuning": {"lt_pool_size": 0}},
+        ),
+    )
+    p_no_lt = prov.plan(my2a, sdk.RomBuilderRequest(selected_features=("can_telemetry",)))
+    assert isinstance(p_lt, _Sdk17Plan) and p_lt.valid
+    assert isinstance(p_lt_ct, _Sdk17Plan) and p_lt_ct.valid
+    assert isinstance(p_lt_ct_ms, _Sdk17Plan) and p_lt_ct_ms.valid
+    assert isinstance(p_no_lt, _Sdk17Plan) and p_no_lt.valid
+
+    sz_lt = p_lt.effective_feature_options["live_tuning"]["lt_pool_size"]
+    sz_lt_ct = p_lt_ct.effective_feature_options["live_tuning"]["lt_pool_size"]
+    sz_lt_ct_ms = p_lt_ct_ms.effective_feature_options["live_tuning"]["lt_pool_size"]
+    assert sz_lt == p_lt.details["lt_pool_size"] == 20864
+    assert sz_lt_ct == p_lt_ct.details["lt_pool_size"] == 20416
+    assert sz_lt_ct_ms == p_lt_ct_ms.details["lt_pool_size"] == 20288
+    assert sz_lt > sz_lt_ct > sz_lt_ct_ms >= 256
+    assert p_no_lt.effective_feature_options == {}
+
+    # Explicit manual pool size is also echoed verbatim in effective_feature_options.
+    p_manual = prov.plan(
+        my2a,
+        sdk.RomBuilderRequest(
+            selected_features=("live_tuning",),
+            feature_options={"live_tuning": {"lt_pool_size": 8192}},
+        ),
+    )
+    assert isinstance(p_manual, _Sdk17Plan) and p_manual.valid
+    assert p_manual.effective_feature_options == {"live_tuning": {"lt_pool_size": 8192}}
+
+    # 3. Superseded preview plan (before target_base_image is loaded) also populates
+    #    effective_feature_options["live_tuning"]["lt_pool_size"].
+    sup_buf = bytearray(stock_images["1A44H"].data)
+    sup_buf[:0x008200] = stock_images["1PN5B"].data[:0x008200]
+    sup_buf[0x008204:0x00820F] = b"11A33C00000"
+    sup_buf[0x00820F:0x00821A] = b"11A33C00000"
+    sup_buf[0x040000] ^= 0x5A
+    p_sup_lt = prov.plan(
+        bytes(sup_buf),
+        sdk.RomBuilderRequest(
+            selected_features=("live_tuning",),
+            calibration_mode="discard_source",
+        ),
+    )
+    assert isinstance(p_sup_lt, _Sdk17Plan) and p_sup_lt.requires_target_base_image
+    assert p_sup_lt.effective_feature_options == {"live_tuning": {"lt_pool_size": 20864}}
+
+    # 4. Every LT-capable layout in defs/patch-pack exposes valid kind='int' Auto option specs
+    #    and hex/advanced base_can_id specs.
     idx = vqrb.load_patch_pack_index(ROOT / "defs" / "patch-pack")
-    sh_7 = vqrb.load_patch_pack_shard(
-        ROOT / "defs" / "patch-pack" / "7mfk.json", expected_layout_id="7mfk", index_doc=idx
-    )
-    spec_auto = replace(
-        vqrb.build_layout_spec_from_patch_pack("7mfk", idx, sh_7),
-        lt_pool_size=0,
-    )
-    auto_choices = _lt_pool_choices_for_spec(spec_auto, vqrb)
-    assert auto_choices[0].value == 0
-    assert auto_choices[0].label == "Auto (Maximum Fit)"
-
-    bundle = vqrb.extract_template_bundle(idx)
-    l0_plan = vqrb.plan_build(
-        stock_images["JK08A"].data,
-        spec_auto,
-        bundle,
-        vqrb.BuildRequest(features=("live_tuning",), lt_pool_size=None),
-    )
-    assert l0_plan.header.lt_pool_size > 3008
-    assert l0_plan.header.lt_pool_size % 64 == 0
+    checked_lt_layouts: list[str] = []
+    for lid in sorted(idx["layouts"]):
+        shard = vqrb.load_patch_pack_shard(
+            ROOT / "defs" / "patch-pack" / f"{lid}.json", expected_layout_id=lid, index_doc=idx
+        )
+        spec = vqrb.build_layout_spec_from_patch_pack(lid, idx, shard)
+        cap = spec.capabilities.get("live_tuning")
+        if cap is None or not cap.supported:
+            continue
+        checked_lt_layouts.append(lid)
+        lt_opts = _options_for_feature("live_tuning", spec, vqrb)
+        popt = next(o for o in lt_opts if o.option_id == "lt_pool_size")
+        assert isinstance(popt, _Sdk17OptionSpec)
+        assert popt.kind == "int" and popt.default is None
+        assert popt.min_value == 256 and popt.step == 64 and popt.unit == "B"
+        assert (
+            isinstance(popt.max_value, int) and popt.max_value >= 256 and popt.max_value % 64 == 0
+        )
+        expected_auto = (
+            f"Auto (Layout Default: {spec.lt_pool_size} B)"
+            if spec.lt_pool_size > 0
+            else "Auto (Maximum Fit)"
+        )
+        assert popt.auto_label == expected_auto
+        if spec.live_tuning_standalone_can:
+            cid_opt = next(o for o in lt_opts if o.option_id == "base_can_id")
+            assert isinstance(cid_opt, _Sdk17OptionSpec)
+            assert cid_opt.display_format == "hex" and cid_opt.advanced is True
+    assert checked_lt_layouts
+    assert {"7mfk", "1me3b", "1my2a", "jk78c"} <= set(checked_lt_layouts)

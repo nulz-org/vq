@@ -1,7 +1,7 @@
 """Planning and option validation helpers for ``VqRomBuilderProvider``.
 
 Toolkit-free, thread-safe helpers over Layer-0 ``vq_rom_builder`` and
-``nulz_studio_sdk`` 1.6 models.
+``nulz_studio_sdk`` 1.6+ models (with optional SDK 1.7 fields when available).
 """
 
 from __future__ import annotations
@@ -28,6 +28,8 @@ from .rom_builder_budget import (
 )
 from .rom_builder_exec import (
     build_write_constraints,
+    effective_lt_pool_plan_kwargs,
+    lt_pool_bytes_from_budget,
     validate_and_splice_target_base,
     verify_source_checksums,
 )
@@ -74,24 +76,21 @@ def _extract_lt_pool_option(
     effective_features: tuple[str, ...],
     diags: list[RomBuilderDiagnostic],
 ) -> int | None:
-    lt_opts = request.feature_options.get("live_tuning") or {}
-    if "live_tuning" not in effective_features or "lt_pool_size" not in lt_opts:
+    if "live_tuning" not in effective_features:
         return None
-    raw_pool = lt_opts["lt_pool_size"]
-    if type(raw_pool) is not int or raw_pool < 0:
+    raw_pool = (request.feature_options.get("live_tuning") or {}).get("lt_pool_size")
+    if raw_pool is None:
+        return None
+    if (
+        type(raw_pool) is not int
+        or raw_pool < 0
+        or (raw_pool > 0 and (not (256 <= raw_pool <= 32768) or raw_pool % 64 != 0))
+    ):
         diags.append(
             _err_diag(
                 "invalid_feature_selection",
-                "Option 'lt_pool_size' must be a non-negative integer.",
-                "live_tuning",
-            )
-        )
-        return None
-    if raw_pool > 0 and (not (256 <= raw_pool <= 32768) or raw_pool % 64 != 0):
-        diags.append(
-            _err_diag(
-                "invalid_feature_selection",
-                "Option 'lt_pool_size' must be 0 (Auto) or a 64-byte aligned value in 256..32768.",
+                "Option 'lt_pool_size' must be None, 0 (Auto), or a 64-byte aligned integer "
+                "in 256..32768.",
                 "live_tuning",
             )
         )
@@ -596,6 +595,13 @@ def plan_layout_build(  # noqa: PLR0911, PLR0913
                 calibration_mode=request.calibration_mode,
                 requires_superseded_confirmation=req_sup_confirm,
                 requires_target_base_image=req_target_base,
+                **effective_lt_pool_plan_kwargs(
+                    RomBuilderPlan,
+                    effective,
+                    lt_pool_bytes_from_budget(preview_r)
+                    if (req_target_base and not non_tb_errors)
+                    else 0,
+                ),
             ),
             {},
         )
@@ -775,6 +781,7 @@ def plan_layout_build(  # noqa: PLR0911, PLR0913
             "lt_pool_ram_base": l0_plan.header.lt_pool_ram_base,
             "lt_pool_size": l0_plan.header.lt_pool_size,
         },
+        **effective_lt_pool_plan_kwargs(RomBuilderPlan, effective, l0_plan.header.lt_pool_size),
     )
     return sdk_plan, (
         {}
