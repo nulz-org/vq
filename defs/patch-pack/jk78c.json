@@ -1028,7 +1028,11 @@
         "rev_limit_fuel_cut_curves|16bf4|20|ms_ptr_tables|f0|ms_slots|12e0,1300,1320,1340|MS_SLOTS",
         "rev_limit_throttle_cut|911e|2|ms_ptr_tables|104|ms_slots|1120,1122,1124,1126|MS_SLOTS"
       ],
-      "mscf_lt_target_offsets": {},
+      "mscf_lt_target_offsets": {
+        "MS_FULL_DFCO_TARGET_INTERP": "lt_hooks|2a8",
+        "MS_IDLE_IGNITION_TARGET_INTERP": "lt_hooks|2bc",
+        "MS_IDLE_POOL_2_TARGET_INTERP": "lt_hooks|2bc"
+      },
       "mscf_stock_targets": {
         "MS_FUEL_COMP_TARGET_INTERP": 163800,
         "MS_FULL_DFCO_TARGET_INTERP": 164272,

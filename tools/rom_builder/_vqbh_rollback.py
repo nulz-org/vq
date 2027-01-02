@@ -10,6 +10,7 @@ Enforces the 4 fail-closed rollback invariants:
 
 from __future__ import annotations
 
+from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from .allocator import MIN_PATCH_FLASH_ADDR, AddressInterval, coalesce_intervals
@@ -18,6 +19,7 @@ from .errors import RollbackError
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
+    from ._builder_types import ChainParticipantSpec, StaticHookSpec
     from .vqbh import JournalEntry, VqBuildHeader
 
 HOOK_KIND_FLASH_PTR = "flash_ptr"
@@ -27,6 +29,39 @@ VALID_HOOK_KINDS = frozenset({HOOK_KIND_FLASH_PTR, HOOK_KIND_RAM_PTR, HOOK_KIND_
 
 _DEFAULT_4B_KINDS = frozenset({HOOK_KIND_FLASH_PTR, HOOK_KIND_RAM_PTR})
 _DEFAULT_2B_KINDS = frozenset({HOOK_KIND_BRANCH12})
+
+
+def derive_hook_kinds_for_spec(
+    static_hooks_by_feature: Mapping[str, tuple[StaticHookSpec, ...]],
+    chain_hook_addresses: Mapping[str, tuple[int, ...]],
+    chain_participants_by_feature: Mapping[str, tuple[ChainParticipantSpec, ...]],
+    extra_hook_stocks: Mapping[int, bytes] | None = None,
+) -> Mapping[int, frozenset[str]]:
+    """Derive typed rollback hook kinds (``flash_ptr`` / ``ram_ptr`` / ``branch12``)."""
+    kinds: dict[int, set[str]] = {}
+    for hooks in static_hooks_by_feature.values():
+        for hspec in hooks:
+            if len(hspec.stock_bytes) == 2:
+                kind = HOOK_KIND_BRANCH12
+            else:
+                kind = HOOK_KIND_RAM_PTR if hspec.target_space == "ram" else HOOK_KIND_FLASH_PTR
+            kinds.setdefault(hspec.address, set()).add(kind)
+    flash_addrs = (
+        *(addr for addrs in chain_hook_addresses.values() for addr in addrs),
+        *(
+            addr
+            for parts in chain_participants_by_feature.values()
+            for part in parts
+            for addr in part.extra_hook_addresses
+        ),
+    )
+    for addr in flash_addrs:
+        kinds.setdefault(addr, set()).add(HOOK_KIND_FLASH_PTR)
+    for addr, raw_stock in (extra_hook_stocks or {}).items():
+        kinds.setdefault(
+            addr, {HOOK_KIND_BRANCH12} if len(raw_stock) == 2 else {HOOK_KIND_FLASH_PTR}
+        )
+    return MappingProxyType({addr: frozenset(ks) for addr, ks in sorted(kinds.items())})
 
 
 def _normalize_kinds(

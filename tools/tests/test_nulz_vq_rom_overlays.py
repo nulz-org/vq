@@ -12,7 +12,7 @@ import nulz_studio_sdk as sdk
 import pytest
 from romcore import rom_defs_pack
 
-from patches import build_rom, rom_address_profiles, runtime_targets
+from patches import build_rom, layout_build_spec, rom_address_profiles, runtime_targets
 from patches.live_tuning import live_tuning as lt_patch
 from tools.ci import package_defs
 from tools.nulz_vq_plugin import (
@@ -22,8 +22,9 @@ from tools.nulz_vq_plugin import (
     rom_overlays,
     rom_resolver,
 )
+from tools.rom_builder import builder as rb_builder
 from tools.rom_builder import errors as rb_errors
-from tools.rom_builder import patch_pack, vqbh
+from tools.rom_builder import patch_pack, relocator, vqbh
 
 ROOT = Path(__file__).resolve().parents[2]
 ROM_DEFS_PATH = ROOT / "defs" / "rom-defs"
@@ -371,17 +372,16 @@ def test_partial_feature_subsets_and_fail_closed_probe_corruptions_on_jk08a() ->
         not scalar.get("requires_mscf", False) for scalar in lt_meta.protocol_meta["direct_scalars"]
     )
     assert res_lt.overlay.table_live_tuning
-    # 7MFK DFCO + Idle Ignition stock tables are intercepted solely via MSCF adapters,
-    # whereas 2D wrapper-finisher stock tables remain live-tunable in LT-only mode.
-    jk08a_ms_adapter_stock_ids = {
+    # 7MFK DFCO + Idle Ignition stock tables remain live-tunable in LT-only mode
+    # (modular LT-only installs conditional hooks when map_switching is absent),
+    # while Map 2..5 slots and ms_limiter_shadow remain gated on map_switching.
+    jk08a_stock_ids = {
         "0x126E4:DFCO Hold RPM Threshold",
         "0x12718:DFCO Entry RPM Threshold",
         "0x12818:DFCO Full Restore RPM Threshold",
         "0x1298C:DFCO Low-Speed Intermediate Restore RPM Threshold",
         "0x12196:Timing-State Addend - Default/Post-Transition",
         "0x1219E:Timing-State Addend - Warm DFCO Transition",
-    }
-    jk08a_wrapper_stock_ids = {
         "0x09A1A:Ignition Timing Surface - High-Octane State",
         "0x09B1A:Ignition Timing Surface - High-Detonation State",
         "0x0A29A:Fuel Compensation - Main",
@@ -391,15 +391,13 @@ def test_partial_feature_subsets_and_fail_closed_probe_corruptions_on_jk08a() ->
     assert res_full is not None and res_full.overlay is not None
     assert res_full.details["patch_format"] == "legacy_vq_magic"
     assert res_full.details["vq_build_header"] is None
-    assert jk08a_ms_adapter_stock_ids <= set(res_full.overlay.table_live_tuning)
-    assert jk08a_ms_adapter_stock_ids.isdisjoint(res_lt.overlay.table_live_tuning)
-    assert jk08a_wrapper_stock_ids <= set(res_lt.overlay.table_live_tuning)
+    assert jk08a_stock_ids <= set(res_full.overlay.table_live_tuning)
+    assert jk08a_stock_ids <= set(res_lt.overlay.table_live_tuning)
     for tid, tmeta in res_lt.overlay.table_live_tuning.items():
         assert not tid.startswith("patch:map_switching:")
         assert tmeta.protocol_meta.get("capability") != "ms_limiter_shadow"
     for tid, _axis in res_lt.overlay.axis_live_tuning:
         assert not tid.startswith("patch:map_switching:")
-        assert tid not in jk08a_ms_adapter_stock_ids
 
     # 4. Corrupted MSCF sentinel fails closed for map_switching only.
     bad_mscf = bytearray(full)
@@ -497,25 +495,27 @@ def test_overlay_provider_zip_archive_matches_directory_pack(
     assert zip_pp_shard_reads == ["7mfk"]
 
 
-def test_live_tuning_only_gating_on_1me3b_excludes_mscf_adapter_stock_tables_and_axes() -> None:
+def test_live_tuning_only_gating_on_1me3b_keeps_stock_tables_and_gates_ms_only() -> None:
     target = runtime_targets.load_runtime_target("1ME3B")
     stock = target.stock_image.data
-    full = _erase_vqbh_slot(build_rom.build_image(stock, rom="1ME3B").data, "1me3b")
+    spec = layout_build_spec.build_layout_spec("1ME3B")
+    bundle = relocator.load_bundle(ROOT / "patches" / "archetype-templates.json")
+    full = rb_builder.build_rom(
+        stock,
+        spec,
+        bundle,
+        rb_builder.BuildRequest(features=("map_switching", "live_tuning")),
+    ).data
+    lt_only = rb_builder.build_rom(
+        stock,
+        spec,
+        bundle,
+        rb_builder.BuildRequest(features=("live_tuning",)),
+    ).data
 
     provider = rom_overlays.VqRomDefinitionOverlayProvider()
-    index_doc = provider._ensure_index()
-    assert index_doc is not None
-    layout_entry = next(e for e in index_doc["layouts"] if e["layout_id"] == "1me3b")
-    sections = layout_entry["sections"]
-    ms_call_addr = int(layout_entry["probes"]["map_switching"]["all_of"][0]["address"])
-
-    lt_only = bytearray(full)
-    lt_only[ms_call_addr : ms_call_addr + 4] = stock[ms_call_addr : ms_call_addr + 4]
-    for sec_id in ("MS_CFG", "MS_PE"):
-        _restore_section(lt_only, stock, sections[sec_id])
-
     res_full = provider.resolve_overlay(full, _fake_base_def("1ME3B"))
-    res_lt = provider.resolve_overlay(bytes(lt_only), _fake_base_def("1ME3B"))
+    res_lt = provider.resolve_overlay(lt_only, _fake_base_def("1ME3B"))
     assert res_full is not None and res_full.overlay is not None
     assert res_lt is not None and res_lt.overlay is not None
 
@@ -525,8 +525,12 @@ def test_live_tuning_only_gating_on_1me3b_excludes_mscf_adapter_stock_tables_and
     assert res_lt.overlay.live_tuning is not None
     assert res_lt.overlay.live_tuning.allowed_windows == ((0x8200, 0x20000),)
     assert res_lt.overlay.live_tuning.capabilities == frozenset({"ram_overlay", "direct_scalar"})
+    assert all(
+        not scalar.get("requires_mscf", False)
+        for scalar in res_lt.overlay.live_tuning.protocol_meta["direct_scalars"]
+    )
 
-    me3b_ms_adapter_stock_ids = {
+    me3b_stock_ids = {
         "0x0A0F4:Fuel Compensation - Main - Default",
         "0x0A1F4:Fuel Compensation - Main - Alternate",
         "0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8",
@@ -543,16 +547,16 @@ def test_live_tuning_only_gating_on_1me3b_excludes_mscf_adapter_stock_tables_and
         "0x14008:DFCO Full Restore RPM Threshold",
         "0x14174:DFCO Low-Speed Intermediate Restore RPM Threshold",
     }
-    assert me3b_ms_adapter_stock_ids <= set(res_full.overlay.table_live_tuning)
-    assert me3b_ms_adapter_stock_ids.isdisjoint(res_lt.overlay.table_live_tuning)
-    assert res_lt.overlay.table_live_tuning
+    assert me3b_stock_ids <= set(res_full.overlay.table_live_tuning)
+    assert me3b_stock_ids <= set(res_lt.overlay.table_live_tuning)
+    for tid, tmeta in res_lt.overlay.table_live_tuning.items():
+        assert not tid.startswith("patch:map_switching:")
+        assert tmeta.protocol_meta.get("capability") != "ms_limiter_shadow"
 
-    full_ms_axes = {
-        key for key in res_full.overlay.axis_live_tuning if key[0] in me3b_ms_adapter_stock_ids
-    }
-    assert len(full_ms_axes) == 14
-    assert full_ms_axes.isdisjoint(res_lt.overlay.axis_live_tuning)
-    assert res_lt.overlay.axis_live_tuning
+    lt_stock_axes = {key for key in res_lt.overlay.axis_live_tuning if key[0] in me3b_stock_ids}
+    assert len(lt_stock_axes) == 14
+    for tid, _axis in res_lt.overlay.axis_live_tuning:
+        assert not tid.startswith("patch:map_switching:")
 
 
 def test_patch_pack_index_does_not_hijack_sharded_rom_defs_zip_scan(tmp_path: Path) -> None:

@@ -20,854 +20,197 @@
     {
       "abi": "exp2d",
       "interp": 166592,
-      "sites_wdelta": [
-        522676,
-        2879,
-        20458,
-        29551,
-        4619,
-        223,
-        5596,
-        152
-      ]
+      "sites_wdelta": "7f9b4,b3f,4fea,736f,120b,df,15dc,98"
     },
     {
       "abi": "exp2d",
       "interp": 166960,
-      "sites_wdelta": [
-        320360,
-        106858
-      ]
+      "sites_wdelta": "4e368,1a16a"
     },
     {
       "abi": "exp2d",
       "interp": 167052,
-      "sites_wdelta": [
-        297268,
-        157
-      ]
+      "sites_wdelta": "48934,9d"
     },
     {
       "abi": "exp2d",
       "interp": 167440,
-      "sites_wdelta": [
-        474560,
-        977,
-        152,
-        1001,
-        9423,
-        3525,
-        54592,
-        95,
-        7504,
-        165,
-        369,
-        57915,
-        369,
-        35641
-      ]
+      "sites_wdelta": "73dc0,3d1,98,3e9,24cf,dc5,d540,5f,1d50,a5,171,e23b,171,8b39"
     },
     {
       "abi": "exp2d",
       "interp": 167920,
-      "sites_wdelta": [
-        473324,
-        11706,
-        44943,
-        168,
-        485
-      ]
+      "sites_wdelta": "738ec,2dba,af8f,a8,1e5"
     },
     {
       "abi": "exp2d",
       "interp": 168412,
-      "sites_wdelta": [
-        297328,
-        45003,
-        122,
-        838,
-        167,
-        3111,
-        10641
-      ]
+      "sites_wdelta": "48970,afcb,7a,346,a7,c27,2991"
     },
     {
       "abi": "exp2d",
       "interp": 168920,
-      "sites_wdelta": [
-        499264
-      ]
+      "sites_wdelta": "79e40"
     },
     {
       "abi": "exp2d",
       "interp": 169460,
-      "sites_wdelta": [
-        466824
-      ]
+      "sites_wdelta": "71f88"
     },
     {
       "abi": "exp2d",
       "interp": 170164,
-      "sites_wdelta": [
-        476700,
-        146,
-        803,
-        178,
-        165
-      ]
+      "sites_wdelta": "7461c,92,323,b2,a5"
     },
     {
       "abi": "exp2d",
       "interp": 170920,
-      "sites_wdelta": []
+      "sites_wdelta": ""
     },
     {
       "abi": "exp2d",
       "interp": 171712,
-      "sites_wdelta": [
-        314804,
-        3647,
-        2762,
-        1045,
-        552,
-        4135,
-        203,
-        2703,
-        7893,
-        882,
-        1069,
-        7238,
-        9124,
-        834,
-        54201,
-        168,
-        486,
-        2521,
-        10739,
-        480,
-        85,
-        102422,
-        205,
-        737
-      ]
+      "sites_wdelta": "4cdb4,e3f,aca,415,228,1027,cb,a8f,1ed5,372,42d,1c46,23a4,342,d3b9,a8,1e6,9d9,29f3,1e0,55,19016,cd,2e1"
     },
     {
       "abi": "exp2d",
       "interp": 172212,
-      "sites_wdelta": [
-        329376,
-        685,
-        604,
-        722,
-        187,
-        383,
-        1777,
-        4136,
-        197,
-        777,
-        800,
-        366,
-        359,
-        200,
-        207,
-        4213,
-        136,
-        349,
-        3438,
-        647,
-        883,
-        191,
-        16183,
-        35642,
-        421,
-        16150,
-        3380,
-        5775,
-        8855,
-        90083,
-        37237
-      ]
+      "sites_wdelta": "506a0,2ad,25c,2d2,bb,17f,6f1,1028,c5,309,320,16e,167,c8,cf,1075,88,15d,d6e,287,373,bf,3f37,8b3a,1a5,3f16,d34,168f,2297,15fe3,9175"
     },
     {
       "abi": "exp2d",
       "interp": 172936,
-      "sites_wdelta": [
-        682128,
-        5890,
-        1737,
-        161,
-        479,
-        649,
-        961,
-        153,
-        111,
-        281,
-        8412,
-        91
-      ]
+      "sites_wdelta": "a6890,1702,6c9,a1,1df,289,3c1,99,6f,119,20dc,5b"
     },
     {
       "abi": "exp2d",
       "interp": 173748,
-      "sites_wdelta": [
-        833368
-      ]
+      "sites_wdelta": "cb758"
     },
     {
       "abi": "exp2d",
       "interp": 177072,
-      "sites_wdelta": [
-        331200,
-        5198,
-        1141,
-        364,
-        5137,
-        94543
-      ]
+      "sites_wdelta": "50dc0,144e,475,16c,1411,1714f"
     },
     {
       "abi": "exp2d",
       "interp": 177572,
-      "sites_wdelta": [
-        331184,
-        966,
-        3685,
-        175,
-        355,
-        1530,
-        5129,
-        752,
-        793,
-        380,
-        208,
-        187,
-        76847,
-        2967,
-        13312
-      ]
+      "sites_wdelta": "50db0,3c6,e65,af,163,5fa,1409,2f0,319,17c,d0,bb,12c2f,b97,3400"
     },
     {
       "abi": "exp2d",
       "interp": 178296,
-      "sites_wdelta": [
-        705940,
-        718,
-        154,
-        12213
-      ]
+      "sites_wdelta": "ac594,2ce,9a,2fb5"
     },
     {
       "abi": "exp1d",
       "interp": 175260,
-      "sites_wdelta": [
-        273480,
-        4229,
-        1943,
-        3787,
-        23543,
-        3477,
-        458,
-        886,
-        900,
-        1259,
-        410,
-        1572,
-        911,
-        1559,
-        597,
-        173,
-        243,
-        413,
-        3607,
-        2428,
-        4791,
-        892,
-        4395,
-        169,
-        2526,
-        679,
-        927,
-        276,
-        398,
-        8363,
-        160,
-        324,
-        142,
-        153,
-        3366,
-        5482,
-        1628,
-        8361,
-        2512,
-        634,
-        2218,
-        3303,
-        1636,
-        256,
-        5891,
-        7924,
-        159,
-        7756,
-        11917,
-        40909,
-        15538,
-        6353,
-        185,
-        3525,
-        5746,
-        8174,
-        610,
-        1332,
-        173,
-        961
-      ]
+      "sites_wdelta": "42c48,1085,797,ecb,5bf7,d95,1ca,376,384,4eb,19a,624,38f,617,255,ad,f3,19d,e17,97c,12b7,37c,112b,a9,9de,2a7,39f,114,18e,20ab,a0,144,8e,99,d26,156a,65c,20a9,9d0,27a,8aa,ce7,664,100,1703,1ef4,9f,1e4c,2e8d,9fcd,3cb2,18d1,b9,dc5,1672,1fee,262,534,ad,3c1"
     },
     {
       "abi": "exp1d",
       "interp": 175468,
-      "sites_wdelta": [
-        212708,
-        20571,
-        590,
-        128,
-        4227,
-        28890,
-        4169,
-        5106,
-        2309,
-        3009,
-        430,
-        617,
-        21114,
-        9169,
-        473,
-        1168,
-        296,
-        144,
-        11826,
-        41270,
-        6604,
-        159,
-        46564,
-        21637
-      ]
+      "sites_wdelta": "33ee4,505b,24e,80,1083,70da,1049,13f2,905,bc1,1ae,269,527a,23d1,1d9,490,128,90,2e32,a136,19cc,9f,b5e4,5485"
     },
     {
       "abi": "exp1d",
       "interp": 175788,
-      "sites_wdelta": [
-        401296,
-        581,
-        723,
-        377,
-        334,
-        529,
-        742,
-        966,
-        661,
-        1470,
-        11635,
-        5044,
-        2770,
-        7724,
-        1718,
-        151,
-        5426,
-        5607,
-        573,
-        964,
-        517,
-        6575,
-        189,
-        177,
-        7111,
-        2942,
-        162,
-        6484,
-        142,
-        151,
-        2229,
-        192,
-        182,
-        279,
-        2825,
-        143,
-        514,
-        302,
-        815,
-        1052,
-        249,
-        182,
-        158,
-        1770,
-        1184,
-        5167,
-        2100,
-        33537,
-        12989,
-        290,
-        4036,
-        3434,
-        126,
-        24274,
-        3710,
-        2446,
-        15722,
-        24804
-      ]
+      "sites_wdelta": "61f90,245,2d3,179,14e,211,2e6,3c6,295,5be,2d73,13b4,ad2,1e2c,6b6,97,1532,15e7,23d,3c4,205,19af,bd,b1,1bc7,b7e,a2,1954,8e,97,8b5,c0,b6,117,b09,8f,202,12e,32f,41c,f9,b6,9e,6ea,4a0,142f,834,8301,32bd,122,fc4,d6a,7e,5ed2,e7e,98e,3d6a,60e4"
     },
     {
       "abi": "exp1d",
       "interp": 176008,
-      "sites_wdelta": [
-        283216,
-        5761,
-        98,
-        2050,
-        3625,
-        677,
-        298,
-        179,
-        144,
-        1096,
-        901,
-        173,
-        171,
-        358,
-        181,
-        4316,
-        206,
-        196,
-        185,
-        1567,
-        543,
-        209,
-        3693,
-        510,
-        509,
-        1937,
-        288,
-        759,
-        441,
-        135,
-        316,
-        747,
-        556,
-        159,
-        188,
-        198,
-        196,
-        194,
-        188,
-        455,
-        9250,
-        2254,
-        643,
-        2446,
-        160,
-        28348,
-        1199,
-        158,
-        494,
-        1808,
-        12647,
-        377,
-        342,
-        2083,
-        4588,
-        3859,
-        242,
-        2067,
-        1269,
-        1116,
-        111,
-        1428,
-        6451,
-        171,
-        172,
-        485,
-        84,
-        251,
-        79,
-        54257,
-        167,
-        26779,
-        839,
-        17717
-      ]
+      "sites_wdelta": "45250,1681,62,802,e29,2a5,12a,b3,90,448,385,ad,ab,166,b5,10dc,ce,c4,b9,61f,21f,d1,e6d,1fe,1fd,791,120,2f7,1b9,87,13c,2eb,22c,9f,bc,c6,c4,c2,bc,1c7,2422,8ce,283,98e,a0,6ebc,4af,9e,1ee,710,3167,179,156,823,11ec,f13,f2,813,4f5,45c,6f,594,1933,ab,ac,1e5,54,fb,4f,d3f1,a7,689b,347,4535"
     },
     {
       "abi": "exp1d",
       "interp": 176340,
-      "sites_wdelta": [
-        292524,
-        77,
-        4008,
-        59,
-        7072,
-        374,
-        399,
-        497,
-        373,
-        169,
-        342,
-        290,
-        4453,
-        378,
-        396,
-        399,
-        184,
-        195,
-        166,
-        188,
-        199,
-        164,
-        4060,
-        181,
-        358,
-        173,
-        176,
-        117,
-        4285,
-        1318,
-        192,
-        184,
-        190,
-        18047,
-        46194,
-        156,
-        2903,
-        2947,
-        168,
-        203,
-        282,
-        397,
-        367,
-        1744,
-        654,
-        10553
-      ]
+      "sites_wdelta": "476ac,4d,fa8,3b,1ba0,176,18f,1f1,175,a9,156,122,1165,17a,18c,18f,b8,c3,a6,bc,c7,a4,fdc,b5,166,ad,b0,75,10bd,526,c0,b8,be,467f,b472,9c,b57,b83,a8,cb,11a,18d,16f,6d0,28e,2939"
     },
     {
       "abi": "exp1d",
       "interp": 176624,
-      "sites_wdelta": [
-        425024,
-        290,
-        625,
-        6427,
-        996,
-        115472,
-        382
-      ]
+      "sites_wdelta": "67c40,122,271,191b,3e4,1c310,17e"
     },
     {
       "abi": "exp1d",
       "interp": 179192,
-      "sites_wdelta": [
-        760348
-      ]
+      "sites_wdelta": "b9a1c"
     },
     {
       "abi": "exp1d",
       "interp": 179412,
-      "sites_wdelta": [
-        331160,
-        965,
-        4026,
-        808,
-        186,
-        538,
-        181,
-        5138,
-        182,
-        199,
-        1556,
-        382,
-        76990,
-        2328,
-        12900,
-        767
-      ]
+      "sites_wdelta": "50d98,3c5,fba,328,ba,21a,b5,1412,b6,c7,614,17e,12cbe,918,3264,2ff"
     },
     {
       "abi": "exp1d",
       "interp": 179744,
-      "sites_wdelta": [
-        349752,
-        192,
-        161,
-        303,
-        481,
-        215,
-        167,
-        187,
-        177,
-        5504,
-        373,
-        408,
-        387,
-        177,
-        216,
-        199,
-        349,
-        77144,
-        174,
-        96,
-        1139,
-        207,
-        586,
-        73,
-        122,
-        724,
-        12362
-      ]
+      "sites_wdelta": "55638,c0,a1,12f,1e1,d7,a7,bb,b1,1580,175,198,183,b1,d8,c7,15d,12d58,ae,60,473,cf,24a,49,7a,2d4,304a"
     },
     {
       "abi": "r4",
       "interp": 166068,
-      "sites_wdelta": [
-        493776,
-        3632,
-        2953
-      ]
+      "sites_wdelta": "788d0,e30,b89"
     },
     {
       "abi": "r4",
       "interp": 166312,
-      "sites_wdelta": [
-        733612
-      ]
+      "sites_wdelta": "b31ac"
     },
     {
       "abi": "r4",
       "interp": 166348,
-      "sites_wdelta": [
-        687472,
-        11537
-      ]
+      "sites_wdelta": "a7d70,2d11"
     },
     {
       "abi": "r4",
       "interp": 174500,
-      "sites_wdelta": [
-        308112,
-        34141,
-        11017,
-        18029,
-        52556
-      ]
+      "sites_wdelta": "4b390,855d,2b09,466d,cd4c"
     },
     {
       "abi": "r4",
       "interp": 174580,
-      "sites_wdelta": [
-        209948,
-        217,
-        256,
-        230,
-        15332,
-        2529,
-        348,
-        2761,
-        561,
-        32867,
-        1271,
-        139,
-        1073,
-        927,
-        587,
-        199,
-        312,
-        158,
-        957,
-        87,
-        914,
-        111,
-        4652,
-        1972,
-        182,
-        804,
-        249,
-        276,
-        920,
-        2307,
-        775,
-        618,
-        577,
-        1261,
-        340,
-        438,
-        358,
-        135,
-        336,
-        140,
-        2870,
-        329,
-        931,
-        646,
-        162,
-        174,
-        17426,
-        463,
-        336,
-        1771,
-        11977,
-        3759,
-        295,
-        1134,
-        8379,
-        3974,
-        558,
-        8903,
-        440,
-        13482,
-        42382,
-        708,
-        378,
-        2235,
-        165,
-        399,
-        1767,
-        440,
-        29535,
-        3863
-      ]
+      "sites_wdelta": "3341c,d9,100,e6,3be4,9e1,15c,ac9,231,8063,4f7,8b,431,39f,24b,c7,138,9e,3bd,57,392,6f,122c,7b4,b6,324,f9,114,398,903,307,26a,241,4ed,154,1b6,166,87,150,8c,b36,149,3a3,286,a2,ae,4412,1cf,150,6eb,2ec9,eaf,127,46e,20bb,f86,22e,22c7,1b8,34aa,a58e,2c4,17a,8bb,a5,18f,6e7,1b8,735f,f17"
     },
     {
       "abi": "r4",
       "interp": 174664,
-      "sites_wdelta": [
-        210796,
-        253,
-        16377,
-        4409,
-        406,
-        32289,
-        985,
-        502,
-        473,
-        2609,
-        752,
-        1709,
-        295,
-        306,
-        152,
-        110,
-        4651,
-        175,
-        3309,
-        508,
-        3196,
-        5138,
-        2396,
-        336,
-        172,
-        742,
-        317,
-        17065,
-        22653,
-        168,
-        484,
-        11144,
-        284,
-        8135,
-        13318,
-        27956,
-        461,
-        103,
-        18565,
-        337,
-        15038
-      ]
+      "sites_wdelta": "3376c,fd,3ff9,1139,196,7e21,3d9,1f6,1d9,a31,2f0,6ad,127,132,98,6e,122b,af,ced,1fc,c7c,1412,95c,150,ac,2e6,13d,42a9,587d,a8,1e4,2b88,11c,1fc7,3406,6d34,1cd,67,4885,151,3abe"
     },
     {
       "abi": "r4",
       "interp": 174744,
-      "sites_wdelta": [
-        210772,
-        252,
-        16006,
-        219,
-        164,
-        185,
-        352,
-        6092,
-        295,
-        1924,
-        28249,
-        99470
-      ]
+      "sites_wdelta": "33754,fc,3e86,db,a4,b9,160,17cc,127,784,6e59,1848e"
     },
     {
       "abi": "r4",
       "interp": 174828,
-      "sites_wdelta": [
-        710172,
-        30982
-      ]
+      "sites_wdelta": "ad61c,7906"
     },
     {
       "abi": "r4",
       "interp": 174912,
-      "sites_wdelta": [
-        212660,
-        20973,
-        46974,
-        8920,
-        3676,
-        22480,
-        3577,
-        9765,
-        2928,
-        642,
-        2775,
-        1816,
-        5869,
-        721,
-        433
-      ]
+      "sites_wdelta": "33eb4,51ed,b77e,22d8,e5c,57d0,df9,2625,b70,282,ad7,718,16ed,2d1,1b1"
     },
     {
       "abi": "r4",
       "interp": 175000,
-      "sites_wdelta": [
-        279944,
-        3136,
-        41330,
-        6662,
-        30351,
-        323,
-        2378,
-        21704,
-        2014,
-        28008,
-        49055,
-        290
-      ]
+      "sites_wdelta": "44588,c40,a172,1a06,768f,143,94a,54c8,7de,6d68,bf9f,122"
     },
     {
       "abi": "r4",
       "interp": 175084,
-      "sites_wdelta": [
-        276700,
-        2922
-      ]
+      "sites_wdelta": "438dc,b6a"
     },
     {
       "abi": "r4",
       "interp": 175164,
-      "sites_wdelta": [
-        523332
-      ]
+      "sites_wdelta": "7fc44"
     },
     {
       "abi": "r4",
       "interp": 179108,
-      "sites_wdelta": [
-        695740,
-        3021
-      ]
+      "sites_wdelta": "a9dbc,bcd"
     }
   ],
   "generated_by": "tools/mapkit/build_patch_pack.py",
@@ -943,1261 +286,257 @@
     },
     "live_tuning": {
       "axis_live_tuning": [
-        [
-          "0x0F4FC:VVEL Idle Model - Duration",
-          "x",
-          25
-        ],
-        [
-          "0x0F4FC:VVEL Idle Model - Duration",
-          "y",
-          25
-        ],
-        [
-          "0x14292:VVEL Hot-Intake Idle Threshold",
-          "x",
-          26
-        ],
-        [
-          "0x15A76:VVEL Command Word - Shaft Angle Conversion",
-          "x",
-          25
-        ],
-        [
-          "0x17276:VVEL Duration Target - Running",
-          "x",
-          25
-        ],
-        [
-          "0x10A7C:VVEL Idle Model - Intake Phase",
-          "x",
-          25
-        ],
-        [
-          "0x10A7C:VVEL Idle Model - Intake Phase",
-          "y",
-          25
-        ],
-        [
-          "0x1429A:VVEL Hot-Intake Idle Threshold - Knock",
-          "x",
-          26
-        ],
-        [
-          "0x166AC:VVEL Shaft Angle Limit - Engine Speed [stored count]",
-          "x",
-          25
-        ],
-        [
-          "0x173D6:VVEL Duration Target - Throttled",
-          "x",
-          25
-        ],
-        [
-          "0x0E17C:VVEL Duration Target - Hot Intake Idle",
-          "x",
-          25
-        ],
-        [
-          "0x0E17C:VVEL Duration Target - Hot Intake Idle",
-          "y",
-          25
-        ],
-        [
-          "0x17116:VVEL Shaft Angle Limit - Intake CVTC Angle [stored count]",
-          "x",
-          25
-        ],
-        [
-          "0x173F6:VVEL Idle Model - High-Load Duration",
-          "x",
-          25
-        ],
-        [
-          "0x0E1FC:VVEL Duration Target - Hot Intake Idle, Knock",
-          "x",
-          25
-        ],
-        [
-          "0x0E1FC:VVEL Duration Target - Hot Intake Idle, Knock",
-          "y",
-          25
-        ],
-        [
-          "0x1668C:VVEL Shaft Angle Monitor Floor - A [stored count]",
-          "x",
-          25
-        ],
-        [
-          "0x175E6:VVEL Idle Model - High-Load Phase",
-          "x",
-          25
-        ],
-        [
-          "0x165DC:VVEL Duration Floor - Hot Intake Idle",
-          "x",
-          25
-        ],
-        [
-          "0x1669C:VVEL Shaft Angle Monitor Floor - B [stored count]",
-          "x",
-          25
-        ],
-        [
-          "0x1697C:VVEL Idle Model - High-Load Blend Start",
-          "x",
-          25
-        ],
-        [
-          "0x165EC:VVEL Duration Floor - Hot Intake Idle, Knock",
-          "x",
-          25
-        ],
-        [
-          "0x1695C:VVEL Idle Model - High-Load Blend End",
-          "x",
-          25
-        ],
-        [
-          "0x17326:VVEL Idle Model - Duration Floor",
-          "x",
-          25
-        ],
-        [
-          "0x170F6:VVEL Duration Target - Cold",
-          "x",
-          25
-        ],
-        [
-          "0x173C6:VVEL Idle Model - Floor Hold Passes [stored count]",
-          "x",
-          25
-        ],
-        [
-          "0x163E4:VVEL Duration Target - Start-up",
-          "x",
-          25
-        ],
-        [
-          "0x172A6:VVEL Idle Model - Floor Release Step",
-          "x",
-          25
-        ],
-        [
-          "0x1027C:VVEL Duration State Word - Hot Intake Idle",
-          "x",
-          25
-        ],
-        [
-          "0x1027C:VVEL Duration State Word - Hot Intake Idle",
-          "y",
-          25
-        ],
-        [
-          "0x0A0F4:Fuel Compensation - Main - Default",
-          "x",
-          27
-        ],
-        [
-          "0x0A0F4:Fuel Compensation - Main - Default",
-          "y",
-          27
-        ],
-        [
-          "0x102FC:VVEL Duration State Word - Hot Intake Idle, Knock",
-          "x",
-          25
-        ],
-        [
-          "0x102FC:VVEL Duration State Word - Hot Intake Idle, Knock",
-          "y",
-          25
-        ],
-        [
-          "0x0A1F4:Fuel Compensation - Main - Alternate",
-          "x",
-          27
-        ],
-        [
-          "0x0A1F4:Fuel Compensation - Main - Alternate",
-          "y",
-          27
-        ],
-        [
-          "0x1457A:VVEL Duration Throttled - Ramp Delay",
-          "x",
-          26
-        ],
-        [
-          "0x13CF6:Fuel Compensation - Coefficient Curve",
-          "x",
-          26
-        ],
-        [
-          "0x17136:VVEL Duration Target - Start-up Blend",
-          "x",
-          25
-        ],
-        [
-          "0x1007C:VVEL Duration State Word - Idle Model and Running",
-          "x",
-          25
-        ],
-        [
-          "0x1007C:VVEL Duration State Word - Idle Model and Running",
-          "y",
-          25
-        ],
-        [
-          "0x164E4:End of Injection Angle - Base",
-          "x",
-          25
-        ],
-        [
-          "0x15F54:VVEL Duration Characteristic",
-          "x",
-          25
-        ],
-        [
-          "0x16504:End of Injection Angle - Conditional",
-          "x",
-          25
-        ],
-        [
-          "0x0A704:Target Mixture - Main",
-          "x",
-          26
-        ],
-        [
-          "0x0A704:Target Mixture - Main",
-          "y",
-          26
-        ],
-        [
-          "0x17496:Intake CVTC Target - Running",
-          "x",
-          25
-        ],
-        [
-          "0x1087C:Intake CVTC Target - Throttled",
-          "x",
-          25
-        ],
-        [
-          "0x1087C:Intake CVTC Target - Throttled",
-          "y",
-          25
-        ],
-        [
-          "0x13CE6:Target Mixture Multiplier - High-Detonation State",
-          "x",
-          26
-        ],
-        [
-          "0x17146:Intake CVTC Target - Cold",
-          "x",
-          25
-        ],
-        [
-          "0x1047C:Intake CVTC State Word - Idle Model and Running",
-          "x",
-          25
-        ],
-        [
-          "0x1047C:Intake CVTC State Word - Idle Model and Running",
-          "y",
-          25
-        ],
-        [
-          "0x1067C:Intake CVTC State Word - Default and Cold Modes",
-          "x",
-          25
-        ],
-        [
-          "0x1067C:Intake CVTC State Word - Default and Cold Modes",
-          "y",
-          25
-        ],
-        [
-          "0x0A684:Fuel Composite - Additional Multiplier",
-          "x",
-          25
-        ],
-        [
-          "0x0A684:Fuel Composite - Additional Multiplier",
-          "y",
-          26
-        ],
-        [
-          "0x09D94:Transient Fuel Term - Additional Multiplier",
-          "x",
-          26
-        ],
-        [
-          "0x09D94:Transient Fuel Term - Additional Multiplier",
-          "y",
-          26
-        ],
-        [
-          "0x0B6C4:Fuel Four-Factor Term - Surface Multiplier",
-          "x",
-          26
-        ],
-        [
-          "0x0B6C4:Fuel Four-Factor Term - Surface Multiplier",
-          "y",
-          26
-        ],
-        [
-          "0x11EFC:Intake CVTC - Hold Duty",
-          "x",
-          25
-        ],
-        [
-          "0x11EFC:Intake CVTC - Hold Duty",
-          "y",
-          25
-        ],
-        [
-          "0x11F7C:Intake CVTC - Signed Duty Offset",
-          "x",
-          25
-        ],
-        [
-          "0x11F7C:Intake CVTC - Signed Duty Offset",
-          "y",
-          25
-        ],
-        [
-          "0x11FFC:Intake CVTC - Positive Error Divisor",
-          "x",
-          25
-        ],
-        [
-          "0x11FFC:Intake CVTC - Positive Error Divisor",
-          "y",
-          25
-        ],
-        [
-          "0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8",
-          "y",
-          27
-        ],
-        [
-          "0x1207C:Intake CVTC - Negative Error Divisor",
-          "x",
-          25
-        ],
-        [
-          "0x1207C:Intake CVTC - Negative Error Divisor",
-          "y",
-          25
-        ],
-        [
-          "0x0A444:Ignition Timing Surface - VVEL State Code 1",
-          "y",
-          27
-        ],
-        [
-          "0x1287C:Intake CVTC - Positive Filter Coefficient",
-          "x",
-          25
-        ],
-        [
-          "0x1287C:Intake CVTC - Positive Filter Coefficient",
-          "y",
-          25
-        ],
-        [
-          "0x0A544:Ignition Timing Surface - VVEL State Code 3",
-          "x",
-          27
-        ],
-        [
-          "0x0A544:Ignition Timing Surface - VVEL State Code 3",
-          "y",
-          27
-        ],
-        [
-          "0x1297C:Intake CVTC - Negative Filter Coefficient",
-          "x",
-          25
-        ],
-        [
-          "0x1297C:Intake CVTC - Negative Filter Coefficient",
-          "y",
-          25
-        ],
-        [
-          "0x0A644:Ignition Timing Surface - VVEL State Code 4",
-          "x",
-          27
-        ],
-        [
-          "0x0A644:Ignition Timing Surface - VVEL State Code 4",
-          "y",
-          27
-        ],
-        [
-          "0x1307C:Intake CVTC - Feedback Upper Bound",
-          "x",
-          25
-        ],
-        [
-          "0x1307C:Intake CVTC - Feedback Upper Bound",
-          "y",
-          25
-        ],
-        [
-          "0x0A5C4:Ignition Timing Surface - VVEL State Code 5",
-          "x",
-          27
-        ],
-        [
-          "0x0A5C4:Ignition Timing Surface - VVEL State Code 5",
-          "y",
-          27
-        ],
-        [
-          "0x1317C:Intake CVTC - Feedback Lower Bound",
-          "x",
-          25
-        ],
-        [
-          "0x1317C:Intake CVTC - Feedback Lower Bound",
-          "y",
-          25
-        ],
-        [
-          "0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7",
-          "x",
-          27
-        ],
-        [
-          "0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7",
-          "y",
-          27
-        ],
-        [
-          "0x1456A:Intake CVTC - Settle Countdown Reload [stored count]",
-          "x",
-          26
-        ],
-        [
-          "0x17156:Intake CVTC - Target Upper Bound",
-          "x",
-          25
-        ],
-        [
-          "0x0B894:Gear Transition Request - Rate - Special Branch [stored count]",
-          "x",
-          26
-        ],
-        [
-          "0x0B894:Gear Transition Request - Rate - Special Branch [stored count]",
-          "y",
-          26
-        ],
-        [
-          "0x0B884:Gear Transition Request - Rate - Current at or above Target + 2 [stored count]",
-          "x",
-          26
-        ],
-        [
-          "0x0B884:Gear Transition Request - Rate - Current at or above Target + 2 [stored count]",
-          "y",
-          26
-        ],
-        [
-          "0x0B8A4:Gear Transition Request - Rate - Current below Target + 2 [stored count]",
-          "x",
-          26
-        ],
-        [
-          "0x0B8A4:Gear Transition Request - Rate - Current below Target + 2 [stored count]",
-          "y",
-          26
-        ],
-        [
-          "0x172B6:Engine Speed Limit - Fuel Cut Curves",
-          "x",
-          28
-        ],
-        [
-          "0x172D6:Engine Speed Limit - Throttle Request - Oil Temperature",
-          "x",
-          25
-        ],
-        [
-          "0x11BFC:Engine Torque Surface",
-          "y",
-          25
-        ],
-        [
-          "0x16D06:Engine Torque Base Term vs RPM",
-          "x",
-          25
-        ],
-        [
-          "0x163B4:Engine Torque Correction Coefficient vs RPM",
-          "x",
-          25
-        ],
-        [
-          "0x141AA:Knock Selector Hysteresis Curve [stored count]",
-          "x",
-          26
-        ],
-        [
-          "0x141BA:Knock Selector Threshold Curve [stored count]",
-          "x",
-          26
-        ],
-        [
-          "0x1419A:Knock State Event Decrement Factor [stored count]",
-          "x",
-          26
-        ],
-        [
-          "0x16B86:Knock State Lower Bound Curve [stored count]",
-          "x",
-          25
-        ],
-        [
-          "0x14028:Knock State Quiet Increment Curve [stored count]",
-          "x",
-          26
-        ],
-        [
-          "0x09924:Timing Adjusted Coordinate Upper Bound",
-          "x",
-          26
-        ],
-        [
-          "0x09924:Timing Adjusted Coordinate Upper Bound",
-          "y",
-          26
-        ],
-        [
-          "0x0B184:Timing Centered Code 1/3 Bank 0 Flag Clear",
-          "y",
-          26
-        ],
-        [
-          "0x0B084:Timing Centered Code 1/3 Bank 0 Flag Set",
-          "y",
-          26
-        ],
-        [
-          "0x0B584:Timing Centered Code 1/3 Bank 1 Flag Clear",
-          "y",
-          26
-        ],
-        [
-          "0x0B484:Timing Centered Code 1/3 Bank 1 Flag Set",
-          "y",
-          26
-        ],
-        [
-          "0x0AF84:Timing Centered Code 2/8 Bank 0 Flag Clear",
-          "y",
-          26
-        ],
-        [
-          "0x0AE84:Timing Centered Code 2/8 Bank 0 Flag Set",
-          "y",
-          26
-        ],
-        [
-          "0x0B384:Timing Centered Code 2/8 Bank 1 Flag Clear",
-          "y",
-          26
-        ],
-        [
-          "0x0B284:Timing Centered Code 2/8 Bank 1 Flag Set",
-          "y",
-          26
-        ],
-        [
-          "0x099E4:Timing Centered State Code 4 Bit Clear",
-          "x",
-          26
-        ],
-        [
-          "0x099E4:Timing Centered State Code 4 Bit Clear",
-          "y",
-          26
-        ],
-        [
-          "0x09A24:Timing Centered State Code 4 Bit Set",
-          "x",
-          26
-        ],
-        [
-          "0x09A24:Timing Centered State Code 4 Bit Set",
-          "y",
-          26
-        ],
-        [
-          "0x09A64:Timing Centered State Code 5",
-          "x",
-          26
-        ],
-        [
-          "0x09A64:Timing Centered State Code 5",
-          "y",
-          26
-        ],
-        [
-          "0x09AA4:Timing Centered State Code 6/7",
-          "x",
-          26
-        ],
-        [
-          "0x09AA4:Timing Centered State Code 6/7",
-          "y",
-          26
-        ],
-        [
-          "0x09C94:Timing Pair Ramp Endpoint B [stored count]",
-          "x",
-          26
-        ],
-        [
-          "0x09C94:Timing Pair Ramp Endpoint B [stored count]",
-          "y",
-          26
-        ],
-        [
-          "0x14656:Timing Paired Sample Reference [stored count]",
-          "x",
-          26
-        ],
-        [
-          "0x13776:Timing State Addend Alternate Limit Offset",
-          "x",
-          26
-        ],
-        [
-          "0x1376E:Timing State Addend Limit Offset",
-          "x",
-          26
-        ],
-        [
-          "0x14452:Timing State Centered Difference Gain [stored count]",
-          "x",
-          26
-        ],
-        [
-          "0x0AA84:Timing State Code 1/3 Bit Clear",
-          "y",
-          26
-        ],
-        [
-          "0x0AD84:Timing State Code 1/3 Bit Set",
-          "y",
-          26
-        ],
-        [
-          "0x0A984:Timing State Code 2/8 Bit Clear",
-          "y",
-          26
-        ],
-        [
-          "0x0AC84:Timing State Code 2/8 Bit Set",
-          "y",
-          26
-        ],
-        [
-          "0x0AB84:Timing State Code 4 Bit Clear",
-          "x",
-          26
-        ],
-        [
-          "0x0AB84:Timing State Code 4 Bit Clear",
-          "y",
-          26
-        ],
-        [
-          "0x0ABC4:Timing State Code 4 Bit Set",
-          "x",
-          26
-        ],
-        [
-          "0x0ABC4:Timing State Code 4 Bit Set",
-          "y",
-          26
-        ],
-        [
-          "0x0AC04:Timing State Code 5",
-          "x",
-          26
-        ],
-        [
-          "0x0AC04:Timing State Code 5",
-          "y",
-          26
-        ],
-        [
-          "0x0AC44:Timing State Code 6/7",
-          "x",
-          26
-        ],
-        [
-          "0x0AC44:Timing State Code 6/7",
-          "y",
-          26
-        ],
-        [
-          "0x13D56:Timing State Positive Difference Gain [stored count]",
-          "x",
-          26
-        ],
-        [
-          "0x0E67C:Timing State Word A Base Bit Clear",
-          "x",
-          25
-        ],
-        [
-          "0x0E67C:Timing State Word A Base Bit Clear",
-          "y",
-          25
-        ],
-        [
-          "0x0E87C:Timing State Word A Base Bit Set",
-          "x",
-          25
-        ],
-        [
-          "0x0E87C:Timing State Word A Base Bit Set",
-          "y",
-          25
-        ],
-        [
-          "0x0EA7C:Timing State Word A Reference Bit Clear",
-          "x",
-          25
-        ],
-        [
-          "0x0EA7C:Timing State Word A Reference Bit Clear",
-          "y",
-          25
-        ],
-        [
-          "0x0EC7C:Timing State Word A Reference Bit Set",
-          "x",
-          25
-        ],
-        [
-          "0x0EC7C:Timing State Word A Reference Bit Set",
-          "y",
-          25
-        ],
-        [
-          "0x0D0FC:Timing State Word B Base Bit Clear",
-          "x",
-          25
-        ],
-        [
-          "0x0D0FC:Timing State Word B Base Bit Clear",
-          "y",
-          25
-        ],
-        [
-          "0x0D2FC:Timing State Word B Base Bit Set",
-          "x",
-          25
-        ],
-        [
-          "0x0D2FC:Timing State Word B Base Bit Set",
-          "y",
-          25
-        ],
-        [
-          "0x0D4FC:Timing State Word B Reference Bit Clear",
-          "x",
-          25
-        ],
-        [
-          "0x0D4FC:Timing State Word B Reference Bit Clear",
-          "y",
-          25
-        ],
-        [
-          "0x0D6FC:Timing State Word B Reference Bit Set",
-          "x",
-          25
-        ],
-        [
-          "0x0D6FC:Timing State Word B Reference Bit Set",
-          "y",
-          25
-        ],
-        [
-          "0x110FC:Timing Float Affine Base Surface",
-          "x",
-          25
-        ],
-        [
-          "0x110FC:Timing Float Affine Base Surface",
-          "y",
-          25
-        ],
-        [
-          "0x112FC:Timing Float Affine Gain Surface",
-          "x",
-          25
-        ],
-        [
-          "0x112FC:Timing Float Affine Gain Surface",
-          "y",
-          25
-        ],
-        [
-          "0x0BCF4:Timing Float Ratio Parameter Surface",
-          "x",
-          25
-        ],
-        [
-          "0x0BCF4:Timing Float Ratio Parameter Surface",
-          "y",
-          25
-        ],
-        [
-          "0x1197C:Timing Float Ratio Response Surface",
-          "x",
-          25
-        ],
-        [
-          "0x1197C:Timing Float Ratio Response Surface",
-          "y",
-          25
-        ],
-        [
-          "0x15A96:Timing Float Base Coefficient Curve",
-          "x",
-          25
-        ],
-        [
-          "0x149B2:Timing Float Product Coefficient Curve",
-          "x",
-          25
-        ],
-        [
-          "0x16244:Timing Float Conditional Multiplier Curve",
-          "x",
-          25
-        ],
-        [
-          "0x15AB0:Timing Float Bounded Ratio Curve",
-          "x",
-          25
-        ],
-        [
-          "0x14752:Timing Float Branch Multiplier Curve",
-          "x",
-          25
-        ],
-        [
-          "0x14892:Timing Float Scale Coefficient Curve",
-          "x",
-          25
-        ],
-        [
-          "0x17216:Timing Float Low Branch Response Curve",
-          "x",
-          25
-        ],
-        [
-          "0x171D6:Timing Float Absolute Response Curve",
-          "x",
-          25
-        ],
-        [
-          "0x14FA6:Timing Float Input Weight Curve",
-          "x",
-          25
-        ],
-        [
-          "0x14A02:Timing Float Ratio Numerator Curve",
-          "x",
-          25
-        ],
-        [
-          "0x14E86:Timing Float Denominator Gain Curve",
-          "x",
-          25
-        ],
-        [
-          "0x178F6:Timing Float Ratio Output Curve",
-          "x",
-          25
-        ],
-        [
-          "0x14F86:Timing Float Affine Factor Curve",
-          "x",
-          25
-        ],
-        [
-          "0x15006:Timing Float Attenuation Factor A",
-          "x",
-          25
-        ],
-        [
-          "0x15016:Timing Float Attenuation Factor B",
-          "x",
-          25
-        ],
-        [
-          "0x14FC6:Timing Float Product Factor Curve",
-          "x",
-          25
-        ],
-        [
-          "0x15806:Timing Float Normalized Multiplier Curve",
-          "x",
-          25
-        ],
-        [
-          "0x15166:Timing Float Difference Product Auxiliary Factor",
-          "x",
-          25
-        ],
-        [
-          "0x150E6:Timing Float Difference Product Factor Curve",
-          "x",
-          25
-        ],
-        [
-          "0x15126:Timing Float Difference Product Word Factor",
-          "x",
-          25
-        ],
-        [
-          "0x150C6:Timing Float Multi Product Auxiliary Factor",
-          "x",
-          25
-        ],
-        [
-          "0x15086:Timing Float Multi Product Coordinate A Curve",
-          "x",
-          25
-        ],
-        [
-          "0x15046:Timing Float Multi Product Coordinate B Curve",
-          "x",
-          25
-        ],
-        [
-          "0x15026:Timing Float Multi Product Difference Curve",
-          "x",
-          25
-        ],
-        [
-          "0x15066:Timing Float Multi Product Word Factor",
-          "x",
-          25
-        ],
-        [
-          "patch:map_switching:slot2:0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot2:0x0A444:Ignition Timing Surface - VVEL State Code 1",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot2:0x0A0F4:Fuel Compensation - Main - Default",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot2:0x0A0F4:Fuel Compensation - Main - Default",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot2:0x0A1F4:Fuel Compensation - Main - Alternate",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot2:0x0A1F4:Fuel Compensation - Main - Alternate",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot2:0x0A544:Ignition Timing Surface - VVEL State Code 3",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot2:0x0A544:Ignition Timing Surface - VVEL State Code 3",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot2:0x0A644:Ignition Timing Surface - VVEL State Code 4",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot2:0x0A644:Ignition Timing Surface - VVEL State Code 4",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot2:0x0A5C4:Ignition Timing Surface - VVEL State Code 5",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot2:0x0A5C4:Ignition Timing Surface - VVEL State Code 5",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot2:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot2:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot2:0x172B6:Engine Speed Limit - Fuel Cut Curves",
-          "x",
-          28
-        ],
-        [
-          "patch:map_switching:slot3:0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot3:0x0A444:Ignition Timing Surface - VVEL State Code 1",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot3:0x0A0F4:Fuel Compensation - Main - Default",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot3:0x0A0F4:Fuel Compensation - Main - Default",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot3:0x0A1F4:Fuel Compensation - Main - Alternate",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot3:0x0A1F4:Fuel Compensation - Main - Alternate",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot3:0x0A544:Ignition Timing Surface - VVEL State Code 3",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot3:0x0A544:Ignition Timing Surface - VVEL State Code 3",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot3:0x0A644:Ignition Timing Surface - VVEL State Code 4",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot3:0x0A644:Ignition Timing Surface - VVEL State Code 4",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot3:0x0A5C4:Ignition Timing Surface - VVEL State Code 5",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot3:0x0A5C4:Ignition Timing Surface - VVEL State Code 5",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot3:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot3:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot3:0x172B6:Engine Speed Limit - Fuel Cut Curves",
-          "x",
-          28
-        ],
-        [
-          "patch:map_switching:slot4:0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot4:0x0A444:Ignition Timing Surface - VVEL State Code 1",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot4:0x0A0F4:Fuel Compensation - Main - Default",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot4:0x0A0F4:Fuel Compensation - Main - Default",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot4:0x0A1F4:Fuel Compensation - Main - Alternate",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot4:0x0A1F4:Fuel Compensation - Main - Alternate",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot4:0x0A544:Ignition Timing Surface - VVEL State Code 3",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot4:0x0A544:Ignition Timing Surface - VVEL State Code 3",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot4:0x0A644:Ignition Timing Surface - VVEL State Code 4",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot4:0x0A644:Ignition Timing Surface - VVEL State Code 4",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot4:0x0A5C4:Ignition Timing Surface - VVEL State Code 5",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot4:0x0A5C4:Ignition Timing Surface - VVEL State Code 5",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot4:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot4:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot4:0x172B6:Engine Speed Limit - Fuel Cut Curves",
-          "x",
-          28
-        ],
-        [
-          "patch:map_switching:slot5:0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot5:0x0A444:Ignition Timing Surface - VVEL State Code 1",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot5:0x0A0F4:Fuel Compensation - Main - Default",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot5:0x0A0F4:Fuel Compensation - Main - Default",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot5:0x0A1F4:Fuel Compensation - Main - Alternate",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot5:0x0A1F4:Fuel Compensation - Main - Alternate",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot5:0x0A544:Ignition Timing Surface - VVEL State Code 3",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot5:0x0A544:Ignition Timing Surface - VVEL State Code 3",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot5:0x0A644:Ignition Timing Surface - VVEL State Code 4",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot5:0x0A644:Ignition Timing Surface - VVEL State Code 4",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot5:0x0A5C4:Ignition Timing Surface - VVEL State Code 5",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot5:0x0A5C4:Ignition Timing Surface - VVEL State Code 5",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot5:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7",
-          "x",
-          27
-        ],
-        [
-          "patch:map_switching:slot5:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7",
-          "y",
-          27
-        ],
-        [
-          "patch:map_switching:slot5:0x172B6:Engine Speed Limit - Fuel Cut Curves",
-          "x",
-          28
-        ]
+        "0x0F4FC:VVEL Idle Model - Duration|x|25",
+        "0x0F4FC:VVEL Idle Model - Duration|y|25",
+        "0x14292:VVEL Hot-Intake Idle Threshold|x|26",
+        "0x15A76:VVEL Command Word - Shaft Angle Conversion|x|25",
+        "0x17276:VVEL Duration Target - Running|x|25",
+        "0x10A7C:VVEL Idle Model - Intake Phase|x|25",
+        "0x10A7C:VVEL Idle Model - Intake Phase|y|25",
+        "0x1429A:VVEL Hot-Intake Idle Threshold - Knock|x|26",
+        "0x166AC:VVEL Shaft Angle Limit - Engine Speed [stored count]|x|25",
+        "0x173D6:VVEL Duration Target - Throttled|x|25",
+        "0x0E17C:VVEL Duration Target - Hot Intake Idle|x|25",
+        "0x0E17C:VVEL Duration Target - Hot Intake Idle|y|25",
+        "0x17116:VVEL Shaft Angle Limit - Intake CVTC Angle [stored count]|x|25",
+        "0x173F6:VVEL Idle Model - High-Load Duration|x|25",
+        "0x0E1FC:VVEL Duration Target - Hot Intake Idle, Knock|x|25",
+        "0x0E1FC:VVEL Duration Target - Hot Intake Idle, Knock|y|25",
+        "0x1668C:VVEL Shaft Angle Monitor Floor - A [stored count]|x|25",
+        "0x175E6:VVEL Idle Model - High-Load Phase|x|25",
+        "0x165DC:VVEL Duration Floor - Hot Intake Idle|x|25",
+        "0x1669C:VVEL Shaft Angle Monitor Floor - B [stored count]|x|25",
+        "0x1697C:VVEL Idle Model - High-Load Blend Start|x|25",
+        "0x165EC:VVEL Duration Floor - Hot Intake Idle, Knock|x|25",
+        "0x1695C:VVEL Idle Model - High-Load Blend End|x|25",
+        "0x17326:VVEL Idle Model - Duration Floor|x|25",
+        "0x170F6:VVEL Duration Target - Cold|x|25",
+        "0x173C6:VVEL Idle Model - Floor Hold Passes [stored count]|x|25",
+        "0x163E4:VVEL Duration Target - Start-up|x|25",
+        "0x172A6:VVEL Idle Model - Floor Release Step|x|25",
+        "0x1027C:VVEL Duration State Word - Hot Intake Idle|x|25",
+        "0x1027C:VVEL Duration State Word - Hot Intake Idle|y|25",
+        "0x0A0F4:Fuel Compensation - Main - Default|x|26",
+        "0x0A0F4:Fuel Compensation - Main - Default|y|26",
+        "0x102FC:VVEL Duration State Word - Hot Intake Idle, Knock|x|25",
+        "0x102FC:VVEL Duration State Word - Hot Intake Idle, Knock|y|25",
+        "0x0A1F4:Fuel Compensation - Main - Alternate|x|26",
+        "0x0A1F4:Fuel Compensation - Main - Alternate|y|26",
+        "0x1457A:VVEL Duration Throttled - Ramp Delay|x|26",
+        "0x13CF6:Fuel Compensation - Coefficient Curve|x|26",
+        "0x17136:VVEL Duration Target - Start-up Blend|x|25",
+        "0x1007C:VVEL Duration State Word - Idle Model and Running|x|25",
+        "0x1007C:VVEL Duration State Word - Idle Model and Running|y|25",
+        "0x164E4:End of Injection Angle - Base|x|25",
+        "0x15F54:VVEL Duration Characteristic|x|25",
+        "0x16504:End of Injection Angle - Conditional|x|25",
+        "0x0A704:Target Mixture - Main|x|26",
+        "0x0A704:Target Mixture - Main|y|26",
+        "0x17496:Intake CVTC Target - Running|x|25",
+        "0x1087C:Intake CVTC Target - Throttled|x|25",
+        "0x1087C:Intake CVTC Target - Throttled|y|25",
+        "0x13CE6:Target Mixture Multiplier - High-Detonation State|x|26",
+        "0x17146:Intake CVTC Target - Cold|x|25",
+        "0x1047C:Intake CVTC State Word - Idle Model and Running|x|25",
+        "0x1047C:Intake CVTC State Word - Idle Model and Running|y|25",
+        "0x1067C:Intake CVTC State Word - Default and Cold Modes|x|25",
+        "0x1067C:Intake CVTC State Word - Default and Cold Modes|y|25",
+        "0x0A684:Fuel Composite - Additional Multiplier|x|25",
+        "0x0A684:Fuel Composite - Additional Multiplier|y|26",
+        "0x09D94:Transient Fuel Term - Additional Multiplier|x|26",
+        "0x09D94:Transient Fuel Term - Additional Multiplier|y|26",
+        "0x0B6C4:Fuel Four-Factor Term - Surface Multiplier|x|26",
+        "0x0B6C4:Fuel Four-Factor Term - Surface Multiplier|y|26",
+        "0x11EFC:Intake CVTC - Hold Duty|x|25",
+        "0x11EFC:Intake CVTC - Hold Duty|y|25",
+        "0x11F7C:Intake CVTC - Signed Duty Offset|x|25",
+        "0x11F7C:Intake CVTC - Signed Duty Offset|y|25",
+        "0x11FFC:Intake CVTC - Positive Error Divisor|x|25",
+        "0x11FFC:Intake CVTC - Positive Error Divisor|y|25",
+        "0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8|y|26",
+        "0x1207C:Intake CVTC - Negative Error Divisor|x|25",
+        "0x1207C:Intake CVTC - Negative Error Divisor|y|25",
+        "0x0A444:Ignition Timing Surface - VVEL State Code 1|y|26",
+        "0x1287C:Intake CVTC - Positive Filter Coefficient|x|25",
+        "0x1287C:Intake CVTC - Positive Filter Coefficient|y|25",
+        "0x0A544:Ignition Timing Surface - VVEL State Code 3|x|26",
+        "0x0A544:Ignition Timing Surface - VVEL State Code 3|y|26",
+        "0x1297C:Intake CVTC - Negative Filter Coefficient|x|25",
+        "0x1297C:Intake CVTC - Negative Filter Coefficient|y|25",
+        "0x0A644:Ignition Timing Surface - VVEL State Code 4|x|26",
+        "0x0A644:Ignition Timing Surface - VVEL State Code 4|y|26",
+        "0x1307C:Intake CVTC - Feedback Upper Bound|x|25",
+        "0x1307C:Intake CVTC - Feedback Upper Bound|y|25",
+        "0x0A5C4:Ignition Timing Surface - VVEL State Code 5|x|26",
+        "0x0A5C4:Ignition Timing Surface - VVEL State Code 5|y|26",
+        "0x1317C:Intake CVTC - Feedback Lower Bound|x|25",
+        "0x1317C:Intake CVTC - Feedback Lower Bound|y|25",
+        "0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7|x|26",
+        "0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7|y|26",
+        "0x1456A:Intake CVTC - Settle Countdown Reload [stored count]|x|26",
+        "0x17156:Intake CVTC - Target Upper Bound|x|25",
+        "0x0B894:Gear Transition Request - Rate - Special Branch [stored count]|x|26",
+        "0x0B894:Gear Transition Request - Rate - Special Branch [stored count]|y|26",
+        "0x0B884:Gear Transition Request - Rate - Current at or above Target + 2 [stored count]|x|26",
+        "0x0B884:Gear Transition Request - Rate - Current at or above Target + 2 [stored count]|y|26",
+        "0x0B8A4:Gear Transition Request - Rate - Current below Target + 2 [stored count]|x|26",
+        "0x0B8A4:Gear Transition Request - Rate - Current below Target + 2 [stored count]|y|26",
+        "0x172B6:Engine Speed Limit - Fuel Cut Curves|x|27",
+        "0x172D6:Engine Speed Limit - Throttle Request - Oil Temperature|x|25",
+        "0x11BFC:Engine Torque Surface|y|25",
+        "0x16D06:Engine Torque Base Term vs RPM|x|25",
+        "0x163B4:Engine Torque Correction Coefficient vs RPM|x|25",
+        "0x141AA:Knock Selector Hysteresis Curve [stored count]|x|26",
+        "0x141BA:Knock Selector Threshold Curve [stored count]|x|26",
+        "0x1419A:Knock State Event Decrement Factor [stored count]|x|26",
+        "0x16B86:Knock State Lower Bound Curve [stored count]|x|25",
+        "0x14028:Knock State Quiet Increment Curve [stored count]|x|26",
+        "0x09924:Timing Adjusted Coordinate Upper Bound|x|26",
+        "0x09924:Timing Adjusted Coordinate Upper Bound|y|26",
+        "0x0B184:Timing Centered Code 1/3 Bank 0 Flag Clear|y|26",
+        "0x0B084:Timing Centered Code 1/3 Bank 0 Flag Set|y|26",
+        "0x0B584:Timing Centered Code 1/3 Bank 1 Flag Clear|y|26",
+        "0x0B484:Timing Centered Code 1/3 Bank 1 Flag Set|y|26",
+        "0x0AF84:Timing Centered Code 2/8 Bank 0 Flag Clear|y|26",
+        "0x0AE84:Timing Centered Code 2/8 Bank 0 Flag Set|y|26",
+        "0x0B384:Timing Centered Code 2/8 Bank 1 Flag Clear|y|26",
+        "0x0B284:Timing Centered Code 2/8 Bank 1 Flag Set|y|26",
+        "0x099E4:Timing Centered State Code 4 Bit Clear|x|26",
+        "0x099E4:Timing Centered State Code 4 Bit Clear|y|26",
+        "0x09A24:Timing Centered State Code 4 Bit Set|x|26",
+        "0x09A24:Timing Centered State Code 4 Bit Set|y|26",
+        "0x09A64:Timing Centered State Code 5|x|26",
+        "0x09A64:Timing Centered State Code 5|y|26",
+        "0x09AA4:Timing Centered State Code 6/7|x|26",
+        "0x09AA4:Timing Centered State Code 6/7|y|26",
+        "0x09C94:Timing Pair Ramp Endpoint B [stored count]|x|26",
+        "0x09C94:Timing Pair Ramp Endpoint B [stored count]|y|26",
+        "0x14656:Timing Paired Sample Reference [stored count]|x|26",
+        "0x13776:Timing State Addend Alternate Limit Offset|x|26",
+        "0x1376E:Timing State Addend Limit Offset|x|26",
+        "0x14452:Timing State Centered Difference Gain [stored count]|x|26",
+        "0x0AA84:Timing State Code 1/3 Bit Clear|y|26",
+        "0x0AD84:Timing State Code 1/3 Bit Set|y|26",
+        "0x0A984:Timing State Code 2/8 Bit Clear|y|26",
+        "0x0AC84:Timing State Code 2/8 Bit Set|y|26",
+        "0x0AB84:Timing State Code 4 Bit Clear|x|26",
+        "0x0AB84:Timing State Code 4 Bit Clear|y|26",
+        "0x0ABC4:Timing State Code 4 Bit Set|x|26",
+        "0x0ABC4:Timing State Code 4 Bit Set|y|26",
+        "0x0AC04:Timing State Code 5|x|26",
+        "0x0AC04:Timing State Code 5|y|26",
+        "0x0AC44:Timing State Code 6/7|x|26",
+        "0x0AC44:Timing State Code 6/7|y|26",
+        "0x13D56:Timing State Positive Difference Gain [stored count]|x|26",
+        "0x0E67C:Timing State Word A Base Bit Clear|x|25",
+        "0x0E67C:Timing State Word A Base Bit Clear|y|25",
+        "0x0E87C:Timing State Word A Base Bit Set|x|25",
+        "0x0E87C:Timing State Word A Base Bit Set|y|25",
+        "0x0EA7C:Timing State Word A Reference Bit Clear|x|25",
+        "0x0EA7C:Timing State Word A Reference Bit Clear|y|25",
+        "0x0EC7C:Timing State Word A Reference Bit Set|x|25",
+        "0x0EC7C:Timing State Word A Reference Bit Set|y|25",
+        "0x0D0FC:Timing State Word B Base Bit Clear|x|25",
+        "0x0D0FC:Timing State Word B Base Bit Clear|y|25",
+        "0x0D2FC:Timing State Word B Base Bit Set|x|25",
+        "0x0D2FC:Timing State Word B Base Bit Set|y|25",
+        "0x0D4FC:Timing State Word B Reference Bit Clear|x|25",
+        "0x0D4FC:Timing State Word B Reference Bit Clear|y|25",
+        "0x0D6FC:Timing State Word B Reference Bit Set|x|25",
+        "0x0D6FC:Timing State Word B Reference Bit Set|y|25",
+        "0x110FC:Timing Float Affine Base Surface|x|25",
+        "0x110FC:Timing Float Affine Base Surface|y|25",
+        "0x112FC:Timing Float Affine Gain Surface|x|25",
+        "0x112FC:Timing Float Affine Gain Surface|y|25",
+        "0x0BCF4:Timing Float Ratio Parameter Surface|x|25",
+        "0x0BCF4:Timing Float Ratio Parameter Surface|y|25",
+        "0x1197C:Timing Float Ratio Response Surface|x|25",
+        "0x1197C:Timing Float Ratio Response Surface|y|25",
+        "0x15A96:Timing Float Base Coefficient Curve|x|25",
+        "0x149B2:Timing Float Product Coefficient Curve|x|25",
+        "0x16244:Timing Float Conditional Multiplier Curve|x|25",
+        "0x15AB0:Timing Float Bounded Ratio Curve|x|25",
+        "0x14752:Timing Float Branch Multiplier Curve|x|25",
+        "0x14892:Timing Float Scale Coefficient Curve|x|25",
+        "0x17216:Timing Float Low Branch Response Curve|x|25",
+        "0x171D6:Timing Float Absolute Response Curve|x|25",
+        "0x14FA6:Timing Float Input Weight Curve|x|25",
+        "0x14A02:Timing Float Ratio Numerator Curve|x|25",
+        "0x14E86:Timing Float Denominator Gain Curve|x|25",
+        "0x178F6:Timing Float Ratio Output Curve|x|25",
+        "0x14F86:Timing Float Affine Factor Curve|x|25",
+        "0x15006:Timing Float Attenuation Factor A|x|25",
+        "0x15016:Timing Float Attenuation Factor B|x|25",
+        "0x14FC6:Timing Float Product Factor Curve|x|25",
+        "0x15806:Timing Float Normalized Multiplier Curve|x|25",
+        "0x15166:Timing Float Difference Product Auxiliary Factor|x|25",
+        "0x150E6:Timing Float Difference Product Factor Curve|x|25",
+        "0x15126:Timing Float Difference Product Word Factor|x|25",
+        "0x150C6:Timing Float Multi Product Auxiliary Factor|x|25",
+        "0x15086:Timing Float Multi Product Coordinate A Curve|x|25",
+        "0x15046:Timing Float Multi Product Coordinate B Curve|x|25",
+        "0x15026:Timing Float Multi Product Difference Curve|x|25",
+        "0x15066:Timing Float Multi Product Word Factor|x|25",
+        "patch:map_switching:slot2:0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8|y|28",
+        "patch:map_switching:slot2:0x0A444:Ignition Timing Surface - VVEL State Code 1|y|28",
+        "patch:map_switching:slot2:0x0A0F4:Fuel Compensation - Main - Default|x|28",
+        "patch:map_switching:slot2:0x0A0F4:Fuel Compensation - Main - Default|y|28",
+        "patch:map_switching:slot2:0x0A1F4:Fuel Compensation - Main - Alternate|x|28",
+        "patch:map_switching:slot2:0x0A1F4:Fuel Compensation - Main - Alternate|y|28",
+        "patch:map_switching:slot2:0x0A544:Ignition Timing Surface - VVEL State Code 3|x|28",
+        "patch:map_switching:slot2:0x0A544:Ignition Timing Surface - VVEL State Code 3|y|28",
+        "patch:map_switching:slot2:0x0A644:Ignition Timing Surface - VVEL State Code 4|x|28",
+        "patch:map_switching:slot2:0x0A644:Ignition Timing Surface - VVEL State Code 4|y|28",
+        "patch:map_switching:slot2:0x0A5C4:Ignition Timing Surface - VVEL State Code 5|x|28",
+        "patch:map_switching:slot2:0x0A5C4:Ignition Timing Surface - VVEL State Code 5|y|28",
+        "patch:map_switching:slot2:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7|x|28",
+        "patch:map_switching:slot2:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7|y|28",
+        "patch:map_switching:slot2:0x172B6:Engine Speed Limit - Fuel Cut Curves|x|27",
+        "patch:map_switching:slot3:0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8|y|28",
+        "patch:map_switching:slot3:0x0A444:Ignition Timing Surface - VVEL State Code 1|y|28",
+        "patch:map_switching:slot3:0x0A0F4:Fuel Compensation - Main - Default|x|28",
+        "patch:map_switching:slot3:0x0A0F4:Fuel Compensation - Main - Default|y|28",
+        "patch:map_switching:slot3:0x0A1F4:Fuel Compensation - Main - Alternate|x|28",
+        "patch:map_switching:slot3:0x0A1F4:Fuel Compensation - Main - Alternate|y|28",
+        "patch:map_switching:slot3:0x0A544:Ignition Timing Surface - VVEL State Code 3|x|28",
+        "patch:map_switching:slot3:0x0A544:Ignition Timing Surface - VVEL State Code 3|y|28",
+        "patch:map_switching:slot3:0x0A644:Ignition Timing Surface - VVEL State Code 4|x|28",
+        "patch:map_switching:slot3:0x0A644:Ignition Timing Surface - VVEL State Code 4|y|28",
+        "patch:map_switching:slot3:0x0A5C4:Ignition Timing Surface - VVEL State Code 5|x|28",
+        "patch:map_switching:slot3:0x0A5C4:Ignition Timing Surface - VVEL State Code 5|y|28",
+        "patch:map_switching:slot3:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7|x|28",
+        "patch:map_switching:slot3:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7|y|28",
+        "patch:map_switching:slot3:0x172B6:Engine Speed Limit - Fuel Cut Curves|x|27",
+        "patch:map_switching:slot4:0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8|y|28",
+        "patch:map_switching:slot4:0x0A444:Ignition Timing Surface - VVEL State Code 1|y|28",
+        "patch:map_switching:slot4:0x0A0F4:Fuel Compensation - Main - Default|x|28",
+        "patch:map_switching:slot4:0x0A0F4:Fuel Compensation - Main - Default|y|28",
+        "patch:map_switching:slot4:0x0A1F4:Fuel Compensation - Main - Alternate|x|28",
+        "patch:map_switching:slot4:0x0A1F4:Fuel Compensation - Main - Alternate|y|28",
+        "patch:map_switching:slot4:0x0A544:Ignition Timing Surface - VVEL State Code 3|x|28",
+        "patch:map_switching:slot4:0x0A544:Ignition Timing Surface - VVEL State Code 3|y|28",
+        "patch:map_switching:slot4:0x0A644:Ignition Timing Surface - VVEL State Code 4|x|28",
+        "patch:map_switching:slot4:0x0A644:Ignition Timing Surface - VVEL State Code 4|y|28",
+        "patch:map_switching:slot4:0x0A5C4:Ignition Timing Surface - VVEL State Code 5|x|28",
+        "patch:map_switching:slot4:0x0A5C4:Ignition Timing Surface - VVEL State Code 5|y|28",
+        "patch:map_switching:slot4:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7|x|28",
+        "patch:map_switching:slot4:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7|y|28",
+        "patch:map_switching:slot4:0x172B6:Engine Speed Limit - Fuel Cut Curves|x|27",
+        "patch:map_switching:slot5:0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8|y|28",
+        "patch:map_switching:slot5:0x0A444:Ignition Timing Surface - VVEL State Code 1|y|28",
+        "patch:map_switching:slot5:0x0A0F4:Fuel Compensation - Main - Default|x|28",
+        "patch:map_switching:slot5:0x0A0F4:Fuel Compensation - Main - Default|y|28",
+        "patch:map_switching:slot5:0x0A1F4:Fuel Compensation - Main - Alternate|x|28",
+        "patch:map_switching:slot5:0x0A1F4:Fuel Compensation - Main - Alternate|y|28",
+        "patch:map_switching:slot5:0x0A544:Ignition Timing Surface - VVEL State Code 3|x|28",
+        "patch:map_switching:slot5:0x0A544:Ignition Timing Surface - VVEL State Code 3|y|28",
+        "patch:map_switching:slot5:0x0A644:Ignition Timing Surface - VVEL State Code 4|x|28",
+        "patch:map_switching:slot5:0x0A644:Ignition Timing Surface - VVEL State Code 4|y|28",
+        "patch:map_switching:slot5:0x0A5C4:Ignition Timing Surface - VVEL State Code 5|x|28",
+        "patch:map_switching:slot5:0x0A5C4:Ignition Timing Surface - VVEL State Code 5|y|28",
+        "patch:map_switching:slot5:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7|x|28",
+        "patch:map_switching:slot5:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7|y|28",
+        "patch:map_switching:slot5:0x172B6:Engine Speed Limit - Fuel Cut Curves|x|27"
       ],
       "base_allowed_windows": [
         [
@@ -2309,14 +648,6 @@
           "live_tunable": true,
           "mode": "ram_overlay",
           "protocol_meta": {
-            "capability": "2d_finisher"
-          },
-          "requires_feature": "map_switching"
-        },
-        {
-          "live_tunable": true,
-          "mode": "ram_overlay",
-          "protocol_meta": {
             "capability": "explicit_1d"
           }
         },
@@ -2326,14 +657,6 @@
           "protocol_meta": {
             "capability": "hooked_implicit_1d"
           }
-        },
-        {
-          "live_tunable": true,
-          "mode": "ram_overlay",
-          "protocol_meta": {
-            "capability": "hooked_implicit_1d"
-          },
-          "requires_feature": "map_switching"
         },
         {
           "live_tunable": true,
@@ -2395,6 +718,22 @@
           "requires_feature": "map_switching"
         },
         {
+          "live_tunable": true,
+          "mode": "ram_overlay",
+          "protocol_meta": {
+            "capability": "2d_finisher"
+          },
+          "requires_feature": "map_switching"
+        },
+        {
+          "live_tunable": true,
+          "mode": "ram_overlay",
+          "protocol_meta": {
+            "capability": "hooked_implicit_1d"
+          },
+          "requires_feature": "map_switching"
+        },
+        {
           "context_selector": {
             "active_map_slot": 1
           },
@@ -2541,7 +880,7 @@
           }
         },
         {
-          "axis_mono": "u8",
+          "axis_mono": "u16",
           "live_tunable": true,
           "mode": "ram_overlay",
           "protocol_meta": {
@@ -2550,7 +889,7 @@
           "requires_feature": "map_switching"
         },
         {
-          "axis_mono": "u16",
+          "axis_mono": "u8",
           "live_tunable": true,
           "mode": "ram_overlay",
           "protocol_meta": {
@@ -2743,14 +1082,14 @@
         "0x09C94:Timing Pair Ramp Endpoint B [stored count]": 5,
         "0x09D54:Event Timing Conditional Centered Upper Bound": 5,
         "0x09D94:Transient Fuel Term - Additional Multiplier": 5,
-        "0x0A0F4:Fuel Compensation - Main - Default": 6,
-        "0x0A1F4:Fuel Compensation - Main - Alternate": 6,
-        "0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8": 6,
-        "0x0A444:Ignition Timing Surface - VVEL State Code 1": 6,
-        "0x0A544:Ignition Timing Surface - VVEL State Code 3": 6,
-        "0x0A5C4:Ignition Timing Surface - VVEL State Code 5": 6,
-        "0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7": 6,
-        "0x0A644:Ignition Timing Surface - VVEL State Code 4": 6,
+        "0x0A0F4:Fuel Compensation - Main - Default": 5,
+        "0x0A1F4:Fuel Compensation - Main - Alternate": 5,
+        "0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8": 5,
+        "0x0A444:Ignition Timing Surface - VVEL State Code 1": 5,
+        "0x0A544:Ignition Timing Surface - VVEL State Code 3": 5,
+        "0x0A5C4:Ignition Timing Surface - VVEL State Code 5": 5,
+        "0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7": 5,
+        "0x0A644:Ignition Timing Surface - VVEL State Code 4": 5,
         "0x0A684:Fuel Composite - Additional Multiplier": 5,
         "0x0A704:Target Mixture - Main": 5,
         "0x0A984:Timing State Code 2/8 Bit Clear": 5,
@@ -2806,169 +1145,169 @@
         "0x1297C:Intake CVTC - Negative Filter Coefficient": 5,
         "0x1307C:Intake CVTC - Feedback Upper Bound": 5,
         "0x1317C:Intake CVTC - Feedback Lower Bound": 5,
-        "0x1376E:Timing State Addend Limit Offset": 7,
-        "0x13776:Timing State Addend Alternate Limit Offset": 7,
-        "0x1398E:Timing Transition Delta Threshold [stored count]": 8,
-        "0x13A1E:Timing-State Addend - Default/Post-Transition": 9,
-        "0x13A26:Timing-State Addend - Warm DFCO Transition - Default": 9,
-        "0x13A2E:Timing-State Addend - Warm DFCO Transition - Alternate": 9,
-        "0x13C7E:Stationary Limiter Readiness Step": 8,
-        "0x13CE6:Target Mixture Multiplier - High-Detonation State": 7,
-        "0x13CF6:Fuel Compensation - Coefficient Curve": 7,
-        "0x13D56:Timing State Positive Difference Gain [stored count]": 7,
-        "0x13ED8:DFCO Hold RPM Threshold": 9,
-        "0x13F38:DFCO Entry RPM Threshold": 9,
-        "0x14008:DFCO Full Restore RPM Threshold": 9,
-        "0x14028:Knock State Quiet Increment Curve [stored count]": 7,
-        "0x14174:DFCO Low-Speed Intermediate Restore RPM Threshold": 9,
-        "0x1419A:Knock State Event Decrement Factor [stored count]": 7,
-        "0x141AA:Knock Selector Hysteresis Curve [stored count]": 7,
-        "0x141BA:Knock Selector Threshold Curve [stored count]": 7,
-        "0x14292:VVEL Hot-Intake Idle Threshold": 7,
-        "0x1429A:VVEL Hot-Intake Idle Threshold - Knock": 7,
-        "0x14326:Mode Update Parameter Normal 1 Bit Clear": 8,
-        "0x1432E:Mode Update Parameter Normal 2 3 Bit Clear": 8,
-        "0x14336:Mode Update Parameter Normal 1 Bit Set": 8,
-        "0x1433E:Mode Update Parameter Normal 2 3 Bit Set": 8,
-        "0x14346:Mode Update Parameter Edge 1 Bit Clear": 8,
-        "0x1434E:Mode Update Parameter Edge 2 Bit Clear": 8,
-        "0x14356:Mode Update Parameter Edge 3 Bit Clear": 8,
-        "0x1435E:Mode Update Parameter Edge 1 Bit Set": 8,
-        "0x14366:Mode Update Parameter Edge 2 Bit Set": 8,
-        "0x14452:Timing State Centered Difference Gain [stored count]": 7,
-        "0x1456A:Intake CVTC - Settle Countdown Reload [stored count]": 7,
-        "0x1457A:VVEL Duration Throttled - Ramp Delay": 7,
-        "0x14612:Timing Paired Excess Correction": 8,
-        "0x14626:Timing Paired Difference Correction": 8,
-        "0x14656:Timing Paired Sample Reference [stored count]": 7,
-        "0x14752:Timing Float Branch Multiplier Curve": 7,
-        "0x14892:Timing Float Scale Coefficient Curve": 7,
-        "0x149B2:Timing Float Product Coefficient Curve": 7,
-        "0x14A02:Timing Float Ratio Numerator Curve": 7,
-        "0x14E86:Timing Float Denominator Gain Curve": 7,
-        "0x14F86:Timing Float Affine Factor Curve": 7,
-        "0x14FA6:Timing Float Input Weight Curve": 7,
-        "0x14FC6:Timing Float Product Factor Curve": 7,
-        "0x15006:Timing Float Attenuation Factor A": 7,
-        "0x15016:Timing Float Attenuation Factor B": 7,
-        "0x15026:Timing Float Multi Product Difference Curve": 7,
-        "0x15046:Timing Float Multi Product Coordinate B Curve": 7,
-        "0x15066:Timing Float Multi Product Word Factor": 7,
-        "0x15086:Timing Float Multi Product Coordinate A Curve": 7,
-        "0x150C6:Timing Float Multi Product Auxiliary Factor": 7,
-        "0x150E6:Timing Float Difference Product Factor Curve": 7,
-        "0x15126:Timing Float Difference Product Word Factor": 7,
-        "0x15166:Timing Float Difference Product Auxiliary Factor": 7,
-        "0x15806:Timing Float Normalized Multiplier Curve": 7,
-        "0x15916:MAF Sensor Transfer - Bank 2": 10,
-        "0x15996:MAF Sensor Transfer - Bank 1": 11,
-        "0x15A76:VVEL Command Word - Shaft Angle Conversion": 7,
-        "0x15A96:Timing Float Base Coefficient Curve": 7,
-        "0x15AB0:Timing Float Bounded Ratio Curve": 7,
-        "0x15F54:VVEL Duration Characteristic": 7,
-        "0x16244:Timing Float Conditional Multiplier Curve": 7,
-        "0x163B4:Engine Torque Correction Coefficient vs RPM": 7,
-        "0x163E4:VVEL Duration Target - Start-up": 7,
-        "0x164E4:End of Injection Angle - Base": 7,
-        "0x16504:End of Injection Angle - Conditional": 7,
-        "0x165DC:VVEL Duration Floor - Hot Intake Idle": 7,
-        "0x165EC:VVEL Duration Floor - Hot Intake Idle, Knock": 7,
-        "0x1668C:VVEL Shaft Angle Monitor Floor - A [stored count]": 7,
-        "0x1669C:VVEL Shaft Angle Monitor Floor - B [stored count]": 7,
-        "0x166AC:VVEL Shaft Angle Limit - Engine Speed [stored count]": 7,
-        "0x1695C:VVEL Idle Model - High-Load Blend End": 7,
-        "0x1697C:VVEL Idle Model - High-Load Blend Start": 7,
-        "0x16B86:Knock State Lower Bound Curve [stored count]": 7,
-        "0x16D06:Engine Torque Base Term vs RPM": 7,
-        "0x170F6:VVEL Duration Target - Cold": 7,
-        "0x17116:VVEL Shaft Angle Limit - Intake CVTC Angle [stored count]": 7,
-        "0x17136:VVEL Duration Target - Start-up Blend": 7,
-        "0x17146:Intake CVTC Target - Cold": 7,
-        "0x17156:Intake CVTC - Target Upper Bound": 7,
-        "0x171D6:Timing Float Absolute Response Curve": 7,
-        "0x17216:Timing Float Low Branch Response Curve": 7,
-        "0x17276:VVEL Duration Target - Running": 7,
-        "0x172A6:VVEL Idle Model - Floor Release Step": 7,
-        "0x172B6:Engine Speed Limit - Fuel Cut Curves": 12,
-        "0x172D6:Engine Speed Limit - Throttle Request - Oil Temperature": 7,
-        "0x17326:VVEL Idle Model - Duration Floor": 7,
-        "0x173C6:VVEL Idle Model - Floor Hold Passes [stored count]": 7,
-        "0x173D6:VVEL Duration Target - Throttled": 7,
-        "0x173F6:VVEL Idle Model - High-Load Duration": 7,
-        "0x17496:Intake CVTC Target - Running": 7,
-        "0x175E6:VVEL Idle Model - High-Load Phase": 7,
-        "0x178F6:Timing Float Ratio Output Curve": 7,
-        "patch:map_switching:slot2:0x09266:Engine Speed Limit - Fuel Cut Caps": 13,
-        "patch:map_switching:slot2:0x0935E:Engine Speed Limit - Throttle Request": 14,
-        "patch:map_switching:slot2:0x0A0F4:Fuel Compensation - Main - Default": 6,
-        "patch:map_switching:slot2:0x0A1F4:Fuel Compensation - Main - Alternate": 6,
-        "patch:map_switching:slot2:0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8": 6,
-        "patch:map_switching:slot2:0x0A444:Ignition Timing Surface - VVEL State Code 1": 6,
-        "patch:map_switching:slot2:0x0A544:Ignition Timing Surface - VVEL State Code 3": 6,
-        "patch:map_switching:slot2:0x0A5C4:Ignition Timing Surface - VVEL State Code 5": 6,
-        "patch:map_switching:slot2:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7": 6,
-        "patch:map_switching:slot2:0x0A644:Ignition Timing Surface - VVEL State Code 4": 6,
-        "patch:map_switching:slot2:0x13A1E:Timing-State Addend - Default/Post-Transition": 9,
-        "patch:map_switching:slot2:0x13A26:Timing-State Addend - Warm DFCO Transition - Default": 9,
-        "patch:map_switching:slot2:0x13A2E:Timing-State Addend - Warm DFCO Transition - Alternate": 9,
-        "patch:map_switching:slot2:0x13ED8:DFCO Hold RPM Threshold": 9,
-        "patch:map_switching:slot2:0x13F38:DFCO Entry RPM Threshold": 9,
-        "patch:map_switching:slot2:0x14008:DFCO Full Restore RPM Threshold": 9,
-        "patch:map_switching:slot2:0x14174:DFCO Low-Speed Intermediate Restore RPM Threshold": 9,
+        "0x1376E:Timing State Addend Limit Offset": 6,
+        "0x13776:Timing State Addend Alternate Limit Offset": 6,
+        "0x1398E:Timing Transition Delta Threshold [stored count]": 7,
+        "0x13A1E:Timing-State Addend - Default/Post-Transition": 7,
+        "0x13A26:Timing-State Addend - Warm DFCO Transition - Default": 7,
+        "0x13A2E:Timing-State Addend - Warm DFCO Transition - Alternate": 7,
+        "0x13C7E:Stationary Limiter Readiness Step": 7,
+        "0x13CE6:Target Mixture Multiplier - High-Detonation State": 6,
+        "0x13CF6:Fuel Compensation - Coefficient Curve": 6,
+        "0x13D56:Timing State Positive Difference Gain [stored count]": 6,
+        "0x13ED8:DFCO Hold RPM Threshold": 7,
+        "0x13F38:DFCO Entry RPM Threshold": 7,
+        "0x14008:DFCO Full Restore RPM Threshold": 7,
+        "0x14028:Knock State Quiet Increment Curve [stored count]": 6,
+        "0x14174:DFCO Low-Speed Intermediate Restore RPM Threshold": 7,
+        "0x1419A:Knock State Event Decrement Factor [stored count]": 6,
+        "0x141AA:Knock Selector Hysteresis Curve [stored count]": 6,
+        "0x141BA:Knock Selector Threshold Curve [stored count]": 6,
+        "0x14292:VVEL Hot-Intake Idle Threshold": 6,
+        "0x1429A:VVEL Hot-Intake Idle Threshold - Knock": 6,
+        "0x14326:Mode Update Parameter Normal 1 Bit Clear": 7,
+        "0x1432E:Mode Update Parameter Normal 2 3 Bit Clear": 7,
+        "0x14336:Mode Update Parameter Normal 1 Bit Set": 7,
+        "0x1433E:Mode Update Parameter Normal 2 3 Bit Set": 7,
+        "0x14346:Mode Update Parameter Edge 1 Bit Clear": 7,
+        "0x1434E:Mode Update Parameter Edge 2 Bit Clear": 7,
+        "0x14356:Mode Update Parameter Edge 3 Bit Clear": 7,
+        "0x1435E:Mode Update Parameter Edge 1 Bit Set": 7,
+        "0x14366:Mode Update Parameter Edge 2 Bit Set": 7,
+        "0x14452:Timing State Centered Difference Gain [stored count]": 6,
+        "0x1456A:Intake CVTC - Settle Countdown Reload [stored count]": 6,
+        "0x1457A:VVEL Duration Throttled - Ramp Delay": 6,
+        "0x14612:Timing Paired Excess Correction": 7,
+        "0x14626:Timing Paired Difference Correction": 7,
+        "0x14656:Timing Paired Sample Reference [stored count]": 6,
+        "0x14752:Timing Float Branch Multiplier Curve": 6,
+        "0x14892:Timing Float Scale Coefficient Curve": 6,
+        "0x149B2:Timing Float Product Coefficient Curve": 6,
+        "0x14A02:Timing Float Ratio Numerator Curve": 6,
+        "0x14E86:Timing Float Denominator Gain Curve": 6,
+        "0x14F86:Timing Float Affine Factor Curve": 6,
+        "0x14FA6:Timing Float Input Weight Curve": 6,
+        "0x14FC6:Timing Float Product Factor Curve": 6,
+        "0x15006:Timing Float Attenuation Factor A": 6,
+        "0x15016:Timing Float Attenuation Factor B": 6,
+        "0x15026:Timing Float Multi Product Difference Curve": 6,
+        "0x15046:Timing Float Multi Product Coordinate B Curve": 6,
+        "0x15066:Timing Float Multi Product Word Factor": 6,
+        "0x15086:Timing Float Multi Product Coordinate A Curve": 6,
+        "0x150C6:Timing Float Multi Product Auxiliary Factor": 6,
+        "0x150E6:Timing Float Difference Product Factor Curve": 6,
+        "0x15126:Timing Float Difference Product Word Factor": 6,
+        "0x15166:Timing Float Difference Product Auxiliary Factor": 6,
+        "0x15806:Timing Float Normalized Multiplier Curve": 6,
+        "0x15916:MAF Sensor Transfer - Bank 2": 8,
+        "0x15996:MAF Sensor Transfer - Bank 1": 9,
+        "0x15A76:VVEL Command Word - Shaft Angle Conversion": 6,
+        "0x15A96:Timing Float Base Coefficient Curve": 6,
+        "0x15AB0:Timing Float Bounded Ratio Curve": 6,
+        "0x15F54:VVEL Duration Characteristic": 6,
+        "0x16244:Timing Float Conditional Multiplier Curve": 6,
+        "0x163B4:Engine Torque Correction Coefficient vs RPM": 6,
+        "0x163E4:VVEL Duration Target - Start-up": 6,
+        "0x164E4:End of Injection Angle - Base": 6,
+        "0x16504:End of Injection Angle - Conditional": 6,
+        "0x165DC:VVEL Duration Floor - Hot Intake Idle": 6,
+        "0x165EC:VVEL Duration Floor - Hot Intake Idle, Knock": 6,
+        "0x1668C:VVEL Shaft Angle Monitor Floor - A [stored count]": 6,
+        "0x1669C:VVEL Shaft Angle Monitor Floor - B [stored count]": 6,
+        "0x166AC:VVEL Shaft Angle Limit - Engine Speed [stored count]": 6,
+        "0x1695C:VVEL Idle Model - High-Load Blend End": 6,
+        "0x1697C:VVEL Idle Model - High-Load Blend Start": 6,
+        "0x16B86:Knock State Lower Bound Curve [stored count]": 6,
+        "0x16D06:Engine Torque Base Term vs RPM": 6,
+        "0x170F6:VVEL Duration Target - Cold": 6,
+        "0x17116:VVEL Shaft Angle Limit - Intake CVTC Angle [stored count]": 6,
+        "0x17136:VVEL Duration Target - Start-up Blend": 6,
+        "0x17146:Intake CVTC Target - Cold": 6,
+        "0x17156:Intake CVTC - Target Upper Bound": 6,
+        "0x171D6:Timing Float Absolute Response Curve": 6,
+        "0x17216:Timing Float Low Branch Response Curve": 6,
+        "0x17276:VVEL Duration Target - Running": 6,
+        "0x172A6:VVEL Idle Model - Floor Release Step": 6,
+        "0x172B6:Engine Speed Limit - Fuel Cut Curves": 10,
+        "0x172D6:Engine Speed Limit - Throttle Request - Oil Temperature": 6,
+        "0x17326:VVEL Idle Model - Duration Floor": 6,
+        "0x173C6:VVEL Idle Model - Floor Hold Passes [stored count]": 6,
+        "0x173D6:VVEL Duration Target - Throttled": 6,
+        "0x173F6:VVEL Idle Model - High-Load Duration": 6,
+        "0x17496:Intake CVTC Target - Running": 6,
+        "0x175E6:VVEL Idle Model - High-Load Phase": 6,
+        "0x178F6:Timing Float Ratio Output Curve": 6,
+        "patch:map_switching:slot2:0x09266:Engine Speed Limit - Fuel Cut Caps": 11,
+        "patch:map_switching:slot2:0x0935E:Engine Speed Limit - Throttle Request": 12,
+        "patch:map_switching:slot2:0x0A0F4:Fuel Compensation - Main - Default": 13,
+        "patch:map_switching:slot2:0x0A1F4:Fuel Compensation - Main - Alternate": 13,
+        "patch:map_switching:slot2:0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8": 13,
+        "patch:map_switching:slot2:0x0A444:Ignition Timing Surface - VVEL State Code 1": 13,
+        "patch:map_switching:slot2:0x0A544:Ignition Timing Surface - VVEL State Code 3": 13,
+        "patch:map_switching:slot2:0x0A5C4:Ignition Timing Surface - VVEL State Code 5": 13,
+        "patch:map_switching:slot2:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7": 13,
+        "patch:map_switching:slot2:0x0A644:Ignition Timing Surface - VVEL State Code 4": 13,
+        "patch:map_switching:slot2:0x13A1E:Timing-State Addend - Default/Post-Transition": 14,
+        "patch:map_switching:slot2:0x13A26:Timing-State Addend - Warm DFCO Transition - Default": 14,
+        "patch:map_switching:slot2:0x13A2E:Timing-State Addend - Warm DFCO Transition - Alternate": 14,
+        "patch:map_switching:slot2:0x13ED8:DFCO Hold RPM Threshold": 14,
+        "patch:map_switching:slot2:0x13F38:DFCO Entry RPM Threshold": 14,
+        "patch:map_switching:slot2:0x14008:DFCO Full Restore RPM Threshold": 14,
+        "patch:map_switching:slot2:0x14174:DFCO Low-Speed Intermediate Restore RPM Threshold": 14,
         "patch:map_switching:slot2:0x172B6:Engine Speed Limit - Fuel Cut Curves": 15,
         "patch:map_switching:slot3:0x09266:Engine Speed Limit - Fuel Cut Caps": 16,
         "patch:map_switching:slot3:0x0935E:Engine Speed Limit - Throttle Request": 17,
-        "patch:map_switching:slot3:0x0A0F4:Fuel Compensation - Main - Default": 6,
-        "patch:map_switching:slot3:0x0A1F4:Fuel Compensation - Main - Alternate": 6,
-        "patch:map_switching:slot3:0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8": 6,
-        "patch:map_switching:slot3:0x0A444:Ignition Timing Surface - VVEL State Code 1": 6,
-        "patch:map_switching:slot3:0x0A544:Ignition Timing Surface - VVEL State Code 3": 6,
-        "patch:map_switching:slot3:0x0A5C4:Ignition Timing Surface - VVEL State Code 5": 6,
-        "patch:map_switching:slot3:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7": 6,
-        "patch:map_switching:slot3:0x0A644:Ignition Timing Surface - VVEL State Code 4": 6,
-        "patch:map_switching:slot3:0x13A1E:Timing-State Addend - Default/Post-Transition": 9,
-        "patch:map_switching:slot3:0x13A26:Timing-State Addend - Warm DFCO Transition - Default": 9,
-        "patch:map_switching:slot3:0x13A2E:Timing-State Addend - Warm DFCO Transition - Alternate": 9,
-        "patch:map_switching:slot3:0x13ED8:DFCO Hold RPM Threshold": 9,
-        "patch:map_switching:slot3:0x13F38:DFCO Entry RPM Threshold": 9,
-        "patch:map_switching:slot3:0x14008:DFCO Full Restore RPM Threshold": 9,
-        "patch:map_switching:slot3:0x14174:DFCO Low-Speed Intermediate Restore RPM Threshold": 9,
+        "patch:map_switching:slot3:0x0A0F4:Fuel Compensation - Main - Default": 13,
+        "patch:map_switching:slot3:0x0A1F4:Fuel Compensation - Main - Alternate": 13,
+        "patch:map_switching:slot3:0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8": 13,
+        "patch:map_switching:slot3:0x0A444:Ignition Timing Surface - VVEL State Code 1": 13,
+        "patch:map_switching:slot3:0x0A544:Ignition Timing Surface - VVEL State Code 3": 13,
+        "patch:map_switching:slot3:0x0A5C4:Ignition Timing Surface - VVEL State Code 5": 13,
+        "patch:map_switching:slot3:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7": 13,
+        "patch:map_switching:slot3:0x0A644:Ignition Timing Surface - VVEL State Code 4": 13,
+        "patch:map_switching:slot3:0x13A1E:Timing-State Addend - Default/Post-Transition": 14,
+        "patch:map_switching:slot3:0x13A26:Timing-State Addend - Warm DFCO Transition - Default": 14,
+        "patch:map_switching:slot3:0x13A2E:Timing-State Addend - Warm DFCO Transition - Alternate": 14,
+        "patch:map_switching:slot3:0x13ED8:DFCO Hold RPM Threshold": 14,
+        "patch:map_switching:slot3:0x13F38:DFCO Entry RPM Threshold": 14,
+        "patch:map_switching:slot3:0x14008:DFCO Full Restore RPM Threshold": 14,
+        "patch:map_switching:slot3:0x14174:DFCO Low-Speed Intermediate Restore RPM Threshold": 14,
         "patch:map_switching:slot3:0x172B6:Engine Speed Limit - Fuel Cut Curves": 18,
         "patch:map_switching:slot4:0x09266:Engine Speed Limit - Fuel Cut Caps": 19,
         "patch:map_switching:slot4:0x0935E:Engine Speed Limit - Throttle Request": 20,
-        "patch:map_switching:slot4:0x0A0F4:Fuel Compensation - Main - Default": 6,
-        "patch:map_switching:slot4:0x0A1F4:Fuel Compensation - Main - Alternate": 6,
-        "patch:map_switching:slot4:0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8": 6,
-        "patch:map_switching:slot4:0x0A444:Ignition Timing Surface - VVEL State Code 1": 6,
-        "patch:map_switching:slot4:0x0A544:Ignition Timing Surface - VVEL State Code 3": 6,
-        "patch:map_switching:slot4:0x0A5C4:Ignition Timing Surface - VVEL State Code 5": 6,
-        "patch:map_switching:slot4:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7": 6,
-        "patch:map_switching:slot4:0x0A644:Ignition Timing Surface - VVEL State Code 4": 6,
-        "patch:map_switching:slot4:0x13A1E:Timing-State Addend - Default/Post-Transition": 9,
-        "patch:map_switching:slot4:0x13A26:Timing-State Addend - Warm DFCO Transition - Default": 9,
-        "patch:map_switching:slot4:0x13A2E:Timing-State Addend - Warm DFCO Transition - Alternate": 9,
-        "patch:map_switching:slot4:0x13ED8:DFCO Hold RPM Threshold": 9,
-        "patch:map_switching:slot4:0x13F38:DFCO Entry RPM Threshold": 9,
-        "patch:map_switching:slot4:0x14008:DFCO Full Restore RPM Threshold": 9,
-        "patch:map_switching:slot4:0x14174:DFCO Low-Speed Intermediate Restore RPM Threshold": 9,
+        "patch:map_switching:slot4:0x0A0F4:Fuel Compensation - Main - Default": 13,
+        "patch:map_switching:slot4:0x0A1F4:Fuel Compensation - Main - Alternate": 13,
+        "patch:map_switching:slot4:0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8": 13,
+        "patch:map_switching:slot4:0x0A444:Ignition Timing Surface - VVEL State Code 1": 13,
+        "patch:map_switching:slot4:0x0A544:Ignition Timing Surface - VVEL State Code 3": 13,
+        "patch:map_switching:slot4:0x0A5C4:Ignition Timing Surface - VVEL State Code 5": 13,
+        "patch:map_switching:slot4:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7": 13,
+        "patch:map_switching:slot4:0x0A644:Ignition Timing Surface - VVEL State Code 4": 13,
+        "patch:map_switching:slot4:0x13A1E:Timing-State Addend - Default/Post-Transition": 14,
+        "patch:map_switching:slot4:0x13A26:Timing-State Addend - Warm DFCO Transition - Default": 14,
+        "patch:map_switching:slot4:0x13A2E:Timing-State Addend - Warm DFCO Transition - Alternate": 14,
+        "patch:map_switching:slot4:0x13ED8:DFCO Hold RPM Threshold": 14,
+        "patch:map_switching:slot4:0x13F38:DFCO Entry RPM Threshold": 14,
+        "patch:map_switching:slot4:0x14008:DFCO Full Restore RPM Threshold": 14,
+        "patch:map_switching:slot4:0x14174:DFCO Low-Speed Intermediate Restore RPM Threshold": 14,
         "patch:map_switching:slot4:0x172B6:Engine Speed Limit - Fuel Cut Curves": 21,
         "patch:map_switching:slot5:0x09266:Engine Speed Limit - Fuel Cut Caps": 22,
         "patch:map_switching:slot5:0x0935E:Engine Speed Limit - Throttle Request": 23,
-        "patch:map_switching:slot5:0x0A0F4:Fuel Compensation - Main - Default": 6,
-        "patch:map_switching:slot5:0x0A1F4:Fuel Compensation - Main - Alternate": 6,
-        "patch:map_switching:slot5:0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8": 6,
-        "patch:map_switching:slot5:0x0A444:Ignition Timing Surface - VVEL State Code 1": 6,
-        "patch:map_switching:slot5:0x0A544:Ignition Timing Surface - VVEL State Code 3": 6,
-        "patch:map_switching:slot5:0x0A5C4:Ignition Timing Surface - VVEL State Code 5": 6,
-        "patch:map_switching:slot5:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7": 6,
-        "patch:map_switching:slot5:0x0A644:Ignition Timing Surface - VVEL State Code 4": 6,
-        "patch:map_switching:slot5:0x13A1E:Timing-State Addend - Default/Post-Transition": 9,
-        "patch:map_switching:slot5:0x13A26:Timing-State Addend - Warm DFCO Transition - Default": 9,
-        "patch:map_switching:slot5:0x13A2E:Timing-State Addend - Warm DFCO Transition - Alternate": 9,
-        "patch:map_switching:slot5:0x13ED8:DFCO Hold RPM Threshold": 9,
-        "patch:map_switching:slot5:0x13F38:DFCO Entry RPM Threshold": 9,
-        "patch:map_switching:slot5:0x14008:DFCO Full Restore RPM Threshold": 9,
-        "patch:map_switching:slot5:0x14174:DFCO Low-Speed Intermediate Restore RPM Threshold": 9,
+        "patch:map_switching:slot5:0x0A0F4:Fuel Compensation - Main - Default": 13,
+        "patch:map_switching:slot5:0x0A1F4:Fuel Compensation - Main - Alternate": 13,
+        "patch:map_switching:slot5:0x0A344:Ignition Timing Surface - VVEL State Codes 2 and 8": 13,
+        "patch:map_switching:slot5:0x0A444:Ignition Timing Surface - VVEL State Code 1": 13,
+        "patch:map_switching:slot5:0x0A544:Ignition Timing Surface - VVEL State Code 3": 13,
+        "patch:map_switching:slot5:0x0A5C4:Ignition Timing Surface - VVEL State Code 5": 13,
+        "patch:map_switching:slot5:0x0A604:Ignition Timing Surface - VVEL State Codes 6 and 7": 13,
+        "patch:map_switching:slot5:0x0A644:Ignition Timing Surface - VVEL State Code 4": 13,
+        "patch:map_switching:slot5:0x13A1E:Timing-State Addend - Default/Post-Transition": 14,
+        "patch:map_switching:slot5:0x13A26:Timing-State Addend - Warm DFCO Transition - Default": 14,
+        "patch:map_switching:slot5:0x13A2E:Timing-State Addend - Warm DFCO Transition - Alternate": 14,
+        "patch:map_switching:slot5:0x13ED8:DFCO Hold RPM Threshold": 14,
+        "patch:map_switching:slot5:0x13F38:DFCO Entry RPM Threshold": 14,
+        "patch:map_switching:slot5:0x14008:DFCO Full Restore RPM Threshold": 14,
+        "patch:map_switching:slot5:0x14174:DFCO Low-Speed Intermediate Restore RPM Threshold": 14,
         "patch:map_switching:slot5:0x172B6:Engine Speed Limit - Fuel Cut Curves": 24
       }
     },
@@ -3924,7 +2263,7 @@
                 "align": 4,
                 "feature": "live_tuning",
                 "key": "lt_protocol",
-                "size": 6400
+                "size": 3584
               }
             ]
           }
@@ -4147,6 +2486,7 @@
           }
         ]
       },
+      "fused_hooks_from_callsites": true,
       "is_vq37": true,
       "live_tuning_standalone_can": true,
       "lt_pool_ram_unit_key": "lt_pool",
@@ -4483,625 +2823,19 @@
           "hcan1_recovery_init|1207b8|0011f2ec|can_control|0|f||||"
         ],
         "live_tuning": [
-          "r4_2a9f4_03341c|3341c|0002a9f4|lt_hooks|360|f||||",
-          "r4_2aa98_033754|33754|0002aa98|lt_hooks|380|f||||",
-          "r4_2aa48_03376c|3376c|0002aa48|lt_hooks|370|f||||",
-          "r4_2a9f4_033780|33780|0002a9f4|lt_hooks|360|f||||",
-          "r4_2aa98_033b44|33b44|0002aa98|lt_hooks|380|f||||",
-          "r4_2aa48_033b60|33b60|0002aa48|lt_hooks|370|f||||",
-          "r4_2a9f4_033b80|33b80|0002a9f4|lt_hooks|360|f||||",
-          "r4_2ab40_033eb4|33eb4|0002ab40|lt_hooks|3a0|f||||",
-          "exp1d_2ad6c_033ee4|33ee4|0002ad6c|lt_hooks|1f0|f||||",
-          "r4_2a9f4_033f18|33f18|0002a9f4|lt_hooks|360|f||||",
-          "exp1d_2ac9c_042c48|42c48|0002ac9c|lt_hooks|1e0|f||||",
-          "r4_2a9f4_042ea8|42ea8|0002a9f4|lt_hooks|360|f||||",
-          "r4_2aa98_04355c|4355c|0002aa98|lt_hooks|380|f||||",
-          "r4_2aa98_0438c8|438c8|0002aa98|lt_hooks|380|f||||",
-          "r4_2abec_0438dc|438dc|0002abec|lt_hooks|3c0|f||||",
-          "r4_2aa48_043b44|43b44|0002aa48|lt_hooks|370|f||||",
-          "r4_2aa98_043b58|43b58|0002aa98|lt_hooks|380|f||||",
-          "r4_2aa98_043e3c|43e3c|0002aa98|lt_hooks|380|f||||",
-          "r4_2aa98_0443bc|443bc|0002aa98|lt_hooks|380|f||||",
-          "r4_2ab98_044588|44588|0002ab98|lt_hooks|3b0|f||||",
-          "exp1d_2af88_045250|45250|0002af88|lt_hooks|210|f||||",
-          "r4_2a9f4_04562c|4562c|0002a9f4|lt_hooks|360|f||||",
-          "r4_2a9f4_045b9c|45b9c|0002a9f4|lt_hooks|360|f||||",
-          "r4_2abec_046684|46684|0002abec|lt_hooks|3c0|f||||",
-          "exp1d_2ac9c_046e5c|46e5c|0002ac9c|lt_hooks|1e0|f||||",
-          "r4_2ab98_047688|47688|0002ab98|lt_hooks|3b0|f||||",
-          "exp1d_2b0d4_0476ac|476ac|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2b0d4_0477e0|477e0|0002b0d4|lt_hooks|220|f||||",
-          "r4_2aa48_048028|48028|0002aa48|lt_hooks|370|f||||",
-          "exp1d_2ad6c_048050|48050|0002ad6c|lt_hooks|1f0|f||||",
-          "r4_2ab40_048668|48668|0002ab40|lt_hooks|3a0|f||||",
-          "r4_2aa48_048680|48680|0002aa48|lt_hooks|370|f||||",
-          "r4_2a9f4_0486c0|486c0|0002a9f4|lt_hooks|360|f||||",
-          "exp2d_28c8c_048934|48934|00028c8c|lt_hooks|20|f||||",
-          "exp2d_291dc_048970|48970|000291dc|lt_hooks|50|f||||",
-          "exp1d_2ad6c_048988|48988|0002ad6c|lt_hooks|1f0|f||||",
-          "exp1d_2ad6c_048b88|48b88|0002ad6c|lt_hooks|1f0|f||||",
-          "exp2d_28c8c_048ba8|48ba8|00028c8c|lt_hooks|20|f||||",
-          "exp1d_2ac9c_048cb8|48cb8|0002ac9c|lt_hooks|1e0|f||||",
-          "r4_2a9f4_048f84|48f84|0002a9f4|lt_hooks|360|f||||",
-          "r4_2aa98_04a2ec|4a2ec|0002aa98|lt_hooks|380|f||||",
-          "r4_2aa98_04a788|4a788|0002aa98|lt_hooks|380|f||||",
-          "exp1d_2af88_04ac54|4ac54|0002af88|lt_hooks|210|f||||",
-          "exp1d_2af88_04addc|4addc|0002af88|lt_hooks|210|f||||",
-          "r4_2a9a4_04b390|4b390|0002a9a4|lt_hooks|350|f||||",
-          "exp1d_2b0d4_04b680|4b680|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2b0d4_04b76c|4b76c|0002b0d4|lt_hooks|220|f||||",
-          "r4_2aa98_04c598|4c598|0002aa98|lt_hooks|380|f||||",
-          "exp1d_2ac9c_04c7e4|4c7e4|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2ad6c_04cd94|4cd94|0002ad6c|lt_hooks|1f0|f||||",
-          "exp2d_29ec0_04cdb4|4cdb4|00029ec0|lt_hooks|a0|f||||",
-          "exp1d_2af88_04cde4|4cde4|0002af88|lt_hooks|210|f||||",
-          "exp2d_28c30_04e368|4e368|00028c30|lt_hooks|10|f||||",
-          "exp1d_2af88_050688|50688|0002af88|lt_hooks|210|f||||",
-          "exp2d_2a0b4_0506a0|506a0|0002a0b4|lt_hooks|b0|f||||",
-          "exp2d_29ec0_0506b0|506b0|00029ec0|lt_hooks|a0|f||||",
-          "exp1d_2bcd4_050d98|50d98|0002bcd4|lt_hooks|250|f||||",
-          "exp2d_2b5a4_050db0|50db0|0002b5a4|lt_hooks|f0|f||||",
-          "exp2d_2b3b0_050dc0|50dc0|0002b3b0|lt_hooks|e0|f||||",
-          "exp1d_2af88_05111c|5111c|0002af88|lt_hooks|210|f||||",
-          "exp2d_2a0b4_051154|51154|0002a0b4|lt_hooks|b0|f||||",
-          "exp1d_2af88_0515c4|515c4|0002af88|lt_hooks|210|f||||",
-          "exp1d_2af88_051890|51890|0002af88|lt_hooks|210|f||||",
-          "exp2d_2a0b4_051ac4|51ac4|0002a0b4|lt_hooks|b0|f||||",
-          "exp1d_2af88_051ad0|51ad0|0002af88|lt_hooks|210|f||||",
-          "exp1d_2bcd4_051cac|51cac|0002bcd4|lt_hooks|250|f||||",
-          "exp2d_2b5a4_051cc8|51cc8|0002b5a4|lt_hooks|f0|f||||",
-          "exp1d_2b0d4_0525ec|525ec|0002b0d4|lt_hooks|220|f||||",
-          "exp2d_2a0b4_05260c|5260c|0002a0b4|lt_hooks|b0|f||||",
-          "exp2d_2a0b4_0528f8|528f8|0002a0b4|lt_hooks|b0|f||||",
-          "exp1d_2b0d4_052bc4|52bc4|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2af88_052bf0|52bf0|0002af88|lt_hooks|210|f||||",
-          "exp2d_2a0b4_052ef4|52ef4|0002a0b4|lt_hooks|b0|f||||",
-          "exp2d_29ec0_0531d8|531d8|00029ec0|lt_hooks|a0|f||||",
-          "exp1d_2b0d4_053200|53200|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2b0d4_0539c4|539c4|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2af88_053a04|53a04|0002af88|lt_hooks|210|f||||",
-          "exp1d_2af88_053cb8|53cb8|0002af88|lt_hooks|210|f||||",
-          "exp1d_2af88_053f64|53f64|0002af88|lt_hooks|210|f||||",
-          "exp1d_2b0d4_053f98|53f98|0002b0d4|lt_hooks|220|f||||",
-          "exp2d_29ec0_05422c|5422c|00029ec0|lt_hooks|a0|f||||",
-          "exp1d_2b0d4_05423c|5423c|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2af88_0544fc|544fc|0002af88|lt_hooks|210|f||||",
-          "exp1d_2b0d4_054794|54794|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2af88_0547d0|547d0|0002af88|lt_hooks|210|f||||",
-          "exp2d_2a0b4_054ab8|54ab8|0002a0b4|lt_hooks|b0|f||||",
-          "exp2d_29ec0_054acc|54acc|00029ec0|lt_hooks|a0|f||||",
-          "exp1d_2b0d4_054c1c|54c1c|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2be20_055638|55638|0002be20|lt_hooks|260|f||||",
-          "exp2d_2b5a4_05565c|5565c|0002b5a4|lt_hooks|f0|f||||",
-          "exp2d_2b5a4_055918|55918|0002b5a4|lt_hooks|f0|f||||",
-          "exp1d_2be20_055938|55938|0002be20|lt_hooks|260|f||||",
-          "exp1d_2bcd4_055b94|55b94|0002bcd4|lt_hooks|250|f||||",
-          "exp1d_2be20_055bbc|55bbc|0002be20|lt_hooks|260|f||||",
-          "exp2d_2b5a4_055ea4|55ea4|0002b5a4|lt_hooks|f0|f||||",
-          "exp2d_2b3b0_055ef8|55ef8|0002b3b0|lt_hooks|e0|f||||",
-          "exp1d_2be20_056078|56078|0002be20|lt_hooks|260|f||||",
-          "exp1d_2be20_0567fc|567fc|0002be20|lt_hooks|260|f||||",
-          "exp1d_2bcd4_056834|56834|0002bcd4|lt_hooks|250|f||||",
-          "exp1d_2bcd4_056b1c|56b1c|0002bcd4|lt_hooks|250|f||||",
-          "exp1d_2be20_056b58|56b58|0002be20|lt_hooks|260|f||||",
-          "exp1d_2be20_056df4|56df4|0002be20|lt_hooks|260|f||||",
-          "exp2d_2b3b0_0570cc|570cc|0002b3b0|lt_hooks|e0|f||||",
-          "exp1d_2be20_0570e0|570e0|0002be20|lt_hooks|260|f||||",
-          "exp1d_2bcd4_057384|57384|0002bcd4|lt_hooks|250|f||||",
-          "exp1d_2be20_0573a4|573a4|0002be20|lt_hooks|260|f||||",
-          "exp1d_2bcd4_057658|57658|0002bcd4|lt_hooks|250|f||||",
-          "exp2d_2b3b0_05767c|5767c|0002b3b0|lt_hooks|e0|f||||",
-          "exp2d_2b5a4_05768c|5768c|0002b5a4|lt_hooks|f0|f||||",
-          "exp1d_2af88_058b40|58b40|0002af88|lt_hooks|210|f||||",
-          "exp2d_2a0b4_058b58|58b58|0002a0b4|lt_hooks|b0|f||||",
-          "exp2d_29ec0_058b68|58b68|00029ec0|lt_hooks|a0|f||||",
-          "exp2d_2a0b4_058e6c|58e6c|0002a0b4|lt_hooks|b0|f||||",
-          "exp1d_2af88_058e78|58e78|0002af88|lt_hooks|210|f||||",
-          "exp2d_29ec0_058e94|58e94|00029ec0|lt_hooks|a0|f||||",
-          "exp1d_2af88_059188|59188|0002af88|lt_hooks|210|f||||",
-          "exp1d_2b0d4_0591b0|591b0|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2af88_05946c|5946c|0002af88|lt_hooks|210|f||||",
-          "exp1d_2b0d4_059798|59798|0002b0d4|lt_hooks|220|f||||",
-          "exp2d_2a0b4_059a90|59a90|0002a0b4|lt_hooks|b0|f||||",
-          "exp1d_2b0d4_059dc8|59dc8|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2b0d4_05a404|5a404|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2b0d4_05a6e4|5a6e4|0002b0d4|lt_hooks|220|f||||",
-          "exp2d_2a0b4_05a710|5a710|0002a0b4|lt_hooks|b0|f||||",
-          "exp1d_2b0d4_05a9f0|5a9f0|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2b0d4_05ac88|5ac88|0002b0d4|lt_hooks|220|f||||",
-          "exp2d_2a0b4_05acc8|5acc8|0002a0b4|lt_hooks|b0|f||||",
-          "exp1d_2af88_05ace8|5ace8|0002af88|lt_hooks|210|f||||",
-          "exp1d_2b0d4_05af78|5af78|0002b0d4|lt_hooks|220|f||||",
-          "exp2d_2a0b4_05b264|5b264|0002a0b4|lt_hooks|b0|f||||",
-          "exp1d_2b0d4_05b294|5b294|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2b0d4_05b524|5b524|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2af88_05b564|5b564|0002af88|lt_hooks|210|f||||",
-          "exp2d_2a0b4_05b584|5b584|0002a0b4|lt_hooks|b0|f||||",
-          "exp1d_2af88_05b8a8|5b8a8|0002af88|lt_hooks|210|f||||",
-          "exp2d_2a0b4_05b8c0|5b8c0|0002a0b4|lt_hooks|b0|f||||",
-          "exp2d_29ec0_05b8d0|5b8d0|00029ec0|lt_hooks|a0|f||||",
-          "exp1d_2bcd4_05c6a0|5c6a0|0002bcd4|lt_hooks|250|f||||",
-          "exp2d_2b5a4_05c6b0|5c6b0|0002b5a4|lt_hooks|f0|f||||",
-          "exp2d_2b3b0_05c6c0|5c6c0|0002b3b0|lt_hooks|e0|f||||",
-          "exp1d_2bcd4_05c978|5c978|0002bcd4|lt_hooks|250|f||||",
-          "exp1d_2be20_05c9a4|5c9a4|0002be20|lt_hooks|260|f||||",
-          "exp1d_2bcd4_05cc94|5cc94|0002bcd4|lt_hooks|250|f||||",
-          "exp1d_2be20_05cf78|5cf78|0002be20|lt_hooks|260|f||||",
-          "exp2d_2b5a4_05d270|5d270|0002b5a4|lt_hooks|f0|f||||",
-          "exp1d_2be20_05d5d8|5d5d8|0002be20|lt_hooks|260|f||||",
-          "exp1d_2be20_05dbe4|5dbe4|0002be20|lt_hooks|260|f||||",
-          "exp1d_2be20_05dea8|5dea8|0002be20|lt_hooks|260|f||||",
-          "exp2d_2b5a4_05ded4|5ded4|0002b5a4|lt_hooks|f0|f||||",
-          "exp1d_2be20_05e208|5e208|0002be20|lt_hooks|260|f||||",
-          "exp2d_2b5a4_05e4c4|5e4c4|0002b5a4|lt_hooks|f0|f||||",
-          "exp1d_2bcd4_05e4e4|5e4e4|0002bcd4|lt_hooks|250|f||||",
-          "exp1d_2be20_05e524|5e524|0002be20|lt_hooks|260|f||||",
-          "exp2d_2b5a4_05e804|5e804|0002b5a4|lt_hooks|f0|f||||",
-          "exp1d_2be20_05ea98|5ea98|0002be20|lt_hooks|260|f||||",
-          "exp1d_2bcd4_05eadc|5eadc|0002bcd4|lt_hooks|250|f||||",
-          "exp2d_2b5a4_05eaf0|5eaf0|0002b5a4|lt_hooks|f0|f||||",
-          "exp1d_2af88_05f25c|5f25c|0002af88|lt_hooks|210|f||||",
-          "exp1d_2b0d4_05f494|5f494|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2b0d4_05f768|5f768|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2af88_05fa54|5fa54|0002af88|lt_hooks|210|f||||",
-          "exp2d_2a0b4_05fa94|5fa94|0002a0b4|lt_hooks|b0|f||||",
-          "exp2d_2a0b4_05fcb4|5fcb4|0002a0b4|lt_hooks|b0|f||||",
-          "exp1d_2b0d4_05fd00|5fd00|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2b0d4_05ffb4|5ffb4|0002b0d4|lt_hooks|220|f||||",
-          "exp2d_2a0b4_060228|60228|0002a0b4|lt_hooks|b0|f||||",
-          "exp1d_2af88_060248|60248|0002af88|lt_hooks|210|f||||",
-          "exp1d_2b0d4_060274|60274|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2b0d4_060448|60448|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2aeac_061f90|61f90|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2af88_06208c|6208c|0002af88|lt_hooks|210|f||||",
-          "exp1d_2af88_06250c|6250c|0002af88|lt_hooks|210|f||||",
-          "exp1d_2aeac_0628a4|628a4|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2af88_0630e8|630e8|0002af88|lt_hooks|210|f||||",
-          "exp1d_2aeac_0633f0|633f0|0002aeac|lt_hooks|200|f||||",
-          "exp2d_29ec0_063424|63424|00029ec0|lt_hooks|a0|f||||",
-          "exp1d_2ac9c_0637c0|637c0|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2af88_0637cc|637cc|0002af88|lt_hooks|210|f||||",
-          "exp2d_2a0b4_0637e0|637e0|0002a0b4|lt_hooks|b0|f||||",
-          "exp1d_2aeac_0639d4|639d4|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2af88_0639e8|639e8|0002af88|lt_hooks|210|f||||",
-          "exp1d_2af88_063ed8|63ed8|0002af88|lt_hooks|210|f||||",
-          "exp1d_2aeac_063f0c|63f0c|0002aeac|lt_hooks|200|f||||",
-          "exp2d_29ec0_0641ec|641ec|00029ec0|lt_hooks|a0|f||||",
-          "exp2d_2a0b4_0641fc|641fc|0002a0b4|lt_hooks|b0|f||||",
-          "exp1d_2b0d4_06473c|6473c|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2aeac_064750|64750|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2af88_064a84|64a84|0002af88|lt_hooks|210|f||||",
-          "exp2d_2a0b4_064fc8|64fc8|0002a0b4|lt_hooks|b0|f||||",
-          "exp2d_29ec0_0652a0|652a0|00029ec0|lt_hooks|a0|f||||",
-          "exp2d_2a0b4_0652c4|652c4|0002a0b4|lt_hooks|b0|f||||",
-          "exp1d_2aeac_0652e8|652e8|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2af88_065334|65334|0002af88|lt_hooks|210|f||||",
-          "exp1d_2af88_0655b0|655b0|0002af88|lt_hooks|210|f||||",
-          "exp1d_2af88_0658a0|658a0|0002af88|lt_hooks|210|f||||",
-          "exp1d_2af88_065bb8|65bb8|0002af88|lt_hooks|210|f||||",
-          "exp1d_2b0d4_065bd4|65bd4|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2af88_065ec8|65ec8|0002af88|lt_hooks|210|f||||",
-          "exp1d_2b0d4_065ed4|65ed4|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2b0d4_0661b4|661b4|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2af88_0661d0|661d0|0002af88|lt_hooks|210|f||||",
-          "exp1d_2aeac_066200|66200|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2b0d4_0664ac|664ac|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2af88_0664c0|664c0|0002af88|lt_hooks|210|f||||",
-          "exp1d_2af88_066bdc|66bdc|0002af88|lt_hooks|210|f||||",
-          "exp1d_2aeac_066c54|66c54|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2ac9c_066e14|66e14|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2ac9c_06753c|6753c|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2b1f0_067c40|67c40|0002b1f0|lt_hooks|230|f||||",
-          "r4_2aa98_067efc|67efc|0002aa98|lt_hooks|380|f||||",
-          "r4_2aa48_067f04|67f04|0002aa48|lt_hooks|370|f||||",
-          "exp1d_2b1f0_0680c8|680c8|0002b1f0|lt_hooks|230|f||||",
-          "exp1d_2ac9c_068314|68314|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2aeac_06834c|6834c|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2b1f0_068a8c|68a8c|0002b1f0|lt_hooks|230|f||||",
-          "r4_2aa48_068e68|68e68|0002aa48|lt_hooks|370|f||||",
-          "exp1d_2ad6c_0690fc|690fc|0002ad6c|lt_hooks|1f0|f||||",
-          "r4_2a9f4_069110|69110|0002a9f4|lt_hooks|360|f||||",
-          "exp1d_2ac9c_069124|69124|0002ac9c|lt_hooks|1e0|f||||",
-          "r4_2aa48_069640|69640|0002aa48|lt_hooks|370|f||||",
-          "r4_2aa48_069da4|69da4|0002aa48|lt_hooks|370|f||||",
-          "exp1d_2ac9c_06a4d0|6a4d0|0002ac9c|lt_hooks|1e0|f||||",
-          "r4_2a9f4_06a4ec|6a4ec|0002a9f4|lt_hooks|360|f||||",
-          "r4_2a9f4_06a718|6a718|0002a9f4|lt_hooks|360|f||||",
-          "exp1d_2ac9c_06ab38|6ab38|0002ac9c|lt_hooks|1e0|f||||",
-          "r4_2a9f4_06b7dc|6b7dc|0002a9f4|lt_hooks|360|f||||",
-          "exp2d_29ec0_06c3b8|6c3b8|00029ec0|lt_hooks|a0|f||||",
-          "exp1d_2ac9c_06c3c8|6c3c8|0002ac9c|lt_hooks|1e0|f||||",
-          "r4_2a9f4_06c658|6c658|0002a9f4|lt_hooks|360|f||||",
-          "r4_2aa48_06c668|6c668|0002aa48|lt_hooks|370|f||||",
-          "r4_2a9a4_06c904|6c904|0002a9a4|lt_hooks|350|f||||",
-          "r4_2a9f4_06cf84|6cf84|0002a9f4|lt_hooks|360|f||||",
-          "exp1d_2ac9c_06d204|6d204|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2ad6c_06d220|6d220|0002ad6c|lt_hooks|1f0|f||||",
-          "r4_2aa48_06d228|6d228|0002aa48|lt_hooks|370|f||||",
-          "r4_2a9f4_06d2a0|6d2a0|0002a9f4|lt_hooks|360|f||||",
-          "r4_2a9f4_06d780|6d780|0002a9f4|lt_hooks|360|f||||",
-          "r4_2a9f4_06d9f8|6d9f8|0002a9f4|lt_hooks|360|f||||",
-          "r4_2a9f4_06e8ec|6e8ec|0002a9f4|lt_hooks|360|f||||",
-          "r4_2a9f4_06ea48|6ea48|0002a9f4|lt_hooks|360|f||||",
-          "exp1d_2ac9c_06ea60|6ea60|0002ac9c|lt_hooks|1e0|f||||",
-          "r4_2aa48_06ecdc|6ecdc|0002aa48|lt_hooks|370|f||||",
-          "exp1d_2b1f0_06eef8|6eef8|0002b1f0|lt_hooks|230|f||||",
-          "r4_2aa48_06f178|6f178|0002aa48|lt_hooks|370|f||||",
-          "exp1d_2ac9c_06f3b4|6f3b4|0002ac9c|lt_hooks|1e0|f||||",
-          "r4_2aa48_06f640|6f640|0002aa48|lt_hooks|370|f||||",
-          "exp1d_2ac9c_06f668|6f668|0002ac9c|lt_hooks|1e0|f||||",
-          "r4_2a9f4_06f890|6f890|0002a9f4|lt_hooks|360|f||||",
-          "r4_2aa48_06f8a0|6f8a0|0002aa48|lt_hooks|370|f||||",
-          "exp1d_2ac9c_06fa34|6fa34|0002ac9c|lt_hooks|1e0|f||||",
-          "r4_2a9f4_06fa4c|6fa4c|0002a9f4|lt_hooks|360|f||||",
-          "r4_2aa48_06fa58|6fa58|0002aa48|lt_hooks|370|f||||",
-          "r4_2ab98_06fc50|6fc50|0002ab98|lt_hooks|3b0|f||||",
-          "exp1d_2af88_06fc64|6fc64|0002af88|lt_hooks|210|f||||",
-          "exp1d_2b1f0_06fe88|6fe88|0002b1f0|lt_hooks|230|f||||",
-          "exp1d_2ac9c_0700a8|700a8|0002ac9c|lt_hooks|1e0|f||||",
-          "exp2d_295f4_071f88|71f88|000295f4|lt_hooks|70|f||||",
-          "exp1d_2af88_071f9c|71f9c|0002af88|lt_hooks|210|f||||",
-          "exp1d_2ad6c_0721e8|721e8|0002ad6c|lt_hooks|1f0|f||||",
-          "exp1d_2af88_0729a8|729a8|0002af88|lt_hooks|210|f||||",
-          "exp2d_28ff0_0738ec|738ec|00028ff0|lt_hooks|40|f||||",
-          "exp1d_2ac9c_073904|73904|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2aeac_073918|73918|0002aeac|lt_hooks|200|f||||",
-          "exp2d_28e10_073dc0|73dc0|00028e10|lt_hooks|30|f||||",
-          "r4_2a9f4_0742fc|742fc|0002a9f4|lt_hooks|360|f||||",
-          "r4_2aa48_074304|74304|0002aa48|lt_hooks|370|f||||",
-          "r4_2aa48_0745c0|745c0|0002aa48|lt_hooks|370|f||||",
-          "exp1d_2ad6c_0745fc|745fc|0002ad6c|lt_hooks|1f0|f||||",
-          "exp2d_298b4_07461c|7461c|000298b4|lt_hooks|80|f||||",
-          "exp2d_298b4_074864|74864|000298b4|lt_hooks|80|f||||",
-          "exp2d_291dc_07489c|7489c|000291dc|lt_hooks|50|f||||",
-          "exp2d_291dc_074a84|74a84|000291dc|lt_hooks|50|f||||",
-          "exp2d_28e10_074d04|74d04|00028e10|lt_hooks|30|f||||",
-          "exp2d_28e10_074f64|74f64|00028e10|lt_hooks|30|f||||",
-          "exp2d_2a0b4_074fa0|74fa0|0002a0b4|lt_hooks|b0|f||||",
-          "exp1d_2af88_074fe0|74fe0|0002af88|lt_hooks|210|f||||",
-          "exp2d_29ec0_075248|75248|00029ec0|lt_hooks|a0|f||||",
-          "exp1d_2af88_075260|75260|0002af88|lt_hooks|210|f||||",
-          "exp2d_298b4_0754f0|754f0|000298b4|lt_hooks|80|f||||",
-          "exp2d_291dc_07579c|7579c|000291dc|lt_hooks|50|f||||",
-          "exp2d_298b4_0757b8|757b8|000298b4|lt_hooks|80|f||||",
-          "exp2d_291dc_075a38|75a38|000291dc|lt_hooks|50|f||||",
-          "exp2d_298b4_075a4c|75a4c|000298b4|lt_hooks|80|f||||",
-          "exp1d_2ac9c_075ef4|75ef4|0002ac9c|lt_hooks|1e0|f||||",
-          "exp2d_28e10_075f08|75f08|00028e10|lt_hooks|30|f||||",
-          "exp2d_29ec0_075f50|75f50|00029ec0|lt_hooks|a0|f||||",
-          "r4_2a9f4_0761cc|761cc|0002a9f4|lt_hooks|360|f||||",
-          "r4_2ab40_076460|76460|0002ab40|lt_hooks|3a0|f||||",
-          "r4_2ab98_076468|76468|0002ab98|lt_hooks|3b0|f||||",
-          "r4_2a9f4_0764a4|764a4|0002a9f4|lt_hooks|360|f||||",
-          "r4_2a9f4_077134|77134|0002a9f4|lt_hooks|360|f||||",
-          "exp1d_2ad6c_077500|77500|0002ad6c|lt_hooks|1f0|f||||",
-          "r4_2a9f4_077518|77518|0002a9f4|lt_hooks|360|f||||",
-          "r4_2a9a4_077528|77528|0002a9a4|lt_hooks|350|f||||",
-          "r4_2a9f4_077968|77968|0002a9f4|lt_hooks|360|f||||",
-          "r4_2aa48_077974|77974|0002aa48|lt_hooks|370|f||||",
-          "exp1d_2ad6c_077bb8|77bb8|0002ad6c|lt_hooks|1f0|f||||",
-          "exp1d_2b0d4_077ea8|77ea8|0002b0d4|lt_hooks|220|f||||",
-          "r4_2aa48_078164|78164|0002aa48|lt_hooks|370|f||||",
-          "exp1d_2ad6c_07855c|7855c|0002ad6c|lt_hooks|1f0|f||||",
-          "r4_2a9f4_0787c8|787c8|0002a9f4|lt_hooks|360|f||||",
-          "exp1d_2aeac_0787e8|787e8|0002aeac|lt_hooks|200|f||||",
-          "r4_288b4_0788d0|788d0|000288b4|lt_hooks|320|f||||",
-          "exp2d_291dc_078ad4|78ad4|000291dc|lt_hooks|50|f||||",
-          "exp2d_293d8_079e40|79e40|000293d8|lt_hooks|60|f||||",
-          "exp1d_2ac9c_07a9d0|7a9d0|0002ac9c|lt_hooks|1e0|f||||",
-          "r4_2a9f4_07abd4|7abd4|0002a9f4|lt_hooks|360|f||||",
-          "exp1d_2aeac_07b330|7b330|0002aeac|lt_hooks|200|f||||",
-          "r4_2aa48_07b354|7b354|0002aa48|lt_hooks|370|f||||",
-          "exp1d_2ac9c_07b7c0|7b7c0|0002ac9c|lt_hooks|1e0|f||||",
-          "r4_2a9f4_07b7f0|7b7f0|0002a9f4|lt_hooks|360|f||||",
-          "r4_288b4_07c190|7c190|000288b4|lt_hooks|320|f||||",
-          "r4_2a9f4_07c198|7c198|0002a9f4|lt_hooks|360|f||||",
-          "r4_2a9f4_07ca9c|7ca9c|0002a9f4|lt_hooks|360|f||||",
-          "r4_2a9f4_07de50|7de50|0002a9f4|lt_hooks|360|f||||",
-          "r4_2a9f4_07e3a0|7e3a0|0002a9f4|lt_hooks|360|f||||",
-          "r4_2a9f4_07ea78|7ea78|0002a9f4|lt_hooks|360|f||||",
-          "r4_288b4_07efb4|7efb4|000288b4|lt_hooks|320|f||||",
-          "r4_2ab40_07efc0|7efc0|0002ab40|lt_hooks|3a0|f||||",
-          "exp2d_28ff0_07efd4|7efd4|00028ff0|lt_hooks|40|f||||",
-          "r4_2a9f4_07f010|7f010|0002a9f4|lt_hooks|360|f||||",
-          "r4_2a9f4_07f22c|7f22c|0002a9f4|lt_hooks|360|f||||",
-          "exp2d_28e10_07f244|7f244|00028e10|lt_hooks|30|f||||",
-          "r4_2a9f4_07f76c|7f76c|0002a9f4|lt_hooks|360|f||||",
-          "r4_2a9f4_07f99c|7f99c|0002a9f4|lt_hooks|360|f||||",
-          "exp2d_28ac0_07f9b4|7f9b4|00028ac0|lt_hooks|0|f||||",
-          "r4_2ac3c_07fc44|7fc44|0002ac3c|lt_hooks|3d0|f||||",
-          "exp1d_2ac9c_07fc6c|7fc6c|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2ac9c_07ff10|7ff10|0002ac9c|lt_hooks|1e0|f||||",
-          "r4_2aa48_08039c|8039c|0002aa48|lt_hooks|370|f||||",
-          "r4_2a9f4_082674|82674|0002a9f4|lt_hooks|360|f||||",
-          "exp1d_2ac9c_082688|82688|0002ac9c|lt_hooks|1e0|f||||",
-          "exp2d_28ac0_0826b0|826b0|00028ac0|lt_hooks|0|f||||",
-          "r4_2aa48_08290c|8290c|0002aa48|lt_hooks|370|f||||",
-          "r4_2ab40_082930|82930|0002ab40|lt_hooks|3a0|f||||",
-          "exp2d_28e10_082958|82958|00028e10|lt_hooks|30|f||||",
-          "r4_2a9f4_082b98|82b98|0002a9f4|lt_hooks|360|f||||",
-          "exp1d_2aeac_082be0|82be0|0002aeac|lt_hooks|200|f||||",
-          "r4_2aa48_082e4c|82e4c|0002aa48|lt_hooks|370|f||||",
-          "r4_2aa48_0830fc|830fc|0002aa48|lt_hooks|370|f||||",
-          "exp2d_291dc_083118|83118|000291dc|lt_hooks|50|f||||",
-          "exp1d_2ac9c_083124|83124|0002ac9c|lt_hooks|1e0|f||||",
-          "r4_2a9f4_083a24|83a24|0002a9f4|lt_hooks|360|f||||",
-          "r4_2aa48_083c94|83c94|0002aa48|lt_hooks|370|f||||",
-          "exp1d_2ac9c_083fa0|83fa0|0002ac9c|lt_hooks|1e0|f||||",
-          "r4_2aa48_084188|84188|0002aa48|lt_hooks|370|f||||",
-          "exp1d_2ac9c_0843f0|843f0|0002ac9c|lt_hooks|1e0|f||||",
-          "r4_2a9f4_08443c|8443c|0002a9f4|lt_hooks|360|f||||",
-          "exp1d_2aeac_0846b8|846b8|0002aeac|lt_hooks|200|f||||",
-          "r4_2a9f4_0846c4|846c4|0002a9f4|lt_hooks|360|f||||",
-          "exp1d_2aeac_084914|84914|0002aeac|lt_hooks|200|f||||",
-          "r4_2a9f4_08497c|8497c|0002a9f4|lt_hooks|360|f||||",
-          "exp1d_2ac9c_084a28|84a28|0002ac9c|lt_hooks|1e0|f||||",
-          "r4_2a9a4_088edc|88edc|0002a9a4|lt_hooks|350|f||||",
-          "exp1d_2aeac_089ddc|89ddc|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2ac9c_08ccd4|8ccd4|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2ad6c_08cf44|8cf44|0002ad6c|lt_hooks|1f0|f||||",
-          "exp1d_2ac9c_08cf54|8cf54|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2ac9c_08d464|8d464|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2ac9c_08d69c|8d69c|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2ac9c_08d900|8d900|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2aeac_08f578|8f578|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2aeac_08fe6c|8fe6c|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2af88_090d50|90d50|0002af88|lt_hooks|210|f||||",
-          "exp1d_2aeac_090d7c|90d7c|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2ac9c_090d98|90d98|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2aeac_091590|91590|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2af88_09200c|9200c|0002af88|lt_hooks|210|f||||",
-          "exp1d_2af88_092284|92284|0002af88|lt_hooks|210|f||||",
-          "exp1d_2af88_092a3c|92a3c|0002af88|lt_hooks|210|f||||",
-          "r4_2ab98_093ea4|93ea4|0002ab98|lt_hooks|3b0|f||||",
-          "r4_2ab98_0943b0|943b0|0002ab98|lt_hooks|3b0|f||||",
-          "exp1d_2af88_09467c|9467c|0002af88|lt_hooks|210|f||||",
-          "r4_2aa48_094c2c|94c2c|0002aa48|lt_hooks|370|f||||",
-          "r4_2a9f4_0959c4|959c4|0002a9f4|lt_hooks|360|f||||",
-          "exp1d_2ad6c_095e88|95e88|0002ad6c|lt_hooks|1f0|f||||",
-          "r4_2a9f4_096100|96100|0002a9f4|lt_hooks|360|f||||",
-          "exp1d_2ac9c_096340|96340|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2ad6c_0965ec|965ec|0002ad6c|lt_hooks|1f0|f||||",
-          "r4_2a9f4_096640|96640|0002a9f4|lt_hooks|360|f||||",
-          "exp2d_28ac0_096658|96658|00028ac0|lt_hooks|0|f||||",
-          "r4_2ab98_0968d8|968d8|0002ab98|lt_hooks|3b0|f||||",
-          "exp1d_2ad6c_09782c|9782c|0002ad6c|lt_hooks|1f0|f||||",
-          "exp1d_2aeac_097c4c|97c4c|0002aeac|lt_hooks|200|f||||",
-          "exp2d_2a0b4_097c88|97c88|0002a0b4|lt_hooks|b0|f||||",
-          "exp1d_2ac9c_097cb0|97cb0|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2ad6c_097ccc|97ccc|0002ad6c|lt_hooks|1f0|f||||",
-          "exp1d_2ad6c_097f0c|97f0c|0002ad6c|lt_hooks|1f0|f||||",
-          "exp1d_2aeac_097f40|97f40|0002aeac|lt_hooks|200|f||||",
-          "r4_2a9f4_0981ec|981ec|0002a9f4|lt_hooks|360|f||||",
-          "exp1d_2aeac_098204|98204|0002aeac|lt_hooks|200|f||||",
-          "exp2d_2a0b4_09831c|9831c|0002a0b4|lt_hooks|b0|f||||",
-          "r4_2ab40_098870|98870|0002ab40|lt_hooks|3a0|f||||",
-          "r4_2ab40_09c054|9c054|0002ab40|lt_hooks|3a0|f||||",
-          "exp1d_2aeac_09f120|9f120|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2ac9c_09ff54|9ff54|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2af88_0a0c18|a0c18|0002af88|lt_hooks|210|f||||",
-          "exp1d_2af88_0a11fc|a11fc|0002af88|lt_hooks|210|f||||",
-          "exp1d_2af88_0a1754|a1754|0002af88|lt_hooks|210|f||||",
-          "exp1d_2aeac_0a1f18|a1f18|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2aeac_0a21a0|a21a0|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2ac9c_0a2694|a2694|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2ac9c_0a307c|a307c|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2ad6c_0a37d4|a37d4|0002ad6c|lt_hooks|1f0|f||||",
-          "exp1d_2af88_0a37e0|a37e0|0002af88|lt_hooks|210|f||||",
-          "r4_2a9f4_0a3d10|a3d10|0002a9f4|lt_hooks|360|f||||",
-          "exp1d_2b0d4_0a5070|a5070|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2b0d4_0a52e0|a52e0|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2ac9c_0a5324|a5324|0002ac9c|lt_hooks|1e0|f||||",
-          "r4_2ab40_0a58e8|a58e8|0002ab40|lt_hooks|3a0|f||||",
-          "exp2d_2a388_0a6890|a6890|0002a388|lt_hooks|c0|f||||",
-          "r4_2a9f4_0a77cc|a77cc|0002a9f4|lt_hooks|360|f||||",
-          "r4_2a9f4_0a7c68|a7c68|0002a9f4|lt_hooks|360|f||||",
-          "r4_289cc_0a7d70|a7d70|000289cc|lt_hooks|340|f||||",
-          "exp2d_2a0b4_0a7f74|a7f74|0002a0b4|lt_hooks|b0|f||||",
-          "exp1d_2af88_0a7f90|a7f90|0002af88|lt_hooks|210|f||||",
-          "exp1d_2b0d4_0a803c|a803c|0002b0d4|lt_hooks|220|f||||",
-          "r4_2ab40_0a86a8|a86a8|0002ab40|lt_hooks|3a0|f||||",
-          "exp1d_2ac9c_0a86c0|a86c0|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2aeac_0a86f0|a86f0|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2aeac_0a8928|a8928|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2aeac_0a8b84|a8b84|0002aeac|lt_hooks|200|f||||",
-          "r4_2a9f4_0a8e20|a8e20|0002a9f4|lt_hooks|360|f||||",
-          "r4_2ab40_0a90b0|a90b0|0002ab40|lt_hooks|3a0|f||||",
-          "exp2d_2b5a4_0a9bac|a9bac|0002b5a4|lt_hooks|f0|f||||",
-          "r4_2bba4_0a9dbc|a9dbc|0002bba4|lt_hooks|3e0|f||||",
-          "exp1d_2bcd4_0a9dd4|a9dd4|0002bcd4|lt_hooks|250|f||||",
-          "exp1d_2be20_0a9ff8|a9ff8|0002be20|lt_hooks|260|f||||",
-          "exp1d_2ac9c_0aa050|aa050|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2be20_0aa2b0|aa2b0|0002be20|lt_hooks|260|f||||",
-          "exp1d_2be20_0aa430|aa430|0002be20|lt_hooks|260|f||||",
-          "exp1d_2ac9c_0aa450|aa450|0002ac9c|lt_hooks|1e0|f||||",
-          "exp2d_28ff0_0aae10|aae10|00028ff0|lt_hooks|40|f||||",
-          "r4_2aa48_0aae20|aae20|0002aa48|lt_hooks|370|f||||",
-          "exp2d_29ec0_0aae34|aae34|00029ec0|lt_hooks|a0|f||||",
-          "exp1d_2b0d4_0aae48|aae48|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2aeac_0aae58|aae58|0002aeac|lt_hooks|200|f||||",
-          "exp2d_28ff0_0ab0b0|ab0b0|00028ff0|lt_hooks|40|f||||",
-          "r4_2aa48_0ab0c0|ab0c0|0002aa48|lt_hooks|370|f||||",
-          "exp2d_29ec0_0ab0d4|ab0d4|00029ec0|lt_hooks|a0|f||||",
-          "exp1d_2b0d4_0ab0e8|ab0e8|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2aeac_0ab158|ab158|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2b0d4_0ab414|ab414|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2aeac_0ab430|ab430|0002aeac|lt_hooks|200|f||||",
-          "exp2d_2a0b4_0ab444|ab444|0002a0b4|lt_hooks|b0|f||||",
-          "exp1d_2be20_0ab5fc|ab5fc|0002be20|lt_hooks|260|f||||",
-          "exp2d_28ff0_0ab844|ab844|00028ff0|lt_hooks|40|f||||",
-          "r4_2aa48_0ab850|ab850|0002aa48|lt_hooks|370|f||||",
-          "exp2d_29ec0_0ab86c|ab86c|00029ec0|lt_hooks|a0|f||||",
-          "exp1d_2b0d4_0ab87c|ab87c|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2aeac_0ab88c|ab88c|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2be20_0ab938|ab938|0002be20|lt_hooks|260|f||||",
-          "exp1d_2af88_0abbdc|abbdc|0002af88|lt_hooks|210|f||||",
-          "r4_2ab98_0abbf8|abbf8|0002ab98|lt_hooks|3b0|f||||",
-          "r4_2ab40_0abc0c|abc0c|0002ab40|lt_hooks|3a0|f||||",
-          "exp1d_2b0d4_0abeb0|abeb0|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2af88_0abfa4|abfa4|0002af88|lt_hooks|210|f||||",
-          "exp1d_2bcd4_0ac234|ac234|0002bcd4|lt_hooks|250|f||||",
-          "exp1d_2be20_0ac260|ac260|0002be20|lt_hooks|260|f||||",
-          "exp1d_2be20_0ac384|ac384|0002be20|lt_hooks|260|f||||",
-          "exp1d_2b0d4_0ac46c|ac46c|0002b0d4|lt_hooks|220|f||||",
-          "exp2d_2a388_0ac498|ac498|0002a388|lt_hooks|c0|f||||",
-          "exp1d_2be20_0ac56c|ac56c|0002be20|lt_hooks|260|f||||",
-          "exp2d_2b878_0ac594|ac594|0002b878|lt_hooks|100|f||||",
-          "exp2d_2b5a4_0aca08|aca08|0002b5a4|lt_hooks|f0|f||||",
-          "r4_2bba4_0accf0|accf0|0002bba4|lt_hooks|3e0|f||||",
-          "exp1d_2be20_0ad0bc|ad0bc|0002be20|lt_hooks|260|f||||",
-          "exp2d_2b878_0ad0cc|ad0cc|0002b878|lt_hooks|100|f||||",
-          "exp2d_2b878_0ad334|ad334|0002b878|lt_hooks|100|f||||",
-          "r4_2aaec_0ad61c|ad61c|0002aaec|lt_hooks|390|f||||",
-          "r4_2ab40_0ad86c|ad86c|0002ab40|lt_hooks|3a0|f||||",
-          "r4_2ab98_0adb70|adb70|0002ab98|lt_hooks|3b0|f||||",
-          "exp1d_2b0d4_0adfac|adfac|0002b0d4|lt_hooks|220|f||||",
-          "exp2d_2a388_0adfbc|adfbc|0002a388|lt_hooks|c0|f||||",
-          "exp2d_29ec0_0adfd0|adfd0|00029ec0|lt_hooks|a0|f||||",
-          "exp1d_2af88_0adff0|adff0|0002af88|lt_hooks|210|f||||",
-          "exp2d_2a388_0ae240|ae240|0002a388|lt_hooks|c0|f||||",
-          "exp1d_2aeac_0ae4b0|ae4b0|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2aeac_0ae6ec|ae6ec|0002aeac|lt_hooks|200|f||||",
-          "exp2d_2a388_0ae9bc|ae9bc|0002a388|lt_hooks|c0|f||||",
-          "exp1d_2b0d4_0ae9e4|ae9e4|0002b0d4|lt_hooks|220|f||||",
-          "exp1d_2aeac_0aeef4|aeef4|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2aeac_0af3ac|af3ac|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2af88_0af3c4|af3c4|0002af88|lt_hooks|210|f||||",
-          "exp2d_2a388_0af3e0|af3e0|0002a388|lt_hooks|c0|f||||",
-          "exp1d_2ac9c_0b005c|b005c|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2aeac_0b0068|b0068|0002aeac|lt_hooks|200|f||||",
-          "exp2d_2a388_0b02e4|b02e4|0002a388|lt_hooks|c0|f||||",
-          "exp1d_2af88_0b0534|b0534|0002af88|lt_hooks|210|f||||",
-          "exp2d_2a388_0b0548|b0548|0002a388|lt_hooks|c0|f||||",
-          "exp1d_2af88_0b06f0|b06f0|0002af88|lt_hooks|210|f||||",
-          "exp2d_2a388_0b0704|b0704|0002a388|lt_hooks|c0|f||||",
-          "exp2d_2a388_0b0b68|b0b68|0002a388|lt_hooks|c0|f||||",
-          "exp2d_2a0b4_0b0e80|b0e80|0002a0b4|lt_hooks|b0|f||||",
-          "exp1d_2aeac_0b10d8|b10d8|0002aeac|lt_hooks|200|f||||",
-          "r4_2a9f4_0b110c|b110c|0002a9f4|lt_hooks|360|f||||",
-          "exp1d_2aeac_0b14bc|b14bc|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2aeac_0b1794|b1794|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2aeac_0b1a0c|b1a0c|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2af88_0b1d40|b1d40|0002af88|lt_hooks|210|f||||",
-          "r4_289a8_0b31ac|b31ac|000289a8|lt_hooks|330|f||||",
-          "r4_289cc_0b31b4|b31b4|000289cc|lt_hooks|340|f||||",
-          "exp2d_28ac0_0b3414|b3414|00028ac0|lt_hooks|0|f||||",
-          "r4_2ab40_0b3420|b3420|0002ab40|lt_hooks|3a0|f||||",
-          "exp1d_2aeac_0b35b4|b35b4|0002aeac|lt_hooks|200|f||||",
-          "r4_2ab40_0b3f64|b3f64|0002ab40|lt_hooks|3a0|f||||",
-          "r4_2ab40_0b4628|b4628|0002ab40|lt_hooks|3a0|f||||",
-          "exp1d_2aeac_0b4834|b4834|0002aeac|lt_hooks|200|f||||",
-          "r4_2a9f4_0b4f24|b4f24|0002a9f4|lt_hooks|360|f||||",
-          "r4_2a9f4_0b57dc|b57dc|0002a9f4|lt_hooks|360|f||||",
-          "r4_2aa48_0b6670|b6670|0002aa48|lt_hooks|370|f||||",
-          "exp2d_28c30_0b6910|b6910|00028c30|lt_hooks|10|f||||",
-          "r4_2aa48_0b6ae0|b6ae0|0002aa48|lt_hooks|370|f||||",
-          "exp1d_2ac9c_0b7c2c|b7c2c|0002ac9c|lt_hooks|1e0|f||||",
-          "exp2d_28ac0_0b7c40|b7c40|00028ac0|lt_hooks|0|f||||",
-          "exp2d_28e10_0b7e58|b7e58|00028e10|lt_hooks|30|f||||",
-          "exp1d_2ac9c_0b7ea8|b7ea8|0002ac9c|lt_hooks|1e0|f||||",
-          "exp2d_28ac0_0b7fbc|b7fbc|00028ac0|lt_hooks|0|f||||",
-          "exp2d_28e10_0b7fd4|b7fd4|00028e10|lt_hooks|30|f||||",
-          "exp1d_2af88_0b820c|b820c|0002af88|lt_hooks|210|f||||",
-          "exp1d_2af88_0b84b8|b84b8|0002af88|lt_hooks|210|f||||",
-          "exp1d_2af88_0b8768|b8768|0002af88|lt_hooks|210|f||||",
-          "exp2d_29ec0_0b879c|b879c|00029ec0|lt_hooks|a0|f||||",
-          "exp1d_2bcd4_0b8bc4|b8bc4|0002bcd4|lt_hooks|250|f||||",
-          "exp2d_2b3b0_0b8bfc|b8bfc|0002b3b0|lt_hooks|e0|f||||",
-          "exp1d_2b0d4_0b8ec8|b8ec8|0002b0d4|lt_hooks|220|f||||",
-          "exp2d_2a388_0b8ed8|b8ed8|0002a388|lt_hooks|c0|f||||",
-          "exp1d_2af88_0b8efc|b8efc|0002af88|lt_hooks|210|f||||",
-          "exp2d_29ec0_0b8f1c|b8f1c|00029ec0|lt_hooks|a0|f||||",
-          "exp2d_2a388_0b9044|b9044|0002a388|lt_hooks|c0|f||||",
-          "exp1d_2af88_0b904c|b904c|0002af88|lt_hooks|210|f||||",
-          "exp2d_29ec0_0b9070|b9070|00029ec0|lt_hooks|a0|f||||",
-          "exp1d_2be20_0b91e4|b91e4|0002be20|lt_hooks|260|f||||",
-          "exp2d_2b878_0b9208|b9208|0002b878|lt_hooks|100|f||||",
-          "exp1d_2af88_0b9438|b9438|0002af88|lt_hooks|210|f||||",
-          "exp1d_2af88_0b9574|b9574|0002af88|lt_hooks|210|f||||",
-          "exp1d_2bcd4_0b97c0|b97c0|0002bcd4|lt_hooks|250|f||||",
-          "exp2d_2a0b4_0b98dc|b98dc|0002a0b4|lt_hooks|b0|f||||",
-          "exp1d_2aeac_0b98f0|b98f0|0002aeac|lt_hooks|200|f||||",
-          "exp2d_2b5a4_0b9a08|b9a08|0002b5a4|lt_hooks|f0|f||||",
-          "exp1d_2bbf8_0b9a1c|b9a1c|0002bbf8|lt_hooks|240|f||||",
-          "exp1d_2aeac_0bb9c0|bb9c0|0002aeac|lt_hooks|200|f||||",
-          "r4_2a9a4_0bc40c|bc40c|0002a9a4|lt_hooks|350|f||||",
-          "exp2d_28ac0_0bd72c|bd72c|00028ac0|lt_hooks|0|f||||",
-          "exp2d_28ac0_0bd98c|bd98c|00028ac0|lt_hooks|0|f||||",
-          "r4_2a9f4_0be2f8|be2f8|0002a9f4|lt_hooks|360|f||||",
-          "r4_2a9f4_0be9d8|be9d8|0002a9f4|lt_hooks|360|f||||",
-          "r4_2aa48_0be9fc|be9fc|0002aa48|lt_hooks|370|f||||",
-          "exp2d_28e10_0bf514|bf514|00028e10|lt_hooks|30|f||||",
-          "exp2d_28e10_0bf7a8|bf7a8|00028e10|lt_hooks|30|f||||",
-          "exp1d_2ac9c_0bf7d8|bf7d8|0002ac9c|lt_hooks|1e0|f||||",
-          "exp2d_28e10_0bfd6c|bfd6c|00028e10|lt_hooks|30|f||||",
-          "r4_2ab98_0c9110|c9110|0002ab98|lt_hooks|3b0|f||||",
-          "r4_2aa98_0c9134|c9134|0002aa98|lt_hooks|380|f||||",
-          "exp1d_2ac9c_0cb20c|cb20c|0002ac9c|lt_hooks|1e0|f||||",
-          "exp2d_2a6b4_0cb758|cb758|0002a6b4|lt_hooks|d0|f||||",
-          "r4_2aa48_0cba14|cba14|0002aa48|lt_hooks|370|f||||",
-          "r4_2aaec_0cba34|cba34|0002aaec|lt_hooks|390|f||||",
-          "r4_2a9f4_0cbc80|cbc80|0002a9f4|lt_hooks|360|f||||",
-          "exp1d_2ad6c_0cbcac|cbcac|0002ad6c|lt_hooks|1f0|f||||",
-          "exp1d_2ad6c_0d23dc|d23dc|0002ad6c|lt_hooks|1f0|f||||",
-          "exp1d_2ad6c_0d2658|d2658|0002ad6c|lt_hooks|1f0|f||||",
-          "exp1d_2aeac_0dc5c4|dc5c4|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2b1f0_0e0ac8|e0ac8|0002b1f0|lt_hooks|230|f||||",
-          "exp1d_2b1f0_0e10c0|e10c0|0002b1f0|lt_hooks|230|f||||",
-          "r4_2aa48_0e6ee4|e6ee4|0002aa48|lt_hooks|370|f||||",
-          "r4_2aa48_0e7618|e7618|0002aa48|lt_hooks|370|f||||",
-          "r4_2aa48_0e77b4|e77b4|0002aa48|lt_hooks|370|f||||",
-          "exp1d_2aeac_0e90b8|e90b8|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2aeac_0e9540|e9540|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2aeac_0ed450|ed450|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2af88_0ee538|ee538|0002af88|lt_hooks|210|f||||",
-          "exp1d_2af88_0ee7d4|ee7d4|0002af88|lt_hooks|210|f||||",
-          "exp1d_2aeac_0f09f8|f09f8|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2aeac_0f0bf0|f0bf0|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2ac9c_0f3140|f3140|0002ac9c|lt_hooks|1e0|f||||",
-          "r4_2a9f4_0f52b8|f52b8|0002a9f4|lt_hooks|360|f||||",
-          "r4_2a9f4_0f5dc8|f5dc8|0002a9f4|lt_hooks|360|f||||",
-          "r4_2a9f4_0f63b0|f63b0|0002a9f4|lt_hooks|360|f||||",
-          "exp2d_28e10_0f8658|f8658|00028e10|lt_hooks|30|f||||",
-          "r4_2a9f4_0f869c|f869c|0002a9f4|lt_hooks|360|f||||",
-          "r4_2a9f4_0f8930|f8930|0002a9f4|lt_hooks|360|f||||",
-          "exp2d_28e10_0f8c1c|f8c1c|00028e10|lt_hooks|30|f||||",
-          "r4_2a9f4_0f8f6c|f8f6c|0002a9f4|lt_hooks|360|f||||",
-          "r4_2ab98_0f8f8c|f8f8c|0002ab98|lt_hooks|3b0|f||||",
-          "r4_2ab98_0f9414|f9414|0002ab98|lt_hooks|3b0|f||||",
-          "r4_2aa48_0f99c8|f99c8|0002aa48|lt_hooks|370|f||||",
-          "r4_2aa48_0f9f0c|f9f0c|0002aa48|lt_hooks|370|f||||",
-          "r4_2a9f4_0fab08|fab08|0002a9f4|lt_hooks|360|f||||",
-          "r4_2a9f4_0fb1e8|fb1e8|0002a9f4|lt_hooks|360|f||||",
-          "exp1d_2ad6c_0ffde8|ffde8|0002ad6c|lt_hooks|1f0|f||||",
-          "exp1d_2ac9c_102408|102408|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2aeac_108738|108738|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2ac9c_10874c|10874c|0002ac9c|lt_hooks|1e0|f||||",
-          "r4_2aa48_108a04|108a04|0002aa48|lt_hooks|370|f||||",
-          "exp1d_2ac9c_108a30|108a30|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2af88_108a40|108a40|0002af88|lt_hooks|210|f||||",
-          "exp1d_2af88_10975c|10975c|0002af88|lt_hooks|210|f||||",
-          "exp1d_2aeac_10c130|10c130|0002aeac|lt_hooks|200|f||||",
-          "exp1d_2ac9c_10c144|10c144|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2aeac_10e768|10e768|0002aeac|lt_hooks|200|f||||",
-          "exp2d_2a0b4_111868|111868|0002a0b4|lt_hooks|b0|f||||",
-          "exp1d_2ac9c_111b0c|111b0c|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2ad6c_114ffc|114ffc|0002ad6c|lt_hooks|1f0|f||||",
-          "r4_2a9f4_117f64|117f64|0002a9f4|lt_hooks|360|f||||",
-          "exp1d_2ac9c_119ac4|119ac4|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2ac9c_11a44c|11a44c|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2af88_11ac30|11ac30|0002af88|lt_hooks|210|f||||",
-          "exp2d_28e10_11b900|11b900|00028e10|lt_hooks|30|f||||",
-          "exp1d_2ac9c_11b91c|11b91c|0002ac9c|lt_hooks|1e0|f||||",
-          "r4_2a9f4_11bbc0|11bbc0|0002a9f4|lt_hooks|360|f||||",
-          "exp1d_2ac9c_11bbd0|11bbd0|0002ac9c|lt_hooks|1e0|f||||",
-          "exp1d_2ac9c_11cad4|11cad4|0002ac9c|lt_hooks|1e0|f||||",
-          "exp2d_29ec0_11d0c8|11d0c8|00029ec0|lt_hooks|a0|f||||",
-          "exp2d_29ec0_11d3fc|11d3fc|00029ec0|lt_hooks|a0|f||||",
-          "exp1d_2aeac_11dd10|11dd10|0002aeac|lt_hooks|200|f||||",
-          "exp2d_29ec0_11df80|11df80|00029ec0|lt_hooks|a0|f||||",
-          "exp2d_2a0b4_135e3c|135e3c|0002a0b4|lt_hooks|b0|f||||",
-          "exp1d_2aeac_1360a0|1360a0|0002aeac|lt_hooks|200|f||||",
+          "exp2d_293d8_079404_noms|79404|000293d8|lt_hooks|60|f||||map_switching",
+          "exp2d_293d8_079994_noms|79994|000293d8|lt_hooks|60|f||||map_switching",
+          "exp2d_298b4_033ed0_noms|33ed0|000298b4|lt_hooks|80|f||||map_switching",
+          "exp2d_298b4_048b78_noms|48b78|000298b4|lt_hooks|80|f||||map_switching",
+          "exp2d_29ba8_079420_noms|79420|00029ba8|lt_hooks|90|f||||map_switching",
+          "exp2d_29ba8_0796f4_noms|796f4|00029ba8|lt_hooks|90|f||||map_switching",
+          "exp2d_29ba8_0799a4_noms|799a4|00029ba8|lt_hooks|90|f||||map_switching",
+          "exp2d_29ba8_079cac_noms|79cac|00029ba8|lt_hooks|90|f||||map_switching",
+          "exp2d_29ba8_079e24_noms|79e24|00029ba8|lt_hooks|90|f||||map_switching",
+          "r4_2a9f4_0733fc_noms|733fc|0002a9f4|lt_hooks|360|f||||map_switching",
+          "r4_2a9f4_073624_noms|73624|0002a9f4|lt_hooks|360|f||||map_switching",
+          "r4_2aa48_07bf08_noms|7bf08|0002aa48|lt_hooks|370|f||||map_switching",
+          "r4_2aa48_07c3e4_noms|7c3e4|0002aa48|lt_hooks|370|f||||map_switching",
           "scalar_0_47ac4|47ac4|00009170|lt_scalar_shadow|0|r||||",
           "scalar_0_47d6c|47d6c|00009170|lt_scalar_shadow|0|r||||",
           "scalar_0_48408|48408|00009170|lt_scalar_shadow|0|r||||",

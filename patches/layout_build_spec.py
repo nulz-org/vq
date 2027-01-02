@@ -38,6 +38,7 @@ from tools.rom_builder import (
     TemplateBundle,
     TemplateUnitSpec,
     compute_code_fingerprint,
+    derive_hook_kinds_for_spec,
 )
 
 if TYPE_CHECKING:
@@ -230,12 +231,15 @@ def _build_layout_spec_impl(
     target = runtime_targets.load_runtime_target(profile.canonical_rom)
     stock_data = target.stock_image.data
 
+    capabilities = _capabilities_for_profile(profile)
+    lt_supported = bool(capabilities["live_tuning"].supported)
+
     ms_parts = build_map_switching_spec_parts(profile, target)
     feature_parts: list[FeatureSpecParts] = [build_can_telemetry_parts(profile, target)]
     if profile.is_canonical_7mfk:
         feature_parts.append(build_launch_control_parts(profile, target))
         feature_parts.append(build_rotational_idle_parts(profile, target))
-    if target.live_tuning_layout is not None:
+    if lt_supported:
         feature_parts.append(
             build_live_tuning_parts(profile, target, map_families=ms_parts.map_families)
         )
@@ -284,6 +288,9 @@ def _build_layout_spec_impl(
         if not any(iv.contains_addr(addr) for iv in free_rom_intervals)
     }
     chain_addrs, chain_stocks = _chain_hook_maps(profile)
+    hook_kinds_by_address = derive_hook_kinds_for_spec(
+        hooks_by_feat, chain_addrs, chains_by_feat, hook_stock_by_address
+    )
     cs_id, fp_spec, code_fp = _fingerprint_for_layout(profile.layout_id, stock_data)
     cs_by_rom = MappingProxyType(
         dict(layout_model.load_layout_model().code_layout(profile.layout_id).checksum_layout_by_rom)
@@ -304,7 +311,7 @@ def _build_layout_spec_impl(
         header_anchor_addr=profile.header_anchor_addr,
         flash_windows=profile.free_rom_windows,
         ram_windows=profile.free_ram_windows,
-        capabilities=MappingProxyType(_capabilities_for_profile(profile)),
+        capabilities=MappingProxyType(capabilities),
         flash_groups_by_feature=MappingProxyType(flash_by_feat),
         ram_groups_by_feature=MappingProxyType(ram_by_feat),
         templates_by_feature=MappingProxyType(templates_by_feat),
@@ -316,8 +323,9 @@ def _build_layout_spec_impl(
         base_symbols=MappingProxyType(base_symbols),
         unit_symbol_aliases=MappingProxyType(aliases),
         hook_stock_by_address=MappingProxyType(hook_stock_by_address),
+        hook_kinds_by_address=hook_kinds_by_address,
         hcan1_mailbox_table=profile.hcan1_mailbox_table,
-        live_tuning_standalone_can=target.live_tuning_layout is not None,
+        live_tuning_standalone_can=lt_supported,
         conditional_unit_min_sizes=tuple(conditional_min_sizes),
         supports_mspe=True,
         mspe_flash_groups=ms_parts.mspe_flash_groups,

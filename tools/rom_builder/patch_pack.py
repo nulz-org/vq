@@ -332,6 +332,17 @@ def _validate_shard_optional_fields(
             root["fused_live_tuning_callsites"],
             label=f"{source_label}.fused_live_tuning_callsites",
         )
+    rspec = root.get("runtime_spec")
+    bspec = rspec.get("build_spec") if isinstance(rspec, Mapping) else None
+    if (
+        isinstance(bspec, Mapping)
+        and bspec.get("fused_hooks_from_callsites") is True
+        and not root.get("fused_live_tuning_callsites")
+    ):
+        raise RomBuilderError(
+            f"{source_label}: fused_hooks_from_callsites requires non-empty "
+            "fused_live_tuning_callsites"
+        )
     if root.get("overlay_descriptor") is not None:
         validate_one_overlay_layout(
             root["overlay_descriptor"],

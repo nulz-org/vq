@@ -4,9 +4,19 @@ from __future__ import annotations
 
 import hashlib
 import struct
+import tomllib
 from dataclasses import dataclass
+from functools import cache
+from pathlib import Path
+from typing import TYPE_CHECKING
 
+from patches import rom_address_profiles
 from tools.protocols.live_tuning_protocol import MAX_SLOTS
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+_ROOT = Path(__file__).resolve().parents[2]
 
 CONFIG_MAGIC = b"LTCF"
 CONFIG_INTEGRITY = b"LT01"
@@ -89,7 +99,41 @@ ME3B_ALLOWED_WINDOWS: tuple[tuple[int, int], ...] = (
 ME3B_DEFAULT_BUILD_FINGERPRINT = 0x314D4533
 
 JK08A_COMPAT_ROMS = frozenset(("JK08A", "JK00A", "JK03A", "JK03B"))
-SUPPORTED_LIVE_TUNING_ROMS = frozenset((*JK08A_COMPAT_ROMS, "1ME3B"))
+SUPPORTED_LIVE_TUNING_ROMS: frozenset[str] = frozenset(rom_address_profiles.load_registry())
+
+STATIC_SCALAR_OWNERS: tuple[tuple[int, str, str, int, int, int, bool], ...] = (
+    (0, "maf_fuel_k_value", "kb/tbl/maf_fuel_k_value.toml", 0x00, 2, 2, True),
+    (1, "maf_scaling_factor", "kb/tbl/maf_scaling_factor.toml", 0x02, 1, 1, True),
+    (
+        2,
+        "base_fuel_schedule_reference",
+        "kb/tbl/base_fuel_schedule_reference.toml",
+        0x04,
+        2,
+        2,
+        True,
+    ),
+    (3, "injector_latency_14v", "kb/const/injection_opening_additive.toml", 0x06, 1, 1, False),
+    (
+        4,
+        "injector_latency_voltage_slope",
+        "kb/const/injection_opening_slope.toml",
+        0x07,
+        1,
+        1,
+        False,
+    ),
+    (5, "injector_min_pulse_precursor", "kb/const/injection_start_margin.toml", 0x08, 2, 2, False),
+    (
+        6,
+        "injector_min_pulse_affine_floor",
+        "kb/const/pulse_affine_coefficients.toml",
+        0x0A,
+        2,
+        8,
+        False,
+    ),
+)
 
 
 @dataclass(frozen=True)
@@ -332,13 +376,84 @@ ME3B_DIRECT_SCALARS: tuple[DirectScalarSpec, ...] = (
 ME3B_STATIC_SCALAR_COUNT = 7
 ME3B_SCALAR_COUNT = len(ME3B_DIRECT_SCALARS)
 
+HR_MSCF_SCALARS: tuple[DirectScalarSpec, ...] = JK08A_DIRECT_SCALARS[JK08A_STATIC_SCALAR_COUNT:]
+VQ37_MSCF_SCALARS: tuple[DirectScalarSpec, ...] = ME3B_DIRECT_SCALARS[ME3B_STATIC_SCALAR_COUNT:]
+
+
+@cache
+def _load_kb_symbol_map(rel_path: str, root: Path = _ROOT) -> Mapping[str, int]:
+    raw = tomllib.loads((root / rel_path).read_text(encoding="utf-8"))
+    out: dict[str, int] = {}
+    for sym in raw.get("symbol") or ():
+        lid = str(sym["layout"]).strip().lower()
+        out[lid] = int(str(sym["address"]), 16)
+    return out
+
+
+def load_kb_symbol_addr(rel_path: str, layout_id: str, *, root: Path = _ROOT) -> int:
+    """Resolve one layout's hex symbol address from a canonical ``kb/`` TOML owner."""
+    lid = layout_id.strip().lower()
+    mapping = _load_kb_symbol_map(rel_path, root)
+    if lid not in mapping:
+        raise ValueError(f"{rel_path}: missing symbol for layout {lid!r}")
+    return mapping[lid]
+
+
+@cache
+def build_scalars_for_layout(
+    layout_id: str,
+    *,
+    is_vq37: bool,
+    root: Path = _ROOT,
+) -> tuple[tuple[DirectScalarSpec, ...], tuple[DirectScalarSpec, ...]]:
+    """Build ``(static_scalars_0_to_6, all_scalars)`` for any qualified layout from ``kb/``."""
+    static: list[DirectScalarSpec] = []
+    for sid, name, rel_path, shadow_off, width, total_bytes, reject_zero in STATIC_SCALAR_OWNERS:
+        rom_addr = load_kb_symbol_addr(rel_path, layout_id, root=root)
+        allowed = tuple(range(0, total_bytes, width))
+        static.append(
+            DirectScalarSpec(
+                scalar_id=sid,
+                name=name,
+                rom_addr=rom_addr,
+                shadow_off=shadow_off,
+                width=width,
+                allowed_sub_offs=allowed,
+                reject_zero=reject_zero,
+                total_bytes=total_bytes,
+                requires_mscf=False,
+            )
+        )
+    static_t = tuple(static)
+    mscf = VQ37_MSCF_SCALARS if is_vq37 else HR_MSCF_SCALARS
+    return static_t, (*static_t, *mscf)
+
+
+def default_build_fingerprint_for_layout(layout_id: str) -> int:
+    """Return the deterministic non-zero u32 LTCF build fingerprint for ``layout_id``."""
+    lid = layout_id.strip().lower()
+    if lid == "7mfk":
+        return JK08A_DEFAULT_BUILD_FINGERPRINT
+    if lid == "1me3b":
+        return ME3B_DEFAULT_BUILD_FINGERPRINT
+    digest = hashlib.sha256(f"VQ-LTCF-FP-V1:{lid}".encode("ascii")).digest()
+    fp = int.from_bytes(digest[:4], "big")
+    return fp if fp != 0 else 0x56514C54
+
 
 def normalize_rom(rom: str) -> str:
-    key = str(rom).upper()
+    key = str(rom).strip().upper()
     if key in JK08A_COMPAT_ROMS:
         return "JK08A"
     if key == "1ME3B":
         return "1ME3B"
+    registry = rom_address_profiles.load_registry()
+    if key in registry:
+        return registry[key].canonical_rom
+    layouts = rom_address_profiles.load_layout_registry()
+    low = key.lower()
+    if low in layouts:
+        return layouts[low].canonical_rom
     raise ValueError(f"unsupported Live Tuning ROM {rom!r}")
 
 
@@ -350,7 +465,11 @@ def scalars_for_rom(rom: str) -> tuple[DirectScalarSpec, ...]:
     canonical = normalize_rom(rom)
     if canonical == "JK08A":
         return JK08A_DIRECT_SCALARS
-    return ME3B_DIRECT_SCALARS
+    if canonical == "1ME3B":
+        return ME3B_DIRECT_SCALARS
+    profile = rom_address_profiles.profile_for_rom(canonical)
+    _, all_scalars = build_scalars_for_layout(profile.layout_id, is_vq37=profile.is_vq37)
+    return all_scalars
 
 
 def static_scalars_for_rom(rom: str) -> tuple[DirectScalarSpec, ...]:
@@ -358,7 +477,11 @@ def static_scalars_for_rom(rom: str) -> tuple[DirectScalarSpec, ...]:
     canonical = normalize_rom(rom)
     if canonical == "JK08A":
         return JK08A_DIRECT_SCALARS[:JK08A_STATIC_SCALAR_COUNT]
-    return ME3B_DIRECT_SCALARS[:ME3B_STATIC_SCALAR_COUNT]
+    if canonical == "1ME3B":
+        return ME3B_DIRECT_SCALARS[:ME3B_STATIC_SCALAR_COUNT]
+    profile = rom_address_profiles.profile_for_rom(canonical)
+    static_scalars, _ = build_scalars_for_layout(profile.layout_id, is_vq37=profile.is_vq37)
+    return static_scalars
 
 
 def derive_session_key(fingerprint: int) -> int:

@@ -162,6 +162,16 @@ def _serialize_intervals(intervals: Sequence[Any]) -> list[list[Any]]:
     return [[iv.start, iv.end, iv.label] for iv in intervals]
 
 
+def _is_fused_callsite_hook(hspec: StaticHookSpec) -> bool:
+    return (
+        hspec.target_unit_key == "lt_hooks"
+        and hspec.target_space == "flash"
+        and hspec.fixed_bytes is None
+        and hspec.only_when_feature_present is None
+        and hspec.only_when_feature_absent is None
+    )
+
+
 def serialize_layout_build_spec(
     spec: LayoutBuildSpec,
     profile: rom_address_profiles.AddressProfile,
@@ -169,6 +179,10 @@ def serialize_layout_build_spec(
     """Serialize one layout's full Layer-0 ``LayoutBuildSpec`` for ``defs/patch-pack/``."""
     ee_prof = profile.eeprom_persistence
     use_cold_pr = bool(ee_prof is not None and ee_prof.startup_cold_return_pc != 0)
+    has_lt = bool(
+        spec.capabilities.get("live_tuning") and spec.capabilities["live_tuning"].supported
+    )
+    fused_from_callsites = has_lt and profile.interp_model == "fused"
     out: dict[str, Any] = {
         "supports_mspe": spec.supports_mspe,
         "live_tuning_standalone_can": spec.live_tuning_standalone_can,
@@ -201,7 +215,13 @@ def serialize_layout_build_spec(
             for fid, plist in sorted(spec.chain_participants_by_feature.items())
         },
         "static_hooks": {
-            fid: [_serialize_static_hook(h) for h in hlist]
+            fid: [
+                _serialize_static_hook(h)
+                for h in hlist
+                if not (
+                    fused_from_callsites and fid == "live_tuning" and _is_fused_callsite_hook(h)
+                )
+            ]
             for fid, hlist in sorted(spec.static_hooks_by_feature.items())
         },
         "data_sections": {
@@ -223,6 +243,8 @@ def serialize_layout_build_spec(
             k: int(v) for k, v in sorted(profile.telemetry_source_by_name.items())
         },
     }
+    if fused_from_callsites:
+        out["fused_hooks_from_callsites"] = True
     if spec.conditional_unit_min_sizes:
         out["conditional_unit_min_sizes"] = [
             _serialize_conditional_min(r) for r in spec.conditional_unit_min_sizes

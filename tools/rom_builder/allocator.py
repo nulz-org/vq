@@ -466,6 +466,8 @@ def _find_dynamic_slot(
         code_indices = [i for i in indices if free[i][1].start >= CAL_WINDOW_END]
         cal_indices = [i for i in indices if free[i][1].start < CAL_WINDOW_END]
         indices = code_indices + cal_indices
+    elif space == "ram":
+        indices.sort(key=lambda i: (free[i][1].size, i))
     for idx in indices:
         _win_name, interval = free[idx]
         candidate_start = _align_up(interval.start, group.align)

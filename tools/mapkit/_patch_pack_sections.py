@@ -252,11 +252,14 @@ def build_donor_runtime_spec(
 ) -> dict[str, Any]:
     """Serialize declarative runtime bindings for one ported donor layout."""
     p = rom_address_profiles.profile_for_layout(layout_id)
-    lt_feat = registry.feature("live_tuning")
-    lt_standalone_can = bool(
-        lt_feat.supports_rom(p.canonical_rom, profile=p)
-        and getattr(lt_feat.load_layout(p.canonical_rom), "standalone_can", False)
-    )
+    if build_spec_obj is not None:
+        lt_standalone_can = bool(build_spec_obj.live_tuning_standalone_can)
+    else:
+        lt_feat = registry.feature("live_tuning")
+        lt_standalone_can = bool(
+            lt_feat.supports_rom(p.canonical_rom, profile=p)
+            and getattr(lt_feat.load_layout(p.canonical_rom), "standalone_can", False)
+        )
     out: dict[str, Any] = {
         "mcu": p.mcu,
         "cvtc_model": p.cvtc_model,
