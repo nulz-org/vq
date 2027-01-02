@@ -16,7 +16,7 @@ from typing import Any
 import pytest
 from romcore import layout_model, rom_checksums, rom_homology
 
-from patches import build_rom, layout_build_spec, rom_address_profiles, runtime_targets
+from patches import build_rom, layout_build_spec, live_tuning, rom_address_profiles, runtime_targets
 from tools.rom_builder import (
     BuildPlanError,
     BuildRequest,
@@ -26,7 +26,9 @@ from tools.rom_builder import (
     load_patch_pack,
     mailbox,
     parse_vqbh,
+    plan_build,
     rollback_vqbh_image,
+    rollback_vqbh_with_spec,
 )
 from tools.rom_builder import build_rom as layer0_build_rom
 
@@ -488,3 +490,88 @@ def test_wave12_canonical_roms_build_without_tail_windows(rom: str) -> None:
         allow_tail_windows=False,
     )
     assert rom_checksums.verify(built.data, target.checksum_layout).valid
+
+
+@pytest.mark.xdist_group("fleet-images")
+def test_all_177_live_tunable_roms_build_and_4_icc_roms_fail_closed(
+    fleet_catalog: FleetCatalog,
+    fleet_images: dict[str, rom_homology.Image],
+) -> None:
+    model = fleet_catalog.model
+    pack = fleet_catalog.pack
+    bundle = layout_build_spec.load_default_bundle()
+
+    qualified_layouts = sorted(pack["layouts"])
+    assert len(qualified_layouts) == 33
+    assert set(model.code_layout_ids) - set(qualified_layouts) == {"6gg0c"}
+
+    lt_ok_roms: list[str] = []
+    icc_roms: list[str] = []
+
+    for layout_id in qualified_layouts:
+        info = model.code_layout(layout_id)
+        spec = layout_build_spec.build_layout_spec(layout_id)
+        for rom_name in info.roms:
+            raw = fleet_images[rom_name].data
+            if rom_name in ZERO_TABLE_FREE_ICC_ROMS:
+                icc_roms.append(rom_name)
+                for features in (("live_tuning",), ("can_telemetry", "live_tuning")):
+                    with pytest.raises(MailboxAllocationError):
+                        plan_build(raw, spec, bundle, BuildRequest(features=features))
+            else:
+                lt_ok_roms.append(rom_name)
+                for features in (("live_tuning",), ("can_telemetry", "live_tuning")):
+                    plan = plan_build(raw, spec, bundle, BuildRequest(features=features))
+                    assert plan.header.lt_pool_size >= 2176, (layout_id, rom_name, features)
+                    assert plan.header.tx_mailbox != plan.header.rx_mailbox
+                    assert plan.header.rx_mailbox != 0
+                    assert plan.header.tx_mailbox not in mailbox.RESERVED_DIAG_MAILBOXES
+                    assert plan.header.rx_mailbox not in mailbox.RESERVED_DIAG_MAILBOXES
+
+    assert set(lt_ok_roms) == set(live_tuning.SUPPORTED_LIVE_TUNING_ROMS) - ZERO_TABLE_FREE_ICC_ROMS
+    assert len(lt_ok_roms) == 177
+    assert set(icc_roms) == ZERO_TABLE_FREE_ICC_ROMS
+    assert len(lt_ok_roms) + len(icc_roms) == 181
+
+    # Full build, checksum verify, and stockless rollback across all 32 non-ICC canonical ROMs.
+    built_canonicals: list[str] = []
+    for layout_id in qualified_layouts:
+        canon = model.code_layout(layout_id).canonical_rom
+        if canon in ZERO_TABLE_FREE_ICC_ROMS:
+            continue
+        spec = layout_build_spec.build_layout_spec(layout_id)
+        raw = fleet_images[canon].data
+        cs_id = model.binding_for_rom(canon).checksum_layout_id
+        cs_layout = rom_checksums.layout_by_key(cs_id, for_build=True)
+        built = layer0_build_rom(
+            raw,
+            spec,
+            bundle,
+            BuildRequest(features=("live_tuning",)),
+            checksum_recalculator=_recalc_for(cs_layout),
+        )
+        assert rom_checksums.verify(built.data, cs_layout).valid, canon
+        rb = rollback_vqbh_with_spec(built.data, spec)
+        assert bytes(rom_checksums.recalculate(rb.data, cs_layout)) == raw, canon
+        built_canonicals.append(canon)
+    assert len(built_canonicals) == 32
+
+    # Cross-bank and same-bank HCAN1 register symbols for representative TX/RX pairs.
+    expected_lt_regs = {
+        "1BF0A": (2, 31, 0xFFFFD822, 0xFFFFD840, 0xFFFFD852),
+        "1WW3B": (22, 15, 0xFFFFD820, 0xFFFFD842, 0xFFFFD850),
+        "1MY2A": (22, 19, 0xFFFFD820, 0xFFFFD840, 0xFFFFD850),
+        "1ME3B": (26, 22, 0xFFFFD820, 0xFFFFD840, 0xFFFFD850),
+    }
+    for rom_name, (exp_tx, exp_rx, exp_txpr, exp_rxpr, exp_tx_mbimr) in expected_lt_regs.items():
+        spec = layout_build_spec.build_layout_spec(rom_name)
+        plan = plan_build(
+            fleet_images[rom_name].data,
+            spec,
+            bundle,
+            BuildRequest(features=("live_tuning",)),
+        )
+        assert (plan.header.tx_mailbox, plan.header.rx_mailbox) == (exp_tx, exp_rx), rom_name
+        assert plan.global_symbols["LT_TXPR"] == exp_txpr, rom_name
+        assert plan.global_symbols["LT_RXPR"] == exp_rxpr, rom_name
+        assert plan.global_symbols["LT_TX_MBIMR"] == exp_tx_mbimr, rom_name

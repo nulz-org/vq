@@ -166,7 +166,26 @@ def test_rom_builder_capabilities_and_protocol_conformance(vq_plugin: VqPlatform
             (
                 ("map_switching",),
                 ("can_telemetry",),
+                ("live_tuning",),
                 ("map_switching", "can_telemetry"),
+                ("can_telemetry", "live_tuning"),
+                ("map_switching", "live_tuning"),
+            ),
+        ),
+        (
+            "1nd",
+            "1ND0A",
+            (
+                ("live_tuning",),
+                ("map_switching", "can_telemetry", "live_tuning"),
+            ),
+        ),
+        (
+            "1my2a",
+            "1MY2A",
+            (
+                ("live_tuning",),
+                ("map_switching", "can_telemetry", "live_tuning"),
             ),
         ),
     ],
@@ -230,6 +249,7 @@ def test_provider_builds_byte_identical_subsets_and_rolls_back_to_stock(
         # spills into cal_envelope (blocking cal_only), while standalone can_telemetry
         # stays in verified_tail (>= 0x20000) and preserves cal_only (34 81).
         if layout_id == "jk78c":
+            assert res.rom_bytes[0x01E30C:0x01E310] == stock[0x01E30C:0x01E310]
             assert res.rom_bytes[0x01FE00:0x020000] == stock[0x01FE00:0x020000]
             assert plan.write_constraints.requires_full_write is True
             if "map_switching" in features:
@@ -1121,3 +1141,19 @@ def test_build_empty_budget_summary_largest_free_gap_splits_internal_exclusions(
     empty_synth = build_empty_budget_summary((synth_win,), space="flash")
     assert empty_synth.total_bytes == 0xC000
     assert empty_synth.largest_free_gap_bytes == 0x6000
+
+
+@pytest.mark.parametrize("rom_id", ("1BF2A", "1CA5A", "1CJ1A", "1CJ1B"))
+def test_provider_inspect_all_four_icc_roms_disables_live_tuning_keeps_can_telemetry(
+    vq_plugin: VqPlatformPlugin,
+    stock_images: dict[str, rom_homology.Image],
+    rom_id: str,
+) -> None:
+    """Zero-table-free ICC ROMs expose can_telemetry=True and live_tuning=False."""
+    prov = vq_plugin.rom_builder_provider
+    insp = prov.inspect(stock_images[rom_id].data)
+    assert insp is not None and insp.supported is True
+    lt_spec = insp.feature_by_id("live_tuning")
+    ct_spec = insp.feature_by_id("can_telemetry")
+    assert lt_spec is not None and lt_spec.available is False
+    assert ct_spec is not None and ct_spec.available is True

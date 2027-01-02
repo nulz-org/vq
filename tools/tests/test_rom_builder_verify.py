@@ -626,3 +626,58 @@ def test_verify_regression_guards_runtime32_targeted_pack_donor_ref_and_requires
     assert rep_romid_diff.write_mode == "cal_only"
     assert rep_romid_diff.requires_full_write is True
     assert any(e.code == "cal_only_rom_id_mismatch" for e in rep_romid_diff.errors)
+
+
+@pytest.mark.parametrize(
+    ("layout_id", "rom_id", "features"),
+    [
+        ("1nd", "1ND0A", ("map_switching", "can_telemetry", "live_tuning")),
+        ("jk78c", "JK78C", ("map_switching", "live_tuning")),
+        ("jk78c", "JK78C", ("can_telemetry", "live_tuning")),
+        ("1my2a", "1MY2A", ("can_telemetry", "live_tuning")),
+        ("1ek7a", "1EK7A", ("live_tuning",)),
+        ("1ba0a", "1BA0A", ("map_switching", "can_telemetry", "live_tuning")),
+    ],
+)
+def test_verify_modular_live_tuning_archetypes_and_ltcf_tamper_rejection(
+    pack_index: dict[str, Any],
+    stock_images: dict[str, rom_homology.Image],
+    layout_id: str,
+    rom_id: str,
+    features: tuple[str, ...],
+) -> None:
+    """Verify modular LT builds across new archetypes and reject tampered LT_CFG records."""
+    shard = load_patch_pack_shard(
+        PATCH_PACK_DIR / f"{layout_id}.json", expected_layout_id=layout_id, index_doc=pack_index
+    )
+    spec = build_layout_spec_from_patch_pack(layout_id, pack_index, shard)
+    bundle = extract_template_bundle(pack_index)
+    recalc = make_checksum_recalculator(pack_index["checksum_schemas"])
+    req = BuildRequest(features=features, patch_pack_version=pack_index["pack_version"])
+    built = build_rom(stock_images[rom_id].data, spec, bundle, req, checksum_recalculator=recalc)
+
+    rep = verify_rom_image(built.data, patch_pack=PATCH_PACK_DIR)
+    assert rep.ok is True, f"{layout_id} {features}: {[e.to_dict() for e in rep.errors]}"
+    assert rep.status == "vq_patched"
+    assert rep.rollback_verified is True
+    assert rep.code_layout_id == layout_id
+    assert rep.active_features == features
+    assert rep.vqbh is not None
+
+    cs_id = pack_index["layouts"][layout_id]["checksum_layout_by_rom"][rom_id]
+    lt_sec = rep.vqbh.section_by_id["LT_CFG"]
+
+    # Fail-closed when LT_CFG magic is tampered.
+    bad_magic = bytearray(built.data)
+    bad_magic[lt_sec.flash_addr : lt_sec.flash_addr + 4] = b"BAD!"
+    rep_magic = verify_rom_image(_recalc(bad_magic, cs_id, pack_index), patch_pack=PATCH_PACK_DIR)
+    assert rep_magic.ok is False
+    assert any(e.code == "ltcf_invalid" for e in rep_magic.errors)
+
+    # Fail-closed when LT_CFG pool_size disagrees with VQBH lt_pool_size.
+    bad_pool = bytearray(built.data)
+    alt_pool = 0x0400 if rep.vqbh.lt_pool_size != 0x0400 else 0x0500
+    bad_pool[lt_sec.flash_addr + 8 : lt_sec.flash_addr + 10] = alt_pool.to_bytes(2, "big")
+    rep_pool = verify_rom_image(_recalc(bad_pool, cs_id, pack_index), patch_pack=PATCH_PACK_DIR)
+    assert rep_pool.ok is False
+    assert any(e.code == "ltcf_pool_size_mismatch" for e in rep_pool.errors)

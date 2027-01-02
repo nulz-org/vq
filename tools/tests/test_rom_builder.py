@@ -601,8 +601,8 @@ def test_prepare_relocatable_asm_and_archetype_matrix():
     assert ".long EXT_PTR + 0x20" in out
     assert ".word EXT_WORD" in out
 
-    # Verify the archetype matrix explicitly covers all 13 .if switches (68 total templates).
-    assert len(CONDITIONAL_FLAGS) == 13
+    # Verify the archetype matrix explicitly covers all 14 .if switches (70 total templates).
+    assert len(CONDITIONAL_FLAGS) == 14
     seen_flags = {
         flag_name
         for spec in ARCHETYPE_SPECS
@@ -615,7 +615,7 @@ def test_prepare_relocatable_asm_and_archetype_matrix():
         for spec in ARCHETYPE_SPECS
         for variant in spec.flag_variants
     ]
-    assert len(ids) == len(set(ids)) == 69
+    assert len(ids) == len(set(ids)) == 70
 
 
 def test_plan_build_rejects_duplicate_static_and_chain_hook_addresses() -> None:
