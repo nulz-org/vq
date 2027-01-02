@@ -12,11 +12,21 @@
         "make": "Nissan",
         "model": "Skyline V36 350GT",
         "submodel": "VQ35HR",
+        "engine": "VQ35HR",
         "market": "JDM",
         "transmission": "AT",
         "memmodel": "SH7058",
         "endian": "big",
-        "file_size": 1048576
+        "file_size": 1048576,
+        "transmission_gears": "5AT",
+        "drivetrain": "2WD",
+        "cruise": "None",
+        "family": "Nissan Skyline (V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "Basic OBD"
+        }
       },
       "checksum_layout": {
         "key": "sh7058_7mfkavn86",
@@ -79,11 +89,21 @@
         "make": "Nissan",
         "model": "Skyline V36 250GT",
         "submodel": "VQ25HR",
+        "engine": "VQ25HR",
         "market": "JDM",
         "transmission": "AT",
         "memmodel": "SH7058",
         "endian": "big",
-        "file_size": 1048576
+        "file_size": 1048576,
+        "transmission_gears": "5AT",
+        "drivetrain": "2WD",
+        "cruise": "None",
+        "family": "Nissan Skyline (V36)",
+        "factory_options": {
+          "vdc": false,
+          "knock_sensor": "Single-bank",
+          "obd": "Basic OBD"
+        }
       },
       "checksum_layout": {
         "key": "sh7058_7mfkavn86",
@@ -146,11 +166,21 @@
         "make": "Nissan",
         "model": "Skyline V36 250GT",
         "submodel": "VQ25HR",
+        "engine": "VQ25HR",
         "market": "JDM",
         "transmission": "AT",
         "memmodel": "SH7058",
         "endian": "big",
-        "file_size": 1048576
+        "file_size": 1048576,
+        "transmission_gears": "5AT",
+        "drivetrain": "2WD",
+        "cruise": "None",
+        "family": "Nissan Skyline (V36)",
+        "factory_options": {
+          "vdc": false,
+          "knock_sensor": "Single-bank",
+          "obd": "Basic OBD"
+        }
       },
       "checksum_layout": {
         "key": "sh7058_7mfkavn86",
@@ -213,11 +243,21 @@
         "make": "Nissan",
         "model": "Skyline V36 250GT",
         "submodel": "VQ25HR",
+        "engine": "VQ25HR",
         "market": "JDM",
         "transmission": "AT",
         "memmodel": "SH7058",
         "endian": "big",
-        "file_size": 1048576
+        "file_size": 1048576,
+        "transmission_gears": "5AT",
+        "drivetrain": "4WD",
+        "cruise": "Early ICC",
+        "family": "Nissan Skyline (V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Single-bank",
+          "obd": "Basic OBD"
+        }
       },
       "checksum_layout": {
         "key": "sh7058_7mfkavn86",

@@ -33,6 +33,13 @@ from .rom_builder_exec import (
     raise_for_invalid_plan,
     sdk_supersession_from_rule,
 )
+from .rom_builder_meta import (
+    build_calibration_variant_payload,
+    build_stock_or_patched_payload,
+    build_superseded_payload,
+    inspection_metadata_kwargs,
+    sanitize_variant_resolution,
+)
 from .rom_builder_ops import plan_layout_build
 
 if TYPE_CHECKING:
@@ -63,6 +70,8 @@ class _BuilderPackState:
         self.template_bundle: Any = None
         self.layout_shards: dict[str, dict[str, Any]] = {}
         self.layout_specs: dict[str, Any] = {}
+        self.rom_id_cache: dict[str, dict[str, Any]] = {}
+        self.loaded_rom_id_shards: set[str] = set()
         self.window_specs_cache: dict[
             str, tuple[tuple[MemoryWindowSpec, ...], tuple[MemoryWindowSpec, ...]]
         ] = {}
@@ -144,6 +153,27 @@ class VqRomBuilderProvider:
             if state.template_bundle is None:
                 state.template_bundle = vqrb.extract_template_bundle(index_doc)
             return state.template_bundle
+
+    @staticmethod
+    def _ensure_rom_id_metadata(
+        state: _BuilderPackState,
+        xmlid: str,
+        *,
+        shard_file: str,
+    ) -> dict[str, Any] | None:
+        key = xmlid.strip().upper()
+        if not key:
+            return None
+        with state.lock:
+            cached = state.rom_id_cache.get(key)
+            if cached is not None:
+                return cached
+            if shard_file and shard_file not in state.loaded_rom_id_shards:
+                loaded = state.data_pack.load_shard_rom_ids(shard_file)
+                if loaded is not None:
+                    state.rom_id_cache.update(loaded)
+                state.loaded_rom_id_shards.add(shard_file)
+            return state.rom_id_cache.get(key)
 
     @staticmethod
     def _load_layout_bundle(
@@ -376,6 +406,20 @@ class VqRomBuilderProvider:
         )
         sdk_sup = sdk_supersession_from_rule(rule)
         target_fp = str((idx_lay.get("fingerprint") or {}).get("code_fingerprint_sha256") or "")
+        target_layout_entry = catalog.code_layouts.get(target_lid)
+        target_shard = str(getattr(target_layout_entry, "shard_file", "") or "")
+        target_rid = self._ensure_rom_id_metadata(state, rule.target, shard_file=target_shard)
+        src_veh, src_flags, tgt_veh, tgt_flags = build_superseded_payload(
+            rule,
+            target_rom_id=target_rid,
+            target_layout_entry=target_layout_entry,
+        )
+        meta_kwargs = inspection_metadata_kwargs(
+            vehicle=src_veh,
+            factory_config=src_flags,
+            target_vehicle=tgt_veh,
+            target_factory_config=tgt_flags,
+        )
         return RomBuilderInspection(
             provider_id=self.provider_id,
             supported=True,
@@ -411,6 +455,7 @@ class VqRomBuilderProvider:
                 "target_code_fingerprint_sha256": target_fp,
                 "splice_offset": rule.splice_offset,
             },
+            **meta_kwargs,
         )
 
     def _reject_non_vqbh_patched(  # noqa: PLR0913
@@ -457,6 +502,40 @@ class VqRomBuilderProvider:
             details={"detected_features": list(cls.detected_features)},
         )
 
+    def _build_live_metadata_kwargs(  # noqa: PLR0913
+        self,
+        state: _BuilderPackState,
+        raw: bytes,
+        lid: str,
+        *,
+        is_variant: bool,
+        rom_id: str,
+        layout_entry: Any,  # noqa: ANN401
+        vqrb: ModuleType,
+        index_doc: Mapping[str, Any],
+        base_definition: Any,  # noqa: ANN401
+    ) -> dict[str, Any]:
+        decoded_cfg = vqrb.decode_factory_config_for_layout(raw, lid, index_doc)
+        if is_variant:
+            veh_fields, flag_dicts = build_calibration_variant_payload(
+                layout_entry=layout_entry,
+                decoded=decoded_cfg,
+            )
+        else:
+            shard_file = str(getattr(layout_entry, "shard_file", "") or "")
+            rid_dict = self._ensure_rom_id_metadata(state, rom_id, shard_file=shard_file)
+            veh_fields, flag_dicts = build_stock_or_patched_payload(
+                rom_id=rom_id,
+                rom_id_dict=rid_dict,
+                layout_entry=layout_entry,
+                decoded=decoded_cfg,
+                base_definition=base_definition,
+            )
+        return inspection_metadata_kwargs(
+            vehicle=veh_fields,
+            factory_config=flag_dicts,
+        )
+
     def _inspect_with_state(  # noqa: PLR0911
         self,
         state: _BuilderPackState,
@@ -500,7 +579,15 @@ class VqRomBuilderProvider:
             )
 
         lid = str(cls.code_layout_id or "")
-        rom_id = str(cls.embedded_rom_id or cls.base_xmlid or "").upper()
+        layout_entry = catalog.code_layouts.get(lid)
+        embedded_id = str(cls.embedded_rom_id or "").upper()
+        known_roms = getattr(layout_entry, "rom_checksum_layouts", ()) or ()
+        is_known_rom = bool(embedded_id and embedded_id in known_roms)
+        is_variant = cls.match_kind == "calibration_variant" or not is_known_rom
+        rom_id = embedded_id
+        resolved = sanitize_variant_resolution(
+            resolved, match_kind=cls.match_kind, is_known_rom=is_known_rom
+        )
         if lid == "6gg0c" or lid in index_doc.get("deferred_layouts", {}):
             return self._reject_inspection(
                 source_sha256=source_sha256,
@@ -572,6 +659,17 @@ class VqRomBuilderProvider:
             can_telemetry_only_rom=rom_id in can_only_roms,
             default_select_installed=cls.match_kind == "patched",
         )
+        meta_kwargs = self._build_live_metadata_kwargs(
+            state,
+            raw,
+            lid,
+            is_variant=is_variant,
+            rom_id=rom_id,
+            layout_entry=layout_entry,
+            vqrb=vqrb,
+            index_doc=index_doc,
+            base_definition=base_definition,
+        )
         return RomBuilderInspection(
             provider_id=self.provider_id,
             supported=True,
@@ -590,6 +688,7 @@ class VqRomBuilderProvider:
             installed_patch_pack_version=installed_ver,
             available_patch_pack_version=avail_ver,
             details={"can_telemetry_only_rom": rom_id in can_only_roms},
+            **meta_kwargs,
         )
 
     def inspect(

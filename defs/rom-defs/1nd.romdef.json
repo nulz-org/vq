@@ -12,11 +12,23 @@
         "make": "Nissan",
         "model": "Skyline Coupe CKV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "JDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "None",
+        "family": "Nissan Skyline / Infiniti G37 (V36 / CKV36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "EOBD / Mode 07",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_1nd",
@@ -16966,11 +16978,23 @@
         "make": "Nissan",
         "model": "Skyline Coupe CKV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "JDM",
         "transmission": "6MT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "transmission_gears": "6MT",
+        "drivetrain": "2WD",
+        "cruise": "None",
+        "family": "Nissan Skyline / Infiniti G37 (V36 / CKV36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "EOBD / Mode 07",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_1nd",
@@ -17052,11 +17076,23 @@
         "make": "Infiniti",
         "model": "G37x V36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "RUS",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "transmission_gears": "7AT",
+        "drivetrain": "4WD",
+        "cruise": "Modern ICC",
+        "family": "Nissan Skyline / Infiniti G37 (V36 / CKV36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "EOBD / Mode 07",
+          "asl": true,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_1nd",

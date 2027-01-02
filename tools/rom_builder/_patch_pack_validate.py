@@ -20,6 +20,7 @@ from ._patch_pack_build_validate import (
     validate_checksum_schemas,
 )
 from .errors import RomBuilderError
+from .factory_flags import validate_factory_config_layouts
 from .relocator import bundle_from_dict
 
 PATCH_PACK_SCHEMA_VERSION = 1
@@ -78,6 +79,7 @@ BODY_HASH_KEYS: tuple[str, ...] = (
     "checksum_schemas",
     "feature_graph",
     "deferred_layouts",
+    "factory_config_layouts",
     "layouts",
     "fused_live_tuning_callsites",
     "overlay_descriptors",
@@ -752,6 +754,14 @@ def validate_common_sections(
     )
 
     deferred = require_mapping(root["deferred_layouts"], f"{source_label}.deferred_layouts")
+    fc_layouts = validate_factory_config_layouts(
+        root["factory_config_layouts"], label=f"{source_label}.factory_config_layouts"
+    )
+    for lid in deferred:
+        if lid not in fc_layouts:
+            raise RomBuilderError(
+                f"{source_label}.factory_config_layouts missing deferred layout {lid!r}"
+            )
     ov_doc = require_mapping(root["overlay_descriptors"], f"{source_label}.overlay_descriptors")
     features = validate_shared_overlay_section(ov_doc, label=source_label)
     return cs_schemas, deferred, ov_doc, features

@@ -10,13 +10,27 @@
         "ecu_id": "11A47D",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Convertible HV36 IPL (2015)",
+        "model": "Q60 Convertible HV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "IPL",
+        "year": "2015",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Infiniti Q40 / Q60 (V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_6wa0b",
@@ -96,13 +110,26 @@
         "ecu_id": "16WA0B",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Coupe CV36 (2015)",
+        "model": "Q60 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2015",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Infiniti Q40 / Q60 (V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_6wa0b",
@@ -17753,13 +17780,26 @@
         "ecu_id": "16WA1B",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Coupe CV36 (2015)",
+        "model": "Q60 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2015",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "Modern ICC",
+        "family": "Infiniti Q40 / Q60 (V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_6wa0b",
@@ -17839,13 +17879,27 @@
         "ecu_id": "16WA2B",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Coupe CV36 FPCM (2015)",
+        "model": "Q60 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "FPCM",
+        "year": "2015",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Infiniti Q40 / Q60 (V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_6wa0b",
@@ -17925,13 +17979,27 @@
         "ecu_id": "16WA3B",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Coupe CV36 FPCM (2015)",
+        "model": "Q60 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "FPCM",
+        "year": "2015",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "Modern ICC",
+        "family": "Infiniti Q40 / Q60 (V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_6wa0b",
@@ -18011,13 +18079,27 @@
         "ecu_id": "16WA4B",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Coupe CV36 FPCM (2015)",
+        "model": "Q60 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "6MT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "FPCM",
+        "year": "2015",
+        "transmission_gears": "6MT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Infiniti Q40 / Q60 (V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_6wa0b",
@@ -18097,13 +18179,26 @@
         "ecu_id": "16WA5B",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Coupe CV36 (2015)",
+        "model": "Q60 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2015",
+        "transmission_gears": "7AT",
+        "drivetrain": "4WD",
+        "cruise": "ASCD",
+        "family": "Infiniti Q40 / Q60 (V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_6wa0b",
@@ -18183,13 +18278,26 @@
         "ecu_id": "16WA6B",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Coupe CV36 (2015)",
+        "model": "Q60 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2015",
+        "transmission_gears": "7AT",
+        "drivetrain": "4WD",
+        "cruise": "Modern ICC",
+        "family": "Infiniti Q40 / Q60 (V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_6wa0b",
@@ -18269,13 +18377,26 @@
         "ecu_id": "16WJ0B",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q40 Sedan V36 (2015)",
+        "model": "Q40 Sedan V36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2015",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Infiniti Q40 / Q60 (V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_6wa0b",
@@ -18355,13 +18476,26 @@
         "ecu_id": "16WJ1B",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q40 Sedan V36 (2015)",
+        "model": "Q40 Sedan V36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2015",
+        "transmission_gears": "7AT",
+        "drivetrain": "4WD",
+        "cruise": "ASCD",
+        "family": "Infiniti Q40 / Q60 (V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_6wa0b",
@@ -18441,13 +18575,26 @@
         "ecu_id": "1KK00B",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Convertible HV36 (2015)",
+        "model": "Q60 Convertible HV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2015",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Infiniti Q40 / Q60 (V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_6wa0b",
@@ -18527,13 +18674,26 @@
         "ecu_id": "1KK01B",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Convertible HV36 (2015)",
+        "model": "Q60 Convertible HV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2015",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "Modern ICC",
+        "family": "Infiniti Q40 / Q60 (V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_6wa0b",
@@ -18613,13 +18773,27 @@
         "ecu_id": "1KK02B",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Convertible HV36 FPCM (2015)",
+        "model": "Q60 Convertible HV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "FPCM",
+        "year": "2015",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Infiniti Q40 / Q60 (V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_6wa0b",
@@ -18699,13 +18873,27 @@
         "ecu_id": "1KK03B",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Convertible HV36 FPCM (2015)",
+        "model": "Q60 Convertible HV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "FPCM",
+        "year": "2015",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "Modern ICC",
+        "family": "Infiniti Q40 / Q60 (V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_6wa0b",
@@ -18785,13 +18973,27 @@
         "ecu_id": "1KK04B",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Convertible HV36 FPCM (2015)",
+        "model": "Q60 Convertible HV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "6MT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "FPCM",
+        "year": "2015",
+        "transmission_gears": "6MT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Infiniti Q40 / Q60 (V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_6wa0b",

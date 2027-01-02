@@ -12,11 +12,24 @@
         "make": "Nissan",
         "model": "370Z Z34",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "JDM",
         "transmission": "MT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2013",
+        "transmission_gears": "6MT",
+        "drivetrain": "2WD",
+        "cruise": "None",
+        "family": "Nissan 370Z (Z34)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "EOBD / Mode 07",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_1ek7a",

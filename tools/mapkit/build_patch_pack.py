@@ -34,6 +34,7 @@ from tools._l0_extractor_windows import (
     discover_hcan1_mailbox_table,
     mandatory_ram_exclusions_for_layout,
 )
+from tools.mapkit import factory_switches
 from tools.mapkit._patch_pack_literals import (
     PROVEN_SAFE_FLASH_LITERAL_ALLOWLIST,
     SafeFlashLiteralProof,
@@ -363,6 +364,7 @@ def build_patch_pack_doc(
 
     checksum_schemas = build_checksum_schemas(root)
     feature_graph = build_feature_graph_metadata(root)
+    factory_config_layouts = factory_switches.build_factory_config_layouts_map()
     overlay_layout_ids = tuple(layouts) if layout_ids is not None else None
     overlay_descriptors = build_overlay_descriptors(root, layout_ids=overlay_layout_ids)
 
@@ -371,6 +373,7 @@ def build_patch_pack_doc(
         "checksum_schemas": checksum_schemas,
         "feature_graph": feature_graph,
         "deferred_layouts": deferred,
+        "factory_config_layouts": factory_config_layouts,
         "layouts": layouts,
         "fused_live_tuning_callsites": fused_callsites,
         "overlay_descriptors": overlay_descriptors,
@@ -452,6 +455,7 @@ def shard_patch_pack_doc(doc: Mapping[str, Any]) -> dict[str, str]:
         "checksum_schemas": doc["checksum_schemas"],
         "feature_graph": doc["feature_graph"],
         "deferred_layouts": doc["deferred_layouts"],
+        "factory_config_layouts": doc["factory_config_layouts"],
         "overlay_descriptors": {
             "features": ov_doc["features"],
             "shared_tables": ov_doc["shared_tables"],

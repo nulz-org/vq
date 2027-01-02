@@ -460,11 +460,73 @@ def extract_vqbh_anchors_for_size(
     return tuple(sorted(anchors)) if anchors else None
 
 
+def _extract_shard_rom_ids(doc: object) -> dict[str, dict[str, Any]]:
+    if not isinstance(doc, dict):
+        return {}
+    out: dict[str, dict[str, Any]] = {}
+    for entry in doc.get("roms") or ():
+        if not isinstance(entry, dict):
+            continue
+        rid = entry.get("rom_id")
+        if not isinstance(rid, dict):
+            continue
+        xmlid = str(rid.get("xmlid") or "").strip().upper()
+        if xmlid:
+            out[xmlid] = dict(rid)
+    return out
+
+
+def load_shard_rom_ids_from_disk(
+    rom_defs_path: Path,
+    shard_file: str,
+) -> dict[str, dict[str, Any]] | None:
+    """Lazily read ONLY ``rom_id`` mappings from one ``<layout>.romdef.json`` shard on disk."""
+    safe_name = validate_shard_filename(shard_file, field_name="shard_file")
+    if rom_defs_path.is_dir():
+        target = rom_defs_path / safe_name
+        if target.is_symlink() or not target.is_file():
+            return None
+        return _extract_shard_rom_ids(json.loads(target.read_text(encoding="utf-8")))
+    if rom_defs_path.is_file() and not rom_defs_path.is_symlink():
+        doc = json.loads(rom_defs_path.read_text(encoding="utf-8"))
+        if isinstance(doc, dict) and doc.get("pack_format") == _SHARDED_PACK_FORMAT:
+            target = rom_defs_path.parent / safe_name
+            if target.is_symlink() or not target.is_file():
+                return None
+            return _extract_shard_rom_ids(json.loads(target.read_text(encoding="utf-8")))
+        return _extract_shard_rom_ids(doc)
+    return None
+
+
+def load_shard_rom_ids_from_zip(
+    zip_archive: Path,
+    *,
+    index_member: str,
+    single_member: str,
+    shard_file: str,
+) -> dict[str, dict[str, Any]] | None:
+    """Lazily read ONLY ``rom_id`` mappings from one ``<layout>.romdef.json`` shard in a ZIP."""
+    safe_name = validate_shard_filename(shard_file, field_name="shard_file")
+    with zipfile.ZipFile(zip_archive, "r") as archive:
+        names = set(archive.namelist())
+        if index_member:
+            base_prefix = index_member.rsplit("/", 1)[0] + "/" if "/" in index_member else ""
+            member = f"{base_prefix}{safe_name}"
+            if member not in names or is_ignored_zip_member(member):
+                return None
+            return _extract_shard_rom_ids(json.loads(archive.read(member).decode("utf-8")))
+        if single_member and single_member in names and not is_ignored_zip_member(single_member):
+            return _extract_shard_rom_ids(json.loads(archive.read(single_member).decode("utf-8")))
+    return None
+
+
 __all__ = [
     "extract_vqbh_anchors_for_size",
     "is_ignored_zip_member",
     "load_rom_defs_index_from_disk",
     "load_rom_defs_index_from_zip",
+    "load_shard_rom_ids_from_disk",
+    "load_shard_rom_ids_from_zip",
     "load_supersessions_from_disk",
     "load_supersessions_from_zip",
     "merge_rom_defs_documents",

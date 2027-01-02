@@ -12,11 +12,22 @@
         "make": "Infiniti",
         "model": "EX35 J50",
         "submodel": "VQ35HR",
+        "engine": "VQ35HR",
         "market": "EUR/RUS",
         "transmission": "5AT",
         "memmodel": "SH7058",
         "endian": "big",
-        "file_size": 1048576
+        "file_size": 1048576,
+        "year": "2008-2009",
+        "transmission_gears": "5AT",
+        "drivetrain": "4WD",
+        "cruise": "ASCD",
+        "family": "Infiniti EX35 (J50)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "EOBD / Mode 07"
+        }
       },
       "checksum_layout": {
         "key": "sh7058_1bf0a",
@@ -9616,11 +9627,22 @@
         "make": "Infiniti",
         "model": "EX35 J50",
         "submodel": "VQ35HR",
+        "engine": "VQ35HR",
         "market": "EUR/RUS",
         "transmission": "5AT",
         "memmodel": "SH7058",
         "endian": "big",
-        "file_size": 1048576
+        "file_size": 1048576,
+        "year": "2008-2009",
+        "transmission_gears": "5AT",
+        "drivetrain": "4WD",
+        "cruise": "Modern ICC",
+        "family": "Infiniti EX35 (J50)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "EOBD / Mode 07"
+        }
       },
       "checksum_layout": {
         "key": "sh7058_1bf0a",

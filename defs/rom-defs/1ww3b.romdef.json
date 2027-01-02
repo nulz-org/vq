@@ -12,11 +12,23 @@
         "make": "Infiniti",
         "model": "FX37 S51",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "RUS/EUR",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "transmission_gears": "7AT",
+        "drivetrain": "4WD",
+        "cruise": "Modern ICC",
+        "family": "Infiniti FX37 / QX70 (S51)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "EOBD / Mode 07",
+          "asl": true,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_1ww3b",
@@ -17357,11 +17369,23 @@
         "make": "Infiniti",
         "model": "FX37 / QX70 S51",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "RUS/EUR",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "transmission_gears": "7AT",
+        "drivetrain": "4WD",
+        "cruise": "ASCD",
+        "family": "Infiniti FX37 / QX70 (S51)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "EOBD / Mode 07",
+          "asl": true,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_3ev2a",
@@ -17443,11 +17467,23 @@
         "make": "Infiniti",
         "model": "FX37 / QX70 S51",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "RUS/EUR",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "transmission_gears": "7AT",
+        "drivetrain": "4WD",
+        "cruise": "Modern ICC",
+        "family": "Infiniti FX37 / QX70 (S51)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "EOBD / Mode 07",
+          "asl": true,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_3ev3a",

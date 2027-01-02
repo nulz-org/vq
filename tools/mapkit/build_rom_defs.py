@@ -24,6 +24,7 @@ from tools.mapkit import (
     definition_model,
     definition_targets,
     editor_ranges,
+    factory_switches,
     rom_entry_invariants,
     stock_calibrations,
     tcm_definitions,
@@ -34,6 +35,8 @@ from tools.mapkit.build_rom_defs_sharding import (
     build_sharded_pack,
     check_sharded_pack,
     dump_pretty_json,
+    load_rom_layout_map,
+    platform_family_for_rom,
     write_sharded_pack,
 )
 from tools.mapkit.build_rom_defs_tables import (
@@ -48,6 +51,7 @@ from tools.mapkit.build_rom_defs_tables import (
     _normalize_category,
     _table_shape,
 )
+from tools.rom_builder import factory_flags
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Mapping
@@ -327,6 +331,69 @@ def _build_axisview_tables(
     return entries
 
 
+def _build_factory_options_payload(
+    rom_name: str,
+    romid: Mapping[str, Any],
+    image_bytes: bytes | None,
+) -> dict[str, Any]:
+    factory_options: dict[str, Any] = {}
+    if "vdc" in romid and type(romid["vdc"]) is bool:
+        factory_options["vdc"] = romid["vdc"]
+    if image_bytes is not None:
+        lid = load_rom_layout_map(module="ecm").get(rom_name)
+        flag_layouts = factory_switches.build_factory_config_layouts_map()
+        if lid is not None and lid in flag_layouts:
+            decoded = factory_flags.decode_factory_config(image_bytes, flag_layouts[lid])
+            factory_options["knock_sensor"] = decoded.knock_sensor
+            factory_options["obd"] = decoded.obd
+    for opt_bool in ("asl", "syncrev"):
+        if opt_bool in romid and type(romid[opt_bool]) is bool:
+            factory_options[opt_bool] = romid[opt_bool]
+    return factory_options
+
+
+def _build_rom_id_payload(
+    model: definition_model.TargetDefinitionModel,
+    romid: Mapping[str, Any],
+    image_bytes: bytes | None,
+) -> dict[str, Any]:
+    xmlid = str(romid["xmlid"])
+    submodel = str(romid["submodel"])
+    rom_id: dict[str, Any] = {
+        "xmlid": xmlid,
+        "internal_id_address": int(romid["internalidaddress"]),
+        "internal_id_string": romid["internalidstring"],
+        "ecu_id": romid["ecuid"],
+        "case_id": romid["caseid"],
+        "make": romid["make"],
+        "model": romid["model"],
+        "submodel": submodel,
+        "engine": submodel,
+        "market": romid["market"],
+        "transmission": romid["transmission"],
+        "memmodel": romid["memmodel"],
+        "endian": romid["endian"],
+        "file_size": int(romid["filesize"]),
+    }
+    optional_str_pairs = (
+        ("trim", "trim"),
+        ("years", "year"),
+        ("transmission_gears", "transmission_gears"),
+        ("drivetrain", "drivetrain"),
+        ("cruise", "cruise"),
+    )
+    for src_key, dst_key in optional_str_pairs:
+        if romid.get(src_key):
+            rom_id[dst_key] = str(romid[src_key])
+    family = platform_family_for_rom(xmlid)
+    if family:
+        rom_id["family"] = family
+    factory_options = _build_factory_options_payload(model.rom, romid, image_bytes)
+    if factory_options:
+        rom_id["factory_options"] = factory_options
+    return rom_id
+
+
 def build_rom_entry(
     model: definition_model.TargetDefinitionModel,
     *,
@@ -334,22 +401,9 @@ def build_rom_entry(
 ) -> dict[str, Any]:
     """Serialize one validated stock TargetDefinitionModel into a JSON ROM entry."""
     ovr = model.ovr
-    romid = ovr["rom"]
-    rom_id = {
-        "xmlid": romid["xmlid"],
-        "internal_id_address": int(romid["internalidaddress"]),
-        "internal_id_string": romid["internalidstring"],
-        "ecu_id": romid["ecuid"],
-        "case_id": romid["caseid"],
-        "make": romid["make"],
-        "model": romid["model"],
-        "submodel": romid["submodel"],
-        "market": romid["market"],
-        "transmission": romid["transmission"],
-        "memmodel": romid["memmodel"],
-        "endian": romid["endian"],
-        "file_size": int(romid["filesize"]),
-    }
+    image_obj = getattr(getattr(model, "target", None), "image", None)
+    image_bytes = getattr(image_obj, "data", None)
+    rom_id = _build_rom_id_payload(model, ovr["rom"], image_bytes)
 
     seen_ids: set[str] = set()
 
@@ -390,8 +444,6 @@ def build_rom_entry(
     )
     tables.extend(_build_axisview_tables(model, next_id=_next_id))
 
-    image_obj = getattr(getattr(model, "target", None), "image", None)
-    image_bytes = getattr(image_obj, "data", None)
     tables = _fold_mirrored_tables(tables, rom_name=model.rom, image_bytes=image_bytes)
     stock_table_ids: frozenset[str] = frozenset()
     if image_obj is not None:

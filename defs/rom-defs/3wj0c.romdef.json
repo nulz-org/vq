@@ -10,13 +10,27 @@
         "ecu_id": "11A45C",
         "case_id": "2FZ35YN21",
         "make": "Nissan",
-        "model": "370Z Z34 NISMO (2014)",
+        "model": "370Z Z34",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "6MT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "NISMO",
+        "year": "2014",
+        "transmission_gears": "6MT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti Q60 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": true
+        }
       },
       "checksum_layout": {
         "key": "sh7059_3wj0c",
@@ -96,13 +110,27 @@
         "ecu_id": "11A46E",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Coupe CV36 IPL (2014)",
+        "model": "Q60 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "IPL",
+        "year": "2014",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti Q60 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_3wj0c",
@@ -182,13 +210,27 @@
         "ecu_id": "11A47A",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Coupe CV36 IPL (2014)",
+        "model": "Q60 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "6MT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "IPL",
+        "year": "2014",
+        "transmission_gears": "6MT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti Q60 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_3wj0c",
@@ -268,13 +310,27 @@
         "ecu_id": "11A47C",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Convertible HV36 IPL (2014)",
+        "model": "Q60 Convertible HV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "IPL",
+        "year": "2014",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti Q60 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_3wj0c",
@@ -354,13 +410,26 @@
         "ecu_id": "13GM0C",
         "case_id": "2FZ35YN21",
         "make": "Nissan",
-        "model": "370Z CZ34 Coupe (2014)",
+        "model": "370Z CZ34 Coupe",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2014",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti Q60 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_3wj0c",
@@ -440,13 +509,26 @@
         "ecu_id": "13GM1C",
         "case_id": "2FZ35YN21",
         "make": "Nissan",
-        "model": "370Z HZ34 Roadster (2014)",
+        "model": "370Z HZ34 Roadster",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2014",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti Q60 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_3wj0c",
@@ -526,13 +608,26 @@
         "ecu_id": "13GM2C",
         "case_id": "2FZ35YN21",
         "make": "Nissan",
-        "model": "370Z Z34 (2014)",
+        "model": "370Z Z34",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "6MT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2014",
+        "transmission_gears": "6MT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti Q60 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_3wj0c",
@@ -612,13 +707,27 @@
         "ecu_id": "13GM3C",
         "case_id": "2FZ35YN21",
         "make": "Nissan",
-        "model": "370Z Z34 SyncRev (2014)",
+        "model": "370Z Z34",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "6MT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "SyncRev",
+        "year": "2014",
+        "transmission_gears": "6MT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti Q60 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": true
+        }
       },
       "checksum_layout": {
         "key": "sh7059_3wj0c",
@@ -698,13 +807,26 @@
         "ecu_id": "13WJ0C",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Coupe CV36 (2014)",
+        "model": "Q60 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2014",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti Q60 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_3wj0c",
@@ -18355,13 +18477,26 @@
         "ecu_id": "13WJ1C",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Coupe CV36 (2014)",
+        "model": "Q60 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2014",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "Modern ICC",
+        "family": "Nissan 370Z / Infiniti Q60 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_3wj0c",
@@ -18441,13 +18576,27 @@
         "ecu_id": "13WJ2C",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Coupe CV36 FPCM (2014)",
+        "model": "Q60 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "FPCM",
+        "year": "2014",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti Q60 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_3wj0c",
@@ -18527,13 +18676,27 @@
         "ecu_id": "13WJ3C",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Coupe CV36 FPCM (2014)",
+        "model": "Q60 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "FPCM",
+        "year": "2014",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "Modern ICC",
+        "family": "Nissan 370Z / Infiniti Q60 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_3wj0c",
@@ -18613,13 +18776,27 @@
         "ecu_id": "13WJ4C",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Coupe CV36 FPCM (2014)",
+        "model": "Q60 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "6MT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "FPCM",
+        "year": "2014",
+        "transmission_gears": "6MT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti Q60 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_3wj0c",
@@ -18699,13 +18876,26 @@
         "ecu_id": "13WJ5C",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Coupe CV36 (2014)",
+        "model": "Q60 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2014",
+        "transmission_gears": "7AT",
+        "drivetrain": "4WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti Q60 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_3wj0c",
@@ -18785,13 +18975,26 @@
         "ecu_id": "13WJ6C",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Coupe CV36 (2014)",
+        "model": "Q60 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2014",
+        "transmission_gears": "7AT",
+        "drivetrain": "4WD",
+        "cruise": "Modern ICC",
+        "family": "Nissan 370Z / Infiniti Q60 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_3wj0c",
@@ -18871,13 +19074,26 @@
         "ecu_id": "13WK0C",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Convertible HV36 (2014)",
+        "model": "Q60 Convertible HV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2014",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti Q60 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_3wj0c",
@@ -18957,13 +19173,26 @@
         "ecu_id": "13WK1C",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Convertible HV36 (2014)",
+        "model": "Q60 Convertible HV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2014",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "Modern ICC",
+        "family": "Nissan 370Z / Infiniti Q60 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_3wj0c",
@@ -19043,13 +19272,27 @@
         "ecu_id": "13WK2C",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Convertible HV36 FPCM (2014)",
+        "model": "Q60 Convertible HV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "FPCM",
+        "year": "2014",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti Q60 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_3wj0c",
@@ -19129,13 +19372,27 @@
         "ecu_id": "13WK3C",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Convertible HV36 FPCM (2014)",
+        "model": "Q60 Convertible HV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "FPCM",
+        "year": "2014",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "Modern ICC",
+        "family": "Nissan 370Z / Infiniti Q60 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_3wj0c",
@@ -19215,13 +19472,27 @@
         "ecu_id": "13WK4C",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "Q60 Convertible HV36 FPCM (2014)",
+        "model": "Q60 Convertible HV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "6MT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "FPCM",
+        "year": "2014",
+        "transmission_gears": "6MT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti Q60 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_3wj0c",
