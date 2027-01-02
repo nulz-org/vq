@@ -7,45 +7,60 @@ contract, wire protocol, safety invariants, and verification plan for real-time
 RAM-backed calibration editing (**Dynamic RamTune**) across the Hitachi CAN
 SH7058 and SH7059 VQ HR / VHR ECU families.
 
-- **Implementation status:** Canonical `7MFK` (`JK08A`, `JK00A`, `JK03A`,
-  `JK03B`) 5-layer runtime (`MSCF -> LCCF -> CAN Telemetry -> RICF -> LTCF`)
-  and `1ME3B` (`SH7059`, VQ37VHR) standalone (`MSCF -> LTCF`) and layered
-  (`MSCF -> CAN Telemetry -> LTCF`) runtimes are implemented with builder,
-  extraction, upgrade, verification, ROM definition, and GNU SH-2E execution
-  gate coverage. `23710-JK08A` passed full vehicle qualification
+- **Implementation status:** Live Tuning (`LTCF v1`) is implemented across all
+  33 qualified ECM layouts (177 live-tunable ROMs across 16 `SH7059` and 17
+  `SH7058` layouts) via the modular Layer-0 `VQBH v2` ROM builder and committed
+  `defs/patch-pack/` shards, alongside the exact canonical `7MFK` 5-layer
+  runtime (`MSCF -> LCCF -> CAN Telemetry -> RICF -> LTCF`) and `1ME3B`
+  standalone/layered runtimes. Four zero-table-free ICC ROMs (`1BF2A`, `1CA5A`,
+  `1CJ1A`, `1CJ1B`) remain fail-closed blocked for Live Tuning because no
+  table-backed HCAN1 TX mailbox is available, and `6gg0c` (`unqualified_1ux0e_image`,
+  6 ROMs) remains deferred. `23710-JK08A` passed full vehicle qualification
   (`can_telemetry.v3_vehicle_2026_12_30` in `patches/hardware-results.toml`),
   and `23710-1ME3B` passed KOEO hardware bench qualification in both standalone
   (`sh7059_ram_test.1me3b_bench_2026_12_29`) and layered CAN Telemetry v3
-  (`can_telemetry.v3_1me3b_bench_2027_01_02`) configurations. Running-engine
-  SH7059 vehicle qualification and ports to the remaining relocated layouts
-  remain open.
-- **Canonical target:** Exact `7MFKAVN86` family (`JK08A`, `JK00A`, `JK03A`,
-  `JK03B`), layered on top of the `Map Switching` (`MSCF v2`) ->
-  `Launch Control` (`LCCF v1`) -> `CAN Telemetry v3` -> `Rotational Idle`
-  (`RICF v2`) composition.
-- **`1ME3B` target:** Exact `SH7059` (`1.5 MiB`) `1ME3B` image, supporting both
-  standalone composition directly on `Map Switching` (`MSCF v2`, default
-  `build_rom.py` composition using dedicated HCAN1 mailboxes `MB22` RX `0x6FF`
-  / `MB26` TX `0x6FE`) and layered composition over `CAN Telemetry v3` (via
-  modular `--features` or the `nulz studio` Custom ROM Builder).
-- **Composition dependencies:**
-  - On `7MFK`, `CAN Telemetry v3` is **required** (owns HCAN1 mailbox 26 ROM
-    record, mailbox 31 initialization on `base + 0x0F`, `telemetry_config_valid`,
-    `telemetry_crc16`, and `telemetry_handle_completion`). Live Tuning operates
-    regardless of whether telemetry streaming is enabled (`enable = 0` or `1`).
-  - On `1ME3B`, standalone Live Tuning owns its own HCAN1 mailbox pair (`MB22`
-    / `MB26`), HCAN1 init wrappers, and CRC-16 helper over `Map Switching`
-    (`MSCF v2`), while layered Live Tuning shares `CAN Telemetry v3`'s HCAN1
-    transport (`MB26` TX / `MB22` RX) and CRC-16 path.
-  - `Map Switching` (`MSCF v2`) is **optional** on `7MFK` and **present** in
-    the `1ME3B` compositions. When present, Live Tuning interoperates
-    with slots `Map 1..5`, mirrors/reverts limiter shadows (`scalar_id 7, 8` on
-    `7MFK`; `scalar_id 7, 8, 9` on `1ME3B`) through `limiter_commit`, and
-    redirects the stock-lookup literals inside the `Map Switching` adapters.
-    When absent, limiter scalar IDs return `ERR_UNAVAILABLE`.
-- **Cross-ROM targets:** `1ME3B` (`SH7059`) is implemented; remaining relocated
-  SH7058 and SH7059 layouts tracked in `rom-images/support-matrix.md` remain
-  planned for Live Tuning.
+  (`can_telemetry.v3_1me3b_bench_2027_01_02`) configurations.
+- **Canonical targets (`7MFK` and `1ME3B`):**
+  - Exact `7MFKAVN86` family (`JK08A`, `JK00A`, `JK03A`, `JK03B`) supports
+    both the legacy 5-layer composition (`MSCF -> LCCF -> CAN Telemetry ->
+    RICF -> LTCF`) and modular Layer-0 `VQBH v2` builds (`LT`-only, `MS+LT`,
+    `CT+LT`, `MS+CT+LT`, with or without `MSPE`).
+  - Exact `SH7059` (`1.5 MiB`) `1ME3B` supports standalone composition over
+    `Map Switching` (`MSCF v2`, dedicated HCAN1 `MB22` RX `0x6FF` / `MB26` TX
+    `0x6FE`) and modular `VQBH v2` builds (including layered composition over
+    `CAN Telemetry v3`).
+- **Composition dependencies (all 33 qualified layouts):**
+  - `CAN Telemetry v3` is **optional**. When absent, Live Tuning installs its
+    standalone HCAN1 init, main poll, SLE1 completion ISR, and CRC-16 helper
+    (`LT_STANDALONE_CAN=1`, `0x500`-byte wrappers). When present, Live Tuning
+    layers onto `CAN Telemetry v3`'s HCAN1 transport and CRC-16 helper
+    (`LT_STANDALONE_CAN=0`, `0x300`-byte wrappers) regardless of whether
+    telemetry streaming is enabled (`enable = 0` or `1`).
+  - `Map Switching` (`MSCF v2`) is **optional**. When present, Live Tuning
+    interoperates with slots `Map 1..5`, mirrors/reverts limiter shadows
+    (`scalar_id 7, 8` on VQ25/VQ35HR; `scalar_id 7, 8, 9` on VQ37VHR) through
+    `limiter_commit`, and redirects the stock-lookup literals inside the
+    `Map Switching` adapters. When absent, conditional hooks
+    (`only_when_feature_absent="map_switching"`) redirect stock Ignition, Fuel,
+    DFCO, and Idle Ignition callers directly to `lt_hooks`, while limiter
+    scalar IDs return `ERR_UNAVAILABLE`.
+  - **Flash/RAM budget note (`jk78c`):** 32 of 33 qualified layouts fit all 6
+    Live Tuning combinations (including `MS+CT+LT+mspe`) with auto-sized RAM
+    pools (`2,048..24,640 B`). On the tight `jk78c` layout (`18.6 KiB` free
+    Flash), `LT`, `MS+LT`, `MS+LT+mspe`, and `CT+LT` fit while `MS+CT+LT`
+    exceeds verified free Flash and fails closed with `AllocationError`.
+- **Cross-ROM architectures:**
+  - **15 fused `SH7059` layouts (VQ37VHR, 150 ROMs):** Use
+    `live-tuning-fused-hooks.s` (39 fused interpolation hooks: 17 `exp2d`, 9
+    `exp1d`, 13 `r4`), `LT_HAS_EARLY_RAM_INIT=1` (cold/warm early RAM clear
+    and warm startup chain), and verified `addr - 1` scalar shadow hooks on
+    `1my2a` and `6ga0b`.
+  - **18 split layouts (17 `SH7058` + `1nd` `SH7059`, 31 ROMs):** Use
+    `live-tuning-hooks.s` (5 finishers, 6 axis cores, 3 explicit-1D wrappers,
+    and 4..5 `r4` hooks including `LT_HAS_IMP2D_INLINE=1` / `LT_HOOK_R4_4` for
+    `request_transition_duration_table` on the 16 non-`7mfk`/`jl20a` splits).
+    The four VQ37VHR split layouts (`1nd`, `jk71b`, `jk75c`, `jk78c`) enable
+    `LT_HAS_EARLY_RAM_INIT=1` and VQ37 limiter shadows (`LT_VQ37_LIMITERS=1`).
 
 Every code redirection uses 4-byte pointer hooks in literal pools or vector
 tables; no inline instruction patches are used in the canonical `7MFK` design,
