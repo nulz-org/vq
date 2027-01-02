@@ -144,6 +144,47 @@ _AUTO_BLOCK_SIZE = 0x1000
 _LOW_ROM_BLOCK_INDICES = frozenset(range(8))
 _EXPLICIT_CAL_BLOCK_INDICES = frozenset({8})
 _AUTO_CAL_BLOCK_INDICES = frozenset(range(8, 32))
+_SM2_RAW_CAN_ALLOWED_OPERATIONS: frozenset[str] = frozenset({"identify", "reboot"})
+
+
+def _is_sm2_connection(conn: object) -> bool:
+    """Return True if ``conn`` is a Scanmatik 2 (``Sm2Connection`` / ``provider_id='sm2'``)."""
+    if any(cls.__name__ == "Sm2Connection" for cls in type(conn).__mro__):
+        return True
+    cfg = getattr(conn, "config", None)
+    provider_id: object = getattr(cfg, "provider_id", None)
+    return isinstance(provider_id, str) and provider_id.strip().lower() == "sm2"
+
+
+def validate_sm2_hardware_isotp(
+    connection: object,
+    *,
+    operation: str | None = None,
+) -> None:
+    """Fail closed when a raw-CAN ``Sm2Connection`` is handed to bulk flash operations."""
+    if operation in _SM2_RAW_CAN_ALLOWED_OPERATIONS:
+        return
+    if isinstance(connection, IsoTpRequestClient):
+        raw_conn = getattr(connection, "connection", None)
+        if raw_conn is None or not _is_sm2_connection(raw_conn):
+            return
+        max_pdu = getattr(connection, "hardware_isotp_max_pdu_size", None)
+    else:
+        raw_conn = connection
+        if not _is_sm2_connection(raw_conn):
+            return
+        max_pdu = getattr(raw_conn, "hardware_isotp_max_pdu_size", None)
+    if isinstance(max_pdu, int) and not isinstance(max_pdu, bool) and max_pdu >= 8:
+        return
+    op_label = operation or "flash"
+    iface = getattr(getattr(raw_conn, "config", None), "interface", None) or "can"
+    raise ProtocolError(
+        f"Hitachi CAN {op_label} rejected: Sm2Connection is open without hardware ISO-TP "
+        f"(interface={iface!r}, hardware_isotp_max_pdu_size={max_pdu!r}), which falls back to "
+        "~20x slower software ISO-TP over raw CAN. Reopen SM2 with "
+        'interface="iso15765" via '
+        'HitachiCanFlashProvider().preferred_transport_config("sm2", channel).'
+    )
 
 
 def _wrap_voltage_reader(raw_reader: object) -> Callable[[], float | None] | None:
@@ -301,6 +342,15 @@ class HitachiCanPluginConfig:
     flasher: Any = None
 
 
+@dataclass(frozen=True)
+class HitachiWritePlan:
+    """Resolved VQBH anchors, legacy code probes, and cal patch windows for a write."""
+
+    vqbh_anchors: tuple[int, ...] = ()
+    legacy_probe_addrs: tuple[int, ...] = ()
+    patch_windows: tuple[tuple[int, int], ...] = ()
+
+
 class _HitachiEepromChecksumMixin:
     """EEPROM read/write, ECU reboot, and dual-SUM16 checksum methods for Hitachi flasher."""
 
@@ -314,7 +364,12 @@ class _HitachiEepromChecksumMixin:
             on_status: Callable[[int, int, str], None] | None,
         ) -> Callable[[int, int, str], None] | None: ...
 
-        def _open_flasher(self, connection: object) -> AbstractContextManager[tuple[Any, Any]]: ...
+        def _open_flasher(
+            self,
+            connection: object,
+            *,
+            operation: str | None = None,
+        ) -> AbstractContextManager[tuple[Any, Any]]: ...
 
     def read_eeprom(  # noqa: PLR0913
         self,
@@ -327,7 +382,7 @@ class _HitachiEepromChecksumMixin:
         auto_reboot: bool = True,
     ) -> bytes:
         cb = self._compose_progress_cb(on_progress, on_status)
-        with self._open_flasher(connection) as (flasher, hf):
+        with self._open_flasher(connection, operation="read") as (flasher, hf):
             if use_ram_kernel:
                 rep = hf.run_eeprom_kernel_read(
                     flasher,
@@ -380,7 +435,7 @@ class _HitachiEepromChecksumMixin:
                     ecu_modified=False,
                 )
         try:
-            with self._open_flasher(connection) as (flasher, hf):
+            with self._open_flasher(connection, operation="write") as (flasher, hf):
                 wrep, cur_rep, saved_bkp = hf.run_eeprom_kernel_write(
                     flasher,
                     target,
@@ -424,7 +479,7 @@ class _HitachiEepromChecksumMixin:
         on_progress: Callable[[int, int, str], None] | None = None,
     ) -> FlashResult:
         try:
-            with self._open_flasher(connection) as (flasher, hf):
+            with self._open_flasher(connection, operation="reboot") as (flasher, hf):
                 method, ident = hf.reboot_eeprom_kernel(
                     flasher,
                     on_progress=on_progress,

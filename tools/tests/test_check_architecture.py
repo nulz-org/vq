@@ -236,3 +236,51 @@ def test_detects_romviz_internal_kb_imports_and_memgraph_diagnostics_cycles(
     assert ("tools/kb/src/kb/bad_dynamic.py", "kb-tools-ban") in by_path
     assert ("tools/kb/src/kb/bad_dynamic.py", "sys-path-mutation") in by_path
     assert any(v.kind == "cycle" for v in violations)
+
+
+def test_hitachi_flasher_cli_layer_isolation(tmp_path: Path) -> None:
+    _write(tmp_path, "tools/hitachi_flasher/protocol.py", "X = 1\n")
+    _write(
+        tmp_path,
+        "tools/hitachi_flasher/__main__.py",
+        "from .cli import main\n",
+    )
+    _write(
+        tmp_path,
+        "tools/hitachi_flasher/_cli_transport.py",
+        "from .protocol import X\nfrom tools.nulz_vq_plugin import flashers\n",
+    )
+    _write(
+        tmp_path,
+        "tools/hitachi_flasher/cli.py",
+        "from ._cli_transport import X\nfrom tools.rom_builder import vqbh\n",
+    )
+    _write(
+        tmp_path,
+        "tools/nulz_vq_plugin/flashers.py",
+        "from tools.hitachi_flasher import protocol\n",
+    )
+    assert check_architecture.check_repository(tmp_path) == []
+
+    # Bundled flasher modules and plugin modules must not import unbundled CLI modules;
+    # CLI modules must not import kb or patches.
+    _write(
+        tmp_path,
+        "tools/hitachi_flasher/bad_bundle.py",
+        "from .cli import main\n",
+    )
+    _write(
+        tmp_path,
+        "tools/nulz_vq_plugin/bad_plugin.py",
+        "from tools.hitachi_flasher import cli\n",
+    )
+    _write(
+        tmp_path,
+        "tools/hitachi_flasher/_cli_bad.py",
+        "from patches import build_rom\n",
+    )
+    violations = check_architecture.check_repository(tmp_path)
+    by_path = {(v.path, v.kind) for v in violations}
+    assert ("tools/hitachi_flasher/bad_bundle.py", "layer-violation") in by_path
+    assert ("tools/nulz_vq_plugin/bad_plugin.py", "layer-violation") in by_path
+    assert ("tools/hitachi_flasher/_cli_bad.py", "layer-violation") in by_path

@@ -19,7 +19,62 @@ Protocol specification: `defs/analysis/runtime/JK08A.bootloader.md`.
 - **Plugin bridge (`nulz.vq`):** `tools/nulz_vq_plugin/flashers.py` bundles
   this package into the `nulz.vq` plugin archive and connects
   `HitachiCanFlasher` strictly through `nulz_studio_sdk.TransportConnection` and
-  `nulz_studio_sdk.IsoTpRequestClient`.
+  `nulz_studio_sdk.IsoTpRequestClient`. For Scanmatik 2 / 2 Pro (`sm2`),
+  `HitachiCanFlashProvider.preferred_transport_config()` selects hardware ISO-TP
+  (`interface="iso15765"`), and `HitachiCanFlashProvider._build_flasher()`
+  fails closed when handed a raw-CAN `Sm2Connection`
+  (`hardware_isotp_max_pdu_size is None`) for `read` / `write` / `recover`.
+- **Official CLI (`python -m tools.hitachi_flasher`):** unbundled developer CLI
+  (`__main__.py`, `cli.py`, `_cli_*.py`; omitted from the `nulz.vq` plugin
+  archive) that always opens transports through
+  `HitachiCanFlashProvider().preferred_transport_config()` and reports periodic
+  progress, transfer rate, and ETA during `read`, `write`, and `recover`.
+
+## CLI (`python -m tools.hitachi_flasher`)
+
+Live hardware transports require `nulz.transport` (from `nulz-org/studio`) in
+the active Python environment. Pass `--simulate` to run any subcommand offline
+against `HitachiEcuSimulator`.
+
+| Subcommand | Purpose |
+|---|---|
+| `identify` | Read ECU part number, ROM ID, MCU/size, bootloader state, VBAT, RPM, and low-ROM security words |
+| `read <out.bin>` | Read full ROM via fast `10 FA` RAM-kernel (or `--legacy-read` for `10 FB -> 0x23`) with atomic SHA-256 save |
+| `write <image.bin>` | Flash full ROM (`34 82`) or calibrations (`--cal-only` `34 81` / `--auto-cal-only`); requires `--allow-write` and `--backup <path>` (or `--skip-backup`) unless `--dry-run` is set |
+| `recover <backup.bin>` | Recover an ECU stuck in low-ROM bootloader using a known-good backup image (`--allow-write` required unless `--dry-run`) |
+| `dtcs` | Read ECM DTCs over Nissan NCS CAN (`17 FF 00` / `18` / `19`); pass `--clear` to clear (`14 FF 00` with `10 FB` fallback on NATS NRC `0x22`) |
+| `vqbh [image.bin]` | Read and CRC-32-verify the `VQBH` build header from the live ECU via O(1) `10 FB -> 0x23` reads, or inspect a local ROM image when a file path is given |
+
+Common options (accepted before or after the subcommand):
+
+- `-t/--transport {auto,sm2,gs_usb,j2534,python-can}` and `-c/--channel <ch>`
+  (auto-discovers when omitted; SM2 always uses `interface="iso15765"` via
+  `preferred_transport_config()` and rejects `--interface can`).
+- `--progress-interval <seconds>` (default `5.0`) controls the periodic
+  progress, transfer rate (`KiB/s`), and ETA output on `stderr`.
+- `--json` emits machine-readable JSON on `stdout`.
+- `--simulate [--sim-mcu sh7058|sh7059] [--sim-rom <path>] [--sim-stuck-bootloader]`
+  runs against the in-memory `HitachiEcuSimulator`.
+
+```bash
+# Identify ECU and verify live VQBH header over SM2 (hardware ISO-TP)
+uv run python -m tools.hitachi_flasher identify --transport sm2
+uv run python -m tools.hitachi_flasher vqbh --transport sm2
+
+# Full ROM backup read with ~5 s progress/rate/ETA updates
+uv run python -m tools.hitachi_flasher read ecu-backup.bin --transport sm2
+
+# Dry-run preflight, then live flash with mandatory pre-flash backup
+uv run python -m tools.hitachi_flasher write tune.bin --dry-run --transport sm2
+uv run python -m tools.hitachi_flasher write tune.bin --allow-write --backup pre-flash.bin --transport sm2
+
+# Read or clear ECM DTCs
+uv run python -m tools.hitachi_flasher dtcs --transport sm2
+uv run python -m tools.hitachi_flasher dtcs --clear --transport sm2
+
+# Offline smoke check against the built-in ECU simulator
+uv run python -m tools.hitachi_flasher identify --simulate --json
+```
 
 ## Capabilities
 
