@@ -954,6 +954,7 @@ def test_docs_routing_and_verify_workflow_wiring():
         "patches/hardware-results.toml",
         "patches/features.toml",
         "tools/docs_hardware_status.py",
+        "tools/projection_check.py",
         "pyproject.toml",
         "uv.lock",
         ".github/workflows/verify.yml",
@@ -972,4 +973,7 @@ def test_docs_routing_and_verify_workflow_wiring():
     )
     assert workflow["jobs"]["changes"]["outputs"]["docs"] == "${{ steps.filter.outputs.docs }}"
     docs_job = workflow["jobs"]["docs"]
-    assert docs_job["if"] == "needs.changes.outputs.docs == 'true'"
+    assert (
+        docs_job["if"]
+        == "github.event_name == 'pull_request' || needs.changes.outputs.docs == 'true'"
+    )

@@ -52,13 +52,6 @@ _SUBSYSTEM_ORDER: tuple[str, ...] = (
     "main_fuel_cut",
     "knock_margin",
 )
-_STACK_FEATURE_MARKERS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("map_switching", ("mscf", "map switching")),
-    ("launch_control", ("lccf", "launch control", "rolling launch")),
-    ("can_telemetry", ("can telemetry v3", "can telemetry")),
-    ("rotational_idle", ("ricf", "rotational idle")),
-    ("live_tuning", ("ltcf", "live tuning")),
-)
 
 
 @dataclass(frozen=True)
@@ -164,21 +157,6 @@ def load_hardware_records(
     return default_rom, tuple(records)
 
 
-def _is_passing_status(status: str) -> bool:
-    norm = status.strip().lower()
-    return norm.startswith(("pass", "bench_pass", "functional_pass"))
-
-
-def _stack_feature_keys(record: HardwareRecord) -> frozenset[str]:
-    found: set[str] = set(record.vqbh_features)
-    if record.stack:
-        lower = record.stack.lower()
-        for feature_key, markers in _STACK_FEATURE_MARKERS:
-            if any(marker in lower for marker in markers):
-                found.add(feature_key)
-    return frozenset(found)
-
-
 def _escaped(text: str) -> str:
     return " ".join(text.split()).replace("|", "\\|")
 
@@ -273,7 +251,7 @@ def _latest_feature_rows(
                 prev = direct_by_ecu.get(rec.target_ecu)
                 if prev is None or (rec.recorded_on, rec.key) > (prev.recorded_on, prev.key):
                     direct_by_ecu[rec.target_ecu] = rec
-            elif _is_passing_status(rec.hardware_status) and spec.key in _stack_feature_keys(rec):
+            elif spec.key in rec.vqbh_features:
                 prev = stack_by_ecu.get(rec.target_ecu)
                 if prev is None or (rec.recorded_on, rec.key) > (prev.recorded_on, prev.key):
                     stack_by_ecu[rec.target_ecu] = rec
@@ -367,13 +345,21 @@ def update_section(path: Path, section: str, body: str) -> str:
     begin = f"<!-- {section}:begin -->"
     end = f"<!-- {section}:end -->"
     text = path.read_text(encoding="utf-8")
-    start_idx = text.find(begin)
-    if start_idx < 0:
+    begin_count = text.count(begin)
+    if begin_count == 0:
         raise ValueError(f"{path}: missing section marker {begin!r}")
+    if begin_count > 1:
+        raise ValueError(f"{path}: duplicate section marker {begin!r}")
+    end_count = text.count(end)
+    if end_count == 0:
+        raise ValueError(f"{path}: missing section marker {end!r}")
+    if end_count > 1:
+        raise ValueError(f"{path}: duplicate section marker {end!r}")
+    start_idx = text.index(begin)
     start = start_idx + len(begin)
     finish = text.find(end, start)
     if finish < 0:
-        raise ValueError(f"{path}: missing section marker {end!r}")
+        raise ValueError(f"{path}: section marker {end!r} appears before {begin!r}")
     return text[:start] + body + text[finish:]
 
 

@@ -368,7 +368,7 @@ jobs:
   docs:
     name: Docs
     needs: changes
-    if: needs.changes.outputs.docs == 'true'
+    if: github.event_name == 'pull_request' || needs.changes.outputs.docs == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -393,7 +393,7 @@ jobs:
       - name: Stage and build Zensical docs
         run: |
           uv run --project tmp/docs-tool --frozen nulz-docs stage --repo . --out tmp/docs-stage
-          uv run --frozen --group docs zensical build -f tmp/docs-stage/zensical.toml
+          uv run --frozen --group docs zensical build --strict -f tmp/docs-stage/zensical.toml
       - name: Docs ownership summary
         if: github.event_name == 'pull_request'
         env:

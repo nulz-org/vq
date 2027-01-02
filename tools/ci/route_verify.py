@@ -248,6 +248,7 @@ DOCS_EXACT = frozenset(
         "patches/hardware-results.toml",
         "patches/features.toml",
         "tools/docs_hardware_status.py",
+        "tools/projection_check.py",
         "pyproject.toml",
         "uv.lock",
         ".github/workflows/verify.yml",

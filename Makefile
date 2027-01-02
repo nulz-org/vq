@@ -254,7 +254,7 @@ docs-check:
 	else \
 		$(UV) tool run --from "git+https://github.com/nulz-org/docs.git@$(DOCS_TOOL_REF)" nulz-docs stage --repo . --out "$(DOCS_STAGE_DIR)"; \
 	fi
-	$(UV) run --frozen --group docs zensical build -f "$(DOCS_STAGE_DIR)/zensical.toml"
+	$(UV) run --frozen --group docs zensical build --strict -f "$(DOCS_STAGE_DIR)/zensical.toml"
 
 docs-serve:
 	@if [ -n "$(strip $(DOCS_TOOL_DIR))" ]; then \

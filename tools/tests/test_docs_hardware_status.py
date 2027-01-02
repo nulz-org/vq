@@ -187,12 +187,76 @@ def test_missing_markers_and_empty_status_fail_closed(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="missing section marker"):
         docs_hardware_status.generate(hardware_results=hw, features=feat, matrix=matrix, check=True)
 
+    matrix.write_text(
+        "<!-- hardware-status:begin -->\n<!-- hardware-status:begin -->\n"
+        "<!-- hardware-status:end -->\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="duplicate section marker"):
+        docs_hardware_status.update_section(matrix, docs_hardware_status.SECTION, "\nbody\n")
+
+    matrix.write_text(
+        "<!-- hardware-status:begin -->\n<!-- hardware-status:end -->\n"
+        "<!-- hardware-status:end -->\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="duplicate section marker"):
+        docs_hardware_status.update_section(matrix, docs_hardware_status.SECTION, "\nbody\n")
+
+    matrix.write_text(
+        "<!-- hardware-status:end -->\n<!-- hardware-status:begin -->\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="appears before"):
+        docs_hardware_status.update_section(matrix, docs_hardware_status.SECTION, "\nbody\n")
+
     hw.write_text(
         '[can_flasher.bad]\ntarget_ecu = "23710-1ME3B"\nhardware_status = "  "\n',
         encoding="utf-8",
     )
     with pytest.raises(ValueError, match="empty hardware_status"):
         docs_hardware_status.load_hardware_records(hw)
+
+
+def test_newer_stack_failure_overrides_older_pass_and_prose_alone_is_ignored(
+    tmp_path: Path,
+) -> None:
+    hw = tmp_path / "hardware-results.toml"
+    feat = tmp_path / "features.toml"
+    feat.write_text(SYNTHETIC_FEATURES, encoding="utf-8")
+    hw.write_text(
+        """\
+schema_version = 1
+rom = "JK08A"
+
+[can_telemetry.older_pass_2027_01_02]
+target_ecu = "23710-1ME3B"
+recorded_on = "2027-01-02"
+stack = "MSCF v2 + Rotational Idle v2 + CAN Telemetry v3"
+vqbh_features = ["map_switching", "can_telemetry"]
+hardware_status = "bench_pass"
+result = "older pass"
+
+[can_telemetry.newer_fail_2027_01_05]
+target_ecu = "23710-1ME3B"
+recorded_on = "2027-01-05"
+stack = "MSCF v2 + Rotational Idle v2 + CAN Telemetry v3"
+vqbh_features = ["map_switching", "can_telemetry"]
+hardware_status = "fail_regression"
+result = "newer regression"
+""",
+        encoding="utf-8",
+    )
+
+    rendered = docs_hardware_status.render_section(hardware_results=hw, features=feat)
+    # Newer stack failure overrides older bench_pass instead of being masked.
+    assert (
+        "| Map switching (`map_switching`) | `23710-1ME3B` | `fail_regression` (stack) | "
+        "`2027-01-05` | `can_telemetry.newer_fail_2027_01_05` |"
+    ) in rendered
+    assert "`bench_pass` (stack)" not in rendered
+    # Prose mentioning Rotational Idle without vqbh_features does not fabricate a stack entry.
+    assert "| Rotational Idle (`rotational_idle`) | - | `software_only` | - | - |" in rendered
 
 
 def test_first_top_level_clause_ignores_semicolons_inside_parentheses() -> None:
