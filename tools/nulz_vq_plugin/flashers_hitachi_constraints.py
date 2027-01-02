@@ -475,16 +475,36 @@ def evaluate_hitachi_write_constraints(  # noqa: PLR0913
         raise ValueError(
             "Refusing to flash unqualified 1UX0E / 6GG0C image (unqualified_1ux0e_image)."
         )
-    if pt_mod.is_synthetic_donor_prefix(raw):
-        raise ValueError(
-            "Refusing to flash synthetic donor-prefix (.dat) image; provide a real ECU readback."
+    donor_target = bool(pt_mod.is_synthetic_donor_prefix(raw))
+    if donor_target:
+        ref_valid_for_donor = (
+            reference_image is not None
+            and len(reference_image) == len(raw)
+            and not pt_mod.is_synthetic_donor_prefix(reference_image)
+            and not pt_mod.is_unqualified_1ux0e_image(reference_image)
         )
+        if not ref_valid_for_donor:
+            raise ValueError(
+                "Refusing to flash synthetic donor-prefix (.dat) image; "
+                "provide a real ECU readback."
+            )
 
     reasons: list[str] = []
     blocked_map: dict[tuple[int, int], ProtectedWriteWindow] = {}
     requires_full = _evaluate_resolution_constraints(resolution, reasons)
+    if donor_target:
+        requires_full = True
+        reasons.append(
+            "Target image carries synthetic donor-prefix (.dat) low-ROM; "
+            "Full Write (34 82) against real ECU reference required."
+        )
 
-    for label, candidate in (("Target", raw), ("ECU reference", reference_image)):
+    target_candidate = (
+        bytes(reference_image[:HITACHI_CAL_START]) + raw[HITACHI_CAL_START:]
+        if donor_target and reference_image is not None
+        else raw
+    )
+    for label, candidate in (("Target", target_candidate), ("ECU reference", reference_image)):
         if candidate is not None and _evaluate_candidate_cal_windows(
             label,
             bytes(candidate),

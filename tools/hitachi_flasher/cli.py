@@ -63,22 +63,30 @@ if TYPE_CHECKING:
 
 def _resolve_cli_data_pack(patch_pack_arg: str | None) -> VqDataPack | None:
     base = discover_data_pack_best_effort()
-    if patch_pack_arg is None or not str(patch_pack_arg).strip():
+    if patch_pack_arg is None:
         return base
-    pp_path = Path(str(patch_pack_arg)).expanduser()
+    raw_arg = str(patch_pack_arg).strip()
+    if not raw_arg:
+        raise ValueError("--patch-pack path must not be empty")
+    pp_path = Path(raw_arg).expanduser()
     if pp_path.is_symlink():
         raise ValueError(f"patch-pack path must not be a symlink: {pp_path}")
     resolved = pp_path.resolve()
     if not resolved.exists():
         raise FileNotFoundError(f"patch-pack path does not exist: {pp_path}")
-    if base is not None:
-        return dataclasses.replace(
+    pack = (
+        dataclasses.replace(
             base,
             patch_pack_path=resolved,
             zip_patch_pack_index_member="",
             zip_patch_pack_member="",
         )
-    return VqDataPack(pack_id="custom", version="local", patch_pack_path=resolved)
+        if base is not None
+        else VqDataPack(pack_id="custom", version="local", patch_pack_path=resolved)
+    )
+    if pack.load_patch_pack_index() is None:
+        raise ValueError(f"no valid patch-pack index found at: {pp_path}")
+    return pack
 
 
 def _preflight_read_cli(args: argparse.Namespace, stderr: TextIO) -> tuple[int, _CliLocalInputs]:

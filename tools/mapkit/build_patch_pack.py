@@ -629,9 +629,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Verify sharded patch-pack matches sources and bundle limits.",
     )
     args = parser.parse_args(argv)
-    if args.layouts is not None and args.output.resolve() == DEFAULT_OUTPUT.resolve():
+    if args.layouts is not None and args.output.resolve().is_relative_to(DEFAULT_OUTPUT.resolve()):
         print(
-            f"patch-pack: refusing to overwrite tracked {DEFAULT_OUTPUT} with --layouts; "
+            f"patch-pack: refusing to write inside tracked {DEFAULT_OUTPUT} with --layouts; "
             "pass a separate --output <dir> for targeted dev builds",
             file=sys.stderr,
         )

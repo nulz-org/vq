@@ -66,8 +66,17 @@ TAIL_MAGIC_FROM_END = 0x7C
 FindingSeverity = Literal["error", "warning", "info"]
 
 _VALID_MODES: frozenset[str] = frozenset({"auto", "cal_only", "full"})
-_PREFLIGHT_CLASSIFICATION_REASONS: frozenset[str] = frozenset(
-    {"unqualified_1ux0e_image", "synthetic_donor_prefix", "unsupported_flash_size"}
+_REQUIRES_FULL_COMPAT_CODES: frozenset[str] = frozenset(
+    {
+        "cal_only_code_region_differs",
+        "cal_only_rom_id_mismatch",
+        "cal_only_blocked_by_patch_window",
+        "cal_only_blocked_by_supersession",
+        "cal_only_blocked_by_reference_vqbh",
+        "reference_layout_mismatch",
+        "reference_supersession_upgrade",
+        "reference_vqbh_invalid",
+    }
 )
 
 
@@ -398,7 +407,7 @@ def _check_classification_expectations(
 ) -> None:
     if status == "unsupported":
         reason = cls.reject_reason or "unknown_code_fingerprint"
-        if reason not in _PREFLIGHT_CLASSIFICATION_REASONS:
+        if not any(f.code == reason and f.severity == "error" for f in findings):
             findings.append(
                 VerificationFinding(
                     reason,
@@ -468,7 +477,7 @@ def _check_checksums(  # noqa: PLR0913
                 VerificationFinding("checksum_schema_error", "error", "checksums", str(err))
             )
             return None
-    elif status == "superseded":
+    else:
         src_schema = _find_schema_for_rom(cls.embedded_rom_id, len(raw), checksum_schemas)
         cs_res = (
             verify_checksum_layout(
@@ -477,8 +486,6 @@ def _check_checksums(  # noqa: PLR0913
             if src_schema is not None
             else verify_hitachi_checksums(raw, _dual_sum16_schema(len(raw)))
         )
-    else:
-        cs_res = verify_hitachi_checksums(raw, _dual_sum16_schema(len(raw)))
 
     if cs_res.prefix_mismatch:
         findings.append(
@@ -678,6 +685,7 @@ def verify_rom_image(  # noqa: PLR0913
         or status == "superseded"
         or bool(combined_blocked)
         or write_mode == "full"
+        or any(code in _REQUIRES_FULL_COMPAT_CODES for code, _sev, _msg, _addr in compat_issues)
     )
     rom_id = cls.base_xmlid or (cls.embedded_rom_id or extract_embedded_rom_id(raw) or "")
     return VerificationReport(

@@ -1178,6 +1178,83 @@ def test_hitachi_provider_verify_rom_image_preflight_blocks_defects() -> None:
     assert cross_res.ok is True, cross_res.detail
     assert bytes(sim.flash[LOW_ROM_END:]) == jk78_stock[LOW_ROM_END:]
 
+    # 7. Known ROM ID (1ME3B) with unknown_code_fingerprint still rejects corrupt runtime32.
+    rom_1me3b = next((repo_root / "rom-images").rglob("*1ME3B*stock*.bin")).read_bytes()
+    tampered_1me3b = bytearray(rom_1me3b)
+    tampered_1me3b[0x20100] ^= 0x01
+    recalc_dual_sum16(tampered_1me3b)
+    with pytest.raises(hf.FlashSafetyViolationError, match="checksum_domain_invalid"):
+        provider.verify_target_image(bytes(tampered_1me3b), mode="full")
+
+    # 8. Donor-prefix splice guards: same-layout donor passes full verify + constraints;
+    #    cross-layout donor (stock or VQBH) fails closed with reference_layout_mismatch.
+    donor_1me3b = rom_1a44h[:LOW_ROM_END] + rom_1me3b[LOW_ROM_END:]
+    rep_donor_ok = provider.verify_target_image(donor_1me3b, reference_image=rom_1me3b, mode="full")
+    assert rep_donor_ok is not None and rep_donor_ok.ok is True
+    c_donor_ref = provider.evaluate_write_constraints(donor_1me3b, reference_image=rom_1me3b)
+    assert c_donor_ref.requires_full_write is True
+    with pytest.raises(ValueError, match="synthetic donor-prefix"):
+        provider.evaluate_write_constraints(donor_1me3b)
+
+    with pytest.raises(hf.FlashSafetyViolationError, match="reference_layout_mismatch"):
+        provider.verify_target_image(rom_1a44h, reference_image=rom_1me3b, mode="full")
+
+    donor_jk78_on_1pn5a = rom_1a44h[:LOW_ROM_END] + jk78_stock[LOW_ROM_END:]
+    with pytest.raises(hf.FlashSafetyViolationError, match="reference_layout_mismatch"):
+        provider.verify_target_image(donor_jk78_on_1pn5a, reference_image=jk_stock, mode="full")
+
+    # Cross-layout donor with VQBH v2 (or rebadged unknown ROM ID) also fails closed.
+    donor_vqbh_7mfk = rom_1a44h[:LOW_ROM_END] + jk_patched[LOW_ROM_END:]
+    with pytest.raises(hf.FlashSafetyViolationError, match="reference_layout_mismatch"):
+        provider.verify_target_image(donor_vqbh_7mfk, reference_image=jk78_stock, mode="full")
+
+    donor_rebadged = bytearray(donor_jk78_on_1pn5a)
+    donor_rebadged[0x8204:0x820F] = b"1ZZ99Z00000"
+    donor_rebadged[0x820F:0x821A] = b"1ZZ99Z00000"
+    recalc_dual_sum16(donor_rebadged)
+    with pytest.raises(hf.FlashSafetyViolationError, match="reference_layout_mismatch"):
+        provider.verify_target_image(bytes(donor_rebadged), reference_image=jk_stock, mode="full")
+
+    # 9. write_rom (auto_cal_only=False) and write_blocks (non-cal blocks) must not feed
+    #    primed/baseline reference into prepare_write_plan when flasher.write_rom receives None.
+    sim_1me3b = HitachiEcuSimulator(rom_1me3b, part_number=b"11ME3B00000")
+    tp_1me3b = IsoTpTransport(sim_1me3b, clock=_clk, sleep=lambda _s: None)
+    provider_1me3b = HitachiCanFlashProvider(
+        HitachiCanPluginConfig(
+            mcu="SH7059",
+            flasher=HitachiFlasherConfig(
+                fast_read_ram_kernel=False,
+                erase_poll_interval_s=0.0,
+                verify_poll_interval_s=0.0,
+                post_reset_delay_s=0.0,
+            ),
+        ),
+        data_pack=repo_pack,
+        clock=_clk,
+        sleep=lambda _s: None,
+    )
+    res_baseline_ignored = provider_1me3b.write_rom(
+        tp_1me3b,
+        donor_1me3b,
+        confirmed=True,
+        auto_cal_only=False,
+        baseline_image=rom_1me3b,
+    )
+    assert res_baseline_ignored.ok is False
+    assert res_baseline_ignored.ecu_modified is False
+    assert "synthetic" in res_baseline_ignored.detail.lower()
+
+    provider_1me3b.prime_reference(tp_1me3b, rom_1me3b)
+    res_blocks_non_cal = provider_1me3b.write_blocks(
+        tp_1me3b,
+        donor_1me3b,
+        [10],
+        confirmed=True,
+    )
+    assert res_blocks_non_cal.ok is False
+    assert res_blocks_non_cal.ecu_modified is False
+    assert "synthetic" in res_blocks_non_cal.detail.lower()
+
 
 def test_hitachi_provider_rejects_raw_can_sm2_connection_fail_closed() -> None:
     """Fail closed when raw-CAN Sm2Connection (hardware_isotp_max_pdu_size is None) is used."""

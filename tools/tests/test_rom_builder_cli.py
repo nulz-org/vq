@@ -426,6 +426,59 @@ def test_devkit_init_prebuilt_and_fail_closed_guards(
     )
     assert not kit_bad_rb.exists()
 
+    # Symlink SHA256SUMS.txt in devkit seal is rejected without overwriting external target.
+    victim = tmp_path / "victim.txt"
+    victim.write_text("do-not-overwrite\n", encoding="utf-8")
+    kit_sym_sums = tmp_path / "kit-sym-sums"
+    assert cli_main(["devkit", "init", str(kit_sym_sums), "--image", str(good_img)]) == 0
+    capsys.readouterr()
+    (kit_sym_sums / "SHA256SUMS.txt").unlink()
+    (kit_sym_sums / "SHA256SUMS.txt").symlink_to(victim)
+    assert cli_main(["devkit", "seal", str(kit_sym_sums)]) == 1
+    assert "symlink" in capsys.readouterr().err.lower()
+    assert victim.read_text(encoding="utf-8") == "do-not-overwrite\n"
+
+    # Symlink devkit root in devkit init fails closed without staging into external target.
+    external_dir = tmp_path / "external-target"
+    external_dir.mkdir()
+    sym_root = tmp_path / "sym-kit"
+    sym_root.symlink_to(external_dir)
+    assert cli_main(["devkit", "init", str(sym_root), "--image", str(good_img)]) == 1
+    assert "symlink" in capsys.readouterr().err.lower()
+    assert list(external_dir.iterdir()) == []
+
+    # Reserved root names (firmware, dashboard, outputs, .DS_Store, SHA256SUMS.txt) rejected.
+    for reserved_name in ("firmware", "dashboard", "outputs", ".DS_Store", "SHA256SUMS.txt"):
+        res_doc_dir = tmp_path / f"docsrc-{reserved_name}"
+        res_doc_dir.mkdir()
+        res_doc = res_doc_dir / reserved_name
+        res_doc.write_text("reserved\n", encoding="utf-8")
+        kit_res = tmp_path / f"kit-res-{reserved_name}"
+        assert (
+            cli_main(
+                [
+                    "devkit",
+                    "init",
+                    str(kit_res),
+                    "--image",
+                    str(good_img),
+                    "--doc",
+                    str(res_doc),
+                ]
+            )
+            == 1
+        )
+        capsys.readouterr()
+        assert not kit_res.exists()
+
+    # Regular file passed as devkit directory returns clean CliError (exit 1), not OSError.
+    not_a_dir = tmp_path / "regular-file"
+    not_a_dir.write_text("file\n", encoding="utf-8")
+    assert cli_main(["devkit", "init", str(not_a_dir), "--image", str(good_img), "--json"]) == 1
+    err_doc = json.loads(capsys.readouterr().out)
+    assert err_doc["ok"] is False
+    assert "not a directory" in err_doc["error"].lower()
+
 
 def test_python_module_entrypoint_subprocess(
     tmp_path: Path,

@@ -582,7 +582,7 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         try:
             plan = self.prepare_write_plan(
                 image,
-                reference_image=eff_ref or eff_baseline,
+                reference_image=eff_baseline if use_primed_probe else eff_ref,
                 mode="auto" if auto_cal_only else "full",
             )
             with self._open_flasher(connection, operation="write") as (flasher, hf_mod):
@@ -648,7 +648,7 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         try:
             plan = self.prepare_write_plan(
                 image,
-                reference_image=primed_ref or verified_read,
+                reference_image=primed_ref if use_primed else verified_read,
                 mode="auto" if (use_primed or use_cal_ref) else "full",
             )
             with self._open_flasher(connection, operation="write") as (flasher, hf_mod):

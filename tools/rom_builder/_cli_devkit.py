@@ -27,6 +27,9 @@ if TYPE_CHECKING:
 
 DEVKIT_SHA256SUMS_NAME = "SHA256SUMS.txt"
 DEVKIT_DEFAULT_OUTPUT_SLOTS: tuple[str, ...] = ("logs", "screens")
+_DEVKIT_RESERVED_ROOT_NAMES: frozenset[str] = frozenset(
+    {DEVKIT_SHA256SUMS_NAME, "firmware", "dashboard", "outputs", ".DS_Store"}
+)
 
 
 @dataclass(frozen=True)
@@ -58,11 +61,49 @@ def _validate_json_file(path: Path) -> None:
         raise CliError(f"invalid JSON in session file {path}: {err}") from err
 
 
+def _reject_symlink_or_wrong_type(path: Path, *, expect_dir: bool, label: str) -> None:
+    if path.is_symlink():
+        raise CliError(f"devkit {label} must not be a symlink: {path}")
+    if path.exists():
+        if expect_dir and not path.is_dir():
+            raise CliError(f"devkit {label} is not a directory: {path}")
+        if not expect_dir and not path.is_file():
+            raise CliError(f"devkit {label} is not a regular file: {path}")
+
+
 def _copy_if_distinct(src: Path, dst: Path) -> None:
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    if src.resolve() == dst.resolve():
-        return
-    shutil.copy2(src, dst)
+    try:
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if src.resolve() == dst.resolve():
+            return
+        shutil.copy2(src, dst)
+    except OSError as err:
+        raise CliError(f"failed to copy {src} -> {dst}: {err}") from err
+
+
+def _rglob_sorted(root: Path, *, action: str) -> list[Path]:
+    try:
+        return sorted(root.rglob("*"))
+    except OSError as err:
+        raise CliError(f"failed to {action} devkit directory {root}: {err}") from err
+
+
+def _sealable_devkit_files(root: Path) -> list[tuple[str, Path]]:
+    files: list[tuple[str, Path]] = []
+    for path in _rglob_sorted(root, action="scan"):
+        rel = path.relative_to(root)
+        if rel.parts and rel.parts[0] == "outputs":
+            if len(rel.parts) == 1 and path.is_symlink():
+                raise CliError("devkit must not contain symlinks: outputs")
+            continue
+        if rel.as_posix() == DEVKIT_SHA256SUMS_NAME:
+            continue
+        if path.is_symlink():
+            raise CliError(f"devkit must not contain symlinks: {rel.as_posix()}")
+        if path.name == ".DS_Store" or not path.is_file():
+            continue
+        files.append((rel.as_posix(), path))
+    return files
 
 
 def seal_devkit(devkit_dir: Path) -> list[tuple[str, str]]:
@@ -71,22 +112,23 @@ def seal_devkit(devkit_dir: Path) -> list[tuple[str, str]]:
     if root.is_symlink() or not root.is_dir():
         raise CliError(f"devkit directory not found: {devkit_dir}")
 
+    sums_path = root / DEVKIT_SHA256SUMS_NAME
+    _reject_symlink_or_wrong_type(sums_path, expect_dir=False, label="checksum manifest")
+
     entries: list[tuple[str, str]] = []
-    for path in sorted(root.rglob("*")):
-        rel = path.relative_to(root)
-        if rel.parts and rel.parts[0] == "outputs":
-            continue
-        if path.name == ".DS_Store" or rel.as_posix() == DEVKIT_SHA256SUMS_NAME:
-            continue
-        if path.is_symlink():
-            raise CliError(f"devkit must not contain symlinks: {rel.as_posix()}")
-        if not path.is_file():
-            continue
-        entries.append((rel.as_posix(), sha256_hex(path.read_bytes())))
+    for rel_posix, path in _sealable_devkit_files(root):
+        try:
+            digest = sha256_hex(path.read_bytes())
+        except OSError as err:
+            raise CliError(f"failed to read devkit file {path}: {err}") from err
+        entries.append((rel_posix, digest))
 
     entries.sort(key=lambda item: item[0])
     sums_text = "".join(f"{digest}  {rel}\n" for rel, digest in entries)
-    (root / DEVKIT_SHA256SUMS_NAME).write_text(sums_text, encoding="utf-8")
+    try:
+        sums_path.write_text(sums_text, encoding="utf-8")
+    except OSError as err:
+        raise CliError(f"failed to write {sums_path}: {err}") from err
     return entries
 
 
@@ -222,6 +264,57 @@ def _verify_rollback_images(
     return verified
 
 
+def _reject_existing_devkit_symlinks(root: Path) -> None:
+    if not root.exists():
+        return
+    for path in _rglob_sorted(root, action="inspect"):
+        rel = path.relative_to(root)
+        if rel.parts and rel.parts[0] == "outputs":
+            continue
+        if path.is_symlink():
+            raise CliError(f"devkit must not contain symlinks: {rel.as_posix()}")
+
+
+def _validate_devkit_target_tree(  # noqa: PLR0913
+    root: Path,
+    *,
+    target_stem: str,
+    rollbacks: Sequence[Path],
+    extra_firmware: Sequence[Path],
+    sessions: Sequence[Path],
+    docs: Sequence[Path],
+    slot_rels: Sequence[Path],
+) -> None:
+    _reject_symlink_or_wrong_type(root, expect_dir=True, label="directory")
+    fw_dir = root / "firmware"
+    dash_dir = root / "dashboard"
+    out_dir = root / "outputs"
+    for label, sub in (("firmware/", fw_dir), ("dashboard/", dash_dir), ("outputs/", out_dir)):
+        _reject_symlink_or_wrong_type(sub, expect_dir=True, label=label)
+    for default_slot in DEVKIT_DEFAULT_OUTPUT_SLOTS:
+        _reject_symlink_or_wrong_type(
+            out_dir / default_slot, expect_dir=True, label=f"outputs/{default_slot}"
+        )
+    for extra_slot in slot_rels:
+        cur = out_dir
+        for part in extra_slot.parts:
+            cur = cur / part
+            _reject_symlink_or_wrong_type(cur, expect_dir=True, label=f"outputs/{extra_slot}")
+
+    target_files: list[tuple[str, Path]] = [
+        ("target firmware", fw_dir / f"{target_stem}.bin"),
+        ("target manifest", fw_dir / f"{target_stem}.manifest.json"),
+        ("checksum manifest", root / DEVKIT_SHA256SUMS_NAME),
+        *((f"rollback {p.name}", fw_dir / p.name) for p in rollbacks),
+        *((f"extra-firmware {p.name}", fw_dir / p.name) for p in extra_firmware),
+        *((f"session {p.name}", dash_dir / p.name) for p in sessions),
+        *((f"doc {p.name}", root / p.name) for p in docs),
+    ]
+    for label, fpath in target_files:
+        _reject_symlink_or_wrong_type(fpath, expect_dir=False, label=label)
+    _reject_existing_devkit_symlinks(root)
+
+
 def _stage_devkit_tree(  # noqa: PLR0913
     root: Path,
     *,
@@ -237,17 +330,9 @@ def _stage_devkit_tree(  # noqa: PLR0913
     fw_dir = root / "firmware"
     dash_dir = root / "dashboard"
     out_dir = root / "outputs"
-    fw_dir.mkdir(parents=True, exist_ok=True)
-    dash_dir.mkdir(parents=True, exist_ok=True)
-    for default_slot in DEVKIT_DEFAULT_OUTPUT_SLOTS:
-        (out_dir / default_slot).mkdir(parents=True, exist_ok=True)
-    for extra_slot in slot_rels:
-        (out_dir / extra_slot).mkdir(parents=True, exist_ok=True)
-
     target_bin_name = f"{target.stem}.bin"
     target_bin_path = fw_dir / target_bin_name
-    target_bin_path.write_bytes(target.data)
-
+    manifest_path = fw_dir / f"{target.stem}.manifest.json"
     manifest = build_image_manifest(
         image_name=target_bin_name,
         report=target.report,
@@ -258,11 +343,20 @@ def _stage_devkit_tree(  # noqa: PLR0913
         superseded_from=target.superseded_from,
     )
     manifest["rollback_images"] = verified_rollbacks
-    manifest_path = fw_dir / f"{target.stem}.manifest.json"
-    manifest_path.write_text(
-        json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=True) + "\n",
-        encoding="utf-8",
-    )
+    try:
+        fw_dir.mkdir(parents=True, exist_ok=True)
+        dash_dir.mkdir(parents=True, exist_ok=True)
+        for default_slot in DEVKIT_DEFAULT_OUTPUT_SLOTS:
+            (out_dir / default_slot).mkdir(parents=True, exist_ok=True)
+        for extra_slot in slot_rels:
+            (out_dir / extra_slot).mkdir(parents=True, exist_ok=True)
+        target_bin_path.write_bytes(target.data)
+        manifest_path.write_text(
+            json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=True) + "\n",
+            encoding="utf-8",
+        )
+    except OSError as err:
+        raise CliError(f"failed to stage devkit directory {root}: {err}") from err
 
     for rb_path in rollbacks:
         _copy_if_distinct(rb_path, fw_dir / rb_path.name)
@@ -331,13 +425,22 @@ def cmd_devkit_init(  # noqa: PLR0913
     verified_rollbacks = _verify_rollback_images(rollbacks, ctx)
     _validate_unique_names(
         "firmware/",
-        {f"{target.stem}.bin", f"{target.stem}.manifest.json"},
+        {f"{target.stem}.bin", f"{target.stem}.manifest.json", ".DS_Store"},
         [*rollbacks, *extra_firmware],
     )
-    _validate_unique_names("dashboard/", set(), sessions)
-    _validate_unique_names("root", {DEVKIT_SHA256SUMS_NAME}, docs)
+    _validate_unique_names("dashboard/", {".DS_Store"}, sessions)
+    _validate_unique_names("root", set(_DEVKIT_RESERVED_ROOT_NAMES), docs)
 
     root = devkit_dir.expanduser()
+    _validate_devkit_target_tree(
+        root,
+        target_stem=target.stem,
+        rollbacks=rollbacks,
+        extra_firmware=extra_firmware,
+        sessions=sessions,
+        docs=docs,
+        slot_rels=slot_rels,
+    )
     target_bin_path, manifest_path = _stage_devkit_tree(
         root,
         target=target,
