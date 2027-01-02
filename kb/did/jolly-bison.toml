@@ -27,6 +27,12 @@ layout = "7mfk"
 address = "0002292c"
 name = "jolly-bison"
 
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "7mfk:0002292c"
+value = "ffffffff"
+
 [[symbol]]
 layout = "jk00c"
 address = "000229c8"

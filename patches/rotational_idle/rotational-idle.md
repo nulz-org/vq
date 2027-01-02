@@ -373,22 +373,19 @@ All multi-byte fields are big-endian:
 
 `ri_engine` also mirrors its active state (`phase == 1`) into bit 6 (`0x40`) of CAN telemetry `telemetry_status` (`0xFFFF5E07`, broadcast in `0x6F8` byte 3) under `SR.I = 15`, clearing bit 6 fail-closed on non-active phases or invalid configuration.
 
-### Service `0x22` Diagnostic DIDs and CAN Telemetry Dynamic Page
+### Telemetry and Diagnostics
 
-Five unused `0x12xx` pointer slots expose live Rotational Idle telemetry over
-CONSULT-III / UDS without colliding with stock or Rolling Launch DIDs:
+Live Rotational Idle telemetry uses **CAN Telemetry v3** (`0x6F0..0x6F8`) and
+**Dynamic Watch** (`0x6F9`) as its sole diagnostic contract, leaving stock
+K-Line and CAN `SID 0x22` pointer tables untouched:
 
-| DID | Pointer address | Target RAM | Width | Name |
-|---|---:|---:|---:|---|
-| `0x1233` | `0x00022968` | `0xFFFF6200` | 2 | `ri_phase_abort` |
-| `0x1242` | `0x000229A4` | `0xFFFF6202` | 2 | `ri_flags_slot` |
-| `0x124D` | `0x000229D0` | `0xFFFF6204` | 2 | `ri_cut_q` |
-| `0x124E` | `0x000229D4` | `0xFFFF620A` | 2 | `ri_air_cmd` |
-| `0x124F` | `0x000229D8` | `0xFFFF6228` | 2 | `ri_total_cuts` |
-
-High-rate CAN telemetry observes the same `0xFFFF6200..0xFFFF6229` bytes via
-CAN Telemetry v3 Dynamic Watch (`0x6F9`, starter presets `rotational_idle` and
-`rotational_idle_isc`) without altering the fixed CAN telemetry frame layout.
+- **Fixed CAN Telemetry v3 frame:** `0x6F8` byte 3 bit 6 (`telemetry_status`,
+  `0xFFFF5E07`, `12.21 Hz`) mirrors active Rotational Idle state (`phase == 1`).
+- **Dynamic Watch (`0x6F9`):** observes the owned RAM range
+  (`0xFFFF6200..0xFFFF623F`) via the verified catalog
+  (`defs/telemetry/can-telemetry-watch-catalog.json`) and starter presets
+  `rotational_idle` and `rotational_idle_isc` without altering the fixed CAN
+  telemetry frame layout.
 
 ## Cross-ROM Anchor Map
 

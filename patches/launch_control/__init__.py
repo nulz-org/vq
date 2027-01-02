@@ -102,7 +102,6 @@ if TYPE_CHECKING:
     )
     from patches.launch_control.launch_control_layout import (
         DEFAULT_MANIFEST,
-        DiagnosticSlot,
         Layout,
         RamLayout,
         RestoredWord,
@@ -230,7 +229,6 @@ _EXPORTS: dict[str, tuple[str, str]] = {
         name: (_LAY, name)
         for name in (
             "DEFAULT_MANIFEST",
-            "DiagnosticSlot",
             "Layout",
             "RamLayout",
             "RestoredWord",
@@ -303,7 +301,6 @@ __all__ = [
     "Branch",
     "Calibration",
     "Composition",
-    "DiagnosticSlot",
     "EfficiencyTable",
     "Flag",
     "Inputs",

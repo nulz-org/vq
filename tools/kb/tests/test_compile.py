@@ -1158,7 +1158,7 @@ class ProfileAdapterTest(unittest.TestCase):
         self.assertIn("cruise_free", canonical)
         self.assertIn("eeprom_persistence", canonical)
         self.assertIn("rolling_hooks", canonical)
-        self.assertIn("rolling_diagnostics", canonical)
+        self.assertNotIn("rolling_diagnostics", canonical)
         self.assertIn("rolling_symbols", canonical)
         self.assertEqual(profiles.render_profiles(document, fields), text)
         self.assertEqual(profiles.correspondence(repo.ROOT), {})
@@ -1189,7 +1189,12 @@ class ProfileAdapterTest(unittest.TestCase):
         self.assertEqual(rolling.status, "supported")
         self.assertIn("displaced_periodic_task", rolling.props["hooks"])
         self.assertTrue(rolling.props["allocations"])
-        self.assertEqual(rolling.props["allocations"]["flags"]["address"], "ffff5d42")
+        self.assertEqual(
+            rolling.props["allocations"]["rolling_launch_phase"]["address"], "ffff5d40"
+        )
+        self.assertEqual(
+            rolling.props["allocations"]["rolling_launch_abort_reason"]["address"], "ffff5d41"
+        )
         self.assertEqual(m.targets[("rolling_launch", "jk00d")].status, "planned")
         runtime = m.targets[("runtime", "1nd")]
         self.assertEqual(runtime.props["header_anchor_addr"], "0017fe00")

@@ -12537,7 +12537,7 @@
           "size": 48
         }
       },
-      "shard_sha256": "bf624ee809eb432b3c04dead31312a32c637fa643b74332bbadf36361ff0527c",
+      "shard_sha256": "f62daef6e3fb722e0a9f26c69fc4064f0076745fba374f289ab469b4b37b3ccc",
       "status": "ready",
       "supported_features": [
         "map_switching",
@@ -15582,6 +15582,6 @@
     ]
   },
   "pack_format": "patch-pack-sharded-v1",
-  "pack_version": "v1-6e7f42aa1140",
+  "pack_version": "v1-42ccd2a138b0",
   "schema_version": 1
 }

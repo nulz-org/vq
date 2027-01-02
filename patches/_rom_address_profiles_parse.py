@@ -505,7 +505,7 @@ def _profile_fields(
             }
         )
     if capabilities.rolling_launch:
-        expected.update({"rolling_hooks", "rolling_diagnostics", "rolling_symbols"})
+        expected.update({"rolling_hooks", "rolling_symbols"})
     if capabilities.map_switching or capabilities.can_telemetry:
         expected.add("can_symbols")
     if capabilities.can_telemetry:
@@ -520,6 +520,7 @@ def _profile_fields(
         optional = (
             "can_hooks",
             "telemetry_sources",
+            "rolling_diagnostics",
             "ignition_unreferenced_routine",
             "telemetry_zero_source",
             *PROFILE_OPTIONAL_FIELDS,
@@ -710,7 +711,7 @@ def _parse_profile(layout_id: str, row: object, context: str) -> AddressProfile:
                 expected_rolling_diagnostic_keys(cvtc_model),
                 f"{context}.rolling_diagnostics",
             )
-            if capabilities.rolling_launch
+            if "rolling_diagnostics" in table
             else ()
         ),
         rolling_symbols=(

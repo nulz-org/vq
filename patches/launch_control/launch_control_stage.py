@@ -112,10 +112,6 @@ def _require_launch_base(source: bytes, layout: launch_control_layout.Layout, co
                 f"{context}: Launch Control base hook {hook.key} is "
                 f"{value:#x}, expected {hook.stock:#x}"
             )
-    for item in layout.diagnostics:
-        value = read_integer(source, item.pointer_address, 4, layout.byte_order)
-        if value != item.stock:
-            raise PatchError(f"{context}: DID {item.did:#06x} pointer is occupied")
 
 
 def _validate_calibration(

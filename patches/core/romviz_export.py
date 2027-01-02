@@ -11,23 +11,6 @@ if TYPE_CHECKING:
     from patches.core.layout import Anchor, AssemblyUnit, CodeRegion, Hook
 
 
-class _DiagnosticSlotLike(Protocol):
-    @property
-    def did(self) -> int: ...
-
-    @property
-    def name(self) -> str: ...
-
-    @property
-    def pointer_address(self) -> int: ...
-
-    @property
-    def target(self) -> int: ...
-
-    @property
-    def width(self) -> int: ...
-
-
 class _CodeDataLayoutLike(Protocol):
     @property
     def assembly_units(self) -> Sequence[AssemblyUnit]: ...
@@ -44,11 +27,6 @@ class _HooksLayoutLike(Protocol):
 class _AnchorsLayoutLike(Protocol):
     @property
     def anchors(self) -> Sequence[Anchor]: ...
-
-
-class _DiagnosticsLayoutLike(Protocol):
-    @property
-    def diagnostics(self) -> Sequence[_DiagnosticSlotLike]: ...
 
 
 @dataclass(frozen=True)
@@ -239,19 +217,6 @@ def export_anchors(layout: _AnchorsLayoutLike) -> tuple[RomvizAnchor, ...]:
     )
 
 
-def export_diagnostics(layout: _DiagnosticsLayoutLike) -> tuple[RomvizDid, ...]:
-    return tuple(
-        RomvizDid(
-            did=item.did,
-            name=item.name,
-            pointer_address=item.pointer_address,
-            target=item.target,
-            width=item.width,
-        )
-        for item in layout.diagnostics
-    )
-
-
 __all__ = [
     "RomvizAnchor",
     "RomvizCodeRegion",
@@ -266,6 +231,5 @@ __all__ = [
     "RomvizSpan",
     "export_anchors",
     "export_code_and_data",
-    "export_diagnostics",
     "export_hooks",
 ]

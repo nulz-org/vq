@@ -1,4 +1,4 @@
-# Authoritative storage, hook, and diagnostic contract for exact JK08A
+# Authoritative storage and hook contract for exact JK08A
 # Rotational Idle (`RICF` v2).
 #
 # Layers on top of the complete SHA-locked CAN telemetry composition without
@@ -8,8 +8,8 @@ schema_version = 1
 rom = "JK08A"
 byte_order = "big"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
-base_composition_sha256 = "e9e4039bc6386d3e4f6ee69b129bdc6bdf4b669c31f37177f89e5572530b92ca"
-expected_composition_sha256 = "d6d5b503244afe4db17fb9f20974e41a2b1dc35429805acbf99bc5147bbd9059"
+base_composition_sha256 = "39e6fc382be57411b62b63d15d64ca813069944764f94eeff276caa1d01981b4"
+expected_composition_sha256 = "21978b94f9797154953f7f08072a9633241289742965868633a3c7fdd99ed3ea"
 free_rom_start = 0x000D8000
 free_rom_end = 0x000E1C2A
 owned_rom_start = 0x000D8000
@@ -247,43 +247,3 @@ width = 4
 stock = 0x00054D3E
 replacement = 0x000D8340
 purpose = "Run stock 0x00054D3E inside injector_event_isr, then execute the 6-cylinder rotated fuel-cut decision on pending mask 0xFFFF2228."
-
-[[diagnostic]]
-did = 0x1233
-pointer_address = 0x00022968
-stock = 0xFFFFFFFF
-target = 0xFFFF6200
-width = 2
-name = "ri_phase_abort"
-
-[[diagnostic]]
-did = 0x1242
-pointer_address = 0x000229A4
-stock = 0xFFFFFFFF
-target = 0xFFFF6202
-width = 2
-name = "ri_flags_slot"
-
-[[diagnostic]]
-did = 0x124D
-pointer_address = 0x000229D0
-stock = 0xFFFFFFFF
-target = 0xFFFF6204
-width = 2
-name = "ri_cut_q"
-
-[[diagnostic]]
-did = 0x124E
-pointer_address = 0x000229D4
-stock = 0xFFFFFFFF
-target = 0xFFFF620A
-width = 2
-name = "ri_air_cmd"
-
-[[diagnostic]]
-did = 0x124F
-pointer_address = 0x000229D8
-stock = 0xFFFFFFFF
-target = 0xFFFF6228
-width = 2
-name = "ri_total_cuts"

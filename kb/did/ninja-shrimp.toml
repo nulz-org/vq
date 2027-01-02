@@ -27,6 +27,12 @@ layout = "7mfk"
 address = "000228e4"
 name = "ninja-shrimp"
 
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "7mfk:000228e4"
+value = "ffffffff"
+
 [[symbol]]
 layout = "jk00c"
 address = "00022980"

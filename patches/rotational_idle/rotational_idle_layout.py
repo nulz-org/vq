@@ -1,4 +1,4 @@
-"""Validated ROM, RAM, hook, DID, and reserve model for Rotational Idle."""
+"""Validated ROM, RAM, hook, and reserve model for Rotational Idle."""
 
 from __future__ import annotations
 
@@ -27,16 +27,6 @@ class RamLayout:
 
 
 @dataclass(frozen=True)
-class DiagnosticSlot:
-    did: int
-    pointer_address: int
-    stock: int
-    target: int
-    width: int
-    name: str
-
-
-@dataclass(frozen=True)
 class Layout:
     schema_version: int
     rom: str
@@ -53,7 +43,6 @@ class Layout:
     code_regions: tuple[common.CodeRegion, ...]
     assembly_units: tuple[common.AssemblyUnit, ...]
     hooks: tuple[common.Hook, ...]
-    diagnostics: tuple[DiagnosticSlot, ...]
 
     @property
     def code_region_by_key(self) -> dict[str, common.CodeRegion]:
@@ -132,7 +121,6 @@ def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
             "code_region",
             "assembly_unit",
             "hook",
-            "diagnostic",
         ),
         path.name,
     )
@@ -226,23 +214,6 @@ def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
                 purpose=row["purpose"],
             )
         )
-    diagnostics = []
-    for index, row in enumerate(raw["diagnostic"]):
-        _require_keys(
-            row,
-            ("did", "pointer_address", "stock", "target", "width", "name"),
-            f"diagnostic[{index}]",
-        )
-        diagnostics.append(
-            DiagnosticSlot(
-                did=row["did"],
-                pointer_address=row["pointer_address"],
-                stock=row["stock"],
-                target=row["target"],
-                width=row["width"],
-                name=row["name"],
-            )
-        )
     default_cfg = bytes.fromhex("".join(raw["default_configuration"].split()))
     layout = Layout(
         schema_version=raw["schema_version"],
@@ -270,7 +241,6 @@ def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
         code_regions=tuple(code_regions),
         assembly_units=tuple(assembly_units),
         hooks=tuple(hooks),
-        diagnostics=tuple(diagnostics),
     )
     validate_structure(layout)
     return layout
@@ -326,22 +296,10 @@ def _validate_units_and_regions(layout: Layout) -> None:
             raise ValueError(f"ROM spans overlap: {left.key} and {right.key}")
 
 
-def _validate_diagnostics(layout: Layout) -> None:
-    for diag in layout.diagnostics:
-        if diag.width != 2:
-            raise ValueError(f"diagnostic {diag.name}: expected 2-byte width")
-        target_span = common.AddressRange(
-            diag.target, diag.target + diag.width, f"did.{diag.did:04x}"
-        )
-        if not layout.ram.active.contains(target_span):
-            raise ValueError(f"diagnostic {diag.name}: target outside active RAM")
-
-
 def validate_structure(layout: Layout) -> None:
     _validate_rom_and_config(layout)
     _validate_ram(layout)
     _validate_units_and_regions(layout)
-    _validate_diagnostics(layout)
 
 
 def validate_assembled_blob(unit: common.AssemblyUnit, blob: bytes) -> bytes:
@@ -383,7 +341,7 @@ def export_romviz(layout: Layout, label: str = "Rotational Idle") -> rv.RomvizPa
         site_hooks=(),
         families=(),
         hooks=rv.export_hooks(layout),
-        diagnostics=rv.export_diagnostics(layout),
+        diagnostics=(),
         free_rom=rv.RomvizSpan(layout.free_rom.start, layout.free_rom.end),
         reserved_rom=rv.RomvizSpan(layout.reserved_rom.start, layout.reserved_rom.end),
     )

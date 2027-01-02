@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     from kb.model import Builder, SymbolKey
 
 DECODER = Path("tools/diagnostics/sid22_inventory.py")
+DISCOVERY = Path("tools/diagnostics/_sid22_discovery.py")
 CANONICAL = "7mfk"
 SOURCE_KINDS = ("ram", "reg", "tbl", "const")
 ASSEMBLED = "paired"
@@ -53,7 +54,7 @@ class _Sid22Decoder(Protocol):
 
 def inputs(root: Path) -> list[str]:
     _ = root
-    return [DECODER.as_posix()]
+    return [DECODER.as_posix(), DISCOVERY.as_posix()]
 
 
 def _decoder(root: Path) -> _Sid22Decoder:

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from patches import _target_symbols_features, launch_control, live_tuning, runtime_targets
+from tools.rom_builder import HOOK_KIND_BRANCH12, HOOK_KIND_FLASH_PTR
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -158,6 +159,39 @@ def _derive_extra_hook_stocks(spec: LayoutBuildSpec) -> dict[str, str]:
     return extra
 
 
+def _derive_extra_hook_kinds(
+    spec: LayoutBuildSpec,
+    extra_hooks: dict[str, str],
+) -> dict[str, str]:
+    kinds_out: dict[str, str] = {}
+    for addr_hex, stock_hex in sorted(extra_hooks.items()):
+        addr = int(addr_hex, 16)
+        default_kind = (
+            frozenset({HOOK_KIND_BRANCH12})
+            if len(bytes.fromhex(stock_hex)) == 2
+            else frozenset({HOOK_KIND_FLASH_PTR})
+        )
+        explicit = spec.hook_kinds_by_address.get(addr)
+        if explicit is not None and explicit != default_kind:
+            if len(explicit) != 1:
+                got = sorted(explicit)
+                raise ValueError(
+                    f"extra hook {addr:#08x} requires a single explicit kind, got {got}"
+                )
+            kinds_out[addr_hex] = next(iter(explicit))
+    return kinds_out
+
+
+def _attach_extra_hooks(out: dict[str, Any], spec: LayoutBuildSpec) -> None:
+    extra_hooks = _derive_extra_hook_stocks(spec)
+    if not extra_hooks:
+        return
+    out["extra_hook_stocks"] = extra_hooks
+    extra_kinds = _derive_extra_hook_kinds(spec, extra_hooks)
+    if extra_kinds:
+        out["extra_hook_kinds"] = extra_kinds
+
+
 def _serialize_intervals(intervals: Sequence[Any]) -> list[list[Any]]:
     return [[iv.start, iv.end, iv.label] for iv in intervals]
 
@@ -249,9 +283,7 @@ def serialize_layout_build_spec(
         out["conditional_unit_min_sizes"] = [
             _serialize_conditional_min(r) for r in spec.conditional_unit_min_sizes
         ]
-    extra_hooks = _derive_extra_hook_stocks(spec)
-    if extra_hooks:
-        out["extra_hook_stocks"] = extra_hooks
+    _attach_extra_hooks(out, spec)
     if spec.allowed_non_window_hook_values:
         out["allowed_non_window_hook_values"] = {
             f"{addr:x}": sorted(b.hex() for b in vals)

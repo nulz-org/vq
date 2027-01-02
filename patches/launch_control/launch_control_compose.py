@@ -2,10 +2,10 @@
 
 Extends the complete SHA-locked Map Switching (MSCF v2) composition with all
 13 Launch Control SH-2E assembly units, 8 hook words (including 0x180/0x1F9
-tachometer chaining), 12 diagnostic DID pointers, one validated 110-byte
-LCCF v1 configuration record, and the 82-byte efficiency table E[0..40]
-derived from stock spark-efficiency curve F. Stored checksum fields remain
-unchanged and this module performs no output-file write.
+tachometer chaining), one validated 110-byte LCCF v1 configuration record, and
+the 82-byte efficiency table E[0..40] derived from stock spark-efficiency curve
+F. Stored checksum fields remain unchanged and this module performs no
+output-file write.
 """
 
 from __future__ import annotations
@@ -79,12 +79,6 @@ def composition_write_ranges(
         core_layout.AddressRange(item.address, item.address + item.width, f"restored.{item.key}")
         for item in layout.restored_words
     )
-    ranges.extend(
-        core_layout.AddressRange(
-            item.pointer_address, item.pointer_address + 4, f"did.{item.did:04x}"
-        )
-        for item in layout.diagnostics
-    )
     ranges.sort(key=lambda item: (item.start, item.end, item.key))
     for left, right in pairwise(ranges):
         if left.overlaps(right):
@@ -154,15 +148,6 @@ def _validate_base_hooks(layout: launch_control_layout.Layout, base: bytes) -> N
                 f"hook {hook.key} at {hook.address:#x} holds {actual:#010x}, "
                 f"expected base word {hook.stock:#010x}"
             )
-    for item in layout.diagnostics:
-        actual = int.from_bytes(
-            base[item.pointer_address : item.pointer_address + 4], layout.byte_order
-        )
-        if actual != item.stock:
-            raise ValueError(
-                f"DID {item.did:#06x} at {item.pointer_address:#x} holds {actual:#010x}, "
-                f"expected {item.stock:#010x}"
-            )
 
 
 def _validate_write_set(
@@ -221,10 +206,6 @@ def compose(  # noqa: PLR0913
         data[hook.address : hook.address + hook.width] = hook.replacement.to_bytes(
             hook.width, layout.byte_order
         )
-    for item in layout.diagnostics:
-        data[item.pointer_address : item.pointer_address + 4] = item.target.to_bytes(
-            4, layout.byte_order
-        )
     composed = bytes(data)
     changed_bytes, permitted_write_bytes = _validate_write_set(base_bytes, composed, ranges)
     sha256 = hashlib.sha256(composed).hexdigest()
@@ -245,7 +226,7 @@ def compose(  # noqa: PLR0913
         permitted_write_bytes=permitted_write_bytes,
         instruction_count=layout.assembled_instruction_count,
         code_entry_count=len(layout.code_regions),
-        diagnostic_count=len(layout.diagnostics),
+        diagnostic_count=0,
         checksums_recalculated=False,
     )
 

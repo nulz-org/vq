@@ -1201,6 +1201,44 @@
         ]
       },
       "default_base_can_id": 1776,
+      "extra_hook_kinds": {
+        "228e0": "ram_ptr",
+        "228e4": "ram_ptr",
+        "228e8": "ram_ptr",
+        "228f4": "ram_ptr",
+        "228f8": "ram_ptr",
+        "22910": "ram_ptr",
+        "22918": "ram_ptr",
+        "2292c": "ram_ptr",
+        "22938": "ram_ptr",
+        "2293c": "ram_ptr",
+        "22940": "ram_ptr",
+        "22964": "ram_ptr",
+        "22968": "ram_ptr",
+        "229a4": "ram_ptr",
+        "229d0": "ram_ptr",
+        "229d4": "ram_ptr",
+        "229d8": "ram_ptr"
+      },
+      "extra_hook_stocks": {
+        "228e0": "ffffffff",
+        "228e4": "ffffffff",
+        "228e8": "ffffffff",
+        "228f4": "ffffffff",
+        "228f8": "ffffffff",
+        "22910": "ffffffff",
+        "22918": "ffffffff",
+        "2292c": "ffffffff",
+        "22938": "ffffffff",
+        "2293c": "ffffffff",
+        "22940": "ffffffff",
+        "22964": "ffffffff",
+        "22968": "ffffffff",
+        "229a4": "ffffffff",
+        "229d0": "ffffffff",
+        "229d4": "ffffffff",
+        "229d8": "ffffffff"
+      },
       "flash_groups": {
         "can_telemetry": [
           {
@@ -2176,19 +2214,7 @@
           "hcan1_recovery_init|c3b10|000c338a|can_control|0|f||||"
         ],
         "launch_control": [
-          "dwell_arming_divider|296c0|00021ce0|lc_spark_cut|40|f||||",
-          "did_1211_phase_abort_reason|228e0|ffffffff|lc_base_ram|0|r||||",
-          "did_1212_flags|228e4|ffffffff|lc_base_ram|2|r||||",
-          "did_1213_map_branch_snapshot|228e8|ffffffff|lc_base_ram|4|r||||",
-          "did_1216_run_ticks|228f4|ffffffff|lc_base_ram|6|r||||",
-          "did_1217_rearm_ticks|228f8|ffffffff|lc_base_ram|8|r||||",
-          "did_1224_captured_rpm_native|2292c|ffffffff|lc_base_ram|a|r||||",
-          "did_1227_target_speed|22938|ffffffff|lc_base_ram|c|r||||",
-          "did_1228_torque_fraction|2293c|ffffffff|lc_base_ram|e|r||||",
-          "did_1229_speed_error|22940|ffffffff|lc_base_ram|10|r||||",
-          "did_121d_integrator|22910|ffffffff|lc_base_ram|12|r||||",
-          "did_121f_torque_command|22918|ffffffff|lc_base_ram|16|r||||",
-          "did_1232_spark_cut_counters|22964|ffffffff|lc_base_ram|1c|r||||"
+          "dwell_arming_divider|296c0|00021ce0|lc_spark_cut|40|f||||"
         ],
         "live_tuning": [
           "fin_26770_2607c|2607c|00026770|lt_hooks|0|f||||",
@@ -2290,11 +2316,6 @@
           "ltft_learning_permit|57e64|00058740|ri_wrappers|e8|f||||",
           "iavl_task|21a98|00054134|ri_wrappers|108|f||||",
           "injector_event_callee|2c0c0|00054d3e|ri_injector_cut|0|f||||",
-          "did_1233_ri_phase_abort|22968|ffffffff|ri_state_ram|0|r||||",
-          "did_1242_ri_flags_slot|229a4|ffffffff|ri_state_ram|2|r||||",
-          "did_124d_ri_cut_q|229d0|ffffffff|ri_state_ram|4|r||||",
-          "did_124e_ri_air_cmd|229d4|ffffffff|ri_state_ram|a|r||||",
-          "did_124f_ri_total_cuts|229d8|ffffffff|ri_state_ram|28|r||||",
           "ri_standalone_rx_dispatch|21850|000c3b14|ri_wrappers|140|f||||map_switching"
         ]
       },

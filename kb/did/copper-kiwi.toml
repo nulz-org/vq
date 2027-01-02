@@ -27,6 +27,12 @@ layout = "7mfk"
 address = "000228e8"
 name = "copper-kiwi"
 
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "7mfk:000228e8"
+value = "ffffffff"
+
 [[symbol]]
 layout = "jk00c"
 address = "00022984"

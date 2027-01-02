@@ -503,7 +503,16 @@ def build_layout_spec_from_patch_pack(
         for f, a, u, ms_h in (str(raw).split("|"),)
     )
     hook_stock, extra_hooks = _assemble_hook_stocks(static_hooks, chain_addrs, chain_stocks, bspec)
-    hook_kinds = derive_hook_kinds_for_spec(static_hooks, chain_addrs, chain_parts, extra_hooks)
+    extra_hook_kinds = {
+        int(ah, 16): str(kind) for ah, kind in (bspec.get("extra_hook_kinds") or {}).items()
+    }
+    hook_kinds = derive_hook_kinds_for_spec(
+        static_hooks,
+        chain_addrs,
+        chain_parts,
+        extra_hooks,
+        extra_hook_kinds=extra_hook_kinds or None,
+    )
     allowed_non_win = {
         int(ah, 16): frozenset(bytes.fromhex(str(v)) for v in vals)
         for ah, vals in (bspec.get("allowed_non_window_hook_values") or {}).items()

@@ -261,9 +261,11 @@ class RotationalIdleCompositionTests(unittest.TestCase):
         rotational_idle_assembly.validate_assembly_sources(layout)
         comp = rotational_idle_compose.compose(layout=layout)
         self.assertEqual(len(comp.data), 0x100000)
-        self.assertEqual(comp.diagnostic_count, 5)
+        self.assertEqual(comp.diagnostic_count, 0)
         self.assertEqual(comp.code_entry_count, 12)
         self.assertEqual(comp.sha256, layout.expected_composition_sha256)
+        for slot_addr in (0x00022968, 0x000229A4, 0x000229D0, 0x000229D4, 0x000229D8):
+            self.assertEqual(comp.data[slot_addr : slot_addr + 4], b"\xff\xff\xff\xff")
 
 
 class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
@@ -302,7 +304,9 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
         built = build_rom.build_image(self.stock, rom="JK08A", profile=parsed)
         self.assertEqual(built.rotational_idle_configuration, custom_ri.to_bytes())
         self.assertGreater(built.rotational_idle_instruction_count, 1000)
-        self.assertEqual(built.rotational_idle_diagnostic_count, 5)
+        self.assertEqual(built.rotational_idle_diagnostic_count, 0)
+        for slot_addr in (0x00022968, 0x000229A4, 0x000229D0, 0x000229D4, 0x000229D8):
+            self.assertEqual(built.data[slot_addr : slot_addr + 4], b"\xff\xff\xff\xff")
 
         extraction = extract_calibration.extract(built.data, rom="JK08A")
         self.assertEqual(extraction.rotational_idle, custom_ri)
@@ -433,6 +437,28 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
             self.assertEqual(classification.telemetry, "current")
             upgraded = build_rom.upgrade_image(historical_image, rom="JK08A")
             self.assertEqual(upgraded.data, built_5layer)
+
+    def test_pre_450_image_with_17_kline_dids_classifies_strips_and_upgrades_cleanly(self):
+        from patches._runtime_endpoints_legacy import (
+            HISTORICAL_LC_DIAGNOSTIC_SLOTS,
+            HISTORICAL_RI_DIAGNOSTIC_SLOTS,
+            HISTORICAL_RI_KLINE_DIDS_STATE,
+        )
+
+        built = build_rom.build_image(self.stock, rom="JK08A").data
+        legacy = bytearray(built)
+        for addr, target_ram in (*HISTORICAL_LC_DIAGNOSTIC_SLOTS, *HISTORICAL_RI_DIAGNOSTIC_SLOTS):
+            legacy[addr : addr + 4] = target_ram.to_bytes(4, "big")
+        legacy_bytes = bytes(rom_checksums.recalculate(legacy, self.target.checksum_layout))
+
+        classification = runtime_endpoints.classify_runtime(legacy_bytes, self.target, "pre-450")
+        self.assertEqual(classification.rolling, "current")
+        self.assertEqual(classification.rotational_idle, HISTORICAL_RI_KLINE_DIDS_STATE)
+
+        upgraded = build_rom.upgrade_image(legacy_bytes, rom="JK08A")
+        self.assertEqual(upgraded.data, built)
+        for addr, _ in (*HISTORICAL_LC_DIAGNOSTIC_SLOTS, *HISTORICAL_RI_DIAGNOSTIC_SLOTS):
+            self.assertEqual(upgraded.data[addr : addr + 4], b"\xff\xff\xff\xff")
 
     def test_relocated_rom_rejects_custom_rotational_idle_profile(self):
         jk00d = runtime_targets.load_runtime_target("JK00D")

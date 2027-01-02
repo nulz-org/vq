@@ -1,4 +1,4 @@
-"""Validated ROM, RAM, hook, DID, and composition layout for JK08A Launch Control (LCCF v1)."""
+"""Validated ROM, RAM, hook, and composition layout for JK08A Launch Control (LCCF v1)."""
 
 from __future__ import annotations
 
@@ -30,16 +30,6 @@ class RamLayout:
 
 
 @dataclass(frozen=True)
-class DiagnosticSlot:
-    did: int
-    pointer_address: int
-    stock: int
-    target: int
-    width: int
-    name: str
-
-
-@dataclass(frozen=True)
 class RestoredWord:
     key: str
     address: int
@@ -63,7 +53,6 @@ class Layout:
     code_regions: tuple[common.CodeRegion, ...]
     assembly_units: tuple[common.AssemblyUnit, ...]
     hooks: tuple[common.Hook, ...]
-    diagnostics: tuple[DiagnosticSlot, ...]
     restored_words: tuple[RestoredWord, ...]
     hold_actuator: bool = True
     payloads_ready: bool = True
@@ -218,17 +207,8 @@ def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
         )
         for item in raw["hook"]
     )
-    diagnostics = tuple(
-        DiagnosticSlot(
-            did=item["did"],
-            pointer_address=item["pointer_address"],
-            stock=item["stock"],
-            target=item["target"],
-            width=item["width"],
-            name=item["name"],
-        )
-        for item in raw.get("diagnostic", ())
-    )
+    if raw.get("diagnostic"):
+        raise ValueError(f"{path}: SID 0x22 [[diagnostic]] entries are retired")
     restored_words = tuple(
         RestoredWord(
             key=item["key"],
@@ -268,7 +248,6 @@ def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
         code_regions=regions,
         assembly_units=units,
         hooks=hooks,
-        diagnostics=diagnostics,
         restored_words=restored_words,
     )
 
@@ -331,6 +310,6 @@ def export_romviz(layout: Layout, label: str = "Launch Control") -> rv.RomvizPat
         site_hooks=(),
         families=(),
         hooks=rv.export_hooks(layout),
-        diagnostics=rv.export_diagnostics(layout),
+        diagnostics=(),
         free_rom=rv.RomvizSpan(layout.free_rom.start, layout.free_rom.end),
     )

@@ -27,6 +27,12 @@ layout = "7mfk"
 address = "00022940"
 name = "placid-bullmastiff"
 
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "7mfk:00022940"
+value = "ffffffff"
+
 [[symbol]]
 layout = "jk00c"
 address = "000229dc"

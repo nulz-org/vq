@@ -130,6 +130,7 @@ def test_canonical_7mfk_layout_is_folded_into_the_shared_registry(layouts, profi
         allocator.MemoryWindow("secondary", 0xFFFF0C00, 0xFFFF1000, True, False),
     )
     assert base.enabled_capabilities == {"map_switching", "rolling_launch", "can_telemetry"}
+    assert base.rolling_diagnostics == ()
     assert base.telemetry_unavailable == ()
     assert base.telemetry_zero_source is None
     assert base.cruise_free is not None

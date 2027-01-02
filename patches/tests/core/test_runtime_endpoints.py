@@ -43,7 +43,7 @@ def closed(data):
 
 
 def installed_rolling_layer(rom, configuration):
-    """Stock bytes with the current Launch Control units, hooks and DIDs."""
+    """Stock bytes with the current Launch Control units and hooks."""
     layout = target(rom).launch_control_layout
     data = bytearray(target(rom).stock_image.data)
     for unit in layout.assembly_units:
@@ -51,10 +51,6 @@ def installed_rolling_layer(rom, configuration):
     for hook in layout.hooks:
         data[hook.address : hook.address + hook.width] = hook.replacement.to_bytes(
             hook.width, layout.byte_order
-        )
-    for item in layout.diagnostics:
-        data[item.pointer_address : item.pointer_address + 4] = item.target.to_bytes(
-            4, layout.byte_order
         )
     data[layout.configuration.start : layout.configuration.end] = configuration
     return bytes(data)

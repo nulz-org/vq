@@ -59,10 +59,6 @@ def _require_complete_launch_endpoint(
         actual = read_integer(source, hook.address, hook.width, layout.byte_order)
         if actual != hook.replacement:
             raise PatchError(f"{context}: Launch Control hook {hook.key} differs")
-    for item in layout.diagnostics:
-        actual = read_integer(source, item.pointer_address, 4, layout.byte_order)
-        if actual != item.target:
-            raise PatchError(f"{context}: Launch Control DID {item.did:#06x} differs")
     configuration = source[layout.configuration.start : layout.configuration.end]
     try:
         valid = launch_control.Calibration.from_bytes(configuration).is_valid()

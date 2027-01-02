@@ -90,6 +90,42 @@ therefore index records in an adjacent ROM table. This is read-side aliasing,
 not evidence that the resulting DID is declared or semantically valid. Runtime
 profiles use only inventoried DIDs and never rely on that behavior.
 
+#### Parallel CAN service-0x22 publisher and bus divergences
+
+JK08A also carries an independent CAN `SID 0x22` publisher at
+`0x000C8828..0x000C8A78` (with companion CAN `SID 0x2C` dynamic local-ID
+references at `0x000C9550..0x000C955C`) and a separate four-family pointer
+table block backed by its own support bitmaps (`0x00011DDD..0x00011DFD`):
+
+| CAN DID family | Pointer table | Record shape | Declared entries | Publisher bound |
+|---|---|---|---:|---|
+| `0x11xx` | `0x24C6C..0x24E5C` | 124 records, 4-byte stride; lows `00`, `20`, `40`, `60` return four sequential bytes, others one byte | 79 | explicit bound |
+| `0x12xx` | `0x24E5C..0x24FA0` | 81 records, 4-byte stride; lows `00`, `20`, `40` return four sequential bytes, others two bytes | 60 | explicit bound |
+| `0x13xx` | `0x24FA0..0x25048` | 21 records, 8-byte stride; low `00` returns four sequential bytes, others two independently addressed bytes | 20 | explicit bound |
+| `0x15xx` | `0x25048..0x250E8` | 20 records, 8-byte stride; low `00` returns four sequential bytes, others two independently addressed bytes | 19 | explicit bound |
+
+The CAN table declares 178 entries (including dynamic `0x120B`); families
+`0x14xx` and `0x16xx` are absent from CAN `SID 0x22` (served via other CAN
+services). While JK08A's K-Line and CAN support bitmaps match across all
+shared families, 35 declared DIDs point to different RAM source addresses
+between K-Line and CAN (10 in `0x11xx`, 7 in `0x12xx`, and 18 in `0x15xx`),
+plus one CAN-only (`0x1122`) and four K-Line-only (`0x113E..0x1142` skipping
+`0x1140`) entries in `0x11xx`. Notably, in `0x12xx`:
+
+| DID | K-Line source | CAN source |
+|---|---:|---:|
+| `0x1206` | `0xFFFF23C8` | `0xFFFF233C` |
+| `0x1207` | `0xFFFF23CA` | `0xFFFF233E` |
+| `0x120D` | `0xFFFF269E` | `0xFFFF27A2` |
+| `0x120E` | `0xFFFF26A2` | `0xFFFF27A6` |
+| `0x120F` | `0xFFFF2756` | `0xFFFF285A` |
+| `0x1210` | `0xFFFF275E` | `0xFFFF2862` |
+| `0x1218` | `0xFFFF23FA` | `0xFFFF236E` |
+
+Inspect the complete dual-bus layout and divergence table via
+`uv run python -m tools.diagnostics.sid22_inventory --layout JK08A --bus both`
+and `--divergences`.
+
 ## J1979 Mode 01 publication
 
 `FUN_00035856`, reached from `FUN_00035634` while the session selector

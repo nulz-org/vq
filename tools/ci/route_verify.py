@@ -185,6 +185,7 @@ KB_TESTS_EXACT = frozenset(
         "patches/map_switching/map-switching-layout.toml",
         "patches/rotational_idle/rotational-idle-layout.toml",
         "patches/tests/core/test_rom_address_profiles.py",
+        "tools/diagnostics/_sid22_discovery.py",
         "tools/diagnostics/sid22_inventory.py",
         "tools/ghidra/decompile.py",
         "tools/ghidra/decompile.sh",
