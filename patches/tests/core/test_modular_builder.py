@@ -1014,10 +1014,15 @@ def test_all_33_layouts_live_tuning_extractor_invariants_s1_m1_and_imp2d_inline(
             assert lt_syms["LT_HAS_IMP2D_INLINE"] == 1
             assert lt_syms["LT_HOOK_R4_4"] == ext.stock_hook_symbols["LT_HOOK_R4_4"]
             assert any(h.hook_offset == 0x270 for h in ext.hook_sites)
-            assert any(
-                h.target_unit_key == "lt_hooks" and h.target_offset == 0x270
-                for h in spec.static_hooks_by_feature["live_tuning"]
-            )
+            if layout_id == "1cj1b":
+                assert spec.capabilities["live_tuning"].supported is False
+                assert "live_tuning" not in spec.static_hooks_by_feature
+            else:
+                assert spec.capabilities["live_tuning"].supported is True
+                assert any(
+                    h.target_unit_key == "lt_hooks" and h.target_offset == 0x270
+                    for h in spec.static_hooks_by_feature["live_tuning"]
+                )
         else:
             imp2d_false_split.append(layout_id)
             assert lt_syms["LT_HAS_IMP2D_INLINE"] == 0

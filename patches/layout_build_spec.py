@@ -1,8 +1,10 @@
-"""Layer-0 ``LayoutBuildSpec`` factory for all 7 supported VQ ROM layouts."""
+"""Layer-0 ``LayoutBuildSpec`` factory for all 33 qualified VQ ROM layouts."""
 
 from __future__ import annotations
 
+import tomllib
 from functools import cache
+from pathlib import Path
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
@@ -55,16 +57,33 @@ def load_default_bundle() -> TemplateBundle:
     return runtime_targets.load_template_bundle()
 
 
+_LIVE_TUNING_FEATURE_TOML = (
+    Path(__file__).resolve().parents[1] / "kb" / "feature" / "live_tuning.toml"
+)
+
+
+@cache
+def _live_tuning_supported_layouts() -> frozenset[str]:
+    """Read supported ``live_tuning`` layout IDs from ``kb/feature/live_tuning.toml``."""
+    doc = tomllib.loads(_LIVE_TUNING_FEATURE_TOML.read_text(encoding="utf-8"))
+    return frozenset(
+        str(row["layout"]).strip().lower()
+        for row in doc.get("target", ())
+        if isinstance(row, dict) and str(row.get("status", "")).strip().lower() == "supported"
+    )
+
+
 def _capabilities_for_profile(
     profile: rom_address_profiles.AddressProfile,
 ) -> dict[str, FeatureCapability]:
+    lt_supported = profile.layout_id in _live_tuning_supported_layouts()
     if profile.is_canonical_7mfk:
         return {
             "map_switching": FeatureCapability("map_switching", supported=True, requires=()),
             "launch_control": FeatureCapability("launch_control", supported=True, requires=()),
             "can_telemetry": FeatureCapability("can_telemetry", supported=True, requires=()),
             "rotational_idle": FeatureCapability("rotational_idle", supported=True, requires=()),
-            "live_tuning": FeatureCapability("live_tuning", supported=True, requires=()),
+            "live_tuning": FeatureCapability("live_tuning", supported=lt_supported, requires=()),
         }
     return {
         "map_switching": FeatureCapability("map_switching", supported=True, requires=()),
@@ -73,7 +92,7 @@ def _capabilities_for_profile(
             "can_telemetry", supported=profile.capabilities.can_telemetry, requires=()
         ),
         "rotational_idle": FeatureCapability("rotational_idle", supported=False),
-        "live_tuning": FeatureCapability("live_tuning", supported=True, requires=()),
+        "live_tuning": FeatureCapability("live_tuning", supported=lt_supported, requires=()),
     }
 
 

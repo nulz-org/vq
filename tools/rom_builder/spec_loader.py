@@ -178,8 +178,28 @@ _FUSED_ABI_LIMIT: Mapping[str, int] = MappingProxyType({"exp2d": 17, "exp1d": 9,
 _FUSED_ABI_STRIDE = 0x10
 
 
+def _verify_fused_callsite_symbol(
+    sym_key: str,
+    interp: int,
+    lt_layered: Mapping[str, Any],
+    lt_standalone: Mapping[str, Any],
+) -> None:
+    for sym_label, sym_map in (
+        ("lt_stock_symbols_layered", lt_layered),
+        ("lt_stock_symbols_standalone", lt_standalone),
+    ):
+        if sym_key not in sym_map:
+            raise BuildPlanError(f"fused callsite {sym_key} missing from {sym_label}")
+        if int(sym_map[sym_key]) != interp:
+            raise BuildPlanError(
+                f"fused callsite {sym_key} mismatch: callsite {interp:#08x} != "
+                f"{sym_label} {int(sym_map[sym_key]):#08x}"
+            )
+
+
 def _expand_fused_callsite_hooks(
     shard_doc: Mapping[str, Any],
+    bspec: Mapping[str, Any],
     existing_lt_hooks: tuple[StaticHookSpec, ...],
 ) -> tuple[StaticHookSpec, ...]:
     raw_groups = shard_doc.get("fused_live_tuning_callsites")
@@ -187,11 +207,14 @@ def _expand_fused_callsite_hooks(
         raise BuildPlanError(
             "fused_hooks_from_callsites requires non-empty shard fused_live_tuning_callsites"
         )
-    existing_addrs = {
-        h.address
-        for h in existing_lt_hooks
-        if h.only_when_feature_present is None and h.only_when_feature_absent is None
-    }
+    lt_layered = bspec.get("lt_stock_symbols_layered")
+    lt_standalone = bspec.get("lt_stock_symbols_standalone")
+    if not isinstance(lt_layered, Mapping) or not isinstance(lt_standalone, Mapping):
+        raise BuildPlanError(
+            "fused_hooks_from_callsites requires lt_stock_symbols_layered and "
+            "lt_stock_symbols_standalone"
+        )
+    existing_addrs = {h.address for h in existing_lt_hooks}
     abi_counts: dict[str, int] = dict.fromkeys(_FUSED_ABI_BASE, 0)
     expanded: list[StaticHookSpec] = []
     seen_addrs: set[int] = set()
@@ -208,6 +231,9 @@ def _expand_fused_callsite_hooks(
             )
         abi_counts[abi] = slot_idx + 1
         interp = int(grp["interp"])
+        _verify_fused_callsite_symbol(
+            f"LT_FUSED_{abi.upper()}_{slot_idx}", interp, lt_layered, lt_standalone
+        )
         stock = interp.to_bytes(4, "big")
         target_off = _FUSED_ABI_BASE[abi] + slot_idx * _FUSED_ABI_STRIDE
         for addr in decode_fused_callsite_sites(grp, label=f"fused_live_tuning_callsites[{g_idx}]"):
@@ -447,7 +473,7 @@ def build_layout_spec_from_patch_pack(
     }
     if bspec.get("fused_hooks_from_callsites") is True:
         static_hooks["live_tuning"] = _expand_fused_callsite_hooks(
-            shard_doc, static_hooks.get("live_tuning", ())
+            shard_doc, bspec, static_hooks.get("live_tuning", ())
         )
     data_sections = {
         fid: tuple(

@@ -503,3 +503,141 @@ def test_ltcf_structural_tampering_rejected_fail_closed(
         match="partial or unknown Live Tuning state",
     ):
         _roundtrip.verify_roundtrip(tampered_rom, "JK08A")
+
+
+def test_verify_plus1_byte_loader_fail_closed_edge_cases() -> None:
+    """Verify _verify_plus1_byte_loader rejects delay-slot, aliasing, indirect, and branch gaps."""
+    from patches.live_tuning._live_tuning_extract_common import _verify_plus1_byte_loader
+
+    def _make_rom(words: tuple[int, ...], *, callee_words: tuple[int, ...] = ()) -> bytes:
+        buf = bytearray(0x400)
+        base = 0x100
+        for idx, word in enumerate(words):
+            struct.pack_into(">H", buf, base + idx * 2, word)
+        callee_base = 0x200
+        for idx, word in enumerate(callee_words):
+            struct.pack_into(">H", buf, callee_base + idx * 2, word)
+        return bytes(buf)
+
+    load_r8 = 0xD810  # mov.l @(disp,pc), r8 (at 0x100)
+    read_p1_r8 = 0x8481  # mov.b @(1,r8), r0
+    read_0_r8 = 0x6080  # mov.b @r8, r0
+    nop = 0x0009
+    rts = 0x000B
+    bra_self = 0xAFFE  # bra +0
+    mov_r8_r5 = 0x6583  # mov r8, r5 (aliases base reg r8 into r5)
+    jsr_r4 = 0x440B  # jsr @r4
+    bf_fwd = 0x8B02  # bf +4
+    add_1_r8 = 0x7801  # add #1, r8
+    push_r8 = 0x2F86  # mov.l r8, @-r15
+    # bsr at 0x104 -> target = (0x104 + 4) + disp*2 = 0x200 => disp = (0x200 - 0x108)//2 = 0x7C
+    bsr_0x200 = 0xB07C
+
+    # Clean +1 read terminated by rts; nop -> PASS.
+    assert _verify_plus1_byte_loader(_make_rom((load_r8, read_p1_r8, rts, nop)), 0x100, 8) is True
+
+    # Disallowed offset-0 read inside rts delay slot -> FAIL.
+    assert (
+        _verify_plus1_byte_loader(_make_rom((load_r8, read_p1_r8, rts, read_0_r8)), 0x100, 8)
+        is False
+    )
+
+    # Disallowed offset-0 read inside bra delay slot -> FAIL.
+    assert (
+        _verify_plus1_byte_loader(_make_rom((load_r8, read_p1_r8, bra_self, read_0_r8)), 0x100, 8)
+        is False
+    )
+
+    # Clean bsr whose callee pushes r8 and has a benign nop delay slot -> PASS.
+    assert (
+        _verify_plus1_byte_loader(
+            _make_rom(
+                (load_r8, read_p1_r8, bsr_0x200, nop, rts, nop),
+                callee_words=(push_r8, rts, nop),
+            ),
+            0x100,
+            8,
+        )
+        is True
+    )
+
+    # Disallowed offset-0 read inside bsr delay slot (even when callee pushes r8) -> FAIL.
+    assert (
+        _verify_plus1_byte_loader(
+            _make_rom(
+                (load_r8, read_p1_r8, bsr_0x200, read_0_r8, rts, nop),
+                callee_words=(push_r8, rts, nop),
+            ),
+            0x100,
+            8,
+        )
+        is False
+    )
+
+    # Base-register aliasing mov r8, r5 -> FAIL.
+    assert (
+        _verify_plus1_byte_loader(_make_rom((load_r8, read_p1_r8, mov_r8_r5, rts, nop)), 0x100, 8)
+        is False
+    )
+
+    # Indirect call jsr @r4 -> FAIL.
+    assert (
+        _verify_plus1_byte_loader(_make_rom((load_r8, read_p1_r8, jsr_r4, nop, rts, nop)), 0x100, 8)
+        is False
+    )
+
+    # Conditional branch AFTER saw_plus1 whose taken path reads offset 0 -> FAIL.
+    # bf_fwd at 0x104 -> target = 0x104 + 4 + 2*2 = 0x10C (word index 6 = read_0_r8).
+    assert (
+        _verify_plus1_byte_loader(
+            _make_rom((load_r8, read_p1_r8, bf_fwd, rts, nop, nop, read_0_r8, rts, nop)),
+            0x100,
+            8,
+        )
+        is False
+    )
+
+    # Conditional branch AFTER saw_plus1 whose taken path escapes the verified window -> FAIL.
+    bf_far = 0x8B7F  # bf +254 -> 0x206 > 0x200
+    assert (
+        _verify_plus1_byte_loader(_make_rom((load_r8, read_p1_r8, bf_far, rts, nop)), 0x100, 8)
+        is False
+    )
+
+    # Conditional branch AFTER saw_plus1 whose BOTH paths safely return/overwrite -> PASS.
+    assert (
+        _verify_plus1_byte_loader(
+            _make_rom((load_r8, read_p1_r8, bf_fwd, rts, nop, nop, 0xE800, rts, nop)),
+            0x100,
+            8,
+        )
+        is True
+    )
+
+    # Delayed conditional branch (bt/s) with disallowed offset-0 read in delay slot -> FAIL.
+    bts_fwd = 0x8D02  # bt/s +4
+    assert (
+        _verify_plus1_byte_loader(
+            _make_rom((load_r8, read_p1_r8, bts_fwd, read_0_r8, rts, nop, rts, nop)),
+            0x100,
+            8,
+        )
+        is False
+    )
+
+    # Unconditional bra whose target reads offset 0 -> FAIL.
+    bra_to_idx5 = 0xA001  # at 0x104 -> 0x104 + 4 + 2 = 0x10A (index 5)
+    assert (
+        _verify_plus1_byte_loader(
+            _make_rom((load_r8, read_p1_r8, bra_to_idx5, nop, nop, read_0_r8, rts, nop)),
+            0x100,
+            8,
+        )
+        is False
+    )
+
+    # Pointer arithmetic add #1, r8 -> FAIL.
+    assert (
+        _verify_plus1_byte_loader(_make_rom((load_r8, read_p1_r8, add_1_r8, rts, nop)), 0x100, 8)
+        is False
+    )

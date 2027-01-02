@@ -271,7 +271,11 @@ def _load_live_tuning_context(rom: str) -> dict[str, Any] | None:
             sub_off = int(family.selected_offset)
             for slot_idx, addr in enumerate(family.all_slot_addresses):
                 ms_limiters[addr] = (scalar_spec.scalar_id, sub_off, slot_idx)
-        elif not is_fused and family.adapter in ("full_dfco_adapter", "idle_ignition_adapter"):
+        elif not is_fused and family.adapter in (
+            "full_dfco_adapter",
+            "idle_ignition_adapter",
+            "idle_ignition_pool_2_adapter",
+        ):
             ms_implicit_1d.update(family.all_slot_addresses)
 
     dual_maf_b1, dual_maf_b2, direct_read_addrs = _resolve_projected_live_anchors(profile)

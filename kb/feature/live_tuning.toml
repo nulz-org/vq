@@ -1,0 +1,150 @@
+title = "Live Tuning"
+summary = """
+Dynamic RamTune runtime (LTCF v1) redirecting live map, axis, and scalar \
+reads into RAM over CRC-protected CAN commands."""
+specs = ["patches/live_tuning/live-tuning.md"]
+
+[[target]]
+layout = "1ba0a"
+status = "supported"
+
+[[target]]
+layout = "1bf0a"
+status = "supported"
+note = """
+Zero-table-free ICC sibling ROM 1BF2A remains fail-closed blocked \
+(MailboxAllocationError); 1BF0A is live-tunable."""
+
+[[target]]
+layout = "1bu4a"
+status = "supported"
+
+[[target]]
+layout = "1ca4a"
+status = "supported"
+note = """
+Zero-table-free ICC sibling ROMs 1CA5A and 1CJ1A remain fail-closed blocked \
+(MailboxAllocationError); 1CA4A, 1CJ0A, and 1CL0A are live-tunable."""
+
+[[target]]
+layout = "1cj0c"
+status = "supported"
+
+[[target]]
+layout = "1cj1b"
+status = "unsupported"
+note = """
+Sole image 1CJ1B is a zero-table-free ICC ROM: all 30 HCAN1 mailbox table \
+slots are occupied, so CAN Telemetry uses off-table MB31 while Live Tuning \
+is fail-closed blocked (MailboxAllocationError)."""
+
+[[target]]
+layout = "1ek7a"
+status = "supported"
+
+[[target]]
+layout = "1mb6a"
+status = "supported"
+
+[[target]]
+layout = "1me3b"
+status = "supported"
+
+[[target]]
+layout = "1mh2a"
+status = "supported"
+
+[[target]]
+layout = "1my2a"
+status = "supported"
+
+[[target]]
+layout = "1nb0a"
+status = "supported"
+
+[[target]]
+layout = "1nd"
+status = "supported"
+
+[[target]]
+layout = "1nf2d"
+status = "supported"
+
+[[target]]
+layout = "1nh0c"
+status = "supported"
+
+[[target]]
+layout = "1nh0d"
+status = "supported"
+
+[[target]]
+layout = "1nk6a"
+status = "supported"
+
+[[target]]
+layout = "1pn5a"
+status = "supported"
+
+[[target]]
+layout = "1ww3b"
+status = "supported"
+
+[[target]]
+layout = "3wj0c"
+status = "supported"
+
+[[target]]
+layout = "6ga0b"
+status = "supported"
+
+[[target]]
+layout = "6gc0b"
+status = "supported"
+
+[[target]]
+layout = "6ge0c"
+status = "supported"
+
+[[target]]
+layout = "6wa0b"
+status = "supported"
+
+[[target]]
+layout = "7mfk"
+status = "supported"
+
+[[target]]
+layout = "ey00e"
+status = "supported"
+
+[[target]]
+layout = "jk00c"
+status = "supported"
+
+[[target]]
+layout = "jk00d"
+status = "supported"
+
+[[target]]
+layout = "jk71b"
+status = "supported"
+
+[[target]]
+layout = "jk75c"
+status = "supported"
+
+[[target]]
+layout = "jk78c"
+status = "supported"
+note = """
+LT, MS+LT, MS+LT+mspe, and CT+LT fit within the 18.6 KiB free Flash window \
+(auto-sized 2,176 B RAM pool); MS+CT+LT fails closed with AllocationError."""
+
+[[target]]
+layout = "jl20a"
+status = "supported"
+
+[[target]]
+layout = "jl26b"
+status = "supported"

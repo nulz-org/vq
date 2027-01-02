@@ -8,14 +8,17 @@ RAM-backed calibration editing (**Dynamic RamTune**) across the Hitachi CAN
 SH7058 and SH7059 VQ HR / VHR ECU families.
 
 - **Implementation status:** Live Tuning (`LTCF v1`) is implemented across all
-  33 qualified ECM layouts (177 live-tunable ROMs across 16 `SH7059` and 17
-  `SH7058` layouts) via the modular Layer-0 `VQBH v2` ROM builder and committed
-  `defs/patch-pack/` shards, alongside the exact canonical `7MFK` 5-layer
-  runtime (`MSCF -> LCCF -> CAN Telemetry -> RICF -> LTCF`) and `1ME3B`
-  standalone/layered runtimes. Four zero-table-free ICC ROMs (`1BF2A`, `1CA5A`,
-  `1CJ1A`, `1CJ1B`) remain fail-closed blocked for Live Tuning because no
-  table-backed HCAN1 TX mailbox is available, and `6gg0c` (`unqualified_1ux0e_image`,
-  6 ROMs) remains deferred. `23710-JK08A` passed full vehicle qualification
+  32 live-tunable qualified ECM layouts (177 live-tunable ROMs across 16
+  `SH7059` and 16 `SH7058` layouts) via the modular Layer-0 `VQBH v2` ROM
+  builder and committed `defs/patch-pack/` shards, alongside the exact
+  canonical `7MFK` 5-layer runtime (`MSCF -> LCCF -> CAN Telemetry -> RICF ->
+  LTCF`) and `1ME3B` standalone/layered runtimes. Layout support is declared in
+  `kb/feature/live_tuning.toml` (projected to `rom-images/support-matrix.md`
+  and read by `patches/layout_build_spec.py`). Four zero-table-free ICC ROMs
+  remain fail-closed blocked for Live Tuning because no table-backed HCAN1 TX
+  mailbox is available: sole-image layout `1cj1b` (`1CJ1B`, marked
+  `unsupported`) plus ICC siblings `1BF2A` (`1bf0a`), `1CA5A`, and `1CJ1A`
+  (`1ca4a`); `6gg0c` (`unqualified_1ux0e_image`, 6 ROMs) remains deferred. `23710-JK08A` passed full vehicle qualification
   (`can_telemetry.v3_vehicle_2026_12_30` in `patches/hardware-results.toml`),
   and `23710-1ME3B` passed KOEO hardware bench qualification in both standalone
   (`sh7059_ram_test.1me3b_bench_2026_12_29`) and layered CAN Telemetry v3
@@ -29,7 +32,7 @@ SH7058 and SH7059 VQ HR / VHR ECU families.
     `Map Switching` (`MSCF v2`, dedicated HCAN1 `MB22` RX `0x6FF` / `MB26` TX
     `0x6FE`) and modular `VQBH v2` builds (including layered composition over
     `CAN Telemetry v3`).
-- **Composition dependencies (all 33 qualified layouts):**
+- **Composition dependencies (all 32 live-tunable layouts):**
   - `CAN Telemetry v3` is **optional**. When absent, Live Tuning installs its
     standalone HCAN1 init, main poll, SLE1 completion ISR, and CRC-16 helper
     (`LT_STANDALONE_CAN=1`, `0x500`-byte wrappers). When present, Live Tuning
@@ -44,8 +47,8 @@ SH7058 and SH7059 VQ HR / VHR ECU families.
     (`only_when_feature_absent="map_switching"`) redirect stock Ignition, Fuel,
     DFCO, and Idle Ignition callers directly to `lt_hooks`, while limiter
     scalar IDs return `ERR_UNAVAILABLE`.
-  - **Flash/RAM budget note (`jk78c`):** 32 of 33 qualified layouts fit all 6
-    Live Tuning combinations (including `MS+CT+LT+mspe`) with auto-sized RAM
+  - **Flash/RAM budget note (`jk78c`):** 31 of 32 live-tunable layouts fit all
+    6 Live Tuning combinations (including `MS+CT+LT+mspe`) with auto-sized RAM
     pools (`2,048..24,640 B`). On the tight `jk78c` layout (`18.6 KiB` free
     Flash), `LT`, `MS+LT`, `MS+LT+mspe`, and `CT+LT` fit while `MS+CT+LT`
     exceeds verified free Flash and fails closed with `AllocationError`.
@@ -55,10 +58,11 @@ SH7058 and SH7059 VQ HR / VHR ECU families.
     `exp1d`, 13 `r4`), `LT_HAS_EARLY_RAM_INIT=1` (cold/warm early RAM clear
     and warm startup chain), and verified `addr - 1` scalar shadow hooks on
     `1my2a` and `6ga0b`.
-  - **18 split layouts (17 `SH7058` + `1nd` `SH7059`, 31 ROMs):** Use
+  - **17 live-tunable split layouts (16 `SH7058` + `1nd` `SH7059`, 27 live-tunable
+    ROMs; `1cj1b` unsupported due to sole-image ICC `1CJ1B`):** Use
     `live-tuning-hooks.s` (5 finishers, 6 axis cores, 3 explicit-1D wrappers,
     and 4..5 `r4` hooks including `LT_HAS_IMP2D_INLINE=1` / `LT_HOOK_R4_4` for
-    `request_transition_duration_table` on the 16 non-`7mfk`/`jl20a` splits).
+    `request_transition_duration_table` on the 15 non-`7mfk`/`jl20a` splits).
     The four VQ37VHR split layouts (`1nd`, `jk71b`, `jk75c`, `jk78c`) enable
     `LT_HAS_EARLY_RAM_INIT=1` and VQ37 limiter shadows (`LT_VQ37_LIMITERS=1`).
 

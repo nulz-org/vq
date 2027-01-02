@@ -513,3 +513,45 @@ def test_four_icc_roms_fail_closed_in_plugin_providers(
     assert vq_plugin.live_tuning_provider.supports_rom(stock_def) is False
     ov_res = vq_plugin.overlay_provider.resolve_overlay(raw, stock_def)
     assert ov_res is None or ov_res.overlay is None
+
+
+def test_non_legacy_rom_never_falls_back_to_jk08a_hr_scalar_specs(
+    vq_plugin: VqPlatformPlugin,
+    rom_defs_by_rom: Mapping[str, Mapping[str, Any]],
+) -> None:
+    """Non-legacy layouts (e.g. 1ND0A) must never fall back to JK08A HR scalar descriptors."""
+    raw = rom_homology.load_image("1ND0A").data
+    built = vq_plugin.rom_builder_provider.build(
+        raw, sdk.RomBuilderRequest(selected_features=("live_tuning",))
+    )
+    base_stub = types.SimpleNamespace(rom_id=types.SimpleNamespace(xmlid="1ND0A"))
+    ov_res = vq_plugin.overlay_provider.resolve_overlay(built.rom_bytes, base_stub)
+    assert ov_res is not None and ov_res.overlay is not None
+
+    rom_def = _build_merged_rom_def(rom_defs_by_rom["1ND0A"], ov_res.overlay)
+    assert rom_def.live_tuning is not None
+    config_addr = int(rom_def.live_tuning.protocol_meta["config_addr"])
+    session: Any = _FleetRomSession(rom_def, built.rom_bytes)
+    dummy_tp: Any = _SimulatedLtTransport(built.rom_bytes, config_addr, rom_def)
+    mgr = plugin_lt.VqLiveTuningManager(session, dummy_tp, initial_active_map_slot=0)
+
+    # 1ND0A LT-only has direct_scalars 0..6 only; IDs 7/8/9 must return None (not JK08A HR specs).
+    assert mgr._scalar_spec(0) is not None
+    assert mgr._scalar_spec(7) is None
+    assert mgr._scalar_spec(8) is None
+    assert mgr._scalar_spec(9) is None
+    assert mgr._is_mscf_scalar_id(7) is True
+    assert mgr._is_mscf_scalar_id(8) is True
+
+    # Even with empty direct_scalars metadata, 1ND0A must not inherit JK08A fallback scalars.
+    empty_pm = dict(rom_def.live_tuning.protocol_meta)
+    empty_pm["direct_scalars"] = []
+    empty_lt = sdk.LiveTuningRomMeta(
+        protocol=rom_def.live_tuning.protocol,
+        protocol_meta=empty_pm,
+    )
+    empty_def = _FleetRomDef(rom_id=rom_def.rom_id, live_tuning=empty_lt, tables=rom_def.tables)
+    empty_session: Any = _FleetRomSession(empty_def, built.rom_bytes)
+    empty_mgr = plugin_lt.VqLiveTuningManager(empty_session, dummy_tp, initial_active_map_slot=0)
+    assert empty_mgr._all_scalar_specs() == ()
+    assert empty_mgr._scalar_spec(0) is None

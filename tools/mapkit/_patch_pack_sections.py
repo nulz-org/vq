@@ -276,38 +276,9 @@ def build_donor_runtime_spec(
             "rolling_launch": p.capabilities.rolling_launch,
             "can_telemetry": p.capabilities.can_telemetry,
         },
-        "map_families": dict(p.map_families),
-        "map_hooks": {h.key: {"address": h.address, "stock": h.stock} for h in p.map_hooks},
-        "map_symbols": dict(p.map_symbols),
-        "can_hooks": {h.key: {"address": h.address, "stock": h.stock} for h in p.can_hooks},
-        "can_symbols": dict(p.can_symbols),
     }
     if p.live_tuning_pool_size is not None:
         out["live_tuning_pool_size"] = p.live_tuning_pool_size
-    if p.cruise_free is not None:
-        cf = p.cruise_free
-        out["cruise_free"] = {
-            "brake_mask": cf.brake_mask,
-            "port_ready_mask": cf.port_ready_mask,
-            "hcan1_init_mask": cf.hcan1_init_mask,
-            "rx_new_frame_mask": cf.rx_new_frame_mask,
-            "mil_mask": cf.mil_mask,
-        }
-    if p.eeprom_persistence is not None:
-        ee = p.eeprom_persistence
-        out["eeprom_persistence"] = {
-            "page_a_address": ee.page_a_address,
-            "page_b_address": ee.page_b_address,
-            "pcdr_cs_mask": ee.pcdr_cs_mask,
-            "pldr_ig_mask": ee.pldr_ig_mask,
-            "ig_on_mask": ee.ig_on_mask,
-            "start_mask": ee.start_mask,
-            "shutdown_req_mask": ee.shutdown_req_mask,
-            "vbat_min_raw": ee.vbat_min_raw,
-            "startup_cold_return_pc": ee.startup_cold_return_pc,
-            "startup_warm_return_pc": ee.startup_warm_return_pc,
-            "startup_shared_pointer": ee.startup_shared_pointer,
-        }
     if build_spec_obj is not None:
         out["build_spec"] = serialize_layout_build_spec(build_spec_obj, p)
     return out

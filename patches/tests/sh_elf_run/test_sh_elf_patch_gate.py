@@ -97,10 +97,10 @@ def pipeline(driver, monkeypatch, tmp_path):
         "verify_launch_control": {"instruction_count": 2163, "covered_instructions": 2163},
         "verify_decoupled_archetypes": {"ri_standalone": 86, "lc_standalone": 10},
         "verify_live_tuning_fleet": {
-            "layouts": 33,
-            "elves": 66,
+            "layouts": 32,
+            "elves": 64,
             "deep_elves": 10,
-            "smoke_elves": 56,
+            "smoke_elves": 54,
             "checks": 5000,
         },
     }
@@ -167,7 +167,7 @@ def test_default_gate_runs_each_patch_stage_without_stock_or_receipt_modules(pip
     assert "VQ_SH_ELF_VERIFY status=PASS scope=full " in report and "stock_code_" not in report
     assert "live_tuning_instructions=480 live_tuning_covered=480" in report
     assert "live_tuning_1me3b_instructions=2134 live_tuning_1me3b_covered=2129" in report
-    assert "live_tuning_fleet_elves=66 live_tuning_fleet_checks=5000" in report
+    assert "live_tuning_fleet_elves=64 live_tuning_fleet_checks=5000" in report
 
 
 def _stages(report):

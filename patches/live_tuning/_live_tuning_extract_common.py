@@ -219,33 +219,156 @@ def _callee_pushes_reg(rom: bytes, target: int, reg: int) -> bool:
 def _is_disallowed_reg_read(w: int, reg: int) -> bool:
     if (w & 0xFF00) in (0x8400, 0x8500) and ((w >> 4) & 0xF) == reg:
         return True
-    zero_reads = (0x6000 | (reg << 4), 0x6001 | (reg << 4), 0x6002 | (reg << 4))
-    return (w & 0xF0FF) in zero_reads
+    rm = (w >> 4) & 0xF
+    rn = (w >> 8) & 0xF
+    if rm == reg and (
+        (w & 0xF00F) in (0x6000, 0x6001, 0x6002, 0x6004, 0x6005, 0x6006, 0x000C, 0x000D, 0x000E)
+        or (w & 0xF000) == 0x5000
+        or ((w & 0xF00F) == 0x6003 and rn != reg)
+    ):
+        return True
+    return (w & 0xF000) == 0x7000 and rn == reg
+
+
+def _is_indirect_branch_or_call(w: int) -> bool:
+    return (w & 0xF0FF) in (0x400B, 0x402B, 0x0003, 0x0023)
+
+
+def _decode_branch_target(pc: int, w: int, *, bits: int) -> int:
+    mask = (1 << bits) - 1
+    sign = 1 << (bits - 1)
+    disp = w & mask
+    if disp & sign:
+        disp -= 1 << bits
+    return pc + 4 + (disp << 1)
+
+
+def _check_delay_slot(
+    rom: bytes,
+    ds_pc: int,
+    max_pc: int,
+    reg: int,
+    read_plus1: int,
+) -> tuple[bool, bool, bool]:
+    """Validate a delay-slot instruction; returns ``(ok, saw_plus1, reg_killed)``."""
+    if ds_pc > max_pc:
+        return False, False, False
+    dw = read_u16(rom, ds_pc)
+    if dw == read_plus1:
+        return True, True, False
+    if _is_disallowed_reg_read(dw, reg) or _is_indirect_branch_or_call(dw):
+        return False, False, False
+    return True, False, _reg_overwritten(dw, reg)
+
+
+def _step_plus1_cond_branch(  # noqa: PLR0913
+    rom: bytes,
+    pc: int,
+    w: int,
+    *,
+    min_pc: int,
+    max_pc: int,
+    reg: int,
+    read_plus1: int,
+    worklist: list[int],
+) -> tuple[bool, bool, int | None]:
+    tgt = _decode_branch_target(pc, w, bits=8)
+    if tgt < min_pc or tgt > max_pc:
+        return False, False, None
+    if (w >> 8) in (0x8D, 0x8F):
+        ok, ds_p1, ds_kill = _check_delay_slot(rom, pc + 2, max_pc, reg, read_plus1)
+        if not ok:
+            return False, False, None
+        if ds_kill:
+            return True, ds_p1, None
+        worklist.append(tgt)
+        return True, ds_p1, pc + 4
+    worklist.append(tgt)
+    return True, False, pc + 2
+
+
+def _step_plus1_control_flow(  # noqa: PLR0913, PLR0911
+    rom: bytes,
+    pc: int,
+    w: int,
+    *,
+    min_pc: int,
+    max_pc: int,
+    reg: int,
+    read_plus1: int,
+    worklist: list[int],
+) -> tuple[bool, bool, int | None]:
+    """Handle one control-flow word; returns ``(ok, saw_plus1, next_pc_or_None)``."""
+    if (w & 0xF000) == 0xB000:
+        tgt = decode_bsr_target(rom, pc)
+        if tgt is None or not (reg >= 8 and _callee_pushes_reg(rom, tgt, reg)):
+            return False, False, None
+        ok, ds_p1, ds_kill = _check_delay_slot(rom, pc + 2, max_pc, reg, read_plus1)
+        return ok, ds_p1, None if ds_kill else pc + 4
+    if w in (0x000B, 0x002B):
+        ok, ds_p1, _ = _check_delay_slot(rom, pc + 2, max_pc, reg, read_plus1)
+        return ok, ds_p1, None
+    if (w & 0xF000) == 0xA000:
+        ok, ds_p1, ds_kill = _check_delay_slot(rom, pc + 2, max_pc, reg, read_plus1)
+        if not ok:
+            return False, False, None
+        if not ds_kill:
+            tgt = _decode_branch_target(pc, w, bits=12)
+            if tgt < min_pc or tgt > max_pc:
+                return False, False, None
+            worklist.append(tgt)
+        return True, ds_p1, None
+    if (w >> 8) in _CONDITIONAL_BRANCH:
+        return _step_plus1_cond_branch(
+            rom,
+            pc,
+            w,
+            min_pc=min_pc,
+            max_pc=max_pc,
+            reg=reg,
+            read_plus1=read_plus1,
+            worklist=worklist,
+        )
+    return True, False, None if _reg_overwritten(w, reg) else pc + 2
 
 
 def _verify_plus1_byte_loader(rom: bytes, load_pc: int, reg: int) -> bool:
-    """Verify ``mov.l @(pool),rN`` strictly reads ``mov.b @(1,rN),r0`` and never offset 0."""
-    saw_plus1 = False
-    read_plus1 = 0x8401 | (reg << 4)
+    """Verify via bounded CFG walk that ``rN`` strictly reads ``@(1,rN)`` on all paths."""
+    min_pc = load_pc + 2
     max_pc = min(len(rom) - 2, load_pc + 256)
-    pc = load_pc + 2
-    while pc <= max_pc:
-        w = read_u16(rom, pc)
-        if w == read_plus1:
-            saw_plus1 = True
-        elif _is_disallowed_reg_read(w, reg):
-            return False
-        elif (w & 0xF000) == 0xB000:
-            tgt = decode_bsr_target(rom, pc)
-            if tgt is None or not (reg >= 8 and _callee_pushes_reg(rom, tgt, reg)):
+    read_plus1 = 0x8401 | (reg << 4)
+    saw_plus1 = False
+    worklist: list[int] = [min_pc]
+    visited: set[int] = set()
+
+    while worklist:
+        pc: int | None = worklist.pop()
+        while pc is not None:
+            if pc < min_pc or pc > max_pc:
                 return False
-            pc += 4
-            continue
-        elif w in (0x000B, 0x002B) or (w & 0xF000) == 0xA000 or _reg_overwritten(w, reg):
-            break
-        elif (w & 0xFF00) in _CONDITIONAL_BRANCH and not saw_plus1:
-            return False
-        pc += 2
+            if pc in visited:
+                break
+            visited.add(pc)
+            w = read_u16(rom, pc)
+            if w == read_plus1:
+                saw_plus1 = True
+                pc += 2
+                continue
+            if _is_disallowed_reg_read(w, reg) or _is_indirect_branch_or_call(w):
+                return False
+            ok, step_p1, pc = _step_plus1_control_flow(
+                rom,
+                pc,
+                w,
+                min_pc=min_pc,
+                max_pc=max_pc,
+                reg=reg,
+                read_plus1=read_plus1,
+                worklist=worklist,
+            )
+            if not ok:
+                return False
+            saw_plus1 = saw_plus1 or step_p1
     return saw_plus1
 
 
