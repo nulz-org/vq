@@ -210,7 +210,7 @@ def _lt_pool_choices_for_spec(
                 for unit in grp.units:
                     if unit.key == spec.lt_pool_ram_unit_key:
                         max_pool = max(max_pool, int(unit.size))
-        except vqrb.AllocationError:
+        except (vqrb.AllocationError, vqrb.BuildPlanError):
             pass
     max_pool = max(256, (max_pool // 64) * 64) if max_pool >= 256 else 0
     vals = {sz for sz in _LT_POOL_PRESET_SIZES if sz <= max_pool}
@@ -218,12 +218,14 @@ def _lt_pool_choices_for_spec(
         vals.add(int(spec.lt_pool_size))
     if max_pool >= 256:
         vals.add(max_pool)
+    if spec.lt_pool_size > 0:
+        auto_label = f"Auto (Layout Default: {spec.lt_pool_size} B)"
+        auto_desc = f"Use the layout default RAM pool size ({spec.lt_pool_size} B)."
+    else:
+        auto_label = "Auto (Maximum Fit)"
+        auto_desc = "Automatically size RAM pool to the maximum 64-byte aligned fit."
     choices: list[RomBuilderFeatureOptionChoice] = [
-        RomBuilderFeatureOptionChoice(
-            value=0,
-            label="Auto (Maximum Fit)",
-            description="Automatically size RAM pool to the maximum 64-byte aligned fit.",
-        )
+        RomBuilderFeatureOptionChoice(value=0, label=auto_label, description=auto_desc)
     ]
     for sz in sorted(vals):
         lbl = f"{sz // 1024} KiB ({sz} B)" if sz % 1024 == 0 else f"{sz} B"
@@ -512,6 +514,7 @@ def diagnose_failed_budget(  # noqa: PLR0913
     space: str,
     base_image: bytes | None,
     error_message: str,
+    non_erased_flash: bool = False,
 ) -> ResourceBudgetSummary:
     """Produce a failed ``ResourceBudgetSummary`` distinguishing overflow vs fragmentation."""
     raw_windows = spec.flash_windows if space == "flash" else spec.ram_windows
@@ -551,8 +554,9 @@ def diagnose_failed_budget(  # noqa: PLR0913
             largest_group_bytes = sz
             largest_group_label = grp.key
 
+    is_non_erased = non_erased_flash or (space == "flash" and "non-0xff" in error_message.lower())
     overflow = max(0, needed - total_avail)
-    frag_blocked = overflow == 0
+    frag_blocked = overflow == 0 and (not is_non_erased or largest_gap < largest_group_bytes)
     return ResourceBudgetSummary(
         space="flash" if space == "flash" else "ram",
         windows=windows,
@@ -568,6 +572,32 @@ def diagnose_failed_budget(  # noqa: PLR0913
         by_feature_bytes=by_feature,
         notes=error_message,
     )
+
+
+def fallback_ram_groups_for_budget(
+    spec: Any,  # noqa: ANN401
+    features: tuple[str, ...],
+    *,
+    has_mspe: bool,
+    lt_pool_size: int | None,
+    vqrb: Any,  # noqa: ANN401
+) -> tuple[Any, ...]:
+    """Collect RAM groups with requested or minimum LT pool size for failed-budget diagnostics."""
+    raw = tuple(
+        replace(g, fixed_base=None)
+        for fid in features
+        for g in spec.ram_groups_by_feature.get(fid, ())
+    ) + (tuple(replace(g, fixed_base=None) for g in spec.mspe_ram_groups) if has_mspe else ())
+    if "live_tuning" in features and spec.lt_pool_ram_unit_key:
+        target = (
+            lt_pool_size
+            if (lt_pool_size is not None and lt_pool_size > 0)
+            else (spec.lt_pool_size if spec.lt_pool_size > 0 else vqrb.LIVE_TUNING_MIN_POOL_SIZE)
+        )
+        raw = vqrb.resize_lt_pool_ram_groups(
+            raw, pool_unit_key=spec.lt_pool_ram_unit_key, pool_size=target
+        )
+    return raw
 
 
 def collect_effective_groups(  # noqa: PLR0913
@@ -661,13 +691,33 @@ def compute_feature_fit_hints(  # noqa: PLR0913
                 uses_off_table_mb31=uses_mb31,
                 vqrb=vqrb,
             )
-        except vqrb.AllocationError as err:
+        except (vqrb.AllocationError, vqrb.BuildPlanError) as err:
+            r_fb = fallback_ram_groups_for_budget(
+                spec, trial_feats, has_mspe=has_mspe, lt_pool_size=lt_pool_size, vqrb=vqrb
+            )
+            ovf_r = max(
+                0,
+                _group_bytes(r_fb)
+                - sum(
+                    iv.size
+                    for _n, iv in _effective_carved_intervals(
+                        spec.ram_windows,
+                        space="ram",
+                        spec=spec,
+                        vqrb=vqrb,
+                        reserved=(),
+                        base_image=None,
+                    )
+                ),
+            )
             hints[fid] = RomBuilderFeatureFitHint(
                 feature_id=fid,
                 fits=False,
                 reason=str(err),
                 required_flash_bytes=fspec.estimated_flash_bytes,
                 required_ram_bytes=fspec.estimated_ram_bytes,
+                overflow_ram_bytes=ovf_r,
+                fragmentation_blocked=ovf_r == 0,
             )
             continue
 
@@ -698,31 +748,26 @@ def compute_feature_fit_hints(  # noqa: PLR0913
                 reserved=reserved,
                 base_image=base_image,
             )
-            avail_f = sum(iv.size for _n, iv in carved_f)
-            overflow_flash = max(0, _group_bytes(f_groups) - avail_f)
-            if overflow_flash == 0:
+            overflow_flash = max(0, _group_bytes(f_groups) - sum(iv.size for _n, iv in carved_f))
+            is_non_erased = isinstance(err, vqrb.NonErasedFlashError) or (
+                "non-0xff" in str(err).lower()
+            )
+            if overflow_flash == 0 and (
+                not is_non_erased
+                or max((iv.size for _n, iv in carved_f), default=0)
+                < max((g.resolve_internal_offsets()[0] for g in f_groups), default=0)
+            ):
                 frag = True
             reasons.append(str(err))
 
         try:
-            vqrb.pack_groups(
-                r_groups,
-                spec.ram_windows,
-                space="ram",
-                ram_bounds=spec.ram_bounds,
-            )
+            vqrb.pack_groups(r_groups, spec.ram_windows, space="ram", ram_bounds=spec.ram_bounds)
         except vqrb.AllocationError as err:
             ram_ok = False
             carved_r = _effective_carved_intervals(
-                spec.ram_windows,
-                space="ram",
-                spec=spec,
-                vqrb=vqrb,
-                reserved=(),
-                base_image=None,
+                spec.ram_windows, space="ram", spec=spec, vqrb=vqrb, reserved=(), base_image=None
             )
-            avail_r = sum(iv.size for _n, iv in carved_r)
-            overflow_ram = max(0, _group_bytes(r_groups) - avail_r)
+            overflow_ram = max(0, _group_bytes(r_groups) - sum(iv.size for _n, iv in carved_r))
             if overflow_ram == 0:
                 frag = True
             reasons.append(str(err))

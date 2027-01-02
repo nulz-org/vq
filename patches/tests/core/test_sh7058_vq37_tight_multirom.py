@@ -258,6 +258,16 @@ def test_sh7058_vq37_tight_cal_only_34_81_guard_rejects_cal_envelope_overlap(
     built = build_rom.build_image(stock, rom=rom, features=features)
     hdr = parse_vqbh(built.data, spec.header_anchor_addr)
     assert hdr is not None
+    if features == ("can_telemetry",):
+        assert all(w.start >= 0x00020000 for w in hdr.flash_windows)
+        protocol_types.validate_write_image(
+            built.data,
+            mode="cal_only",
+            reference_image=built.data,
+            vqbh_anchors=(spec.header_anchor_addr,),
+        )
+        return
+
     assert any(w.start < 0x00020000 and w.end > 0x00008200 for w in hdr.flash_windows)
 
     with pytest.raises(

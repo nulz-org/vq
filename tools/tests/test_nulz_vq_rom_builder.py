@@ -226,12 +226,16 @@ def test_provider_builds_byte_identical_subsets_and_rolls_back_to_stock(
         )
         assert res.rom_bytes == ref_built.data, f"byte parity mismatch on {layout_id} {features}"
 
-        # 2-window jk78c preserves protected 0x01FE00/0x01FFFE/0x01FFFF and blocks cal_only.
+        # 2-window jk78c preserves protected 0x01FE00/0x01FFFE/0x01FFFF; map_switching
+        # spills into cal_envelope (blocking cal_only), while standalone can_telemetry
+        # stays in verified_tail (>= 0x20000) and preserves cal_only (34 81).
         if layout_id == "jk78c":
             assert res.rom_bytes[0x01FE00:0x020000] == stock[0x01FE00:0x020000]
-            if "map_switching" in features or "can_telemetry" in features:
-                assert plan.write_constraints.requires_full_write is True
+            assert plan.write_constraints.requires_full_write is True
+            if "map_switching" in features:
                 assert len(plan.write_constraints.cal_only_blocked_windows) >= 1
+            elif features == ("can_telemetry",):
+                assert plan.write_constraints.cal_only_blocked_windows == ()
 
         # Rollback-to-stock without stock .bin restores byte-identical stock ROM.
         rb_insp = prov.inspect(res.rom_bytes)
@@ -733,15 +737,19 @@ def test_options_fit_hints_cancellation_source_mismatch_and_icc_rom(
     assert flash_ovf.flash_budget.overflow_bytes > 0
     assert flash_ovf.flash_budget.fragmentation_blocked is False
 
-    # Dirtying 4 KiB in the middle leaves > 11 KiB total erased across windows -> fragmentation;
-    # dirtying 9 KiB drops total erased below map_switching size -> overflow_flash_bytes > 0.
+    # Dirtying 4 KiB in the middle leaves > 11 KiB erased (> 4960 B largest gap), so
+    # map_switching fails on non-0xFF bytes rather than fragmentation; dirtying 9 KiB drops
+    # total erased below map_switching size -> overflow_flash_bytes > 0.
     frag_hints_plan = prov.plan(
         bytes(dirty_jk78_frag),
         sdk.RomBuilderRequest(selected_features=()),
     )
     assert "map_switching" in frag_hints_plan.feature_fit_hints
-    assert frag_hints_plan.feature_fit_hints["map_switching"].fits is False
-    assert frag_hints_plan.feature_fit_hints["map_switching"].fragmentation_blocked is True
+    ms_dirty_hint = frag_hints_plan.feature_fit_hints["map_switching"]
+    assert ms_dirty_hint.fits is False
+    assert ms_dirty_hint.overflow_flash_bytes == 0
+    assert ms_dirty_hint.fragmentation_blocked is False
+    assert "non-0xFF" in ms_dirty_hint.reason
 
     dirty_jk78_ovf = bytearray(stock_images["JK78C"].data)
     dirty_jk78_ovf[0x01C800:0x01EC00] = b"\xaa" * 0x2400

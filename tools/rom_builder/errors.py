@@ -9,6 +9,7 @@ __all__ = [
     "FeatureGraphError",
     "IdentifyError",
     "MailboxAllocationError",
+    "NonErasedFlashError",
     "RelocationError",
     "RollbackError",
     "RomBuilderError",
@@ -22,6 +23,10 @@ class RomBuilderError(ValueError):
 
 class AllocationError(RomBuilderError):
     """Raised when N-window Flash/RAM validation or atomic group packing fails."""
+
+
+class NonErasedFlashError(AllocationError):
+    """Raised when a target Flash placement overlaps non-0xFF bytes."""
 
 
 class BuildPlanError(RomBuilderError):

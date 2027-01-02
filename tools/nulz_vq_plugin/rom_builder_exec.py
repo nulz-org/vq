@@ -18,6 +18,7 @@ from nulz_studio_sdk import (
     RomBuilderBudgetError,
     RomBuilderCancelledError,
     RomBuilderChecksumError,
+    RomBuilderDiagnostic,
     RomBuilderError,
     RomBuilderFeatureSelectionError,
     RomBuilderMailboxError,
@@ -53,10 +54,32 @@ _FEATURE_SLUGS: Mapping[str, str] = {
 _ERROR_CODE_TO_EXC: Mapping[str, type[RomBuilderError]] = {
     "source_mismatch": RomBuilderSourceMismatchError,
     "unsupported_image": RomBuilderUnsupportedImageError,
+    "unsupported_code": RomBuilderUnsupportedImageError,
+    "unsupported_flash_size": RomBuilderUnsupportedImageError,
+    "unknown_code_fingerprint": RomBuilderUnsupportedImageError,
     "unqualified_1ux0e_image": RomBuilderUnsupportedImageError,
+    "unqualified_code_layout": RomBuilderUnsupportedImageError,
     "synthetic_donor_prefix": RomBuilderUnsupportedImageError,
     "legacy_non_vqbh_patched": RomBuilderUnsupportedImageError,
     "corrupt_vqbh": RomBuilderUnsupportedImageError,
+    "corrupt_vq_build_header": RomBuilderUnsupportedImageError,
+    "ambiguous_vq_build_header": RomBuilderUnsupportedImageError,
+    "vqbh_anchor_mismatch": RomBuilderUnsupportedImageError,
+    "vqbh_supersession_conflict": RomBuilderUnsupportedImageError,
+    "vqbh_embedded_rom_id_layout_mismatch": RomBuilderUnsupportedImageError,
+    "vqbh_checksum_layout_mismatch": RomBuilderUnsupportedImageError,
+    "embedded_rom_id_layout_conflict": RomBuilderUnsupportedImageError,
+    "ambiguous_patch_layout": RomBuilderUnsupportedImageError,
+    "supersession_flash_size_mismatch": RomBuilderUnsupportedImageError,
+    "supersession_missing_full_write_flag": RomBuilderUnsupportedImageError,
+    "supersession_missing_bootloader": RomBuilderUnsupportedImageError,
+    "supersession_key32_mismatch": RomBuilderUnsupportedImageError,
+    "supersession_bootloader_sha256_mismatch": RomBuilderUnsupportedImageError,
+    "supersession_unknown_target": RomBuilderUnsupportedImageError,
+    "supersession_boot_sum16_mismatch": RomBuilderUnsupportedImageError,
+    "supersession_invalid_boot_header_flags": RomBuilderUnsupportedImageError,
+    "unsupported_supersession": RomBuilderUnsupportedImageError,
+    "target_layout_not_ready": RomBuilderUnsupportedImageError,
     "deferred_layout": RomBuilderUnsupportedImageError,
     "layout_not_ready": RomBuilderUnsupportedImageError,
     "invalid_feature_selection": RomBuilderFeatureSelectionError,
@@ -338,6 +361,53 @@ def validate_and_splice_target_base(  # noqa: PLR0913
     return spliced, ""
 
 
+def verify_source_checksums(  # noqa: PLR0913
+    image: bytes,
+    checksum_layout_id: str,
+    index_doc: Mapping[str, Any],
+    vqrb: ModuleType,
+    diags: list[RomBuilderDiagnostic],
+    *,
+    full: bool,
+) -> None:
+    """Append a ``checksum_failed`` error if full (noop) or protected ``< 0x8200`` domains fail."""
+    schema = index_doc["checksum_schemas"].get(checksum_layout_id)
+    if schema is None:
+        diags.append(
+            RomBuilderDiagnostic(
+                code="checksum_failed",
+                severity="error",
+                message=f"Unknown checksum schema '{checksum_layout_id}'.",
+            )
+        )
+        return
+    if full:
+        cs_ver = vqrb.verify_hitachi_checksums(image, schema, strict_stock_prefix=False)
+        if not cs_ver.valid:
+            bad = ", ".join(d.key for d in cs_ver.domains if not d.valid) or "unknown"
+            diags.append(
+                RomBuilderDiagnostic(
+                    code="checksum_failed",
+                    severity="error",
+                    message=f"Source image failed Hitachi checksum verification ({bad}).",
+                )
+            )
+        return
+    failed = [d.key for d in vqrb.verify_protected_checksum_domains(image, schema) if not d.valid]
+    if failed:
+        bad = ", ".join(failed)
+        diags.append(
+            RomBuilderDiagnostic(
+                code="checksum_failed",
+                severity="error",
+                message=(
+                    f"Source image has corrupted protected low-ROM checksum domain(s) ({bad}) "
+                    "below 0x8200 that cannot be recalculated."
+                ),
+            )
+        )
+
+
 def raise_for_invalid_plan(sdk_plan: RomBuilderPlan) -> None:
     """Raise the exact typed ``RomBuilderError`` subclass for an invalid plan."""
     if sdk_plan.requires_target_base_image:
@@ -353,7 +423,10 @@ def raise_for_invalid_plan(sdk_plan: RomBuilderPlan) -> None:
     first_err = sdk_plan.errors[0] if sdk_plan.errors else None
     code = first_err.code if first_err is not None else "internal_error"
     msg = first_err.message if first_err is not None else "ROM build plan is invalid."
-    raise _ERROR_CODE_TO_EXC.get(code, RomBuilderError)(msg)
+    exc_cls = _ERROR_CODE_TO_EXC.get(code)
+    if exc_cls is None and sdk_plan.details.get("inspection_supported") is False:
+        exc_cls = RomBuilderUnsupportedImageError
+    raise (exc_cls or RomBuilderError)(msg)
 
 
 def _run_l0_build_and_update_manifest(  # noqa: PLR0913

@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Literal
 
-from .errors import AllocationError
+from .errors import AllocationError, NonErasedFlashError
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -417,7 +417,7 @@ def _check_erased_flash(
             f"exceeds image length {len(image):#08x}"
         )
     if bytes(memoryview(image)[span.start : span.end]) != b"\xff" * (span.end - span.start):
-        raise AllocationError(
+        raise NonErasedFlashError(
             f"group {group_key!r}: flash range [{span.start:#08x}..{span.end:#08x}) "
             "contains non-0xFF bytes"
         )

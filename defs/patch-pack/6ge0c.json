@@ -1784,6 +1784,7 @@
             "align": 4,
             "feature": "can_telemetry",
             "key": "can.cfg",
+            "prefer_code_region": true,
             "units": [
               {
                 "align": 4,
@@ -1799,6 +1800,7 @@
             "align": 4,
             "feature": "can_telemetry",
             "key": "can.tables",
+            "prefer_code_region": true,
             "units": [
               {
                 "align": 4,
@@ -1813,6 +1815,7 @@
             "align": 4,
             "feature": "can_telemetry",
             "key": "can.wrappers",
+            "prefer_code_region": true,
             "units": [
               {
                 "align": 4,
@@ -1826,6 +1829,7 @@
             "align": 4,
             "feature": "can_telemetry",
             "key": "can.capture",
+            "prefer_code_region": true,
             "units": [
               {
                 "align": 4,
@@ -1839,6 +1843,7 @@
             "align": 4,
             "feature": "can_telemetry",
             "key": "can.completion",
+            "prefer_code_region": true,
             "units": [
               {
                 "align": 4,
@@ -1852,6 +1857,7 @@
             "align": 4,
             "feature": "can_telemetry",
             "key": "can.control",
+            "prefer_code_region": true,
             "units": [
               {
                 "align": 4,
@@ -1865,6 +1871,7 @@
             "align": 4,
             "feature": "can_telemetry",
             "key": "can.ecu_control",
+            "prefer_code_region": true,
             "units": [
               {
                 "align": 4,

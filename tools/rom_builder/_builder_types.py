@@ -271,7 +271,7 @@ def _binary_search_max_lt_pool(  # noqa: PLR0913
     """Find the largest aligned ``pool_size`` that ``pack_groups`` packs cleanly."""
     upper = (upper_bound // align) * align
     if upper < min_pool_size:
-        raise BuildPlanError(
+        raise AllocationError(
             f"{error_context}: verified free_ram_windows yield {upper} B live_tuning pool "
             f"(< minimum {min_pool_size} B)"
         )
@@ -289,7 +289,7 @@ def _binary_search_max_lt_pool(  # noqa: PLR0913
         except AllocationError:
             hi_step = mid - 1
     if best is None:
-        raise BuildPlanError(
+        raise AllocationError(
             f"{error_context}: unable to pack live_tuning pool (>= {min_pool_size} B) "
             "in verified free_ram_windows alongside sibling RAM groups"
         )

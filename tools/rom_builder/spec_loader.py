@@ -41,6 +41,7 @@ from .codecs import (
     encode_ltcf_config,
     read_can_cfg_base_id,
     recalculate_hitachi_checksums,
+    resolve_ltcf_allowed_windows,
     rewrite_can_cfg_base_id,
     write_can_tables_section,
 )
@@ -273,10 +274,12 @@ def _make_extra_symbol_resolver(
 def _make_custom_writers(
     bspec: Mapping[str, Any],
     manifest: Mapping[str, Any],
+    map_families: Sequence[MapFamilySlotSpec] = (),
 ) -> dict[str, CustomDataWriter]:
     writers: dict[str, CustomDataWriter] = {}
     telemetry_sources = {str(k): int(v) for k, v in bspec["telemetry_sources"].items()}
     bit_moves = tuple(bytes.fromhex(str(b)) for b in bspec.get("bit_moves") or ())
+    families = tuple(map_families)
 
     def _write_can(
         buf: bytearray,
@@ -334,20 +337,11 @@ def _make_custom_writers(
                 if has_ms
                 else current.cap_flags & ~LTCF_CAP_MSCF_PRESENT
             )
-            windows: list[tuple[int, int]] = [(0x00008200, 0x00020000)]
-            if has_ms:
-                windows.extend(
-                    sorted(
-                        (sec.flash_addr, sec.end)
-                        for sec in plan.sections
-                        if sec.section_id.startswith("MS_SLOTS")
-                    )
-                )
             normalized = replace(
                 current,
                 pool_size=plan.header.lt_pool_size,
                 cap_flags=cap_flags,
-                allowed_windows=tuple(windows),
+                allowed_windows=resolve_ltcf_allowed_windows(plan, map_families=families),
             )
             buf[cfg_placed.start : cfg_placed.end] = encode_ltcf_config(normalized)
 
@@ -487,6 +481,8 @@ def build_layout_spec_from_patch_pack(
         str(k): int(v) for k, v in (bspec.get("lt_stock_symbols_standalone") or {}).items()
     }
 
+    map_families = tuple(_parse_map_family(str(f)) for f in bspec["map_families"])
+
     return LayoutBuildSpec(
         code_layout_id=lid,
         checksum_layout_id=str(idx_lay["checksum_layout_id"]),
@@ -519,7 +515,7 @@ def build_layout_spec_from_patch_pack(
             {str(k): int(v) for k, v in bspec["mscf_stock_targets"].items()}
         ),
         mscf_lt_target_offsets=MappingProxyType(lt_targets),
-        map_families=tuple(_parse_map_family(str(f)) for f in bspec["map_families"]),
+        map_families=map_families,
         lt_pool_ram_unit_key=str(bspec.get("lt_pool_ram_unit_key", "")),
         lt_pool_size=int(bspec.get("lt_pool_size", 0)),
         default_base_can_id=int(bspec.get("default_base_can_id", 0x6F0)),
@@ -539,7 +535,7 @@ def build_layout_spec_from_patch_pack(
         ram_bounds=(rb_lo, rb_hi),
         fingerprint_spec=fp_spec,
         code_fingerprint_sha256=code_fp,
-        custom_data_writers=MappingProxyType(_make_custom_writers(bspec, manifest)),
+        custom_data_writers=MappingProxyType(_make_custom_writers(bspec, manifest, map_families)),
         extra_symbol_resolver=_make_extra_symbol_resolver(
             use_cold_pr=bool(bspec["use_cold_pr"]),
             is_vq37=bool(bspec["is_vq37"]),

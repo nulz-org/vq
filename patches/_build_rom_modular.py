@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from romcore import rom_checksums
@@ -49,6 +51,24 @@ _CANONICAL_FEATURE_ORDER: tuple[str, ...] = (
     "rotational_idle",
     "live_tuning",
 )
+_PATCH_PACK_INDEX_PATH = Path(__file__).resolve().parents[1] / "defs" / "patch-pack" / "index.json"
+_PACK_VERSION_CACHE: tuple[tuple[int, int] | None, str] = (None, "")
+
+
+def _default_patch_pack_version() -> str:
+    """Return ``pack_version`` from ``defs/patch-pack/index.json`` (or ``""`` if absent)."""
+    global _PACK_VERSION_CACHE  # noqa: PLW0603
+    if not _PATCH_PACK_INDEX_PATH.is_file():
+        return ""
+    stat = _PATCH_PACK_INDEX_PATH.stat()
+    sig = (stat.st_mtime_ns, stat.st_size)
+    cached_sig, cached_ver = _PACK_VERSION_CACHE
+    if cached_sig == sig:
+        return cached_ver
+    doc = json.loads(_PATCH_PACK_INDEX_PATH.read_text(encoding="utf-8"))
+    ver = str(doc.get("pack_version") or "").strip()
+    _PACK_VERSION_CACHE = (sig, ver)
+    return ver
 
 
 def vqbh_slot_range(profile: rom_address_profiles.AddressProfile) -> AddressRange:
@@ -441,6 +461,7 @@ def build_modular_image(  # noqa: PLR0913
         preserve_existing=preserve_existing,
         configs=configs,
         base_can_id=base_can_id,
+        patch_pack_version=_default_patch_pack_version(),
         base_xmlid=selected_rom,
     )
 
