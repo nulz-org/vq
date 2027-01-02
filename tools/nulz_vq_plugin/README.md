@@ -214,14 +214,14 @@ Run from the `vq` repository root:
 uv run python -m tools.nulz_vq_plugin.build_plugin_zip --output dist/nulz-plugin-vq
 
 # Stamped release build (injects SemVer into packaged plugin.toml and data/pack.toml)
-uv run python -m tools.nulz_vq_plugin.build_plugin_zip --output dist/nulz-plugin-vq --version 1.24.0
+uv run python -m tools.nulz_vq_plugin.build_plugin_zip --output dist/nulz-plugin-vq --version 1.25.0
 ```
 
 For stdlib-only release environments without syncing the uv project, pass
 `PYTHONPATH=tools/romcore/src`:
 
 ```bash
-PYTHONPATH=tools/romcore/src uv run --no-project python -m tools.nulz_vq_plugin.build_plugin_zip --output dist/nulz-plugin-vq --version 1.24.0
+PYTHONPATH=tools/romcore/src uv run --no-project python -m tools.nulz_vq_plugin.build_plugin_zip --output dist/nulz-plugin-vq --version 1.25.0
 ```
 
 This creates two deterministic release artifacts:
@@ -268,7 +268,7 @@ files:
 ## Installing in `nulz`
 
 1. Open `nulz` and choose **Tools -> Plugins... -> Catalog**.
-2. Select **Nissan VQ HR / VHR ECU Suite (`nulz.vq`)** and click **Install**.
+2. Select **Nissan VQ HR / Hitachi Platform (`nulz.vq`)** and click **Install**.
 3. `nulz` resolves the latest compatible GitHub Release in `nulz-org/vq`,
    verifies `SHA256SUMS.txt` (fail-closed), runs `verify_plugin_contract()`,
    unpacks the plugin atomically, and loads it immediately without restarting.

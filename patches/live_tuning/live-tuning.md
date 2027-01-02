@@ -9,35 +9,43 @@ SH7058 and SH7059 VQ HR / VHR ECU families.
 
 - **Implementation status:** Canonical `7MFK` (`JK08A`, `JK00A`, `JK03A`,
   `JK03B`) 5-layer runtime (`MSCF -> LCCF -> CAN Telemetry -> RICF -> LTCF`)
-  and standalone `1ME3B` (`SH7059`, VQ37VHR) 2-layer runtime (`MSCF -> LTCF`)
-  are implemented with builder, extraction, upgrade, preflash, ROM definition,
-  and GNU SH-2E execution gate coverage. Bench/vehicle qualification and ports
-  to the remaining relocated targets remain open.
+  and `1ME3B` (`SH7059`, VQ37VHR) standalone (`MSCF -> LTCF`) and layered
+  (`MSCF -> CAN Telemetry -> LTCF`) runtimes are implemented with builder,
+  extraction, upgrade, preflash, ROM definition, and GNU SH-2E execution gate
+  coverage. `23710-JK08A` passed full vehicle qualification
+  (`can_telemetry.v3_vehicle_2026_12_30` in `patches/hardware-results.toml`),
+  and `23710-1ME3B` passed KOEO hardware bench qualification in both standalone
+  (`sh7059_ram_test.1me3b_bench_2026_12_29`) and layered CAN Telemetry v3
+  (`can_telemetry.v3_1me3b_bench_2027_01_02`) configurations. Running-engine
+  SH7059 vehicle qualification and ports to the remaining relocated layouts
+  remain open.
 - **Canonical target:** Exact `7MFKAVN86` family (`JK08A`, `JK00A`, `JK03A`,
   `JK03B`), layered on top of the `Map Switching` (`MSCF v2`) ->
   `Launch Control` (`LCCF v1`) -> `CAN Telemetry v3` -> `Rotational Idle`
   (`RICF v2`) composition.
-- **Standalone `1ME3B` target:** Exact `SH7059` (`1.5 MiB`) `1ME3B` image,
-  layered directly on `Map Switching` (`MSCF v2`) using dedicated HCAN1
-  mailboxes (`MB22` RX `0x6FF` / `MB26` TX `0x6FE`) without requiring
-  `CAN Telemetry v3`.
+- **`1ME3B` target:** Exact `SH7059` (`1.5 MiB`) `1ME3B` image, supporting both
+  standalone composition directly on `Map Switching` (`MSCF v2`, default
+  `build_rom.py` composition using dedicated HCAN1 mailboxes `MB22` RX `0x6FF`
+  / `MB26` TX `0x6FE`) and layered composition over `CAN Telemetry v3` (via
+  modular `--features` or the `nulz studio` Custom ROM Builder).
 - **Composition dependencies:**
   - On `7MFK`, `CAN Telemetry v3` is **required** (owns HCAN1 mailbox 26 ROM
     record, mailbox 31 initialization on `base + 0x0F`, `telemetry_config_valid`,
     `telemetry_crc16`, and `telemetry_handle_completion`). Live Tuning operates
     regardless of whether telemetry streaming is enabled (`enable = 0` or `1`).
-  - On `1ME3B`, Live Tuning owns its own standalone HCAN1 mailbox pair (`MB22` /
-    `MB26`), HCAN1 init wrappers, and CRC-16 helper, composing directly over
-    `Map Switching` (`MSCF v2`).
+  - On `1ME3B`, standalone Live Tuning owns its own HCAN1 mailbox pair (`MB22`
+    / `MB26`), HCAN1 init wrappers, and CRC-16 helper over `Map Switching`
+    (`MSCF v2`), while layered Live Tuning shares `CAN Telemetry v3`'s HCAN1
+    transport (`MB26` TX / `MB22` RX) and CRC-16 path.
   - `Map Switching` (`MSCF v2`) is **optional** on `7MFK` and **present** in
-    the `1ME3B` 2-layer composition. When present, Live Tuning interoperates
+    the `1ME3B` compositions. When present, Live Tuning interoperates
     with slots `Map 1..5`, mirrors/reverts limiter shadows (`scalar_id 7, 8` on
     `7MFK`; `scalar_id 7, 8, 9` on `1ME3B`) through `limiter_commit`, and
     redirects the stock-lookup literals inside the `Map Switching` adapters.
     When absent, limiter scalar IDs return `ERR_UNAVAILABLE`.
-- **Cross-ROM targets:** `1ME3B` (`SH7059`) is implemented; relocated SH7058
-  layouts (`JK00C`, `JK00D`, `JK78C`) and remaining SH7059 layouts (`1ND0A`,
-  `1ND3B`, `JU66B`, `1EK7A`) remain planned.
+- **Cross-ROM targets:** `1ME3B` (`SH7059`) is implemented; remaining relocated
+  SH7058 and SH7059 layouts tracked in `rom-images/support-matrix.md` remain
+  planned for Live Tuning.
 
 Every code redirection uses 4-byte pointer hooks in literal pools or vector
 tables; no inline instruction patches are used in the canonical `7MFK` design,

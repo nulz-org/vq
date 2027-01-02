@@ -16,8 +16,7 @@ The authoritative storage, hook, family, and payload metadata is held in:
   bytes;
 - `../rom-address-profiles.toml`, `../runtime_targets.py`, and
   `../archetype-templates.json` (relocated by `tools/rom_builder/`) for the
-  eight relocated profiles (`JK00C`,
-  `JK00D`, `JK78C`, `1ND0A`, `1ND3B`, `JU66B`, `1ME3B`, `1EK7A`);
+  relocated layouts listed in `../../rom-images/support-matrix.md#feature-targets`;
 - `map_switching_selector.py`, `map_switching_cruise_free.py`, and
   `map_switching_eeprom.py` for the independent state, publication, and
   persistence models;

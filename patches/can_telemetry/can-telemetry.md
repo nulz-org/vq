@@ -20,15 +20,15 @@ and host presentation stay outside the wire CRC.
 
 The endpoint is disabled by default (persistent startup streaming is controlled
 via EEPROM record v2). The complete SH-2E software gate passes (`make
-verify-firmware`). Vehicle validation of the v3 Multi-ID transport, Dynamic
-Watch (`0x6F9`), and unified `0x6FF` control on `23710-JK08A` is pending a
-bounded road capture; the earlier schema-2 vehicle record
-`can_telemetry.schema2_profile10_vehicle_2026_12_05` in
-`patches/hardware-results.toml` confirms physical mailbox 26/31 operation,
-EEPROM v2 autostart persistence, and whole-bus capacity on the same ECU, while
-not validating v3 wire framing. Relocated non-`7mfk` targets (`JK00C`, `JK00D`,
-`JK78C`, `1ND0A`, `1ND3B`, `JU66B`, `1ME3B`, `1EK7A`) are marked `planned` for
-CAN telemetry until v3 is road-validated on JK08A.
+verify-firmware`). Vehicle road qualification of CAN Telemetry v3 (Multi-ID
+transport, Dynamic Watch `0x6F9`, unified `0x6FF` control, EEPROM v2 autostart,
+and Live Tuning coexistence) passed on `23710-JK08A`
+(`can_telemetry.v3_vehicle_2026_12_30` in `patches/hardware-results.toml`), and
+SH7059 KOEO hardware bench qualification (layered with Map Switching and Live
+Tuning) passed on `23710-1ME3B` (`can_telemetry.v3_1me3b_bench_2027_01_02`).
+CAN Telemetry v3 is active across all qualified ECM layouts listed in
+`rom-images/support-matrix.md#feature-targets`; per-image hardware qualification
+remains independent in `patches/hardware-results.toml`.
 
 The objective is a coherent, low-overhead, loss-detectable tuning stream over
 stock HCAN1 without diagnostic polling. Sampling occurs immediately after the
