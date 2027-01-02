@@ -262,7 +262,7 @@ per-worktree state and is ignored by Git.
 
 Use small packages with a named user scenario and run affected tests immediately.
 The Makefile declares repository acceptance targets; full checks run before
-flashing and before closing an engineering track. Final acceptance runs the complete suite once; a fast/default and full/preflash
+flashing and before closing an engineering track. Final acceptance runs the complete suite once; a fast/default and full
 split is needed only if that run exceeds three minutes.
 
 Graph integration tests use the isolated instance selected by `KB_TEST_BOLT`

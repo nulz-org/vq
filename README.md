@@ -184,8 +184,8 @@ Run `make help` for all targets and options, including definition generation
 | [`patches/`](patches/rom-builder.md) | SH-2E patch specifications, Map Switching, Launch Control, Live Tuning, Rotational Idle, CAN telemetry, ROM builder, and hardware test records |
 | [`rom-images/`](rom-images/README.md) | Stock ROM catalog (`roms.csv`), provenance records, support matrix, intake guide, and homology data |
 | [`refs/`](refs/README.md) | Reference manuals, diagnostic cross-checks, and extraction provenance |
-| [`tools/`](tools/README.md) | Knowledge base CLI (`kb`), `mapkit`, `romviz` atlas, `nulz.vq` plugin builder, GNU SH-2E simulator (`sh_elf_run/`), Memgraph loaders, and log tools |
-| [`Makefile`](Makefile) | Entry points for setup, ROM build/preflash/flash-kit, checks, test tiers, and full verification |
+| [`tools/`](tools/README.md) | Knowledge base CLI (`kb`), `rom_builder` CLI and offline verification, `mapkit`, `romviz` atlas, `nulz.vq` plugin builder, GNU SH-2E simulator (`sh_elf_run/`), Memgraph loaders, and log tools |
+| [`Makefile`](Makefile) | Entry points for setup, ROM builds, checks, test tiers, and full verification |
 
 ## Contributing
 

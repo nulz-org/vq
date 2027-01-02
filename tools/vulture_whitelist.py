@@ -8,6 +8,9 @@ _DEFAULT_STAGING_SIZE
 # typing.LiteralString imported under TYPE_CHECKING in tools/kb/src/kb/graph.py & _graph_cypher.py
 LiteralString
 
+# Protocol keyword argument matching subprocess.run in tools/check_projection_contract.py
+capture_output
+
 # Pytest fixture parameters referenced by name in tools/kb/tests/
 isolated_compiler_cache
 isolated_feature_model

@@ -291,41 +291,55 @@ Map Switching runtime, a source map among the targets, and an output path
 equal to the input. It writes the ROM with SHA-256, MD5, and JSON manifest
 sidecars under the publication rules of the builder; the manifest names the
 families whose target slots changed and the changed byte count, and marks the
-output `hardware_status=UNTESTED`. The Launch Control flash gates and the
-commit and CI qualification remain those of `make preflash`.
+output `hardware_status=UNTESTED`. The Launch Control safety checks and
+offline image verification remain those of `uv run python -m tools.rom_builder check`
+(`tools/rom_builder/verify.py`), paired with the CI `Verify` gate on `master`.
 
-## Pre-flash qualification and flash-kit assembly
+## Offline verification, modular CLI, and devkit workflow
 
-`preflash.py` (`make preflash`) accepts an image for flashing only when the
-builder reproduces it byte for byte in memory from the registered stock image.
-An image without a runtime must equal the stock image with its calibration
-elements and recalculated checksums. An image with the current runtime must
-equal a build with the Launch Control, CAN telemetry, Map Switching,
-Rotational Idle, and Live Tuning settings of its own configuration records,
-followed by the application of its calibration elements. A registered
-historical runtime endpoint
-and settings that the profile schema cannot express are refused. The Launch
-Control efficiency table must equal the table derived from F of the image; a
-stale table is refused with the refresh command of the editor section below. A
-record that enables a map while the target layout declares no hold actuator is
-refused.
+`tools/rom_builder/` provides the Layer-0 stdlib-only offline verification
+engine (`tools/rom_builder/verify.py`), modular stockless ROM CLI
+(`python -m tools.rom_builder`), and bench/vehicle devkit packaging workflow.
+See [`../tools/rom_builder/README.md`](../tools/rom_builder/README.md) for the
+full API and CLI reference.
 
-By default, `preflash.py` checks that tracked firmware paths (`patches/`,
-`defs/telemetry/`, `defs/rom-supersessions.toml`,
-`defs/registries/vq37-native-fuel-cut.toml`, `tools/romcore/`,
-`tools/protocols/`, `tools/rom_builder/`, `tools/rom_supersessions.py`, `tools/sh_elf_run/`,
-`rom-images/`) have no uncommitted edits and that a green
-CI `Verify` run covers the latest firmware commit (unrelated edits in dashboard,
-KB, or mapkit tools do not block qualification, and local gates are not
-re-executed unless `--local-gates` is passed). Pass `--image-only` for the
-offline in-memory rebuild check alone.
-
-`flash_kit.py` (`make flash-kit`) combines stock build, calibration transfer
-(from `--calibration` or directly from a previous ROM via `--from-image`),
-`preflash` qualification, rollback images, optional GitHub Release dashboard
-and definition packaging (`--release`), optional dashboard session/guide files,
-and `SHA256SUMS.txt` into a single output directory without intermediate base
-images or staging directories.
+- **Subcommands (`uv run python -m tools.rom_builder`):**
+  - `inspect <image.bin>` reports ROM identity, checksum validity, `VQBH v2`
+    metadata, active features, flash/RAM windows, and effective write mode.
+  - `plan <image.bin> --features ... [--target-base <base.bin>]` computes
+    Flash/RAM budgets, window placement, HCAN1 mailbox allocation, and
+    conflicts.
+  - `build <image.bin> --features ... -o <out.bin> [--target-base <base.bin>]`
+    builds a modular `VQBH v2` ROM stocklessly, runs `verify_rom_image`
+    fail-closed, and writes the image with its JSON manifest.
+  - `rollback <image.bin> -o <out.bin>` rolls back a `VQBH v2` image to its
+    calibrated stock base and recalculates checksums.
+  - `check <image.bin> [--reference <ecu.bin>] [--mode auto|cal_only|full]`
+    runs fast offline verification (~20-50 ms) without requiring stock `.bin`
+    files on disk.
+  - `devkit init` / `devkit seal` assembles verified bench/vehicle test
+    directories (`firmware/`, `dashboard/`, `outputs/{logs,screens,...}/`, root
+    checklists/docs) and seals `SHA256SUMS.txt` (excluding `outputs/` and
+    `.DS_Store`).
+- **Offline verification invariants (`verify_rom_image`):** every `check` run
+  validates hardware preflight invariants (1 MiB / 1.5 MiB flash size, boot
+  header flags `0x8000`/`0x8080`, `NHU\xF9` tail magic at `len - 0x7C`, and
+  synthetic donor / unqualified `1UX0E` guards), full checksum domains across
+  all 36 `checksum_schemas`, stockless classification via `classify_rom_image`,
+  `VQBH v2` integrity and 4-invariant stockless rollback to
+  `code_fingerprint_sha256`, feature safety invariants (`LCCF v1`,
+  `hold_actuator` requirement, `E[0..40]` parity against stock table `F`,
+  `ROM8[0x00008C2E] != 1`, `CAN_CFG`, `LTCF v1`), and optional
+  `reference_image` + `mode` (`auto` / `cal_only` / `full`) write-mode
+  compatibility.
+- **Targeted local `.s` patch iteration:** all subcommands accept
+  `--patch-pack <dir>` (default `defs/patch-pack`) and `--json`. During local
+  assembly work, compile a targeted pack outside tracked `defs/patch-pack/`
+  with `uv run python -m tools.mapkit.build_patch_pack --layouts <id> --output <dir>`
+  and pass `--patch-pack <dir>` to `python -m tools.rom_builder`.
+- **CI qualification:** firmware commits on `master` are qualified by the CI
+  `Verify` gate (`.github/workflows/verify.yml`), which runs the static,
+  source, graph, payload-lock, Python/JS test, and GNU `sh-elf-run` suites.
 
 ## Relocated address profiles
 
@@ -748,10 +762,12 @@ Without `--profile`, every target uses the built-in disabled `LCCF` v1 record
 with every Stationary and Rolling map disabled, CAN telemetry disabled, default
 Map Switching cruise-free/EEPROM settings, Rotational Idle disabled, and the
 target's default Live Tuning configuration where supported. It is a valid
-disabled record, not a hardware test profile. `make preflash` refuses an enabled
-map while the Launch Control layout declares no hold actuator. All qualified
-relocated targets carry Map Switching and CAN Telemetry v3 (plus Live Tuning
-on `1ME3B`); Launch Control and Rotational Idle remain active on
+disabled record, not a hardware test profile.
+`uv run python -m tools.rom_builder check` (`tools/rom_builder/verify.py`)
+refuses an enabled map while the Launch Control layout declares no hold
+actuator. All qualified relocated targets carry Map Switching and CAN Telemetry
+v3 (plus Live Tuning on `1ME3B`); Launch Control and Rotational Idle remain
+active on
 `sh7058_7mfkavn86` and planned on relocated targets. A separate local TOML file
 of profile schema 5 configures Launch Control and any optional `[can_telemetry]`,
 `[map_switching]`, `[rotational_idle]`, and `[live_tuning]` sections. The values
@@ -861,16 +877,17 @@ After editing the F table, normalize the image into a new file:
 uv run python -m patches.build_rom tmp/edited.bin \
   --refresh-launch-control \
   --output tmp/ready.bin
-make preflash INPUT=tmp/ready.bin ROM=JK08A
+uv run python -m tools.rom_builder check tmp/ready.bin
 ```
 
 The command rewrites only the efficiency table from F of the edited image and
 the checksum fields. It rejects invalid independent settings, unknown or
 partial runtimes, illegal calibration changes, and a result that does not
 rebuild byte for byte. It never replaces the input. The image remains
-`UNTESTED`; the firmware-scoped clean-commit and CI `Verify` checks of preflash
-remain mandatory. A direct editor save of F with a stale table is refused by
-preflash with the normalization command.
+`UNTESTED`; offline verification via `uv run python -m tools.rom_builder check`
+(`tools/rom_builder/verify.py`) and a green CI `Verify` run on `master` remain
+mandatory. A direct editor save of F with a stale `E[0..40]` table is refused
+by `tools/rom_builder/verify.py` (`lc_efficiency_mismatch`).
 
 The efficiency table covers every retard count 0..40 of the F axis, so no
 slot field depends on it, and an editor never computes it. Calibration
@@ -885,8 +902,9 @@ the extracted settings and names the differing components, such as
 editor therefore carries over only through the extracted profile or an explicit
 replacement. On a Launch Control layout with the spark-cut hold actuator, the
 application also refuses a calibration that sets the misfire-latch byte
-`ROM8[0x00008C2E]` to the actuator marker `0x01`, and `make preflash` refuses
-such an image through its rebuild.
+`ROM8[0x00008C2E]` to the actuator marker `0x01`, and
+`uv run python -m tools.rom_builder check` (`tools/rom_builder/verify.py`)
+refuses such an image (`lc_misfire_marker_collision`).
 
 ## CAN telemetry v3 configuration
 

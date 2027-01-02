@@ -1,5 +1,6 @@
 """One map's calibration overwrites other maps and the image still rebuilds."""
 
+import functools
 import hashlib
 import json
 from unittest import mock
@@ -7,8 +8,23 @@ from unittest import mock
 import pytest
 from romcore import rom_checksums
 
-from patches import copy_map_slot, extract_calibration, preflash
-from patches.tests.core.test_preflash import built, target
+from patches import (
+    _roundtrip,
+    build_rom,
+    copy_map_slot,
+    extract_calibration,
+    runtime_targets,
+)
+
+
+@functools.cache
+def target(rom):
+    return runtime_targets.load_runtime_target(rom)
+
+
+@functools.cache
+def built(rom):
+    return build_rom.build_image(target(rom).stock_image.data, source_name=f"{rom} stock").data
 
 
 def slot(family, index):
@@ -52,7 +68,7 @@ def test_every_map_takes_the_source_map(rom):
     assert changed(source, data) - checksum == expected
     assert report.changed_bytes == len(expected)
     rom_checksums.require_valid(data, target(rom).checksum_layout)
-    assert preflash.check_image(data, rom).runtime == "current"
+    assert _roundtrip.verify_roundtrip(data, rom).runtime == "current"
     assert copy_map_slot.copy_image(data, 3)[1].changed_bytes == 0
 
 
@@ -131,13 +147,13 @@ def test_a_change_outside_the_target_slots_is_refused(monkeypatch):
 
 
 def test_an_output_that_does_not_rebuild_is_refused(monkeypatch):
-    rebuild = preflash._rebuild
+    rebuild = _roundtrip.rebuild_image
 
     def differing(stock, target, extraction):
         data, runtime = rebuild(stock, target, extraction)
         return bytes([data[0] ^ 1]) + data[1:], runtime
 
-    monkeypatch.setattr(preflash, "_rebuild", differing)
+    monkeypatch.setattr(_roundtrip, "rebuild_image", differing)
     with pytest.raises(copy_map_slot.CopyError, match="differs from its rebuild at 0x0"):
         copy_map_slot.copy_image(distinct_maps("JK08A"), 3)
 

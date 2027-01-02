@@ -48,8 +48,8 @@ VQ35HR, VQ37VHR on Renesas SH7058/SH7059 SH-2E). Active target: owned
   and commit once; leave items needing separate reasoning unresolved inside the
   package.
 - Run affected tests immediately (no deferred acceptance after source-only
-  prep). Run full verification before track closure and `make preflash` before
-  flashing.
+  prep). Run full verification before track closure and
+  `python -m tools.rom_builder check` before flashing.
 - Stop and ask the user if a package doubles estimated size or active time, or
   changes direction.
 - Knowledge representation transfer and documented unresolved reconciliations
@@ -69,14 +69,14 @@ VQ35HR, VQ37VHR on Renesas SH7058/SH7059 SH-2E). Active target: owned
   Changes to instruction bytes, address profiles, or runtime allocation require
   `make verify` for acceptance; full checks also run before track closure.
   Local commits record source state, not acceptance.
-- Before flashing, `make preflash INPUT=<image> ROM=<ROM>` (or `make flash-kit`)
-  qualifies the image via byte-identical rebuild, clean tracked firmware paths
-  (`patches/`, `defs/telemetry/`, `defs/rom-supersessions.toml`,
-  `defs/registries/vq37-native-fuel-cut.toml`, `tools/romcore/`,
-  `tools/protocols/`, `tools/rom_builder/`, `tools/rom_supersessions.py`,
-  `tools/sh_elf_run/`, `rom-images/`), and a green `Verify` CI run
-  covering the latest firmware commit (`--local-gates` is opt-in; CI `Verify`
-  runs on every push to `master`; see `.github/workflows/verify.yml`).
+- Before flashing, verify the image offline with
+  `uv run python -m tools.rom_builder check <image.bin> [--reference <ecu.bin>] [--mode auto|cal_only|full]`
+  (hardware preflight, checksum domains, stockless classification, `VQBH v2`
+  rollback integrity, feature safety invariants, and write-mode compatibility),
+  assemble bench/vehicle test kits with
+  `uv run python -m tools.rom_builder devkit init` / `devkit seal`, and confirm
+  a green CI `Verify` gate (`.github/workflows/verify.yml`) on `master`
+  covering the firmware commit.
 - Keep machine facts in TOML/CSV owners (no hardcoded counts in prose; one
   generator and one consistency check per generated section; never parse prose
   to recover machine facts).
