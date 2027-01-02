@@ -12,11 +12,22 @@
         "make": "Infiniti",
         "model": "G25 V36",
         "submodel": "VQ25HR",
+        "engine": "VQ25HR",
         "market": "RUS",
         "transmission": "7AT",
         "memmodel": "SH7058",
         "endian": "big",
-        "file_size": 1048576
+        "file_size": 1048576,
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Infiniti G25 (V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Single-bank",
+          "obd": "EOBD / Mode 07",
+          "asl": true
+        }
       },
       "checksum_layout": {
         "key": "sh7058_1nh0d",

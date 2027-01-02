@@ -18,7 +18,8 @@ from typing import TYPE_CHECKING, Any
 
 from romcore import rom as romkit
 
-from tools.mapkit import build_rom_defs_sharding, calibrator_descriptions
+from tools.mapkit import build_rom_defs_sharding, calibrator_descriptions, definition_targets
+from tools.rom_builder import factory_flags
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -213,9 +214,93 @@ def build_factory_bitwise_switches(
     return out
 
 
+def build_factory_config_layouts_map(
+    registry: FactorySwitchRegistry | None = None,
+) -> dict[str, dict[str, int]]:
+    """Project verified option-byte addresses for all 34 layouts into Layer-0 dict form."""
+    reg = load_registry() if registry is None else registry
+    out: dict[str, dict[str, int]] = {}
+    for lid, lp in sorted(reg.layouts.items()):
+        selected = {
+            key: addr
+            for key, addr in lp.addresses.items()
+            if key in factory_flags.FACTORY_CONFIG_ALLOWED_FIELDS
+        }
+        addrs = factory_flags.FactoryFlagAddresses.from_mapping(
+            selected, label=f"factory-config-switches[{lid}]"
+        )
+        out[lid] = addrs.to_dict()
+    return out
+
+
+def _verify_optional_flag_parity(  # noqa: PLR0913
+    rom: str,
+    lid: str,
+    field: str,
+    *,
+    has_register: bool,
+    decoded_val: bool | None,
+    identity: Mapping[str, str | int | bool],
+) -> None:
+    if not has_register:
+        if field in identity:
+            raise FactorySwitchError(f"{rom} ({lid}): unexpected {field} field on layout")
+        return
+    if decoded_val is None:
+        raise FactorySwitchError(
+            f"{rom} ({lid}): stock option/companion bytes for {field} are inconsistent"
+        )
+    if field not in identity or identity[field] is not decoded_val:
+        raise FactorySwitchError(
+            f"{rom} ({lid}): rom-identities {field}={identity.get(field)!r} conflicts "
+            f"with stock option byte ({decoded_val!r})"
+        )
+
+
+def _verify_identity_matches_stock_flags(
+    rom: str,
+    lid: str,
+    decoded: factory_flags.DecodedFactoryConfig,
+    identity: Mapping[str, str | int | bool],
+) -> None:
+    gears = str(identity["transmission_gears"])
+    expected_trans = "MT" if gears == "6MT" else "AT"
+    checks = (
+        ("transmission_gears", expected_trans, decoded.transmission),
+        ("drivetrain", str(identity["drivetrain"]), decoded.drivetrain),
+        ("vdc", bool(identity["vdc"]), decoded.vdc_enabled),
+        ("cruise", str(identity["cruise"]), decoded.cruise),
+        ("submodel", str(identity["submodel"]) != "VQ25HR", decoded.knock_dual_bank),
+    )
+    for field, expected, actual in checks:
+        if expected != actual:
+            raise FactorySwitchError(
+                f"{rom} ({lid}): rom-identities {field}={identity[field]!r} conflicts "
+                f"with stock option byte ({actual!r})"
+            )
+    _verify_optional_flag_parity(
+        rom,
+        lid,
+        "asl",
+        has_register=decoded.addresses.asl_option_flags is not None,
+        decoded_val=decoded.asl_enabled,
+        identity=identity,
+    )
+    _verify_optional_flag_parity(
+        rom,
+        lid,
+        "syncrev",
+        has_register=decoded.addresses.syncrev_option_flags is not None,
+        decoded_val=decoded.syncrev_enabled,
+        identity=identity,
+    )
+
+
 def check_all_roms() -> tuple[int, int, int]:
     """Validate factory configuration switch addresses and stock bytes across all active ROMs."""
     reg = load_registry()
+    identities = definition_targets.load_identities()
+    layout_flag_addrs = build_factory_config_layouts_map(reg)
     rom_to_layout = build_rom_defs_sharding.load_rom_layout_map(module="ecm")
     active_roms = sorted(
         str(row["rom"])
@@ -249,6 +334,9 @@ def check_all_roms() -> tuple[int, int, int]:
         switches = build_factory_bitwise_switches(rom, img, layout_id=lid, registry=reg)
         if len(switches) != len(reg.controls):
             raise FactorySwitchError(f"{rom}: unexpected switch count {len(switches)}")
+        decoded = factory_flags.decode_factory_config(data, layout_flag_addrs[lid])
+        if rom in identities:
+            _verify_identity_matches_stock_flags(rom, lid, decoded, identities[rom])
     return len(reg.layouts), len(active_roms), len(reg.controls)
 
 

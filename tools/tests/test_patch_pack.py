@@ -59,6 +59,7 @@ FORBIDDEN_LAYER0_IMPORTS = frozenset({"tools", "romcore", "patches", "kb", "nulz
 
 def test_patch_pack_module_is_layer0_stdlib_only_and_isolated_python_compatible() -> None:
     for fname in (
+        "factory_flags.py",
         "patch_pack.py",
         "_patch_pack_validate.py",
         "_patch_pack_build_validate.py",
@@ -92,13 +93,17 @@ def test_patch_pack_module_is_layer0_stdlib_only_and_isolated_python_compatible(
             "-c",
             (
                 "import sys; sys.path.insert(0, sys.argv[1]); "
-                "from rom_builder import checksums, codecs, patch_pack, spec_loader, verify; "
+                "from rom_builder import checksums, codecs, factory_flags, patch_pack, "
+                "spec_loader, verify; "
                 "idx = patch_pack.load_patch_pack_index(sys.argv[2]); "
                 "shard = patch_pack.load_patch_pack_shard("
                 "f'{sys.argv[2]}/7mfk.json', expected_layout_id='7mfk', index_doc=idx); "
                 "full = patch_pack.load_patch_pack(sys.argv[2]); "
                 "spec = spec_loader.build_layout_spec_from_patch_pack('7mfk', idx, shard); "
                 "assert idx['pack_version'] == full['pack_version']; "
+                "assert len(idx['factory_config_layouts']) == 34; "
+                "assert '6gg0c' in idx['factory_config_layouts']; "
+                "assert callable(factory_flags.decode_factory_config); "
                 "assert shard['layout_id'] == '7mfk'; "
                 "assert spec.code_layout_id == '7mfk'; "
                 "assert callable(codecs.recalculate_hitachi_checksums); "
@@ -157,10 +162,13 @@ def test_committed_patch_pack_validates_and_meets_size_and_coverage_contract() -
     assert pack["pack_version"] == index_doc["pack_version"]
     assert pack["pack_version"] == compute_patch_pack_version(pack)
 
-    # 33 qualified ECM layouts, 6gg0c explicitly deferred.
+    # 33 qualified ECM layouts, 6gg0c explicitly deferred; factory_config_layouts covers all 34.
     assert len(pack["layouts"]) == 33
     assert "6gg0c" not in pack["layouts"]
     assert pack["deferred_layouts"] == {"6gg0c": "unqualified_1ux0e_image"}
+    assert len(pack["factory_config_layouts"]) == 34
+    assert "6gg0c" in pack["factory_config_layouts"]
+    assert index_doc["factory_config_layouts"] == pack["factory_config_layouts"]
 
     # All 36 checksum schemas embedded.
     assert len(pack["checksum_schemas"]) == EXPECTED_CHECKSUM_SCHEMA_COUNT

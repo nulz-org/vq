@@ -29,12 +29,24 @@ ROMID_STR_FIELDS = (
     "submodel",
     "market",
     "transmission",
+    "transmission_gears",
+    "drivetrain",
+    "cruise",
     "memmodel",
     "endian",
 )
 ROMID_INT_FIELDS = (
     "internalidaddress",
     "filesize",
+)
+ROMID_BOOL_FIELDS = ("vdc",)
+ROMID_OPTIONAL_STR_FIELDS = (
+    "trim",
+    "years",
+)
+ROMID_OPTIONAL_BOOL_FIELDS = (
+    "asl",
+    "syncrev",
 )
 ROMID_FIELDS = (
     "xmlid",
@@ -47,10 +59,21 @@ ROMID_FIELDS = (
     "submodel",
     "market",
     "transmission",
+    "transmission_gears",
+    "drivetrain",
+    "cruise",
+    "vdc",
     "memmodel",
     "endian",
     "filesize",
 )
+ROMID_OPTIONAL_FIELDS = (
+    *ROMID_OPTIONAL_STR_FIELDS,
+    *ROMID_OPTIONAL_BOOL_FIELDS,
+)
+VALID_TRANSMISSION_GEARS = frozenset({"5AT", "7AT", "6MT"})
+VALID_DRIVETRAINS = frozenset({"2WD", "4WD"})
+VALID_CRUISE_MODES = frozenset({"None", "ASCD", "Early ICC", "Modern ICC"})
 TARGET_ROM_TOKEN = "{target_rom}"  # noqa: S105
 
 
@@ -64,20 +87,58 @@ class DefinitionTarget:
     source: str
     source_model: rom_sources.SourceModel
     definition_projection: definition_projections.DefinitionProjection | None
-    romid: dict[str, str | int]
+    romid: dict[str, str | int | bool]
     image: romkit.Image
 
 
-def _validate_identity_row(path: Path, rom: str, row: object) -> dict[str, str | int]:
-    expected = set(ROMID_FIELDS)
-    if not isinstance(row, dict) or set(row) != expected:
-        actual = set(row) if isinstance(row, dict) else set()
+def _validate_optional_identity_fields(
+    path: Path,
+    rom: str,
+    row: Mapping[str, object],
+    validated: dict[str, str | int | bool],
+) -> None:
+    for field in ROMID_OPTIONAL_STR_FIELDS:
+        if field in row:
+            value = row[field]
+            if not isinstance(value, str) or not value:
+                raise DefinitionTargetError(f"{path} [rom.{rom}]: {field} must be non-empty text")
+            validated[field] = value
+    for field in ROMID_OPTIONAL_BOOL_FIELDS:
+        if field in row:
+            value = row[field]
+            if type(value) is not bool:
+                raise DefinitionTargetError(f"{path} [rom.{rom}]: {field} must be a boolean")
+            validated[field] = value
+
+
+def _validate_identity_enums(
+    path: Path, rom: str, validated: Mapping[str, str | int | bool]
+) -> None:
+    checks = (
+        ("transmission_gears", VALID_TRANSMISSION_GEARS),
+        ("drivetrain", VALID_DRIVETRAINS),
+        ("cruise", VALID_CRUISE_MODES),
+    )
+    for field, allowed in checks:
+        if validated[field] not in allowed:
+            raise DefinitionTargetError(
+                f"{path} [rom.{rom}]: unsupported {field} {validated[field]!r}"
+            )
+
+
+def _validate_identity_row(path: Path, rom: str, row: object) -> dict[str, str | int | bool]:
+    required = set(ROMID_FIELDS)
+    allowed = required | set(ROMID_OPTIONAL_FIELDS)
+    if not isinstance(row, dict):
+        raise DefinitionTargetError(f"{path} [rom.{rom}]: entry must be a TOML table")
+    actual = set(row)
+    missing = sorted(required - actual)
+    extra = sorted(actual - allowed)
+    if missing or extra:
         raise DefinitionTargetError(
-            f"{path} [rom.{rom}]: fields differ; "
-            f"missing={sorted(expected - actual)}; "
-            f"extra={sorted(actual - expected)}"
+            f"{path} [rom.{rom}]: fields differ; missing={missing}; extra={extra}"
         )
-    validated: dict[str, str | int] = {}
+    validated: dict[str, str | int | bool] = {}
     for field in ROMID_STR_FIELDS:
         value = row[field]
         if not isinstance(value, str) or not value:
@@ -88,10 +149,20 @@ def _validate_identity_row(path: Path, rom: str, row: object) -> dict[str, str |
         if type(value) is not int or value <= 0:
             raise DefinitionTargetError(f"{path} [rom.{rom}]: {field} must be a positive integer")
         validated[field] = value
+    for field in ROMID_BOOL_FIELDS:
+        value = row[field]
+        if type(value) is not bool:
+            raise DefinitionTargetError(f"{path} [rom.{rom}]: {field} must be a boolean")
+        validated[field] = value
+    _validate_optional_identity_fields(path, rom, row, validated)
+    _validate_identity_enums(path, rom, validated)
     return validated
 
 
-def _load_identities(path: Path | str = DEFAULT_IDENTITIES) -> dict[str, dict[str, str | int]]:
+def load_identities(
+    path: Path | str = DEFAULT_IDENTITIES,
+) -> dict[str, dict[str, str | int | bool]]:
+    """Load and validate all ROM identity rows from ``defs/rom-identities.toml``."""
     path = Path(path)
     try:
         with path.open("rb") as source:
@@ -112,6 +183,9 @@ def _load_identities(path: Path | str = DEFAULT_IDENTITIES) -> dict[str, dict[st
     return {
         str(rom): _validate_identity_row(path, str(rom), row) for rom, row in identities.items()
     }
+
+
+_load_identities = load_identities
 
 
 def registered_targets(identity_path: Path | str = DEFAULT_IDENTITIES) -> tuple[str, ...]:

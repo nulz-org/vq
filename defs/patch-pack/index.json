@@ -8593,6 +8593,322 @@
   "deferred_layouts": {
     "6gg0c": "unqualified_1ux0e_image"
   },
+  "factory_config_layouts": {
+    "1ba0a": {
+      "cruise_control_switch": 35674,
+      "drivetrain_vdc_and_etc_option_flags": 35692,
+      "knock_sensor_config": 35697,
+      "obd_monitor_config": 35629,
+      "vehicle_global_feature_option_flags": 35699
+    },
+    "1bf0a": {
+      "cruise_control_switch": 35684,
+      "drivetrain_vdc_and_etc_option_flags": 35703,
+      "knock_sensor_config": 35708,
+      "obd_monitor_config": 35639,
+      "vehicle_global_feature_option_flags": 35710
+    },
+    "1bu4a": {
+      "asl_companion_flags": 35421,
+      "asl_option_flags": 35420,
+      "cruise_control_switch": 35402,
+      "drivetrain_vdc_and_etc_option_flags": 35423,
+      "knock_sensor_config": 35428,
+      "obd_monitor_config": 35370,
+      "syncrev_cruise_companion": 35404,
+      "syncrev_option_flags": 35416,
+      "vehicle_global_feature_option_flags": 35431
+    },
+    "1ca4a": {
+      "cruise_control_switch": 35733,
+      "drivetrain_vdc_and_etc_option_flags": 35752,
+      "knock_sensor_config": 35757,
+      "obd_monitor_config": 35688,
+      "vehicle_global_feature_option_flags": 35759
+    },
+    "1cj0c": {
+      "cruise_control_switch": 35734,
+      "drivetrain_vdc_and_etc_option_flags": 35753,
+      "knock_sensor_config": 35758,
+      "obd_monitor_config": 35689,
+      "vehicle_global_feature_option_flags": 35761
+    },
+    "1cj1b": {
+      "cruise_control_switch": 35734,
+      "drivetrain_vdc_and_etc_option_flags": 35753,
+      "knock_sensor_config": 35758,
+      "obd_monitor_config": 35689,
+      "vehicle_global_feature_option_flags": 35761
+    },
+    "1ek7a": {
+      "asl_companion_flags": 35565,
+      "asl_option_flags": 35564,
+      "cruise_control_switch": 35545,
+      "drivetrain_vdc_and_etc_option_flags": 35567,
+      "knock_sensor_config": 35572,
+      "obd_monitor_config": 35510,
+      "syncrev_cruise_companion": 35547,
+      "syncrev_option_flags": 35560,
+      "vehicle_global_feature_option_flags": 35575
+    },
+    "1mb6a": {
+      "asl_companion_flags": 35397,
+      "asl_option_flags": 35396,
+      "cruise_control_switch": 35379,
+      "drivetrain_vdc_and_etc_option_flags": 35399,
+      "knock_sensor_config": 35404,
+      "obd_monitor_config": 35346,
+      "vehicle_global_feature_option_flags": 35407
+    },
+    "1me3b": {
+      "asl_companion_flags": 35445,
+      "asl_option_flags": 35444,
+      "cruise_control_switch": 35426,
+      "drivetrain_vdc_and_etc_option_flags": 35447,
+      "knock_sensor_config": 35452,
+      "obd_monitor_config": 35394,
+      "syncrev_cruise_companion": 35428,
+      "syncrev_option_flags": 35440,
+      "vehicle_global_feature_option_flags": 35455
+    },
+    "1mh2a": {
+      "asl_companion_flags": 35448,
+      "asl_option_flags": 35447,
+      "cruise_control_switch": 35428,
+      "drivetrain_vdc_and_etc_option_flags": 35450,
+      "knock_sensor_config": 35455,
+      "obd_monitor_config": 35396,
+      "syncrev_cruise_companion": 35430,
+      "syncrev_option_flags": 35443,
+      "vehicle_global_feature_option_flags": 35458
+    },
+    "1my2a": {
+      "asl_companion_flags": 35575,
+      "asl_option_flags": 35574,
+      "cruise_control_switch": 35555,
+      "drivetrain_vdc_and_etc_option_flags": 35577,
+      "knock_sensor_config": 35582,
+      "obd_monitor_config": 35521,
+      "syncrev_cruise_companion": 35557,
+      "syncrev_option_flags": 35570,
+      "vehicle_global_feature_option_flags": 35585
+    },
+    "1nb0a": {
+      "cruise_control_switch": 35652,
+      "drivetrain_vdc_and_etc_option_flags": 35670,
+      "knock_sensor_config": 35675,
+      "obd_monitor_config": 35608,
+      "vehicle_global_feature_option_flags": 35677
+    },
+    "1nd": {
+      "asl_companion_flags": 35364,
+      "asl_option_flags": 35363,
+      "cruise_control_switch": 35345,
+      "drivetrain_vdc_and_etc_option_flags": 35366,
+      "knock_sensor_config": 35371,
+      "obd_monitor_config": 35316,
+      "syncrev_cruise_companion": 35347,
+      "syncrev_option_flags": 35359,
+      "vehicle_global_feature_option_flags": 35374
+    },
+    "1nf2d": {
+      "asl_companion_flags": 35397,
+      "asl_option_flags": 35396,
+      "cruise_control_switch": 35379,
+      "drivetrain_vdc_and_etc_option_flags": 35399,
+      "knock_sensor_config": 35404,
+      "obd_monitor_config": 35346,
+      "vehicle_global_feature_option_flags": 35407
+    },
+    "1nh0c": {
+      "asl_companion_flags": 35397,
+      "asl_option_flags": 35396,
+      "cruise_control_switch": 35379,
+      "drivetrain_vdc_and_etc_option_flags": 35399,
+      "knock_sensor_config": 35404,
+      "obd_monitor_config": 35346,
+      "vehicle_global_feature_option_flags": 35407
+    },
+    "1nh0d": {
+      "asl_companion_flags": 35397,
+      "asl_option_flags": 35396,
+      "cruise_control_switch": 35379,
+      "drivetrain_vdc_and_etc_option_flags": 35399,
+      "knock_sensor_config": 35404,
+      "obd_monitor_config": 35346,
+      "vehicle_global_feature_option_flags": 35407
+    },
+    "1nk6a": {
+      "asl_companion_flags": 35455,
+      "asl_option_flags": 35454,
+      "cruise_control_switch": 35436,
+      "drivetrain_vdc_and_etc_option_flags": 35457,
+      "knock_sensor_config": 35462,
+      "obd_monitor_config": 35404,
+      "syncrev_cruise_companion": 35438,
+      "syncrev_option_flags": 35450,
+      "vehicle_global_feature_option_flags": 35465
+    },
+    "1pn5a": {
+      "asl_companion_flags": 35565,
+      "asl_option_flags": 35564,
+      "cruise_control_switch": 35545,
+      "drivetrain_vdc_and_etc_option_flags": 35567,
+      "knock_sensor_config": 35572,
+      "obd_monitor_config": 35510,
+      "syncrev_cruise_companion": 35547,
+      "syncrev_option_flags": 35560,
+      "vehicle_global_feature_option_flags": 35575
+    },
+    "1ww3b": {
+      "asl_companion_flags": 35455,
+      "asl_option_flags": 35454,
+      "cruise_control_switch": 35436,
+      "drivetrain_vdc_and_etc_option_flags": 35457,
+      "knock_sensor_config": 35462,
+      "obd_monitor_config": 35404,
+      "syncrev_cruise_companion": 35438,
+      "syncrev_option_flags": 35450,
+      "vehicle_global_feature_option_flags": 35465
+    },
+    "3wj0c": {
+      "asl_companion_flags": 35596,
+      "asl_option_flags": 35595,
+      "cruise_control_switch": 35575,
+      "drivetrain_vdc_and_etc_option_flags": 35598,
+      "knock_sensor_config": 35603,
+      "obd_monitor_config": 35539,
+      "syncrev_cruise_companion": 35577,
+      "syncrev_option_flags": 35591,
+      "vehicle_global_feature_option_flags": 35606
+    },
+    "6ga0b": {
+      "asl_companion_flags": 35590,
+      "asl_option_flags": 35589,
+      "cruise_control_switch": 35569,
+      "drivetrain_vdc_and_etc_option_flags": 35592,
+      "knock_sensor_config": 35597,
+      "obd_monitor_config": 35533,
+      "syncrev_cruise_companion": 35571,
+      "syncrev_option_flags": 35585,
+      "vehicle_global_feature_option_flags": 35600
+    },
+    "6gc0b": {
+      "asl_companion_flags": 35624,
+      "asl_option_flags": 35623,
+      "cruise_control_switch": 35603,
+      "drivetrain_vdc_and_etc_option_flags": 35626,
+      "knock_sensor_config": 35631,
+      "obd_monitor_config": 35565,
+      "syncrev_cruise_companion": 35605,
+      "syncrev_option_flags": 35619,
+      "vehicle_global_feature_option_flags": 35634
+    },
+    "6ge0c": {
+      "asl_companion_flags": 35652,
+      "asl_option_flags": 35651,
+      "cruise_control_switch": 35631,
+      "drivetrain_vdc_and_etc_option_flags": 35654,
+      "knock_sensor_config": 35659,
+      "obd_monitor_config": 35593,
+      "syncrev_cruise_companion": 35633,
+      "syncrev_option_flags": 35647,
+      "vehicle_global_feature_option_flags": 35662
+    },
+    "6gg0c": {
+      "asl_companion_flags": 35671,
+      "asl_option_flags": 35670,
+      "cruise_control_switch": 35650,
+      "drivetrain_vdc_and_etc_option_flags": 35673,
+      "knock_sensor_config": 35678,
+      "obd_monitor_config": 35611,
+      "syncrev_cruise_companion": 35652,
+      "syncrev_option_flags": 35666,
+      "vehicle_global_feature_option_flags": 35681
+    },
+    "6wa0b": {
+      "asl_companion_flags": 35596,
+      "asl_option_flags": 35595,
+      "cruise_control_switch": 35575,
+      "drivetrain_vdc_and_etc_option_flags": 35598,
+      "knock_sensor_config": 35603,
+      "obd_monitor_config": 35539,
+      "syncrev_cruise_companion": 35577,
+      "syncrev_option_flags": 35591,
+      "vehicle_global_feature_option_flags": 35606
+    },
+    "7mfk": {
+      "cruise_control_switch": 35624,
+      "drivetrain_vdc_and_etc_option_flags": 35640,
+      "knock_sensor_config": 35645,
+      "obd_monitor_config": 35580,
+      "vehicle_global_feature_option_flags": 35647
+    },
+    "ey00e": {
+      "asl_companion_flags": 35544,
+      "asl_option_flags": 35543,
+      "cruise_control_switch": 35524,
+      "drivetrain_vdc_and_etc_option_flags": 35546,
+      "knock_sensor_config": 35551,
+      "obd_monitor_config": 35490,
+      "syncrev_cruise_companion": 35526,
+      "syncrev_option_flags": 35539,
+      "vehicle_global_feature_option_flags": 35554
+    },
+    "jk00c": {
+      "cruise_control_switch": 35673,
+      "drivetrain_vdc_and_etc_option_flags": 35691,
+      "knock_sensor_config": 35696,
+      "obd_monitor_config": 35629,
+      "vehicle_global_feature_option_flags": 35698
+    },
+    "jk00d": {
+      "cruise_control_switch": 35674,
+      "drivetrain_vdc_and_etc_option_flags": 35692,
+      "knock_sensor_config": 35697,
+      "obd_monitor_config": 35630,
+      "vehicle_global_feature_option_flags": 35699
+    },
+    "jk71b": {
+      "cruise_control_switch": 35142,
+      "drivetrain_vdc_and_etc_option_flags": 35159,
+      "knock_sensor_config": 35164,
+      "obd_monitor_config": 35112,
+      "vehicle_global_feature_option_flags": 35166
+    },
+    "jk75c": {
+      "cruise_control_switch": 35143,
+      "drivetrain_vdc_and_etc_option_flags": 35160,
+      "knock_sensor_config": 35165,
+      "obd_monitor_config": 35113,
+      "vehicle_global_feature_option_flags": 35168
+    },
+    "jk78c": {
+      "cruise_control_switch": 35151,
+      "drivetrain_vdc_and_etc_option_flags": 35168,
+      "knock_sensor_config": 35173,
+      "obd_monitor_config": 35121,
+      "vehicle_global_feature_option_flags": 35176
+    },
+    "jl20a": {
+      "cruise_control_switch": 35624,
+      "drivetrain_vdc_and_etc_option_flags": 35640,
+      "knock_sensor_config": 35645,
+      "obd_monitor_config": 35580,
+      "vehicle_global_feature_option_flags": 35647
+    },
+    "jl26b": {
+      "asl_companion_flags": 35590,
+      "asl_option_flags": 35589,
+      "cruise_control_switch": 35570,
+      "drivetrain_vdc_and_etc_option_flags": 35592,
+      "knock_sensor_config": 35597,
+      "obd_monitor_config": 35536,
+      "syncrev_cruise_companion": 35572,
+      "syncrev_option_flags": 35585,
+      "vehicle_global_feature_option_flags": 35600
+    }
+  },
   "feature_graph": {
     "can_telemetry_manifest": {
       "candidate_can_id": 1776,
@@ -15266,6 +15582,6 @@
     ]
   },
   "pack_format": "patch-pack-sharded-v1",
-  "pack_version": "v1-fa5e6b43cf6c",
+  "pack_version": "v1-6e7f42aa1140",
   "schema_version": 1
 }

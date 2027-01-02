@@ -100,6 +100,7 @@ _REQUIRED_COMMON_KEYS: tuple[str, ...] = (
     "checksum_schemas",
     "feature_graph",
     "deferred_layouts",
+    "factory_config_layouts",
     "layouts",
     "overlay_descriptors",
 )
@@ -230,11 +231,14 @@ def validate_patch_pack_index_doc(
         raise RomBuilderError(f"{source_label}.layouts must not be empty")
 
     ctx = (cs_schemas, features, set(), set(), source_label)
+    fc_layouts = root["factory_config_layouts"]
     for lid, raw_lay in layouts_map.items():
         if lid in deferred:
             raise RomBuilderError(
                 f"{source_label}: deferred layout {lid!r} must not appear in layouts"
             )
+        if lid not in fc_layouts:
+            raise RomBuilderError(f"{source_label}.factory_config_layouts missing layout {lid!r}")
         _validate_index_layout_entry(lid, raw_lay, ctx=ctx)
     return dict(root)
 
@@ -480,6 +484,11 @@ def validate_patch_pack_doc(
         cs_schemas=cs_schemas,
         source_label=source_label,
     )
+    missing_fc = sorted(qualified_layouts - set(root["factory_config_layouts"]))
+    if missing_fc:
+        raise RomBuilderError(
+            f"{source_label}.factory_config_layouts missing layout(s) {missing_fc!r}"
+        )
 
     callsites_doc = require_mapping(
         root["fused_live_tuning_callsites"], f"{source_label}.fused_live_tuning_callsites"
@@ -561,6 +570,7 @@ def assemble_patch_pack_doc(
         "checksum_schemas": validated_index["checksum_schemas"],
         "feature_graph": validated_index["feature_graph"],
         "deferred_layouts": validated_index["deferred_layouts"],
+        "factory_config_layouts": validated_index["factory_config_layouts"],
         "layouts": merged_layouts,
         "fused_live_tuning_callsites": fused_callsites,
         "overlay_descriptors": {

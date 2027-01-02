@@ -82,6 +82,8 @@ class CodeLayoutEntry:
     header_anchor_addr: int | None = None
     qualified: bool = True
     excluded_reason: str | None = None
+    platform_family: str = ""
+    engines: tuple[str, ...] = ()
 
     @property
     def fingerprint_spec(self) -> CodeFingerprintSpec:
@@ -227,6 +229,14 @@ def _parse_code_layout(raw: object, idx: int) -> CodeLayoutEntry:
     if raw_reason is not None and (not isinstance(raw_reason, str) or not raw_reason.strip()):
         raise IdentifyError(f"{ctx}.excluded_reason must be a non-empty string when present")
     reason = raw_reason.strip() if isinstance(raw_reason, str) else None
+    raw_pf = raw.get("platform_family", "")
+    if not isinstance(raw_pf, str):
+        raise IdentifyError(f"{ctx}.platform_family must be a string when present")
+    raw_engs = raw.get("engines")
+    engines: tuple[str, ...] = ()
+    if raw_engs is not None:
+        eng_seq = _req_seq(raw_engs, f"{ctx}.engines", allow_empty=True)
+        engines = tuple(item.strip() for item in eng_seq if isinstance(item, str) and item.strip())
     return CodeLayoutEntry(
         clid,
         fam,
@@ -243,6 +253,8 @@ def _parse_code_layout(raw: object, idx: int) -> CodeLayoutEntry:
         anc,
         raw_qual,
         reason,
+        raw_pf.strip(),
+        engines,
     )
 
 

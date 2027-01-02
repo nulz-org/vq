@@ -10,13 +10,24 @@
         "ecu_id": "1JL20A",
         "case_id": "7MFKATN841",
         "make": "Infiniti",
-        "model": "G35 V36 (2007-2008)",
+        "model": "G35 V36",
         "submodel": "VQ35HR",
+        "engine": "VQ35HR",
         "market": "Export",
         "transmission": "5AT",
         "memmodel": "SH7058",
         "endian": "big",
-        "file_size": 1048576
+        "file_size": 1048576,
+        "year": "2007-2008",
+        "transmission_gears": "5AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Infiniti G35 (V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB"
+        }
       },
       "checksum_layout": {
         "key": "sh7058_7mfkatn841",

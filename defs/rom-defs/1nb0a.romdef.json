@@ -12,11 +12,21 @@
         "make": "Infiniti",
         "model": "G35x V36",
         "submodel": "VQ35HR",
+        "engine": "VQ35HR",
         "market": "RUS/EUR",
         "transmission": "5AT",
         "memmodel": "SH7058",
         "endian": "big",
-        "file_size": 1048576
+        "file_size": 1048576,
+        "transmission_gears": "5AT",
+        "drivetrain": "4WD",
+        "cruise": "ASCD",
+        "family": "Infiniti G35 (V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "EOBD / Mode 07"
+        }
       },
       "checksum_layout": {
         "key": "sh7058_1nb0a",
@@ -9616,11 +9626,21 @@
         "make": "Infiniti",
         "model": "G35x V36",
         "submodel": "VQ35HR",
+        "engine": "VQ35HR",
         "market": "RUS/EUR",
         "transmission": "5AT",
         "memmodel": "SH7058",
         "endian": "big",
-        "file_size": 1048576
+        "file_size": 1048576,
+        "transmission_gears": "5AT",
+        "drivetrain": "4WD",
+        "cruise": "ASCD",
+        "family": "Infiniti G35 (V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "EOBD / Mode 07"
+        }
       },
       "checksum_layout": {
         "key": "sh7058_1nb0a",

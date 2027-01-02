@@ -10,13 +10,27 @@
         "ecu_id": "11A45A",
         "case_id": "2FZ35YN21",
         "make": "Nissan",
-        "model": "370Z Z34 NISMO (2012)",
+        "model": "370Z Z34",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "6MT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "NISMO",
+        "year": "2012",
+        "transmission_gears": "6MT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": true
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -96,13 +110,27 @@
         "ecu_id": "11A46A",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "G37 Coupe CV36 IPL (2012)",
+        "model": "G37 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "IPL",
+        "year": "2012",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -182,13 +210,27 @@
         "ecu_id": "11A46B",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "G37 Coupe CV36 IPL (2012)",
+        "model": "G37 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "6MT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "IPL",
+        "year": "2012",
+        "transmission_gears": "6MT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -268,13 +310,26 @@
         "ecu_id": "11EH0D",
         "case_id": "2FZ35YN21",
         "make": "Nissan",
-        "model": "370Z CZ34 Coupe (2012)",
+        "model": "370Z CZ34 Coupe",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2012",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -354,13 +409,26 @@
         "ecu_id": "11EH1D",
         "case_id": "2FZ35YN21",
         "make": "Nissan",
-        "model": "370Z HZ34 Roadster (2012)",
+        "model": "370Z HZ34 Roadster",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2012",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -440,13 +508,26 @@
         "ecu_id": "11JT0E",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "G37 Coupe CV36 (2012)",
+        "model": "G37 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2012",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -526,13 +607,26 @@
         "ecu_id": "11JT1E",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "G37 Coupe CV36 (2012)",
+        "model": "G37 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2012",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "Modern ICC",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -612,13 +706,27 @@
         "ecu_id": "11JT2E",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "G37 Coupe CV36 FPCM (2012)",
+        "model": "G37 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "FPCM",
+        "year": "2012",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -698,13 +806,27 @@
         "ecu_id": "11JT3E",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "G37 Coupe CV36 FPCM (2012)",
+        "model": "G37 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "FPCM",
+        "year": "2012",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "Modern ICC",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -784,13 +906,27 @@
         "ecu_id": "11JT4E",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "G37 Coupe CV36 FPCM (2012)",
+        "model": "G37 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "6MT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "FPCM",
+        "year": "2012",
+        "transmission_gears": "6MT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -870,13 +1006,26 @@
         "ecu_id": "11JT5E",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "G37 Coupe CV36 (2012)",
+        "model": "G37 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2012",
+        "transmission_gears": "7AT",
+        "drivetrain": "4WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -956,13 +1105,26 @@
         "ecu_id": "11JT6E",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "G37 Coupe CV36 (2012)",
+        "model": "G37 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2012",
+        "transmission_gears": "7AT",
+        "drivetrain": "4WD",
+        "cruise": "Modern ICC",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -1042,13 +1204,26 @@
         "ecu_id": "11TH0D",
         "case_id": "2FZ35YN21",
         "make": "Nissan",
-        "model": "370Z Z34 (2012)",
+        "model": "370Z Z34",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "6MT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2012",
+        "transmission_gears": "6MT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -1128,13 +1303,27 @@
         "ecu_id": "11TH1D",
         "case_id": "2FZ35YN21",
         "make": "Nissan",
-        "model": "370Z Z34 SyncRev (2012)",
+        "model": "370Z Z34",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "6MT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "SyncRev",
+        "year": "2012",
+        "transmission_gears": "6MT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": true
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -1214,13 +1403,27 @@
         "ecu_id": "11VZ4E",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "G37 Convertible HV36 FPCM (2012)",
+        "model": "G37 Convertible HV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "6MT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "FPCM",
+        "year": "2012",
+        "transmission_gears": "6MT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -1300,13 +1503,26 @@
         "ecu_id": "1EY00E",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "G37 Sedan V36 (2012)",
+        "model": "G37 Sedan V36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2012",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -18957,13 +19173,26 @@
         "ecu_id": "1EY01E",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "G37 Sedan V36 (2012)",
+        "model": "G37 Sedan V36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2012",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "Modern ICC",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -19043,13 +19272,27 @@
         "ecu_id": "1EY02E",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "G37 Sedan V36 FPCM (2012)",
+        "model": "G37 Sedan V36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "FPCM",
+        "year": "2012",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -19129,13 +19372,27 @@
         "ecu_id": "1EY03E",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "G37 Sedan V36 FPCM (2012)",
+        "model": "G37 Sedan V36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "FPCM",
+        "year": "2012",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "Modern ICC",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -19215,13 +19472,27 @@
         "ecu_id": "1EY04E",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "G37 Sedan V36 FPCM (2012)",
+        "model": "G37 Sedan V36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "6MT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "FPCM",
+        "year": "2012",
+        "transmission_gears": "6MT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -19301,13 +19572,26 @@
         "ecu_id": "1EY05E",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "G37 Sedan V36 (2012)",
+        "model": "G37 Sedan V36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2012",
+        "transmission_gears": "7AT",
+        "drivetrain": "4WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -19387,13 +19671,26 @@
         "ecu_id": "1EY06E",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "G37 Sedan V36 (2012)",
+        "model": "G37 Sedan V36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2012",
+        "transmission_gears": "7AT",
+        "drivetrain": "4WD",
+        "cruise": "Modern ICC",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -19473,13 +19770,26 @@
         "ecu_id": "1JJ78A",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "G37 Convertible HV36 (2012)",
+        "model": "G37 Convertible HV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2012",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -19559,13 +19869,26 @@
         "ecu_id": "1JJ78B",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "G37 Convertible HV36 (2012)",
+        "model": "G37 Convertible HV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2012",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "Modern ICC",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -19645,13 +19968,27 @@
         "ecu_id": "1JJ79A",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "G37 Convertible HV36 FPCM (2012)",
+        "model": "G37 Convertible HV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "FPCM",
+        "year": "2012",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",
@@ -19731,13 +20068,27 @@
         "ecu_id": "1JJ79B",
         "case_id": "2FZ35YN21",
         "make": "Infiniti",
-        "model": "G37 Convertible HV36 FPCM (2012)",
+        "model": "G37 Convertible HV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "FPCM",
+        "year": "2012",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "Modern ICC",
+        "family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_ey00e",

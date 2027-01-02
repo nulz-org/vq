@@ -8,12 +8,13 @@ import re
 import tempfile
 import tomllib
 from collections.abc import Mapping
+from functools import cache
 from pathlib import Path
 from typing import Any
 
 from romcore import layout_model, rom_checksums, rom_defs_pack, rom_homology
 
-from tools.mapkit import definition_model
+from tools.mapkit import definition_model, definition_targets
 from tools.rom_builder import identify as rom_identify
 from tools.rom_builder import vqbh
 
@@ -21,6 +22,68 @@ ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_VERSION = rom_defs_pack.SCHEMA_VERSION
 SHARDED_PACK_FORMAT = rom_defs_pack.SHARDED_PACK_FORMAT
 GENERATOR_ID = "tools/mapkit/build_rom_defs.py"
+
+# Human-readable canonical platform / chassis family labels per ECM code layout.
+# Used for ROM metadata and calibration_variant inspection without leaking
+# donor-specific model, year, market, transmission, or drivetrain fields.
+LAYOUT_PLATFORM_FAMILIES: Mapping[str, str] = {
+    "1ba0a": "Infiniti EX35 (J50)",
+    "1bf0a": "Infiniti EX35 (J50)",
+    "1bu4a": "Infiniti EX37 / FX37 (J50 / S51)",
+    "1ca4a": "Infiniti FX35 (S51)",
+    "1cj0c": "Infiniti FX35 (S51)",
+    "1cj1b": "Infiniti FX35 (S51)",
+    "1ek7a": "Nissan 370Z (Z34)",
+    "1mb6a": "Infiniti M25 (Y51)",
+    "1me3b": "Nissan Fuga (Y51)",
+    "1mh2a": "Infiniti M37 (Y51)",
+    "1my2a": "Infiniti M37 (Y51)",
+    "1nb0a": "Infiniti G35 (V36)",
+    "1nd": "Nissan Skyline / Infiniti G37 (V36 / CKV36)",
+    "1nf2d": "Nissan Skyline 250GT (V36)",
+    "1nh0c": "Infiniti G25 / EX25 (V36 / J50)",
+    "1nh0d": "Infiniti G25 (V36)",
+    "1nk6a": "Infiniti G37 Convertible (HV36)",
+    "1pn5a": "Nissan 370Z / Infiniti G37 / M37 (Z34 / V36 / Y51)",
+    "1ww3b": "Infiniti FX37 / QX70 (S51)",
+    "3wj0c": "Nissan 370Z / Infiniti Q60 (Z34 / V36)",
+    "6ga0b": "Nissan 370Z (Z34)",
+    "6gc0b": "Nissan 370Z (Z34)",
+    "6ge0c": "Nissan 370Z (Z34)",
+    "6gg0c": "Nissan 370Z (Z34)",
+    "6wa0b": "Infiniti Q40 / Q60 (V36)",
+    "7mfk": "Nissan Skyline (V36)",
+    "ey00e": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+    "jk00c": "Nissan Skyline (PV36)",
+    "jk00d": "Nissan VQ35HR Platform",
+    "jk71b": "Infiniti G37 Coupe (CV36)",
+    "jk75c": "Infiniti G37 Coupe (CV36)",
+    "jk78c": "Infiniti G37 (V36)",
+    "jl20a": "Infiniti G35 (V36)",
+    "jl26b": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+}
+
+
+@cache
+def _default_ecm_layout_map() -> Mapping[str, str]:
+    return load_rom_layout_map(module="ecm")
+
+
+def platform_family_for_rom(
+    rom: str,
+    *,
+    homology_path: Path | None = None,
+) -> str:
+    """Return the canonical platform family label for ``rom``, or empty string if unmapped."""
+    mapping = (
+        _default_ecm_layout_map()
+        if homology_path is None
+        else load_rom_layout_map(homology_path, module="ecm")
+    )
+    lid = mapping.get(rom)
+    if lid is None:
+        return ""
+    return LAYOUT_PLATFORM_FAMILIES.get(lid, "")
 
 
 def _resolve_family_inheritance(
@@ -148,10 +211,23 @@ def build_code_layouts_index(
 
     model = layout_model.load_layout_model(h_path, c_path)
     images = rom_homology.load_images(img_path)
+    identities = definition_targets.load_identities()
 
     entries: list[dict[str, Any]] = []
     seen_code_fps: dict[str, str] = {}
     for code_layout_id, info in sorted(model.by_code_layout.items()):
+        platform_family = LAYOUT_PLATFORM_FAMILIES.get(code_layout_id)
+        if platform_family is None or not platform_family:
+            raise ValueError(
+                f"code_layout_id {code_layout_id!r} missing from LAYOUT_PLATFORM_FAMILIES"
+            )
+        engines = sorted(
+            {
+                str(identities[member_rom]["submodel"])
+                for member_rom in info.roms
+                if member_rom in identities
+            }
+        )
         cs_layout = rom_checksums.layout_by_key(
             info.default_checksum_layout_id, c_path, for_build=False
         )
@@ -200,6 +276,8 @@ def build_code_layouts_index(
         entry: dict[str, Any] = {
             "code_layout_id": code_layout_id,
             "family": info.family,
+            "platform_family": platform_family,
+            "engines": engines,
             "canonical_rom": info.canonical_rom,
             "mcu": info.mcu,
             "flash_size": info.flash_size,

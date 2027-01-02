@@ -10,13 +10,26 @@
         "ecu_id": "16GC0B",
         "case_id": "2FZ35YN21",
         "make": "Nissan",
-        "model": "370Z CZ34 Coupe (2016)",
+        "model": "370Z CZ34 Coupe",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2016",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z (Z34)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_6gc0b",
@@ -17719,13 +17732,26 @@
         "ecu_id": "16GC1B",
         "case_id": "2FZ35YN21",
         "make": "Nissan",
-        "model": "370Z HZ34 Roadster (2016)",
+        "model": "370Z HZ34 Roadster",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2016",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z (Z34)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_6gc0b",
@@ -17805,13 +17831,26 @@
         "ecu_id": "16GC2A",
         "case_id": "2FZ35YN21",
         "make": "Nissan",
-        "model": "370Z Z34 (2016)",
+        "model": "370Z Z34",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "6MT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2016",
+        "transmission_gears": "6MT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z (Z34)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_6gc0b",
@@ -17891,13 +17930,27 @@
         "ecu_id": "16GC3A",
         "case_id": "2FZ35YN21",
         "make": "Nissan",
-        "model": "370Z Z34 SyncRev (2016)",
+        "model": "370Z Z34",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "6MT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "SyncRev",
+        "year": "2016",
+        "transmission_gears": "6MT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z (Z34)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": true
+        }
       },
       "checksum_layout": {
         "key": "sh7059_6gc0b",
@@ -17977,13 +18030,27 @@
         "ecu_id": "16GC4A",
         "case_id": "2FZ35YN21",
         "make": "Nissan",
-        "model": "370Z Z34 NISMO SyncRev (2016)",
+        "model": "370Z Z34",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "6MT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "NISMO",
+        "year": "2016",
+        "transmission_gears": "6MT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z (Z34)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": true
+        }
       },
       "checksum_layout": {
         "key": "sh7059_6gc0b",
@@ -18063,13 +18130,27 @@
         "ecu_id": "16GC5B",
         "case_id": "2FZ35YN21",
         "make": "Nissan",
-        "model": "370Z Z34 NISMO (2016)",
+        "model": "370Z Z34",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "trim": "NISMO",
+        "year": "2016",
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Nissan 370Z (Z34)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB",
+          "asl": false,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_6gc0b",

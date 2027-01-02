@@ -10,13 +10,24 @@
         "ecu_id": "1JK75C",
         "case_id": "7MFVHJNQ",
         "make": "Infiniti",
-        "model": "G37 Coupe CV36 (2008)",
+        "model": "G37 Coupe CV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "USDM",
         "transmission": "6MT",
         "memmodel": "SH7058",
         "endian": "big",
-        "file_size": 1048576
+        "file_size": 1048576,
+        "year": "2008",
+        "transmission_gears": "6MT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Infiniti G37 Coupe (CV36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "OBD-II / CARB"
+        }
       },
       "checksum_layout": {
         "key": "sh7058_jk75c",

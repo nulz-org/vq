@@ -373,6 +373,10 @@
     {
       "code_layout_id": "1ba0a",
       "family": "sh7058_1ba0a",
+      "platform_family": "Infiniti EX35 (J50)",
+      "engines": [
+        "VQ35HR"
+      ],
       "canonical_rom": "1BA0A",
       "mcu": "SH7058",
       "flash_size": 1048576,
@@ -406,6 +410,10 @@
     {
       "code_layout_id": "1bf0a",
       "family": "sh7058_1bf0a",
+      "platform_family": "Infiniti EX35 (J50)",
+      "engines": [
+        "VQ35HR"
+      ],
       "canonical_rom": "1BF0A",
       "mcu": "SH7058",
       "flash_size": 1048576,
@@ -440,6 +448,10 @@
     {
       "code_layout_id": "1bu4a",
       "family": "sh7059_1bu4a",
+      "platform_family": "Infiniti EX37 / FX37 (J50 / S51)",
+      "engines": [
+        "VQ37VHR"
+      ],
       "canonical_rom": "1BU4A",
       "mcu": "SH7059",
       "flash_size": 1572864,
@@ -484,6 +496,10 @@
     {
       "code_layout_id": "1ca4a",
       "family": "sh7058_1ca4a",
+      "platform_family": "Infiniti FX35 (S51)",
+      "engines": [
+        "VQ35HR"
+      ],
       "canonical_rom": "1CA4A",
       "mcu": "SH7058",
       "flash_size": 1048576,
@@ -525,6 +541,10 @@
     {
       "code_layout_id": "1cj0c",
       "family": "sh7058_1cj0c",
+      "platform_family": "Infiniti FX35 (S51)",
+      "engines": [
+        "VQ35HR"
+      ],
       "canonical_rom": "1CJ0C",
       "mcu": "SH7058",
       "flash_size": 1048576,
@@ -558,6 +578,10 @@
     {
       "code_layout_id": "1cj1b",
       "family": "sh7058_1cj1b",
+      "platform_family": "Infiniti FX35 (S51)",
+      "engines": [
+        "VQ35HR"
+      ],
       "canonical_rom": "1CJ1B",
       "mcu": "SH7058",
       "flash_size": 1048576,
@@ -591,6 +615,10 @@
     {
       "code_layout_id": "1ek7a",
       "family": "sh7059_1ek7a",
+      "platform_family": "Nissan 370Z (Z34)",
+      "engines": [
+        "VQ37VHR"
+      ],
       "canonical_rom": "1EK7A",
       "mcu": "SH7059",
       "flash_size": 1572864,
@@ -632,6 +660,10 @@
     {
       "code_layout_id": "1mb6a",
       "family": "sh7058_1mb6a",
+      "platform_family": "Infiniti M25 (Y51)",
+      "engines": [
+        "VQ25HR"
+      ],
       "canonical_rom": "1MB6A",
       "mcu": "SH7058",
       "flash_size": 1048576,
@@ -665,6 +697,10 @@
     {
       "code_layout_id": "1me3b",
       "family": "sh7059_1me3b",
+      "platform_family": "Nissan Fuga (Y51)",
+      "engines": [
+        "VQ37VHR"
+      ],
       "canonical_rom": "1ME3B",
       "mcu": "SH7059",
       "flash_size": 1572864,
@@ -706,6 +742,10 @@
     {
       "code_layout_id": "1mh2a",
       "family": "sh7059_1mh2a",
+      "platform_family": "Infiniti M37 (Y51)",
+      "engines": [
+        "VQ37VHR"
+      ],
       "canonical_rom": "1MH2A",
       "mcu": "SH7059",
       "flash_size": 1572864,
@@ -747,6 +787,10 @@
     {
       "code_layout_id": "1my2a",
       "family": "sh7059_1my2a",
+      "platform_family": "Infiniti M37 (Y51)",
+      "engines": [
+        "VQ37VHR"
+      ],
       "canonical_rom": "1MY2A",
       "mcu": "SH7059",
       "flash_size": 1572864,
@@ -790,6 +834,10 @@
     {
       "code_layout_id": "1nb0a",
       "family": "sh7058_1nb0a",
+      "platform_family": "Infiniti G35 (V36)",
+      "engines": [
+        "VQ35HR"
+      ],
       "canonical_rom": "1NB0A",
       "mcu": "SH7058",
       "flash_size": 1048576,
@@ -824,6 +872,10 @@
     {
       "code_layout_id": "1nd",
       "family": "sh7059_1nd",
+      "platform_family": "Nissan Skyline / Infiniti G37 (V36 / CKV36)",
+      "engines": [
+        "VQ37VHR"
+      ],
       "canonical_rom": "1ND0A",
       "mcu": "SH7059",
       "flash_size": 1572864,
@@ -867,6 +919,10 @@
     {
       "code_layout_id": "1nf2d",
       "family": "sh7058_1nf2d",
+      "platform_family": "Nissan Skyline 250GT (V36)",
+      "engines": [
+        "VQ25HR"
+      ],
       "canonical_rom": "1NF2D",
       "mcu": "SH7058",
       "flash_size": 1048576,
@@ -900,6 +956,10 @@
     {
       "code_layout_id": "1nh0c",
       "family": "sh7058_1nh0c",
+      "platform_family": "Infiniti G25 / EX25 (V36 / J50)",
+      "engines": [
+        "VQ25HR"
+      ],
       "canonical_rom": "1NH0C",
       "mcu": "SH7058",
       "flash_size": 1048576,
@@ -935,6 +995,10 @@
     {
       "code_layout_id": "1nh0d",
       "family": "sh7058_1nh0d",
+      "platform_family": "Infiniti G25 (V36)",
+      "engines": [
+        "VQ25HR"
+      ],
       "canonical_rom": "1NH0D",
       "mcu": "SH7058",
       "flash_size": 1048576,
@@ -968,6 +1032,10 @@
     {
       "code_layout_id": "1nk6a",
       "family": "sh7059_1nk6a",
+      "platform_family": "Infiniti G37 Convertible (HV36)",
+      "engines": [
+        "VQ37VHR"
+      ],
       "canonical_rom": "1NK6A",
       "mcu": "SH7059",
       "flash_size": 1572864,
@@ -1009,6 +1077,10 @@
     {
       "code_layout_id": "1pn5a",
       "family": "sh7059_1pn5a",
+      "platform_family": "Nissan 370Z / Infiniti G37 / M37 (Z34 / V36 / Y51)",
+      "engines": [
+        "VQ37VHR"
+      ],
       "canonical_rom": "1PN5A",
       "mcu": "SH7059",
       "flash_size": 1572864,
@@ -1081,6 +1153,10 @@
     {
       "code_layout_id": "1ww3b",
       "family": "sh7059_1ww3b",
+      "platform_family": "Infiniti FX37 / QX70 (S51)",
+      "engines": [
+        "VQ37VHR"
+      ],
       "canonical_rom": "1WW3B",
       "mcu": "SH7059",
       "flash_size": 1572864,
@@ -1126,6 +1202,10 @@
     {
       "code_layout_id": "3wj0c",
       "family": "sh7059_3wj0c",
+      "platform_family": "Nissan 370Z / Infiniti Q60 (Z34 / V36)",
+      "engines": [
+        "VQ37VHR"
+      ],
       "canonical_rom": "3WJ0C",
       "mcu": "SH7059",
       "flash_size": 1572864,
@@ -1186,6 +1266,10 @@
     {
       "code_layout_id": "6ga0b",
       "family": "sh7059_6ga0b",
+      "platform_family": "Nissan 370Z (Z34)",
+      "engines": [
+        "VQ37VHR"
+      ],
       "canonical_rom": "6GA0B",
       "mcu": "SH7059",
       "flash_size": 1572864,
@@ -1232,6 +1316,10 @@
     {
       "code_layout_id": "6gc0b",
       "family": "sh7059_6gc0b",
+      "platform_family": "Nissan 370Z (Z34)",
+      "engines": [
+        "VQ37VHR"
+      ],
       "canonical_rom": "6GC0B",
       "mcu": "SH7059",
       "flash_size": 1572864,
@@ -1278,6 +1366,10 @@
     {
       "code_layout_id": "6ge0c",
       "family": "sh7059_6ge0c",
+      "platform_family": "Nissan 370Z (Z34)",
+      "engines": [
+        "VQ37VHR"
+      ],
       "canonical_rom": "6GE0C",
       "mcu": "SH7059",
       "flash_size": 1572864,
@@ -1324,6 +1416,10 @@
     {
       "code_layout_id": "6gg0c",
       "family": "sh7059_6gg0c",
+      "platform_family": "Nissan 370Z (Z34)",
+      "engines": [
+        "VQ37VHR"
+      ],
       "canonical_rom": "6GG0C",
       "mcu": "SH7059",
       "flash_size": 1572864,
@@ -1371,6 +1467,10 @@
     {
       "code_layout_id": "6wa0b",
       "family": "sh7059_6wa0b",
+      "platform_family": "Infiniti Q40 / Q60 (V36)",
+      "engines": [
+        "VQ37VHR"
+      ],
       "canonical_rom": "6WA0B",
       "mcu": "SH7059",
       "flash_size": 1572864,
@@ -1426,6 +1526,11 @@
     {
       "code_layout_id": "7mfk",
       "family": "sh7058_7mfkavn86",
+      "platform_family": "Nissan Skyline (V36)",
+      "engines": [
+        "VQ25HR",
+        "VQ35HR"
+      ],
       "canonical_rom": "JK08A",
       "mcu": "SH7058",
       "flash_size": 1048576,
@@ -1462,6 +1567,10 @@
     {
       "code_layout_id": "ey00e",
       "family": "sh7059_ey00e",
+      "platform_family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+      "engines": [
+        "VQ37VHR"
+      ],
       "canonical_rom": "EY00E",
       "mcu": "SH7059",
       "flash_size": 1572864,
@@ -1528,6 +1637,10 @@
     {
       "code_layout_id": "jk00c",
       "family": "sh7058_8mfk",
+      "platform_family": "Nissan Skyline (PV36)",
+      "engines": [
+        "VQ35HR"
+      ],
       "canonical_rom": "JK00C",
       "mcu": "SH7058",
       "flash_size": 1048576,
@@ -1561,6 +1674,10 @@
     {
       "code_layout_id": "jk00d",
       "family": "sh7058_8mfk",
+      "platform_family": "Nissan VQ35HR Platform",
+      "engines": [
+        "VQ35HR"
+      ],
       "canonical_rom": "JK00D",
       "mcu": "SH7058",
       "flash_size": 1048576,
@@ -1594,6 +1711,10 @@
     {
       "code_layout_id": "jk71b",
       "family": "sh7058_jk71b",
+      "platform_family": "Infiniti G37 Coupe (CV36)",
+      "engines": [
+        "VQ37VHR"
+      ],
       "canonical_rom": "JK71B",
       "mcu": "SH7058",
       "flash_size": 1048576,
@@ -1627,6 +1748,10 @@
     {
       "code_layout_id": "jk75c",
       "family": "sh7058_jk75c",
+      "platform_family": "Infiniti G37 Coupe (CV36)",
+      "engines": [
+        "VQ37VHR"
+      ],
       "canonical_rom": "JK75C",
       "mcu": "SH7058",
       "flash_size": 1048576,
@@ -1660,6 +1785,10 @@
     {
       "code_layout_id": "jk78c",
       "family": "sh7058_jk78c",
+      "platform_family": "Infiniti G37 (V36)",
+      "engines": [
+        "VQ37VHR"
+      ],
       "canonical_rom": "JK78C",
       "mcu": "SH7058",
       "flash_size": 1048576,
@@ -1693,6 +1822,10 @@
     {
       "code_layout_id": "jl20a",
       "family": "sh7058_7mfkatn841",
+      "platform_family": "Infiniti G35 (V36)",
+      "engines": [
+        "VQ35HR"
+      ],
       "canonical_rom": "JL20A",
       "mcu": "SH7058",
       "flash_size": 1048576,
@@ -1726,6 +1859,10 @@
     {
       "code_layout_id": "jl26b",
       "family": "sh7059_jl26b",
+      "platform_family": "Nissan 370Z / Infiniti G37 (Z34 / V36)",
+      "engines": [
+        "VQ37VHR"
+      ],
       "canonical_rom": "JL26B",
       "mcu": "SH7059",
       "flash_size": 1572864,

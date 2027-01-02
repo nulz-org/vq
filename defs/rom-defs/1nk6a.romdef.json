@@ -12,11 +12,23 @@
         "make": "Infiniti",
         "model": "G37 Convertible HV36",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "RUS",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "transmission_gears": "7AT",
+        "drivetrain": "2WD",
+        "cruise": "ASCD",
+        "family": "Infiniti G37 Convertible (HV36)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "EOBD / Mode 07",
+          "asl": true,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_1nk6a",

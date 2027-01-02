@@ -92,16 +92,23 @@ class DefinitionTargetsTest(unittest.TestCase):
     def test_unregistered_identity_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "identities.toml"
+            field_values = {
+                "transmission_gears": '"5AT"',
+                "drivetrain": '"2WD"',
+                "cruise": '"ASCD"',
+            }
+            lines: list[str] = []
+            for field in definition_targets.ROMID_FIELDS:
+                if field in definition_targets.ROMID_INT_FIELDS:
+                    lines.append(f"{field} = 1")
+                elif field in definition_targets.ROMID_BOOL_FIELDS:
+                    lines.append(f"{field} = true")
+                else:
+                    raw_val = field_values.get(field, '"value"')
+                    lines.append(f"{field} = {raw_val}")
             path.write_text(
                 f"schema_version = {definition_targets.SCHEMA_VERSION}\n\n"
-                "[rom.UNKNOWN]\n"
-                + "\n".join(
-                    f"{field} = 1"
-                    if field in definition_targets.ROMID_INT_FIELDS
-                    else f'{field} = "value"'
-                    for field in definition_targets.ROMID_FIELDS
-                )
-                + "\n",
+                "[rom.UNKNOWN]\n" + "\n".join(lines) + "\n",
                 encoding="utf-8",
             )
             with self.assertRaisesRegex(
@@ -109,6 +116,50 @@ class DefinitionTargetsTest(unittest.TestCase):
                 "no editor identity",
             ):
                 definition_targets.load_target("JK08A", path)
+
+    def test_invalid_enriched_identity_fields_are_rejected(self):
+        base_rows = {
+            "xmlid": '"BAD01"',
+            "internalidaddress": "0x8205",
+            "internalidstring": '"BAD01"',
+            "ecuid": '"1BAD01"',
+            "caseid": '"CASE01"',
+            "make": '"Nissan"',
+            "model": '"Skyline V36"',
+            "submodel": '"VQ35HR"',
+            "market": '"JDM"',
+            "transmission": '"5AT"',
+            "transmission_gears": '"5AT"',
+            "drivetrain": '"2WD"',
+            "cruise": '"None"',
+            "vdc": "true",
+            "memmodel": '"SH7058"',
+            "endian": '"big"',
+            "filesize": "0x100000",
+        }
+        invalid_cases = [
+            ("transmission_gears", '"4AT"', "unsupported transmission_gears"),
+            ("drivetrain", '"AWD"', "unsupported drivetrain"),
+            ("cruise", '"Adaptive"', "unsupported cruise"),
+            ("vdc", '"true"', "vdc must be a boolean"),
+            ("asl", "1", "asl must be a boolean"),
+            ("syncrev", '"false"', "syncrev must be a boolean"),
+            ("trim", '""', "trim must be non-empty text"),
+            ("years", '""', "years must be non-empty text"),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            for idx, (field, bad_val, pattern) in enumerate(invalid_cases):
+                with self.subTest(field=field):
+                    rows = dict(base_rows)
+                    rows[field] = bad_val
+                    path = Path(directory) / f"bad_{idx}.toml"
+                    path.write_text(
+                        f"schema_version = {definition_targets.SCHEMA_VERSION}\n\n"
+                        "[rom.BAD01]\n" + "\n".join(f"{k} = {v}" for k, v in rows.items()) + "\n",
+                        encoding="utf-8",
+                    )
+                    with self.assertRaisesRegex(definition_targets.DefinitionTargetError, pattern):
+                        definition_targets.load_identities(path)
 
 
 if __name__ == "__main__":

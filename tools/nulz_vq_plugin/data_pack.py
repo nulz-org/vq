@@ -209,6 +209,21 @@ class VqDataPack:
             zip_member=self.zip_patch_pack_member,
         )
 
+    def load_shard_rom_ids(self, shard_file: str) -> dict[str, dict[str, Any]] | None:
+        """Lazily read ONLY ``rom_id`` metadata dicts from one ROM-def shard."""
+        if self.rom_defs_path is not None:
+            loaded = _sharded.load_shard_rom_ids_from_disk(self.rom_defs_path, shard_file)
+            if loaded is not None:
+                return loaded
+        if self.zip_archive is not None and self.zip_archive.is_file():
+            return _sharded.load_shard_rom_ids_from_zip(
+                self.zip_archive,
+                index_member=self.zip_rom_defs_index_member,
+                single_member=self.zip_rom_defs_member,
+                shard_file=shard_file,
+            )
+        return None
+
     def load_rom_def_entry(self, xmlid: str) -> dict[str, Any] | None:
         """Lazily read ONLY the single stock ROM-def shard containing ``xmlid``."""
         if self.rom_defs_path is not None:

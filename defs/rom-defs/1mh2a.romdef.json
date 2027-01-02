@@ -12,11 +12,24 @@
         "make": "Infiniti",
         "model": "M37x Y51",
         "submodel": "VQ37VHR",
+        "engine": "VQ37VHR",
         "market": "RUS",
         "transmission": "7AT",
         "memmodel": "SH7059",
         "endian": "big",
-        "file_size": 1572864
+        "file_size": 1572864,
+        "year": "2010-2011",
+        "transmission_gears": "7AT",
+        "drivetrain": "4WD",
+        "cruise": "ASCD",
+        "family": "Infiniti M37 (Y51)",
+        "factory_options": {
+          "vdc": true,
+          "knock_sensor": "Dual-bank",
+          "obd": "EOBD / Mode 07",
+          "asl": true,
+          "syncrev": false
+        }
       },
       "checksum_layout": {
         "key": "sh7059_1mh2a",
