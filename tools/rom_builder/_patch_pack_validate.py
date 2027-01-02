@@ -145,6 +145,35 @@ def compute_patch_pack_version(doc: Mapping[str, Any]) -> str:
     return f"v1-{canonical_json_sha256(body)[:12]}"
 
 
+def _decode_sites_wdelta_tokens(raw_wdelta: object, label: str) -> tuple[int, ...]:
+    if isinstance(raw_wdelta, str):
+        if not raw_wdelta:
+            return ()
+        parts = raw_wdelta.split(",")
+        try:
+            vals = [int(tok, 16) for tok in parts]
+        except ValueError as exc:
+            raise RomBuilderError(f"{label}: invalid hex sites_wdelta {raw_wdelta!r}") from exc
+    else:
+        raw = require_list(raw_wdelta, f"{label}.sites_wdelta")
+        if not raw:
+            return ()
+        vals = [require_int(item, f"{label}.sites_wdelta[{i}]") for i, item in enumerate(raw)]
+    base = vals[0]
+    if base < 0x20000 or base % 4 != 0:
+        raise RomBuilderError(
+            f"{label}: fused call-site base {base:#x} must be 4-byte aligned >= 0x20000"
+        )
+    addrs = [base]
+    cur = base
+    for idx, d in enumerate(vals[1:], start=1):
+        if d <= 0:
+            raise RomBuilderError(f"{label}: non-positive word delta {d} at index {idx}")
+        cur += d * 4
+        addrs.append(cur)
+    return tuple(addrs)
+
+
 def decode_fused_callsite_sites(
     grp: Mapping[str, Any],
     *,
@@ -152,23 +181,7 @@ def decode_fused_callsite_sites(
 ) -> tuple[int, ...]:
     """Decode ``sites_wdelta`` (4-byte word delta) or plain ``sites`` into sorted addresses."""
     if "sites_wdelta" in grp:
-        raw = require_list(grp["sites_wdelta"], f"{label}.sites_wdelta")
-        if not raw:
-            return ()
-        base = require_int(raw[0], f"{label}.sites_wdelta[0]")
-        if base < 0x20000 or base % 4 != 0:
-            raise RomBuilderError(
-                f"{label}: fused call-site base {base:#x} must be 4-byte aligned >= 0x20000"
-            )
-        addrs = [base]
-        cur = base
-        for idx, delta in enumerate(raw[1:], start=1):
-            d = require_int(delta, f"{label}.sites_wdelta[{idx}]")
-            if d <= 0:
-                raise RomBuilderError(f"{label}: non-positive word delta {d} at index {idx}")
-            cur += d * 4
-            addrs.append(cur)
-        return tuple(addrs)
+        return _decode_sites_wdelta_tokens(grp["sites_wdelta"], label)
     raw_sites = require_list(grp.get("sites"), f"{label}.sites")
     out: list[int] = []
     for s in raw_sites:
@@ -302,6 +315,41 @@ def materialize_overlay_tables(  # noqa: PLR0913
     return tables
 
 
+def _expand_axis_live_tuning_item(
+    item: object,
+    idx: int,
+    preset_list: list[Any],
+    label: str,
+) -> dict[str, Any]:
+    if isinstance(item, str):
+        parts = item.split("|")
+        if len(parts) != 3 or not parts[0] or not parts[1]:
+            raise RomBuilderError(f"{label}.axis_live_tuning[{idx}] must be 'table_id|axis|preset'")
+        tid, axis = parts[0], parts[1]
+        try:
+            p_idx = int(parts[2])
+        except ValueError as exc:
+            raise RomBuilderError(
+                f"{label}.axis[{idx}]: invalid preset index {parts[2]!r}"
+            ) from exc
+    elif isinstance(item, list):
+        if len(item) != 3:
+            raise RomBuilderError(
+                f"{label}.axis_live_tuning[{idx}] must be [table_id, axis, preset]"
+            )
+        tid = require_str(item[0], f"{label}.axis[{idx}].table_id")
+        axis = require_str(item[1], f"{label}.axis[{idx}].axis")
+        p_idx = require_int(item[2], f"{label}.axis[{idx}].preset")
+    else:
+        return dict(require_mapping(item, f"{label}.axis_live_tuning[{idx}]"))
+    if not (0 <= p_idx < len(preset_list)):
+        raise RomBuilderError(f"{label}.axis[{idx}]: preset index {p_idx} out of range")
+    entry = dict(require_mapping(preset_list[p_idx], f"{label}.preset[{p_idx}]"))
+    entry["table_id"] = tid
+    entry["axis"] = axis
+    return entry
+
+
 def expand_live_tuning_doc(
     lt_doc: Mapping[str, Any],
     *,
@@ -330,25 +378,10 @@ def expand_live_tuning_doc(
     out["table_live_tuning"] = expanded_tbl
 
     raw_ax_lt = require_list(lt_doc.get("axis_live_tuning") or [], f"{label}.axis_live_tuning")
-    expanded_ax: list[dict[str, Any]] = []
-    for idx, item in enumerate(raw_ax_lt):
-        if isinstance(item, list):
-            if len(item) != 3:
-                raise RomBuilderError(
-                    f"{label}.axis_live_tuning[{idx}] must be [table_id, axis, preset]"
-                )
-            tid = require_str(item[0], f"{label}.axis[{idx}].table_id")
-            axis = require_str(item[1], f"{label}.axis[{idx}].axis")
-            p_idx = require_int(item[2], f"{label}.axis[{idx}].preset")
-            if not (0 <= p_idx < len(preset_list)):
-                raise RomBuilderError(f"{label}.axis[{idx}]: preset index {p_idx} out of range")
-            entry = dict(require_mapping(preset_list[p_idx], f"{label}.preset[{p_idx}]"))
-            entry["table_id"] = tid
-            entry["axis"] = axis
-            expanded_ax.append(entry)
-        else:
-            expanded_ax.append(dict(require_mapping(item, f"{label}.axis_live_tuning[{idx}]")))
-    out["axis_live_tuning"] = expanded_ax
+    out["axis_live_tuning"] = [
+        _expand_axis_live_tuning_item(item, idx, preset_list, label)
+        for idx, item in enumerate(raw_ax_lt)
+    ]
     return out
 
 

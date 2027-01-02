@@ -236,6 +236,8 @@ def _validate_build_spec_maps(spec: Mapping[str, Any], label: str) -> None:
 
 
 def _validate_build_spec_optional(spec: Mapping[str, Any], label: str) -> None:
+    if "fused_hooks_from_callsites" in spec:
+        _req_bool(spec["fused_hooks_from_callsites"], f"{label}.fused_hooks_from_callsites")
     if "lt_scalar_table_hex" in spec:
         _req_hex(spec["lt_scalar_table_hex"], f"{label}.lt_scalar_table_hex", exact_bytes=128)
     if "bit_moves" in spec:

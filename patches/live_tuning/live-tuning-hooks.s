@@ -274,8 +274,20 @@ lt_1d_redirect_table:
 .long LT_REDIR_TABLE_RAM
 
 // ---------------------------------------------------------------------------
-// 4. r4-redirect hooks (0x000DA280..0x000DA300)
+// 4. r4-redirect hooks (0x000DA270..0x000DA300)
 // ---------------------------------------------------------------------------
+
+.if LT_HAS_IMP2D_INLINE
+.org LT_HOOKS_ORG + 0x270
+lt_r4_imp2d:
+mov.l @(lt_r4_imp2d_stock,pc),r3
+bra lt_r4_common
+nop
+
+.align 4
+lt_r4_imp2d_stock:
+.long LT_HOOK_R4_4
+.endif
 
 .org LT_HOOKS_ORG + 0x280
 lt_r4_260bc:

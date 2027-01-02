@@ -434,6 +434,32 @@ def _verify_decoupled_sibling_variants(
             covered_ids=covered_ids,
         )
         checked += 1
+
+    # Prove split live-tuning-hooks.s with LT_HAS_IMP2D_INLINE=1 (1ND0A).
+    lt_hooks_src = runtime_targets.resolve_patch_source(
+        "live-tuning-hooks.s", feature_key="live_tuning"
+    ).read_text(encoding="utf-8")
+    ext_1nd = live_tuning.extract_live_tuning_layout("1nd")
+    _verify_bound_template(
+        label="1ND0A.lt.hooks.imp2d",
+        rom="1ND0A",
+        unit_key="hooks",
+        source="live-tuning-hooks.s",
+        source_text=lt_hooks_src,
+        start=0x0013D000,
+        span_size=0x300,
+        symbols={
+            "LT_HOOKS_ORG": 0x0013D000,
+            "LT_STATE_RAM": 0xFFFF7A00,
+            "LT_REDIR_TABLE_RAM": 0xFFFF7A80,
+            "LT_HAS_IMP2D_INLINE": 1,
+            **ext_1nd.stock_hook_symbols,
+        },
+        bundle=bundle,
+        build_dir=build_dir,
+        covered_ids=covered_ids,
+    )
+    checked += 1
     return checked
 
 

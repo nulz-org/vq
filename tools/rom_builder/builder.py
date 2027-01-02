@@ -33,6 +33,7 @@ from ._builder_types import (
     live_tuning_clear_longs,
     resize_lt_pool_ram_groups,
 )
+from ._vqbh_rollback import derive_hook_kinds_for_spec
 from .allocator import (
     AddressInterval,
     AllocationPlan,
@@ -136,12 +137,18 @@ def _prepare_base_image(
     else:
         allowed_journal = (0, 0, HCAN1_RECORD_STRIDE)
 
+    hook_kinds = spec.hook_kinds_by_address or derive_hook_kinds_for_spec(
+        spec.static_hooks_by_feature,
+        spec.chain_hook_addresses,
+        spec.chain_participants_by_feature,
+        spec.hook_stock_by_address,
+    )
     rb = rollback_vqbh_image(
         raw,
         anchor_addr=spec.header_anchor_addr,
         hook_stock_by_address=spec.hook_stock_by_address,
         allowed_non_window_hook_values=spec.allowed_non_window_hook_values,
-        hook_kinds_by_address=spec.hook_kinds_by_address or None,
+        hook_kinds_by_address=hook_kinds,
         verify_code_fingerprint=fp_check,
         expected_code_layout_id=spec.code_layout_id,
         allowed_flash_intervals=allowed_flash,

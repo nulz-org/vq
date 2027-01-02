@@ -604,10 +604,15 @@ def _compact_live_tuning_doc(raw_lt: dict[str, Any]) -> dict[str, Any]:
     for tid, meta_dict in sorted((raw_lt.get("table_live_tuning") or {}).items()):
         compact_tbl[str(tid)] = _intern(dict(meta_dict))
 
-    compact_ax: list[list[Any]] = []
+    compact_ax: list[str | list[Any]] = []
     for ax_entry in raw_lt.get("axis_live_tuning") or ():
+        tid = str(ax_entry["table_id"])
+        axis = str(ax_entry["axis"])
         meta_only = {k: v for k, v in ax_entry.items() if k not in ("table_id", "axis")}
-        compact_ax.append([str(ax_entry["table_id"]), str(ax_entry["axis"]), _intern(meta_only)])
+        p_idx = _intern(meta_only)
+        compact_ax.append(
+            [tid, axis, p_idx] if "|" in tid or "|" in axis else f"{tid}|{axis}|{p_idx}"
+        )
 
     out = {k: v for k, v in raw_lt.items() if k not in ("table_live_tuning", "axis_live_tuning")}
     out["meta_presets"] = presets

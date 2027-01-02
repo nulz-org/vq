@@ -16,7 +16,6 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
-from patches import runtime_targets
 from tools.mapkit import (
     definition_targets,
     editor_ranges,
@@ -389,65 +388,27 @@ def _classify_map_slot_tables(
     return working
 
 
-def _ms_adapter_only_stock_addrs(canonical_rom: str) -> frozenset[int]:
-    """Return stock table addresses intercepted by Live Tuning solely through MSCF adapters."""
-    target = runtime_targets.load_runtime_target(canonical_rom)
-    lt_layout = target.live_tuning_layout
-    if lt_layout is None:
-        return frozenset()
-    ml = target.map_layout
-    lt_hook_addrs = {hook.address for hook in lt_layout.hooks}
-    ms_only: set[int] = set()
-    for family in ml.families:
-        if family.adapter is None:
-            continue
-        region = ml.code_region_by_key.get(family.adapter)
-        if region is None:
-            continue
-        has_lt_in_adapter = any(
-            region.span.start <= hook.address < region.span.end for hook in lt_layout.hooks
-        )
-        caller_hooks = [hook for hook in ml.hooks if hook.replacement == region.entry]
-        all_callers_in_lt = bool(caller_hooks) and all(
-            hook.address in lt_hook_addrs for hook in caller_hooks
-        )
-        if has_lt_in_adapter and not all_callers_in_lt:
-            ms_only.add(family.canonical_address)
-    return frozenset(ms_only)
-
-
 def _required_feature_for_table(
     table_id: str,
-    address: int | None,
     lt_meta: Mapping[str, Any],
-    ms_adapter_only_addrs: frozenset[int],
 ) -> str | None:
     cap = (lt_meta.get("protocol_meta") or {}).get("capability")
-    if (
-        table_id.startswith("patch:map_switching:")
-        or cap == "ms_limiter_shadow"
-        or (address is not None and address in ms_adapter_only_addrs)
-    ):
+    if table_id.startswith("patch:map_switching:") or cap == "ms_limiter_shadow":
         return "map_switching"
     return None
 
 
 def _extract_table_and_axis_live_tuning(
     working_tables: Sequence[Mapping[str, Any]],
-    ms_adapter_only_addrs: frozenset[int],
 ) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
     table_lt: dict[str, dict[str, Any]] = {}
     axis_lt: list[dict[str, Any]] = []
     for tbl in working_tables:
         tid = str(tbl["id"])
-        raw_addr = tbl.get("address")
-        addr = (
-            int(raw_addr) if isinstance(raw_addr, int) and not isinstance(raw_addr, bool) else None
-        )
         lt_meta = tbl.get("live_tuning")
         parent_req: str | None = None
         if isinstance(lt_meta, Mapping) and lt_meta.get("live_tunable") is True:
-            parent_req = _required_feature_for_table(tid, addr, lt_meta, ms_adapter_only_addrs)
+            parent_req = _required_feature_for_table(tid, lt_meta)
             entry = dict(lt_meta)
             if parent_req is not None:
                 entry["requires_feature"] = parent_req
@@ -504,8 +465,7 @@ def build_live_tuning_overlay(  # noqa: PLR0913
     combined = [*stock_working, *slot_working]
     _annotate_live_tuning(combined, lt_ctx)
 
-    ms_adapter_only_addrs = _ms_adapter_only_stock_addrs(canonical_rom)
-    table_lt, axis_lt = _extract_table_and_axis_live_tuning(combined, ms_adapter_only_addrs)
+    table_lt, axis_lt = _extract_table_and_axis_live_tuning(combined)
     base_windows, feature_windows = _split_allowed_windows(lt_ctx["allowed_windows"], sections)
 
     rom_meta = lt_ctx["rom_meta"]

@@ -5,6 +5,7 @@ from __future__ import annotations
 import struct
 from dataclasses import dataclass
 
+from patches import rom_address_profiles
 from patches.live_tuning._live_tuning_specs import (
     CONFIG_INTEGRITY,
     CONFIG_MAGIC,
@@ -25,6 +26,7 @@ from patches.live_tuning._live_tuning_specs import (
     SCALAR_SHADOW_SIZE,
     SCALAR_TABLE_SIZE,
     DirectScalarSpec,
+    default_build_fingerprint_for_layout,
     derive_session_key,
     normalize_rom,
 )
@@ -184,7 +186,7 @@ def default_config_for_rom(
     build_fingerprint: int | None = None,
     session_key: int | None = None,
 ) -> LiveTuningConfig:
-    """Return the canonical ``LTCF v1`` configuration for ``rom``."""
+    """Return the canonical ``LTCF v1`` configuration for any qualified ``rom``."""
     canonical = normalize_rom(rom)
     if canonical == "JK08A":
         fp = JK08A_DEFAULT_BUILD_FINGERPRINT if build_fingerprint is None else build_fingerprint
@@ -194,13 +196,39 @@ def default_config_for_rom(
             build_fingerprint=fp,
             session_key=session_key,
         )
-    fp = ME3B_DEFAULT_BUILD_FINGERPRINT if build_fingerprint is None else build_fingerprint
-    return default_1me3b_config(
-        mscf_present=mscf_present,
-        dual_maf=dual_maf,
-        build_fingerprint=fp,
-        session_key=session_key,
+    if canonical == "1ME3B":
+        fp = ME3B_DEFAULT_BUILD_FINGERPRINT if build_fingerprint is None else build_fingerprint
+        return default_1me3b_config(
+            mscf_present=mscf_present,
+            dual_maf=dual_maf,
+            build_fingerprint=fp,
+            session_key=session_key,
+        )
+    profile = rom_address_profiles.profile_for_rom(canonical)
+    fp = (
+        default_build_fingerprint_for_layout(profile.layout_id)
+        if build_fingerprint is None
+        else build_fingerprint
     )
+    cap_flags = CAP_AXIS_MONO_CHECK
+    if mscf_present:
+        cap_flags |= CAP_MSCF_PRESENT
+    if dual_maf:
+        cap_flags |= CAP_DUAL_MAF
+    key = derive_session_key(fp) if session_key is None else session_key
+    default_pool = 16384 if profile.is_sh7059 else 2048
+    cfg = LiveTuningConfig(
+        protocol_version=PROTOCOL_VERSION,
+        max_slots=MAX_SLOTS,
+        scalar_count=JK08A_STATIC_SCALAR_COUNT,
+        pool_size=default_pool,
+        cap_flags=cap_flags,
+        build_fingerprint=fp,
+        session_key=key,
+        allowed_windows=((0x00008200, 0x00020000),),
+    )
+    validate_config(cfg)
+    return cfg
 
 
 def require_structural_config_for_rom(
@@ -211,7 +239,10 @@ def require_structural_config_for_rom(
     canonical = normalize_rom(rom)
     if canonical == "JK08A":
         return require_jk08a_structural_config(cfg)
-    return require_1me3b_structural_config(cfg)
+    if canonical == "1ME3B":
+        return require_1me3b_structural_config(cfg)
+    validate_config(cfg)
+    return cfg
 
 
 def _validate_allowed_windows(allowed_windows: tuple[tuple[int, int], ...]) -> None:

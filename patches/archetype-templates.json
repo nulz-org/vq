@@ -1862,12 +1862,14 @@
       "source_sha256": "2d84db9b5a5efcc75927396599ae3dca47ab1dbe300b0056d94dfdca73912941",
       "unit_key": "hooks"
     },
-    "live_tuning:live-tuning-hooks": {
+    "live_tuning:live-tuning-hooks[LT_HAS_IMP2D_INLINE=0]": {
       "align": 4,
       "bytes_b64": "1wGgVQAJ//8AAAAA////////////////////////////////////////////////1wGgPQAJ//8AAAAA///////////////////////////XAaAtAAn//wAAAAD//////////////////////////9cBoB0ACf//AAAAAP//////////////////////////1wGgDQAJ//8AAAAA///////////////////////////WCmZgZmwmaIkNLwYvFtAIYQIxQIkEcAhGEIv5oAEACVQBYfZg9kcrAAn//wAAAAAAAAAA/////////////////////////////////////9MBoEUACf//AAAAAP///////////////9MBoDkACf//AAAAAP///////////////9MBoC0ACf//AAAAAP///////////////9MBoCEACf//AAAAAP///////////////9MBoBUACf//AAAAAP///////////////9MBoAkACf//AAAAAP///////////////9EJYRBhHCEYiQsvNtIHYyIzAIkEcghBEIv5oAEACVAhY/ZDKwAJ//8AAAAAAAAAAP//////////////////////////////////////////0wGgIQAJ//8AAAAA////////////////0wGgFQAJ//8AAAAA////////////////0wGgCQAJ//8AAAAA////////////////0QthEGEcIRiJEC82L0ZU8tIIYyIzAIsAUCEzQIsBVCEfQnIIQRCL9GT2Y/ZDKwAJAAAAAAAAAAD//////////////////////////////////////////9MBoCUACf//AAAAAP//////////0wGgGwAJ//8AAAAA///////////TAaARAAn//wAAAAD//////////9MBoAcACf//AAAAAP//////////0AhgAGAMIAiJBtEHYhIyQIkEcQhAEIv5QysACVQRQysACf//AAAAAAAAAAA=",
       "feature": "live_tuning",
       "fill": 255,
-      "flags": {},
+      "flags": {
+        "LT_HAS_IMP2D_INLINE": 0
+      },
       "min_size": 764,
       "relocations": [
         {
@@ -2006,7 +2008,161 @@
         }
       ],
       "source": "live-tuning-hooks.s",
-      "source_sha256": "3c4e8258a82aa5c891dd99890693d0c655a9ad5fa52e26b9590202b5c2197ad3",
+      "source_sha256": "1c3d3f45f0046cee459efa2585e9f9ca1274e3b0dedac27c10a89bd0b915f1be",
+      "unit_key": "hooks"
+    },
+    "live_tuning:live-tuning-hooks[LT_HAS_IMP2D_INLINE=1]": {
+      "align": 4,
+      "bytes_b64": "1wGgVQAJ//8AAAAA////////////////////////////////////////////////1wGgPQAJ//8AAAAA///////////////////////////XAaAtAAn//wAAAAD//////////////////////////9cBoB0ACf//AAAAAP//////////////////////////1wGgDQAJ//8AAAAA///////////////////////////WCmZgZmwmaIkNLwYvFtAIYQIxQIkEcAhGEIv5oAEACVQBYfZg9kcrAAn//wAAAAAAAAAA/////////////////////////////////////9MBoEUACf//AAAAAP///////////////9MBoDkACf//AAAAAP///////////////9MBoC0ACf//AAAAAP///////////////9MBoCEACf//AAAAAP///////////////9MBoBUACf//AAAAAP///////////////9MBoAkACf//AAAAAP///////////////9EJYRBhHCEYiQsvNtIHYyIzAIkEcghBEIv5oAEACVAhY/ZDKwAJ//8AAAAAAAAAAP//////////////////////////////////////////0wGgIQAJ//8AAAAA////////////////0wGgFQAJ//8AAAAA////////////////0wGgCQAJ//8AAAAA////////////////0QthEGEcIRiJEC82L0ZU8tIIYyIzAIsAUCEzQIsBVCEfQnIIQRCL9GT2Y/ZDKwAJAAAAAAAAAAD/////////////////////0wGgLQAJ//8AAAAA/////9MBoCUACf//AAAAAP//////////0wGgGwAJ//8AAAAA///////////TAaARAAn//wAAAAD//////////9MBoAcACf//AAAAAP//////////0AhgAGAMIAiJBtEHYhIyQIkEcQhAEIv5QysACVQRQysACf//AAAAAAAAAAA=",
+      "feature": "live_tuning",
+      "fill": 255,
+      "flags": {
+        "LT_HAS_IMP2D_INLINE": 1
+      },
+      "min_size": 764,
+      "relocations": [
+        {
+          "kind": "u32_be",
+          "offset": 8,
+          "symbol": "LT_HOOK_FIN_0"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 56,
+          "symbol": "LT_HOOK_FIN_1"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 88,
+          "symbol": "LT_HOOK_FIN_2"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 120,
+          "symbol": "LT_HOOK_FIN_3"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 152,
+          "symbol": "LT_HOOK_FIN_4"
+        },
+        {
+          "addend": 1,
+          "kind": "u32_be",
+          "offset": 220,
+          "symbol": "LT_STATE_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 224,
+          "symbol": "LT_REDIR_TABLE_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 264,
+          "symbol": "LT_HOOK_AXIS_0"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 288,
+          "symbol": "LT_HOOK_AXIS_1"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 312,
+          "symbol": "LT_HOOK_AXIS_2"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 336,
+          "symbol": "LT_HOOK_AXIS_3"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 360,
+          "symbol": "LT_HOOK_AXIS_4"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 384,
+          "symbol": "LT_HOOK_AXIS_5"
+        },
+        {
+          "addend": 1,
+          "kind": "u32_be",
+          "offset": 440,
+          "symbol": "LT_STATE_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 444,
+          "symbol": "LT_REDIR_TABLE_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 488,
+          "symbol": "LT_HOOK_1D_0"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 512,
+          "symbol": "LT_HOOK_1D_1"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 536,
+          "symbol": "LT_HOOK_1D_2"
+        },
+        {
+          "addend": 1,
+          "kind": "u32_be",
+          "offset": 600,
+          "symbol": "LT_STATE_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 604,
+          "symbol": "LT_REDIR_TABLE_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 632,
+          "symbol": "LT_HOOK_R4_4"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 648,
+          "symbol": "LT_HOOK_R4_0"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 668,
+          "symbol": "LT_HOOK_R4_1"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 688,
+          "symbol": "LT_HOOK_R4_2"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 708,
+          "symbol": "LT_HOOK_R4_3"
+        },
+        {
+          "addend": 1,
+          "kind": "u32_be",
+          "offset": 756,
+          "symbol": "LT_STATE_RAM"
+        },
+        {
+          "kind": "u32_be",
+          "offset": 760,
+          "symbol": "LT_REDIR_TABLE_RAM"
+        }
+      ],
+      "source": "live-tuning-hooks.s",
+      "source_sha256": "1c3d3f45f0046cee459efa2585e9f9ca1274e3b0dedac27c10a89bd0b915f1be",
       "unit_key": "hooks"
     },
     "live_tuning:live-tuning-protocol[LT_VQ37_LIMITERS=0]": {

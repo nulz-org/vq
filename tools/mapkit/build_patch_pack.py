@@ -111,16 +111,16 @@ def _serialize_donor_windows(
     return flash_wins, ram_wins
 
 
-def _encode_sites_wdelta(sites: Sequence[int]) -> list[int]:
+def _encode_sites_wdelta(sites: Sequence[int]) -> str:
     if not sites:
-        return []
-    out = [int(sites[0])]
+        return ""
+    parts = [f"{int(sites[0]):x}"]
     prev = int(sites[0])
     for addr in sites[1:]:
         cur = int(addr)
-        out.append((cur - prev) // 4)
+        parts.append(f"{(cur - prev) // 4:x}")
         prev = cur
-    return out
+    return ",".join(parts)
 
 
 def _extract_fingerprint_dict(idx_entry: dict[str, Any] | None) -> dict[str, Any]:

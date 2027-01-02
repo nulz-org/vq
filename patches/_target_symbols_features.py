@@ -11,24 +11,16 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from patches import runtime_bindings
+from patches.live_tuning import live_tuning_extract
 
 if TYPE_CHECKING:
     from patches import rom_address_profiles
 
 __all__ = [
-    "LT_1ME3B_EARLY_COLD_HOOK",
-    "LT_1ME3B_EARLY_WARM_HOOK",
-    "LT_1ME3B_WARM_STARTUP_HOOK",
     "launch_control_stock_symbols",
     "live_tuning_stock_symbols",
     "rotational_idle_stock_symbols",
 ]
-
-LT_1ME3B_EARLY_COLD_HOOK = 0x0002E048
-LT_1ME3B_EARLY_COLD_STOCK = 0x0002BF9E
-LT_1ME3B_EARLY_WARM_HOOK = 0x0002E184
-LT_1ME3B_EARLY_WARM_STOCK = 0x0002C0CE
-LT_1ME3B_WARM_STARTUP_HOOK = 0x0002E098
 
 # 7MFK/JK08A actuator RAM & bitmask bindings not yet generalized in
 # rom-address-profiles.toml (shared between target_symbols and LayoutBuildSpec).
@@ -76,71 +68,6 @@ _RI_7MFK_EXTRA_SYMBOLS: dict[str, int] = {
     "RI_PN_MASK": 0x02,
     "RI_TCM_TARGET_GEAR": 0xFFFF266A,
     "RI_TCM_CURRENT_GEAR": 0xFFFF27DE,
-}
-
-# 7MFK/JK08A split-interpolation stock leaf targets (18 hooks).
-_LT_7MFK_SPLIT_HOOKS: dict[str, int] = {
-    "LT_HOOK_FIN_0": 0x00026770,
-    "LT_HOOK_FIN_1": 0x000267CC,
-    "LT_HOOK_FIN_2": 0x00026848,
-    "LT_HOOK_FIN_3": 0x00026B28,
-    "LT_HOOK_FIN_4": 0x000268A4,
-    "LT_HOOK_AXIS_0": 0x00026944,
-    "LT_HOOK_AXIS_1": 0x00026984,
-    "LT_HOOK_AXIS_2": 0x000269C4,
-    "LT_HOOK_AXIS_3": 0x00026A0C,
-    "LT_HOOK_AXIS_4": 0x00026B84,
-    "LT_HOOK_AXIS_5": 0x00026BC4,
-    "LT_HOOK_1D_0": 0x00026944,
-    "LT_HOOK_1D_1": 0x00026984,
-    "LT_HOOK_1D_2": 0x00026B84,
-    "LT_HOOK_R4_0": 0x000260BC,
-    "LT_HOOK_R4_1": 0x00026410,
-    "LT_HOOK_R4_2": 0x00026388,
-    "LT_HOOK_R4_3": 0x00026370,
-}
-
-# 1ME3B SH7059 VQ37VHR fused-interpolation stock leaf targets (39 hooks).
-_LT_1ME3B_FUSED_HOOKS: dict[str, int] = {
-    "LT_FUSED_EXP2D_0": 0x00028AC0,
-    "LT_FUSED_EXP2D_1": 0x00028C30,
-    "LT_FUSED_EXP2D_2": 0x00028C8C,
-    "LT_FUSED_EXP2D_3": 0x00028E10,
-    "LT_FUSED_EXP2D_4": 0x00028FF0,
-    "LT_FUSED_EXP2D_5": 0x000291DC,
-    "LT_FUSED_EXP2D_6": 0x000293D8,
-    "LT_FUSED_EXP2D_7": 0x000295F4,
-    "LT_FUSED_EXP2D_8": 0x000298B4,
-    "LT_FUSED_EXP2D_9": 0x00029BA8,
-    "LT_FUSED_EXP2D_10": 0x00029EC0,
-    "LT_FUSED_EXP2D_11": 0x0002A0B4,
-    "LT_FUSED_EXP2D_12": 0x0002A388,
-    "LT_FUSED_EXP2D_13": 0x0002A6B4,
-    "LT_FUSED_EXP2D_14": 0x0002B3B0,
-    "LT_FUSED_EXP2D_15": 0x0002B5A4,
-    "LT_FUSED_EXP2D_16": 0x0002B878,
-    "LT_FUSED_EXP1D_0": 0x0002AC9C,
-    "LT_FUSED_EXP1D_1": 0x0002AD6C,
-    "LT_FUSED_EXP1D_2": 0x0002AEAC,
-    "LT_FUSED_EXP1D_3": 0x0002AF88,
-    "LT_FUSED_EXP1D_4": 0x0002B0D4,
-    "LT_FUSED_EXP1D_5": 0x0002B1F0,
-    "LT_FUSED_EXP1D_6": 0x0002BBF8,
-    "LT_FUSED_EXP1D_7": 0x0002BCD4,
-    "LT_FUSED_EXP1D_8": 0x0002BE20,
-    "LT_FUSED_R4_0": 0x000288B4,
-    "LT_FUSED_R4_1": 0x000289A8,
-    "LT_FUSED_R4_2": 0x000289CC,
-    "LT_FUSED_R4_3": 0x0002A9A4,
-    "LT_FUSED_R4_4": 0x0002A9F4,
-    "LT_FUSED_R4_5": 0x0002AA48,
-    "LT_FUSED_R4_6": 0x0002AA98,
-    "LT_FUSED_R4_7": 0x0002AAEC,
-    "LT_FUSED_R4_8": 0x0002AB40,
-    "LT_FUSED_R4_9": 0x0002AB98,
-    "LT_FUSED_R4_10": 0x0002ABEC,
-    "LT_FUSED_R4_11": 0x0002AC3C,
-    "LT_FUSED_R4_12": 0x0002BBA4,
 }
 
 
@@ -231,7 +158,8 @@ def live_tuning_stock_symbols(
 ) -> dict[str, int]:
     """Return all external stock hook/wrapper symbols and flags for Live Tuning templates."""
     can_hooks = profile.can_hook_by_key
-    has_early = profile.layout_id == "1me3b"
+    ext = live_tuning_extract.extract_live_tuning_layout(profile.layout_id)
+    has_early = ext.startup.has_early_ram_init
     out: dict[str, int] = {
         "LT_VQ37_LIMITERS": 1 if profile.is_vq37 else 0,
         "LT_STANDALONE_CAN": 1 if standalone_can else 0,
@@ -239,17 +167,14 @@ def live_tuning_stock_symbols(
         "LT_MAIN_STOCK": can_hooks["coherent_snapshot_call"].stock,
         "LT_STOCK_SLE1_ISR": can_hooks["hcan1_sle1_vector"].stock,
     }
+    if not ext.is_fused:
+        out["LT_HAS_IMP2D_INLINE"] = 1 if ext.has_imp2d_inline else 0
     if standalone_can:
         out["LT_HCAN1_INIT_STOCK"] = can_hooks["hcan1_primary_init"].stock
         out["LT_CTRL0_RX"] = (base_can_id + 0x0F) << 4
         out["LT_CTRL0_TX"] = (base_can_id + 0x0E) << 4
     if has_early:
-        out["LT_EARLY_RAM_INIT_STOCK"] = LT_1ME3B_EARLY_COLD_STOCK
-        out["LT_WARM_RAM_INIT_STOCK"] = LT_1ME3B_EARLY_WARM_STOCK
-    if profile.is_canonical_7mfk:
-        out.update(_LT_7MFK_SPLIT_HOOKS)
-    elif profile.layout_id == "1me3b":
-        out.update(_LT_1ME3B_FUSED_HOOKS)
-    else:
-        raise ValueError(f"{profile.layout_id}: live_tuning stock hooks are unsupported")
+        out["LT_EARLY_RAM_INIT_STOCK"] = ext.startup.early_cold_stock
+        out["LT_WARM_RAM_INIT_STOCK"] = ext.startup.early_warm_stock
+    out.update(ext.stock_hook_symbols)
     return out

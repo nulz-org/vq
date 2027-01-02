@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from patches import runtime_bindings
+from patches.live_tuning import live_tuning_extract
 from patches.map_switching import map_switching_cruise_free, map_switching_eeprom
 from tools.rom_builder import (
     SH2E_SHORT_BRANCH_MAX,
@@ -48,19 +49,6 @@ MS_CHAIN_HOOK_KEYS: frozenset[str] = frozenset(
         "tach_1f9_serializer",
     }
 )
-
-_LT_7MFK_MSCF_TARGETS: dict[str, tuple[str, int]] = {
-    "MS_FULL_DFCO_TARGET_INTERP": ("lt_hooks", 0x2A8),
-    "MS_IDLE_IGNITION_TARGET_INTERP": ("lt_hooks", 0x2BC),
-}
-_LT_1ME3B_MSCF_TARGETS: dict[str, tuple[str, int]] = {
-    "MS_IGNITION_TARGET_INTERP": ("lt_hooks", 0x090),
-    "MS_FUEL_COMP_TARGET_INTERP": ("lt_hooks", 0x080),
-    "MS_IGNITION_STATE_TARGET_INTERP": ("lt_hooks", 0x060),
-    "MS_FULL_DFCO_TARGET_INTERP": ("lt_hooks", 0x370),
-    "MS_IDLE_IGNITION_TARGET_INTERP": ("lt_hooks", 0x360),
-    "MS_IDLE_POOL_2_TARGET_INTERP": ("lt_hooks", 0x360),
-}
 
 
 @dataclass(frozen=True)
@@ -710,12 +698,8 @@ def build_map_switching_spec_parts(
         )
     )
 
-    lt_targets = (
-        dict(_LT_7MFK_MSCF_TARGETS)
-        if profile.is_canonical_7mfk
-        else dict(_LT_1ME3B_MSCF_TARGETS)
-        if profile.layout_id == "1me3b"
-        else {}
+    lt_targets = dict(
+        live_tuning_extract.extract_live_tuning_layout(profile.layout_id).mscf_lt_target_offsets
     )
     return MsSpecParts(
         flash_groups=flash_groups,

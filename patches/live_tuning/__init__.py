@@ -115,6 +115,18 @@ if TYPE_CHECKING:
         compose,
         composition_write_ranges,
     )
+    from patches.live_tuning.live_tuning_extract import (
+        FUSED_ABI_BASE,
+        FUSED_ABI_LIMIT,
+        FUSED_ABI_ORDER,
+        FUSED_ABI_STRIDE,
+        ExtractedFusedGroup,
+        ExtractedHookSite,
+        ExtractedLiveTuning,
+        ExtractedScalarHook,
+        ExtractedStartupHooks,
+        extract_live_tuning_layout,
+    )
     from patches.live_tuning.live_tuning_layout import (
         DEFAULT_MANIFEST,
         MANIFEST_BY_ROM,
@@ -133,6 +145,7 @@ if TYPE_CHECKING:
 _DOM = "patches.live_tuning.live_tuning"
 _ASM = "patches.live_tuning.live_tuning_assembly"
 _CMP = "patches.live_tuning.live_tuning_compose"
+_EXT = "patches.live_tuning.live_tuning_extract"
 _LAY = "patches.live_tuning.live_tuning_layout"
 _STG = "patches.live_tuning.live_tuning_stage"
 
@@ -270,6 +283,21 @@ _EXPORTS: dict[str, tuple[str, str]] = {
             "validate_structure",
         )
     },
+    **{
+        name: (_EXT, name)
+        for name in (
+            "FUSED_ABI_BASE",
+            "FUSED_ABI_LIMIT",
+            "FUSED_ABI_ORDER",
+            "FUSED_ABI_STRIDE",
+            "ExtractedFusedGroup",
+            "ExtractedHookSite",
+            "ExtractedLiveTuning",
+            "ExtractedScalarHook",
+            "ExtractedStartupHooks",
+            "extract_live_tuning_layout",
+        )
+    },
     "PatchResult": (_STG, "PatchResult"),
     "patch_image": (_STG, "patch_image"),
 }
@@ -280,6 +308,10 @@ __all__ = [
     "CONFIG_SIZE",
     "DEFAULT_MANIFEST",
     "DEFAULT_PAYLOADS",
+    "FUSED_ABI_BASE",
+    "FUSED_ABI_LIMIT",
+    "FUSED_ABI_ORDER",
+    "FUSED_ABI_STRIDE",
     "HCAN1_INACTIVE_TYPE",
     "HCAN1_MAILBOX_RECORD_COUNT",
     "HCAN1_MAILBOX_TABLE_START",
@@ -354,6 +386,11 @@ __all__ = [
     "TELEMETRY_BASE_ID_ADDRESS",
     "Composition",
     "DirectScalarSpec",
+    "ExtractedFusedGroup",
+    "ExtractedHookSite",
+    "ExtractedLiveTuning",
+    "ExtractedScalarHook",
+    "ExtractedStartupHooks",
     "Layout",
     "LiveTuningConfig",
     "LiveTuningModel",
@@ -374,6 +411,7 @@ __all__ = [
     "encode_config",
     "encode_scalar_table",
     "export_romviz",
+    "extract_live_tuning_layout",
     "load_layout",
     "load_payloads",
     "normalize_rom",

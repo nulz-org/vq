@@ -10,7 +10,9 @@ import sys
 from pathlib import Path
 
 import pytest
+from romcore import rom_homology
 
+from patches import layout_build_spec
 from tools.mapkit import build_patch_pack
 from tools.rom_builder import (
     EXPECTED_CHECKSUM_SCHEMA_COUNT,
@@ -22,8 +24,12 @@ from tools.rom_builder import (
     PATCH_PACK_INDEX_FORMAT,
     PATCH_PACK_SCHEMA_VERSION,
     PATCH_PACK_SHARD_FORMAT,
+    BuildRequest,
+    RollbackError,
     RomBuilderError,
     assemble_patch_pack_doc,
+    build_layout_spec_from_patch_pack,
+    build_rom,
     canonical_json_sha256,
     compute_patch_pack_version,
     decode_fused_callsite_sites,
@@ -37,6 +43,7 @@ from tools.rom_builder import (
     loads_patch_pack,
     loads_patch_pack_index,
     loads_patch_pack_shard,
+    rollback_vqbh_with_spec,
     validate_patch_pack_doc,
     validate_patch_pack_index_doc,
     validate_patch_pack_shard_doc,
@@ -396,11 +403,16 @@ def test_patch_pack_validator_fails_closed_on_mutations() -> None:
     with pytest.raises(RomBuilderError, match="invalid JSON"):
         loads_patch_pack_shard(b"{broken json")
 
-    # Non-positive delta in fused callsites fails closed.
+    # Non-positive delta in fused callsites fails closed (both legacy list and compact hex-CSV).
     with pytest.raises(RomBuilderError, match="non-positive word delta"):
         decode_fused_callsite_sites(
             {"interp": 0x28000, "abi": "exp2d", "sites_wdelta": [0x21000, 0]}
         )
+    with pytest.raises(RomBuilderError, match="non-positive word delta"):
+        decode_fused_callsite_sites({"interp": 0x28000, "abi": "exp2d", "sites_wdelta": "21000,0"})
+    assert decode_fused_callsite_sites(
+        {"interp": 0x28000, "abi": "exp2d", "sites_wdelta": "21000,1,a"}
+    ) == (0x21000, 0x21004, 0x2102C)
 
     # Checksum schema domains must be non-empty and well-formed.
     bad_cs_domains = copy.deepcopy(pack)
@@ -582,3 +594,46 @@ def test_flash_window_literal_exclusion_invariant_fails_closed() -> None:
         allowlist={("jk75c", 0x0001E30C): bad_proof},
     )
     assert len(bad_failures) >= 2
+
+
+def test_fused_hooks_from_callsites_and_rollback_invariant2_parity() -> None:
+    index_doc = load_patch_pack_index(PATCH_PACK_DIR)
+    bundle = extract_template_bundle(index_doc)
+
+    # Compact fused_hooks_from_callsites expands identically to Python LayoutBuildSpec.
+    shard_1me3b = load_patch_pack_shard(
+        PATCH_PACK_DIR / "1me3b.json", expected_layout_id="1me3b", index_doc=index_doc
+    )
+    bspec_1me3b = shard_1me3b["runtime_spec"]["build_spec"]
+    assert bspec_1me3b.get("fused_hooks_from_callsites") is True
+    assert all(
+        isinstance(g["sites_wdelta"], str) for g in shard_1me3b["fused_live_tuning_callsites"]
+    )
+    spec_py = layout_build_spec.build_layout_spec("1ME3B")
+    spec_pp = build_layout_spec_from_patch_pack("1me3b", index_doc, shard_1me3b)
+    assert (
+        spec_pp.static_hooks_by_feature["live_tuning"]
+        == spec_py.static_hooks_by_feature["live_tuning"]
+    )
+    assert dict(spec_pp.hook_stock_by_address) == dict(spec_py.hook_stock_by_address)
+    assert dict(spec_pp.hook_kinds_by_address) == dict(spec_py.hook_kinds_by_address)
+
+    # Tampering a flash_ptr hook to point into RAM fails Invariant 2 rollback on both specs.
+    stock = rom_homology.load_image("1ME3B").data
+    built = build_rom(stock, spec_pp, bundle, BuildRequest(features=("live_tuning",)))
+    assert rollback_vqbh_with_spec(built.data, spec_pp).data == stock
+    assert rollback_vqbh_with_spec(built.data, spec_py).data == stock
+
+    flash_hook = next(
+        h
+        for h in spec_pp.static_hooks_by_feature["live_tuning"]
+        if h.target_space == "flash"
+        and h.only_when_feature_present is None
+        and h.only_when_feature_absent is None
+    )
+    tampered = bytearray(built.data)
+    ram_addr = built.plan.ram_plan.addr("lt_scalar_shadow")
+    tampered[flash_hook.address : flash_hook.address + 4] = ram_addr.to_bytes(4, "big")
+    for spec in (spec_py, spec_pp):
+        with pytest.raises(RollbackError, match=r"expected kinds=\['flash_ptr'\]"):
+            rollback_vqbh_with_spec(bytes(tampered), spec)

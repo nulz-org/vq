@@ -5,11 +5,12 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
-from patches import _target_symbols_features, runtime_targets
+from patches import runtime_targets
 from patches._runtime_targets_types import BIT_MOVE_TABLE_OFFSET
 from patches.can_telemetry import can_telemetry, can_telemetry_profile
-from patches.live_tuning import live_tuning
+from patches.live_tuning import live_tuning, live_tuning_extract
 from tools.rom_builder import (
+    LIVE_TUNING_MIN_POOL_SIZE,
     AllocationUnit,
     AtomicGroup,
     BuildPlan,
@@ -31,18 +32,11 @@ if TYPE_CHECKING:
 
 _CAN_DYN_SH7058 = 0x00FF0000
 _CAN_DYN_SH7059 = 0x00FE8000
-_LT_SYSTEM_HOOK_KEYS = frozenset(
-    {
-        "startup_chain",
-        "warm_startup_chain",
-        "hcan1_init_1",
-        "hcan1_init_2",
-        "main_loop_transport",
-        "hcan1_sle1_vector",
-    }
-)
 _LT_LAYERED_WRAPPERS_SIZE = 0x300
 _LT_STANDALONE_WRAPPERS_SIZE = 0x500
+_LT_SPLIT_HOOKS_SIZE = 0x300
+_LT_FUSED_HOOKS_SIZE = 0x500
+_LT_MODULAR_PROTOCOL_SIZE = 0xE00
 _CAN_LT_OVERRIDDEN_HOOKS = frozenset({"coherent_snapshot_call", "hcan1_sle1_vector"})
 
 
@@ -406,24 +400,23 @@ def build_live_tuning_parts(
     map_families: Sequence[MapFamilySlotSpec] = (),
 ) -> FeatureSpecParts:
     """Build Live Tuning (LTCF v1) groups, hooks, templates, and config/scalar writer."""
+    ext = live_tuning_extract.extract_live_tuning_layout(profile.layout_id)
     lt_layout = target.live_tuning_layout
-    if lt_layout is None:
-        raise ValueError(f"{target.rom}: live_tuning_layout is None")
     stock_data = target.stock_image.data
-    hooks_unit = lt_layout.assembly_unit_by_key["hooks"]
-    wrappers_unit = lt_layout.assembly_unit_by_key["wrappers"]
-    protocol_unit = lt_layout.assembly_unit_by_key["protocol"]
+    hooks_source = "live-tuning-fused-hooks.s" if ext.is_fused else "live-tuning-hooks.s"
+    hooks_size = _LT_FUSED_HOOKS_SIZE if ext.is_fused else _LT_SPLIT_HOOKS_SIZE
     pool_size = (
         profile.live_tuning_pool_size
         if profile.live_tuning_pool_size is not None
-        else lt_layout.ram.pool.size
+        else (lt_layout.ram.pool.size if lt_layout is not None else 0)
     )
+    ram_unit_pool_size = pool_size if pool_size > 0 else LIVE_TUNING_MIN_POOL_SIZE
 
     flash_groups = (
         _data_group(
             "lt.cfg",
             "lt_cfg",
-            lt_layout.configuration.size,
+            live_tuning.CONFIG_SIZE,
             "live_tuning",
             section_id="LT_CFG",
             prefer_code_region=True,
@@ -431,13 +424,11 @@ def build_live_tuning_parts(
         _data_group(
             "lt.scalars",
             "lt_scalars",
-            lt_layout.scalar_table.size,
+            live_tuning.SCALAR_TABLE_SIZE,
             "live_tuning",
             prefer_code_region=True,
         ),
-        _code_group(
-            "lt.hooks", "lt_hooks", hooks_unit.span.size, "live_tuning", prefer_code_region=True
-        ),
+        _code_group("lt.hooks", "lt_hooks", hooks_size, "live_tuning", prefer_code_region=True),
         _code_group(
             "lt.wrappers",
             "lt_wrappers",
@@ -448,7 +439,7 @@ def build_live_tuning_parts(
         _code_group(
             "lt.protocol",
             "lt_protocol",
-            protocol_unit.span.size,
+            _LT_MODULAR_PROTOCOL_SIZE,
             "live_tuning",
             prefer_code_region=True,
         ),
@@ -473,7 +464,7 @@ def build_live_tuning_parts(
                     "lt_staging", size=0x40, offset_in_group=0x140, feature="live_tuning"
                 ),
                 AllocationUnit(
-                    "lt_pool", size=pool_size, offset_in_group=0x180, feature="live_tuning"
+                    "lt_pool", size=ram_unit_pool_size, offset_in_group=0x180, feature="live_tuning"
                 ),
             ),
             align=4,
@@ -481,15 +472,11 @@ def build_live_tuning_parts(
         ),
     )
     templates = (
-        TemplateUnitSpec("lt_hooks", "live_tuning", hooks_unit.source),
-        TemplateUnitSpec("lt_wrappers", "live_tuning", wrappers_unit.source),
-        TemplateUnitSpec("lt_protocol", "live_tuning", protocol_unit.source),
+        TemplateUnitSpec("lt_hooks", "live_tuning", hooks_source),
+        TemplateUnitSpec("lt_wrappers", "live_tuning", "live-tuning-wrappers.s"),
+        TemplateUnitSpec("lt_protocol", "live_tuning", "live-tuning-protocol.s"),
     )
-    extra_startup = (
-        (_target_symbols_features.LT_1ME3B_WARM_STARTUP_HOOK,)
-        if profile.layout_id == "1me3b"
-        else ()
-    )
+    extra_startup = (ext.startup.warm_hook,) if ext.startup.warm_hook is not None else ()
     chain_participants = (
         ChainParticipantSpec(
             hook_point="startup_initializer",
@@ -501,106 +488,97 @@ def build_live_tuning_parts(
         ),
     )
 
-    free_rom_intervals = tuple(w.interval for w in profile.free_rom_windows)
     static_hooks: list[StaticHookSpec] = []
     hook_addrs: list[int] = list(extra_startup)
-    scalar_shadow_span = lt_layout.ram.scalar_shadow
-    for hook in lt_layout.hooks:
-        if any(iv.contains_addr(hook.address) for iv in free_rom_intervals):
-            continue
-        hook_addrs.append(hook.address)
-        if hook.key in _LT_SYSTEM_HOOK_KEYS:
-            continue
-        if scalar_shadow_span.start <= hook.replacement < scalar_shadow_span.end:
-            u_key, u_off, u_space = (
-                "lt_scalar_shadow",
-                hook.replacement - scalar_shadow_span.start,
-                "ram",
-            )
-        elif hooks_unit.span.start <= hook.replacement < hooks_unit.span.end:
-            u_key, u_off, u_space = ("lt_hooks", hook.replacement - hooks_unit.span.start, "flash")
-        elif wrappers_unit.span.start <= hook.replacement < wrappers_unit.span.end:
-            u_key, u_off, u_space = (
-                "lt_wrappers",
-                hook.replacement - wrappers_unit.span.start,
-                "flash",
-            )
-        else:
-            raise ValueError(
-                f"{profile.layout_id}: LT hook {hook.key!r} replacement {hook.replacement:#x} "
-                "targets unknown span"
-            )
+
+    def _add_hook(
+        key: str,
+        addr: int,
+        unit_key: str,
+        unit_off: int,
+        *,
+        space: str = "flash",
+    ) -> None:
+        hook_addrs.append(addr)
         static_hooks.append(
             StaticHookSpec(
-                key=hook.key,
+                key=key,
                 feature="live_tuning",
-                address=hook.address,
-                stock_bytes=bytes(stock_data[hook.address : hook.address + 4]),
-                target_unit_key=u_key,
-                target_offset=u_off,
-                target_space=u_space,
+                address=addr,
+                stock_bytes=bytes(stock_data[addr : addr + 4]),
+                target_unit_key=unit_key,
+                target_offset=unit_off,
+                target_space=space,
             )
         )
 
-    can_hooks = profile.can_hook_by_key
-    mode_hooks: tuple[tuple[str, int, int, str | None, str | None], ...] = (
-        (
-            "lt_layered_main",
-            can_hooks["coherent_snapshot_call"].address,
-            0x80,
-            "can_telemetry",
-            None,
-        ),
-        (
-            "lt_layered_sle1",
-            can_hooks["hcan1_sle1_vector"].address,
-            0x1C0,
-            "can_telemetry",
-            None,
-        ),
-        (
-            "lt_standalone_hcan1_init_1",
-            can_hooks["hcan1_primary_init"].address,
-            0xA0,
-            None,
-            "can_telemetry",
-        ),
-        (
-            "lt_standalone_hcan1_init_2",
-            can_hooks["hcan1_recovery_init"].address,
-            0xA0,
-            None,
-            "can_telemetry",
-        ),
-        (
-            "lt_standalone_main",
-            can_hooks["coherent_snapshot_call"].address,
-            0x180,
-            None,
-            "can_telemetry",
-        ),
-        (
-            "lt_standalone_sle1",
-            can_hooks["hcan1_sle1_vector"].address,
-            0x300,
-            None,
-            "can_telemetry",
-        ),
-    )
-    for h_key, h_addr, w_off, req_present, req_absent in mode_hooks:
-        hook_addrs.append(h_addr)
+    def _add_cond_hook(  # noqa: PLR0913
+        key: str,
+        addr: int,
+        unit_key: str,
+        unit_off: int,
+        *,
+        req_present: str | None = None,
+        req_absent: str | None = None,
+    ) -> None:
+        hook_addrs.append(addr)
         static_hooks.append(
             StaticHookSpec(
-                key=h_key,
+                key=key,
                 feature="live_tuning",
-                address=h_addr,
-                stock_bytes=bytes(stock_data[h_addr : h_addr + 4]),
-                target_unit_key="lt_wrappers",
-                target_offset=w_off,
+                address=addr,
+                stock_bytes=bytes(stock_data[addr : addr + 4]),
+                target_unit_key=unit_key,
+                target_offset=unit_off,
                 target_space="flash",
                 only_when_feature_present=req_present,
                 only_when_feature_absent=req_absent,
             )
+        )
+
+    for grp in ext.fused_groups:
+        for addr in grp.sites:
+            _add_hook(
+                f"{grp.abi_class}_{grp.interpolator:x}_{addr:06x}",
+                addr,
+                "lt_hooks",
+                grp.hook_offset,
+            )
+    for site in ext.hook_sites:
+        _add_cond_hook(
+            site.key,
+            site.address,
+            "lt_hooks",
+            site.hook_offset,
+            req_absent=site.only_when_feature_absent,
+        )
+    for sh in ext.scalar_hooks:
+        _add_hook(sh.key, sh.address, "lt_scalar_shadow", sh.shadow_offset, space="ram")
+    if ext.startup.has_early_ram_init:
+        _add_hook("early_cold_ram_init", ext.startup.early_cold_hook, "lt_wrappers", 0x10)
+        _add_hook("early_warm_ram_init", ext.startup.early_warm_hook, "lt_wrappers", 0x20)
+
+    can_hooks = profile.can_hook_by_key
+    snap_addr = can_hooks["coherent_snapshot_call"].address
+    sle1_addr = can_hooks["hcan1_sle1_vector"].address
+    init1_addr = can_hooks["hcan1_primary_init"].address
+    init2_addr = can_hooks["hcan1_recovery_init"].address
+    mode_hooks: tuple[tuple[str, int, int, str | None, str | None], ...] = (
+        ("lt_layered_main", snap_addr, 0x80, "can_telemetry", None),
+        ("lt_layered_sle1", sle1_addr, 0x1C0, "can_telemetry", None),
+        ("lt_standalone_hcan1_init_1", init1_addr, 0xA0, None, "can_telemetry"),
+        ("lt_standalone_hcan1_init_2", init2_addr, 0xA0, None, "can_telemetry"),
+        ("lt_standalone_main", snap_addr, 0x180, None, "can_telemetry"),
+        ("lt_standalone_sle1", sle1_addr, 0x300, None, "can_telemetry"),
+    )
+    for h_key, h_addr, w_off, req_present, req_absent in mode_hooks:
+        _add_cond_hook(
+            h_key,
+            h_addr,
+            "lt_wrappers",
+            w_off,
+            req_present=req_present,
+            req_absent=req_absent,
         )
 
     aliases: dict[str, tuple[str, int, str]] = {

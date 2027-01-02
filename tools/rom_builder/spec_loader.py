@@ -24,7 +24,8 @@ from ._builder_types import (
     StaticHookSpec,
     TemplateUnitSpec,
 )
-from ._vqbh_rollback import HOOK_KIND_BRANCH12, HOOK_KIND_FLASH_PTR, HOOK_KIND_RAM_PTR
+from ._patch_pack_validate import decode_fused_callsite_sites
+from ._vqbh_rollback import derive_hook_kinds_for_spec
 from .allocator import (
     AddressInterval,
     AllocationPlan,
@@ -172,39 +173,59 @@ def _parse_intervals(raw_list: Sequence[Sequence[Any]]) -> tuple[AddressInterval
     return tuple(AddressInterval(int(a), int(b), str(lbl)) for a, b, lbl in raw_list)
 
 
-def _static_hook_kind(hspec: StaticHookSpec) -> str:
-    if len(hspec.stock_bytes) == 2:
-        return HOOK_KIND_BRANCH12
-    return HOOK_KIND_RAM_PTR if hspec.target_space == "ram" else HOOK_KIND_FLASH_PTR
+_FUSED_ABI_BASE: Mapping[str, int] = MappingProxyType({"exp2d": 0x000, "exp1d": 0x1E0, "r4": 0x320})
+_FUSED_ABI_LIMIT: Mapping[str, int] = MappingProxyType({"exp2d": 17, "exp1d": 9, "r4": 13})
+_FUSED_ABI_STRIDE = 0x10
 
 
-def derive_hook_kinds_for_spec(
-    static_hooks_by_feature: Mapping[str, tuple[StaticHookSpec, ...]],
-    chain_hook_addresses: Mapping[str, tuple[int, ...]],
-    chain_participants_by_feature: Mapping[str, tuple[ChainParticipantSpec, ...]],
-    extra_hook_stocks: Mapping[int, bytes] | None = None,
-) -> Mapping[int, frozenset[str]]:
-    """Derive typed rollback hook kinds (``flash_ptr`` / ``ram_ptr`` / ``branch12``)."""
-    kinds: dict[int, set[str]] = {}
-    for hooks in static_hooks_by_feature.values():
-        for hspec in hooks:
-            kinds.setdefault(hspec.address, set()).add(_static_hook_kind(hspec))
-    flash_addrs = (
-        *(addr for addrs in chain_hook_addresses.values() for addr in addrs),
-        *(
-            addr
-            for parts in chain_participants_by_feature.values()
-            for part in parts
-            for addr in part.extra_hook_addresses
-        ),
-    )
-    for addr in flash_addrs:
-        kinds.setdefault(addr, set()).add(HOOK_KIND_FLASH_PTR)
-    for addr, raw_stock in (extra_hook_stocks or {}).items():
-        kinds.setdefault(
-            addr, {HOOK_KIND_BRANCH12} if len(raw_stock) == 2 else {HOOK_KIND_FLASH_PTR}
+def _expand_fused_callsite_hooks(
+    shard_doc: Mapping[str, Any],
+    existing_lt_hooks: tuple[StaticHookSpec, ...],
+) -> tuple[StaticHookSpec, ...]:
+    raw_groups = shard_doc.get("fused_live_tuning_callsites")
+    if not isinstance(raw_groups, list) or not raw_groups:
+        raise BuildPlanError(
+            "fused_hooks_from_callsites requires non-empty shard fused_live_tuning_callsites"
         )
-    return MappingProxyType({addr: frozenset(ks) for addr, ks in sorted(kinds.items())})
+    existing_addrs = {
+        h.address
+        for h in existing_lt_hooks
+        if h.only_when_feature_present is None and h.only_when_feature_absent is None
+    }
+    abi_counts: dict[str, int] = dict.fromkeys(_FUSED_ABI_BASE, 0)
+    expanded: list[StaticHookSpec] = []
+    seen_addrs: set[int] = set()
+    for g_idx, grp in enumerate(raw_groups):
+        if not isinstance(grp, Mapping):
+            raise BuildPlanError(f"fused_live_tuning_callsites[{g_idx}] must be a mapping")
+        abi = str(grp["abi"])
+        if abi not in _FUSED_ABI_BASE:
+            raise BuildPlanError(f"unknown fused ABI class {abi!r}")
+        slot_idx = abi_counts[abi]
+        if slot_idx >= _FUSED_ABI_LIMIT[abi]:
+            raise BuildPlanError(
+                f"fused ABI {abi!r} group count exceeds limit {_FUSED_ABI_LIMIT[abi]}"
+            )
+        abi_counts[abi] = slot_idx + 1
+        interp = int(grp["interp"])
+        stock = interp.to_bytes(4, "big")
+        target_off = _FUSED_ABI_BASE[abi] + slot_idx * _FUSED_ABI_STRIDE
+        for addr in decode_fused_callsite_sites(grp, label=f"fused_live_tuning_callsites[{g_idx}]"):
+            if addr in seen_addrs or addr in existing_addrs:
+                raise BuildPlanError(f"duplicate fused live_tuning hook address {addr:#08x}")
+            seen_addrs.add(addr)
+            expanded.append(
+                StaticHookSpec(
+                    key=f"{abi}_{interp:x}_{addr:06x}",
+                    feature="live_tuning",
+                    address=addr,
+                    stock_bytes=stock,
+                    target_unit_key="lt_hooks",
+                    target_offset=target_off,
+                    target_space="flash",
+                )
+            )
+    return (*expanded, *existing_lt_hooks)
 
 
 def _make_extra_symbol_resolver(
@@ -424,6 +445,10 @@ def build_layout_spec_from_patch_pack(
         fid: tuple(_parse_static_hook(fid, h) for h in hlist)
         for fid, hlist in bspec["static_hooks"].items()
     }
+    if bspec.get("fused_hooks_from_callsites") is True:
+        static_hooks["live_tuning"] = _expand_fused_callsite_hooks(
+            shard_doc, static_hooks.get("live_tuning", ())
+        )
     data_sections = {
         fid: tuple(
             DataSectionSpec(
@@ -593,6 +618,7 @@ def rollback_vqbh_with_spec(
         spec.static_hooks_by_feature,
         spec.chain_hook_addresses,
         spec.chain_participants_by_feature,
+        spec.hook_stock_by_address,
     )
     return rollback_vqbh_image(
         raw,
