@@ -96,6 +96,7 @@ PLUGIN_ROOT_FILES: tuple[str, ...] = (
     "flashers_tcm.py",
     "flashers_hitachi_support.py",
     "flashers_hitachi_constraints.py",
+    "flashers_hitachi_verify.py",
     "flashers.py",
     "live_tuning_types.py",
     "live_tuning_transport.py",

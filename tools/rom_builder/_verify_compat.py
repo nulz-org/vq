@@ -149,7 +149,7 @@ def _resolve_path_pack(
 def resolve_pack_inputs(
     patch_pack: Path | str | Mapping[str, Any],
     *,
-    shard_loader: Callable[[str], Mapping[str, Any]] | None,
+    shard_loader: Callable[[str], Mapping[str, Any] | None] | None,
     shard_doc: Mapping[str, Any] | None,
     supersessions_doc: Mapping[str, Any] | None,
 ) -> tuple[

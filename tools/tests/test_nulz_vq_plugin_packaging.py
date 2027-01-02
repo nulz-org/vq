@@ -54,6 +54,9 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
         assert "hitachi_flasher/candlelight_isotp.py" not in names
         assert "hitachi_flasher/cli.py" not in names
         assert "hitachi_flasher/__main__.py" not in names
+        assert "hitachi_flasher/_cli_commands.py" not in names
+        assert "hitachi_flasher/_cli_transport.py" not in names
+        assert "flashers_hitachi_verify.py" in names
         assert "data/vq-rom-defs.json" not in names
         assert "data/vq-dtc-catalog.json" in names
         assert "data/patch-pack.json" not in names
@@ -176,7 +179,7 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
             "-I",
             "-c",
             (
-                "import sys; sys.path.insert(0, sys.argv[1]); "
+                "import pathlib, struct, sys; sys.path.insert(0, sys.argv[1]); "
                 "import hitachi_flasher, hitachi_flasher.vqbh_probe, "
                 "vq_protocols.crc16, vq_protocols.live_tuning_protocol, "
                 "vq_rom_builder, vq_rom_builder._builder_types, vq_rom_builder.allocator, "
@@ -186,9 +189,29 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
                 "vq_rom_builder._patch_pack_validate, vq_rom_builder._verify_compat, "
                 "vq_rom_builder._verify_features, vq_rom_builder._vqbh_rollback, "
                 "vq_rom_builder.patch_pack, vq_rom_builder.relocator, "
-                "vq_rom_builder.spec_loader, vq_rom_builder.verify, vq_rom_builder.vqbh"
+                "vq_rom_builder.spec_loader, vq_rom_builder.verify, vq_rom_builder.vqbh; "
+                "import plugin; p = plugin.create_plugin(); "
+                "jk = pathlib.Path(sys.argv[2]).read_bytes(); "
+                "rep = p.hitachi_flasher.verify_target_image(jk, mode='full'); "
+                "assert rep is not None and rep.ok is True and rep.rom_id == 'JK08A'; "
+                "bad = bytearray(jk); "
+                "idx = p.data_pack.load_patch_pack_index(); "
+                "cs_id = idx['layouts']['7mfk']['checksum_layout_by_rom']['JK08A']; "
+                "rt_off = int(idx['checksum_schemas'][cs_id]['runtime32'][0]['sum_field']); "
+                "bad[rt_off] ^= 0xFF; "
+                "d = hitachi_flasher.verify_dual_sum16(bad); "
+                "struct.pack_into('>H', bad, 0x8200, d.cal_calculated)\n"
+                "struct.pack_into('>H', bad, 0x20000, d.code_calculated)\n"
+                "try:\n"
+                "    p.hitachi_flasher.verify_target_image(bytes(bad), mode='full')\n"
+                "except RuntimeError as exc:\n"
+                "    assert type(exc).__name__ == 'FlashSafetyViolationError', type(exc)\n"
+                "    assert 'checksum_domain_invalid' in str(exc), str(exc)\n"
+                "else:\n"
+                "    raise AssertionError('expected FlashSafetyViolationError')\n"
             ),
             str(extract_dir),
+            str(next((ROOT / "rom-images").rglob("*JK08A*stock*.bin"))),
         ],
         capture_output=True,
         text=True,

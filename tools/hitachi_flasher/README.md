@@ -24,6 +24,11 @@ Protocol specification: `defs/analysis/runtime/JK08A.bootloader.md`.
   (`interface="iso15765"`), and `HitachiCanFlashProvider._build_flasher()`
   fails closed when handed a raw-CAN `Sm2Connection`
   (`hardware_isotp_max_pdu_size is None`) for `read` / `write` / `recover`.
+  Before live writes or recovery, `HitachiCanFlashProvider.prepare_write_plan()`
+  attaches a Layer-0 `vq_rom_builder.verify.verify_rom_image()` preflight
+  validator covering all 36 `checksum_schemas`, `VQBH v2` stockless rollback,
+  feature safety invariants (`LCCF v1`, `CAN_CFG`, `LTCF v1`), and `cal_only`
+  constraints.
 - **Official CLI (`python -m tools.hitachi_flasher`):** unbundled developer CLI
   (`__main__.py`, `cli.py`, `_cli_*.py`; omitted from the `nulz.vq` plugin
   archive) that always opens transports through
@@ -52,6 +57,9 @@ Common options (accepted before or after the subcommand):
   `preferred_transport_config()` and rejects `--interface can`).
 - `--progress-interval <seconds>` (default `5.0`) controls the periodic
   progress, transfer rate (`KiB/s`), and ETA output on `stderr`.
+- `--patch-pack <path>` overrides the sharded `patch-pack` directory (default
+  `defs/patch-pack`) used for `verify_rom_image` preflight and `VQBH` anchor
+  discovery.
 - `--json` emits machine-readable JSON on `stdout`.
 - `--simulate [--sim-mcu sh7058|sh7059] [--sim-rom <path>] [--sim-stuck-bootloader]`
   runs against the in-memory `HitachiEcuSimulator`.

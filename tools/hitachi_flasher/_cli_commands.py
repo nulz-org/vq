@@ -9,6 +9,10 @@ from typing import TYPE_CHECKING, Any, TextIO
 
 from tools.nulz_vq_plugin.data_pack import VqDataPack, discover_default_data_pack
 from tools.nulz_vq_plugin.dtc_catalog import dtc_descriptions_by_target
+from tools.nulz_vq_plugin.flashers_hitachi_verify import (
+    HitachiVerifyContext,
+    make_hitachi_target_validator,
+)
 from tools.nulz_vq_plugin.protocols_ncs import NissanNcsSession
 
 from ._cli_transport import make_progress_reporter
@@ -35,7 +39,7 @@ from .vqbh_probe import default_vqbh_anchors_for_size, find_vqbh_in_image
 
 if TYPE_CHECKING:
     import argparse
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable, Mapping, Sequence
     from pathlib import Path
 
     from nulz_studio_sdk import TransportConnection
@@ -101,6 +105,54 @@ def _validate_deferred_donor_image(
     return hashlib.sha256(raw).hexdigest(), key32, a_val, c_ners
 
 
+def _build_preflight_validator(  # noqa: PLR0913
+    *,
+    mode: WriteMode,
+    reference_bytes: bytes | None,
+    allow_deferred_donor_reference: bool,
+    extra_validator: ChecksumValidator | None,
+    data_pack: VqDataPack | None,
+    patch_pack: Path | str | Mapping[str, Any] | None,
+) -> ChecksumValidator | None:
+    verify_validator: ChecksumValidator | None = None
+    if patch_pack is not None:
+        verify_validator = make_hitachi_target_validator(
+            patch_pack=patch_pack,
+            supersessions_doc=(data_pack.load_supersessions() if data_pack is not None else None),
+            rom_defs_index=(data_pack.load_rom_defs_index() if data_pack is not None else None),
+            reference_image=reference_bytes,
+            mode=mode,
+            allow_deferred_donor_reference=allow_deferred_donor_reference,
+        )
+    elif data_pack is not None:
+        verify_validator = make_hitachi_target_validator(
+            verify_ctx=HitachiVerifyContext(data_pack),
+            reference_image=reference_bytes,
+            mode=mode,
+            allow_deferred_donor_reference=allow_deferred_donor_reference,
+        )
+    elif extra_validator is None:
+        discovered = discover_data_pack_best_effort()
+        if discovered is not None:
+            verify_validator = make_hitachi_target_validator(
+                verify_ctx=HitachiVerifyContext(discovered),
+                reference_image=reference_bytes,
+                mode=mode,
+                allow_deferred_donor_reference=allow_deferred_donor_reference,
+            )
+
+    if verify_validator is None:
+        return extra_validator
+    if extra_validator is None:
+        return verify_validator
+
+    def _combined(raw: bytes) -> None:
+        verify_validator(raw)
+        extra_validator(raw)
+
+    return _combined
+
+
 def preflight_target_image(  # noqa: PLR0913
     target_bytes: bytes,
     *,
@@ -110,8 +162,18 @@ def preflight_target_image(  # noqa: PLR0913
     vqbh_anchors: Sequence[int] = (),
     allow_deferred_donor_reference: bool = False,
     extra_validator: ChecksumValidator | None = None,
+    data_pack: VqDataPack | None = None,
+    patch_pack: Path | str | Mapping[str, Any] | None = None,
 ) -> tuple[str, int, int, int]:
     """Run fail-closed local image preflight before opening a live write or recovery."""
+    combined_validator = _build_preflight_validator(
+        mode=mode,
+        reference_bytes=reference_bytes,
+        allow_deferred_donor_reference=allow_deferred_donor_reference,
+        extra_validator=extra_validator,
+        data_pack=data_pack,
+        patch_pack=patch_pack,
+    )
     if (
         allow_deferred_donor_reference
         and mode != "recovery"
@@ -122,7 +184,7 @@ def preflight_target_image(  # noqa: PLR0913
         return _validate_deferred_donor_image(
             target_bytes,
             mode=mode,
-            extra_validator=extra_validator,
+            extra_validator=combined_validator,
             patch_windows=patch_windows,
             vqbh_anchors=vqbh_anchors,
         )
@@ -131,7 +193,7 @@ def preflight_target_image(  # noqa: PLR0913
         expected_size=None,
         mode=mode,
         reference_image=reference_bytes,
-        extra_checksum_validator=extra_validator,
+        extra_checksum_validator=combined_validator,
         patch_windows=patch_windows,
         vqbh_anchors=vqbh_anchors,
     )
@@ -298,6 +360,13 @@ def _write_dry_run(
                 or "calibration-only mode (34 81) is forbidden for this image; "
                 "full write (34 82) is required"
             )
+        if inputs.ref_bytes is None:
+            rep = provider.verify_target_image(target_bytes, mode="full")
+            if rep is not None and (rep.status == "superseded" or rep.cal_only_blocked_windows):
+                raise FlashSafetyViolationError(
+                    "calibration-only mode (34 81) is forbidden for this image "
+                    f"(status={rep.status}); full write (34 82) is required"
+                )
         flasher.verify_live_cal_only_match(
             target_bytes,
             vqbh_anchors=plan.vqbh_anchors,
@@ -385,16 +454,20 @@ def _cmd_write(
 
         trusted_ref = ecu_readback
         local_ref = inputs.ref_bytes
+        eff_ref = trusted_ref if trusted_ref is not None else local_ref
+        verify_mode = "cal_only" if args.cal_only else ("auto" if args.auto_cal_only else "full")
         plan = provider.prepare_write_plan(
-            target_bytes, reference_image=trusted_ref if trusted_ref is not None else local_ref
+            target_bytes,
+            reference_image=eff_ref,
+            mode=verify_mode,
         )
         if args.cal_only:
-            eff_cal_ref = trusted_ref if trusted_ref is not None else local_ref
-            if eff_cal_ref is None:
+            if eff_ref is None:
                 raise FlashSafetyViolationError("calibration-only write requires a reference image")
             report = flasher.write_calibrations(
                 target_bytes,
-                reference_image=eff_cal_ref,
+                reference_image=eff_ref,
+                extra_checksum_validator=plan.extra_validator,
                 patch_windows=plan.patch_windows or None,
                 vqbh_anchors=plan.vqbh_anchors,
                 legacy_probe_addrs=plan.legacy_probe_addrs,
@@ -410,6 +483,7 @@ def _cmd_write(
             report = flasher.write_rom(
                 target_bytes,
                 reference_image=trusted_ref,
+                extra_checksum_validator=plan.extra_validator,
                 auto_cal_only=True,
                 baseline_image=None if trusted_ref is not None else local_ref,
                 patch_windows=plan.patch_windows or None,
@@ -426,7 +500,8 @@ def _cmd_write(
         else:
             report = flasher.write_rom(
                 target_bytes,
-                reference_image=trusted_ref if trusted_ref is not None else local_ref,
+                reference_image=eff_ref,
+                extra_checksum_validator=plan.extra_validator,
                 auto_cal_only=False,
                 patch_windows=plan.patch_windows or None,
                 vqbh_anchors=plan.vqbh_anchors,
@@ -473,8 +548,10 @@ def _cmd_recover(
                 ],
             )
             return 0
+        plan = provider.prepare_write_plan(inputs.target_bytes, mode="recovery")
         report = flasher.recover_ecu(
             inputs.target_bytes,
+            extra_checksum_validator=plan.extra_validator,
             on_progress=make_progress_reporter(
                 "RECOVER",
                 interval_s=io.progress_interval_s,
