@@ -33,7 +33,7 @@ regeneration commands are documented in `../../refs/diagnostics/README.md`.
 | `import_obd2tools.py` | Pinned obd2tools checkout | Nissan-family parameter and request candidates |
 | `import_ecudocs.py` | Retained ecudocs profile snapshot | Structured ECU profile claims and request placement |
 | `import_nissan_datatable.py` | Legacy Nissan data-table PDF | Consult I registers, requests, and operation definitions |
-| `sid22_inventory.py` | Every registered stock ROM, verified by its SHA-256 | Semantic-free service-0x22 DID, width, and response-source inventory |
+| `sid22_inventory.py` | Registered SH7058/SH7059 stock ROMs (SHA-locked layouts and structural dual-bus discovery) | Semantic-free K-Line and CAN service-0x22 DID, width, bitmap, publisher, and bus-divergence inventory |
 | `tuning_signal_coverage.py` | Exact DID inventory and custom-CAN schema | Validated current and unresolved tuning-observation coverage |
 
 All importers validate exact source revision or PDF identity where their source
@@ -97,15 +97,41 @@ The service-0x22 response inventory writes to standard output:
 ```bash
 uv run python -m tools.diagnostics.sid22_inventory
 uv run python -m tools.diagnostics.sid22_inventory --layout 1EK7A --format json
-uv run python -m tools.diagnostics.sid22_inventory --layout 1ND0A --format json
+uv run python -m tools.diagnostics.sid22_inventory --layout JK08A --bus can --format json
+uv run python -m tools.diagnostics.sid22_inventory --layout JK08A --bus both --format json
+uv run python -m tools.diagnostics.sid22_inventory --layout JK08A --divergences
+uv run python -m tools.diagnostics.sid22_inventory --layout all --bus both
+uv run python -m tools.diagnostics.sid22_inventory --rom path/to/rom.bin --bus both --format json
 ```
 
-The tool SHA-locks the complete ROM, the publisher backing through its natural
-return and PC-relative pool, and all six pointer table extents. It inventories
-declared records through the next table or the known end of each extent.
-JK00A, JK03A, and JK03B share the JK08A publisher and the six table byte
-ranges. Each image has its own complete ROM digest.
-Some publishers admit family 0x13 indices that overlap the adjacent
+Every `SH7058` / `SH7059` Nissan VQ/VK ECM image contains two independent
+service-`0x22` publishers and pointer-table sets:
+
+- **K-Line** (`--bus kline`, default): six pointer families (`0x11xx..0x16xx`),
+  referenced from the K-Line `SID 0x22` publisher and the K-Line `SID 0xAC`
+  dynamic local-ID handler. For SHA-locked layouts (`JK08A`, `JK00A`, `JK03A`,
+  `JK03B`, `JK00C`, `JK00D`, `JK78C`, `1ND0A`, `1ND3B`, `1ME3B`, `1EK7A`),
+  `read_inventory()` SHA-locks the complete ROM, the K-Line publisher backing
+  through its natural return and PC-relative pool, and all six pointer table
+  extents.
+- **CAN** (`--bus can`): four pointer-table families (`0x11xx`, `0x12xx`,
+  `0x13xx`, `0x15xx`), all index-bounded in the CAN `SID 0x22` publisher and
+  also referenced from the CAN `SID 0x2C` dynamic local-ID handler (`0x14xx`
+  and standard `0x16xx` pointer tables are served by other CAN services; late
+  `SH7059` layouts `6ge0c` and `6gg0c` also carry a dedicated `0x16xx` branch
+  in the CAN `SID 0x22` publisher). Post-2009 `SH7059` CAN publishers
+  additionally dispatch dynamic VVEL DIDs `0x1231..0x1233`.
+- **Dual-bus discovery and divergence reporting** (`--bus both`,
+  `--divergences`, `--layout <ROM|layout_id|all>`): discovers both K-Line and
+  CAN publishers, pointer tables, literal-pool references, calibration support
+  bitmaps, and dynamic DIDs across all 34 `SH7058`/`SH7059` layouts (or an
+  explicit `--rom` binary), and reports RAM-source mismatches, bus-only DIDs,
+  and support-bitmap differences between K-Line and CAN.
+
+It inventories declared records through the next table or the known end of each
+extent. JK00A, JK03A, and JK03B share the JK08A publisher and the six K-Line
+table byte ranges; each image has its own complete ROM digest.
+Some K-Line publishers admit family 0x13 indices that overlap the adjacent
 0x14 table. The inventory lists those addresses
 only in their declared family. A `conditional` response uses the listed
 byte source when the publisher's status check permits it and returns zero

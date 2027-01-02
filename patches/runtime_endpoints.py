@@ -20,6 +20,7 @@ from patches._runtime_endpoints_catalog import (
     HISTORICAL_FEEDBACK_ENGINE_SHA256,
     HISTORICAL_FEEDBACK_FRAME_COUNTS,
     HISTORICAL_JK08A_CRUISE_FREE_PAIRS,
+    HISTORICAL_RI_KLINE_DIDS_STATE,
     HISTORICAL_ROTATIONAL_IDLE_ENDPOINTS,
     HISTORICAL_ROTATIONAL_IDLE_STOCK_HOOKS,
     LEGACY_JK08A_MAP_UNITS_SHA256,
@@ -57,6 +58,7 @@ __all__ = [
     "HISTORICAL_FEEDBACK_ENGINE_SHA256",
     "HISTORICAL_FEEDBACK_FRAME_COUNTS",
     "HISTORICAL_JK08A_CRUISE_FREE_PAIRS",
+    "HISTORICAL_RI_KLINE_DIDS_STATE",
     "HISTORICAL_ROTATIONAL_IDLE_ENDPOINTS",
     "HISTORICAL_ROTATIONAL_IDLE_STOCK_HOOKS",
     "LEGACY_JK08A_MAP_UNITS_SHA256",
@@ -104,7 +106,7 @@ def _validate_layer_stack(target: RuntimeTarget, state: Classification, context:
                 f"{context}: Live Tuning is not layered over the current Map Switching endpoint"
             )
     elif (
-        state.rotational_idle != "current"
+        state.rotational_idle not in ("current", HISTORICAL_RI_KLINE_DIDS_STATE)
         or state.telemetry != "current"
         or state.rolling != "current"
     ):

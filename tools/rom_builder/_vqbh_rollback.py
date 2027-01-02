@@ -36,6 +36,8 @@ def derive_hook_kinds_for_spec(
     chain_hook_addresses: Mapping[str, tuple[int, ...]],
     chain_participants_by_feature: Mapping[str, tuple[ChainParticipantSpec, ...]],
     extra_hook_stocks: Mapping[int, bytes] | None = None,
+    *,
+    extra_hook_kinds: Mapping[int, frozenset[str] | str] | None = None,
 ) -> Mapping[int, frozenset[str]]:
     """Derive typed rollback hook kinds (``flash_ptr`` / ``ram_ptr`` / ``branch12``)."""
     kinds: dict[int, set[str]] = {}
@@ -58,9 +60,13 @@ def derive_hook_kinds_for_spec(
     for addr in flash_addrs:
         kinds.setdefault(addr, set()).add(HOOK_KIND_FLASH_PTR)
     for addr, raw_stock in (extra_hook_stocks or {}).items():
-        kinds.setdefault(
-            addr, {HOOK_KIND_BRANCH12} if len(raw_stock) == 2 else {HOOK_KIND_FLASH_PTR}
-        )
+        if extra_hook_kinds is not None and addr in extra_hook_kinds:
+            explicit = _normalize_kinds(extra_hook_kinds[addr], len(raw_stock), addr)
+            kinds.setdefault(addr, set()).update(explicit)
+        else:
+            kinds.setdefault(
+                addr, {HOOK_KIND_BRANCH12} if len(raw_stock) == 2 else {HOOK_KIND_FLASH_PTR}
+            )
     return MappingProxyType({addr: frozenset(ks) for addr, ks in sorted(kinds.items())})
 
 

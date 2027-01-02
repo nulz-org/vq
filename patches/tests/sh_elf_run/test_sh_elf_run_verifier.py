@@ -440,7 +440,7 @@ mov.l @(0x10,pc),r0
 
         self.assertEqual(result.sha256, layout.expected_composition_sha256)
         self.assertEqual(result.instruction_count, layout.assembled_instruction_count)
-        self.assertEqual(result.diagnostic_count, 12)
+        self.assertEqual(result.diagnostic_count, 0)
 
     def test_launch_control_stock_stubs_come_from_both_manifests(self):
         base_layout = layout_model.load_layout()

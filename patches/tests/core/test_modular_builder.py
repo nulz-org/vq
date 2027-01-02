@@ -1164,3 +1164,116 @@ def test_jk78c_live_tuning_combinations_and_ms_ct_lt_fail_closed() -> None:
             plan_build(stock, spec, bundle, req)
         with pytest.raises(AllocationError):
             layer0_build_rom(stock, spec, bundle, req, checksum_recalculator=recalc)
+
+
+def test_7mfk_modular_build_leaves_kline_sid22_slots_untouched_and_verifies_rollback() -> None:
+    """LC + RI modular builds keep all 17 former K-Line SID 0x22 slots at stock 0xFFFFFFFF."""
+    from tools.rom_builder import load_patch_pack, verify_rom_image
+
+    target = runtime_targets.load_runtime_target("JK08A")
+    stock = target.stock_image.data
+    spec = layout_build_spec.build_layout_spec("JK08A")
+    pack = load_patch_pack("defs/patch-pack")
+    former_kline_slots = (
+        0x000228E0,
+        0x000228E4,
+        0x000228E8,
+        0x000228F4,
+        0x000228F8,
+        0x00022910,
+        0x00022918,
+        0x0002292C,
+        0x00022938,
+        0x0002293C,
+        0x00022940,
+        0x00022964,
+        0x00022968,
+        0x000229A4,
+        0x000229D0,
+        0x000229D4,
+        0x000229D8,
+    )
+    lc_hooks = {h.address for h in spec.static_hooks_by_feature["launch_control"]}
+    ri_hooks = {h.address for h in spec.static_hooks_by_feature["rotational_idle"]}
+    assert lc_hooks.isdisjoint(former_kline_slots)
+    assert ri_hooks.isdisjoint(former_kline_slots)
+
+    for features in (
+        ("launch_control", "rotational_idle"),
+        ("map_switching", "launch_control", "can_telemetry", "rotational_idle", "live_tuning"),
+    ):
+        built = build_rom.build_image(stock, rom="JK08A", features=features)
+        for addr in former_kline_slots:
+            assert built.data[addr : addr + 4] == b"\xff\xff\xff\xff", hex(addr)
+        report = verify_rom_image(built.data, patch_pack=pack, verify_rollback=True)
+        assert report.ok, report.errors
+        assert _rollback_to_stock(built.data, "JK08A") == stock
+
+
+def test_7mfk_pre_450_vqbh_image_with_17_kline_dids_rolls_back_verifies_and_rebuilds() -> None:
+    """Pre-#450 VQBH v2 7mfk images with 17 RAM DID hooks roll back, verify, and rebuild."""
+    from patches._runtime_endpoints_legacy import (
+        HISTORICAL_LC_DIAGNOSTIC_SLOTS,
+        HISTORICAL_RI_DIAGNOSTIC_SLOTS,
+    )
+    from tools.rom_builder import (
+        build_layout_spec_from_patch_pack,
+        load_patch_pack,
+        load_patch_pack_index,
+        load_patch_pack_shard,
+        rollback_vqbh_with_spec,
+        verify_rom_image,
+    )
+
+    target = runtime_targets.load_runtime_target("JK08A")
+    stock = target.stock_image.data
+    idx = load_patch_pack_index("defs/patch-pack")
+    shard = load_patch_pack_shard("defs/patch-pack/7mfk.json", expected_layout_id="7mfk")
+    pack = load_patch_pack("defs/patch-pack")
+    pack_spec = build_layout_spec_from_patch_pack("7mfk", idx, shard)
+    all_features = (
+        "map_switching",
+        "launch_control",
+        "can_telemetry",
+        "rotational_idle",
+        "live_tuning",
+    )
+
+    built = build_rom.build_image(stock, rom="JK08A", features=all_features)
+    plan = plan_build(
+        stock,
+        pack_spec,
+        layout_build_spec.load_default_bundle(),
+        BuildRequest(features=all_features),
+    )
+    lc_ram_base = plan.ram_plan.addr("lc_base_ram")
+    ri_ram_base = plan.ram_plan.addr("ri_state_ram")
+
+    pre_450 = bytearray(built.data)
+    for addr, orig_ram in HISTORICAL_LC_DIAGNOSTIC_SLOTS:
+        ram_ptr = lc_ram_base + (orig_ram - 0xFFFF5D40)
+        pre_450[addr : addr + 4] = ram_ptr.to_bytes(4, "big")
+    for addr, orig_ram in HISTORICAL_RI_DIAGNOSTIC_SLOTS:
+        ram_ptr = ri_ram_base + (orig_ram - 0xFFFF6200)
+        pre_450[addr : addr + 4] = ram_ptr.to_bytes(4, "big")
+    pre_450_bytes = bytes(rom_checksums.recalculate(pre_450, target.checksum_layout))
+
+    rb = rollback_vqbh_with_spec(pre_450_bytes, pack_spec)
+    assert bytes(rom_checksums.recalculate(rb.data, target.checksum_layout)) == stock
+
+    report = verify_rom_image(pre_450_bytes, patch_pack=pack, verify_rollback=True)
+    assert report.ok, report.errors
+
+    rebuilt = build_rom.build_image(pre_450_bytes, rom="JK08A", features=all_features)
+    assert rebuilt.data == built.data
+    for addr, _ in (*HISTORICAL_LC_DIAGNOSTIC_SLOTS, *HISTORICAL_RI_DIAGNOSTIC_SLOTS):
+        assert rebuilt.data[addr : addr + 4] == b"\xff\xff\xff\xff"
+
+    # Fail closed: a flash pointer in a retired RAM-only DID slot must be rejected.
+    bad_flash_ptr = bytearray(built.data)
+    bad_flash_ptr[0x000228E0:0x000228E4] = plan.flash_plan.addr("lc_spark_cut").to_bytes(4, "big")
+    bad_bytes = bytes(rom_checksums.recalculate(bad_flash_ptr, target.checksum_layout))
+    with pytest.raises(RollbackError, match="unrecognized value"):
+        rollback_vqbh_with_spec(bad_bytes, pack_spec)
+    bad_report = verify_rom_image(bad_bytes, patch_pack=pack, verify_rollback=True)
+    assert not bad_report.ok

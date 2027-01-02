@@ -24,6 +24,10 @@ from typing import TYPE_CHECKING
 from romcore import rom_checksums
 
 from patches import map_switching, registry, rom_address_profiles, runtime_targets
+from patches._runtime_endpoints_legacy import (
+    HISTORICAL_LC_DIAGNOSTIC_SLOTS,
+    HISTORICAL_RI_DIAGNOSTIC_SLOTS,
+)
 from patches.core.layout import AddressRange
 from tools.rom_builder import vqbh
 
@@ -77,7 +81,12 @@ def write_offsets(target: runtime_targets.RuntimeTarget) -> frozenset[int]:
             if (layout := target.layout_for(desc.key)) is not None
         )
     )
-    return _offsets((*((item.start, item.size) for item in ranges), _vqbh_slot_span(target)))
+    extra: list[tuple[int, int]] = [_vqbh_slot_span(target)]
+    if target.launch_control_layout is not None:
+        extra.extend((addr, 4) for addr, _ in HISTORICAL_LC_DIAGNOSTIC_SLOTS)
+    if target.rotational_idle_layout is not None:
+        extra.extend((addr, 4) for addr, _ in HISTORICAL_RI_DIAGNOSTIC_SLOTS)
+    return _offsets((*((item.start, item.size) for item in ranges), *extra))
 
 
 def stock_pinned_offsets(target: runtime_targets.RuntimeTarget) -> frozenset[int]:
@@ -101,7 +110,7 @@ def stock_pinned_offsets(target: runtime_targets.RuntimeTarget) -> frozenset[int
     if launch is not None:
         spans += [(item.start, item.size) for item in launch.claimed_rom_ranges]
         spans += [(item.address, item.width) for item in launch.hooks]
-        spans += [(item.pointer_address, 4) for item in launch.diagnostics]
+        spans += [(addr, 4) for addr, _ in HISTORICAL_LC_DIAGNOSTIC_SLOTS]
     telemetry = target.telemetry_layout
     if telemetry is not None:
         spans += [(item.span.start, item.span.size) for item in telemetry.assembly_units]
@@ -120,7 +129,7 @@ def stock_pinned_offsets(target: runtime_targets.RuntimeTarget) -> frozenset[int
             (ri.reserved_rom.start, ri.reserved_rom.size),
         ]
         spans += [(item.address, item.width) for item in ri.hooks]
-        spans += [(item.pointer_address, 4) for item in ri.diagnostics]
+        spans += [(addr, 4) for addr, _ in HISTORICAL_RI_DIAGNOSTIC_SLOTS]
     lt = target.live_tuning_layout
     if lt is not None:
         spans += [(item.span.start, item.span.size) for item in lt.assembly_units]

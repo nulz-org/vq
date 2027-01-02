@@ -292,3 +292,17 @@ hardware contract:
   `ACTIVE` and clears back to `0x00` in `IDLE` after `14` quiet armed events
   only while it still equals `0x01` (`tools.rom_builder.verify` and calibration
   application reject `ROM8[0x00008C2E] == 1`).
+
+## Telemetry and diagnostics
+
+Live Launch Control telemetry uses **CAN Telemetry v3** (`0x6F0..0x6F8`) and
+**Dynamic Watch** (`0x6F9`) as its sole diagnostic contract, leaving stock
+K-Line and CAN `SID 0x22` pointer tables untouched:
+
+- **Fixed CAN Telemetry v3 frames:**
+  - `0x6F2` byte 7 (`97.66 Hz`): `rolling_launch_phase` (`0xFFFF5D40`).
+  - `0x6F7` byte 3 (`12.21 Hz`): `rolling_launch_abort_reason` (`0xFFFF5D41`).
+- **Dynamic Watch (`0x6F9`):** observes the owned RAM ranges
+  (`0xFFFF5D40..0xFFFF5D6B` and `0xFFFF6100..0xFFFF613F`) via the verified
+  catalog (`defs/telemetry/can-telemetry-watch-catalog.json`) and starter
+  presets `lc_regulator`, `lc_actuation`, `lc_inputs`, and `lc_live_adjust`.

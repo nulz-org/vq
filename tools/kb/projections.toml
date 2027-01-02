@@ -217,6 +217,7 @@ inputs = [
     "kb/ram/",
     "kb/reg/",
     "kb/did/",
+    "tools/diagnostics/_sid22_discovery.py",
     "tools/diagnostics/sid22_inventory.py",
     "tools/kb/src/kb/adapters/signals.py",
 ]

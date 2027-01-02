@@ -48,13 +48,7 @@ def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(rom_models, kno
         and edge["role"] == "displaces"
         for edge in layer["edges"]
     )
-    ri_did_id = "patch:rotational-idle:patch-diagnostic-pointer:did-1233"
-    assert any(
-        edge["from"] == ri_did_id
-        and edge["to"] == "patch:rotational-idle:patch-ram-data:active"
-        and edge["role"] == "reads-ram"
-        for edge in layer["edges"]
-    )
+    assert not any(node["kind"] == "patch-did" for node in layer["nodes"])
     lt_scalar_id = "patch:live-tuning:patch-data:scalar-table"
     assert by_node[lt_scalar_id]["addressObjectId"] == lt_scalar_id
     assert by_obj[lt_scalar_id]["patchNodeId"] == lt_scalar_id
@@ -139,8 +133,8 @@ def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(rom_models, kno
         "patch-ram-data",
         "patch-map-copy",
         "patch-parameter",
-        "patch-did",
     } <= kinds
+    assert "patch-did" not in kinds
 
     # Every patch node exports the required schema fields.
     for node in layer["nodes"]:

@@ -66,7 +66,6 @@ if TYPE_CHECKING:
     )
     from patches.rotational_idle.rotational_idle_layout import (
         DEFAULT_MANIFEST,
-        DiagnosticSlot,
         Layout,
         RamLayout,
         export_romviz,
@@ -148,7 +147,6 @@ _EXPORTS: dict[str, tuple[str, str]] = {
         name: (_LAY, name)
         for name in (
             "DEFAULT_MANIFEST",
-            "DiagnosticSlot",
             "Layout",
             "RamLayout",
             "export_romviz",
@@ -201,7 +199,6 @@ __all__ = [
     "AbortReason",
     "Calibration",
     "Composition",
-    "DiagnosticSlot",
     "Layout",
     "PatchError",
     "PatchResult",

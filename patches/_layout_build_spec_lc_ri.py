@@ -60,7 +60,7 @@ def build_launch_control_parts(
     profile: rom_address_profiles.AddressProfile,
     target: runtime_targets.RuntimeTarget,
 ) -> FeatureSpecParts:
-    """Build Launch Control (LCCF v1) groups, hooks, DIDs, templates, and E-table writer."""
+    """Build Launch Control (LCCF v1) groups, hooks, templates, and E-table writer."""
     lc_layout = target.launch_control_layout
     if lc_layout is None:
         raise ValueError(f"{target.rom}: launch_control_layout is None")
@@ -165,19 +165,6 @@ def build_launch_control_parts(
                 target_space="flash",
             )
         )
-    lc_ram_base = lc_layout.ram.base_state.start
-    static_hooks.extend(
-        StaticHookSpec(
-            key=f"did_{diag.did:04x}_{diag.name}",
-            feature="launch_control",
-            address=diag.pointer_address,
-            stock_bytes=bytes(stock_data[diag.pointer_address : diag.pointer_address + 4]),
-            target_unit_key="lc_base_ram",
-            target_offset=diag.target - lc_ram_base,
-            target_space="ram",
-        )
-        for diag in lc_layout.diagnostics
-    )
 
     aliases: dict[str, tuple[str, int, str]] = {
         "LC_WRAPPERS_ORG": ("lc_wrappers", 0x00, "flash"),
@@ -219,10 +206,7 @@ def build_launch_control_parts(
             preservable=True,
         ),
     )
-    hook_addrs = (
-        *(h.address for h in lc_layout.hooks),
-        *(d.pointer_address for d in lc_layout.diagnostics),
-    )
+    hook_addrs = tuple(h.address for h in lc_layout.hooks)
     return FeatureSpecParts(
         feature="launch_control",
         flash_groups=flash_groups,
@@ -242,7 +226,7 @@ def build_rotational_idle_parts(
     profile: rom_address_profiles.AddressProfile,
     target: runtime_targets.RuntimeTarget,
 ) -> FeatureSpecParts:
-    """Build Rotational Idle (RICF v2) groups, hooks, DIDs, and templates."""
+    """Build Rotational Idle (RICF v2) groups, hooks, and templates."""
     ri_layout = target.rotational_idle_layout
     if ri_layout is None:
         raise ValueError(f"{target.rom}: rotational_idle_layout is None")
@@ -309,19 +293,6 @@ def build_rotational_idle_parts(
                 target_space="flash",
             )
         )
-    ri_ram_base = ri_layout.ram.active.start
-    static_hooks.extend(
-        StaticHookSpec(
-            key=f"did_{diag.did:04x}_{diag.name}",
-            feature="rotational_idle",
-            address=diag.pointer_address,
-            stock_bytes=bytes(stock_data[diag.pointer_address : diag.pointer_address + 4]),
-            target_unit_key="ri_state_ram",
-            target_offset=diag.target - ri_ram_base,
-            target_space="ram",
-        )
-        for diag in ri_layout.diagnostics
-    )
     stat_rx_hook = profile.map_hook_by_key["stationary_rx_dispatch"]
     static_hooks.append(
         StaticHookSpec(
@@ -366,7 +337,6 @@ def build_rotational_idle_parts(
     )
     hook_addrs = (
         *(h.address for h in ri_layout.hooks),
-        *(d.pointer_address for d in ri_layout.diagnostics),
         stat_rx_hook.address,
     )
     return FeatureSpecParts(

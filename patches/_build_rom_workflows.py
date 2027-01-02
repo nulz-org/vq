@@ -32,8 +32,10 @@ from patches._build_rom_types import (
     sha256,
     write_efficiency_table,
 )
+from patches._runtime_endpoints_legacy import RETIRED_7MFK_DIAGNOSTIC_ADDRESSES
 from patches.can_telemetry import can_telemetry, can_telemetry_profile
 from patches.core import publish
+from patches.core.layout import AddressRange
 from patches.launch_control import launch_control
 from patches.live_tuning import live_tuning
 from patches.map_switching import (
@@ -469,6 +471,14 @@ def upgrade_image(
         ):
             raise BuildError("upgrade settings do not match the extracted source")
         skip_can_for_standalone_lt = target.has_standalone_live_tuning
+        retired_did_ranges = (
+            tuple(
+                AddressRange(addr, addr + 4, f"retired_did.{addr:08x}")
+                for addr in RETIRED_7MFK_DIAGNOSTIC_ADDRESSES
+            )
+            if target.launch_control_layout is not None
+            else ()
+        )
         changed, permitted, checksum_changed = _validate_preservation(
             source,
             application.data,
@@ -479,7 +489,10 @@ def upgrade_image(
                 target.checksum_layout,
                 ri_layout=target.rotational_idle_layout,
                 lt_layout=target.live_tuning_layout,
-                extra_ranges=(vqbh_slot_range(rom_address_profiles.profile_for_rom(selected)),),
+                extra_ranges=(
+                    vqbh_slot_range(rom_address_profiles.profile_for_rom(selected)),
+                    *retired_did_ranges,
+                ),
             ),
             target.checksum_layout,
         )

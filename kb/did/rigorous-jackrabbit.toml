@@ -27,6 +27,12 @@ layout = "7mfk"
 address = "000228f4"
 name = "rigorous-jackrabbit"
 
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "7mfk:000228f4"
+value = "ffffffff"
+
 [[symbol]]
 layout = "jk00c"
 address = "00022990"

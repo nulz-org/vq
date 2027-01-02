@@ -19,6 +19,9 @@ from patches._runtime_endpoints_catalog import (
     HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM,
     HISTORICAL_FEEDBACK_ENGINE_SHA256,
     HISTORICAL_FEEDBACK_FRAME_COUNTS,
+    HISTORICAL_LC_DIAGNOSTIC_SLOTS,
+    HISTORICAL_RI_DIAGNOSTIC_SLOTS,
+    HISTORICAL_RI_KLINE_DIDS_STATE,
     HISTORICAL_ROTATIONAL_IDLE_ENDPOINTS,
     HISTORICAL_ROTATIONAL_IDLE_STOCK_HOOKS,
     LEGACY_JK08A_MAP_UNITS_SHA256,
@@ -86,10 +89,6 @@ def require_coherent_rolling_endpoint(  # noqa: PLR0913
         hook.key: read_integer(source, hook.address, hook.width, layout.byte_order)
         for hook in layout.hooks
     }
-    did_values = {
-        item.did: read_integer(source, item.pointer_address, 4, layout.byte_order)
-        for item in layout.diagnostics
-    }
     configuration = configuration_record(source, layout, "current")
 
     claimed_erased = all(
@@ -104,19 +103,26 @@ def require_coherent_rolling_endpoint(  # noqa: PLR0913
         )
         for hook in layout.hooks
     )
-    dids_stock = all(did_values[item.did] == item.stock for item in layout.diagnostics)
     # The stock words that the removed fuel path replaced hold their stock
     # values in the absent and the current state alike.
     words_restored = all(
         read_integer(source, item.address, item.width, layout.byte_order) == item.value
         for item in layout.restored_words
     )
-    if claimed_erased and hooks_stock and dids_stock and words_restored:
+    lc_did_values = tuple(
+        read_integer(source, addr, 4, layout.byte_order)
+        for addr, _ in HISTORICAL_LC_DIAGNOSTIC_SLOTS
+    )
+    lc_dids_stock = all(val == 0xFFFFFFFF for val in lc_did_values)
+    lc_dids_legacy = all(
+        val == expected
+        for val, (_, expected) in zip(lc_did_values, HISTORICAL_LC_DIAGNOSTIC_SLOTS, strict=True)
+    )
+    if claimed_erased and hooks_stock and words_restored and lc_dids_stock:
         return "absent"
 
     hooks_current = all(hook_values[hook.key] == hook.replacement for hook in layout.hooks)
-    dids_current = all(did_values[item.did] == item.target for item in layout.diagnostics)
-    if hooks_current and dids_current:
+    if hooks_current and (lc_dids_stock or lc_dids_legacy):
         # The current runtime keeps its retired records and removed code
         # erased.
         current_units = (
@@ -544,19 +550,22 @@ def require_coherent_rotational_idle_endpoint(
     }
     hooks_none_replacement = all(hook_values[hook.key] != hook.replacement for hook in layout.hooks)
     hooks_current = all(hook_values[hook.key] == hook.replacement for hook in layout.hooks)
-    did_values = {
-        diag.did: read_integer(source, diag.pointer_address, 4, layout.byte_order)
-        for diag in layout.diagnostics
-    }
-    dids_stock = all(did_values[diag.did] == diag.stock for diag in layout.diagnostics)
-    dids_current = all(did_values[diag.did] == diag.target for diag in layout.diagnostics)
+    ri_did_values = tuple(
+        read_integer(source, addr, 4, layout.byte_order)
+        for addr, _ in HISTORICAL_RI_DIAGNOSTIC_SLOTS
+    )
+    ri_dids_stock = all(val == 0xFFFFFFFF for val in ri_did_values)
+    ri_dids_legacy = all(
+        val == expected
+        for val, (_, expected) in zip(ri_did_values, HISTORICAL_RI_DIAGNOSTIC_SLOTS, strict=True)
+    )
     if all(
         (
             erased_units,
             configuration_erased,
             reserve_erased,
             hooks_none_replacement,
-            dids_stock,
+            ri_dids_stock,
         )
     ):
         return "absent"
@@ -572,12 +581,14 @@ def require_coherent_rotational_idle_endpoint(
             configuration_current,
             reserve_erased,
             hooks_current,
-            dids_current,
         )
     ):
-        return "current"
+        if ri_dids_stock:
+            return "current"
+        if ri_dids_legacy:
+            return HISTORICAL_RI_KLINE_DIDS_STATE
 
-    if all((configuration_current, reserve_erased, dids_current)):
+    if configuration_current and reserve_erased and (ri_dids_stock or ri_dids_legacy):
         unit_digests = {
             unit.key: sha256(source[unit.span.start : unit.span.end])
             for unit in layout.assembly_units
@@ -606,7 +617,10 @@ def strip_rotational_idle_endpoint(
     """Restore the exact lower-layer bytes below the Rotational Idle layer."""
     if state == "absent":
         return bytes(source)
-    if state != "current" and state not in HISTORICAL_ROTATIONAL_IDLE_ENDPOINTS:
+    if (
+        state not in ("current", HISTORICAL_RI_KLINE_DIDS_STATE)
+        and state not in HISTORICAL_ROTATIONAL_IDLE_ENDPOINTS
+    ):
         raise EndpointError(f"unsupported Rotational Idle endpoint {state!r}")
     checksum_layout = checksum_layout or canonical_checksums.LAYOUT
     order = _byte_order(layout.byte_order)
@@ -618,8 +632,8 @@ def strip_rotational_idle_endpoint(
     )
     for hook in layout.hooks:
         data[hook.address : hook.address + hook.width] = hook.stock.to_bytes(hook.width, order)
-    for diag in layout.diagnostics:
-        data[diag.pointer_address : diag.pointer_address + 4] = diag.stock.to_bytes(4, order)
+    for addr, _ in HISTORICAL_RI_DIAGNOSTIC_SLOTS:
+        data[addr : addr + 4] = (0xFFFFFFFF).to_bytes(4, order)
     return bytes(rom_checksums.recalculate(data, checksum_layout))
 
 

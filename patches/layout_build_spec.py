@@ -23,8 +23,10 @@ from patches._layout_build_spec_lc_ri import (
     build_rotational_idle_parts,
 )
 from patches._layout_build_spec_ms import build_map_switching_spec_parts
+from patches._runtime_endpoints_legacy import RETIRED_7MFK_DIAGNOSTIC_ADDRESSES
 from tools.rom_builder import (
     CODE_REGION_START,
+    HOOK_KIND_RAM_PTR,
     LOW_ROM_IMMUTABLE_END,
     AddressInterval,
     AllocationPlan,
@@ -234,6 +236,25 @@ def _resolve_profile(
     return rom_address_profiles.profile_for_rom(raw.upper())
 
 
+def _collect_hook_stocks(
+    profile: rom_address_profiles.AddressProfile,
+    stock_data: bytes,
+    all_hook_addrs: set[int],
+) -> tuple[dict[int, bytes], dict[int, str] | None]:
+    free_rom_intervals = tuple(w.interval for w in profile.free_rom_windows)
+    hook_stock_by_address = {
+        addr: bytes(stock_data[addr : addr + 4])
+        for addr in sorted(all_hook_addrs)
+        if not any(iv.contains_addr(addr) for iv in free_rom_intervals)
+    }
+    if profile.layout_id != "7mfk":
+        return hook_stock_by_address, None
+    for addr in RETIRED_7MFK_DIAGNOSTIC_ADDRESSES:
+        hook_stock_by_address[addr] = bytes(stock_data[addr : addr + 4])
+    extra_hook_kinds = dict.fromkeys(RETIRED_7MFK_DIAGNOSTIC_ADDRESSES, HOOK_KIND_RAM_PTR)
+    return hook_stock_by_address, extra_hook_kinds
+
+
 def _build_layout_spec_impl(
     profile: rom_address_profiles.AddressProfile,
 ) -> LayoutBuildSpec:
@@ -290,15 +311,16 @@ def _build_layout_spec_impl(
             lt_pool_key = part.lt_pool_ram_unit_key
             lt_pool_size = part.lt_pool_size
 
-    free_rom_intervals = tuple(w.interval for w in profile.free_rom_windows)
-    hook_stock_by_address = {
-        addr: bytes(stock_data[addr : addr + 4])
-        for addr in sorted(all_hook_addrs)
-        if not any(iv.contains_addr(addr) for iv in free_rom_intervals)
-    }
+    hook_stock_by_address, extra_hook_kinds = _collect_hook_stocks(
+        profile, stock_data, all_hook_addrs
+    )
     chain_addrs, chain_stocks = _chain_hook_maps(profile)
     hook_kinds_by_address = derive_hook_kinds_for_spec(
-        hooks_by_feat, chain_addrs, chains_by_feat, hook_stock_by_address
+        hooks_by_feat,
+        chain_addrs,
+        chains_by_feat,
+        hook_stock_by_address,
+        extra_hook_kinds=extra_hook_kinds,
     )
     cs_id, fp_spec, code_fp = _fingerprint_for_layout(profile.layout_id, stock_data)
     cs_by_rom = MappingProxyType(

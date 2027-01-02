@@ -27,6 +27,12 @@ layout = "7mfk"
 address = "0002293c"
 name = "sly-ferret"
 
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "7mfk:0002293c"
+value = "ffffffff"
+
 [[symbol]]
 layout = "jk00c"
 address = "000229d8"

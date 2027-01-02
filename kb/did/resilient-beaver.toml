@@ -27,6 +27,12 @@ layout = "7mfk"
 address = "000228e0"
 name = "resilient-beaver"
 
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "7mfk:000228e0"
+value = "ffffffff"
+
 [[symbol]]
 layout = "jk00c"
 address = "0002297c"

@@ -50,14 +50,6 @@ def composition_write_ranges(
         common.AddressRange(hook.address, hook.address + hook.width, f"hook.{hook.key}")
         for hook in layout.hooks
     )
-    ranges.extend(
-        common.AddressRange(
-            diag.pointer_address,
-            diag.pointer_address + 4,
-            f"did.{diag.did:04x}",
-        )
-        for diag in layout.diagnostics
-    )
     ranges.sort(key=lambda item: (item.start, item.end, item.key))
     for left, right in pairwise(ranges):
         if left.overlaps(right):
@@ -93,19 +85,6 @@ def _apply_hooks(out: bytearray, hooks: tuple[common.Hook, ...]) -> None:
                 f"{hook.stock:#010x}, got {actual:#010x}"
             )
         out[hook.address : hook.address + 4] = struct.pack(">I", hook.replacement)
-
-
-def _apply_diagnostics(
-    out: bytearray, diagnostics: tuple[rotational_idle_layout.DiagnosticSlot, ...]
-) -> None:
-    for diag in diagnostics:
-        actual = struct.unpack(">I", out[diag.pointer_address : diag.pointer_address + 4])[0]
-        if actual != diag.stock:
-            raise ValueError(
-                f"diagnostic {diag.name} at {diag.pointer_address:#010x}: "
-                f"expected stock {diag.stock:#010x}, got {actual:#010x}"
-            )
-        out[diag.pointer_address : diag.pointer_address + 4] = struct.pack(">I", diag.target)
 
 
 def _verify_closed_write_set(
@@ -165,9 +144,8 @@ def compose(
     for unit in layout.assembly_units:
         out[unit.span.start : unit.span.end] = validated_blobs[unit.key]
 
-    # Apply hooks and diagnostic DID pointer slots with strict stock-word checks.
+    # Apply hooks with strict stock-word checks.
     _apply_hooks(out, layout.hooks)
-    _apply_diagnostics(out, layout.diagnostics)
 
     # Verify closed write set and reserved future ROM.
     changed = _verify_closed_write_set(base_bytes, out, writes)
@@ -198,6 +176,6 @@ def compose(
         permitted_write_bytes=sum(span.size for span in writes),
         instruction_count=layout.assembled_instruction_count,
         code_entry_count=len(layout.code_regions),
-        diagnostic_count=len(layout.diagnostics),
+        diagnostic_count=0,
         checksums_recalculated=False,
     )

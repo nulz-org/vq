@@ -10,6 +10,7 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
+from ._vqbh_rollback import VALID_HOOK_KINDS
 from .errors import RomBuilderError
 
 _HEX_LOWER_RE = re.compile(r"^[0-9a-f]+$")
@@ -235,6 +236,28 @@ def _validate_build_spec_maps(spec: Mapping[str, Any], label: str) -> None:
     _req_list(spec.get("map_families"), f"{label}.map_families")
 
 
+def _validate_extra_hooks(spec: Mapping[str, Any], label: str) -> None:
+    extra_hook_keys: set[str] = set()
+    if "extra_hook_stocks" in spec:
+        hmap = _req_map(spec["extra_hook_stocks"], f"{label}.extra_hook_stocks")
+        for haddr, hhex in hmap.items():
+            _req_str(haddr, f"{label}.extra_hook_stocks key")
+            _req_hex(hhex, f"{label}.extra_hook_stocks[{haddr}]")
+            extra_hook_keys.add(haddr)
+    if "extra_hook_kinds" in spec:
+        kmap = _req_map(spec["extra_hook_kinds"], f"{label}.extra_hook_kinds")
+        for haddr, kind in kmap.items():
+            _req_str(haddr, f"{label}.extra_hook_kinds key")
+            if haddr not in extra_hook_keys:
+                raise RomBuilderError(
+                    f"{label}.extra_hook_kinds[{haddr}] missing from extra_hook_stocks"
+                )
+            if not isinstance(kind, str) or kind not in VALID_HOOK_KINDS:
+                raise RomBuilderError(
+                    f"{label}.extra_hook_kinds[{haddr}] invalid hook kind {kind!r}"
+                )
+
+
 def _validate_build_spec_optional(spec: Mapping[str, Any], label: str) -> None:
     if "fused_hooks_from_callsites" in spec:
         _req_bool(spec["fused_hooks_from_callsites"], f"{label}.fused_hooks_from_callsites")
@@ -249,11 +272,7 @@ def _validate_build_spec_optional(spec: Mapping[str, Any], label: str) -> None:
         _req_int(lc.get("table_addr"), f"{label}.lc_eff_curve.table_addr")
         if _req_int(lc.get("points"), f"{label}.lc_eff_curve.points") != 16:
             raise RomBuilderError(f"{label}.lc_eff_curve.points must be 16")
-    if "extra_hook_stocks" in spec:
-        hmap = _req_map(spec["extra_hook_stocks"], f"{label}.extra_hook_stocks")
-        for haddr, hhex in hmap.items():
-            _req_str(haddr, f"{label}.extra_hook_stocks key")
-            _req_hex(hhex, f"{label}.extra_hook_stocks[{haddr}]")
+    _validate_extra_hooks(spec, label)
 
 
 def validate_build_spec(raw: object, *, label: str) -> None:

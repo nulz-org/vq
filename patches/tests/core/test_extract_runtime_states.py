@@ -103,10 +103,6 @@ def without_rolling_layer(t, data):
             source[item.address : item.address + item.width] = item.stock.to_bytes(
                 item.width, layout.byte_order
             )
-    for item in layout.diagnostics:
-        source[item.pointer_address : item.pointer_address + 4] = item.stock.to_bytes(
-            4, layout.byte_order
-        )
     return source
 
 
@@ -440,18 +436,12 @@ def _rolling_cases():
     partial_hook[hook.address : hook.address + hook.width] = hook.stock.to_bytes(
         hook.width, layout.byte_order
     )
-    partial_did = bytearray(base)
-    diagnostic = layout.diagnostics[0]
-    partial_did[diagnostic.pointer_address : diagnostic.pointer_address + 4] = (
-        diagnostic.stock.to_bytes(4, layout.byte_order)
-    )
     invalid_configuration = bytearray(base)
     # A zero speed-window width (offset +0x20 in LCCF v1) is outside the record contract.
     invalid_configuration[layout.configuration.start + 0x20] = 0
     return {
         "unknown-payload": unknown_payload,
         "partial-hook": partial_hook,
-        "partial-did": partial_did,
         "framed-invalid-configuration": invalid_configuration,
     }
 
@@ -461,7 +451,6 @@ def _rolling_cases():
     (
         "unknown-payload",
         "partial-hook",
-        "partial-did",
         "framed-invalid-configuration",
     ),
 )

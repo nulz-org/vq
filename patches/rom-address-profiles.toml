@@ -6355,20 +6355,6 @@ startup_state_clear = [0x00027D28, 0x0002C648, 0x000D22A0, 0x000D38A0]
 tach_180_override = [0x000C3F98, 0x000C577A, 0x000D6CA0, 0x000D9DC0]
 tach_1f9_override = [0x000C3FA8, 0x000C5236, 0x000D6CC0, 0x000D9DE0]
 
-[layout.7mfk.rolling_diagnostics]
-phase_abort_reason = [0x1211, 0x000228E0, 0xFFFF5D40, 2]
-flags = [0x1212, 0x000228E4, 0xFFFF5D42, 2]
-map_branch_snapshot = [0x1213, 0x000228E8, 0xFFFF5D44, 2]
-run_ticks = [0x1216, 0x000228F4, 0xFFFF5D46, 2]
-rearm_ticks = [0x1217, 0x000228F8, 0xFFFF5D48, 2]
-integrator = [0x121D, 0x00022910, 0xFFFF5D52, 2]
-torque_command = [0x121F, 0x00022918, 0xFFFF5D56, 2]
-captured_rpm_native = [0x1224, 0x0002292C, 0xFFFF5D4A, 2]
-target_speed = [0x1227, 0x00022938, 0xFFFF5D4C, 2]
-torque_fraction = [0x1228, 0x0002293C, 0xFFFF5D4E, 2]
-speed_error = [0x1229, 0x00022940, 0xFFFF5D50, 2]
-spark_cut_counters = [0x1232, 0x00022964, 0xFFFF5D5C, 2]
-
 [layout.7mfk.rolling_symbols]
 apc_mode = 0xFFFF24C9
 apc_output = 0xFFFF2022
@@ -6495,7 +6481,7 @@ release_entry_word = 0x4F13
 free_rom = "Erased 0xff flash intersection across all 4 sibling ROMs (JK00A, JK03A, JK03B, JK08A) verifies 0x000d2108..0x000fff7f (excluding stock literal hits 0x000f4240..0x000f4243 and 0x000fb61c..0x000fb61f); base canonical runtime occupies 0x000d2108..0x000d5fff with VQBH anchor reserved at 0x000e1a00..0x000e1b7f and application checksums covering the full span."
 free_ram = "Feature layout manifests allocate proven free RAM 0xffff5d00..0xffff6fff (4,864 bytes; Standby-RAM trailer ends at 0xffff5cf9, stack watermark at 0xffff7000) across Map Switching, Launch Control, CAN Telemetry, Rotational Idle, and Live Tuning, plus audited secondary window 0xffff0c00..0xffff0fff (1,024 bytes above the 0xffff0af4 boot-kernel copy ceiling, matching jl20a, with the 0xffff013c..0xffff07ff SH7058 debug monitor excluded)."
 maps = "Canonical 7MFKAVN86 five-slot Map Switching layout, cruise-free selector, and two-copy EEPROM persistence bindings verified in patches/map_switching/map-switching-layout.toml."
-rolling = "Canonical 7MFKAVN86 dual-branch Launch Control (LCCF v1) hooks, diagnostic DIDs, and runtime symbol bindings verified in patches/launch_control/launch-control-layout.toml."
+rolling = "Canonical 7MFKAVN86 dual-branch Launch Control (LCCF v1) hooks and runtime symbol bindings verified in patches/launch_control/launch-control-layout.toml."
 can = "Canonical JK08A HCAN1 initialization, SLE1 vector, inline mailbox-28 completion helper, mailbox 26 TX / mailbox 31 control RX records, and knock event hooks bind the transport runtime in patches/can_telemetry/can-telemetry-layout.toml."
 telemetry = "All 34 ECU-RAM telemetry fields bind directly to canonical 7mfk source meanings in kb/field/ with zero unavailable channels."
 

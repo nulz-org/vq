@@ -509,7 +509,22 @@ def test_launch_control_composition_lock_and_closed_writes():
     result = lc_compose.compose(layout=layout)
     assert result.sha256 == layout.expected_composition_sha256
     assert result.instruction_count == layout.assembled_instruction_count
-    assert result.diagnostic_count == len(layout.diagnostics)
+    assert result.diagnostic_count == 0
+    for slot_addr in (
+        0x000228E0,
+        0x000228E4,
+        0x000228E8,
+        0x000228F4,
+        0x000228F8,
+        0x00022910,
+        0x00022918,
+        0x0002292C,
+        0x00022938,
+        0x0002293C,
+        0x00022940,
+        0x00022964,
+    ):
+        assert result.data[slot_addr : slot_addr + 4] == b"\xff\xff\xff\xff"
     cfg = result.data[layout.configuration.start : layout.configuration.end]
     eff = result.data[layout.efficiency.start : layout.efficiency.end]
     assert len(cfg) == lc.CONFIG_SIZE

@@ -178,6 +178,35 @@ HISTORICAL_ROTATIONAL_IDLE_STOCK_HOOKS = {
     "ricf-v2-can-pn": PRE_ISC_FREEZE_STOCK_HOOKS,
 }
 
+# Pre-#450 canonical 7mfk K-Line SID 0x22 diagnostic pointer slots (stock 0xFFFFFFFF)
+# retired in favor of CAN Telemetry v3 + Dynamic Watch (0x6F9). Retained strictly for
+# stockless rollback, verification, and upgrade of pre-#450 7mfk images.
+HISTORICAL_LC_DIAGNOSTIC_SLOTS: tuple[tuple[int, int], ...] = (
+    (0x000228E0, 0xFFFF5D40),
+    (0x000228E4, 0xFFFF5D42),
+    (0x000228E8, 0xFFFF5D44),
+    (0x000228F4, 0xFFFF5D46),
+    (0x000228F8, 0xFFFF5D48),
+    (0x00022910, 0xFFFF5D52),
+    (0x00022918, 0xFFFF5D56),
+    (0x0002292C, 0xFFFF5D4A),
+    (0x00022938, 0xFFFF5D4C),
+    (0x0002293C, 0xFFFF5D4E),
+    (0x00022940, 0xFFFF5D50),
+    (0x00022964, 0xFFFF5D5C),
+)
+HISTORICAL_RI_DIAGNOSTIC_SLOTS: tuple[tuple[int, int], ...] = (
+    (0x00022968, 0xFFFF6200),
+    (0x000229A4, 0xFFFF6202),
+    (0x000229D0, 0xFFFF6204),
+    (0x000229D4, 0xFFFF620A),
+    (0x000229D8, 0xFFFF6228),
+)
+RETIRED_7MFK_DIAGNOSTIC_ADDRESSES: tuple[int, ...] = tuple(
+    sorted(addr for addr, _ in (*HISTORICAL_LC_DIAGNOSTIC_SLOTS, *HISTORICAL_RI_DIAGNOSTIC_SLOTS))
+)
+HISTORICAL_RI_KLINE_DIDS_STATE = "ricf-v2-kline-dids"
+
 # Live Tuning hooks whose addresses are also owned by lower runtime layers
 # (Map Switching, Launch Control, CAN Telemetry, or Rotational Idle). When Live
 # Tuning is absent these addresses hold the lower layer's value, which the
