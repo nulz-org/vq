@@ -11,14 +11,21 @@ from typing import TYPE_CHECKING
 import pytest
 from romcore import rom_checksums
 
-from patches import build_rom, layout_build_spec, rom_address_profiles, runtime_targets
+from patches import (
+    _target_symbols_features,
+    build_rom,
+    layout_build_spec,
+    rom_address_profiles,
+    runtime_targets,
+)
 from patches.can_telemetry import can_telemetry
-from patches.live_tuning import live_tuning
+from patches.live_tuning import live_tuning, live_tuning_extract
 from patches.map_switching import map_switching_cruise_free
 from tools import hitachi_flasher
 from tools.rom_builder import (
     VQBH_SLOT_SIZE,
     AddressInterval,
+    AllocationError,
     BuildPlanError,
     BuildRequest,
     FeatureGraphError,
@@ -980,3 +987,175 @@ def test_icc_off_table_mb31_tx_selects_off_table_init_template_and_forbids_live_
             bundle,
             BuildRequest(features=("can_telemetry", "live_tuning")),
         )
+
+
+def test_all_33_layouts_live_tuning_extractor_invariants_s1_m1_and_imp2d_inline() -> None:
+    """Verify split imp2d_inline, s1-1 scalar_1_m1 pools, and fused MS+LT adapter wiring."""
+    assert len(ALL_CANONICAL_LAYOUTS) == 33
+    bundle = layout_build_spec.load_default_bundle()
+
+    imp2d_true: list[str] = []
+    imp2d_false_split: list[str] = []
+    fused_layouts: list[str] = []
+    s1_m1_by_layout: dict[str, tuple[tuple[int, int], ...]] = {}
+
+    for layout_id in ALL_CANONICAL_LAYOUTS:
+        ext = live_tuning_extract.extract_live_tuning_layout(layout_id)
+        profile = rom_address_profiles.profile_for_layout(layout_id)
+        spec = layout_build_spec.build_layout_spec(layout_id)
+        lt_syms = _target_symbols_features.live_tuning_stock_symbols(profile, standalone_can=True)
+
+        if ext.is_fused:
+            assert profile.is_sh7059 is True
+            assert ext.has_imp2d_inline is False
+            fused_layouts.append(layout_id)
+        elif ext.has_imp2d_inline:
+            imp2d_true.append(layout_id)
+            assert lt_syms["LT_HAS_IMP2D_INLINE"] == 1
+            assert lt_syms["LT_HOOK_R4_4"] == ext.stock_hook_symbols["LT_HOOK_R4_4"]
+            assert any(h.hook_offset == 0x270 for h in ext.hook_sites)
+            assert any(
+                h.target_unit_key == "lt_hooks" and h.target_offset == 0x270
+                for h in spec.static_hooks_by_feature["live_tuning"]
+            )
+        else:
+            imp2d_false_split.append(layout_id)
+            assert lt_syms["LT_HAS_IMP2D_INLINE"] == 0
+            assert "LT_HOOK_R4_4" not in ext.stock_hook_symbols
+            assert not any(h.hook_offset == 0x270 for h in ext.hook_sites)
+
+        m1_hooks = tuple(
+            sorted(
+                (h.address, h.shadow_offset)
+                for h in ext.scalar_hooks
+                if h.key.startswith("scalar_1_m1_")
+            )
+        )
+        if m1_hooks:
+            s1_m1_by_layout[layout_id] = m1_hooks
+
+    assert len(imp2d_true) == 16
+    assert set(imp2d_false_split) == {"7mfk", "jl20a"}
+    assert len(fused_layouts) == 15
+
+    # Exactly 2 layouts have scalar_1_m1_* hooks with shadow_offset == 0x01.
+    expected_m1 = {
+        "1my2a": ((0x0465BC, 0x01), (0x047060, 0x01)),
+        "6ga0b": ((0x049E50, 0x01), (0x04A960, 0x01)),
+    }
+    assert s1_m1_by_layout == expected_m1
+
+    for lid in ("1my2a", "6ga0b"):
+        ext = live_tuning_extract.extract_live_tuning_layout(lid)
+        target = runtime_targets.load_layout_target(lid)
+        spec = layout_build_spec.build_layout_spec(lid)
+        built = layer0_build_rom(
+            target.stock_image.data,
+            spec,
+            bundle,
+            BuildRequest(features=("live_tuning",)),
+            checksum_recalculator=_recalc_for_target(target),
+        )
+        shadow_base = built.plan.global_symbols["LT_SCALAR_SHADOW_RAM"]
+        m1_addrs = [h.address for h in ext.scalar_hooks if h.key.startswith("scalar_1_m1_")]
+        normal_s1_addrs = [
+            h.address
+            for h in ext.scalar_hooks
+            if h.key.startswith("scalar_1_") and not h.key.startswith("scalar_1_m1_")
+        ]
+        assert len(m1_addrs) == 2
+        assert normal_s1_addrs
+        for addr in m1_addrs:
+            assert _u32_be(built.data, addr) == shadow_base + 0x01, (lid, hex(addr))
+        for addr in normal_s1_addrs:
+            assert _u32_be(built.data, addr) == shadow_base + 0x02, (lid, hex(addr))
+        assert rom_checksums.verify(built.data, target.checksum_layout).valid
+        assert _rollback_to_stock(built.data, target.rom) == target.stock_image.data
+
+    # All 15 fused SH7059 layouts: LT-only patches all 13 MS-absent pools directly to lt_hooks,
+    # whereas MS+LT patches them to MSCF adapters targeting lt_hooks + off.
+    for lid in fused_layouts:
+        target = runtime_targets.load_layout_target(lid)
+        stock = target.stock_image.data
+        spec = layout_build_spec.build_layout_spec(lid)
+        recalc = _recalc_for_target(target)
+        noms_hooks = [
+            h
+            for h in spec.static_hooks_by_feature["live_tuning"]
+            if h.only_when_feature_absent == "map_switching"
+        ]
+        assert len(noms_hooks) == 13, (lid, len(noms_hooks))
+
+        lt_only = layer0_build_rom(
+            stock,
+            spec,
+            bundle,
+            BuildRequest(features=("live_tuning",)),
+            checksum_recalculator=recalc,
+        )
+        lt_hooks_base = lt_only.plan.flash_plan.addr("lt_hooks")
+        for h in noms_hooks:
+            assert _u32_be(lt_only.data, h.address) == lt_hooks_base + h.target_offset, (
+                lid,
+                hex(h.address),
+            )
+
+        ms_lt = layer0_build_rom(
+            stock,
+            spec,
+            bundle,
+            BuildRequest(features=("map_switching", "live_tuning")),
+            checksum_recalculator=recalc,
+        )
+        ms_lt_hooks_base = ms_lt.plan.flash_plan.addr("lt_hooks")
+        ms_adapter_targets = {
+            h.address: ms_lt.plan.flash_plan.addr(h.target_unit_key) + h.target_offset
+            for h in spec.static_hooks_by_feature["map_switching"]
+            if h.target_space == "flash" and h.target_unit_key is not None
+        }
+        for h in noms_hooks:
+            assert h.address in ms_adapter_targets, (lid, hex(h.address))
+            patched_word = _u32_be(ms_lt.data, h.address)
+            assert patched_word == ms_adapter_targets[h.address], (lid, hex(h.address))
+            assert patched_word != ms_lt_hooks_base + h.target_offset
+        assert spec.mscf_lt_target_offsets
+        for sym_name, (unit_key, off) in spec.mscf_lt_target_offsets.items():
+            assert unit_key == "lt_hooks"
+            assert ms_lt.plan.global_symbols[sym_name] == ms_lt_hooks_base + off, (lid, sym_name)
+
+
+def test_jk78c_live_tuning_combinations_and_ms_ct_lt_fail_closed() -> None:
+    """JK78C supports LT, CT+LT, and MS+LT with 2176B pool, and fails closed on MS+CT+LT."""
+    target = runtime_targets.load_runtime_target("JK78C")
+    stock = target.stock_image.data
+    spec = layout_build_spec.build_layout_spec("JK78C")
+    bundle = layout_build_spec.load_default_bundle()
+    recalc = _recalc_for_target(target)
+
+    valid_combos: tuple[tuple[str, ...], ...] = (
+        ("live_tuning",),
+        ("can_telemetry", "live_tuning"),
+        ("map_switching", "live_tuning"),
+    )
+    for features in valid_combos:
+        for enable_mspe in (True, False):
+            built = layer0_build_rom(
+                stock,
+                spec,
+                bundle,
+                BuildRequest(features=features, enable_mspe=enable_mspe),
+                checksum_recalculator=recalc,
+            )
+            assert built.header.lt_pool_size == 2176
+            assert built.data[0x01E30C:0x01E310] == b"\xff" * 4
+            assert built.data[0x01FE00:0x020000] == b"\xff" * 0x200
+            assert rom_checksums.verify(built.data, target.checksum_layout).valid
+            assert _rollback_to_stock(built.data, "JK78C") == stock
+
+    overflow_combo = ("map_switching", "can_telemetry", "live_tuning")
+    for enable_mspe in (True, False):
+        req = BuildRequest(features=overflow_combo, enable_mspe=enable_mspe)
+        with pytest.raises(AllocationError):
+            plan_build(stock, spec, bundle, req)
+        with pytest.raises(AllocationError):
+            layer0_build_rom(stock, spec, bundle, req, checksum_recalculator=recalc)

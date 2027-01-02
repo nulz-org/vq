@@ -637,3 +637,74 @@ def test_fused_hooks_from_callsites_and_rollback_invariant2_parity() -> None:
     for spec in (spec_py, spec_pp):
         with pytest.raises(RollbackError, match=r"expected kinds=\['flash_ptr'\]"):
             rollback_vqbh_with_spec(bytes(tampered), spec)
+
+
+def test_all_33_patch_pack_layouts_live_tuning_parity_and_invariant2_typed_hooks() -> None:
+    """Verify LT patch-pack parity across all 33 layouts plus ram_ptr & flash_ptr rollback gates."""
+    index_doc = load_patch_pack_index(PATCH_PACK_DIR)
+    bundle = extract_template_bundle(index_doc)
+    assert len(index_doc["layouts"]) == 33
+
+    shards_by_id: dict[str, dict[str, object]] = {}
+    for lid in sorted(index_doc["layouts"]):
+        assert "live_tuning" in index_doc["layouts"][lid]["supported_features"], lid
+        shard = load_patch_pack_shard(
+            PATCH_PACK_DIR / f"{lid}.json", expected_layout_id=lid, index_doc=index_doc
+        )
+        shards_by_id[lid] = shard
+        expanded_lt = expand_live_tuning_doc(shard["overlay_descriptor"]["live_tuning"])
+        assert expanded_lt["table_live_tuning"], lid
+        assert expanded_lt["axis_live_tuning"], lid
+
+        spec_pp = build_layout_spec_from_patch_pack(lid, index_doc, shard)
+        spec_py = layout_build_spec.build_layout_spec(lid)
+        assert (
+            spec_pp.static_hooks_by_feature["live_tuning"]
+            == spec_py.static_hooks_by_feature["live_tuning"]
+        ), lid
+        assert dict(spec_pp.hook_stock_by_address) == dict(spec_py.hook_stock_by_address), lid
+        assert dict(spec_pp.hook_kinds_by_address) == dict(spec_py.hook_kinds_by_address), lid
+        assert dict(spec_pp.mscf_lt_target_offsets) == dict(spec_py.mscf_lt_target_offsets), lid
+        assert spec_pp.lt_pool_size == spec_py.lt_pool_size, lid
+
+    # Invariant 2 ram_ptr rejection: 1my2a s1-1 scalar hook tampered to a flash address.
+    spec_pp_1my2a = build_layout_spec_from_patch_pack("1my2a", index_doc, shards_by_id["1my2a"])
+    spec_py_1my2a = layout_build_spec.build_layout_spec("1MY2A")
+    stock_1my2a = rom_homology.load_image("1MY2A").data
+    built_1my2a = build_rom(
+        stock_1my2a, spec_pp_1my2a, bundle, BuildRequest(features=("live_tuning",))
+    )
+    assert rollback_vqbh_with_spec(built_1my2a.data, spec_pp_1my2a).data == stock_1my2a
+    assert rollback_vqbh_with_spec(built_1my2a.data, spec_py_1my2a).data == stock_1my2a
+
+    s1_m1_hook = next(
+        h
+        for h in spec_pp_1my2a.static_hooks_by_feature["live_tuning"]
+        if h.key.startswith("scalar_1_m1_") and h.target_space == "ram"
+    )
+    tampered_ram = bytearray(built_1my2a.data)
+    flash_addr = built_1my2a.plan.flash_plan.addr("lt_hooks")
+    tampered_ram[s1_m1_hook.address : s1_m1_hook.address + 4] = flash_addr.to_bytes(4, "big")
+    for spec in (spec_py_1my2a, spec_pp_1my2a):
+        with pytest.raises(RollbackError, match=r"expected kinds=\['ram_ptr'\]"):
+            rollback_vqbh_with_spec(bytes(tampered_ram), spec)
+
+    # Invariant 2 flash_ptr rejection: 1nd imp2d_inline hook tampered to a RAM address.
+    spec_pp_1nd = build_layout_spec_from_patch_pack("1nd", index_doc, shards_by_id["1nd"])
+    spec_py_1nd = layout_build_spec.build_layout_spec("1ND0A")
+    stock_1nd = rom_homology.load_image("1ND0A").data
+    built_1nd = build_rom(stock_1nd, spec_pp_1nd, bundle, BuildRequest(features=("live_tuning",)))
+    assert rollback_vqbh_with_spec(built_1nd.data, spec_pp_1nd).data == stock_1nd
+    assert rollback_vqbh_with_spec(built_1nd.data, spec_py_1nd).data == stock_1nd
+
+    imp2d_hook = next(
+        h
+        for h in spec_pp_1nd.static_hooks_by_feature["live_tuning"]
+        if h.target_unit_key == "lt_hooks" and h.target_offset == 0x270
+    )
+    tampered_flash = bytearray(built_1nd.data)
+    ram_addr = built_1nd.plan.ram_plan.addr("lt_scalar_shadow")
+    tampered_flash[imp2d_hook.address : imp2d_hook.address + 4] = ram_addr.to_bytes(4, "big")
+    for spec in (spec_py_1nd, spec_pp_1nd):
+        with pytest.raises(RollbackError, match=r"expected kinds=\['flash_ptr'\]"):
+            rollback_vqbh_with_spec(bytes(tampered_flash), spec)

@@ -627,6 +627,38 @@ def _run_relocated_stages(
     return runtime_results, live_tuning_1me3b_result
 
 
+def _run_live_tuning_fleet(
+    gate_scope: _harness.GateScope,
+    *,
+    rom: str | None,
+    layouts: Sequence[str] | None,
+    tier: Literal["auto", "deep", "smoke"],
+    verbose: bool,
+) -> dict[str, int]:
+    fleet_layouts: tuple[str, ...] | None = None
+    if rom is not None or layouts is not None:
+        selected: list[str] = []
+        if gate_scope.native:
+            selected.append(runtime_targets.CANONICAL_LAYOUT)
+        selected.extend(
+            rom_address_profiles.profile_for_rom(item).layout_id
+            for item in gate_scope.relocated_roms
+        )
+        fleet_layouts = tuple(selected)
+    try:
+        from tools.sh_elf_run import verify_live_tuning_fleet  # noqa: PLC0415
+
+        with stage("live_tuning_fleet"):
+            return verify_live_tuning_fleet.verify(
+                layouts=fleet_layouts,
+                tier=tier,
+                verbose=verbose,
+                check_toolchain=False,
+            )
+    except Exception as error:
+        raise VerificationError(f"Live Tuning fleet executable gate failed: {error}") from error
+
+
 def verify(
     *,
     verbose: bool = False,
@@ -673,6 +705,9 @@ def verify(
                 include_1me3b=run_decoupled_1me3b,
                 verbose=verbose,
             )
+    fleet_result = _run_live_tuning_fleet(
+        gate_scope, rom=rom, layouts=layouts, tier=effective_tier, verbose=verbose
+    )
     fields = _harness.format_verify_fields(
         scope_label=gate_scope.scope_label,
         simulator_version=EXPECTED_SIMULATOR_VERSION,
@@ -684,6 +719,10 @@ def verify(
         incident_address=INCIDENT_ADDRESS,
         incident_signal=incident_signal,
     )
+    fields += [
+        ("live_tuning_fleet_elves", fleet_result["elves"]),
+        ("live_tuning_fleet_checks", fleet_result["checks"]),
+    ]
     print("VQ_SH_ELF_VERIFY status=PASS " + " ".join(f"{name}={value}" for name, value in fields))
     if verbose:
         print(f"TOOLCHAIN {simulator}")

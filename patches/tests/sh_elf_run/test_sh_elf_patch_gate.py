@@ -96,6 +96,13 @@ def pipeline(driver, monkeypatch, tmp_path):
         },
         "verify_launch_control": {"instruction_count": 2163, "covered_instructions": 2163},
         "verify_decoupled_archetypes": {"ri_standalone": 86, "lc_standalone": 10},
+        "verify_live_tuning_fleet": {
+            "layouts": 33,
+            "elves": 66,
+            "deep_elves": 10,
+            "smoke_elves": 56,
+            "checks": 5000,
+        },
     }
 
     def invoke(name, **kwargs):
@@ -111,6 +118,7 @@ def pipeline(driver, monkeypatch, tmp_path):
         "verify_live_tuning",
         "verify_live_tuning_1me3b",
         "verify_decoupled_archetypes",
+        "verify_live_tuning_fleet",
         "verify_runtime_targets",
     ):
         stub = SimpleNamespace(verify=lambda name=name, **kw: invoke(name, **kw))
@@ -141,6 +149,7 @@ def test_default_gate_runs_each_patch_stage_without_stock_or_receipt_modules(pip
         ("pipeline", "relocated_runtime_targets"),
         ("pipeline", "live_tuning_1me3b"),
         ("pipeline", "decoupled_archetypes"),
+        ("pipeline", "live_tuning_fleet"),
     ]
     assert events == [
         "fuel_cut_binding",
@@ -153,10 +162,12 @@ def test_default_gate_runs_each_patch_stage_without_stock_or_receipt_modules(pip
         "verify_runtime_targets",
         "verify_live_tuning_1me3b",
         "verify_decoupled_archetypes",
+        "verify_live_tuning_fleet",
     ]
     assert "VQ_SH_ELF_VERIFY status=PASS scope=full " in report and "stock_code_" not in report
     assert "live_tuning_instructions=480 live_tuning_covered=480" in report
     assert "live_tuning_1me3b_instructions=2134 live_tuning_1me3b_covered=2129" in report
+    assert "live_tuning_fleet_elves=66 live_tuning_fleet_checks=5000" in report
 
 
 def _stages(report):
@@ -180,6 +191,7 @@ def test_exact_rom_scope_runs_the_native_stages_only(pipeline, capsys):
         "rotational_idle",
         "live_tuning",
         "decoupled_archetypes",
+        "live_tuning_fleet",
     ]
     assert "verify_runtime_targets" not in events
     assert "VQ_SH_ELF_VERIFY status=PASS scope=rom:JK03B " in report
@@ -203,6 +215,7 @@ def test_failed_launch_control_prevents_telemetry_and_target_execution(
         "verify_live_tuning",
         "verify_runtime_targets",
         "verify_live_tuning_1me3b",
+        "verify_live_tuning_fleet",
     } & set(events)
     rows = execution_report.read(capsys.readouterr().out)
     assert rows[-1]["start"]["name"] == "launch_control"
@@ -228,8 +241,9 @@ def test_relocated_rom_scope_runs_its_target_only(pipeline, monkeypatch, capsys)
         "eep_kernel",
         "delay_slot_probe",
         "relocated_runtime_targets",
+        "live_tuning_fleet",
     ]
-    assert events == [] and requested == [("JK00D",)]
+    assert events == ["verify_live_tuning_fleet"] and requested == [("JK00D",)]
     assert "VQ_SH_ELF_VERIFY status=PASS scope=rom:JK00D " in report
     assert "runtime_targets=1 runtime_target_cases=31" in report
     assert "live_tuning_1me3b_" not in report
@@ -256,10 +270,13 @@ def test_1me3b_rom_scope_runs_runtime_target_and_live_tuning_1me3b(pipeline, mon
         "relocated_runtime_targets",
         "live_tuning_1me3b",
         "decoupled_archetypes",
+        "live_tuning_fleet",
     ]
-    assert events == ["verify_live_tuning_1me3b", "verify_decoupled_archetypes"] and requested == [
-        ("1ME3B",)
-    ]
+    assert events == [
+        "verify_live_tuning_1me3b",
+        "verify_decoupled_archetypes",
+        "verify_live_tuning_fleet",
+    ] and requested == [("1ME3B",)]
     assert "VQ_SH_ELF_VERIFY status=PASS scope=rom:1ME3B " in report
     assert "runtime_targets=1 runtime_target_cases=31" in report
     assert "live_tuning_1me3b_instructions=2134 live_tuning_1me3b_covered=2129" in report
@@ -391,6 +408,7 @@ def test_failed_throttle_scalar_binding_prevents_execution(pipeline, monkeypatch
         "verify_live_tuning",
         "verify_runtime_targets",
         "verify_live_tuning_1me3b",
+        "verify_live_tuning_fleet",
     ),
 )
 def test_any_failed_patch_stage_prevents_the_gate_pass(pipeline, stage, monkeypatch, capsys):
@@ -441,6 +459,7 @@ from tools.sh_elf_run import (
  verify_launch_control,
  verify_live_tuning,
  verify_live_tuning_1me3b,
+ verify_live_tuning_fleet,
  verify_map_switching,
  verify_runtime_targets,
 )
@@ -884,12 +903,18 @@ def test_two_tier_policy_deduplicates_siblings_and_selects_exemplar_tiers():
 def test_layouts_and_tier_cli_flags_scope_pipeline_stages(pipeline, monkeypatch, capsys):
     driver, events = pipeline
     calls = []
+    fleet_calls = []
 
     def runtime(**kwargs):
         calls.append((kwargs["roms"], kwargs.get("tier")))
         return [{"dynamic_cases": 17}]
 
+    def fleet(**kwargs):
+        fleet_calls.append((kwargs.get("layouts"), kwargs.get("tier")))
+        return {"layouts": 1, "elves": 2, "deep_elves": 2, "smoke_elves": 0, "checks": 120}
+
     monkeypatch.setattr(sys.modules["tools.sh_elf_run.verify_runtime_targets"], "verify", runtime)
+    monkeypatch.setattr(sys.modules["tools.sh_elf_run.verify_live_tuning_fleet"], "verify", fleet)
 
     # 1. --layouts 1ek7a skips 7mfk stages and live_tuning_1me3b.
     assert driver.main(["--layouts", "1ek7a"]) == 0
@@ -901,8 +926,10 @@ def test_layouts_and_tier_cli_flags_scope_pipeline_stages(pipeline, monkeypatch,
         "eep_kernel",
         "delay_slot_probe",
         "relocated_runtime_targets",
+        "live_tuning_fleet",
     ]
     assert calls[-1] == (("1EK7A",), "auto")
+    assert fleet_calls[-1] == (("1ek7a",), "auto")
     assert "VQ_SH_ELF_VERIFY status=PASS scope=layouts:1ek7a " in report
 
     # 2. --layouts 7mfk skips relocated_runtime_targets and live_tuning_1me3b.
@@ -911,6 +938,8 @@ def test_layouts_and_tier_cli_flags_scope_pipeline_stages(pipeline, monkeypatch,
     report_7mfk = capsys.readouterr().out
     assert "relocated_runtime_targets" not in _stages(report_7mfk)
     assert "live_tuning_1me3b" not in _stages(report_7mfk)
+    assert "live_tuning_fleet" in _stages(report_7mfk)
+    assert fleet_calls[-1] == (("7mfk",), "auto")
     assert "VQ_SH_ELF_VERIFY status=PASS scope=layouts:7mfk " in report_7mfk
 
     # 3. --layouts 1me3b --tier smoke skips standalone live_tuning_1me3b.
@@ -919,24 +948,30 @@ def test_layouts_and_tier_cli_flags_scope_pipeline_stages(pipeline, monkeypatch,
     report_smoke = capsys.readouterr().out
     assert "relocated_runtime_targets" in _stages(report_smoke)
     assert "live_tuning_1me3b" not in _stages(report_smoke)
+    assert "live_tuning_fleet" in _stages(report_smoke)
     assert calls[-1] == (("1ME3B",), "smoke")
+    assert fleet_calls[-1] == (("1me3b",), "smoke")
 
     # 4. --layouts 1me3b --tier deep runs standalone live_tuning_1me3b.
     events.clear()
     assert driver.main(["--layouts", "1me3b", "--tier", "deep"]) == 0
     report_deep = capsys.readouterr().out
     assert "live_tuning_1me3b" in _stages(report_deep)
+    assert "live_tuning_fleet" in _stages(report_deep)
     assert calls[-1] == (("1ME3B",), "deep")
+    assert fleet_calls[-1] == (("1me3b",), "deep")
 
     # 5. Single --rom deep gate qualification defaults to deep under auto,
     # while explicit --tier smoke still overrides it.
     events.clear()
     assert driver.main(["--rom", "1EK7A"]) == 0
     assert calls[-1] == (("1EK7A",), "deep")
+    assert fleet_calls[-1] == (("1ek7a",), "deep")
 
     events.clear()
     assert driver.main(["--rom", "1EK7A", "--tier", "smoke"]) == 0
     assert calls[-1] == (("1EK7A",), "smoke")
+    assert fleet_calls[-1] == (("1ek7a",), "smoke")
 
     # 6. Mutually exclusive --rom + --layouts and unknown layout fail closed.
     with pytest.raises(SystemExit) as err_both:
