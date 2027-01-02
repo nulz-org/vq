@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 import struct
 
 import pytest
 
 from tools.hitachi_flasher.crypto import build_ram_kernel_image, crc16_ccitt_reflected
 from tools.hitachi_flasher.eep_kernel_client import (
+    EEP_CMD_COMMIT_PAGE,
+    EEP_CMD_PING,
     EEP_PAGE_SIZE,
     EEP_RESP_NRC,
     EEP_TOTAL_SIZE,
@@ -16,11 +19,20 @@ from tools.hitachi_flasher.eep_kernel_client import (
     EepKernelError,
     EepKernelNrcError,
     load_default_eep_kernel_image,
+    reboot_eeprom_kernel,
     run_eeprom_kernel_read,
     run_eeprom_kernel_write,
 )
+from tools.hitachi_flasher.eep_kernel_ops import (
+    _probe_active_ram_kernel,
+    _recover_ambiguous_upload_error,
+)
 from tools.hitachi_flasher.isotp import IsoTpTransport
-from tools.hitachi_flasher.protocol import HitachiCanFlasher, HitachiFlasherConfig
+from tools.hitachi_flasher.protocol import (
+    FlashProtocolError,
+    HitachiCanFlasher,
+    HitachiFlasherConfig,
+)
 from tools.hitachi_flasher.simulator import EepKernelSimulator as _FakeEepKernelBus
 from tools.hitachi_flasher.simulator import (
     HitachiEcuSimulator,
@@ -315,8 +327,6 @@ def test_run_eeprom_kernel_write_enforces_vbat_cancel_and_bootloader_roundtrip(t
 
 
 def test_eeprom_kernel_no_wdt_on_error_session_reuse_and_explicit_reboot(tmp_path) -> None:
-    from tools.hitachi_flasher.eep_kernel_client import reboot_eeprom_kernel
-
     stock_rom = build_synthetic_rom(rom_size=0x180000, part_tag=b"11ME3B00000")
     orig_eep = bytes((i * 19 + 5) & 0xFF for i in range(EEP_TOTAL_SIZE))
     new_eep = bytearray(orig_eep)
@@ -518,3 +528,142 @@ def test_fast_ram_kernel_read_rom_fallback_cancel_and_reboot_on_crc_error() -> N
     )
     assert flasher_legacy.read_rom(rom_size=4096, use_ram_kernel=False) == stock_rom[:4096]
     assert ecu_legacy.launched_ram_kernel_entry is None
+
+
+class _StaticNrcTransport:
+    def __init__(self, cmd: int, nrc_code: int) -> None:
+        self._resp = bytes((EEP_RESP_NRC, cmd & 0xFF, nrc_code & 0xFF))
+
+    def flush(self) -> None:
+        pass
+
+    def request(self, pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
+        del pdu, timeout_s
+        return self._resp
+
+
+def _records_at_level(caplog: pytest.LogCaptureFixture, level: int) -> list[logging.LogRecord]:
+    # Deduplicate identical LogRecord objects when another test in the same worker
+    # leaves the hitachi_flasher -> nulz.flasher log bridge attached.
+    return list(
+        dict.fromkeys(
+            r
+            for r in caplog.records
+            if r.name == "hitachi_flasher.eep_kernel" and r.levelno == level
+        )
+    )
+
+
+@pytest.mark.parametrize("nrc_code", [0x80, 0x11])
+def test_ping_nrc_logs_debug_when_quiet_and_warning_by_default(
+    caplog: pytest.LogCaptureFixture, nrc_code: int
+) -> None:
+    client = EepKernelClient(_StaticNrcTransport(EEP_CMD_PING, nrc_code))
+    expected_pdu = f"pdu=7fa0{nrc_code:02x}"
+
+    with caplog.at_level(logging.DEBUG, logger="hitachi_flasher.eep_kernel"):
+        with pytest.raises(EepKernelNrcError) as quiet_exc:
+            client.ping(quiet=True)
+        assert quiet_exc.value.cmd == EEP_CMD_PING
+        assert quiet_exc.value.err_code == nrc_code
+        assert [r for r in caplog.records if r.levelno >= logging.WARNING] == []
+        debug_msgs = [r.message for r in _records_at_level(caplog, logging.DEBUG)]
+        assert len(debug_msgs) == 1
+        assert "0xA0" in debug_msgs[0]
+        assert expected_pdu in debug_msgs[0]
+
+        caplog.clear()
+
+        with pytest.raises(EepKernelNrcError) as loud_exc:
+            client.ping()
+        assert loud_exc.value.cmd == EEP_CMD_PING
+        assert loud_exc.value.err_code == nrc_code
+        warn_msgs = [r.message for r in _records_at_level(caplog, logging.WARNING)]
+        assert len(warn_msgs) == 1
+        assert "0xA0" in warn_msgs[0]
+        assert expected_pdu in warn_msgs[0]
+
+
+def test_operational_command_nrc_retains_warning_log(caplog: pytest.LogCaptureFixture) -> None:
+    bus = _FakeEepKernelBus()
+    bus.fail_commit_at = 0x0000
+    transport = IsoTpTransport(bus, clock=lambda: 0.0, sleep=lambda _s: None)
+    client = EepKernelClient(transport, timeout_s=0.05)
+
+    assert client.arm_write(enable=True) is True
+    page = bytes([0x5A] * EEP_PAGE_SIZE)
+    client.stage_page(page)
+
+    with (
+        caplog.at_level(logging.DEBUG, logger="hitachi_flasher.eep_kernel"),
+        pytest.raises(EepKernelNrcError) as exc,
+    ):
+        client.commit_page(0x0000, page)
+    assert exc.value.cmd == EEP_CMD_COMMIT_PAGE
+    assert exc.value.err_code == 0x0C
+    warn_msgs = [r.message for r in _records_at_level(caplog, logging.WARNING)]
+    assert len(warn_msgs) == 1
+    assert "0xA6" in warn_msgs[0]
+    assert "VERIFY" in warn_msgs[0]
+
+
+@pytest.mark.parametrize("nrc_code", [0x80, 0x11])
+def test_probe_ops_suppress_warning_on_ping_nrc(
+    caplog: pytest.LogCaptureFixture, nrc_code: int
+) -> None:
+    transport = _StaticNrcTransport(EEP_CMD_PING, nrc_code)
+    flasher = HitachiCanFlasher(transport, clock=lambda: 0.0, sleep=lambda _s: None)
+    expected_pdu = f"pdu=7fa0{nrc_code:02x}"
+
+    with caplog.at_level(logging.DEBUG, logger="hitachi_flasher.eep_kernel"):
+        assert _probe_active_ram_kernel(flasher, lambda: 0.0) is None
+        assert [r for r in caplog.records if r.levelno >= logging.WARNING] == []
+        debug_msgs = [r.message for r in _records_at_level(caplog, logging.DEBUG)]
+        assert len(debug_msgs) == 1
+        assert expected_pdu in debug_msgs[0]
+
+        caplog.clear()
+
+        _recover_ambiguous_upload_error(
+            flasher,
+            FlashProtocolError("dropped 71 82 frame"),
+            lambda: 0.0,
+        )
+        assert [r for r in caplog.records if r.levelno >= logging.WARNING] == []
+        debug_msgs = [r.message for r in _records_at_level(caplog, logging.DEBUG)]
+        assert len(debug_msgs) == 1
+        assert expected_pdu in debug_msgs[0]
+
+
+def test_normal_read_and_reboot_probes_emit_no_warning_on_app_ecu(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    stock_rom = build_synthetic_rom(rom_size=0x180000, part_tag=b"11ME3B00000")
+    orig_eep = bytes((i * 23 + 1) & 0xFF for i in range(EEP_TOTAL_SIZE))
+    ecu = HitachiEcuSimulator(stock_rom, eeprom_bytes=orig_eep, part_number=b"11ME3B00000")
+    bridge = _HandoffCanBus(ecu)
+    transport = IsoTpTransport(bridge, clock=lambda: 0.0, sleep=lambda _s: None)
+    flasher = HitachiCanFlasher(
+        transport,
+        config=HitachiFlasherConfig(verify_poll_interval_s=0.0, post_reset_delay_s=0.0),
+        clock=lambda: 0.0,
+        sleep=lambda _s: None,
+    )
+
+    with caplog.at_level(logging.DEBUG, logger="hitachi_flasher.eep_kernel"):
+        rep = run_eeprom_kernel_read(flasher, clock=lambda: 0.0, sleep=lambda _s: None)
+        assert rep.data == orig_eep
+        assert [r for r in caplog.records if r.levelno >= logging.WARNING] == []
+        assert any(r.levelno == logging.DEBUG and "pdu=7fa011" in r.message for r in caplog.records)
+
+        caplog.clear()
+
+        method, post_ident = reboot_eeprom_kernel(
+            flasher,
+            clock=lambda: 0.0,
+            sleep=lambda _s: None,
+        )
+        assert method == "session_1081"
+        assert post_ident is not None and post_ident.in_bootloader is False
+        assert [r for r in caplog.records if r.levelno >= logging.WARNING] == []
+        assert any(r.levelno == logging.DEBUG and "pdu=7fa011" in r.message for r in caplog.records)

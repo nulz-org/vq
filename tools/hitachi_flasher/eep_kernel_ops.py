@@ -87,7 +87,7 @@ def _probe_active_ram_kernel(
     )
     probe_client.flush()
     try:
-        cand = probe_client.ping(timeout_s=0.15)
+        cand = probe_client.ping(timeout_s=0.15, quiet=True)
     except (EepKernelError, TransportError):
         return None
     return cand if cand.sci2_ready else None
@@ -129,7 +129,7 @@ def _recover_ambiguous_upload_error(
     probe = EepKernelClient(flasher.transport, timeout_s=0.15, max_retries=0, clock=eff_clock)
     probe.flush()
     try:
-        probe.ping(timeout_s=0.15)
+        probe.ping(timeout_s=0.15, quiet=True)
     except (EepKernelError, TransportError):
         return
     try:
@@ -307,7 +307,7 @@ def reboot_eeprom_kernel(
     probe.flush()
     in_kernel = False
     try:
-        probe.ping(timeout_s=0.25)
+        probe.ping(timeout_s=0.25, quiet=True)
         in_kernel = True
     except (EepKernelError, TransportError):
         in_kernel = False
